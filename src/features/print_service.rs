@@ -29,11 +29,10 @@ impl PrintService {
         // On macOS: attempt lpr or open Preview
         #[cfg(target_os = "macos")]
         {
-            if let Ok(status) = Command::new("lpr").arg(&spool_path).status() {
-                if status.success() {
+            if let Ok(status) = Command::new("lpr").arg(&spool_path).status()
+                && status.success() {
                     return Ok(format!("已成功提交打印任务至默认系统打印机 (Spool: {})", spool_path));
                 }
-            }
             // Fallback to launching Preview app for print dialog
             let _ = Command::new("open").arg("-a").arg("Preview").arg(&spool_path).spawn();
             return Ok(format!("已生成打印排版文件并在系统预览中打开准备打印: {}", spool_path));

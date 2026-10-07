@@ -1,0 +1,85 @@
+import React from 'react';
+import { useMoleculeStore } from '../../store/moleculeStore';
+import { AlertCircle, Check } from 'lucide-react';
+
+interface StatusBarProps {
+  onToggleDrawer: () => void;
+}
+
+export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
+  const store = useMoleculeStore();
+  const warnings = store.report?.valence_warnings ?? [];
+  const selectedCount = store.selectedAtomIds.size + store.selectedBondIds.size;
+  const stats = store.chemStats;
+
+  return (
+    <div className="h-6 bg-sky-700 text-zinc-100 flex items-center justify-between px-3 select-none text-[11px] font-sans font-medium z-20">
+      {/* Left side */}
+      <div className="flex items-center gap-2.5">
+        {/* Problems status */}
+        <button
+          className="flex items-center gap-1 hover:bg-sky-800/80 px-1.5 py-0.5 rounded transition-colors"
+          onClick={onToggleDrawer}
+          title="化学校验与价态警告"
+        >
+          {warnings.length > 0 ? (
+            <>
+              <AlertCircle className="w-3 h-3 text-amber-300" />
+              <span>{warnings.length}</span>
+            </>
+          ) : (
+            <>
+              <Check className="w-3 h-3" />
+              <span>0</span>
+            </>
+          )}
+        </button>
+
+        {/* Dynamic Formula & Molecular Weight Display (without literal words) */}
+        <div className="flex items-center gap-2 px-2 py-0.5 rounded bg-sky-800/60 border border-sky-600/40 font-mono text-[11px] text-sky-100 shadow-2xs">
+          {store.activeDoc && stats.subscript_formula ? (
+            <>
+              <strong className="text-white font-semibold tracking-wide">
+                {stats.subscript_formula}
+              </strong>
+              <span className="text-sky-300/50">•</span>
+              <span className="text-sky-100 font-medium">
+                {stats.formatted_mw}
+              </span>
+            </>
+          ) : store.activeDoc ? (
+            <span className="text-sky-200/80">0.00 g/mol</span>
+          ) : (
+            <span className="text-sky-300/70 text-[10px]">--</span>
+          )}
+          {stats.is_selection && (
+            <span className="text-[10px] bg-sky-600/80 text-white px-1 rounded font-sans">
+              选区
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Right side */}
+      <div className="flex items-center gap-3 font-mono text-[10px]">
+        {selectedCount > 0 && (
+          <div className="text-sky-200">
+            Selected: {selectedCount}
+          </div>
+        )}
+        <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
+          Tool: {store.activeTool.replace('_', ' ')}
+        </div>
+        <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
+          Zoom: {(store.zoom * 100).toFixed(0)}%
+        </div>
+        <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
+          UTF-8
+        </div>
+        <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
+          ChemDraw CDXML
+        </div>
+      </div>
+    </div>
+  );
+};

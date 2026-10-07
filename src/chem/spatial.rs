@@ -119,15 +119,14 @@ impl SpatialGrid2D {
                         } else {
                             bonds.iter().find(|b| b.id == id)
                         };
-                        if let Some(bond) = bond {
-                            if let (Some(p1), Some(p2)) = (get_atom_pos(bond.source), get_atom_pos(bond.target)) {
+                        if let Some(bond) = bond
+                            && let (Some(p1), Some(p2)) = (get_atom_pos(bond.source), get_atom_pos(bond.target)) {
                                 let dist = dist_to_segment(pos, p1, p2);
                                 if dist <= closest_dist {
                                     closest_dist = dist;
                                     closest_id = Some(id);
                                 }
                             }
-                        }
                     }
                 }
             }

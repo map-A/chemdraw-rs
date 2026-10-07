@@ -1,0 +1,522 @@
+import { invoke } from '@tauri-apps/api/core';
+import type { ChemicalPropertyReport, Molecule, NmrSpectrumResult } from '../types/chem';
+
+export const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+
+import {
+  PERIODIC_TABLE,
+  getAtomicWeight,
+  getMonoisotopicMass,
+  getStandardValence,
+  type ElementData,
+} from '../constants/periodicTable';
+
+export async function getPeriodicTable(): Promise<ElementData[]> {
+  if (isTauri) {
+    try {
+      return await invoke<ElementData[]>('get_periodic_table');
+    } catch {
+      // Fallback
+    }
+  }
+  return PERIODIC_TABLE;
+}
+
+export async function analyzeMolecule(mol: Molecule): Promise<ChemicalPropertyReport> {
+  if (isTauri) {
+    return await invoke<ChemicalPropertyReport>('analyze_molecule', { mol });
+  }
+  return computeFallbackAnalysis(mol);
+}
+
+export interface ChemicalCalculationResult {
+  raw_formula: string;
+  subscript_formula: string;
+  molecular_weight: number;
+  formatted_mw: string;
+  is_selection: boolean;
+  atom_count: number;
+  bond_count: number;
+  element_counts: [string, number][];
+  bond_type_counts: [string, number][];
+}
+
+export async function calculateChemStats(
+  mol: Molecule,
+  selectedAtoms?: number[],
+  selectedBonds?: number[]
+): Promise<ChemicalCalculationResult> {
+  if (isTauri) {
+    return await invoke<ChemicalCalculationResult>('calculate_chem_stats', {
+      mol,
+      selectedAtoms: selectedAtoms ?? [],
+      selectedBonds: selectedBonds ?? [],
+    });
+  }
+  return computeFallbackChemStats(mol, selectedAtoms, selectedBonds);
+}
+
+function computeFallbackChemStats(
+  mol: Molecule,
+  selectedAtoms?: number[],
+  _selectedBonds?: number[]
+): ChemicalCalculationResult {
+  const isSelection = (selectedAtoms?.length ?? 0) > 0;
+  const targetAtoms = isSelection
+    ? mol.atoms.filter(a => selectedAtoms!.includes(a.id))
+    : mol.atoms;
+  const targetAtomIds = new Set(targetAtoms.map(a => a.id));
+  const targetBonds = isSelection
+    ? mol.bonds.filter(b => targetAtomIds.has(b.source) && targetAtomIds.has(b.target))
+    : mol.bonds;
+
+  if (targetAtoms.length === 0) {
+    return {
+      raw_formula: '—',
+      subscript_formula: '—',
+      molecular_weight: 0.0,
+      formatted_mw: '—',
+      is_selection: isSelection,
+      atom_count: 0,
+      bond_count: 0,
+      element_counts: [],
+      bond_type_counts: [],
+    };
+  }
+
+  // Count valence used per atom
+  const valenceMap = new Map<number, number>();
+  for (const b of targetBonds) {
+    const order =
+      b.bond_type === 'Double'
+        ? 2
+        : b.bond_type === 'Triple'
+        ? 3
+        : b.bond_type === 'Quadruple'
+        ? 4
+        : 1;
+    valenceMap.set(b.source, (valenceMap.get(b.source) || 0) + order);
+    valenceMap.set(b.target, (valenceMap.get(b.target) || 0) + order);
+  }
+
+  const counts = new Map<string, number>();
+  let totalImplicitH = 0;
+  let mw = 0.0;
+
+  for (const a of targetAtoms) {
+    counts.set(a.element, (counts.get(a.element) || 0) + 1);
+    mw += getAtomicWeight(a.element);
+
+    if (a.explicit_hydrogens !== undefined && a.explicit_hydrogens !== null) {
+      totalImplicitH += a.explicit_hydrogens;
+    } else if (a.element !== 'H') {
+      const used = valenceMap.get(a.id) || 0;
+      const stdVal = getStandardValence(a.element);
+      const imp = Math.max(0, stdVal - used);
+      totalImplicitH += imp;
+    }
+  }
+
+  if (totalImplicitH > 0) {
+    counts.set('H', (counts.get('H') || 0) + totalImplicitH);
+    mw += totalImplicitH * getAtomicWeight('H');
+  }
+
+  // Hill notation: C first, then H, then alphabetical
+  let rawFormula = '';
+  if (counts.has('C')) {
+    const cCount = counts.get('C')!;
+    rawFormula += 'C' + (cCount > 1 ? cCount : '');
+    if (counts.has('H')) {
+      const hCount = counts.get('H')!;
+      rawFormula += 'H' + (hCount > 1 ? hCount : '');
+    }
+  } else if (counts.has('H')) {
+    const hCount = counts.get('H')!;
+    rawFormula += 'H' + (hCount > 1 ? hCount : '');
+  }
+
+  const otherElements = Array.from(counts.keys())
+    .filter(k => k !== 'C' && (k !== 'H' || !counts.has('C')))
+    .sort();
+
+  for (const sym of otherElements) {
+    if (sym === 'H' && !counts.has('C')) continue;
+    const cnt = counts.get(sym)!;
+    rawFormula += sym + (cnt > 1 ? cnt : '');
+  }
+
+  // Subscript formula
+  const subMap: Record<string, string> = {
+    '0': '₀',
+    '1': '₁',
+    '2': '₂',
+    '3': '₃',
+    '4': '₄',
+    '5': '₅',
+    '6': '₆',
+    '7': '₇',
+    '8': '₈',
+    '9': '₉',
+  };
+  const subscriptFormula = rawFormula.replace(/\d/g, d => subMap[d] || d);
+
+  // Element counts sorted: C, H, then alphabetical
+  const elementCounts: [string, number][] = Array.from(counts.entries()).sort((a, b) => {
+    if (a[0] === 'C') return -1;
+    if (b[0] === 'C') return 1;
+    if (a[0] === 'H') return -1;
+    if (b[0] === 'H') return 1;
+    return a[0].localeCompare(b[0]);
+  });
+
+  // Bond type counts
+  const bondTypeMap = new Map<string, number>();
+  for (const b of targetBonds) {
+    bondTypeMap.set(b.bond_type, (bondTypeMap.get(b.bond_type) || 0) + 1);
+  }
+  const bondTypeCounts: [string, number][] = Array.from(bondTypeMap.entries()).sort(
+    (a, b) => b[1] - a[1]
+  );
+
+  return {
+    raw_formula: rawFormula,
+    subscript_formula: subscriptFormula,
+    molecular_weight: mw,
+    formatted_mw: `${mw.toFixed(3)} g/mol`,
+    is_selection: isSelection,
+    atom_count: targetAtoms.length,
+    bond_count: targetBonds.length,
+    element_counts: elementCounts,
+    bond_type_counts: bondTypeCounts,
+  };
+}
+
+function computeFallbackAnalysis(mol: Molecule): ChemicalPropertyReport {
+  const stats = computeFallbackChemStats(mol);
+  let exactMass = 0.0;
+  for (const [elem, count] of stats.element_counts) {
+    exactMass += count * getMonoisotopicMass(elem);
+  }
+
+  const elementalAnalysis: [string, number][] = stats.element_counts.map(([elem, count]) => {
+    const weight = count * getAtomicWeight(elem);
+    const pct = stats.molecular_weight > 0 ? (weight / stats.molecular_weight) * 100 : 0;
+    return [elem, Number(pct.toFixed(2))];
+  });
+
+  return {
+    formula: stats.raw_formula,
+    molecular_weight: stats.molecular_weight,
+    exact_mass: exactMass,
+    elemental_analysis: elementalAnalysis,
+    valence_warnings: [],
+  };
+}
+
+export async function cleanupMolecule(mol: Molecule, bondLength: number = 40.0): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('cleanup_molecule', { mol, bondLength });
+  }
+  return mol;
+}
+
+export async function predict1HNmrSpectrum(mol: Molecule): Promise<NmrSpectrumResult> {
+  if (isTauri) {
+    return await invoke<NmrSpectrumResult>('predict_1h_nmr_spectrum', { mol });
+  }
+  return {
+    nucleus: '1H',
+    frequency_mhz: 400.0,
+    peaks: [
+      { shift_ppm: 7.27, intensity: 6.0, splitting: 's', assignment: 'Aromatic C-H' },
+    ],
+    summary: 'Predicted 1H NMR at 400 MHz',
+  };
+}
+
+export async function predict13CNmrSpectrum(mol: Molecule): Promise<NmrSpectrumResult> {
+  if (isTauri) {
+    return await invoke<NmrSpectrumResult>('predict_13c_nmr_spectrum', { mol });
+  }
+  return {
+    nucleus: '13C',
+    frequency_mhz: 100.0,
+    peaks: [
+      { shift_ppm: 128.4, intensity: 6.0, splitting: 's', assignment: 'Benzene carbons' },
+    ],
+    summary: 'Predicted 13C NMR at 100 MHz',
+  };
+}
+
+export async function smilesToMolecule(smiles: string, startPos?: [number, number]): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('smiles_to_molecule', { smiles, startPos });
+  }
+  return parseFormat(smiles, 'smiles', startPos);
+}
+
+export async function moleculeToSmiles(mol: Molecule): Promise<string> {
+  if (isTauri) {
+    return await invoke<string>('molecule_to_smiles', { mol });
+  }
+  return 'c1ccccc1';
+}
+
+export async function parseFormat(content: string, format: string, startPos?: [number, number]): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('parse_format', { content, format, startPos });
+  }
+  return {
+    atoms: [
+      { id: 1, element: 'C', pos: [300, 200], charge: 0 },
+      { id: 2, element: 'C', pos: [340, 225], charge: 0 },
+    ],
+    bonds: [{ id: 1, source: 1, target: 2, bond_type: 'Single' }],
+  };
+}
+
+export async function exportFormat(mol: Molecule, format: string): Promise<string> {
+  if (isTauri) {
+    return await invoke<string>('export_format', { mol, format });
+  }
+  return `Fallback text export for ${format}`;
+}
+
+export async function copyAsFormat(
+  mol: Molecule,
+  format: string,
+  selectedAtoms?: number[],
+  selectedBonds?: number[]
+): Promise<string> {
+  if (isTauri) {
+    return await invoke<string>('copy_as_format', {
+      mol,
+      format,
+      selectedAtoms,
+      selectedBonds,
+    });
+  }
+  return `SMILES_or_CDXML_fallback_${format}`;
+}
+
+export async function exportBinaryFormat(mol: Molecule, format: string): Promise<Uint8Array> {
+  if (isTauri) {
+    const bytes = await invoke<number[]>('export_binary_format', { mol, format });
+    return new Uint8Array(bytes);
+  }
+  return new Uint8Array([0, 1, 2, 3]);
+}
+
+export async function importBinaryFormat(bytes: Uint8Array, format: string): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('import_binary_format', {
+      bytes: Array.from(bytes),
+      format,
+    });
+  }
+  throw new Error('Binary import requires Tauri backend');
+}
+
+export async function loadPreset(name: string): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('load_preset', { name });
+  }
+  return {
+    atoms: [
+      { id: 1, element: 'C', pos: [300, 200], charge: 0 },
+      { id: 2, element: 'C', pos: [340, 225], charge: 0 },
+      { id: 3, element: 'C', pos: [340, 275], charge: 0 },
+      { id: 4, element: 'C', pos: [300, 300], charge: 0 },
+      { id: 5, element: 'C', pos: [260, 275], charge: 0 },
+      { id: 6, element: 'C', pos: [260, 225], charge: 0 },
+    ],
+    bonds: [
+      { id: 1, source: 1, target: 2, bond_type: 'Double' },
+      { id: 2, source: 2, target: 3, bond_type: 'Single' },
+      { id: 3, source: 3, target: 4, bond_type: 'Double' },
+      { id: 4, source: 4, target: 5, bond_type: 'Single' },
+      { id: 5, source: 5, target: 6, bond_type: 'Double' },
+      { id: 6, source: 6, target: 1, bond_type: 'Single' },
+    ],
+  };
+}
+
+export async function alignMoleculeAtoms(
+  mol: Molecule,
+  atomIds: number[],
+  mode: string
+): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('align_molecule_atoms', {
+      mol,
+      atomIds,
+      mode,
+    });
+  }
+  return mol;
+}
+
+export async function distributeMoleculeAtoms(
+  mol: Molecule,
+  atomIds: number[],
+  mode: string
+): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('distribute_molecule_atoms', {
+      mol,
+      atomIds,
+      mode,
+    });
+  }
+  return mol;
+}
+
+export async function rotateMoleculeAtoms(
+  mol: Molecule,
+  atomIds?: number[],
+  angleRad: number = Math.PI / 2
+): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('rotate_molecule_atoms', {
+      mol,
+      atomIds,
+      angleRad,
+    });
+  }
+  return mol;
+}
+
+export async function flipMoleculeAtoms(
+  mol: Molecule,
+  atomIds?: number[],
+  horizontal: boolean = true
+): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('flip_molecule_atoms', {
+      mol,
+      atomIds,
+      horizontal,
+    });
+  }
+  return mol;
+}
+
+export async function stampFunctionalGroup(
+  mol: Molecule,
+  group: string,
+  center?: [number, number],
+  bondLength?: number
+): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('stamp_functional_group', {
+      mol,
+      group,
+      center,
+      bondLength,
+    });
+  }
+  return mol;
+}
+
+export async function loadBenchmarkDataset(name: string): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('load_benchmark_dataset', { name });
+  }
+  return { atoms: [], bonds: [] };
+}
+
+export interface WorkspaceNode {
+  id: string;
+  name: string;
+  path: string;
+  type: 'file' | 'folder';
+  parent_id: string | null;
+  format?: string;
+  size?: number;
+  children?: WorkspaceNode[];
+}
+
+export interface LoadedChemicalFile {
+  file_path: string;
+  file_name: string;
+  format: string;
+  molecule: Molecule;
+  atom_count: number;
+  bond_count: number;
+}
+
+export async function openFolderDialog(): Promise<string | null> {
+  if (isTauri) {
+    return await invoke<string | null>('open_folder_dialog');
+  }
+  return null;
+}
+
+export async function openFileDialog(): Promise<string | null> {
+  if (isTauri) {
+    return await invoke<string | null>('open_file_dialog');
+  }
+  return null;
+}
+
+export async function saveFileDialog(defaultName?: string): Promise<string | null> {
+  if (isTauri) {
+    return await invoke<string | null>('save_file_dialog', { defaultName });
+  }
+  return null;
+}
+
+export async function readWorkspaceDirectory(dirPath: string, maxDepth?: number): Promise<WorkspaceNode> {
+  if (isTauri) {
+    return await invoke<WorkspaceNode>('read_workspace_directory', { dirPath, maxDepth });
+  }
+  throw new Error('Reading directory requires Tauri backend');
+}
+
+export async function readChemicalFile(filePath: string): Promise<LoadedChemicalFile> {
+  if (isTauri) {
+    return await invoke<LoadedChemicalFile>('read_chemical_file', { filePath });
+  }
+  throw new Error('Reading chemical file requires Tauri backend');
+}
+
+export async function saveChemicalFile(filePath: string, mol: Molecule, format: string): Promise<number> {
+  if (isTauri) {
+    return await invoke<number>('save_chemical_file', { filePath, mol, format });
+  }
+  throw new Error('Saving chemical file requires Tauri backend');
+}
+
+export async function createWorkspaceItem(parentPath: string, name: string, isDir: boolean): Promise<WorkspaceNode> {
+  if (isTauri) {
+    return await invoke<WorkspaceNode>('create_workspace_item', { parentPath, name, isDir });
+  }
+  throw new Error('Creating workspace item requires Tauri backend');
+}
+
+export async function deleteWorkspaceItem(path: string): Promise<void> {
+  if (isTauri) {
+    await invoke<void>('delete_workspace_item', { path });
+    return;
+  }
+}
+
+export async function renameWorkspaceItem(oldPath: string, newPath: string): Promise<string> {
+  if (isTauri) {
+    return await invoke<string>('rename_workspace_item', { oldPath, newPath });
+  }
+  return newPath;
+}
+
+export async function syncMenuChecked(id: string, checked: boolean): Promise<void> {
+  if (isTauri) {
+    try {
+      await invoke('sync_menu_item_checked', { id, checked });
+    } catch {
+      // Ignored if menu item is not checkable or not in desktop mode
+    }
+  }
+}
+
+

@@ -295,13 +295,12 @@ pub fn read_xcdx_package(bytes: &[u8]) -> Result<XcdxPackage, String> {
                 }
             }
             _ => {
-                if name.starts_with("analytics/") && (name.ends_with(".jdx") || name.ends_with(".dx")) {
-                    if let Ok(text) = String::from_utf8(content.clone()) {
+                if name.starts_with("analytics/") && (name.ends_with(".jdx") || name.ends_with(".dx"))
+                    && let Ok(text) = String::from_utf8(content.clone()) {
                         let key = name.strip_prefix("analytics/").unwrap_or(&name).to_string();
                         spectra.insert(key, text);
                         continue;
                     }
-                }
                 // Preserve unrecognized file for forward compatibility
                 unrecognized_files.insert(name, content);
             }

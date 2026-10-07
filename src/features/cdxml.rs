@@ -125,12 +125,6 @@ pub fn cdxml_to_molecule(xml: &str) -> Result<Molecule, String> {
                         } else {
                             Element::from_symbol(elem_str).unwrap_or(Element::C)
                         }
-                    } else if let Some(nodetype) = attrs.get("NodeType") {
-                        if nodetype == "GenericNickname" || nodetype == "Fragment" {
-                            Element::C
-                        } else {
-                            Element::C
-                        }
                     } else {
                         Element::C
                     };
@@ -167,9 +161,9 @@ pub fn cdxml_to_molecule(xml: &str) -> Result<Molecule, String> {
             }
             "b" => {
                 // Bond
-                if let (Some(b_str), Some(e_str)) = (attrs.get("B"), attrs.get("E")) {
-                    if let (Ok(old_b), Ok(old_e)) = (b_str.parse::<usize>(), e_str.parse::<usize>()) {
-                        if let (Some(&src), Some(&tgt)) = (id_map.get(&old_b), id_map.get(&old_e)) {
+                if let (Some(b_str), Some(e_str)) = (attrs.get("B"), attrs.get("E"))
+                    && let (Ok(old_b), Ok(old_e)) = (b_str.parse::<usize>(), e_str.parse::<usize>())
+                        && let (Some(&src), Some(&tgt)) = (id_map.get(&old_b), id_map.get(&old_e)) {
                             let order_val = attrs.get("Order").map(|s| s.as_str()).unwrap_or("1");
                             let display_val = attrs.get("Display").map(|s| s.as_str()).unwrap_or("Solid");
 
@@ -186,8 +180,6 @@ pub fn cdxml_to_molecule(xml: &str) -> Result<Molecule, String> {
 
                             mol.add_bond(src, tgt, bond_type);
                         }
-                    }
-                }
             }
             _ => {}
         }

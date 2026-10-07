@@ -1,0 +1,205 @@
+@import "tailwindcss";
+@import "dockview/dist/styles/dockview.css";
+
+/* Modern ChemDraw Desktop Pure White Theme */
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+/* Custom sleek light scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Dockview ChemDraw Light Styling Tokens */
+.dockview-theme-light {
+  --dv-background-color: #ffffff;
+  --dv-group-view-background-color: #ffffff;
+  --dv-drag-over-background-color: rgba(2, 132, 199, 0.16);
+  --dv-drag-over-border-color: #0284c7;
+  --dv-edge-dock-indicator-color: #0284c7;
+  --dv-separator-border: #e2e8f0;
+  --dv-tab-active-background: #ffffff;
+  --dv-tab-inactive-background: #f8fafc;
+  --dv-tab-active-foreground: #0284c7;
+  --dv-tab-inactive-foreground: #64748b;
+  --dv-tabs-and-actions-container-background-color: #f1f5f9;
+}
+
+/* Support smooth pointer dragging */
+.dv-tab,
+.dockview-tab,
+.dv-tab-action,
+[draggable="true"] {
+  cursor: grab !important;
+}
+
+.dv-tab:active,
+.dockview-tab:active,
+[draggable="true"]:active {
+  cursor: grabbing !important;
+}
+
+/* Clear visual feedback for dockview tabs */
+.dockview-theme-light .dv-tab {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 0 10px;
+  height: 28px;
+  line-height: 28px;
+  border-right: 1px solid #e2e8f0;
+  transition: all 0.15s ease;
+}
+
+.dockview-theme-light .dv-tab:hover {
+  background-color: #ffffff;
+  color: #0284c7;
+}
+
+.dockview-theme-light .dv-tab-active {
+  font-weight: 600;
+  background-color: #ffffff !important;
+  border-top: 2px solid #0284c7;
+}
+
+.dockview-theme-light .dv-tabs-and-actions-container {
+  height: 28px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Hide dropdown down arrow at the end of tab containers (Tab overflow down arrow) */
+.dv-tabs-overflow-dropdown-default,
+.dv-right-actions-container,
+.dv-tabs-and-actions-container .dv-actions-container,
+.dockview-theme-light .dv-right-actions-container,
+.dockview-theme-light .dv-tabs-overflow-dropdown-default {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Bottom panel tabs (Problems, NMR, Terminal) and Canvas Editor have NO close button (VS Code CAD standard) */
+.dockview-theme-light .dv-tab[data-tab-panel-id="nmr_1"] .dv-default-tab-action,
+.dockview-theme-light .dv-tab[data-tab-panel-id="problems_1"] .dv-default-tab-action,
+.dockview-theme-light .dv-tab[data-tab-panel-id="terminal_1"] .dv-default-tab-action,
+.dockview-theme-light .dv-tab[data-tab-panel-id="canvas_1"] .dv-default-tab-action,
+.dockview-theme-light .dv-tab[data-tab-panel-id="explorer_1"] .dv-default-tab-action,
+.dockview-theme-light .dv-tab[data-tab-panel-id="inspector_1"] .dv-default-tab-action {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Enable smooth horizontal scrolling for tabs container when hovered with mouse wheel */
+.dv-tabs-container {
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.dv-tabs-container::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* Clear drop target preview during drag */
+.dockview-theme-light .dv-drop-target-anchor {
+  background-color: rgba(2, 132, 199, 0.18) !important;
+  border: 1.5px solid #0284c7 !important;
+}
+
+/* Smooth sashes / split dividers */
+.dockview-theme-light .dv-sash {
+  transition: background-color 0.2s ease;
+}
+.dockview-theme-light .dv-sash:hover,
+.dockview-theme-light .dv-sash.dv-sash-active {
+  background-color: #0284c7 !important;
+}
+
+/* Dockview Tab Context Menu (Light Clean CAD Theme) */
+.dv-context-menu {
+  min-width: 190px !important;
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
+  padding: 5px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  z-index: 99999 !important;
+}
+
+.dv-context-menu-item {
+  height: 28px !important;
+  padding: 0 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #334155 !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  transition: all 0.12s ease !important;
+}
+
+.dv-context-menu-item:hover {
+  background-color: #f1f5f9 !important;
+  color: #0284c7 !important;
+  font-weight: 600 !important;
+}
+
+.dv-context-menu-item.dv-context-menu-item--disabled {
+  opacity: 0.4 !important;
+  color: #94a3b8 !important;
+  cursor: not-allowed !important;
+  background-color: transparent !important;
+}
+
+.dv-context-menu-separator {
+  height: 1px !important;
+  background-color: #f1f5f9 !important;
+  margin: 4px 2px !important;
+}
+
+.dv-context-menu-rename {
+  padding: 6px 8px !important;
+}
+
+.dv-context-menu-rename-input {
+  width: 100% !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+  padding: 5px 8px !important;
+  font-size: 12px !important;
+  color: #0f172a !important;
+  background-color: #f8fafc !important;
+  outline: none !important;
+}
+
+.dv-context-menu-rename-input:focus {
+  border-color: #0284c7 !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2) !important;
+}
+

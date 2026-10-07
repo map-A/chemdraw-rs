@@ -1,0 +1,226 @@
+import React, { useState } from 'react';
+import { useMoleculeStore } from '../../store/moleculeStore';
+import { Type, X, Check, BookOpen } from 'lucide-react';
+import type { FontSettings } from '../../types/chem';
+
+const FONT_FAMILIES = [
+  { name: 'Arial', desc: 'ACS Publication Standard (ACS 默认无衬线体)', sample: 'Arial' },
+  { name: 'Helvetica', desc: 'Wiley / Nature Classic (经典无衬线体)', sample: 'Helvetica, Arial, sans-serif' },
+  { name: 'Times New Roman', desc: 'RSC Academic Serif (英国皇家化学会衬线体)', sample: 'Times New Roman, serif' },
+  { name: 'Inter', desc: 'Modern High-Legibility (现代高对比度排版体)', sample: 'Inter, sans-serif' },
+  { name: 'Courier New', desc: 'Monospace Code / InChI (等宽结构体)', sample: 'Courier New, monospace' },
+  { name: 'Georgia', desc: 'Elegant Editorial (典雅衬线体)', sample: 'Georgia, serif' },
+];
+
+const JOURNAL_PRESETS: { name: string; label: string; font: Partial<FontSettings> }[] = [
+  { name: 'acs', label: 'ACS 1996 (10 pt Arial)', font: { family: 'Arial', size: 10, bold: false, italic: false } },
+  { name: 'rsc', label: 'RSC Standard (9 pt Times)', font: { family: 'Times New Roman', size: 9, bold: false, italic: false } },
+  { name: 'wiley', label: 'Wiley (10 pt Helvetica)', font: { family: 'Helvetica', size: 10, bold: false, italic: false } },
+  { name: 'nature', label: 'Nature (8 pt Arial)', font: { family: 'Arial', size: 8, bold: false, italic: false } },
+];
+
+export const FontManagerModal: React.FC = () => {
+  const store = useMoleculeStore();
+  const [font, setFont] = useState<FontSettings>({ ...store.currentFont });
+
+  if (!store.isFontManagerOpen) return null;
+
+  const handleApply = () => {
+    store.setCurrentFont(font);
+    store.setFontManagerOpen(false);
+  };
+
+  const hasSelection = store.selectedAtomIds.size > 0;
+
+  return (
+    <div className="fixed inset-0 z-[99999] bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        {/* Header */}
+        <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 bg-indigo-100 text-indigo-700 rounded-lg">
+              <Type className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-slate-800">Font & Typography Manager (字体管理器)</h2>
+              <p className="text-[11px] text-slate-500">配置化学原子符号、电荷角标与出版级排版规范</p>
+            </div>
+          </div>
+          <button
+            onClick={() => store.setFontManagerOpen(false)}
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+          {/* Journal Presets Quick Apply */}
+          <div>
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+              <span>Publisher Journal Specifications (期刊排版规范预设)</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {JOURNAL_PRESETS.map(preset => (
+                <button
+                  key={preset.name}
+                  onClick={() => setFont(prev => ({ ...prev, ...preset.font }))}
+                  className="p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-300 text-left transition-all group"
+                >
+                  <div className="text-xs font-semibold text-slate-800 group-hover:text-sky-600 transition-colors">
+                    {preset.label}
+                  </div>
+                  <div className="text-[10px] text-slate-500">符合出版审核字体标准</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Font Family Selection */}
+          <div>
+            <div className="text-xs font-bold text-slate-700 mb-2">Font Family (字体族)</div>
+            <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+              {FONT_FAMILIES.map(item => {
+                const isSelected = font.family.toLowerCase() === item.name.toLowerCase();
+                return (
+                  <button
+                    key={item.name}
+                    onClick={() => setFont(prev => ({ ...prev, family: item.name }))}
+                    className={`w-full p-2.5 rounded-lg border text-left flex items-center justify-between transition-all ${
+                      isSelected
+                        ? 'border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-400/20'
+                        : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50'
+                    }`}
+                  >
+                    <div>
+                      <div className="text-xs font-bold text-slate-800" style={{ fontFamily: item.sample }}>
+                        {item.name}
+                      </div>
+                      <div className="text-[10px] text-slate-500">{item.desc}</div>
+                    </div>
+                    {isSelected && <Check className="w-4 h-4 text-indigo-600 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Size & Weight Controls */}
+          <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 border border-slate-200 rounded-lg">
+            <div>
+              <label className="text-[11px] font-bold text-slate-600 block mb-1.5">
+                Font Size (字号大小): <span className="text-indigo-600">{font.size} pt</span>
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="range"
+                  min="8"
+                  max="32"
+                  value={font.size}
+                  onChange={e => setFont(prev => ({ ...prev, size: Number(e.target.value) }))}
+                  className="flex-1 accent-indigo-600 cursor-pointer"
+                />
+                <input
+                  type="number"
+                  min="8"
+                  max="48"
+                  value={font.size}
+                  onChange={e => setFont(prev => ({ ...prev, size: Number(e.target.value) }))}
+                  className="w-14 px-2 py-1 text-xs border border-slate-200 rounded font-semibold text-center bg-white"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold text-slate-600 block mb-1.5">Style Modifiers (样式变体)</label>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setFont(prev => ({ ...prev, bold: !prev.bold }))}
+                  className={`flex-1 py-1 px-2 rounded border text-xs font-bold transition-colors ${
+                    font.bold ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'
+                  }`}
+                >
+                  B (粗体)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFont(prev => ({ ...prev, italic: !prev.italic }))}
+                  className={`flex-1 py-1 px-2 rounded border text-xs italic font-serif transition-colors ${
+                    font.italic ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'
+                  }`}
+                >
+                  I (斜体)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFont(prev => ({ ...prev, subscript: !prev.subscript, superscript: false }))}
+                  className={`flex-1 py-1 px-2 rounded border text-xs transition-colors ${
+                    font.subscript ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'
+                  }`}
+                  title="Subscript (下标)"
+                >
+                  X₂
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFont(prev => ({ ...prev, superscript: !prev.superscript, subscript: false }))}
+                  className={`flex-1 py-1 px-2 rounded border text-xs transition-colors ${
+                    font.superscript ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'
+                  }`}
+                  title="Superscript (上标)"
+                >
+                  X²
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Live Preview Card */}
+          <div>
+            <div className="text-xs font-bold text-slate-700 mb-1.5">Live Chemistry Rendering (排版实时预览)</div>
+            <div className="p-4 bg-slate-900 text-white rounded-lg border border-slate-800 flex flex-col items-center justify-center gap-1.5 shadow-inner min-h-[72px]">
+              <div
+                style={{
+                  fontFamily: font.family,
+                  fontSize: `${font.size * 1.5}px`,
+                  fontWeight: font.bold ? 'bold' : 'normal',
+                  fontStyle: font.italic ? 'italic' : 'normal',
+                }}
+                className="text-emerald-400 tracking-wide select-text"
+              >
+                CH₃-CH₂-OH &nbsp; (Ethanol)
+              </div>
+              <div className="text-[10px] text-slate-400 font-mono">
+                {font.family} • {font.size}pt • {font.bold ? 'Bold' : 'Regular'} {font.italic ? '• Italic' : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="px-5 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
+          <div className="text-[11px] text-slate-500">
+            {hasSelection ? '已选择原子，点击立即应用新字体样式' : '未选择原子，将设为当前默认字体'}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => store.setFontManagerOpen(false)}
+              className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
+            >
+              Cancel (取消)
+            </button>
+            <button
+              onClick={handleApply}
+              className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition-colors shadow-xs"
+            >
+              Apply Font (应用字体)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

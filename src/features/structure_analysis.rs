@@ -2,7 +2,9 @@ use crate::chem::element::Element;
 use crate::chem::molecule::Molecule;
 use std::collections::BTreeMap;
 
-#[derive(Debug, Clone)]
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChemicalPropertyReport {
     pub formula: String,
     pub molecular_weight: f64,
@@ -43,17 +45,16 @@ pub fn analyze_structure(mol: &Molecule) -> ChemicalPropertyReport {
 
     if total_implicit_h > 0 {
         *elem_counts.entry("H").or_insert(0) += total_implicit_h;
-        exact_mass += (total_implicit_h as f64) * 1.007825;
+        exact_mass += (total_implicit_h as f64) * Element::H.monoisotopic_mass();
     }
 
     // Elemental Analysis mass percentages
     let mut elemental_analysis = Vec::new();
     if mw > 0.0 {
         for (&sym, &count) in &elem_counts {
-            let elem_weight = match Element::from_symbol(sym) {
-                Some(e) => e.atomic_weight(),
-                None => 1.008,
-            };
+            let elem_weight = Element::from_symbol(sym)
+                .map(|e| e.atomic_weight())
+                .unwrap_or_else(|| Element::H.atomic_weight());
             let percentage = ((count as f64 * elem_weight) / mw) * 100.0;
             elemental_analysis.push((sym.to_string(), percentage));
         }
@@ -65,25 +66,6 @@ pub fn analyze_structure(mol: &Molecule) -> ChemicalPropertyReport {
         exact_mass,
         elemental_analysis,
         valence_warnings: warnings,
-    }
-}
-
-impl Element {
-    /// Monoisotopic mass of the most abundant natural isotope
-    pub fn monoisotopic_mass(&self) -> f64 {
-        match self {
-            Element::H => 1.007825,
-            Element::C => 12.000000,
-            Element::N => 14.003074,
-            Element::O => 15.994915,
-            Element::F => 18.998403,
-            Element::P => 30.973762,
-            Element::S => 31.972071,
-            Element::Cl => 34.968853,
-            Element::Br => 78.918338,
-            Element::I => 126.904473,
-            _ => self.atomic_weight(),
-        }
     }
 }
 

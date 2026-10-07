@@ -1,18 +1,7 @@
-use chemdraw_rs::gui::ChemDrawApp;
-use eframe::egui;
-
-fn main() -> eframe::Result {
-    let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_inner_size([1180.0, 780.0])
-            .with_title("ChemDraw-RS - Chemical Structure Editor (wgpu Powered)"),
-        wgpu_options: eframe::egui_wgpu::WgpuConfiguration::default(),
-        ..Default::default()
-    };
-
-    eframe::run_native(
-        "ChemDraw-RS",
-        options,
-        Box::new(|cc| Ok(Box::new(ChemDrawApp::new(cc)))),
-    )
+fn main() {
+    println!("===============================================================");
+    println!(" ChemDraw-RS High-Performance Chemical Core Kernel");
+    println!(" Powered by WGPU & Rust 2024 Edition");
+    println!(" To launch desktop application: pnpm --prefix frontend dev / pnpm tauri:dev");
+    println!("===============================================================");
 }

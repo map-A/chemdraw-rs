@@ -1,7 +1,9 @@
 use crate::chem::element::Element;
 use crate::chem::molecule::Molecule;
 
-#[derive(Debug, Clone)]
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NmrPeak {
     pub shift_ppm: f32,
     pub intensity: f32,
@@ -9,7 +11,7 @@ pub struct NmrPeak {
     pub assignment: String,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NmrSpectrumResult {
     pub nucleus: &'static str,
     pub frequency_mhz: f32,
@@ -46,8 +48,8 @@ pub fn predict_1h_nmr(mol: &Molecule) -> NmrSpectrumResult {
                 None
             };
 
-            if let Some(nid) = neighbor_id {
-                if let Some(neighbor) = mol.get_atom(nid) {
+            if let Some(nid) = neighbor_id
+                && let Some(neighbor) = mol.get_atom(nid) {
                     if neighbor.element == Element::O {
                         connected_to_oxygen = true;
                     }
@@ -58,7 +60,6 @@ pub fn predict_1h_nmr(mol: &Molecule) -> NmrSpectrumResult {
                         connected_to_aromatic = true;
                     }
                 }
-            }
         }
 
         if atom.element == Element::O {

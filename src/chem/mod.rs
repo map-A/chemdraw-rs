@@ -9,7 +9,7 @@ pub mod style;
 
 pub use atom::Atom;
 pub use bond::{Bond, BondType};
-pub use element::Element;
+pub use element::{get_periodic_table, Element, ElementInfo};
 pub use gpu_types::{GpuCameraUniform, GpuDrawIndexedIndirectArgs, HLODLevel, PackedAtomGpu, PackedBondGpu, SpatialTileCluster};
 pub use molecule::Molecule;
 pub use smiles::{molecule_to_smiles, smiles_to_molecule};

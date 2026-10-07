@@ -45,6 +45,7 @@ pub fn molecule_to_smiles(mol: &Molecule) -> String {
     smiles_parts.join(".")
 }
 
+#[allow(clippy::too_many_arguments, clippy::only_used_in_recursion)]
 fn dfs_write_smiles(
     mol: &Molecule,
     current_atom_id: usize,

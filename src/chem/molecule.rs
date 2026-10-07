@@ -1,6 +1,7 @@
 use super::atom::Atom;
 use super::bond::{Bond, BondType};
 use super::element::Element;
+use super::gpu_types::{PackedAtomGpu, PackedBondGpu};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -232,11 +233,7 @@ impl Molecule {
             return 0;
         }
         let std_val = atom.element.standard_valence();
-        if used_valence < std_val {
-            std_val - used_valence
-        } else {
-            0
-        }
+        std_val.saturating_sub(used_valence)
     }
 
     /// Calculate implicit hydrogens for standard neutral elements
@@ -456,13 +453,11 @@ impl Molecule {
         // Include explicitly selected bonds or bonds connecting selected atoms
         let selected_bonds_set: HashSet<usize> = bond_ids.iter().copied().collect();
         for bond in &self.bonds {
-            if selected_bonds_set.contains(&bond.id)
-                || (atom_ids.contains(&bond.source) && atom_ids.contains(&bond.target))
-            {
-                if let (Some(&new_src), Some(&new_tgt)) = (id_map.get(&bond.source), id_map.get(&bond.target)) {
+            if (selected_bonds_set.contains(&bond.id)
+                || (atom_ids.contains(&bond.source) && atom_ids.contains(&bond.target)))
+                && let (Some(&new_src), Some(&new_tgt)) = (id_map.get(&bond.source), id_map.get(&bond.target)) {
                     sub.add_bond(new_src, new_tgt, bond.bond_type);
                 }
-            }
         }
 
         sub
@@ -487,11 +482,10 @@ impl Molecule {
         }
 
         for bond in &other.bonds {
-            if let (Some(&new_src), Some(&new_tgt)) = (id_map.get(&bond.source), id_map.get(&bond.target)) {
-                if let Some(new_b_id) = self.add_bond(new_src, new_tgt, bond.bond_type) {
+            if let (Some(&new_src), Some(&new_tgt)) = (id_map.get(&bond.source), id_map.get(&bond.target))
+                && let Some(new_b_id) = self.add_bond(new_src, new_tgt, bond.bond_type) {
                     new_bonds.push(new_b_id);
                 }
-            }
         }
 
         (new_atoms, new_bonds)
@@ -505,6 +499,50 @@ impl Molecule {
                 && !atom_ids.contains(&b.source)
                 && !atom_ids.contains(&b.target)
         });
+    }
+
+    /// Pack atoms into 16-byte aligned WGPU instance buffer entries
+    pub fn pack_gpu_atoms(&self) -> Vec<PackedAtomGpu> {
+        self.atoms
+            .iter()
+            .map(|a| {
+                let elem_id = a.element.atomic_number();
+                let (r, g, b) = a.element.cpk_color();
+                let color = ((r as u32) << 24) | ((g as u32) << 16) | ((b as u32) << 8) | 0xFF;
+                PackedAtomGpu {
+                    position: a.pos,
+                    element_id: elem_id,
+                    flags: if a.charge != 0 { 4 } else { 0 },
+                    cluster_id: 0,
+                    packed_color: color,
+                }
+            })
+            .collect()
+    }
+
+    /// Pack bonds into 16-byte aligned WGPU instance buffer entries
+    pub fn pack_gpu_bonds(&self) -> Vec<PackedBondGpu> {
+        self.bonds
+            .iter()
+            .map(|b| {
+                let b_type = match b.bond_type {
+                    BondType::Single => 1,
+                    BondType::Double => 2,
+                    BondType::Triple => 3,
+                    BondType::Wedge => 4,
+                    BondType::Hash => 5,
+                    BondType::Aromatic => 6,
+                };
+                PackedBondGpu {
+                    source_id: b.source as u32,
+                    target_id: b.target as u32,
+                    bond_type: b_type,
+                    flags: 0,
+                    _padding: 0,
+                    packed_color: 0x1E293BFF,
+                }
+            })
+            .collect()
     }
 }
 

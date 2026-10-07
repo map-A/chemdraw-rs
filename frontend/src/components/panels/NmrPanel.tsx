@@ -1,0 +1,130 @@
+import React, { useState } from 'react';
+import { useMoleculeStore } from '../../store/moleculeStore';
+import { Activity } from 'lucide-react';
+
+export const NmrPanel: React.FC = () => {
+  const store = useMoleculeStore();
+  const [nucleus, setNucleus] = useState<'1H' | '13C'>('1H');
+
+  const spectrum = nucleus === '1H' ? store.nmr1H : store.nmr13C;
+
+  return (
+    <div className="h-full bg-white flex flex-col p-3 overflow-y-auto select-none text-xs text-slate-700">
+      <div className="flex items-center justify-between mb-3">
+        <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <Activity className="w-3.5 h-3.5 text-sky-600" />
+          <span>NMR Spectroscopy (核磁波谱)</span>
+        </div>
+
+        {/* Nucleus Selector (1H vs 13C) */}
+        <div className="flex bg-slate-100 p-0.5 rounded border border-slate-200">
+          <button
+            className={`px-2 py-0.5 rounded font-mono text-[11px] transition-colors ${
+              nucleus === '1H' ? 'bg-sky-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
+            }`}
+            onClick={() => setNucleus('1H')}
+          >
+            ¹H NMR
+          </button>
+          <button
+            className={`px-2 py-0.5 rounded font-mono text-[11px] transition-colors ${
+              nucleus === '13C' ? 'bg-sky-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
+            }`}
+            onClick={() => setNucleus('13C')}
+          >
+            ¹³C NMR
+          </button>
+        </div>
+      </div>
+
+      {spectrum ? (
+        <div className="space-y-4">
+          {/* Simulated Spectrum Stick Plot */}
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 shadow-xs">
+            <div className="flex justify-between items-center text-[11px] text-slate-500 mb-2 font-medium">
+              <span>Simulated Shift (ppm)</span>
+              <span className="font-mono text-[10px] text-slate-600">{spectrum.frequency_mhz} MHz</span>
+            </div>
+
+            {/* Spectrum canvas / svg */}
+            <div className="h-32 w-full bg-white rounded border border-slate-200 relative flex items-end px-4 pb-4 overflow-hidden">
+              {/* Baseline */}
+              <div className="absolute left-0 right-0 bottom-4 h-[1px] bg-slate-400" />
+
+              {/* Peak sticks */}
+              {spectrum.peaks.map((peak, idx) => {
+                const maxPpm = nucleus === '1H' ? 14 : 220;
+                const leftPct = ((maxPpm - peak.shift_ppm) / maxPpm) * 90 + 5;
+                const heightPct = Math.min(Math.max((peak.intensity / 6) * 75, 20), 85);
+
+                return (
+                  <div
+                    key={idx}
+                    className="absolute group flex flex-col items-center"
+                    style={{ left: `${leftPct}%`, bottom: '16px' }}
+                  >
+                    {/* Tooltip on hover */}
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full mb-1 bg-slate-900 text-white text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap shadow-lg border border-slate-700 pointer-events-none z-10 font-mono">
+                      {peak.shift_ppm.toFixed(2)} ppm ({peak.assignment})
+                    </div>
+                    {/* Peak line */}
+                    <div
+                      className="w-[2px] bg-sky-600 group-hover:bg-sky-400 transition-colors"
+                      style={{ height: `${heightPct}px` }}
+                    />
+                  </div>
+                );
+              })}
+
+              {/* Axis ticks */}
+              <div className="absolute bottom-0 left-4 right-4 flex justify-between text-[9px] text-slate-500 font-mono">
+                <span>{nucleus === '1H' ? '14 ppm' : '220 ppm'}</span>
+                <span>{nucleus === '1H' ? '7 ppm' : '110 ppm'}</span>
+                <span>0 ppm (TMS)</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Peak Assignment Table */}
+          <div>
+            <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+              Peak Assignments ({spectrum.peaks.length})
+            </div>
+            <div className="bg-slate-50 border border-slate-200 rounded-lg overflow-hidden shadow-xs">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="bg-slate-100 border-b border-slate-200 text-[10px] text-slate-500 font-bold uppercase">
+                    <th className="py-1.5 px-2.5">Shift</th>
+                    <th className="py-1.5 px-2">Split</th>
+                    <th className="py-1.5 px-2.5">Assignment</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 font-mono text-slate-700">
+                  {spectrum.peaks.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="py-4 text-center text-slate-400 font-sans">
+                        No NMR active nuclei in structure
+                      </td>
+                    </tr>
+                  ) : (
+                    spectrum.peaks.map((p, i) => (
+                      <tr key={i} className="hover:bg-slate-100 transition-colors">
+                        <td className="py-1.5 px-2.5 font-bold text-sky-700">
+                          {p.shift_ppm.toFixed(2)}
+                        </td>
+                        <td className="py-1.5 px-2 text-slate-500">{p.splitting}</td>
+                        <td className="py-1.5 px-2.5 text-slate-800 font-sans">{p.assignment}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="text-slate-400 py-8 text-center">Calculating spectrum...</div>
+      )}
+    </div>
+  );
+};
