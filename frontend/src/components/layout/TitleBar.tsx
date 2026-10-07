@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  FileText,
+  Search,
+  ChevronLeft,
+  ChevronRight,
   PanelLeft,
   PanelRight,
   PanelBottom,
@@ -80,43 +82,82 @@ export const TitleBar: React.FC = () => {
       className="h-10 bg-slate-100 border-b border-slate-200 flex items-center justify-between px-3 select-none text-xs text-slate-700 shadow-xs shrink-0 z-30"
       style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
     >
-      {/* Left side: Window Traffic Lights spacing + App Brand */}
+      {/* Left side: Window Traffic Lights spacing + Golden Logo */}
       <div className="flex items-center gap-2" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
         {/* macOS native traffic lights reserve area */}
         <div className="w-[72px] h-full shrink-0" />
 
-        <div className="flex items-center gap-1.5 font-bold text-sky-600 mr-2">
+        <div className="flex items-center p-0.5 rounded hover:bg-slate-200/50 transition-colors" title="ChemDraw-RS">
           <img src="/golden-logo.svg" alt="ChemDraw-RS" className="w-4 h-4 object-contain shrink-0" />
-          <span className="tracking-tight text-slate-800">ChemDraw</span>
-          <span className="text-[10px] bg-sky-100 text-sky-700 px-1 py-0.2 rounded font-mono font-semibold">rs</span>
         </div>
       </div>
 
-      {/* Middle: Document Title / Breadcrumb (macOS style document title with proxy icon) */}
-      <div className="flex items-center gap-1.5 text-slate-600 font-medium truncate max-w-sm">
-        <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-        <span className="text-slate-800 font-semibold truncate">{store.currentFileName}</span>
-        {store.activeDoc?.isDirty && (
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" title="未保存更改" />
-        )}
+      {/* Middle: History Navigation (Back / Forward) + VS Code Command Center */}
+      <div
+        className="flex items-center gap-1.5 flex-1 max-w-xl mx-4 justify-center"
+        style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+      >
+        {/* Navigation Arrows: Back & Forward for Document History */}
+        <div className="flex items-center gap-0.5 shrink-0">
+          <button
+            onClick={() => store.navigateDocBack()}
+            disabled={!store.canNavigateDocBack()}
+            className={`p-1 rounded transition-colors ${
+              store.canNavigateDocBack()
+                ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 active:bg-slate-300/70 cursor-pointer'
+                : 'text-slate-300 cursor-not-allowed opacity-40'
+            }`}
+            title="向后定位 (Navigate Back, ⌃-)"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => store.navigateDocForward()}
+            disabled={!store.canNavigateDocForward()}
+            className={`p-1 rounded transition-colors ${
+              store.canNavigateDocForward()
+                ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 active:bg-slate-300/70 cursor-pointer'
+                : 'text-slate-300 cursor-not-allowed opacity-40'
+            }`}
+            title="向前定位 (Navigate Forward, ⌃⇧-)"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* VS Code Command Center Search Widget */}
+        <div
+          onClick={() => {
+            toolbox.setActiveActivityTab('search');
+          }}
+          className="flex-1 max-w-md h-7 px-2.5 bg-slate-200/60 hover:bg-slate-200/90 border border-slate-300/70 hover:border-slate-400/80 rounded-md flex items-center justify-between gap-2 text-xs text-slate-600 cursor-pointer transition-all shadow-2xs group"
+          title="搜索画稿、化学结构或输入命令 (⌘P)"
+        >
+          <div className="flex items-center gap-1.5 min-w-0 flex-1 truncate">
+            <Search className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 shrink-0 transition-colors" />
+            {store.currentFileName ? (
+              <div className="flex items-center gap-1 min-w-0 truncate">
+                <span className="font-medium text-slate-800 truncate">{store.currentFileName}</span>
+                {store.activeDoc?.isDirty && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" title="未保存更改" />
+                )}
+                <span className="text-slate-400 font-normal truncate hidden sm:inline ml-1">- 搜索或输入命令</span>
+              </div>
+            ) : (
+              <span className="text-slate-400 truncate">搜索画稿、化学结构或输入命令...</span>
+            )}
+          </div>
+          <kbd className="text-[10px] font-mono text-slate-400 group-hover:text-slate-600 bg-slate-100 px-1 py-0.2 rounded border border-slate-300/50 shrink-0 transition-colors">
+            ⌘P
+          </kbd>
+        </div>
       </div>
 
-      {/* Right side: Window Metadata + VS Code Style Layout Controls */}
+      {/* Right side: VS Code Style Layout Controls */}
       <div
         className="flex items-center gap-2"
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
       >
-        {/* Metadata Badges */}
-        <div className="flex items-center gap-1 text-[11px] text-slate-500 font-mono hidden sm:flex">
-          <span className="bg-slate-200/70 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-semibold">
-            UTF-8
-          </span>
-          <span className="bg-slate-200/70 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-semibold">
-            CDXML 2D
-          </span>
-        </div>
-
-        <div className="h-4 w-px bg-slate-200/80 mx-0.5" />
 
         {/* VS Code Top-Right Layout Control Buttons */}
         <div className="flex items-center gap-0.5">

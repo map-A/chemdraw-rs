@@ -606,67 +606,7 @@ export const ExplorerPanel: React.FC = () => {
       }}
       className="h-full w-full bg-white flex flex-col select-none text-xs text-slate-700 overflow-hidden relative"
     >
-      {/* 1. Global Explorer Header */}
-      <div className="p-2 border-b border-slate-200/80 bg-slate-50/70 shrink-0 space-y-1.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <FolderOpen className="w-4 h-4 text-sky-600 shrink-0" />
-            <span
-              onClick={handleOpenFolder}
-              className="text-[11px] font-bold text-slate-800 tracking-wider truncate cursor-pointer hover:text-sky-600"
-              title={workspaceName ? `工作区: ${workspaceName}` : '点击打开本地文件夹 (Open Folder)'}
-            >
-              {workspaceName || '资源管理器 (EXPLORER)'}
-            </span>
-          </div>
-
-          {/* Action icons bar */}
-          <div className="flex items-center gap-0.5 shrink-0">
-            {workspaceName ? (
-              <>
-                <button
-                  onClick={() => handleNewFile()}
-                  className="p-1 rounded hover:bg-slate-200/70 text-slate-500 hover:text-slate-900 transition-colors"
-                  title="新建文件 (New File)"
-                >
-                  <FilePlus className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => handleNewFolder()}
-                  className="p-1 rounded hover:bg-slate-200/70 text-slate-500 hover:text-slate-900 transition-colors"
-                  title="新建文件夹 (New Folder)"
-                >
-                  <FolderPlus className="w-3.5 h-3.5" />
-                </button>
-              </>
-            ) : null}
-            <button
-              onClick={handleOpenFolder}
-              className="p-1 rounded hover:bg-slate-200/70 text-slate-500 hover:text-slate-900 transition-colors"
-              title="打开本地文件夹 (Open Folder...)"
-            >
-              <Folder className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => {
-                setCollapsed({
-                  openEditors: true,
-                  projectFiles: true,
-                  primitivesTree: true,
-                  overview: true,
-                });
-                setExpandedFolders({});
-              }}
-              className="p-1 rounded hover:bg-slate-200/70 text-slate-500 hover:text-slate-900 transition-colors"
-              title="折叠所有板块 (Collapse All)"
-            >
-              <ChevronsDownUp className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Scrollable Sections */}
+      {/* Scrollable Sections */}
       <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
         {/* Section 1: OPEN EDITORS (打开的文档) */}
         {sections.openEditors && (
@@ -757,7 +697,44 @@ export const ExplorerPanel: React.FC = () => {
               {workspaceName ? workspaceName : '未打开文件夹 (NO FOLDER OPENED)'}
             </span>
             {workspaceName ? (
-              <span className="text-[10px] text-slate-400 font-normal">工作区</span>
+              <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+                <button
+                  onClick={() => handleNewFile()}
+                  className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors"
+                  title="新建文件 (New File)"
+                >
+                  <FilePlus className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => handleNewFolder()}
+                  className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors"
+                  title="新建文件夹 (New Folder)"
+                >
+                  <FolderPlus className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={handleOpenFolder}
+                  className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors"
+                  title="切换工作区文件夹 (Open Folder...)"
+                >
+                  <Folder className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => {
+                    setCollapsed({
+                      openEditors: true,
+                      projectFiles: true,
+                      primitivesTree: true,
+                      overview: true,
+                    });
+                    setExpandedFolders({});
+                  }}
+                  className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors"
+                  title="折叠所有板块 (Collapse All)"
+                >
+                  <ChevronsDownUp className="w-3.5 h-3.5" />
+                </button>
+              </div>
             ) : (
               <span className="text-[10px] text-amber-600 bg-amber-50 px-1 rounded font-normal">未选择</span>
             )}

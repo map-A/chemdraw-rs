@@ -220,22 +220,102 @@ export class MoleculeManager {
     return this.documents.get(id);
   }
 
+  // Document Navigation History (VS Code style back/forward arrows)
+  public docHistory: string[] = [];
+  public docHistoryIndex: number = -1;
+  private isNavigatingDocHistory = false;
+
+  public recordDocHistory(id: string) {
+    if (!id || this.isNavigatingDocHistory) return;
+    if (this.docHistoryIndex >= 0 && this.docHistory[this.docHistoryIndex] === id) return;
+    if (this.docHistoryIndex < this.docHistory.length - 1) {
+      this.docHistory = this.docHistory.slice(0, this.docHistoryIndex + 1);
+    }
+    this.docHistory.push(id);
+    this.docHistoryIndex = this.docHistory.length - 1;
+  }
+
+  public canNavigateDocBack(): boolean {
+    return this.docHistoryIndex > 0;
+  }
+
+  public canNavigateDocForward(): boolean {
+    return this.docHistoryIndex >= 0 && this.docHistoryIndex < this.docHistory.length - 1;
+  }
+
+  public navigateDocBack() {
+    if (!this.canNavigateDocBack()) return;
+    this.isNavigatingDocHistory = true;
+    try {
+      let nextIdx = this.docHistoryIndex - 1;
+      while (nextIdx >= 0) {
+        const targetId = this.docHistory[nextIdx];
+        if (this.documents.has(targetId)) {
+          this.docHistoryIndex = nextIdx;
+          this.activeDocId = targetId;
+          this.notify();
+          window.dispatchEvent(new CustomEvent('chemdraw-active-doc-changed', { detail: targetId }));
+          window.dispatchEvent(new CustomEvent('chemdraw-focus-tab', { detail: targetId }));
+          return;
+        }
+        nextIdx--;
+      }
+    } finally {
+      this.isNavigatingDocHistory = false;
+    }
+  }
+
+  public navigateDocForward() {
+    if (!this.canNavigateDocForward()) return;
+    this.isNavigatingDocHistory = true;
+    try {
+      let nextIdx = this.docHistoryIndex + 1;
+      while (nextIdx < this.docHistory.length) {
+        const targetId = this.docHistory[nextIdx];
+        if (this.documents.has(targetId)) {
+          this.docHistoryIndex = nextIdx;
+          this.activeDocId = targetId;
+          this.notify();
+          window.dispatchEvent(new CustomEvent('chemdraw-active-doc-changed', { detail: targetId }));
+          window.dispatchEvent(new CustomEvent('chemdraw-focus-tab', { detail: targetId }));
+          return;
+        }
+        nextIdx++;
+      }
+    } finally {
+      this.isNavigatingDocHistory = false;
+    }
+  }
+
   public setActiveDocument(id: string) {
-    if (this.documents.has(id) && this.activeDocId !== id) {
-      this.activeDocId = id;
-      this.notify();
-      window.dispatchEvent(new CustomEvent('chemdraw-active-doc-changed', { detail: id }));
+    if (this.documents.has(id)) {
+      if (this.activeDocId !== id) {
+        this.activeDocId = id;
+        this.recordDocHistory(id);
+        this.notify();
+        window.dispatchEvent(new CustomEvent('chemdraw-active-doc-changed', { detail: id }));
+      } else if (this.docHistoryIndex === -1 || this.docHistory[this.docHistoryIndex] !== id) {
+        this.recordDocHistory(id);
+      }
     }
   }
 
   public closeDocument(id: string) {
     this.documents.delete(id);
+    this.docHistory = this.docHistory.filter(hId => hId !== id);
+    if (this.docHistoryIndex >= this.docHistory.length) {
+      this.docHistoryIndex = this.docHistory.length - 1;
+    }
     if (this.activeDocId === id) {
-      const remaining = Array.from(this.documents.values());
-      if (remaining.length > 0) {
-        this.activeDocId = remaining[remaining.length - 1].id;
+      if (this.docHistoryIndex >= 0 && this.documents.has(this.docHistory[this.docHistoryIndex])) {
+        this.activeDocId = this.docHistory[this.docHistoryIndex];
       } else {
-        this.activeDocId = '';
+        const remaining = Array.from(this.documents.values());
+        if (remaining.length > 0) {
+          this.activeDocId = remaining[remaining.length - 1].id;
+        } else {
+          this.activeDocId = '';
+        }
       }
     }
     this.notify();
@@ -371,6 +451,7 @@ export class MoleculeManager {
     const newDoc = this.createDefaultDoc(newId, newName);
     this.documents.set(newId, newDoc);
     this.activeDocId = newId;
+    this.recordDocHistory(newId);
     this.notify();
     window.dispatchEvent(new CustomEvent('chemdraw-open-tab', { detail: { id: newId, title: newName } }));
     return newName;
@@ -517,6 +598,7 @@ export class MoleculeManager {
         newDoc.history = [mol];
         this.documents.set(newId, newDoc);
         this.activeDocId = newId;
+        this.recordDocHistory(newId);
         this.refreshAnalysis(newId);
         this.notify();
         window.dispatchEvent(new CustomEvent('chemdraw-open-tab', {
@@ -746,6 +828,7 @@ export class MoleculeManager {
           newDoc.zoom = fitZoom;
           this.documents.set(newId, newDoc);
           this.activeDocId = newId;
+          this.recordDocHistory(newId);
           this.refreshAnalysis(newId);
           this.notify();
           window.dispatchEvent(new CustomEvent('chemdraw-open-tab', {
@@ -929,6 +1012,7 @@ export class MoleculeManager {
 
       this.documents.set(newId, newDoc);
       this.activeDocId = newId;
+      this.recordDocHistory(newId);
       this.refreshAnalysis(newId);
       this.notify();
       window.dispatchEvent(new CustomEvent('chemdraw-open-tab', {
@@ -1045,6 +1129,7 @@ export class MoleculeManager {
       newDoc.history = [mol];
       this.documents.set(newId, newDoc);
       this.activeDocId = newId;
+      this.recordDocHistory(newId);
       this.refreshAnalysis(newId);
       this.notify();
       window.dispatchEvent(new CustomEvent('chemdraw-open-tab', {

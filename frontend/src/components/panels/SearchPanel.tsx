@@ -108,20 +108,6 @@ export const SearchPanel: React.FC = () => {
     <div className="w-full h-full flex flex-col bg-white select-none text-slate-700 text-xs font-sans">
       {/* Header with Search & Replace inputs */}
       <div className="p-2 border-b border-slate-200/80 bg-slate-50/60 space-y-1.5 shrink-0">
-        <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-          <span>全局搜索 (Search)</span>
-          <button
-            onClick={() => {
-              setQuery('');
-              setReplaceText('');
-            }}
-            className="p-1 hover:bg-slate-200/60 rounded text-slate-400 hover:text-slate-700 transition-colors"
-            title="清空搜索 (Clear Search)"
-          >
-            <RefreshCw className="w-3 h-3" />
-          </button>
-        </div>
-
         {/* Search input line */}
         <div className="relative flex items-center">
           <button
@@ -179,6 +165,18 @@ export const SearchPanel: React.FC = () => {
               >
                 <Regex className="w-3 h-3" />
               </button>
+              {query && (
+                <button
+                  onClick={() => {
+                    setQuery('');
+                    setReplaceText('');
+                  }}
+                  className="p-1 rounded text-[10px] text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                  title="清空搜索 (Clear Search)"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                </button>
+              )}
             </div>
           </div>
         </div>

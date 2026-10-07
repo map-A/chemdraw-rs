@@ -431,22 +431,27 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = ({ onDragSnapChange }) 
       }
       className={`${
         isFloating
-          ? 'absolute z-40 shadow-xl rounded-xl border border-slate-200/90 bg-white/95 backdrop-blur-md max-h-[85vh] overflow-y-auto'
+          ? 'absolute z-40 shadow-xl rounded-xl border border-slate-200/90 bg-white/95 backdrop-blur-md p-1.5 max-h-[85vh] overflow-y-auto'
           : isVertical
-          ? 'h-full w-[78px] bg-white flex flex-col p-1 overflow-y-auto select-none'
+          ? 'h-full w-[78px] bg-white flex flex-col p-1 overflow-y-auto select-none border-r border-slate-200/90'
           : 'w-full bg-white flex flex-row items-center p-1 overflow-x-auto select-none border-b border-slate-200/90'
       } text-xs text-slate-700 select-none ${isDragging ? 'ring-2 ring-sky-500 cursor-grabbing' : ''}`}
     >
       {/* 1. Header / Grip Bar */}
       <div
-        className={`flex items-center justify-between p-1 mb-1 rounded bg-slate-50 border border-slate-200/80 ${
+        className={`relative flex items-center justify-between rounded-lg bg-slate-100/90 border border-slate-200/60 p-0.5 mb-1.5 text-slate-400 hover:text-slate-700 transition-colors ${
           isVertical ? 'w-full' : 'shrink-0 mr-1.5'
         }`}
         ref={dockMenuRef}
       >
         <div
           onMouseDown={handleDragStart}
-          className="flex items-center gap-1 cursor-grab active:cursor-grabbing hover:bg-slate-200/60 p-0.5 rounded transition-colors"
+          onDoubleClick={() =>
+            toolbox.setChemToolsDock(
+              toolbox.chemToolsDock === 'floating' ? 'left' : 'floating'
+            )
+          }
+          className="p-1 cursor-grab active:cursor-grabbing hover:bg-slate-200/60 rounded transition-colors flex items-center justify-center flex-1"
           title="按住拖拽手柄可吸附四周或自由浮动 (Drag to snap around)"
         >
           {isVertical ? (
@@ -454,13 +459,12 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = ({ onDragSnapChange }) 
           ) : (
             <GripVertical className="w-3.5 h-3.5 text-slate-500" />
           )}
-          <span className="font-bold text-[10px] text-slate-700">Tools</span>
         </div>
 
-        <div className="flex items-center gap-0.5 relative">
+        <div className="flex items-center gap-0.5 shrink-0 relative">
           <button
             onClick={() => setIsDockMenuOpen(!isDockMenuOpen)}
-            className="p-0.5 hover:bg-slate-200 rounded text-slate-400 hover:text-slate-700 transition-colors"
+            className="p-1 hover:bg-slate-200/60 rounded text-slate-500 hover:text-slate-900 transition-colors"
             title="选择吸附方位 (Dock position)"
           >
             <Move className="w-3 h-3" />
@@ -469,7 +473,7 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = ({ onDragSnapChange }) 
           {isFloating && (
             <button
               onClick={() => toolbox.setChemToolsVisible(false)}
-              className="p-0.5 hover:bg-slate-200 rounded text-slate-400 hover:text-slate-700 transition-colors"
+              className="p-1 hover:bg-slate-200/60 rounded text-slate-400 hover:text-slate-700 transition-colors"
               title="隐藏工具箱 (Hide)"
             >
               <X className="w-3 h-3" />
@@ -478,7 +482,11 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = ({ onDragSnapChange }) 
 
           {/* Position Picker Popup */}
           {isDockMenuOpen && (
-            <div className="absolute z-50 left-full top-0 ml-1 bg-white border border-slate-200 rounded-lg shadow-xl p-1.5 w-36 text-xs text-slate-700 font-medium animate-in fade-in zoom-in-95 duration-100">
+            <div
+              className={`absolute z-50 bg-white border border-slate-200 rounded-lg shadow-xl p-1.5 w-36 text-xs text-slate-700 font-medium animate-in fade-in zoom-in-95 duration-100 ${
+                isVertical ? 'left-full top-0 ml-1.5' : 'top-full left-0 mt-1'
+              }`}
+            >
               <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-1 py-0.5 mb-1">
                 Chem Tools 停靠
               </div>
