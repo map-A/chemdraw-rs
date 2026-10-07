@@ -4,6 +4,8 @@ import type { Atom, Bond, ElementSymbol, BondType, ReactionArrow, DrawingBracket
 import { createWgpuChemRenderer, packMoleculeForGpu } from './WgpuChemBridge';
 import type { WgpuChemCanvas } from '../wasm/chem-render/chem_render';
 import { getElement, getElementColor } from '../constants/periodicTable';
+import { ChemSpatialIndex } from '../core/spatialIndex';
+import { analyzeChemicalWarnings } from '../core/chemicalWarnings';
 
 interface ContextMenuState {
   visible: boolean;
@@ -85,6 +87,54 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   // Context Menu state
   const [contextMenu, setContextMenu] = useState<ContextMenuState>({ visible: false, x: 0, y: 0 });
 
+  // Inline Text/Atom Editor state
+  const [inlineEditor, setInlineEditor] = useState<{
+    visible: boolean;
+    wx: number;
+    wy: number;
+    targetAtomId: number | null;
+  }>({
+    visible: false,
+    wx: 0,
+    wy: 0,
+    targetAtomId: null,
+  });
+  const [editorText, setEditorText] = useState('');
+  const inlineInputRef = useRef<HTMLInputElement>(null);
+  const [showGrid, setShowGrid] = useState(true);
+  const [showCrosshair, setShowCrosshair] = useState(false);
+  const [showRuler, setShowRuler] = useState(false);
+  const [showChemicalWarnings, setShowChemicalWarnings] = useState(true);
+
+  // 2D Spatial Grid Index for CAD-scale fast O(1)~O(log N) picking
+  const spatialIndexRef = useRef(new ChemSpatialIndex(64));
+
+  useEffect(() => {
+    const handleToggleGrid = () => setShowGrid(prev => !prev);
+    const handleToggleCrosshair = () => setShowCrosshair(prev => !prev);
+    const handleToggleRuler = () => setShowRuler(prev => !prev);
+    const handleToggleWarnings = () => setShowChemicalWarnings(prev => !prev);
+
+    window.addEventListener('chemdraw-toggle-grid', handleToggleGrid);
+    window.addEventListener('chemdraw-toggle-crosshair', handleToggleCrosshair);
+    window.addEventListener('chemdraw-toggle-ruler', handleToggleRuler);
+    window.addEventListener('chemdraw-toggle-warnings', handleToggleWarnings);
+
+    return () => {
+      window.removeEventListener('chemdraw-toggle-grid', handleToggleGrid);
+      window.removeEventListener('chemdraw-toggle-crosshair', handleToggleCrosshair);
+      window.removeEventListener('chemdraw-toggle-ruler', handleToggleRuler);
+      window.removeEventListener('chemdraw-toggle-warnings', handleToggleWarnings);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (inlineEditor.visible && inlineInputRef.current) {
+      inlineInputRef.current.focus();
+      inlineInputRef.current.select();
+    }
+  }, [inlineEditor.visible]);
+
   // Coordinate transforms
   const screenToWorld = useCallback(
     (sx: number, sy: number): [number, number] => {
@@ -93,80 +143,22 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     [pan, zoom]
   );
 
-  // Find atom near world position with bounding box early reject
+  // Spatial Index accelerated O(1)~O(log N) atom proximity picking
   const findAtomNear = useCallback(
     (wx: number, wy: number, threshold = 18): Atom | null => {
-      const mol = (docId ? store.getDocument(docId)?.molecule : null) || store.molecule;
       const maxDist = threshold / zoom;
-      const maxDistSq = maxDist * maxDist;
-
-      for (const atom of mol.atoms) {
-        if (Math.abs(atom.pos[0] - wx) > maxDist || Math.abs(atom.pos[1] - wy) > maxDist) {
-          continue;
-        }
-        const dx = atom.pos[0] - wx;
-        const dy = atom.pos[1] - wy;
-        if (dx * dx + dy * dy <= maxDistSq) {
-          return atom;
-        }
-      }
-      return null;
+      return spatialIndexRef.current.findAtomNear(wx, wy, maxDist);
     },
-    [docId, store, zoom]
+    [zoom]
   );
 
-  // Find bond near world position with O(1) atomMap and bounding box early reject
+  // Spatial Index accelerated O(1)~O(log N) bond proximity picking
   const findBondNear = useCallback(
     (wx: number, wy: number, threshold = 12): Bond | null => {
-      const mol = (docId ? store.getDocument(docId)?.molecule : null) || store.molecule;
       const maxDist = threshold / zoom;
-      const maxDistSq = maxDist * maxDist;
-
-      // Fast O(1) atom lookup table
-      const atomMap = new Map<number, Atom>();
-      for (const a of mol.atoms) {
-        atomMap.set(a.id, a);
-      }
-
-      for (const bond of mol.bonds) {
-        const a1 = atomMap.get(bond.source);
-        const a2 = atomMap.get(bond.target);
-        if (!a1 || !a2) continue;
-
-        // Bounding box early reject
-        const minX = Math.min(a1.pos[0], a2.pos[0]) - maxDist;
-        const maxX = Math.max(a1.pos[0], a2.pos[0]) + maxDist;
-        if (wx < minX || wx > maxX) continue;
-
-        const minY = Math.min(a1.pos[1], a2.pos[1]) - maxDist;
-        const maxY = Math.max(a1.pos[1], a2.pos[1]) + maxDist;
-        if (wy < minY || wy > maxY) continue;
-
-        const x1 = a1.pos[0], y1 = a1.pos[1];
-        const x2 = a2.pos[0], y2 = a2.pos[1];
-
-        const C = x2 - x1;
-        const D = y2 - y1;
-        const len_sq = C * C + D * D;
-        if (len_sq === 0) continue;
-
-        const A = wx - x1;
-        const B = wy - y1;
-        const dot = A * C + B * D;
-        const param = Math.max(0, Math.min(1, dot / len_sq));
-
-        const xx = x1 + param * C;
-        const yy = y1 + param * D;
-        const dx = wx - xx;
-        const dy = wy - yy;
-
-        if (dx * dx + dy * dy <= maxDistSq) {
-          return bond;
-        }
-      }
-      return null;
+      return spatialIndexRef.current.findBondNear(wx, wy, maxDist);
     },
-    [docId, store, zoom]
+    [zoom]
   );
 
   // Initialize Rust WGPU Engine (via crates/chem-render) on mount
@@ -503,6 +495,9 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       atomMap.set(a.id, a);
     }
 
+    // Rebuild spatial grid index for ultra-fast CAD picking
+    spatialIndexRef.current.rebuild(mol.atoms, mol.bonds);
+
     // 1. Render WGPU (crates/chem-render via gfx-rs/wgpu)
     const wgpuRenderer = wgpuRendererRef.current;
     if (wgpuRenderer && gpuCanvasRef.current) {
@@ -545,10 +540,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       const offsetX = pan[0] % gridSize;
       const offsetY = pan[1] % gridSize;
 
-      ctx.fillStyle = '#cbd5e1'; // Light slate dots
-      for (let x = offsetX; x < width; x += gridSize) {
-        for (let y = offsetY; y < height; y += gridSize) {
-          ctx.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
+      if (showGrid) {
+        ctx.fillStyle = '#cbd5e1'; // Light slate dots
+        for (let x = offsetX; x < width; x += gridSize) {
+          for (let y = offsetY; y < height; y += gridSize) {
+            ctx.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
+          }
         }
       }
       ctx.restore();
@@ -807,7 +804,15 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       const isHovered = targetDoc.hoveredAtomId === atom.id;
       const connectedBonds = atomDegreeMap.get(atom.id) || 0;
       const isIsolated = connectedBonds === 0;
-      const showLabel = (atom.element !== 'C' || atom.charge !== 0 || isIsolated) && !skipLabels;
+      const showLabel =
+        (atom.element !== 'C' ||
+          atom.charge !== 0 ||
+          isIsolated ||
+          atom.custom_label ||
+          atom.partial_charge ||
+          atom.has_radical ||
+          atom.has_lone_pair) &&
+        !skipLabels;
 
       // Selection or Hover ring (fallback if not WGPU)
       if (!wgpuRenderer && (isSelected || isHovered)) {
@@ -823,12 +828,15 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       }
 
       if (showLabel) {
-        // Cutout background behind text label
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(atom.pos[0], atom.pos[1], 11, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff'; // White cutout mask so bonds stop neatly
-        ctx.fill();
+        let label = atom.custom_label || atom.element;
+        if (atom.charge === 1) label += '+';
+        else if (atom.charge === -1) label += '−';
+        else if (atom.charge > 1) label += `+${atom.charge}`;
+        else if (atom.charge < -1) label += `−${Math.abs(atom.charge)}`;
+        if (atom.partial_charge === 'delta_plus') label += ' δ+';
+        else if (atom.partial_charge === 'delta_minus') label += ' δ−';
+        if (atom.has_radical) label += ' •';
+        if (atom.has_lone_pair) label += ' :';
 
         // Draw Element Text with Font & Color Settings
         const fontFam = atom.fontFamily || store.currentFont.family || 'Arial';
@@ -836,16 +844,24 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         const fontBold = store.currentFont.bold ? 'bold ' : 'normal ';
         const fontItalic = store.currentFont.italic ? 'italic ' : 'normal ';
         ctx.font = `${fontItalic}${fontBold}${fontSize}px ${fontFam}, -apple-system, sans-serif`;
+
+        // Cutout background behind text label
+        ctx.save();
+        ctx.beginPath();
+        if (label.length > 2) {
+          const metrics = ctx.measureText(label);
+          const rw = Math.max(22, metrics.width + 6);
+          const rh = fontSize * 1.35;
+          ctx.roundRect(atom.pos[0] - rw / 2, atom.pos[1] - rh / 2, rw, rh, 3);
+        } else {
+          ctx.arc(atom.pos[0], atom.pos[1], 11, 0, Math.PI * 2);
+        }
+        ctx.fillStyle = '#ffffff'; // White cutout mask so bonds stop neatly
+        ctx.fill();
+
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = atom.color || ELEMENT_COLORS[atom.element] || getElementColor(atom.element) || store.currentColor || '#0f172a';
-        
-        let label = atom.element;
-        if (atom.charge === 1) label += '+';
-        else if (atom.charge === -1) label += '−';
-        else if (atom.charge > 1) label += `+${atom.charge}`;
-        else if (atom.charge < -1) label += `−${Math.abs(atom.charge)}`;
-
         ctx.fillText(label, atom.pos[0], atom.pos[1]);
         ctx.restore();
       } else {
@@ -883,6 +899,22 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         ctx.fillStyle = '#0284c7';
         ctx.fillText(elem, cursorPos[0], cursorPos[1]);
         ctx.restore();
+      } else if (store.activeTool === 'text') {
+        ctx.save();
+        ctx.font = 'bold 15px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#0284c7';
+        ctx.fillText('T', cursorPos[0], cursorPos[1]);
+        ctx.restore();
+      } else if (store.activeTool === 'delta_plus' || store.activeTool === 'delta_minus') {
+        ctx.save();
+        ctx.font = 'bold 13px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#0284c7';
+        ctx.fillText(store.activeTool === 'delta_plus' ? 'δ+' : 'δ−', cursorPos[0], cursorPos[1]);
+        ctx.restore();
       }
     }
 
@@ -903,8 +935,144 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       ctx.restore();
     }
 
-    ctx.restore();
-  }, [pan, zoom, store, dragStartAtom, dragCurrentPos, cursorPos, isMarquee, marqueeBox, dragArrow, dragBracket]);
+    // 9. Chemical Warnings Overlay
+    if (showChemicalWarnings) {
+      const warnings = analyzeChemicalWarnings(mol);
+      for (const warn of warnings) {
+        if (warn.atomId != null) {
+          const a = atomMap.get(warn.atomId);
+          if (a) {
+            ctx.save();
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 1.6;
+            // Red squiggly underline under atom
+            const wy = a.pos[1] + 12;
+            const wx = a.pos[0] - 8;
+            ctx.beginPath();
+            ctx.moveTo(wx, wy);
+            ctx.quadraticCurveTo(wx + 4, wy - 3, wx + 8, wy);
+            ctx.quadraticCurveTo(wx + 12, wy + 3, wx + 16, wy);
+            ctx.stroke();
+
+            // Warning badge dot
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(a.pos[0] + 10, a.pos[1] - 10, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+    }
+
+    // 10. Crosshair Overlay in World Space
+    if (showCrosshair && cursorPos) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.4)';
+      ctx.lineWidth = 1 / zoom;
+      ctx.setLineDash([4 / zoom, 4 / zoom]);
+      ctx.beginPath();
+      ctx.moveTo(viewMinX, cursorPos[1]);
+      ctx.lineTo(viewMaxX, cursorPos[1]);
+      ctx.moveTo(cursorPos[0], viewMinY);
+      ctx.lineTo(cursorPos[0], viewMaxY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore(); // Restore from world coordinate space
+
+    // 11. CAD Ruler Overlay (Screen Space)
+    if (showRuler) {
+      const rulerSize = 20;
+      ctx.save();
+
+      // Top ruler bar
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(rulerSize, 0, width - rulerSize, rulerSize);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(rulerSize, rulerSize);
+      ctx.lineTo(width, rulerSize);
+      ctx.stroke();
+
+      // Left ruler bar
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, rulerSize, rulerSize, height - rulerSize);
+      ctx.beginPath();
+      ctx.moveTo(rulerSize, rulerSize);
+      ctx.lineTo(rulerSize, height);
+      ctx.stroke();
+
+      // Top-left corner box
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(0, 0, rulerSize, rulerSize);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '9px monospace';
+      ctx.textBaseline = 'middle';
+
+      // Step size in world coordinates (e.g. 50, 100, or 200 based on zoom)
+      const idealWorldStep = 100;
+      const startWorldX = Math.floor((-pan[0] / zoom) / idealWorldStep) * idealWorldStep;
+      const endWorldX = Math.ceil(((width - pan[0]) / zoom) / idealWorldStep) * idealWorldStep;
+
+      for (let wx = startWorldX; wx <= endWorldX; wx += idealWorldStep) {
+        const sx = wx * zoom + pan[0];
+        if (sx >= rulerSize && sx <= width) {
+          ctx.beginPath();
+          ctx.moveTo(sx, rulerSize - 8);
+          ctx.lineTo(sx, rulerSize);
+          ctx.stroke();
+          ctx.fillText(`${Math.round(wx)}`, sx + 2, rulerSize / 2);
+        }
+      }
+
+      const startWorldY = Math.floor((-pan[1] / zoom) / idealWorldStep) * idealWorldStep;
+      const endWorldY = Math.ceil(((height - pan[1]) / zoom) / idealWorldStep) * idealWorldStep;
+
+      for (let wy = startWorldY; wy <= endWorldY; wy += idealWorldStep) {
+        const sy = wy * zoom + pan[1];
+        if (sy >= rulerSize && sy <= height) {
+          ctx.beginPath();
+          ctx.moveTo(rulerSize - 8, sy);
+          ctx.lineTo(rulerSize, sy);
+          ctx.stroke();
+          ctx.save();
+          ctx.translate(rulerSize / 2, sy + 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillText(`${Math.round(wy)}`, 0, 0);
+          ctx.restore();
+        }
+      }
+
+      // Cursor position indicators on rulers
+      if (cursorPos) {
+        const screenCurX = cursorPos[0] * zoom + pan[0];
+        const screenCurY = cursorPos[1] * zoom + pan[1];
+        ctx.fillStyle = '#0284c7';
+        if (screenCurX >= rulerSize && screenCurX <= width) {
+          ctx.beginPath();
+          ctx.moveTo(screenCurX - 3, 0);
+          ctx.lineTo(screenCurX + 3, 0);
+          ctx.lineTo(screenCurX, 6);
+          ctx.closePath();
+          ctx.fill();
+        }
+        if (screenCurY >= rulerSize && screenCurY <= height) {
+          ctx.beginPath();
+          ctx.moveTo(0, screenCurY - 3);
+          ctx.lineTo(0, screenCurY + 3);
+          ctx.lineTo(6, screenCurY);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+  }, [pan, zoom, store, dragStartAtom, dragCurrentPos, cursorPos, isMarquee, marqueeBox, dragArrow, dragBracket, showCrosshair, showRuler, showChemicalWarnings, showGrid]);
 
   // Synchronous auto-repaint on any update
   useEffect(() => {
@@ -924,6 +1092,40 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, [render]);
+
+  const handleCommitInlineText = () => {
+    if (!inlineEditor.visible) return;
+    const trimmed = editorText.trim();
+    const targetDocId = docId || store.activeDocId;
+    if (trimmed) {
+      const elemData = getElement(trimmed);
+      const isElement = !!elemData;
+      const normalizedElem = (elemData?.symbol || 'C') as ElementSymbol;
+
+      if (inlineEditor.targetAtomId !== null) {
+        const mol = store.getMolecule(targetDocId);
+        const updated = mol.atoms.map(a => {
+          if (a.id !== inlineEditor.targetAtomId) return a;
+          if (isElement) {
+            return { ...a, element: normalizedElem, custom_label: undefined };
+          }
+          return { ...a, custom_label: trimmed };
+        });
+        store.setMolecule({ ...mol, atoms: updated }, true, targetDocId);
+      } else {
+        if (isElement) {
+          store.addAtom(normalizedElem, [Math.round(inlineEditor.wx), Math.round(inlineEditor.wy)], targetDocId);
+        } else {
+          const newId = store.addAtom('C', [Math.round(inlineEditor.wx), Math.round(inlineEditor.wy)], targetDocId);
+          const mol = store.getMolecule(targetDocId);
+          const updated = mol.atoms.map(a => (a.id === newId ? { ...a, custom_label: trimmed } : a));
+          store.setMolecule({ ...mol, atoms: updated }, true, targetDocId);
+        }
+      }
+      render();
+    }
+    setInlineEditor(prev => ({ ...prev, visible: false }));
+  };
 
   // Mouse Handlers
   const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -968,6 +1170,28 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     // Check hit on atom or bond
     const hitAtom = findAtomNear(wx, wy);
     const hitBond = findBondNear(wx, wy);
+
+    // Text tool
+    if (store.activeTool === 'text') {
+      if (hitAtom) {
+        setEditorText(hitAtom.custom_label || hitAtom.element);
+        setInlineEditor({
+          visible: true,
+          wx: hitAtom.pos[0],
+          wy: hitAtom.pos[1],
+          targetAtomId: hitAtom.id,
+        });
+      } else {
+        setEditorText('');
+        setInlineEditor({
+          visible: true,
+          wx,
+          wy,
+          targetAtomId: null,
+        });
+      }
+      return;
+    }
 
     // Tool interactions
     if (store.activeTool === 'marquee' || store.activeTool === 'lasso') {
@@ -1014,7 +1238,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       else if (tool === 'ring_cyclooctane') { sides = 8; radius = 48; }
       else if (tool === 'ring_cyclopentadiene') { sides = 5; radius = 38; }
 
-      store.addRing([Math.round(wx), Math.round(wy)], sides, aromatic, radius, tool);
+      store.addRing([Math.round(wx), Math.round(wy)], sides, aromatic, radius, tool, targetDocId);
       render();
       return;
     }
@@ -1034,12 +1258,40 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     }
 
     // Charges and Symbols
-    if (store.activeTool.startsWith('charge_') || store.activeTool === 'radical' || store.activeTool === 'lone_pair') {
+    if (
+      store.activeTool.startsWith('charge_') ||
+      store.activeTool === 'radical' ||
+      store.activeTool === 'lone_pair' ||
+      store.activeTool === 'delta_plus' ||
+      store.activeTool === 'delta_minus'
+    ) {
       if (hitAtom) {
-        const mol = store.getMolecule();
-        const delta = store.activeTool === 'charge_plus' ? 1 : store.activeTool === 'charge_minus' ? -1 : 0;
-        const updated = mol.atoms.map(a => (a.id === hitAtom.id ? { ...a, charge: a.charge + delta } : a));
-        store.setMolecule({ ...mol, atoms: updated }, true);
+        const mol = store.getMolecule(targetDocId);
+        const updated = mol.atoms.map(a => {
+          if (a.id !== hitAtom.id) return a;
+          if (store.activeTool === 'charge_plus') return { ...a, charge: a.charge + 1 };
+          if (store.activeTool === 'charge_minus') return { ...a, charge: a.charge - 1 };
+          if (store.activeTool === 'delta_plus') {
+            return {
+              ...a,
+              partial_charge: a.partial_charge === 'delta_plus' ? undefined : ('delta_plus' as const),
+            };
+          }
+          if (store.activeTool === 'delta_minus') {
+            return {
+              ...a,
+              partial_charge: a.partial_charge === 'delta_minus' ? undefined : ('delta_minus' as const),
+            };
+          }
+          if (store.activeTool === 'radical') {
+            return { ...a, has_radical: !a.has_radical };
+          }
+          if (store.activeTool === 'lone_pair') {
+            return { ...a, has_lone_pair: !a.has_lone_pair };
+          }
+          return a;
+        });
+        store.setMolecule({ ...mol, atoms: updated }, true, targetDocId);
         render();
       }
       return;
@@ -1050,11 +1302,11 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       const raw = store.activeTool.replace('atom_', '');
       const elem = (getElement(raw)?.symbol || (raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase())) as ElementSymbol;
       if (hitAtom) {
-        const mol = store.getMolecule();
+        const mol = store.getMolecule(targetDocId);
         const updated = mol.atoms.map(a => (a.id === hitAtom.id ? { ...a, element: elem } : a));
-        store.setMolecule({ ...mol, atoms: updated }, true);
+        store.setMolecule({ ...mol, atoms: updated }, true, targetDocId);
       } else {
-        store.addAtom(elem, [Math.round(wx), Math.round(wy)]);
+        store.addAtom(elem, [Math.round(wx), Math.round(wy)], targetDocId);
       }
       render();
       return;
@@ -1079,12 +1331,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         setDragStartAtom(hitAtom.id);
         setDragCurrentPos([wx, wy]);
       } else if (hitBond) {
-        const mol = store.getMolecule();
+        const mol = store.getMolecule(targetDocId);
         const updated = mol.bonds.map(b => (b.id === hitBond.id ? { ...b, bond_type: bType } : b));
-        store.setMolecule({ ...mol, bonds: updated }, true);
+        store.setMolecule({ ...mol, bonds: updated }, true, targetDocId);
         render();
       } else {
-        const newAtomId = store.addAtom('C', [Math.round(wx), Math.round(wy)]);
+        const newAtomId = store.addAtom('C', [Math.round(wx), Math.round(wy)], targetDocId);
         setDragStartAtom(newAtomId);
         setDragCurrentPos([wx, wy]);
         render();
@@ -1131,14 +1383,15 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       const dx = wx - selectionDragStart[0];
       const dy = wy - selectionDragStart[1];
       if (dx !== 0 || dy !== 0) {
-        const mol = store.getMolecule();
+        const targetDocId = docId || store.activeDocId;
+        const mol = store.getMolecule(targetDocId);
         const movedAtoms = mol.atoms.map(a => {
           if (store.selectedAtomIds.has(a.id)) {
             return { ...a, pos: [a.pos[0] + dx, a.pos[1] + dy] as [number, number] };
           }
           return a;
         });
-        store.setMolecule({ ...mol, atoms: movedAtoms }, false);
+        store.setMolecule({ ...mol, atoms: movedAtoms }, false, targetDocId);
         setSelectionDragStart([wx, wy]);
       }
       render();
@@ -1159,6 +1412,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   };
 
   const handleMouseUp = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const targetDocId = docId || store.activeDocId;
     if (isPanning) {
       setIsPanning(false);
       return;
@@ -1174,7 +1428,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       const dx = wx - dragArrow.start[0];
       const dy = wy - dragArrow.start[1];
       if (Math.sqrt(dx * dx + dy * dy) > 10) {
-        store.addArrow(dragArrow.start, [wx, wy], dragArrow.type);
+        store.addArrow(dragArrow.start, [wx, wy], dragArrow.type, targetDocId);
       }
       setDragArrow(null);
       render();
@@ -1185,7 +1439,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       const dx = wx - dragBracket.start[0];
       const dy = wy - dragBracket.start[1];
       if (Math.sqrt(dx * dx + dy * dy) > 10) {
-        store.addBracket(dragBracket.start, [wx, wy], dragBracket.type);
+        store.addBracket(dragBracket.start, [wx, wy], dragBracket.type, undefined, targetDocId);
       }
       setDragBracket(null);
       render();
@@ -1199,7 +1453,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       const minY = Math.min(marqueeBox.y1, marqueeBox.y2);
       const maxY = Math.max(marqueeBox.y1, marqueeBox.y2);
 
-      const mol = store.getMolecule();
+      const mol = store.getMolecule(targetDocId);
       const selectedAtoms = mol.atoms
         .filter(a => a.pos[0] >= minX && a.pos[0] <= maxX && a.pos[1] >= minY && a.pos[1] <= maxY)
         .map(a => a.id);
@@ -1208,7 +1462,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         .filter(b => selectedAtoms.includes(b.source) && selectedAtoms.includes(b.target))
         .map(b => b.id);
 
-      store.setSelection(selectedAtoms, selectedBonds);
+      store.setSelection(selectedAtoms, selectedBonds, targetDocId);
       setMarqueeBox(null);
       render();
       return;
@@ -1216,7 +1470,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
 
     if (draggingSelection) {
       setDraggingSelection(false);
-      store.setMolecule(store.getMolecule(), true);
+      store.setMolecule(store.getMolecule(targetDocId), true, targetDocId);
       render();
       return;
     }
@@ -1237,10 +1491,10 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       else if (bKey === 'hollow_wedge') bType = 'HollowWedge';
 
       if (hitAtom && hitAtom.id !== dragStartAtom) {
-        store.addBond(dragStartAtom, hitAtom.id, bType);
+        store.addBond(dragStartAtom, hitAtom.id, bType, targetDocId);
       } else if (!hitAtom) {
-        const targetAtomId = store.addAtom('C', [Math.round(wx), Math.round(wy)]);
-        store.addBond(dragStartAtom, targetAtomId, bType);
+        const targetAtomId = store.addAtom('C', [Math.round(wx), Math.round(wy)], targetDocId);
+        store.addBond(dragStartAtom, targetAtomId, bType, targetDocId);
       }
 
       setDragStartAtom(null);
@@ -1292,6 +1546,13 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       } else if ((e.metaKey || e.ctrlKey) && e.key === 'a') {
         e.preventDefault();
         store.selectAll(targetDocId);
+      } else if ((e.metaKey || e.ctrlKey) && (e.key === 's' || e.key === 'S')) {
+        e.preventDefault();
+        if (e.shiftKey) {
+          store.saveCurrentFileAs(undefined, targetDocId);
+        } else {
+          store.saveCurrentFile(targetDocId);
+        }
       } else if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         store.cleanUp(targetDocId);
@@ -1349,11 +1610,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
               <button
                 className="w-full px-3 py-1.5 text-left hover:bg-slate-100 flex items-center justify-between"
                 onClick={() => {
-                  const mol = store.getMolecule();
+                  const targetDocId = docId || store.activeDocId;
+                  const mol = store.getMolecule(targetDocId);
                   const updated = mol.atoms.map(a =>
                     a.id === contextMenu.targetAtomId ? { ...a, element: 'O' as ElementSymbol } : a
                   );
-                  store.setMolecule({ ...mol, atoms: updated }, true);
+                  store.setMolecule({ ...mol, atoms: updated }, true, targetDocId);
                   setContextMenu({ visible: false, x: 0, y: 0 });
                 }}
               >
@@ -1363,11 +1625,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
               <button
                 className="w-full px-3 py-1.5 text-left hover:bg-slate-100 flex items-center justify-between"
                 onClick={() => {
-                  const mol = store.getMolecule();
+                  const targetDocId = docId || store.activeDocId;
+                  const mol = store.getMolecule(targetDocId);
                   const updated = mol.atoms.map(a =>
                     a.id === contextMenu.targetAtomId ? { ...a, element: 'N' as ElementSymbol } : a
                   );
-                  store.setMolecule({ ...mol, atoms: updated }, true);
+                  store.setMolecule({ ...mol, atoms: updated }, true, targetDocId);
                   setContextMenu({ visible: false, x: 0, y: 0 });
                 }}
               >
@@ -1377,11 +1640,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
               <button
                 className="w-full px-3 py-1.5 text-left hover:bg-slate-100 flex items-center justify-between"
                 onClick={() => {
-                  const mol = store.getMolecule();
+                  const targetDocId = docId || store.activeDocId;
+                  const mol = store.getMolecule(targetDocId);
                   const updated = mol.atoms.map(a =>
                     a.id === contextMenu.targetAtomId ? { ...a, charge: a.charge + 1 } : a
                   );
-                  store.setMolecule({ ...mol, atoms: updated }, true);
+                  store.setMolecule({ ...mol, atoms: updated }, true, targetDocId);
                   setContextMenu({ visible: false, x: 0, y: 0 });
                 }}
               >
@@ -1391,11 +1655,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
               <button
                 className="w-full px-3 py-1.5 text-left hover:bg-slate-100 flex items-center justify-between"
                 onClick={() => {
-                  const mol = store.getMolecule();
+                  const targetDocId = docId || store.activeDocId;
+                  const mol = store.getMolecule(targetDocId);
                   const updated = mol.atoms.map(a =>
                     a.id === contextMenu.targetAtomId ? { ...a, charge: a.charge - 1 } : a
                   );
-                  store.setMolecule({ ...mol, atoms: updated }, true);
+                  store.setMolecule({ ...mol, atoms: updated }, true, targetDocId);
                   setContextMenu({ visible: false, x: 0, y: 0 });
                 }}
               >
@@ -1413,11 +1678,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
               <button
                 className="w-full px-3 py-1.5 text-left hover:bg-slate-100"
                 onClick={() => {
-                  const mol = store.getMolecule();
+                  const targetDocId = docId || store.activeDocId;
+                  const mol = store.getMolecule(targetDocId);
                   const updated = mol.bonds.map(b =>
                     b.id === contextMenu.targetBondId ? { ...b, bond_type: 'Single' as BondType } : b
                   );
-                  store.setMolecule({ ...mol, bonds: updated }, true);
+                  store.setMolecule({ ...mol, bonds: updated }, true, targetDocId);
                   setContextMenu({ visible: false, x: 0, y: 0 });
                 }}
               >
@@ -1426,11 +1692,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
               <button
                 className="w-full px-3 py-1.5 text-left hover:bg-slate-100"
                 onClick={() => {
-                  const mol = store.getMolecule();
+                  const targetDocId = docId || store.activeDocId;
+                  const mol = store.getMolecule(targetDocId);
                   const updated = mol.bonds.map(b =>
                     b.id === contextMenu.targetBondId ? { ...b, bond_type: 'Double' as BondType } : b
                   );
-                  store.setMolecule({ ...mol, bonds: updated }, true);
+                  store.setMolecule({ ...mol, bonds: updated }, true, targetDocId);
                   setContextMenu({ visible: false, x: 0, y: 0 });
                 }}
               >
@@ -1439,11 +1706,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
               <button
                 className="w-full px-3 py-1.5 text-left hover:bg-slate-100"
                 onClick={() => {
-                  const mol = store.getMolecule();
+                  const targetDocId = docId || store.activeDocId;
+                  const mol = store.getMolecule(targetDocId);
                   const updated = mol.bonds.map(b =>
                     b.id === contextMenu.targetBondId ? { ...b, bond_type: 'Wedge' as BondType } : b
                   );
-                  store.setMolecule({ ...mol, bonds: updated }, true);
+                  store.setMolecule({ ...mol, bonds: updated }, true, targetDocId);
                   setContextMenu({ visible: false, x: 0, y: 0 });
                 }}
               >
@@ -1456,18 +1724,49 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
           <button
             className="w-full px-3 py-1.5 text-left hover:bg-slate-100 text-red-600"
             onClick={() => {
+              const targetDocId = docId || store.activeDocId;
               if (contextMenu.targetAtomId) {
-                store.setSelection([contextMenu.targetAtomId], []);
-                store.deleteSelected();
+                store.setSelection([contextMenu.targetAtomId], [], targetDocId);
+                store.deleteSelected(targetDocId);
               } else if (contextMenu.targetBondId) {
-                store.setSelection([], [contextMenu.targetBondId]);
-                store.deleteSelected();
+                store.setSelection([], [contextMenu.targetBondId], targetDocId);
+                store.deleteSelected(targetDocId);
               }
               setContextMenu({ visible: false, x: 0, y: 0 });
             }}
           >
             Delete (删除)
           </button>
+        </div>
+      )}
+
+      {/* Inline Text / Atom Editor Overlay */}
+      {inlineEditor.visible && (
+        <div
+          className="absolute z-50 transform -translate-x-1/2 -translate-y-1/2"
+          style={{
+            left: `${inlineEditor.wx * zoom + pan[0]}px`,
+            top: `${inlineEditor.wy * zoom + pan[1]}px`,
+          }}
+        >
+          <input
+            ref={inlineInputRef}
+            type="text"
+            value={editorText}
+            onChange={e => setEditorText(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleCommitInlineText();
+              } else if (e.key === 'Escape') {
+                e.preventDefault();
+                setInlineEditor(prev => ({ ...prev, visible: false }));
+              }
+            }}
+            onBlur={handleCommitInlineText}
+            placeholder="元素/基团 (如 O, COOH, Ph)"
+            className="px-2 py-0.5 bg-white border-2 border-sky-500 rounded shadow-lg text-xs font-bold text-slate-800 outline-none min-w-[70px] text-center"
+          />
         </div>
       )}
 

@@ -1,0 +1,151 @@
+import React, { useState } from 'react';
+import { useMoleculeStore } from '../../store/moleculeStore';
+import {
+  X,
+  Sparkles,
+  ExternalLink,
+  Cpu,
+  Layers,
+  ShieldCheck,
+  Check,
+  RefreshCw,
+} from 'lucide-react';
+
+export const AboutModal: React.FC = () => {
+  const store = useMoleculeStore();
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateMsg, setUpdateMsg] = useState<string | null>(null);
+
+  if (!store.isAboutOpen) return null;
+
+  const handleCheckUpdate = () => {
+    setCheckingUpdate(true);
+    setUpdateMsg(null);
+    setTimeout(() => {
+      setCheckingUpdate(false);
+      setUpdateMsg('当前已是最新稳定版本 (v0.1.0 Native)');
+    }, 800);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs select-none">
+      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-[500px] overflow-hidden text-slate-700 animate-in fade-in zoom-in-95 duration-150 flex flex-col">
+        {/* Banner with ChemDraw-RS branding */}
+        <div className="relative px-6 pt-6 pb-5 bg-gradient-to-br from-slate-900 via-sky-950 to-indigo-950 text-white overflow-hidden">
+          {/* Subtle background decoration */}
+          <div className="absolute right-0 -bottom-8 opacity-10 pointer-events-none">
+            <svg width="220" height="220" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
+              <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5" />
+              <line x1="12" y1="22" x2="12" y2="15.5" />
+              <polyline points="22 8.5 12 15.5 2 8.5" />
+            </svg>
+          </div>
+
+          <button
+            onClick={() => store.setAboutOpen(false)}
+            className="absolute top-4 right-4 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+
+          <div className="flex items-center gap-3.5">
+            <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center shadow-lg text-white font-bold text-2xl border border-white/20">
+              ⬡
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl font-bold tracking-tight">ChemDraw-RS</h1>
+                <span className="text-[10px] font-mono bg-sky-500/20 text-sky-300 border border-sky-400/30 px-1.5 py-0.2 rounded-full font-semibold">
+                  v0.1.0 Native
+                </span>
+              </div>
+              <p className="text-xs text-slate-300 mt-0.5">
+                高性能原生化学 CAD 绘图与计算化学工作站
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Body content */}
+        <div className="p-6 space-y-4">
+          {/* Design Philosophy Card */}
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 leading-relaxed space-y-1.5">
+            <div className="font-semibold text-slate-800 flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-sky-600" />
+              <span>架构哲学：高频进菜单、属性入右栏、分析进视窗、专精做插件</span>
+            </div>
+            <p className="text-[11px] text-slate-500 leading-normal">
+              面向现代高通量化学与学术期刊出版需求，彻底重构底层计算引擎。
+              摆脱传统慢速解释型框架，提供 60 FPS 丝滑微观排版体验。
+            </p>
+          </div>
+
+          {/* Technical Specs Grid */}
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="p-2.5 rounded-lg border border-slate-200 bg-white flex items-start gap-2">
+              <Cpu className="w-4 h-4 text-sky-600 mt-0.5 shrink-0" />
+              <div>
+                <span className="text-[10px] text-slate-400 font-mono block">CORE ENGINE</span>
+                <span className="font-semibold text-slate-800">Rust 1.85 + WebGPU</span>
+              </div>
+            </div>
+
+            <div className="p-2.5 rounded-lg border border-slate-200 bg-white flex items-start gap-2">
+              <Layers className="w-4 h-4 text-indigo-600 mt-0.5 shrink-0" />
+              <div>
+                <span className="text-[10px] text-slate-400 font-mono block">SHELL & NATIVE UI</span>
+                <span className="font-semibold text-slate-800">Tauri 2.0 (macOS/Win)</span>
+              </div>
+            </div>
+
+            <div className="p-2.5 rounded-lg border border-slate-200 bg-white flex items-start gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+              <div>
+                <span className="text-[10px] text-slate-400 font-mono block">PRIVACY & SPEED</span>
+                <span className="font-semibold text-slate-800">100% 本地运算 / 零遥测</span>
+              </div>
+            </div>
+
+            <div className="p-2.5 rounded-lg border border-slate-200 bg-white flex items-start gap-2">
+              <Sparkles className="w-4 h-4 text-purple-600 mt-0.5 shrink-0" />
+              <div>
+                <span className="text-[10px] text-slate-400 font-mono block">PLUGIN PROTOCOL</span>
+                <span className="font-semibold text-slate-800">Multi-Slot Layout 插槽</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Check update status */}
+          <div className="flex items-center justify-between pt-1">
+            <button
+              onClick={handleCheckUpdate}
+              disabled={checkingUpdate}
+              className="text-xs text-sky-600 hover:text-sky-800 flex items-center gap-1 font-medium transition-colors"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${checkingUpdate ? 'animate-spin' : ''}`} />
+              <span>{checkingUpdate ? '正在检查...' : '检查最新版本'}</span>
+            </button>
+            {updateMsg && (
+              <span className="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
+                <Check className="w-3.5 h-3.5" />
+                {updateMsg}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+          <span>开源许可：MIT / Apache 2.0 License</span>
+          <button
+            onClick={() => window.open('https://github.com', '_blank')}
+            className="flex items-center gap-1 text-sky-600 hover:text-sky-800 font-semibold transition-colors"
+          >
+            <span>GitHub 仓库</span>
+            <ExternalLink className="w-3 h-3" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

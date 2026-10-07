@@ -1,0 +1,27 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.dft_monitor",
+  "name": "DFT 计算日志与能级监控 (DFT Monitor)",
+  "version": "1.0.0",
+  "description": "量子化学泛函计算 (B3LYP / wB97X-D / PBE0) 监控，实时 SCF 能量收敛历程、HOMO/LUMO 能隙与 Gaussian 输入文件导出。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs",
+  "slot": "bottom-panel",
+  "slotConfig": {
+    "slot": "bottom-panel",
+    "id": "dft_monitor",
+    "title": "⚛ DFT 计算监控",
+    "icon": "Activity"
+  },
+  "contributes": {
+    "slots": [
+      {
+        "slot": "bottom-panel",
+        "id": "dft_monitor",
+        "title": "⚛ DFT 计算监控",
+        "icon": "Activity",
+        "description": "量子化学 SCF 收敛历程与前线轨道监测"
+      }
+    ]
+  }
+}

@@ -56,7 +56,7 @@ export async function calculateChemStats(
   return computeFallbackChemStats(mol, selectedAtoms, selectedBonds);
 }
 
-function computeFallbackChemStats(
+export function computeFallbackChemStats(
   mol: Molecule,
   selectedAtoms?: number[],
   _selectedBonds?: number[]
@@ -276,11 +276,27 @@ export async function parseFormat(content: string, format: string, startPos?: [n
   };
 }
 
+export function fallbackMoleculeToCdxml(mol: Molecule): string {
+  let xml = `<?xml version="1.0" encoding="UTF-8" ?>\n<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">\n<CDXML>\n  <page id="0">\n    <fragment id="1">\n`;
+  for (const a of mol.atoms) {
+    xml += `      <node id="${a.id}" Element="${a.element}" Charge="${a.charge || 0}" 2DPosition="${a.pos[0]} ${a.pos[1]}" />\n`;
+  }
+  for (const b of mol.bonds) {
+    const order = b.bond_type === 'Double' ? 2 : b.bond_type === 'Triple' ? 3 : 1;
+    xml += `      <bond id="${b.id}" Begin="${b.source}" End="${b.target}" Order="${order}" />\n`;
+  }
+  xml += `    </fragment>\n  </page>\n</CDXML>`;
+  return xml;
+}
+
 export async function exportFormat(mol: Molecule, format: string): Promise<string> {
   if (isTauri) {
     return await invoke<string>('export_format', { mol, format });
   }
-  return `Fallback text export for ${format}`;
+  const fmt = format.toLowerCase();
+  if (fmt === 'cdxml') return fallbackMoleculeToCdxml(mol);
+  if (fmt === 'json') return JSON.stringify(mol, null, 2);
+  return fallbackMoleculeToCdxml(mol);
 }
 
 export async function copyAsFormat(
@@ -402,6 +418,59 @@ export async function flipMoleculeAtoms(
   return mol;
 }
 
+export interface JoinAtomsResult {
+  molecule: Molecule;
+  joined_atom_id: number | null;
+  merged_count: number;
+}
+
+export async function joinMoleculeAtoms(
+  mol: Molecule,
+  atomIds?: number[],
+  tolerance: number = 25.0
+): Promise<JoinAtomsResult> {
+  if (isTauri) {
+    return await invoke<JoinAtomsResult>('join_molecule_atoms', {
+      mol,
+      atomIds,
+      tolerance,
+    });
+  }
+  return { molecule: mol, joined_atom_id: null, merged_count: 0 };
+}
+
+export async function scaleMoleculeAtoms(
+  mol: Molecule,
+  atomIds?: number[],
+  scaleFactor: number = 1.2,
+  center?: [number, number]
+): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('scale_molecule_atoms', {
+      mol,
+      atomIds,
+      scaleFactor,
+      center,
+    });
+  }
+  return mol;
+}
+
+export async function centerMoleculeOnPage(
+  mol: Molecule,
+  atomIds?: number[],
+  pageCenter?: [number, number]
+): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('center_molecule_on_page', {
+      mol,
+      atomIds,
+      pageCenter,
+    });
+  }
+  return mol;
+}
+
 export async function stampFunctionalGroup(
   mol: Molecule,
   group: string,
@@ -441,9 +510,33 @@ export interface LoadedChemicalFile {
   file_path: string;
   file_name: string;
   format: string;
+  original_format?: string;
   molecule: Molecule;
   atom_count: number;
   bond_count: number;
+  is_transmuted_to_xcdx?: boolean;
+}
+
+export async function convertFormatToXcdx(bytes: Uint8Array, fromFormat: string): Promise<Uint8Array> {
+  if (isTauri) {
+    const res = await invoke<number[]>('convert_format_to_xcdx', {
+      bytes: Array.from(bytes),
+      fromFormat,
+    });
+    return new Uint8Array(res);
+  }
+  return bytes;
+}
+
+export async function convertXcdxToFormat(xcdxBytes: Uint8Array, toFormat: string): Promise<Uint8Array> {
+  if (isTauri) {
+    const res = await invoke<number[]>('convert_xcdx_to_format', {
+      xcdxBytes: Array.from(xcdxBytes),
+      toFormat,
+    });
+    return new Uint8Array(res);
+  }
+  return xcdxBytes;
 }
 
 export async function openFolderDialog(): Promise<string | null> {
@@ -464,7 +557,8 @@ export async function saveFileDialog(defaultName?: string): Promise<string | nul
   if (isTauri) {
     return await invoke<string | null>('save_file_dialog', { defaultName });
   }
-  return null;
+  const entered = window.prompt('另存为化学文件 (输入保存文件名):', defaultName || 'untitled.cdxml');
+  return entered && entered.trim().length > 0 ? entered.trim() : null;
 }
 
 export async function readWorkspaceDirectory(dirPath: string, maxDepth?: number): Promise<WorkspaceNode> {
@@ -485,7 +579,19 @@ export async function saveChemicalFile(filePath: string, mol: Molecule, format: 
   if (isTauri) {
     return await invoke<number>('save_chemical_file', { filePath, mol, format });
   }
-  throw new Error('Saving chemical file requires Tauri backend');
+  // Browser mode fallback: export formatted file and trigger browser download
+  const content = await exportFormat(mol, format);
+  const blob = new Blob([content], { type: 'application/xml;charset=utf-8' });
+  const fileName = filePath.split(/[/\\]/).pop() || `molecule.${format}`;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  return content.length;
 }
 
 export async function createWorkspaceItem(parentPath: string, name: string, isDir: boolean): Promise<WorkspaceNode> {
@@ -518,5 +624,197 @@ export async function syncMenuChecked(id: string, checked: boolean): Promise<voi
     }
   }
 }
+
+// ==========================================
+// SQLite & LanceDB Vector Storage API
+// ==========================================
+
+export interface DocumentIndexRecord {
+  id: string;
+  file_path: string;
+  file_name: string;
+  file_format: string;
+  file_hash: string;
+  formula?: string;
+  molecular_weight?: number;
+  smiles?: string;
+  inchikey?: string;
+  atom_count: number;
+  bond_count: number;
+  thumbnail_png?: number[];
+  updated_at: number;
+}
+
+export interface SessionDraftRecord {
+  doc_id: string;
+  tab_index: number;
+  file_path?: string;
+  is_dirty: boolean;
+  wal_log_bytes?: number[];
+  snapshot_xcdx?: number[];
+  last_active_at: number;
+}
+
+export interface CustomTemplateRecord {
+  id: string;
+  category: string;
+  name: string;
+  molecule_json: string;
+  shortcut_key?: string;
+  usage_count: number;
+  created_at: number;
+}
+
+export interface VectorHit {
+  id: string;
+  distance: number;
+  smiles: string;
+  formula: string;
+  title: string;
+}
+
+export async function dbSearchDocuments(
+  query: string,
+  minMw?: number,
+  maxMw?: number,
+  limit?: number
+): Promise<DocumentIndexRecord[]> {
+  if (isTauri) {
+    return await invoke<DocumentIndexRecord[]>('db_search_documents', {
+      query,
+      minMw,
+      maxMw,
+      limit,
+    });
+  }
+  return [];
+}
+
+export async function dbListRecentDocuments(limit?: number): Promise<DocumentIndexRecord[]> {
+  if (isTauri) {
+    return await invoke<DocumentIndexRecord[]>('db_list_recent_documents', { limit });
+  }
+  return [];
+}
+
+export async function dbDeleteDocument(filePath: string): Promise<boolean> {
+  if (isTauri) {
+    return await invoke<boolean>('db_delete_document', { filePath });
+  }
+  return false;
+}
+
+export async function dbSaveSessionDraft(draft: SessionDraftRecord): Promise<void> {
+  if (isTauri) {
+    await invoke<void>('db_save_session_draft', { draft });
+  }
+}
+
+export async function dbListSessionDrafts(): Promise<SessionDraftRecord[]> {
+  if (isTauri) {
+    return await invoke<SessionDraftRecord[]>('db_list_session_drafts');
+  }
+  return [];
+}
+
+export async function dbRemoveSessionDraft(docId: string): Promise<boolean> {
+  if (isTauri) {
+    return await invoke<boolean>('db_remove_session_draft', { docId });
+  }
+  return false;
+}
+
+export async function dbSaveCustomTemplate(template: CustomTemplateRecord): Promise<void> {
+  if (isTauri) {
+    await invoke<void>('db_save_custom_template', { template });
+  }
+}
+
+export async function dbListCustomTemplates(category?: string): Promise<CustomTemplateRecord[]> {
+  if (isTauri) {
+    return await invoke<CustomTemplateRecord[]>('db_list_custom_templates', { category });
+  }
+  return [];
+}
+
+export async function dbDeleteCustomTemplate(id: string): Promise<boolean> {
+  if (isTauri) {
+    return await invoke<boolean>('db_delete_custom_template', { id });
+  }
+  return false;
+}
+
+export async function vectorUpsertMolecule(
+  id: string,
+  smiles: string,
+  formula: string,
+  title: string,
+  vector?: number[]
+): Promise<void> {
+  if (isTauri) {
+    await invoke<void>('vector_upsert_molecule', {
+      id,
+      smiles,
+      formula,
+      title,
+      vector,
+    });
+  }
+}
+
+export async function vectorSearchSimilar(
+  querySmiles?: string,
+  queryVector?: number[],
+  limit?: number
+): Promise<VectorHit[]> {
+  if (isTauri) {
+    return await invoke<VectorHit[]>('vector_search_similar', {
+      querySmiles,
+      queryVector,
+      limit,
+    });
+  }
+  return [];
+}
+
+export async function vectorDelete(id: string): Promise<void> {
+  if (isTauri) {
+    await invoke<void>('vector_delete', { id });
+  }
+}
+
+export async function computeMoleculeEmbedding(mol: Molecule): Promise<number[]> {
+  if (isTauri) {
+    return await invoke<number[]>('compute_molecule_embedding', { mol });
+  }
+  return new Array(768).fill(0);
+}
+
+export interface PluginPackage {
+  manifest_json: string;
+  files: Record<string, string>;
+}
+
+export async function unpackPluginZip(zipBytes: number[]): Promise<PluginPackage> {
+  if (isTauri) {
+    return await invoke<PluginPackage>('unpack_plugin_zip', { zipBytes });
+  }
+  throw new Error('Web environment: please use client zip reader');
+}
+
+export async function importPluginZipDialog(): Promise<PluginPackage | null> {
+  if (isTauri) {
+    return await invoke<PluginPackage | null>('import_plugin_zip_dialog');
+  }
+  return null;
+}
+
+export async function generateSamplePeptidePluginZip(): Promise<number[]> {
+  if (isTauri) {
+    return await invoke<number[]>('generate_sample_peptide_plugin_zip');
+  }
+  return [];
+}
+
 
 

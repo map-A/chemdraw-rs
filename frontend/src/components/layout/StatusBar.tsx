@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useMoleculeStore } from '../../store/moleculeStore';
 import { AlertCircle, Check } from 'lucide-react';
 
@@ -11,6 +11,23 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
   const warnings = store.report?.valence_warnings ?? [];
   const selectedCount = store.selectedAtomIds.size + store.selectedBondIds.size;
   const stats = store.chemStats;
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let timer: any = null;
+    const handleSaved = (e: Event) => {
+      const custom = e as CustomEvent<{ fileName?: string }>;
+      const name = custom.detail?.fileName || '画稿';
+      setSavedMessage(`已保存: ${name}`);
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => setSavedMessage(null), 3000);
+    };
+    window.addEventListener('chemdraw-file-saved', handleSaved);
+    return () => {
+      window.removeEventListener('chemdraw-file-saved', handleSaved);
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
 
   return (
     <div className="h-6 bg-sky-700 text-zinc-100 flex items-center justify-between px-3 select-none text-[11px] font-sans font-medium z-20">
@@ -58,6 +75,12 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
             </span>
           )}
         </div>
+
+        {savedMessage && (
+          <span className="text-[10px] bg-emerald-600 text-white px-2 py-0.2 rounded font-sans shadow-xs animate-in fade-in">
+            ✓ {savedMessage}
+          </span>
+        )}
       </div>
 
       {/* Right side */}

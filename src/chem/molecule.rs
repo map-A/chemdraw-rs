@@ -406,6 +406,188 @@ impl Molecule {
         }
     }
 
+    /// Scale specified atoms (or all atoms) relative to center by scale_factor
+    pub fn scale_atoms(&mut self, atom_ids: &[usize], center: [f32; 2], scale_factor: f32) {
+        for atom in &mut self.atoms {
+            if atom_ids.is_empty() || atom_ids.contains(&atom.id) {
+                let dx = atom.pos[0] - center[0];
+                let dy = atom.pos[1] - center[1];
+                atom.pos[0] = center[0] + dx * scale_factor;
+                atom.pos[1] = center[1] + dy * scale_factor;
+            }
+        }
+    }
+
+    /// Center specified atoms (or all atoms) to target position
+    pub fn center_atoms(&mut self, atom_ids: &[usize], target_center: [f32; 2]) {
+        let targets: Vec<&Atom> = if atom_ids.is_empty() {
+            self.atoms.iter().collect()
+        } else {
+            self.atoms.iter().filter(|a| atom_ids.contains(&a.id)).collect()
+        };
+        if targets.is_empty() {
+            return;
+        }
+        let sum_x: f32 = targets.iter().map(|a| a.pos[0]).sum();
+        let sum_y: f32 = targets.iter().map(|a| a.pos[1]).sum();
+        let cx = sum_x / targets.len() as f32;
+        let cy = sum_y / targets.len() as f32;
+
+        let dx = target_center[0] - cx;
+        let dy = target_center[1] - cy;
+
+        for atom in &mut self.atoms {
+            if atom_ids.is_empty() || atom_ids.contains(&atom.id) {
+                atom.pos[0] += dx;
+                atom.pos[1] += dy;
+            }
+        }
+    }
+
+    /// ChemDraw Join (⌘J): Fuses selected overlapping atoms or merges two selected atoms.
+    /// Returns the primary joined atom ID and the count of merged atoms.
+    pub fn join_atoms(&mut self, selected_atom_ids: &[usize], tolerance: f32) -> (Option<usize>, usize) {
+        let targets: Vec<usize> = if selected_atom_ids.is_empty() {
+            self.atoms.iter().map(|a| a.id).collect()
+        } else {
+            selected_atom_ids.to_vec()
+        };
+
+        if targets.len() < 2 {
+            return (None, 0);
+        }
+
+        // If exactly two atoms are selected, join them unconditionally at midpoint.
+        if targets.len() == 2 {
+            let id_a = targets[0];
+            let id_b = targets[1];
+            if id_a == id_b {
+                return (Some(id_a), 0);
+            }
+
+            let pos_a = self.atoms.iter().find(|a| a.id == id_a).map(|a| a.pos);
+            let pos_b = self.atoms.iter().find(|a| a.id == id_b).map(|a| a.pos);
+
+            if let (Some(pa), Some(pb)) = (pos_a, pos_b) {
+                let mid = [(pa[0] + pb[0]) * 0.5, (pa[1] + pb[1]) * 0.5];
+                let elem_b = self.atoms.iter().find(|a| a.id == id_b).map(|a| a.element);
+
+                if let Some(atom_a) = self.atoms.iter_mut().find(|a| a.id == id_a) {
+                    atom_a.pos = mid;
+                    if atom_a.element.symbol() == "C" {
+                        if let Some(eb) = elem_b {
+                            if eb.symbol() != "C" {
+                                atom_a.element = eb;
+                            }
+                        }
+                    }
+                }
+
+                // Re-route bonds
+                self.bonds.retain_mut(|b| {
+                    if (b.source == id_a && b.target == id_b) || (b.source == id_b && b.target == id_a) {
+                        return false;
+                    }
+                    if b.source == id_b {
+                        b.source = id_a;
+                    }
+                    if b.target == id_b {
+                        b.target = id_a;
+                    }
+                    true
+                });
+
+                // Deduplicate bonds on id_a
+                let mut seen_neighbors = std::collections::HashSet::new();
+                self.bonds.retain(|b| {
+                    let other = if b.source == id_a {
+                        Some(b.target)
+                    } else if b.target == id_a {
+                        Some(b.source)
+                    } else {
+                        None
+                    };
+                    if let Some(nbr) = other {
+                        seen_neighbors.insert(nbr)
+                    } else {
+                        true
+                    }
+                });
+
+                // Remove atom b
+                self.atoms.retain(|a| a.id != id_b);
+                return (Some(id_a), 1);
+            }
+            return (None, 0);
+        }
+
+        // More than 2 atoms: find pairs within tolerance and merge
+        let mut remap: std::collections::HashMap<usize, usize> = std::collections::HashMap::new();
+        let tol_sq = tolerance * tolerance;
+
+        for i in 0..targets.len() {
+            let id_i = targets[i];
+            let pos_i = match self.atoms.iter().find(|a| a.id == id_i) {
+                Some(a) => a.pos,
+                None => continue,
+            };
+
+            for j in (i + 1)..targets.len() {
+                let id_j = targets[j];
+                let pos_j = match self.atoms.iter().find(|a| a.id == id_j) {
+                    Some(a) => a.pos,
+                    None => continue,
+                };
+
+                let dx = pos_i[0] - pos_j[0];
+                let dy = pos_i[1] - pos_j[1];
+                if dx * dx + dy * dy <= tol_sq {
+                    let root_i = *remap.get(&id_i).unwrap_or(&id_i);
+                    remap.insert(id_j, root_i);
+                }
+            }
+        }
+
+        if remap.is_empty() {
+            return (None, 0);
+        }
+
+        let merged_count = remap.len();
+        // Update positions
+        for (&from_id, &to_id) in &remap {
+            let pos_from = self.atoms.iter().find(|a| a.id == from_id).map(|a| a.pos);
+            if let Some(pf) = pos_from {
+                if let Some(atom_to) = self.atoms.iter_mut().find(|a| a.id == to_id) {
+                    atom_to.pos[0] = (atom_to.pos[0] + pf[0]) * 0.5;
+                    atom_to.pos[1] = (atom_to.pos[1] + pf[1]) * 0.5;
+                }
+            }
+        }
+
+        // Re-route bonds
+        self.bonds.retain_mut(|b| {
+            if let Some(&new_src) = remap.get(&b.source) {
+                b.source = new_src;
+            }
+            if let Some(&new_tgt) = remap.get(&b.target) {
+                b.target = new_tgt;
+            }
+            b.source != b.target
+        });
+
+        // Deduplicate bonds
+        let mut seen_bonds = std::collections::HashSet::new();
+        self.bonds.retain(|b| {
+            let pair = if b.source < b.target { (b.source, b.target) } else { (b.target, b.source) };
+            seen_bonds.insert(pair)
+        });
+
+        // Remove merged atoms
+        self.atoms.retain(|a| !remap.contains_key(&a.id));
+
+        (remap.values().next().copied(), merged_count)
+    }
+
     /// Find all atom IDs within bounding box [min, max]
     pub fn find_atoms_in_rect(&self, min: [f32; 2], max: [f32; 2]) -> Vec<usize> {
         let x_min = min[0].min(max[0]);

@@ -1,14 +1,30 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useToolboxStore } from '../../store/toolboxStore';
 import { ExplorerPanel } from '../panels/ExplorerPanel';
 import { SearchPanel } from '../panels/SearchPanel';
-import { InspectorPanel } from '../panels/InspectorPanel';
-import { ProblemsPanel } from '../panels/ProblemsPanel';
+import { RetrosynthesisPanel } from '../panels/plugins/RetrosynthesisPanel';
+import { ElnPanel } from '../panels/plugins/ElnPanel';
+import { LibraryPanel } from '../panels/plugins/LibraryPanel';
 import { ActivityBar } from './ActivityBar';
+import { pluginRegistry } from '../../plugin/pluginRegistry';
 
 export const SideBarBox: React.FC = () => {
   const toolbox = useToolboxStore();
   const [isResizing, setIsResizing] = useState(false);
+
+  // Auto fallback to explorer if currently active plugin tab is uninstalled
+  useEffect(() => {
+    return pluginRegistry.subscribe(() => {
+      const tab = toolbox.activeActivityTab;
+      if (
+        (tab === 'retrosynthesis' && !pluginRegistry.isPluginInstalled('chemdraw.plugin.retrosynthesis')) ||
+        (tab === 'eln' && !pluginRegistry.isPluginInstalled('chemdraw.plugin.eln')) ||
+        (tab === 'library' && !pluginRegistry.isPluginInstalled('chemdraw.plugin.chem_library'))
+      ) {
+        toolbox.setActiveActivityTab('explorer');
+      }
+    });
+  }, [toolbox]);
 
   const isLeft = toolbox.activityBarPosition !== 'right';
 
@@ -61,8 +77,9 @@ export const SideBarBox: React.FC = () => {
       <div className="flex-1 overflow-hidden relative bg-white">
         {toolbox.activeActivityTab === 'explorer' && <ExplorerPanel />}
         {toolbox.activeActivityTab === 'search' && <SearchPanel />}
-        {toolbox.activeActivityTab === 'inspector' && <InspectorPanel />}
-        {toolbox.activeActivityTab === 'problems' && <ProblemsPanel />}
+        {toolbox.activeActivityTab === 'retrosynthesis' && pluginRegistry.isPluginInstalled('chemdraw.plugin.retrosynthesis') && <RetrosynthesisPanel />}
+        {toolbox.activeActivityTab === 'eln' && pluginRegistry.isPluginInstalled('chemdraw.plugin.eln') && <ElnPanel />}
+        {toolbox.activeActivityTab === 'library' && pluginRegistry.isPluginInstalled('chemdraw.plugin.chem_library') && <LibraryPanel />}
       </div>
 
       {/* 3. Horizontal Activity Bar when docked at Bottom */}

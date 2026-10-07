@@ -3,7 +3,73 @@ use chemdraw_rs::features::{
     analyze_structure, clean_up_structure, predict_13c_nmr, predict_1h_nmr,
     ChemicalPropertyReport, NmrSpectrumResult,
 };
+use chemdraw_rs::storage::{
+    CustomTemplateRecord, Database, DocumentIndexRecord, LanceVectorStore, SessionDraftRecord,
+    VectorHit, VectorMetadata, VectorStore,
+};
+use std::sync::{Arc, Mutex};
 use tauri::Emitter;
+
+static DB_INSTANCE: Mutex<Option<Arc<Database>>> = Mutex::new(None);
+static LANCE_INSTANCE: tokio::sync::Mutex<Option<Arc<LanceVectorStore>>> =
+    tokio::sync::Mutex::const_new(None);
+
+fn get_db() -> Result<Arc<Database>, String> {
+    let mut lock = DB_INSTANCE.lock().map_err(|e| e.to_string())?;
+    if let Some(ref db) = *lock {
+        return Ok(db.clone());
+    }
+    let db = Database::open_default().map_err(|e| format!("初始化 SQLite 数据库失败: {}", e))?;
+    let arc = Arc::new(db);
+    *lock = Some(arc.clone());
+    Ok(arc)
+}
+
+async fn get_lance() -> Result<Arc<LanceVectorStore>, String> {
+    let mut lock = LANCE_INSTANCE.lock().await;
+    if let Some(ref lance) = *lock {
+        return Ok(lance.clone());
+    }
+    let lance = LanceVectorStore::open_default()
+        .await
+        .map_err(|e| format!("初始化 LanceDB 向量库失败: {}", e))?;
+    let arc = Arc::new(lance);
+    *lock = Some(arc.clone());
+    Ok(arc)
+}
+
+fn compute_chemical_embedding(mol: &Molecule) -> Vec<f32> {
+    let mut vec = vec![0.0f32; 768];
+    if mol.atoms.is_empty() {
+        return vec;
+    }
+    for atom in &mol.atoms {
+        let h1 = ((atom.element.atomic_number() as usize) * 31) % 768;
+        vec[h1] += 1.0;
+        let h2 = ((atom.element.symbol().as_bytes().iter().map(|&b| b as usize).sum::<usize>()) * 59) % 768;
+        vec[h2] += 0.5;
+    }
+    for bond in &mol.bonds {
+        let btype_val = match bond.bond_type {
+            BondType::Single => 1,
+            BondType::Double => 2,
+            BondType::Triple => 3,
+            BondType::Aromatic => 4,
+            BondType::Wedge => 5,
+            BondType::Hash => 6,
+        };
+        let h = (bond.source * 17 + bond.target * 37 + btype_val * 73) % 768;
+        vec[h] += 1.0;
+    }
+    let norm_sq: f32 = vec.iter().map(|&x| x * x).sum();
+    if norm_sq > 0.0 {
+        let norm = norm_sq.sqrt();
+        for x in &mut vec {
+            *x /= norm;
+        }
+    }
+    vec
+}
 
 #[tauri::command]
 fn analyze_molecule(mol: Molecule) -> ChemicalPropertyReport {
@@ -345,6 +411,67 @@ fn flip_molecule_atoms(
     mol
 }
 
+#[derive(serde::Serialize)]
+pub struct JoinAtomsResult {
+    pub molecule: Molecule,
+    pub joined_atom_id: Option<usize>,
+    pub merged_count: usize,
+}
+
+#[tauri::command]
+fn join_molecule_atoms(
+    mut mol: Molecule,
+    atom_ids: Option<Vec<usize>>,
+    tolerance: Option<f32>,
+) -> JoinAtomsResult {
+    let ids = atom_ids.unwrap_or_default();
+    let tol = tolerance.unwrap_or(25.0);
+    let (joined_id, count) = mol.join_atoms(&ids, tol);
+    JoinAtomsResult {
+        molecule: mol,
+        joined_atom_id: joined_id,
+        merged_count: count,
+    }
+}
+
+#[tauri::command]
+fn scale_molecule_atoms(
+    mut mol: Molecule,
+    atom_ids: Option<Vec<usize>>,
+    scale_factor: f32,
+    center: Option<[f32; 2]>,
+) -> Molecule {
+    let ids = atom_ids.unwrap_or_default();
+    let ctr = center.unwrap_or_else(|| {
+        let targets: Vec<&chemdraw_rs::chem::Atom> = if ids.is_empty() {
+            mol.atoms.iter().collect()
+        } else {
+            mol.atoms.iter().filter(|a| ids.contains(&a.id)).collect()
+        };
+        if targets.is_empty() {
+            [0.0, 0.0]
+        } else {
+            let sum_x: f32 = targets.iter().map(|a| a.pos[0]).sum();
+            let sum_y: f32 = targets.iter().map(|a| a.pos[1]).sum();
+            [sum_x / targets.len() as f32, sum_y / targets.len() as f32]
+        }
+    });
+    mol.scale_atoms(&ids, ctr, scale_factor);
+    mol
+}
+
+#[tauri::command]
+fn center_molecule_on_page(
+    mut mol: Molecule,
+    atom_ids: Option<Vec<usize>>,
+    page_center: Option<[f32; 2]>,
+) -> Molecule {
+    let ids = atom_ids.unwrap_or_default();
+    let target = page_center.unwrap_or([300.0, 300.0]);
+    mol.center_atoms(&ids, target);
+    mol
+}
+
 #[tauri::command]
 fn stamp_functional_group(
     mut mol: Molecule,
@@ -477,96 +604,42 @@ fn scan_dir_recursive(
 
 #[tauri::command]
 fn open_folder_dialog() -> Result<Option<String>, String> {
-    #[cfg(target_os = "macos")]
-    {
-        let output = std::process::Command::new("osascript")
-            .arg("-e")
-            .arg(
-                r#"try
-                    set folderPath to POSIX path of (choose folder with prompt "选择工作区工程目录:")
-                    return folderPath
-                on error
-                    return ""
-                end try"#,
-            )
-            .output()
-            .map_err(|e| format!("启动文件夹选择器失败: {}", e))?;
-
-        let res = String::from_utf8_lossy(&output.stdout).trim().to_string();
-        if res.is_empty() {
-            Ok(None)
-        } else {
-            let clean = res.trim_end_matches('/').to_string();
-            Ok(Some(clean))
-        }
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        Ok(None)
-    }
+    let folder = rfd::FileDialog::new()
+        .set_title("选择工作区目录")
+        .pick_folder();
+    Ok(folder.map(|p| p.to_string_lossy().to_string()))
 }
 
 #[tauri::command]
 fn open_file_dialog() -> Result<Option<String>, String> {
-    #[cfg(target_os = "macos")]
-    {
-        let output = std::process::Command::new("osascript")
-            .arg("-e")
-            .arg(
-                r#"try
-                    set filePath to POSIX path of (choose file with prompt "选择化学绘图文件:")
-                    return filePath
-                on error
-                    return ""
-                end try"#,
-            )
-            .output()
-            .map_err(|e| format!("启动文件选择器失败: {}", e))?;
-
-        let res = String::from_utf8_lossy(&output.stdout).trim().to_string();
-        if res.is_empty() {
-            Ok(None)
-        } else {
-            Ok(Some(res))
-        }
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        Ok(None)
-    }
+    let file = rfd::FileDialog::new()
+        .set_title("选择化学绘图文件")
+        .add_filter("化学文件 (*.cdxml, *.cdx, *.xcdx, *.mol, *.smi, *.json)", &["cdxml", "cdx", "xcdx", "mol", "smi", "json"])
+        .add_filter("所有文件 (*.*)", &["*"])
+        .pick_file();
+    Ok(file.map(|p| p.to_string_lossy().to_string()))
 }
 
 #[tauri::command]
 fn save_file_dialog(default_name: Option<String>) -> Result<Option<String>, String> {
     let def_name = default_name.unwrap_or_else(|| "untitled.cdxml".to_string());
-    #[cfg(target_os = "macos")]
-    {
-        let script = format!(
-            r#"try
-                set filePath to POSIX path of (choose file name with prompt "另存为化学文件:" default name "{}")
-                return filePath
-            on error
-                return ""
-            end try"#,
-            def_name
-        );
-        let output = std::process::Command::new("osascript")
-            .arg("-e")
-            .arg(&script)
-            .output()
-            .map_err(|e| format!("启动保存对话框失败: {}", e))?;
+    let mut dialog = rfd::FileDialog::new()
+        .set_title("另存为化学文件")
+        .set_file_name(&def_name);
 
-        let res = String::from_utf8_lossy(&output.stdout).trim().to_string();
-        if res.is_empty() {
-            Ok(None)
-        } else {
-            Ok(Some(res))
-        }
+    if def_name.ends_with(".cdxml") {
+        dialog = dialog.add_filter("ChemDraw CDXML (*.cdxml)", &["cdxml"]);
+    } else if def_name.ends_with(".cdx") {
+        dialog = dialog.add_filter("ChemDraw CDX (*.cdx)", &["cdx"]);
+    } else if def_name.ends_with(".xcdx") {
+        dialog = dialog.add_filter("ChemDraw XCDX (*.xcdx)", &["xcdx"]);
+    } else if def_name.ends_with(".mol") {
+        dialog = dialog.add_filter("MDL Molfile (*.mol)", &["mol"]);
     }
-    #[cfg(not(target_os = "macos"))]
-    {
-        Ok(None)
-    }
+    dialog = dialog.add_filter("所有化学文件", &["cdxml", "cdx", "xcdx", "mol", "svg", "png", "pdf", "json"]);
+
+    let res = dialog.save_file();
+    Ok(res.map(|p| p.to_string_lossy().to_string()))
 }
 
 #[tauri::command]
@@ -584,9 +657,11 @@ pub struct LoadedChemicalFile {
     pub file_path: String,
     pub file_name: String,
     pub format: String,
+    pub original_format: Option<String>,
     pub molecule: Molecule,
     pub atom_count: usize,
     pub bond_count: usize,
+    pub is_transmuted_to_xcdx: bool,
 }
 
 #[tauri::command]
@@ -604,44 +679,44 @@ fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, String> {
         .map(|e| e.to_string_lossy().to_lowercase())
         .unwrap_or_default();
 
-    let (mol, fmt) = match ext.as_str() {
+    let (mol, fmt, orig_fmt, transmuted) = match ext.as_str() {
         "cdxml" => {
             let content =
                 std::fs::read_to_string(path).map_err(|e| format!("读取 CDXML 文件失败: {}", e))?;
-            let m = chemdraw_rs::features::cdxml_to_molecule(&content)?;
-            (m, "cdxml".to_string())
-        }
-        "mol" | "sdf" => {
-            let content =
-                std::fs::read_to_string(path).map_err(|e| format!("读取 Molfile 失败: {}", e))?;
-            let m = chemdraw_rs::features::import_molfile_v2000(&content)?;
-            (m, "mol".to_string())
+            let pkg = chemdraw_rs::features::XcdxPackage::from_cdxml(&content)?;
+            (pkg.molecule, "xcdx".to_string(), Some("cdxml".to_string()), true)
         }
         "cdx" => {
             let bytes =
                 std::fs::read(path).map_err(|e| format!("读取 CDX 文件失败: {}", e))?;
-            let m = chemdraw_rs::features::cdx_to_molecule(&bytes)?;
-            (m, "cdx".to_string())
+            let pkg = chemdraw_rs::features::XcdxPackage::from_cdx(&bytes)?;
+            (pkg.molecule, "xcdx".to_string(), Some("cdx".to_string()), true)
         }
         "xcdx" => {
             let bytes =
                 std::fs::read(path).map_err(|e| format!("读取 XCDX 文件失败: {}", e))?;
             let pkg = chemdraw_rs::features::read_xcdx_package(&bytes)?;
-            (pkg.molecule, "xcdx".to_string())
+            (pkg.molecule, "xcdx".to_string(), None, false)
+        }
+        "mol" | "sdf" => {
+            let content =
+                std::fs::read_to_string(path).map_err(|e| format!("读取 Molfile 失败: {}", e))?;
+            let m = chemdraw_rs::features::import_molfile_v2000(&content)?;
+            (m, "mol".to_string(), None, false)
         }
         "json" => {
             let content =
                 std::fs::read_to_string(path).map_err(|e| format!("读取 JSON 失败: {}", e))?;
             let m: Molecule = serde_json::from_str(&content)
                 .map_err(|e| format!("反序列化分子数据失败: {}", e))?;
-            (m, "json".to_string())
+            (m, "json".to_string(), None, false)
         }
         "smi" | "smiles" | "txt" => {
             let content =
                 std::fs::read_to_string(path).map_err(|e| format!("读取 SMILES 失败: {}", e))?;
             let first_line = content.lines().next().unwrap_or("").trim();
             let m = chemdraw_rs::chem::smiles_to_molecule(first_line, [300.0, 300.0])?;
-            (m, "smiles".to_string())
+            (m, "smiles".to_string(), None, false)
         }
         _ => return Err(format!("不支持的化学文件类型: .{}", ext)),
     };
@@ -649,75 +724,279 @@ fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, String> {
     let atom_count = mol.atoms.len();
     let bond_count = mol.bonds.len();
 
+    index_file_in_db(&file_path, &file_name, &fmt, &mol);
+
     Ok(LoadedChemicalFile {
         file_path,
         file_name,
         format: fmt,
+        original_format: orig_fmt,
         molecule: mol,
         atom_count,
         bond_count,
+        is_transmuted_to_xcdx: transmuted,
     })
+}
+
+fn index_file_in_db(path: &str, name: &str, format: &str, mol: &Molecule) {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+
+    let id = format!("doc_{}", path.replace(['/', '\\', ' ', '.'], "_"));
+    let hash = format!("{:x}", (path.len() as u64) ^ (now << 8));
+
+    let record = DocumentIndexRecord {
+        id,
+        file_path: path.to_string(),
+        file_name: name.to_string(),
+        file_format: format.to_string(),
+        file_hash: hash,
+        formula: Some(mol.compute_formula()),
+        molecular_weight: Some(mol.compute_molecular_weight()),
+        smiles: if mol.atoms.len() > 3000 {
+            None
+        } else {
+            Some(chemdraw_rs::chem::molecule_to_smiles(mol))
+        },
+        inchikey: None,
+        atom_count: mol.atoms.len(),
+        bond_count: mol.bonds.len(),
+        thumbnail_png: None,
+        updated_at: now,
+    };
+
+    if let Ok(db) = get_db() {
+        let _ = db.upsert_document(&record);
+    }
 }
 
 #[tauri::command]
 fn save_chemical_file(file_path: String, mol: Molecule, format: String) -> Result<usize, String> {
-    let path = std::path::Path::new(&file_path);
+    let mut path = std::path::PathBuf::from(&file_path);
+    let effective_format = if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
+        ext.to_lowercase()
+    } else {
+        let fmt = format.trim_start_matches('.').to_lowercase();
+        path.set_extension(&fmt);
+        fmt
+    };
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
 
-    match format.to_lowercase().as_str() {
+    let fname = path
+        .file_name()
+        .map(|f| f.to_string_lossy().to_string())
+        .unwrap_or_else(|| "unnamed".to_string());
+
+    let final_path_str = path.to_string_lossy().to_string();
+    index_file_in_db(&final_path_str, &fname, &effective_format, &mol);
+
+    let written_len = match effective_format.as_str() {
         "cdxml" => {
             let xml = chemdraw_rs::features::molecule_to_cdxml(&mol);
-            std::fs::write(path, xml.as_bytes()).map_err(|e| format!("写入 CDXML 失败: {}", e))?;
-            Ok(xml.len())
+            std::fs::write(&path, xml.as_bytes()).map_err(|e| format!("写入 CDXML 失败: {}", e))?;
+            xml.len()
         }
         "mol" | "molfile" => {
             let mol_text = chemdraw_rs::features::export_molfile_v2000(&mol, "ChemDraw-RS");
-            std::fs::write(path, mol_text.as_bytes()).map_err(|e| format!("写入 Molfile 失败: {}", e))?;
-            Ok(mol_text.len())
+            std::fs::write(&path, mol_text.as_bytes()).map_err(|e| format!("写入 Molfile 失败: {}", e))?;
+            mol_text.len()
         }
         "cdx" => {
             let bytes = chemdraw_rs::features::molecule_to_cdx(&mol);
-            std::fs::write(path, &bytes).map_err(|e| format!("写入 CDX 失败: {}", e))?;
-            Ok(bytes.len())
+            std::fs::write(&path, &bytes).map_err(|e| format!("写入 CDX 失败: {}", e))?;
+            bytes.len()
         }
         "xcdx" => {
-            let pkg = chemdraw_rs::features::XcdxPackage::from_molecule(mol);
+            let pkg = chemdraw_rs::features::XcdxPackage::from_molecule(mol.clone());
             let bytes = chemdraw_rs::features::write_xcdx_package(&pkg)?;
-            std::fs::write(path, &bytes).map_err(|e| format!("写入 XCDX 失败: {}", e))?;
-            Ok(bytes.len())
+            std::fs::write(&path, &bytes).map_err(|e| format!("写入 XCDX 失败: {}", e))?;
+            bytes.len()
         }
         "svg" => {
             let style = chemdraw_rs::chem::ChemicalStyle::default();
             let svg = chemdraw_rs::features::export_to_svg(&mol, &style);
-            std::fs::write(path, svg.as_bytes()).map_err(|e| format!("写入 SVG 失败: {}", e))?;
-            Ok(svg.len())
+            std::fs::write(&path, svg.as_bytes()).map_err(|e| format!("写入 SVG 失败: {}", e))?;
+            svg.len()
         }
         "png" => {
             let style = chemdraw_rs::chem::ChemicalStyle::default();
             let bytes = chemdraw_rs::features::export_to_png(&mol, &style, 300, true)?;
-            std::fs::write(path, &bytes).map_err(|e| format!("写入 PNG 失败: {}", e))?;
-            Ok(bytes.len())
+            std::fs::write(&path, &bytes).map_err(|e| format!("写入 PNG 失败: {}", e))?;
+            bytes.len()
         }
         "pdf" => {
             let style = chemdraw_rs::chem::ChemicalStyle::default();
             let page = chemdraw_rs::features::PageSetup::default();
             let bytes = chemdraw_rs::features::export_to_pdf(&mol, &style, &page)?;
-            std::fs::write(path, &bytes).map_err(|e| format!("写入 PDF 失败: {}", e))?;
-            Ok(bytes.len())
+            std::fs::write(&path, &bytes).map_err(|e| format!("写入 PDF 失败: {}", e))?;
+            bytes.len()
         }
         "smiles" | "smi" => {
             let smi = chemdraw_rs::chem::molecule_to_smiles(&mol);
-            std::fs::write(path, smi.as_bytes()).map_err(|e| format!("写入 SMILES 失败: {}", e))?;
-            Ok(smi.len())
+            std::fs::write(&path, smi.as_bytes()).map_err(|e| format!("写入 SMILES 失败: {}", e))?;
+            smi.len()
         }
         "json" => {
             let json = serde_json::to_string_pretty(&mol).map_err(|e| format!("序列化 JSON 失败: {}", e))?;
-            std::fs::write(path, json.as_bytes()).map_err(|e| format!("写入 JSON 失败: {}", e))?;
-            Ok(json.len())
+            std::fs::write(&path, json.as_bytes()).map_err(|e| format!("写入 JSON 失败: {}", e))?;
+            json.len()
         }
-        _ => Err(format!("不支持的保存格式: {}", format)),
+        _ => return Err(format!("不支持的保存格式: {}", format)),
+    };
+
+    Ok(written_len)
+}
+
+// -------------------------------------------------------------
+// Database & Vector Storage Tauri Commands
+// -------------------------------------------------------------
+
+#[tauri::command]
+fn db_search_documents(
+    query: String,
+    min_mw: Option<f64>,
+    max_mw: Option<f64>,
+    limit: Option<usize>,
+) -> Result<Vec<DocumentIndexRecord>, String> {
+    let db = get_db()?;
+    db.search_documents(&query, min_mw, max_mw, limit.unwrap_or(50))
+}
+
+#[tauri::command]
+fn db_list_recent_documents(limit: Option<usize>) -> Result<Vec<DocumentIndexRecord>, String> {
+    let db = get_db()?;
+    db.list_recent_documents(limit.unwrap_or(20))
+}
+
+#[tauri::command]
+fn db_delete_document(file_path: String) -> Result<bool, String> {
+    let db = get_db()?;
+    db.delete_document(&file_path)
+}
+
+#[tauri::command]
+fn db_save_session_draft(draft: SessionDraftRecord) -> Result<(), String> {
+    let db = get_db()?;
+    db.save_session_draft(&draft)
+}
+
+#[tauri::command]
+fn db_list_session_drafts() -> Result<Vec<SessionDraftRecord>, String> {
+    let db = get_db()?;
+    db.list_session_drafts()
+}
+
+#[tauri::command]
+fn db_remove_session_draft(doc_id: String) -> Result<bool, String> {
+    let db = get_db()?;
+    db.remove_session_draft(&doc_id)
+}
+
+#[tauri::command]
+fn db_save_custom_template(template: CustomTemplateRecord) -> Result<(), String> {
+    let db = get_db()?;
+    db.save_custom_template(&template)
+}
+
+#[tauri::command]
+fn db_list_custom_templates(category: Option<String>) -> Result<Vec<CustomTemplateRecord>, String> {
+    let db = get_db()?;
+    db.list_custom_templates(category.as_deref())
+}
+
+#[tauri::command]
+fn db_delete_custom_template(id: String) -> Result<bool, String> {
+    let db = get_db()?;
+    db.delete_custom_template(&id)
+}
+
+#[tauri::command]
+async fn vector_upsert_molecule(
+    id: String,
+    smiles: String,
+    formula: String,
+    title: String,
+    vector: Option<Vec<f32>>,
+) -> Result<(), String> {
+    let lance = get_lance().await?;
+    let emb = match vector {
+        Some(v) => v,
+        None => {
+            if let Ok(mol) = chemdraw_rs::chem::smiles_to_molecule(&smiles, [0.0, 0.0]) {
+                compute_chemical_embedding(&mol)
+            } else {
+                vec![0.0f32; 768]
+            }
+        }
+    };
+    let meta = VectorMetadata {
+        smiles,
+        formula,
+        title,
+    };
+    lance.upsert(&id, &emb, meta).await
+}
+
+#[tauri::command]
+async fn vector_search_similar(
+    query_vector: Option<Vec<f32>>,
+    query_smiles: Option<String>,
+    limit: Option<usize>,
+) -> Result<Vec<VectorHit>, String> {
+    let lance = get_lance().await?;
+    let vec = match query_vector {
+        Some(v) => v,
+        None => {
+            if let Some(smi) = query_smiles {
+                if let Ok(mol) = chemdraw_rs::chem::smiles_to_molecule(&smi, [0.0, 0.0]) {
+                    compute_chemical_embedding(&mol)
+                } else {
+                    return Err("无法从 SMILES 生成搜索向量".to_string());
+                }
+            } else {
+                return Err("必须提供 query_vector 或 query_smiles".to_string());
+            }
+        }
+    };
+    lance.search(&vec, limit.unwrap_or(10)).await
+}
+
+#[tauri::command]
+async fn vector_delete(id: String) -> Result<(), String> {
+    let lance = get_lance().await?;
+    lance.delete(&id).await
+}
+
+#[tauri::command]
+fn compute_molecule_embedding(mol: Molecule) -> Vec<f32> {
+    compute_chemical_embedding(&mol)
+}
+
+#[tauri::command]
+fn convert_format_to_xcdx(bytes: Vec<u8>, from_format: String) -> Result<Vec<u8>, String> {
+    match from_format.to_lowercase().as_str() {
+        "cdxml" => {
+            let xml = String::from_utf8(bytes).map_err(|e| format!("UTF-8 解析失败: {}", e))?;
+            chemdraw_rs::features::convert_cdxml_to_xcdx(&xml)
+        }
+        "cdx" => chemdraw_rs::features::convert_cdx_to_xcdx(&bytes),
+        _ => Err(format!("不支持转换为 XCDX 的格式: {}", from_format)),
+    }
+}
+
+#[tauri::command]
+fn convert_xcdx_to_format(xcdx_bytes: Vec<u8>, to_format: String) -> Result<Vec<u8>, String> {
+    match to_format.to_lowercase().as_str() {
+        "cdxml" => {
+            let xml = chemdraw_rs::features::convert_xcdx_to_cdxml(&xcdx_bytes)?;
+            Ok(xml.into_bytes())
+        }
+        "cdx" => chemdraw_rs::features::convert_xcdx_to_cdx(&xcdx_bytes),
+        _ => Err(format!("不支持从 XCDX 导出的格式: {}", to_format)),
     }
 }
 
@@ -744,6 +1023,86 @@ fn delete_workspace_item(path: String) -> Result<(), String> {
         std::fs::remove_file(p).map_err(|e| format!("删除文件失败: {}", e))?;
     }
     Ok(())
+}
+
+#[tauri::command]
+fn unpack_plugin_zip(zip_bytes: Vec<u8>) -> Result<chemdraw_rs::features::PluginPackage, String> {
+    chemdraw_rs::features::unpack_plugin_package(&zip_bytes)
+}
+
+#[tauri::command]
+fn import_plugin_zip_dialog() -> Result<Option<chemdraw_rs::features::PluginPackage>, String> {
+    let file = rfd::FileDialog::new()
+        .add_filter("ChemDraw 插件扩展包 (*.zip, *.cdxpkg)", &["zip", "cdxpkg"])
+        .pick_file();
+
+    match file {
+        Some(path) => {
+            let bytes = std::fs::read(&path)
+                .map_err(|e| format!("读取插件文件失败: {}", e))?;
+            let package = chemdraw_rs::features::unpack_plugin_package(&bytes)?;
+            Ok(Some(package))
+        }
+        None => Ok(None),
+    }
+}
+
+#[tauri::command]
+fn generate_sample_peptide_plugin_zip() -> Result<Vec<u8>, String> {
+    let manifest = r#"{
+  "id": "chemdraw.plugin.polymorph_monomers",
+  "name": "多肽与多态单体库 (Peptide & Polymorph Monomers)",
+  "version": "1.0.0",
+  "description": "20 种天然氨基酸单体、D-对映多态构型单体与非天然氨基酸快速构建工具栏",
+  "author": "ChemDraw-RS Community",
+  "type": "toolbar",
+  "toolbar": {
+    "id": "polymorph_monomers",
+    "title": "多肽/多态单体库",
+    "category": "standard",
+    "dock": "floating",
+    "pos": { "x": 260, "y": 140 }
+  },
+  "monomers": [
+    { "id": "Ala", "name": "L-丙氨酸 (Alanine)", "code": "A", "type": "natural", "color": "bg-emerald-50 text-emerald-700 border-emerald-300", "smiles": "CC(C(=O)O)N" },
+    { "id": "Cys", "name": "L-半胱氨酸 (Cysteine)", "code": "C", "type": "natural", "color": "bg-amber-50 text-amber-700 border-amber-300", "smiles": "C(C(C(=O)O)N)S" },
+    { "id": "Asp", "name": "L-天冬氨酸 (Aspartate)", "code": "D", "type": "natural", "color": "bg-red-50 text-red-700 border-red-300", "smiles": "C(C(C(=O)O)N)C(=O)O" },
+    { "id": "Glu", "name": "L-谷氨酸 (Glutamate)", "code": "E", "type": "natural", "color": "bg-rose-50 text-rose-700 border-rose-300", "smiles": "C(CC(=O)O)C(C(=O)O)N" },
+    { "id": "Phe", "name": "L-苯丙氨酸 (Phenylalanine)", "code": "F", "type": "natural", "color": "bg-blue-50 text-blue-700 border-blue-300", "smiles": "C1=CC=C(C=C1)CC(C(=O)O)N" },
+    { "id": "Gly", "name": "甘氨酸 (Glycine)", "code": "G", "type": "natural", "color": "bg-slate-50 text-slate-700 border-slate-300", "smiles": "C(C(=O)O)N" },
+    { "id": "His", "name": "L-组氨酸 (Histidine)", "code": "H", "type": "natural", "color": "bg-purple-50 text-purple-700 border-purple-300", "smiles": "C1=C(NC=N1)CC(C(=O)O)N" },
+    { "id": "Ile", "name": "L-异亮氨酸 (Isoleucine)", "code": "I", "type": "natural", "color": "bg-teal-50 text-teal-700 border-teal-300", "smiles": "CCC(C)C(C(=O)O)N" },
+    { "id": "Lys", "name": "L-赖氨酸 (Lysine)", "code": "K", "type": "natural", "color": "bg-sky-50 text-sky-700 border-sky-300", "smiles": "C(CCN)CC(C(=O)O)N" },
+    { "id": "Leu", "name": "L-亮氨酸 (Leucine)", "code": "L", "type": "natural", "color": "bg-cyan-50 text-cyan-700 border-cyan-300", "smiles": "CC(C)CC(C(=O)O)N" },
+    { "id": "Met", "name": "L-甲硫氨酸 (Methionine)", "code": "M", "type": "natural", "color": "bg-orange-50 text-orange-700 border-orange-300", "smiles": "CSCCC(C(=O)O)N" },
+    { "id": "Asn", "name": "L-天冬酰胺 (Asparagine)", "code": "N", "type": "natural", "color": "bg-pink-50 text-pink-700 border-pink-300", "smiles": "C(C(C(=O)O)N)C(=O)N" },
+    { "id": "Pro", "name": "L-脯氨酸 (Proline)", "code": "P", "type": "natural", "color": "bg-violet-50 text-violet-700 border-violet-300", "smiles": "C1CC(NC1)C(=O)O" },
+    { "id": "Gln", "name": "L-谷氨酰胺 (Glutamine)", "code": "Q", "type": "natural", "color": "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-300", "smiles": "C(CC(=O)N)C(C(=O)O)N" },
+    { "id": "Arg", "name": "L-精氨酸 (Arginine)", "code": "R", "type": "natural", "color": "bg-indigo-50 text-indigo-700 border-indigo-300", "smiles": "C(CC(C(=O)O)N)CN=C(N)N" },
+    { "id": "Ser", "name": "L-丝氨酸 (Serine)", "code": "S", "type": "natural", "color": "bg-lime-50 text-lime-700 border-lime-300", "smiles": "C(C(C(=O)O)N)O" },
+    { "id": "Thr", "name": "L-苏氨酸 (Threonine)", "code": "T", "type": "natural", "color": "bg-emerald-50 text-emerald-700 border-emerald-300", "smiles": "CC(C(C(=O)O)N)O" },
+    { "id": "Val", "name": "L-缬氨酸 (Valine)", "code": "V", "type": "natural", "color": "bg-yellow-50 text-yellow-700 border-yellow-300", "smiles": "CC(C)C(C(=O)O)N" },
+    { "id": "Trp", "name": "L-色氨酸 (Tryptophan)", "code": "W", "type": "natural", "color": "bg-stone-50 text-stone-700 border-stone-300", "smiles": "C1=CC=C2C(=C1)C(=CN2)CC(C(=O)O)N" },
+    { "id": "Tyr", "name": "L-酪氨酸 (Tyrosine)", "code": "Y", "type": "natural", "color": "bg-amber-50 text-amber-700 border-amber-300", "smiles": "C1=CC(=CC=C1CC(C(=O)O)N)O" },
+    { "id": "D-Ala", "name": "D-丙氨酸 (D-Alanine 对映异构)", "code": "d-A", "type": "polymorph", "color": "bg-purple-100 text-purple-800 border-purple-400 font-bold", "smiles": "C[C@@H](C(=O)O)N" },
+    { "id": "D-Phe", "name": "D-苯丙氨酸 (D-Phenylalanine 对映异构)", "code": "d-F", "type": "polymorph", "color": "bg-purple-100 text-purple-800 border-purple-400 font-bold", "smiles": "C1=CC=C(C=C1)C[C@@H](C(=O)O)N" },
+    { "id": "D-Ser", "name": "D-丝氨酸 (D-Serine 对映异构)", "code": "d-S", "type": "polymorph", "color": "bg-purple-100 text-purple-800 border-purple-400 font-bold", "smiles": "C([C@@H](C(=O)O)N)O" },
+    { "id": "D-Leu", "name": "D-亮氨酸 (D-Leucine 对映异构)", "code": "d-L", "type": "polymorph", "color": "bg-purple-100 text-purple-800 border-purple-400 font-bold", "smiles": "CC(C)C[C@@H](C(=O)O)N" },
+    { "id": "Aib", "name": "2-氨基异丁酸 (Aib 非天然)", "code": "Aib", "type": "unnatural", "color": "bg-indigo-100 text-indigo-800 border-indigo-400 font-bold", "smiles": "CC(C)(C(=O)O)N" },
+    { "id": "Nle", "name": "正亮氨酸 (Norleucine 非天然)", "code": "Nle", "type": "unnatural", "color": "bg-sky-100 text-sky-800 border-sky-400 font-bold", "smiles": "CCCCC(C(=O)O)N" },
+    { "id": "b-Ala", "name": "β-丙氨酸 (Beta-Alanine)", "code": "βA", "type": "unnatural", "color": "bg-teal-100 text-teal-800 border-teal-400 font-bold", "smiles": "NCCC(=O)O" },
+    { "id": "GABA", "name": "γ-氨基丁酸 (GABA)", "code": "GABA", "type": "unnatural", "color": "bg-rose-100 text-rose-800 border-rose-400 font-bold", "smiles": "NCCCC(=O)O" },
+    { "id": "Orn", "name": "鸟氨酸 (Ornithine)", "code": "Orn", "type": "unnatural", "color": "bg-amber-100 text-amber-800 border-amber-400 font-bold", "smiles": "C(CCN)C(C(=O)O)N" }
+  ]
+}"#;
+
+    let mut files = std::collections::HashMap::new();
+    files.insert(
+        "README.md".to_string(),
+        "# 多肽与多态单体库插件\n此插件包含了 20 种天然氨基酸、D-构型多态对映异构体与非天然氨基酸单体。".to_string(),
+    );
+
+    chemdraw_rs::features::pack_plugin_package(manifest, &files)
 }
 
 #[tauri::command]
@@ -933,13 +1292,42 @@ pub fn run() {
                 .checked(true)
                 .build(handle)?;
 
-            let toggle_tools_item = CheckMenuItemBuilder::with_id("toggle_tools", "浮动化学工具箱 (Chem Tools)")
-                .checked(true)
-                .build(handle)?;
+            let other_toolbars_sub = SubmenuBuilder::new(handle, "常用化学图元工具箱 (Chemical Graphic Toolbars)")
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_arrows", "反应与机理箭头 (Arrows)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_brackets", "括号与聚合物标记 (Brackets)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_chains", "碳链与侧链生成工具 (Chains)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_chemical_symbols", "化学符号与孤对电子 (Chemical Symbols)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_colors", "标准化学调色板 (Colors)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_curves", "自由曲线与样条 (Curves)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_dotted_bonds", "虚线与配位键 (Dotted/Dashed Bonds)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_drawing_elements", "图形绘图基元 (Drawing Elements)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_fragments", "常用化学基团 (Fragments)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_multiple_bonds", "多重重键工具 (Multiple Bonds)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_pen_tools", "贝塞尔钢笔 (Pen Tools)").checked(false).build(handle)?)
+                .build()?;
 
-            let toggle_quick_toolbar_item = CheckMenuItemBuilder::with_id("toggle_quick_toolbar", "CAD 快捷工具栏 (Quick Toolbar)")
-                .checked(true)
-                .build(handle)?;
+            let toolbars_sub = SubmenuBuilder::new(handle, "工具栏 (Toolbars)")
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_main", "主化学工具箱 (Main ChemTools)").checked(true).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_quick", "CAD 快捷工具栏 (Quick Toolbar)").checked(true).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_text", "文本排版工具箱 (Text Toolbar)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_object", "对象排版工具箱 (Object Toolbar)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_structure", "化学结构工具栏 (Structure Toolbar)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_style", "样式与字体工具栏 (Style Toolbar)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_highlight_color", "高亮颜色工具栏 (Highlight Color)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_ring_fill", "环填充颜色工具栏 (Ring Fill Colors)").checked(false).build(handle)?)
+                .separator()
+                .item(&other_toolbars_sub)
+                .build()?;
+
+            let windows_sub = SubmenuBuilder::new(handle, "辅助分析视窗 (Windows)")
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_analysis_window", "化学分析窗口 (Analysis Window)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_properties_window", "理化属性窗口 (Chemical Properties Window)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_stoichiometry_window", "化学计量分析窗口 (Stoichiometry Window)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_info_window", "几何坐标与尺寸窗口 (Info Window)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_periodic_table_window", "元素周期表浮动窗口 (Periodic Table Window)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_character_map_window", "特殊字符映射表窗口 (Character Map Window)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_chem3d_window", "Chem3D 实时联动视窗 (Chem3D HotLink Window)").checked(false).build(handle)?)
+                .build()?;
 
             let appearance_sub = SubmenuBuilder::new(handle, "外观 (Appearance)")
                 .item(&toggle_sidebar_item)
@@ -948,14 +1336,14 @@ pub fn run() {
                 .separator()
                 .item(&toggle_activity_bar_item)
                 .item(&toggle_status_bar_item)
-                .item(&toggle_tools_item)
-                .item(&toggle_quick_toolbar_item)
                 .separator()
                 .text("reset_layout", "重置窗口布局为出厂默认 (Reset Layout)")
                 .build()?;
 
             let view_sub = SubmenuBuilder::new(handle, "View")
                 .item(&appearance_sub)
+                .item(&toolbars_sub)
+                .item(&windows_sub)
                 .separator()
                 .item(
                     &MenuItemBuilder::with_id("zoom_in", "放大 (Zoom In)")
@@ -976,99 +1364,115 @@ pub fn run() {
                 .separator()
                 .text("toggle_3d", "🌐 切换 3D 立体球棍模型视角")
                 .text("toggle_grid", "显示 / 隐藏参考网格 (Grid)")
+                .text("toggle_crosshair", "十字准星 (Crosshair)")
+                .text("toggle_ruler", "CAD 标尺 (Ruler)")
+                .text("toggle_warnings", "化学价态检查与警告 (Chemical Warnings)")
                 .text("toggle_snapping", "开启 / 关闭角度吸附捕捉 (Snapping)")
                 .build()?;
 
+            let apply_settings_sub = SubmenuBuilder::new(handle, "应用对象样式规范 (Apply Object Settings from)")
+                .text("apply_settings_other", "Other...")
+                .text("apply_settings_current", "Current Document")
+                .separator()
+                .text("apply_settings_acs", "ACS Document 1996")
+                .text("apply_settings_adv_synth", "Adv. Synth. Catal. Document")
+                .text("apply_settings_dark", "Dark Mode")
+                .text("apply_settings_idraw", "I Draw Styles")
+                .text("apply_settings_j_chin_chem", "J. Chin. Chem. Soc. Document")
+                .text("apply_settings_j_het_chem", "J. Het. Chem")
+                .text("apply_settings_j_mol_mod_1", "J. Mol. Mod. (1 Column)")
+                .text("apply_settings_j_mol_mod_2", "J. Mol. Mod. (2 Column)")
+                .text("apply_settings_labeled_monomers", "Labeled Monomers")
+                .text("apply_settings_nature", "Nature Research Document")
+                .text("apply_settings_new_a4", "New A4 Document")
+                .text("apply_settings_new_doc", "New Document")
+                .text("apply_settings_new_slide", "New Slide")
+                .text("apply_settings_phytomedicine", "Phytomedicine Document")
+                .text("apply_settings_rsc_1", "RSC (1 Column) Document")
+                .text("apply_settings_rsc_2", "RSC (2 Column) Document")
+                .text("apply_settings_science_synthesis", "Science of Synthesis")
+                .text("apply_settings_terminal_carbon", "Show Terminal Carbon Labels")
+                .text("apply_settings_synthesis_synlett", "SYNTHESIS, SYNLETT Document")
+                .text("apply_settings_verlag", "Verlag Helv. Chim. Acta Doc")
+                .text("apply_settings_wiley", "Wiley Document")
+                .build()?;
+
+            let add_frame_sub = SubmenuBuilder::new(handle, "添加边框 (Add Frame)")
+                .text("frame_brackets", "中括号 (Brackets [ ])")
+                .text("frame_parentheses", "圆括号 (Parentheses ( ))")
+                .text("frame_braces", "大括号 (Braces { })")
+                .separator()
+                .text("frame_rect", "矩形边框 (Rectangle)")
+                .text("frame_round_rect", "圆角矩形 (Rounded Rectangle)")
+                .build()?;
+
             let obj_sub = SubmenuBuilder::new(handle, "Object")
-                .text("rotate_cw", "顺时针旋转 90° (Rotate CW)")
-                .text("rotate_ccw", "逆时针旋转 90° (Rotate CCW)")
-                .text("flip_h", "水平翻转 (Flip Horizontal)")
-                .text("flip_v", "垂直翻转 (Flip Vertical)")
+                .text("obj_settings", "对象属性设置 (Object Settings)...")
+                .item(&apply_settings_sub)
                 .separator()
-                .text("align_left", "⬅ 左对齐 (Align Left)")
-                .text("align_right", "➡ 右对齐 (Align Right)")
-                .text("align_top", "⬆ 顶端对齐 (Align Top)")
-                .text("align_bottom", "⬇ 底端对齐 (Align Bottom)")
-                .text("center_x", "⬌ 水平居中对齐 (Center X)")
-                .text("center_y", "⬍ 垂直居中对齐 (Center Y)")
+                .item(&CheckMenuItemBuilder::with_id("fixed_lengths", "固定键长约束 (Fixed Lengths)").checked(true).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("fixed_angles", "固定键角约束 (Fixed Angles)").checked(true).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("show_stereochemistry", "显示手性立体化学 (Show Stereochemistry)").checked(true).build(handle)?)
                 .separator()
-                .text("dist_h", "⋯ 水平等距分布 (Distribute H)")
-                .text("dist_v", "⋮ 垂直等距分布 (Distribute V)")
+                .item(&add_frame_sub)
+                .text("attach_data", "附加化学数据 (Attach Data)...")
+                .text("annotate", "对象文本注释 (Annotate)...")
+                .separator()
+                .text("bring_to_front", "置于顶层 (Bring to Front, F2)")
+                .text("send_to_back", "置于底层 (Send to Back, F3)")
+                .text("flatten_objects", "拼合图元 (Flatten)")
+                .build()?;
+
+            let cleanup_sub = SubmenuBuilder::new(handle, "结构美化与整理 (Clean Up)")
+                .text("clean_up", "✨ 结构力导向 2D 美化 (Clean Up 2D, ⌘K)")
+                .text("clean_up_reaction", "反应路线基准线规范化 (Clean Up Reaction)")
+                .text("clean_up_biopolymer", "生物大分子折叠美化 (Clean Up Biopolymer)")
+                .build()?;
+
+            let convert_sub = SubmenuBuilder::new(handle, "命名与智能转换 (Convert & Labels)")
+                .text("name_to_struct", "🔤 化学品名称转结构 (Name to Structure, ⇧⌘N)...")
+                .text("struct_to_name", "🧬 结构生成 IUPAC 名称 (Structure to Name, ⌥⌘N)")
+                .separator()
+                .text("expand_label", "展开官能团缩写 (Expand Label)")
+                .text("contract_label", "收缩为缩写基团 (Contract Label)")
+                .build()?;
+
+            let reaction_sub = SubmenuBuilder::new(handle, "反应路线与映射 (Reaction Tools)")
+                .text("map_reaction_atoms", "反应原子示踪映射 (Map Reaction Atoms)")
+                .text("clear_reaction_map", "清除原子示踪映射 (Clear Reaction Map)")
+                .separator()
+                .text("autonumber_reaction", "反应路线组分自动编号 (Autonumber)")
+                .text("clear_reaction_numbers", "清除反应路线编号 (Clear Numbers)")
+                .separator()
+                .text("toggle_toolbar_stoichiometry_window", "📊 打开化学计量分析窗口 (Analyze Stoichiometry)...")
+                .build()?;
+
+            let validation_sub = SubmenuBuilder::new(handle, "校验与高级显示 (Validation & Display)")
+                .text("check_structure", "🔍 化学校验与价态检查 (Check Structure, ⇧⌘K)")
+                .separator()
+                .text("toggle_aromatic", "切换芳香环显示 (Toggle Aromatic Display)")
+                .text("toggle_hydrogens", "切换显式氢显示 (Toggle Hydrogen Display)")
+                .text("enhanced_stereochemistry", "高级手性立体化学描述 (Enhanced Stereochemistry)")
+                .build()?;
+
+            let spectroscopy_sub = SubmenuBuilder::new(handle, "核心波谱预测 (Spectroscopy)")
+                .text("predict_1h_nmr", "📈 预测 ¹H-NMR 核磁共振氢谱")
+                .text("predict_13c_nmr", "📈 预测 ¹³C-NMR 核磁共振碳谱")
+                .build()?;
+
+            let dictionary_sub = SubmenuBuilder::new(handle, "自定义字典与缩写 (Dictionary)")
+                .text("add_to_dictionary", "添加当前结构至字典 (Add Structure to Dictionary)...")
+                .text("define_nickname", "定义片段新缩写 (Define Nickname)...")
                 .build()?;
 
             let struct_sub = SubmenuBuilder::new(handle, "Structure")
-                .text("clean_up", "✨ 结构力导向 2D 美化 (Clean Up 2D, ⌘K)")
-                .text("check_structure", "🔍 化学校验与价态检查 (Check Structure)")
-                .text("calc_properties", "📊 计算分子属性与元素分析 (Properties)")
-                .text("periodic_table", "🧪 完整元素周期表 (Periodic Table 1-118)")
+                .item(&cleanup_sub)
+                .item(&convert_sub)
+                .item(&reaction_sub)
+                .item(&validation_sub)
+                .item(&spectroscopy_sub)
                 .separator()
-                .text("predict_1h_nmr", "📈 预测 ¹H-NMR 核磁共振谱图")
-                .text("predict_13c_nmr", "📈 预测 ¹³C-NMR 核磁共振谱图")
-                .separator()
-                .text("stamp_phenyl", "苯基印章 (Phenyl, -Ph)")
-                .text("stamp_tbutyl", "叔丁基印章 (tert-Butyl, -tBu)")
-                .text("stamp_carboxyl", "羧基印章 (Carboxyl, -COOH)")
-                .text("stamp_nitro", "硝基印章 (Nitro, -NO2)")
-                .text("stamp_sulfonic", "磺酸基印章 (Sulfonic, -SO3H)")
-                .text("stamp_cf3", "三氟甲基印章 (Trifluoromethyl, -CF3)")
-                .text("stamp_acetyl", "乙酰基印章 (Acetyl, -Ac)")
-                .separator()
-                .text("name_to_struct", "🔤 分子名称/SMILES 转换为结构")
-                .text("struct_to_name", "🧬 结构转换为 SMILES")
-                .build()?;
-
-            let text_sub = SubmenuBuilder::new(handle, "Text")
-                .text("font_manager", "🔤 字体管理器 (Font Manager)...")
-                .separator()
-                .text("style_journal", "期刊排版与原子字体规范 (ACS/RSC/Wiley)...")
-                .separator()
-                .text("font_bold", "粗体 (Bold, ⌘B)")
-                .text("font_italic", "斜体 (Italic, ⌘I)")
-                .text("superscript", "上标 (Superscript)")
-                .text("subscript", "下标 (Subscript)")
-                .text("auto_formula", "化学分子式智能格式化")
-                .build()?;
-
-            let curves_sub = SubmenuBuilder::new(handle, "Curves")
-                .text("curve_freehand", "自由手绘曲线 (Freehand)")
-                .text("curve_spline", "平滑贝塞尔样条 (Spline)")
-                .text("curve_rect", "长方形 / 正方形 (Rectangle)")
-                .text("curve_ellipse", "椭圆 / 正圆 (Ellipse)")
-                .text("curve_arc", "圆弧 (Arc)")
-                .build()?;
-
-            let colors_sub = SubmenuBuilder::new(handle, "Colors")
-                .text("color_manager", "🎨 颜色管理器 (Color Manager)...")
-                .separator()
-                .text("color_black", "■ 经典黑色 (Black, #0f172a)")
-                .text("color_red", "■ 鲜红色 (Red, 氧原子)")
-                .text("color_blue", "■ 皇家蓝 (Blue, 氮原子)")
-                .text("color_green", "■ 翠绿色 (Green, 卤素)")
-                .text("color_orange", "■ 活力橙 (Orange, 磷原子)")
-                .text("color_purple", "■ 晶紫色 (Purple, 碘原子)")
-                .text("color_cyan", "■ 天蓝色 (Cyan)")
-                .text("color_slate", "■ 石板灰 (Slate)")
-                .separator()
-                .text("apply_color_to_selection", "应用当前颜色至选区 (Apply to Selection)")
-                .build()?;
-
-            let bio_sub = SubmenuBuilder::new(handle, "Bio")
-                .text("bio_amino_acids", "多肽与氨基酸序列 (Amino Acids)")
-                .text("bio_oligos", "DNA / RNA 寡核苷酸链 (Oligos)")
-                .text("bio_polymer", "聚合物中括号标注 (Polymer Brackets)")
-                .separator()
-                .text("bio_lipid", "细胞膜双分子层 (Lipid Bilayer)")
-                .text("bio_adc", "抗体药物偶联物 (ADC)")
-                .build()?;
-
-            let window_sub = SubmenuBuilder::new(handle, "Window")
-                .text("window_2d", "标准二维绘图画布 (2D Canvas)")
-                .text("window_3d", "三维球棍模型视图 (Chem3D Window)")
-                .separator()
-                .text("reset_layout", "重置窗口布局为出厂默认 (Reset Layout)")
-                .text("toggle_tools", "显示 / 隐藏化学工具箱 (Tools Panel)")
-                .text("toggle_inspector", "显示 / 隐藏属性检查器 (Inspector)")
-                .text("toggle_nmr", "显示 / 隐藏核磁波谱仪 (NMR Panel)")
+                .item(&dictionary_sub)
                 .build()?;
 
             let other_sub = SubmenuBuilder::new(handle, "Other")
@@ -1079,10 +1483,34 @@ pub fn run() {
                 .build()?;
 
             let help_sub = SubmenuBuilder::new(handle, "Help")
-                .text("help_shortcuts", "快捷键大全 (Shortcuts)")
-                .text("help_guide", "化学绘图与操作指南 (User Guide)")
+                .item(
+                    &MenuItemBuilder::with_id("open_help_center", "📖 知识与帮助中心 (Knowledge & Help Center)...")
+                        .accelerator("CmdOrCtrl+/")
+                        .build(handle)?,
+                )
                 .separator()
-                .text("help_about", "关于 ChemDraw-RS (About)")
+                .item(
+                    &MenuItemBuilder::with_id("open_about_dialog", "关于 ChemDraw-RS (About ChemDraw-RS)...")
+                        .build(handle)?,
+                )
+                .build()?;
+
+            let plugins_sub = SubmenuBuilder::new(handle, "Plugins")
+                .item(
+                    &MenuItemBuilder::with_id("open_plugin_manager", "🧩 插件管理中心 (Plugin Manager)...")
+                        .accelerator("CmdOrCtrl+Shift+X")
+                        .build(handle)?,
+                )
+                .separator()
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_helm", "HELM 单体工具栏 (HELM Monomers)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_biodraw", "BioDraw 生物绘制工具栏 (BioDraw)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_polymorph_monomers", "多肽/多态单体库 (Polymorph Monomers)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_templates_plugin", "ChemDraw 经典模板库 (Templates)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_markush_query", "Markush 专利检索工具 (Markush Query)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_chromatography", "薄层色谱板图元 (Chromatography)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_orbitals", "原子轨道基元 (Orbitals)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_query_tools", "数据库检索标记 (Query Tools)").checked(false).build(handle)?)
+                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_accessories", "实验仪器与配件 (Accessories)").checked(false).build(handle)?)
                 .build()?;
 
             let menu = MenuBuilder::new(handle)
@@ -1092,11 +1520,7 @@ pub fn run() {
                     &view_sub,
                     &obj_sub,
                     &struct_sub,
-                    &text_sub,
-                    &curves_sub,
-                    &colors_sub,
-                    &bio_sub,
-                    &window_sub,
+                    &plugins_sub,
                     &other_sub,
                     &help_sub,
                 ])
@@ -1129,6 +1553,9 @@ pub fn run() {
             distribute_molecule_atoms,
             rotate_molecule_atoms,
             flip_molecule_atoms,
+            scale_molecule_atoms,
+            join_molecule_atoms,
+            center_molecule_on_page,
             stamp_functional_group,
             load_benchmark_dataset,
             open_folder_dialog,
@@ -1141,6 +1568,24 @@ pub fn run() {
             delete_workspace_item,
             rename_workspace_item,
             sync_menu_item_checked,
+            db_search_documents,
+            db_list_recent_documents,
+            db_delete_document,
+            db_save_session_draft,
+            db_list_session_drafts,
+            db_remove_session_draft,
+            db_save_custom_template,
+            db_list_custom_templates,
+            db_delete_custom_template,
+            vector_upsert_molecule,
+            vector_search_similar,
+            vector_delete,
+            compute_molecule_embedding,
+            convert_format_to_xcdx,
+            convert_xcdx_to_format,
+            unpack_plugin_zip,
+            import_plugin_zip_dialog,
+            generate_sample_peptide_plugin_zip,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

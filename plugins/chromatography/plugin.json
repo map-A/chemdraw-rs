@@ -1,0 +1,25 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.chromatography",
+  "name": "薄层色谱 TLC 分析工具 (Chromatography Tools)",
+  "version": "1.0.0",
+  "description": "交互式 TLC 薄层色谱板绘制、溶剂前沿线、基线及斑点 Rf 迁移率自动计算器。",
+  "author": "ChemDraw-RS Community",
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "toolbar",
+  "toolbar": {
+    "id": "chromatography",
+    "title": "薄层色谱 TLC (Chromatography)",
+    "category": "other",
+    "dock": "floating",
+    "pos": { "x": 260, "y": 240 }
+  },
+  "commands": [
+    {
+      "id": "calculate_rf",
+      "title": "计算 Rf 迁移率",
+      "handler": "builtin:tlcCalculator",
+      "description": "根据点样位置与前沿线自动计算 Rf"
+    }
+  ]
+}

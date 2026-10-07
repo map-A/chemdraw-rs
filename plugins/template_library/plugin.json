@@ -1,0 +1,25 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.template_library",
+  "name": "ChemDraw 经典领域模板库 (Template Library Toolbar)",
+  "version": "1.0.0",
+  "description": "内置 30+ 种 ChemDraw 经典模板分类，包含芳香环、环烷烃、天然氨基酸、单糖、官能团、二环、DNA 碱基、手性构型等 50+ 个预制分子母核，支持全局搜索与一键置入。",
+  "author": "ChemDraw-RS Community",
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "toolbar",
+  "toolbar": {
+    "id": "templates_plugin",
+    "title": "领域模板库 (Templates)",
+    "category": "other",
+    "dock": "floating",
+    "pos": { "x": 320, "y": 240 }
+  },
+  "commands": [
+    {
+      "id": "stamp_template",
+      "title": "置入预设模板分子",
+      "handler": "builtin:stampSmiles",
+      "description": "通过 Rust SMILES 引擎置入模板分子母核"
+    }
+  ]
+}

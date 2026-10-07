@@ -5,14 +5,16 @@ export type DockPosition = 'top' | 'bottom' | 'left' | 'right' | 'floating';
 export type ActivityBarLocation = 'left' | 'right';
 export type ActivityBarPosition = 'left' | 'right' | 'top' | 'bottom';
 export type ActivityBarAlign = 'top' | 'bottom' | 'center';
-export type ActivityTab = 'explorer' | 'search' | 'inspector' | 'problems';
+export type ActivityTab = 'explorer' | 'search' | 'retrosynthesis' | 'eln' | 'library';
 export type LayoutPreset = 'default' | 'drawing' | 'analysis' | 'zen';
+export type WorkspacePreset = 'organic_synthesis' | 'biologics_polymers' | 'spectroscopy_analysis' | 'default';
 
 export interface ActivityBarTabsVisibility {
   explorer: boolean;
   search: boolean;
-  inspector: boolean;
-  problems: boolean;
+  retrosynthesis: boolean;
+  eln: boolean;
+  library: boolean;
 }
 
 export interface ExplorerSectionVisibility {
@@ -20,6 +22,15 @@ export interface ExplorerSectionVisibility {
   projectFiles: boolean;
   primitivesTree: boolean;
   overview: boolean;
+}
+
+export interface DockableToolbarConfig {
+  id: string;
+  title: string;
+  category: 'main' | 'standard' | 'other' | 'window' | 'plugin';
+  visible: boolean;
+  dock: DockPosition;
+  pos: { x: number; y: number };
 }
 
 export interface ToolboxState {
@@ -30,10 +41,53 @@ export interface ToolboxState {
   chemToolsDock: DockPosition;
   chemToolsPos: { x: number; y: number };
   chemToolsVisible: boolean;
+
+  toolbars: Record<string, DockableToolbarConfig>;
 }
 
 class ToolboxManager {
   private listeners = new Set<() => void>();
+
+  public toolbars: Record<string, DockableToolbarConfig> = {
+    main: { id: 'main', title: 'Main ChemTools', category: 'main', visible: true, dock: 'floating', pos: { x: 70, y: 70 } },
+    quick: { id: 'quick', title: 'Quick CAD Toolbar', category: 'main', visible: true, dock: 'top', pos: { x: 140, y: 16 } },
+    helm: { id: 'helm', title: 'HELM Monomer Toolbar', category: 'plugin', visible: false, dock: 'floating', pos: { x: 160, y: 100 } },
+    biodraw: { id: 'biodraw', title: 'BioDraw Toolbar', category: 'plugin', visible: false, dock: 'floating', pos: { x: 200, y: 120 } },
+    general: { id: 'general', title: 'General Toolbar', category: 'standard', visible: false, dock: 'top', pos: { x: 240, y: 50 } },
+    style: { id: 'style', title: 'Style Toolbar', category: 'standard', visible: false, dock: 'top', pos: { x: 280, y: 50 } },
+    text: { id: 'text', title: '文本排版工具箱 (Text Toolbar)', category: 'standard', visible: false, dock: 'floating', pos: { x: 200, y: 150 } },
+    object: { id: 'object', title: '对象排版工具箱 (Object Toolbar)', category: 'standard', visible: false, dock: 'floating', pos: { x: 220, y: 140 } },
+    structure: { id: 'structure', title: 'Structure Toolbar', category: 'standard', visible: false, dock: 'floating', pos: { x: 240, y: 160 } },
+    highlight_color: { id: 'highlight_color', title: 'Highlight Color Toolbar', category: 'standard', visible: false, dock: 'floating', pos: { x: 260, y: 180 } },
+    ring_fill: { id: 'ring_fill', title: 'Ring Fill Colors Toolbar', category: 'standard', visible: false, dock: 'floating', pos: { x: 280, y: 200 } },
+    polymorph_monomers: { id: 'polymorph_monomers', title: '多肽/多态单体库', category: 'plugin', visible: false, dock: 'floating', pos: { x: 260, y: 140 } },
+    // Other Toolbars
+    arrows: { id: 'arrows', title: 'Arrows Toolbar', category: 'other', visible: false, dock: 'floating', pos: { x: 180, y: 160 } },
+    brackets: { id: 'brackets', title: 'Brackets Toolbar', category: 'other', visible: false, dock: 'floating', pos: { x: 200, y: 180 } },
+    chains: { id: 'chains', title: 'Chains Toolbar', category: 'other', visible: false, dock: 'floating', pos: { x: 220, y: 200 } },
+    chemical_symbols: { id: 'chemical_symbols', title: 'Chemical Symbols Toolbar', category: 'other', visible: false, dock: 'floating', pos: { x: 240, y: 220 } },
+    chromatography: { id: 'chromatography', title: 'Chromatography Tools', category: 'plugin', visible: false, dock: 'floating', pos: { x: 260, y: 240 } },
+    colors: { id: 'colors', title: 'Colors Palette', category: 'other', visible: false, dock: 'floating', pos: { x: 280, y: 260 } },
+    curves: { id: 'curves', title: 'Curves Toolbar', category: 'other', visible: false, dock: 'floating', pos: { x: 300, y: 280 } },
+    dotted_bonds: { id: 'dotted_bonds', title: 'Dotted/Dashed Bond Tools', category: 'other', visible: false, dock: 'floating', pos: { x: 320, y: 300 } },
+    drawing_elements: { id: 'drawing_elements', title: 'Drawing Elements', category: 'other', visible: false, dock: 'floating', pos: { x: 340, y: 320 } },
+    fragments: { id: 'fragments', title: 'Fragments Tools', category: 'other', visible: false, dock: 'floating', pos: { x: 360, y: 340 } },
+    multiple_bonds: { id: 'multiple_bonds', title: 'Multiple Bonds Toolbar', category: 'other', visible: false, dock: 'floating', pos: { x: 380, y: 360 } },
+    orbitals: { id: 'orbitals', title: 'Orbitals Toolbar', category: 'plugin', visible: false, dock: 'floating', pos: { x: 400, y: 380 } },
+    pen_tools: { id: 'pen_tools', title: 'Pen Tools Toolbar', category: 'other', visible: false, dock: 'floating', pos: { x: 420, y: 400 } },
+    query_tools: { id: 'query_tools', title: 'Query Tools Toolbar', category: 'plugin', visible: false, dock: 'floating', pos: { x: 440, y: 420 } },
+    accessories: { id: 'accessories', title: 'Accessories Toolbar', category: 'plugin', visible: false, dock: 'floating', pos: { x: 300, y: 220 } },
+    templates_plugin: { id: 'templates_plugin', title: 'Templates Library', category: 'plugin', visible: false, dock: 'floating', pos: { x: 320, y: 240 } },
+    markush_query: { id: 'markush_query', title: 'Markush 专利检索工具', category: 'plugin', visible: false, dock: 'floating', pos: { x: 340, y: 260 } },
+    // Windows
+    analysis_window: { id: 'analysis_window', title: 'Analysis Window', category: 'window', visible: false, dock: 'floating', pos: { x: 350, y: 120 } },
+    properties_window: { id: 'properties_window', title: 'Chemical Properties Window', category: 'window', visible: false, dock: 'floating', pos: { x: 380, y: 150 } },
+    stoichiometry_window: { id: 'stoichiometry_window', title: '化学计量分析窗口', category: 'window', visible: false, dock: 'floating', pos: { x: 370, y: 130 } },
+    info_window: { id: 'info_window', title: 'Info Window', category: 'window', visible: false, dock: 'floating', pos: { x: 400, y: 180 } },
+    periodic_table_window: { id: 'periodic_table_window', title: 'Periodic Table Window', category: 'window', visible: false, dock: 'floating', pos: { x: 250, y: 100 } },
+    character_map_window: { id: 'character_map_window', title: 'Character Map Window', category: 'window', visible: false, dock: 'floating', pos: { x: 320, y: 140 } },
+    chem3d_window: { id: 'chem3d_window', title: 'Chem3D HotLink Window', category: 'window', visible: false, dock: 'floating', pos: { x: 450, y: 120 } },
+  };
 
   public quickToolbarDock: DockPosition = 'top';
   public quickToolbarPos = { x: 140, y: 16 };
@@ -51,9 +105,11 @@ class ToolboxManager {
   public activityBarTabs: ActivityBarTabsVisibility = {
     explorer: true,
     search: true,
-    inspector: false,
-    problems: false,
+    retrosynthesis: false,
+    eln: false,
+    library: false,
   };
+  public activityBarTabOrder: ActivityTab[] = ['explorer', 'search'];
 
   public sidebarVisible = true;
   public sidebarWidth = 260;
@@ -61,6 +117,7 @@ class ToolboxManager {
   public secondarySidebarWidth = 280;
   public activeActivityTab: ActivityTab = 'explorer';
   public layoutPreset: LayoutPreset = 'default';
+  public workspacePreset: WorkspacePreset = 'default';
 
   public statusBarVisible = true;
 
@@ -94,6 +151,30 @@ class ToolboxManager {
 
       const cVis = localStorage.getItem('chemdraw_chem_visible');
       if (cVis !== null) this.chemToolsVisible = cVis === 'true';
+
+      const tbRaw = localStorage.getItem('chemdraw_toolbars');
+      if (tbRaw) {
+        try {
+          const parsed = JSON.parse(tbRaw);
+          for (const k in parsed) {
+            if (this.toolbars[k]) {
+              this.toolbars[k] = { ...this.toolbars[k], ...parsed[k] };
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
+      if (this.toolbars['main']) {
+        this.toolbars['main'].dock = this.chemToolsDock;
+        this.toolbars['main'].pos = this.chemToolsPos;
+        this.toolbars['main'].visible = this.chemToolsVisible;
+      }
+      if (this.toolbars['quick']) {
+        this.toolbars['quick'].dock = this.quickToolbarDock;
+        this.toolbars['quick'].pos = this.quickToolbarPos;
+        this.toolbars['quick'].visible = this.quickToolbarVisible;
+      }
 
       const aVis = localStorage.getItem('chemdraw_activity_visible');
       if (aVis !== null) this.activityBarVisible = aVis === 'true';
@@ -131,18 +212,72 @@ class ToolboxManager {
       const secW = localStorage.getItem('chemdraw_sec_sidebar_width');
       if (secW) this.secondarySidebarWidth = Number(secW) || 280;
 
+      // Check which plugin tabs are installed from localStorage
+      const installedRaw = localStorage.getItem('chemdraw_installed_plugins');
+      const installedIds = new Set<string>();
+      if (installedRaw) {
+        try {
+          const list = JSON.parse(installedRaw);
+          for (const item of list) {
+            const id = typeof item === 'string' ? item : item?.id;
+            if (id) installedIds.add(id);
+          }
+        } catch {
+          // ignore
+        }
+      }
+
+      const isRetroInstalled = installedIds.has('chemdraw.plugin.retrosynthesis');
+      const isElnInstalled = installedIds.has('chemdraw.plugin.eln');
+      const isLibInstalled = installedIds.has('chemdraw.plugin.chem_library');
+
+      this.activityBarTabs.retrosynthesis = isRetroInstalled && Boolean(this.activityBarTabs.retrosynthesis);
+      this.activityBarTabs.eln = isElnInstalled && Boolean(this.activityBarTabs.eln);
+      this.activityBarTabs.library = isLibInstalled && Boolean(this.activityBarTabs.library);
+
+      const allowedTabs: ActivityTab[] = ['explorer', 'search'];
+      if (isRetroInstalled) allowedTabs.push('retrosynthesis');
+      if (isElnInstalled) allowedTabs.push('eln');
+      if (isLibInstalled) allowedTabs.push('library');
+
       const actTab = localStorage.getItem('chemdraw_active_activity_tab') as ActivityTab;
-      if (actTab && ['explorer', 'search', 'inspector', 'problems'].includes(actTab)) {
+      if (actTab && allowedTabs.includes(actTab)) {
         this.activeActivityTab = actTab;
+      } else {
+        this.activeActivityTab = 'explorer';
       }
 
       const aTabs = localStorage.getItem('chemdraw_activity_bar_tabs');
       if (aTabs) {
         try {
-          this.activityBarTabs = { ...this.activityBarTabs, ...JSON.parse(aTabs) };
+          const parsed = JSON.parse(aTabs);
+          delete parsed.problems;
+          delete parsed.inspector;
+          this.activityBarTabs = { ...this.activityBarTabs, ...parsed };
+          this.activityBarTabs.retrosynthesis = isRetroInstalled && Boolean(this.activityBarTabs.retrosynthesis);
+          this.activityBarTabs.eln = isElnInstalled && Boolean(this.activityBarTabs.eln);
+          this.activityBarTabs.library = isLibInstalled && Boolean(this.activityBarTabs.library);
         } catch {
           // ignore
         }
+      }
+
+      const aOrder = localStorage.getItem('chemdraw_activity_bar_tab_order');
+      if (aOrder) {
+        try {
+          const parsed = JSON.parse(aOrder);
+          if (Array.isArray(parsed)) {
+            const valid = parsed.filter(t => allowedTabs.includes(t));
+            for (const def of allowedTabs) {
+              if (!valid.includes(def)) valid.push(def);
+            }
+            this.activityBarTabOrder = valid;
+          }
+        } catch {
+          // ignore
+        }
+      } else {
+        this.activityBarTabOrder = allowedTabs;
       }
 
       const sVis = localStorage.getItem('chemdraw_status_visible');
@@ -170,50 +305,98 @@ class ToolboxManager {
     };
   }
 
-  public setQuickToolbarDock(dock: DockPosition) {
-    this.quickToolbarDock = dock;
-    localStorage.setItem('chemdraw_quick_dock', dock);
+  public isToolbarVisible(id: string): boolean {
+    return !!this.toolbars[id]?.visible;
+  }
+
+  public getToolbar(id: string): DockableToolbarConfig | undefined {
+    return this.toolbars[id];
+  }
+
+  public setToolbarVisible(id: string, visible: boolean) {
+    if (!this.toolbars[id]) return;
+    this.toolbars[id].visible = visible;
+    if (id === 'main') this.chemToolsVisible = visible;
+    if (id === 'quick') this.quickToolbarVisible = visible;
+    this.saveToolbarsState();
+    syncMenuChecked(`toggle_toolbar_${id}`, visible);
     this.notify();
+  }
+
+  public toggleToolbar(id: string) {
+    if (!this.toolbars[id]) return;
+    this.setToolbarVisible(id, !this.toolbars[id].visible);
+  }
+
+  public setToolbarDock(id: string, dock: DockPosition) {
+    if (!this.toolbars[id]) return;
+    this.toolbars[id].dock = dock;
+    if (id === 'main') this.chemToolsDock = dock;
+    if (id === 'quick') this.quickToolbarDock = dock;
+    this.saveToolbarsState();
+    this.notify();
+  }
+
+  public registerDynamicToolbar(config: DockableToolbarConfig) {
+    this.toolbars[config.id] = config;
+    this.saveToolbarsState();
+    syncMenuChecked(`toggle_toolbar_${config.id}`, config.visible);
+    this.notify();
+  }
+
+  public unregisterDynamicToolbar(id: string) {
+    delete this.toolbars[id];
+    this.saveToolbarsState();
+    this.notify();
+  }
+
+  public setToolbarPos(id: string, pos: { x: number; y: number }) {
+    if (!this.toolbars[id]) return;
+    this.toolbars[id].pos = pos;
+    if (id === 'main') this.chemToolsPos = pos;
+    if (id === 'quick') this.quickToolbarPos = pos;
+    this.saveToolbarsState();
+    this.notify();
+  }
+
+  private saveToolbarsState() {
+    try {
+      localStorage.setItem('chemdraw_toolbars', JSON.stringify(this.toolbars));
+    } catch {
+      // ignore
+    }
+  }
+
+  public setQuickToolbarDock(dock: DockPosition) {
+    this.setToolbarDock('quick', dock);
   }
 
   public setQuickToolbarPos(pos: { x: number; y: number }) {
-    this.quickToolbarPos = pos;
-    localStorage.setItem('chemdraw_quick_pos', JSON.stringify(pos));
-    this.notify();
+    this.setToolbarPos('quick', pos);
   }
 
   public setQuickToolbarVisible(visible: boolean) {
-    this.quickToolbarVisible = visible;
-    localStorage.setItem('chemdraw_quick_visible', String(visible));
-    syncMenuChecked('toggle_quick_toolbar', visible);
-    this.notify();
+    this.setToolbarVisible('quick', visible);
   }
 
   public toggleQuickToolbar() {
-    this.setQuickToolbarVisible(!this.quickToolbarVisible);
+    this.toggleToolbar('quick');
   }
 
   public setChemToolsDock(dock: DockPosition) {
-    this.chemToolsDock = dock;
-    localStorage.setItem('chemdraw_chem_dock', dock);
-    this.notify();
+    this.setToolbarDock('main', dock);
   }
 
   public setChemToolsPos(pos: { x: number; y: number }) {
-    this.chemToolsPos = pos;
-    localStorage.setItem('chemdraw_chem_pos', JSON.stringify(pos));
-    this.notify();
+    this.setToolbarPos('main', pos);
   }
 
   public setChemToolsVisible(visible: boolean) {
-    this.chemToolsVisible = visible;
-    localStorage.setItem('chemdraw_chem_visible', String(visible));
-    syncMenuChecked('toggle_tools', visible);
-    this.notify();
+    this.setToolbarVisible('main', visible);
   }
 
   public toggleChemToolsVisible() {
-    this.setChemToolsVisible(!this.chemToolsVisible);
+    this.toggleToolbar('main');
   }
 
   public setActivityBarVisible(visible: boolean) {
@@ -355,6 +538,44 @@ class ToolboxManager {
     this.notify();
   }
 
+  public applyWorkspacePreset(preset: WorkspacePreset) {
+    this.workspacePreset = preset;
+    switch (preset) {
+      case 'organic_synthesis':
+        this.setActiveActivityTab('explorer');
+        this.setSidebarVisible(true);
+        this.setSecondarySidebarVisible(true);
+        this.setChemToolsVisible(true);
+        this.setQuickToolbarVisible(true);
+        window.dispatchEvent(new CustomEvent('chemdraw-focus-panel', { detail: 'inspector' }));
+        break;
+
+      case 'biologics_polymers':
+        this.setActiveActivityTab('explorer');
+        this.setSidebarVisible(true);
+        this.setSecondarySidebarVisible(false);
+        this.setChemToolsVisible(true);
+        this.setQuickToolbarVisible(true);
+        this.setToolbarVisible('helm', true);
+        this.setToolbarVisible('biodraw', true);
+        break;
+
+      case 'spectroscopy_analysis':
+        this.setActiveActivityTab('explorer');
+        this.setSidebarVisible(true);
+        this.setSecondarySidebarVisible(true);
+        window.dispatchEvent(new CustomEvent('chemdraw-focus-panel', { detail: 'nmr' }));
+        window.dispatchEvent(new CustomEvent('chemdraw-focus-panel', { detail: 'inspector' }));
+        break;
+
+      case 'default':
+      default:
+        this.applyLayoutPreset('default');
+        break;
+    }
+    this.notify();
+  }
+
   public setActivityBarCompact(compact: boolean) {
     this.activityBarCompact = compact;
     localStorage.setItem('chemdraw_activity_bar_compact', String(compact));
@@ -383,7 +604,72 @@ class ToolboxManager {
     this.notify();
   }
 
+  public setActivityBarTabOrder(order: ActivityTab[]) {
+    this.activityBarTabOrder = order;
+    try {
+      localStorage.setItem('chemdraw_activity_bar_tab_order', JSON.stringify(order));
+    } catch {
+      // ignore
+    }
+    this.notify();
+  }
+
+  public moveActivityBarTab(draggedTab: ActivityTab, targetTab: ActivityTab) {
+    const current = [...this.activityBarTabOrder];
+    const fromIdx = current.indexOf(draggedTab);
+    const toIdx = current.indexOf(targetTab);
+    if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+    current.splice(fromIdx, 1);
+    current.splice(toIdx, 0, draggedTab);
+    this.setActivityBarTabOrder(current);
+  }
+
+  public installPluginSidebarTab(tab: 'retrosynthesis' | 'eln' | 'library') {
+    this.activityBarTabs = {
+      ...this.activityBarTabs,
+      [tab]: true,
+    };
+    if (!this.activityBarTabOrder.includes(tab)) {
+      this.activityBarTabOrder = [...this.activityBarTabOrder, tab];
+    }
+    localStorage.setItem('chemdraw_activity_bar_tabs', JSON.stringify(this.activityBarTabs));
+    localStorage.setItem('chemdraw_activity_bar_tab_order', JSON.stringify(this.activityBarTabOrder));
+    this.notify();
+  }
+
+  public uninstallPluginSidebarTab(tab: 'retrosynthesis' | 'eln' | 'library') {
+    this.activityBarTabs = {
+      ...this.activityBarTabs,
+      [tab]: false,
+    };
+    this.activityBarTabOrder = this.activityBarTabOrder.filter(t => t !== tab);
+    if (this.activeActivityTab === tab) {
+      this.activeActivityTab = 'explorer';
+    }
+    localStorage.setItem('chemdraw_activity_bar_tabs', JSON.stringify(this.activityBarTabs));
+    localStorage.setItem('chemdraw_activity_bar_tab_order', JSON.stringify(this.activityBarTabOrder));
+    this.notify();
+  }
+
   public resetActivityBar() {
+    const installedRaw = localStorage.getItem('chemdraw_installed_plugins');
+    const installedIds = new Set<string>();
+    if (installedRaw) {
+      try {
+        const list = JSON.parse(installedRaw);
+        for (const item of list) {
+          const id = typeof item === 'string' ? item : item?.id;
+          if (id) installedIds.add(id);
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    const isRetro = installedIds.has('chemdraw.plugin.retrosynthesis');
+    const isEln = installedIds.has('chemdraw.plugin.eln');
+    const isLib = installedIds.has('chemdraw.plugin.chem_library');
+
     this.activityBarLocation = 'left';
     this.activityBarAlign = 'top';
     this.activityBarPosition = 'left';
@@ -391,14 +677,23 @@ class ToolboxManager {
     this.activityBarTabs = {
       explorer: true,
       search: true,
-      inspector: false,
-      problems: false,
+      retrosynthesis: isRetro,
+      eln: isEln,
+      library: isLib,
     };
+
+    const order: ActivityTab[] = ['explorer', 'search'];
+    if (isRetro) order.push('retrosynthesis');
+    if (isEln) order.push('eln');
+    if (isLib) order.push('library');
+
+    this.activityBarTabOrder = order;
     localStorage.setItem('chemdraw_activity_bar_loc', 'left');
     localStorage.setItem('chemdraw_activity_bar_align', 'top');
     localStorage.setItem('chemdraw_activity_bar_pos', 'left');
     localStorage.setItem('chemdraw_activity_bar_compact', 'false');
     localStorage.setItem('chemdraw_activity_bar_tabs', JSON.stringify(this.activityBarTabs));
+    localStorage.setItem('chemdraw_activity_bar_tab_order', JSON.stringify(this.activityBarTabOrder));
     this.notify();
   }
 

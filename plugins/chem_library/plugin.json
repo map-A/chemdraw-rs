@@ -1,0 +1,27 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.chem_library",
+  "name": "分子库筛选抽屉 (Screening Drawer)",
+  "version": "1.0.0",
+  "description": "激酶抑制剂、FDA 批准药物、常用合成砌块与天然产物库筛选，支持 Lipinski 五规则过滤与一键置入画布。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs",
+  "slot": "sidebar",
+  "slotConfig": {
+    "slot": "sidebar",
+    "id": "library",
+    "title": "分子库筛选抽屉 (Library)",
+    "icon": "Layers"
+  },
+  "contributes": {
+    "slots": [
+      {
+        "slot": "sidebar",
+        "id": "library",
+        "title": "分子库筛选抽屉 (Library)",
+        "icon": "Layers",
+        "description": "化学小分子库筛选与快速置入"
+      }
+    ]
+  }
+}
