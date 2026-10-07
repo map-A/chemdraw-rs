@@ -28,3 +28,9 @@ serde_json = "1.0.151"
 bytemuck = { version = "1.25.2", features = ["derive"] }
 zip = { version = "8.6.0", default-features = false, features = ["deflate"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+lancedb = { version = "0.40.0", features = ["remote"] }
+futures = "0.3"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "macros"] }

@@ -519,4 +519,169 @@ export async function syncMenuChecked(id: string, checked: boolean): Promise<voi
   }
 }
 
+// ==========================================
+// SQLite & LanceDB Vector Storage API
+// ==========================================
+
+export interface DocumentIndexRecord {
+  id: string;
+  file_path: string;
+  file_name: string;
+  file_format: string;
+  file_hash: string;
+  formula?: string;
+  molecular_weight?: number;
+  smiles?: string;
+  inchikey?: string;
+  atom_count: number;
+  bond_count: number;
+  thumbnail_png?: number[];
+  updated_at: number;
+}
+
+export interface SessionDraftRecord {
+  doc_id: string;
+  tab_index: number;
+  file_path?: string;
+  is_dirty: boolean;
+  wal_log_bytes?: number[];
+  snapshot_xcdx?: number[];
+  last_active_at: number;
+}
+
+export interface CustomTemplateRecord {
+  id: string;
+  category: string;
+  name: string;
+  molecule_json: string;
+  shortcut_key?: string;
+  usage_count: number;
+  created_at: number;
+}
+
+export interface VectorHit {
+  id: string;
+  distance: number;
+  smiles: string;
+  formula: string;
+  title: string;
+}
+
+export async function dbSearchDocuments(
+  query: string,
+  minMw?: number,
+  maxMw?: number,
+  limit?: number
+): Promise<DocumentIndexRecord[]> {
+  if (isTauri) {
+    return await invoke<DocumentIndexRecord[]>('db_search_documents', {
+      query,
+      minMw,
+      maxMw,
+      limit,
+    });
+  }
+  return [];
+}
+
+export async function dbListRecentDocuments(limit?: number): Promise<DocumentIndexRecord[]> {
+  if (isTauri) {
+    return await invoke<DocumentIndexRecord[]>('db_list_recent_documents', { limit });
+  }
+  return [];
+}
+
+export async function dbDeleteDocument(filePath: string): Promise<boolean> {
+  if (isTauri) {
+    return await invoke<boolean>('db_delete_document', { filePath });
+  }
+  return false;
+}
+
+export async function dbSaveSessionDraft(draft: SessionDraftRecord): Promise<void> {
+  if (isTauri) {
+    await invoke<void>('db_save_session_draft', { draft });
+  }
+}
+
+export async function dbListSessionDrafts(): Promise<SessionDraftRecord[]> {
+  if (isTauri) {
+    return await invoke<SessionDraftRecord[]>('db_list_session_drafts');
+  }
+  return [];
+}
+
+export async function dbRemoveSessionDraft(docId: string): Promise<boolean> {
+  if (isTauri) {
+    return await invoke<boolean>('db_remove_session_draft', { docId });
+  }
+  return false;
+}
+
+export async function dbSaveCustomTemplate(template: CustomTemplateRecord): Promise<void> {
+  if (isTauri) {
+    await invoke<void>('db_save_custom_template', { template });
+  }
+}
+
+export async function dbListCustomTemplates(category?: string): Promise<CustomTemplateRecord[]> {
+  if (isTauri) {
+    return await invoke<CustomTemplateRecord[]>('db_list_custom_templates', { category });
+  }
+  return [];
+}
+
+export async function dbDeleteCustomTemplate(id: string): Promise<boolean> {
+  if (isTauri) {
+    return await invoke<boolean>('db_delete_custom_template', { id });
+  }
+  return false;
+}
+
+export async function vectorUpsertMolecule(
+  id: string,
+  smiles: string,
+  formula: string,
+  title: string,
+  vector?: number[]
+): Promise<void> {
+  if (isTauri) {
+    await invoke<void>('vector_upsert_molecule', {
+      id,
+      smiles,
+      formula,
+      title,
+      vector,
+    });
+  }
+}
+
+export async function vectorSearchSimilar(
+  querySmiles?: string,
+  queryVector?: number[],
+  limit?: number
+): Promise<VectorHit[]> {
+  if (isTauri) {
+    return await invoke<VectorHit[]>('vector_search_similar', {
+      querySmiles,
+      queryVector,
+      limit,
+    });
+  }
+  return [];
+}
+
+export async function vectorDelete(id: string): Promise<void> {
+  if (isTauri) {
+    await invoke<void>('vector_delete', { id });
+  }
+}
+
+export async function computeMoleculeEmbedding(mol: Molecule): Promise<number[]> {
+  if (isTauri) {
+    return await invoke<number[]>('compute_molecule_embedding', { mol });
+  }
+  return new Array(768).fill(0);
+}
+
 

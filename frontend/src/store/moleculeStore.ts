@@ -35,6 +35,9 @@ import {
   type WorkspaceNode,
   calculateChemStats,
   type ChemicalCalculationResult,
+  isTauri,
+  dbSaveSessionDraft,
+  dbRemoveSessionDraft,
 } from '../api/chemApi';
 
 const DEFAULT_BENZENE: Molecule = {
@@ -300,7 +303,29 @@ export class MoleculeManager {
     }
   }
 
+  private draftTimer: any = null;
+  private queueSessionDraftSave(doc: DocumentItem) {
+    if (!isTauri) return;
+    if (this.draftTimer) clearTimeout(this.draftTimer);
+    this.draftTimer = setTimeout(() => {
+      try {
+        dbSaveSessionDraft({
+          doc_id: doc.id,
+          tab_index: 0,
+          file_path: doc.filePath || undefined,
+          is_dirty: doc.isDirty,
+          last_active_at: Math.floor(Date.now() / 1000),
+        });
+      } catch {
+        // Ignored
+      }
+    }, 1200);
+  }
+
   public closeDocument(id: string) {
+    if (isTauri) {
+      dbRemoveSessionDraft(id).catch(() => {});
+    }
     this.documents.delete(id);
     this.docHistory = this.docHistory.filter(hId => hId !== id);
     if (this.docHistoryIndex >= this.docHistory.length) {
@@ -357,6 +382,7 @@ export class MoleculeManager {
     if (!doc) return;
     doc.molecule = newMol;
     doc.isDirty = true;
+    this.queueSessionDraftSave(doc);
     if (commitHistory) {
       if (newMol.atoms.length > 3000) {
         doc.history = [newMol];
@@ -1022,6 +1048,24 @@ export class MoleculeManager {
     } catch (err) {
       console.error('Failed to read chemical file:', err);
     }
+  }
+
+  public openMoleculeAsDocument(fileName: string, mol: Molecule): DocumentItem {
+    const newId = `canvas_${Date.now()}`;
+    const newDoc = this.createDefaultDoc(newId, fileName);
+    newDoc.molecule = mol;
+    newDoc.history = [mol];
+    this.documents.set(newId, newDoc);
+    this.activeDocId = newId;
+    this.recordDocHistory(newId);
+    this.refreshAnalysis(newId);
+    this.notify();
+    window.dispatchEvent(
+      new CustomEvent('chemdraw-open-tab', {
+        detail: { id: newId, title: newDoc.fileName },
+      })
+    );
+    return newDoc;
   }
 
   public async saveCurrentFile(): Promise<void> {
