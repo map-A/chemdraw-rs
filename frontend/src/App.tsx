@@ -9,12 +9,39 @@ import { ColorManagerModal } from './components/modals/ColorManagerModal';
 import { FontManagerModal } from './components/modals/FontManagerModal';
 import { SettingsModal } from './components/modals/SettingsModal';
 import { PeriodicTableModal } from './components/modals/PeriodicTableModal';
+import { PageSetupModal } from './components/modals/PageSetupModal';
+import { HelpCenterModal } from './components/modals/HelpCenterModal';
+import { AboutModal } from './components/modals/AboutModal';
+import { PluginManagerModal } from './components/plugin/PluginManagerModal';
 import { useNativeMenuListener } from './hooks/useNativeMenuListener';
 import { useToolboxStore, type ActivityTab } from './store/toolboxStore';
+import { moleculeStore } from './store/moleculeStore';
 
 export function App() {
   useNativeMenuListener();
   const toolbox = useToolboxStore();
+
+  // Global Save shortcuts (⌘S / Ctrl+S and ⇧⌘S / Ctrl+Shift+S) & Cheat Sheet (⌘/)
+  useEffect(() => {
+    const handleGlobalShortcuts = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key === 's' || e.key === 'S')) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.shiftKey) {
+          moleculeStore.saveCurrentFileAs();
+        } else {
+          moleculeStore.saveCurrentFile();
+        }
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === '/') {
+        e.preventDefault();
+        e.stopPropagation();
+        moleculeStore.setShortcutsOpen(!moleculeStore.isShortcutsOpen);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalShortcuts, true);
+    return () => window.removeEventListener('keydown', handleGlobalShortcuts, true);
+  }, []);
 
   // Listen for panel focus events (from external or menus)
   useEffect(() => {
@@ -41,6 +68,7 @@ export function App() {
         }
       }
     };
+
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [toolbox]);
@@ -73,6 +101,10 @@ export function App() {
       <FontManagerModal />
       <SettingsModal />
       <PeriodicTableModal />
+      <PageSetupModal />
+      <HelpCenterModal />
+      <AboutModal />
+      <PluginManagerModal />
 
       {/* Main Workbench Area: ActivityBar + Primary SideBar Box + CAD 4-Edge Workbench + Secondary SideBar */}
       <div className="flex-1 flex flex-row overflow-hidden relative">
@@ -104,7 +136,7 @@ export function App() {
       {toolbox.statusBarVisible && (
         <StatusBar
           onToggleDrawer={() =>
-            window.dispatchEvent(new CustomEvent('chemdraw-focus-panel', { detail: 'problems' }))
+            window.dispatchEvent(new CustomEvent('chemdraw-focus-panel', { detail: 'terminal' }))
           }
         />
       )}

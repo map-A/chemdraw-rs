@@ -1,0 +1,25 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.accessories",
+  "name": "实验仪器配件与常用溶剂 (Accessories Toolbar)",
+  "version": "1.0.0",
+  "description": "提供化学实验室常用溶剂 (水, 乙醇, DMSO, 氯仿, 甲醇, 乙腈) 真实化学结构置入，以及烧杯、烧瓶、冷凝管等实验图元。",
+  "author": "ChemDraw-RS Community",
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "toolbar",
+  "toolbar": {
+    "id": "accessories",
+    "title": "实验仪器与溶剂 (Accessories)",
+    "category": "other",
+    "dock": "floating",
+    "pos": { "x": 300, "y": 220 }
+  },
+  "commands": [
+    {
+      "id": "stamp_solvent",
+      "title": "置入溶剂结构",
+      "handler": "builtin:stampSmiles",
+      "description": "置入常用溶剂分子"
+    }
+  ]
+}

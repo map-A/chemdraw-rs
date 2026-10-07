@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Search,
   Replace,
@@ -12,8 +12,19 @@ import {
   Regex,
   RefreshCw,
   Check,
+  Database,
+  Sparkles,
+  ExternalLink,
+  FileText,
 } from 'lucide-react';
 import { useMoleculeStore } from '../../store/moleculeStore';
+import {
+  dbSearchDocuments,
+  vectorSearchSimilar,
+  smilesToMolecule,
+  type DocumentIndexRecord,
+  type VectorHit,
+} from '../../api/chemApi';
 
 export const SearchPanel: React.FC = () => {
   const store = useMoleculeStore();
@@ -26,14 +37,25 @@ export const SearchPanel: React.FC = () => {
   const [matchWhole, setMatchWhole] = useState(false);
   const [useRegex, setUseRegex] = useState(false);
 
+  // Active view tab
+  const [activeTab, setActiveTab] = useState<'all' | 'editor' | 'db' | 'ai'>('all');
+
+  // SQLite and LanceDB states
+  const [dbResults, setDbResults] = useState<DocumentIndexRecord[]>([]);
+  const [vectorHits, setVectorHits] = useState<VectorHit[]>([]);
+  const [isSearchingDb, setIsSearchingDb] = useState(false);
+  const [isSearchingVector, setIsSearchingVector] = useState(false);
+
   // Collapsed sections in results
   const [collapsedAtoms, setCollapsedAtoms] = useState(false);
   const [collapsedBonds, setCollapsedBonds] = useState(false);
   const [collapsedDocs, setCollapsedDocs] = useState(false);
+  const [collapsedDb, setCollapsedDb] = useState(false);
+  const [collapsedAi, setCollapsedAi] = useState(false);
 
   const queryTrimmed = query.trim();
 
-  // Test match helper
+  // Test match helper for in-memory items
   const isMatch = (target: string): boolean => {
     if (!queryTrimmed) return false;
     if (useRegex) {
@@ -72,7 +94,7 @@ export const SearchPanel: React.FC = () => {
     });
   }, [mol.bonds, queryTrimmed, matchCase, matchWhole, useRegex]);
 
-  // Matched Documents
+  // Matched Documents (open tabs)
   const matchedDocs = useMemo(() => {
     if (!queryTrimmed) return [];
     const docs = store.getAllDocuments();
@@ -81,7 +103,63 @@ export const SearchPanel: React.FC = () => {
     });
   }, [store.documents, store.revision, queryTrimmed, matchCase, matchWhole, useRegex]);
 
-  const totalMatches = matchedAtoms.length + matchedBonds.length + matchedDocs.length;
+  // Asynchronous Search for SQLite Document Index and LanceDB Vector Store
+  useEffect(() => {
+    if (!queryTrimmed) {
+      setDbResults([]);
+      setVectorHits([]);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      // 1. Search SQLite Database Index
+      setIsSearchingDb(true);
+      try {
+        const results = await dbSearchDocuments(queryTrimmed, undefined, undefined, 20);
+        setDbResults(results);
+      } catch (e) {
+        console.error('dbSearch error:', e);
+      } finally {
+        setIsSearchingDb(false);
+      }
+
+      // 2. Search LanceDB Vector Index
+      setIsSearchingVector(true);
+      try {
+        const vResults = await vectorSearchSimilar(queryTrimmed, undefined, 10);
+        setVectorHits(vResults);
+      } catch {
+        // Suppress if not valid SMILES query
+        setVectorHits([]);
+      } finally {
+        setIsSearchingVector(false);
+      }
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [queryTrimmed]);
+
+  const totalEditorMatches = matchedAtoms.length + matchedBonds.length + matchedDocs.length;
+  const totalMatches = totalEditorMatches + dbResults.length + vectorHits.length;
+
+  // Open indexed document from SQLite
+  const handleOpenIndexedDoc = async (item: DocumentIndexRecord) => {
+    try {
+      await store.loadChemicalFile(item.file_path);
+    } catch (e) {
+      console.error('无法打开索引文档:', e);
+    }
+  };
+
+  // Import SMILES from LanceDB vector hit
+  const handleImportVectorHit = async (hit: VectorHit) => {
+    try {
+      const m = await smilesToMolecule(hit.smiles);
+      store.openMoleculeAsDocument(hit.title || hit.smiles, m);
+    } catch (e) {
+      console.error('无法解析向量命中结构:', e);
+    }
+  };
 
   // Replace Atom Element
   const handleReplaceAtom = (atomId: number) => {
@@ -125,7 +203,7 @@ export const SearchPanel: React.FC = () => {
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 pointer-events-none" />
             <input
               type="text"
-              placeholder="搜索原子元素、键型、文档..."
+              placeholder="搜索原子、键、知识库文档、SMILES..."
               value={query}
               onChange={e => setQuery(e.target.value)}
               className="w-full pl-7 pr-20 py-1 bg-white border border-slate-200 rounded text-xs focus:outline-sky-500 focus:border-sky-500 placeholder:text-slate-400"
@@ -205,30 +283,71 @@ export const SearchPanel: React.FC = () => {
           </div>
         )}
 
-        {/* Result summary */}
-        {queryTrimmed && (
-          <div className="text-[11px] text-slate-500 flex items-center justify-between px-1 pt-0.5">
-            <span>找到 {totalMatches} 个匹配项</span>
-          </div>
-        )}
+        {/* Search Category Filter Tabs */}
+        <div className="flex items-center gap-1 pt-1 border-t border-slate-200/60">
+          <button
+            onClick={() => setActiveTab('all')}
+            className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
+              activeTab === 'all'
+                ? 'bg-slate-800 text-white shadow-xs'
+                : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
+            }`}
+          >
+            全部 ({totalMatches})
+          </button>
+          <button
+            onClick={() => setActiveTab('editor')}
+            className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
+              activeTab === 'editor'
+                ? 'bg-sky-600 text-white shadow-xs'
+                : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
+            }`}
+          >
+            画布 ({totalEditorMatches})
+          </button>
+          <button
+            onClick={() => setActiveTab('db')}
+            className={`flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
+              activeTab === 'db'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
+            }`}
+          >
+            <Database className="w-2.5 h-2.5" />
+            SQLite ({dbResults.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('ai')}
+            className={`flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
+              activeTab === 'ai'
+                ? 'bg-purple-600 text-white shadow-xs'
+                : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
+            }`}
+          >
+            <Sparkles className="w-2.5 h-2.5" />
+            LanceDB ({vectorHits.length})
+          </button>
+        </div>
       </div>
 
       {/* Results Tree List */}
       <div className="flex-1 overflow-y-auto divide-y divide-slate-100 p-1">
         {!queryTrimmed ? (
-          <div className="h-40 flex flex-col items-center justify-center text-slate-400 text-center px-4">
+          <div className="h-44 flex flex-col items-center justify-center text-slate-400 text-center px-4">
             <Search className="w-8 h-8 text-slate-300 mb-2" />
-            <p className="text-xs">输入化学图元或文档名称开始搜索</p>
-            <p className="text-[11px] text-slate-400 mt-1">支持原子元素、键型、文档名匹配</p>
+            <p className="text-xs font-medium text-slate-500">多模态化学检索中心</p>
+            <p className="text-[11px] text-slate-400 mt-1">
+              支持原子/键图元、SQLite 知识库索引与 LanceDB 向量相似度查询
+            </p>
           </div>
-        ) : totalMatches === 0 ? (
+        ) : totalMatches === 0 && !isSearchingDb && !isSearchingVector ? (
           <div className="h-40 flex flex-col items-center justify-center text-slate-400 text-center px-4">
             <p className="text-xs">未找到与 "{query}" 匹配的结果</p>
           </div>
         ) : (
           <div className="space-y-1">
-            {/* Matched Atoms Section */}
-            {matchedAtoms.length > 0 && (
+            {/* 1. Matched Atoms Section */}
+            {(activeTab === 'all' || activeTab === 'editor') && matchedAtoms.length > 0 && (
               <div>
                 <button
                   onClick={() => setCollapsedAtoms(!collapsedAtoms)}
@@ -250,7 +369,7 @@ export const SearchPanel: React.FC = () => {
 
                 {!collapsedAtoms && (
                   <div className="pl-4 pr-1 py-0.5 space-y-0.5">
-                    {matchedAtoms.map(atom => (
+                    {matchedAtoms.slice(0, 100).map(atom => (
                       <div
                         key={atom.id}
                         className="group flex items-center justify-between px-2 py-1 rounded hover:bg-slate-100 text-slate-700 text-xs"
@@ -279,13 +398,18 @@ export const SearchPanel: React.FC = () => {
                         )}
                       </div>
                     ))}
+                    {matchedAtoms.length > 100 && (
+                      <div className="text-[10px] text-slate-400 pl-2 py-1 italic">
+                        仅展示前 100 条匹配原子（共 {matchedAtoms.length} 条），以确保超大分子流畅响应
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
             )}
 
-            {/* Matched Bonds Section */}
-            {matchedBonds.length > 0 && (
+            {/* 2. Matched Bonds Section */}
+            {(activeTab === 'all' || activeTab === 'editor') && matchedBonds.length > 0 && (
               <div>
                 <button
                   onClick={() => setCollapsedBonds(!collapsedBonds)}
@@ -307,7 +431,7 @@ export const SearchPanel: React.FC = () => {
 
                 {!collapsedBonds && (
                   <div className="pl-4 pr-1 py-0.5 space-y-0.5">
-                    {matchedBonds.map(bond => (
+                    {matchedBonds.slice(0, 100).map(bond => (
                       <div
                         key={bond.id}
                         className="flex items-center justify-between px-2 py-1 rounded hover:bg-slate-100 text-slate-700 text-xs"
@@ -323,13 +447,18 @@ export const SearchPanel: React.FC = () => {
                         </div>
                       </div>
                     ))}
+                    {matchedBonds.length > 100 && (
+                      <div className="text-[10px] text-slate-400 pl-2 py-1 italic">
+                        仅展示前 100 条匹配化学键（共 {matchedBonds.length} 条），以确保超大分子流畅响应
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
             )}
 
-            {/* Matched Documents Section */}
-            {matchedDocs.length > 0 && (
+            {/* 3. Matched Documents (Open Tabs) Section */}
+            {(activeTab === 'all' || activeTab === 'editor') && matchedDocs.length > 0 && (
               <div>
                 <button
                   onClick={() => setCollapsedDocs(!collapsedDocs)}
@@ -342,7 +471,7 @@ export const SearchPanel: React.FC = () => {
                       <ChevronDown className="w-3.5 h-3.5" />
                     )}
                     <FileCode className="w-3 h-3 text-sky-600" />
-                    匹配画稿文档 (Documents)
+                    当前打开标签 (Active Tabs)
                   </span>
                   <span className="text-[10px] bg-slate-100 text-slate-700 px-1.5 py-0.2 rounded font-mono font-semibold">
                     {matchedDocs.length}
@@ -367,6 +496,121 @@ export const SearchPanel: React.FC = () => {
                           <span className="font-medium text-slate-800 truncate">
                             {doc.fileName}
                           </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* 4. SQLite Indexed Documents Section */}
+            {(activeTab === 'all' || activeTab === 'db') && dbResults.length > 0 && (
+              <div>
+                <button
+                  onClick={() => setCollapsedDb(!collapsedDb)}
+                  className="w-full flex items-center justify-between px-2 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-50 rounded"
+                >
+                  <span className="flex items-center gap-1.5">
+                    {collapsedDb ? (
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    )}
+                    <Database className="w-3 h-3 text-amber-600" />
+                    SQLite 知识库索引 (Indexed Documents)
+                  </span>
+                  <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded font-mono font-semibold">
+                    {dbResults.length}
+                  </span>
+                </button>
+
+                {!collapsedDb && (
+                  <div className="pl-3 pr-1 py-1 space-y-1">
+                    {dbResults.map(item => (
+                      <div
+                        key={item.id}
+                        onClick={() => handleOpenIndexedDoc(item)}
+                        className="group flex flex-col p-2 rounded-md border border-slate-200/80 hover:border-amber-400 hover:bg-amber-50/40 cursor-pointer transition-all"
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <div className="flex items-center gap-1.5 truncate">
+                            <FileText className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                            <span className="font-semibold text-slate-800 truncate">
+                              {item.file_name}
+                            </span>
+                            <span className="text-[9px] bg-slate-100 text-slate-600 uppercase px-1 py-0.2 rounded font-mono">
+                              {item.file_format}
+                            </span>
+                          </div>
+                          <ExternalLink className="w-3 h-3 text-slate-300 group-hover:text-amber-600 transition-colors" />
+                        </div>
+
+                        <div className="flex items-center gap-2 text-[10px] text-slate-500 font-mono">
+                          {item.formula && (
+                            <span className="text-slate-700 font-semibold">{item.formula}</span>
+                          )}
+                          {item.molecular_weight && (
+                            <span>{item.molecular_weight.toFixed(2)} g/mol</span>
+                          )}
+                          <span>({item.atom_count} 原 / {item.bond_count} 键)</span>
+                        </div>
+
+                        {item.smiles && (
+                          <div className="text-[9px] text-slate-400 font-mono truncate mt-0.5">
+                            SMILES: {item.smiles}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* 5. LanceDB AI Vector Search Hits Section */}
+            {(activeTab === 'all' || activeTab === 'ai') && vectorHits.length > 0 && (
+              <div>
+                <button
+                  onClick={() => setCollapsedAi(!collapsedAi)}
+                  className="w-full flex items-center justify-between px-2 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-50 rounded"
+                >
+                  <span className="flex items-center gap-1.5">
+                    {collapsedAi ? (
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    )}
+                    <Sparkles className="w-3 h-3 text-purple-600" />
+                    LanceDB 向量相似度检索 (Vector AI)
+                  </span>
+                  <span className="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.2 rounded font-mono font-semibold">
+                    {vectorHits.length}
+                  </span>
+                </button>
+
+                {!collapsedAi && (
+                  <div className="pl-3 pr-1 py-1 space-y-1">
+                    {vectorHits.map(hit => (
+                      <div
+                        key={hit.id}
+                        onClick={() => handleImportVectorHit(hit)}
+                        className="group flex flex-col p-2 rounded-md border border-slate-200/80 hover:border-purple-400 hover:bg-purple-50/40 cursor-pointer transition-all"
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <div className="flex items-center gap-1.5 truncate">
+                            <Sparkles className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                            <span className="font-semibold text-slate-800 truncate">
+                              {hit.title || hit.formula || '结构命中'}
+                            </span>
+                          </div>
+                          <span className="text-[9px] font-mono text-purple-600 bg-purple-50 px-1 py-0.2 rounded border border-purple-200">
+                            距离: {hit.distance.toFixed(3)}
+                          </span>
+                        </div>
+
+                        <div className="text-[10px] text-slate-600 font-mono truncate">
+                          {hit.smiles}
                         </div>
                       </div>
                     ))}

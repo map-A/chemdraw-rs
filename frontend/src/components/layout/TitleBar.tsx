@@ -15,6 +15,7 @@ import {
   Maximize2,
   ArrowUp,
   ArrowDown,
+  Puzzle,
 } from 'lucide-react';
 import { useMoleculeStore } from '../../store/moleculeStore';
 import { useToolboxStore, type LayoutPreset } from '../../store/toolboxStore';
@@ -192,6 +193,15 @@ export const TitleBar: React.FC = () => {
             {isLeft ? <PanelRight className="w-4 h-4" /> : <PanelLeft className="w-4 h-4" />}
           </button>
 
+          {/* 4. Plugin Manager Modal Trigger (⇧⌘X) */}
+          <button
+            onClick={() => window.dispatchEvent(new CustomEvent('chemdraw-open-plugin-manager'))}
+            className="p-1.5 rounded text-slate-400 hover:text-sky-600 hover:bg-slate-200/60 transition-colors"
+            title="插件扩展管理中心 (Plugin Manager, ⇧⌘X)"
+          >
+            <Puzzle className="w-4 h-4" />
+          </button>
+
           {/* 4. Customize Layout / Presets Dropdown */}
           <div className="relative" ref={layoutMenuRef}>
             <button
@@ -306,6 +316,25 @@ export const TitleBar: React.FC = () => {
                     <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />
                   )}
                 </button>
+
+                <div className="my-1.5 border-t border-slate-100" />
+
+                {/* Toolbars & Floating Windows */}
+                <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  工具栏与浮动视窗 (Toolbars & Windows)
+                </div>
+                <div className="max-h-44 overflow-y-auto px-1 mb-1">
+                  {Object.values(toolbox.toolbars).map((tb) => (
+                    <button
+                      key={tb.id}
+                      onClick={() => toolbox.toggleToolbar(tb.id)}
+                      className="w-full flex items-center justify-between px-2 py-1 rounded hover:bg-slate-100 text-left text-[11px] transition-colors"
+                    >
+                      <span className="truncate text-slate-700">{tb.title}</span>
+                      {tb.visible && <Check className="w-3.5 h-3.5 text-sky-600 font-bold shrink-0 ml-1" />}
+                    </button>
+                  ))}
+                </div>
 
                 <div className="my-1.5 border-t border-slate-100" />
 
