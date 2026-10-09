@@ -755,11 +755,7 @@ fn index_file_in_db(path: &str, name: &str, format: &str, mol: &Molecule) {
         file_hash: hash,
         formula: Some(mol.compute_formula()),
         molecular_weight: Some(mol.compute_molecular_weight()),
-        smiles: if mol.atoms.len() > 3000 {
-            None
-        } else {
-            Some(chemdraw_rs::chem::molecule_to_smiles(mol))
-        },
+        smiles: Some(chemdraw_rs::chem::molecule_to_smiles(mol)),
         inchikey: None,
         atom_count: mol.atoms.len(),
         bond_count: mol.bonds.len(),
@@ -790,11 +786,9 @@ fn save_chemical_file(file_path: String, mol: Molecule, format: String) -> Resul
         .file_name()
         .map(|f| f.to_string_lossy().to_string())
         .unwrap_or_else(|| "unnamed".to_string());
+    index_file_in_db(&file_path, &fname, &format, &mol);
 
-    let final_path_str = path.to_string_lossy().to_string();
-    index_file_in_db(&final_path_str, &fname, &effective_format, &mol);
-
-    let written_len = match effective_format.as_str() {
+    match format.to_lowercase().as_str() {
         "cdxml" => {
             let xml = chemdraw_rs::features::molecule_to_cdxml(&mol);
             std::fs::write(&path, xml.as_bytes()).map_err(|e| format!("写入 CDXML 失败: {}", e))?;
@@ -998,6 +992,131 @@ fn convert_xcdx_to_format(xcdx_bytes: Vec<u8>, to_format: String) -> Result<Vec<
         "cdx" => chemdraw_rs::features::convert_xcdx_to_cdx(&xcdx_bytes),
         _ => Err(format!("不支持从 XCDX 导出的格式: {}", to_format)),
     }
+}
+
+// -------------------------------------------------------------
+// Database & Vector Storage Tauri Commands
+// -------------------------------------------------------------
+
+#[tauri::command]
+fn db_search_documents(
+    query: String,
+    min_mw: Option<f64>,
+    max_mw: Option<f64>,
+    limit: Option<usize>,
+) -> Result<Vec<DocumentIndexRecord>, String> {
+    let db = get_db()?;
+    db.search_documents(&query, min_mw, max_mw, limit.unwrap_or(50))
+}
+
+#[tauri::command]
+fn db_list_recent_documents(limit: Option<usize>) -> Result<Vec<DocumentIndexRecord>, String> {
+    let db = get_db()?;
+    db.list_recent_documents(limit.unwrap_or(20))
+}
+
+#[tauri::command]
+fn db_delete_document(file_path: String) -> Result<bool, String> {
+    let db = get_db()?;
+    db.delete_document(&file_path)
+}
+
+#[tauri::command]
+fn db_save_session_draft(draft: SessionDraftRecord) -> Result<(), String> {
+    let db = get_db()?;
+    db.save_session_draft(&draft)
+}
+
+#[tauri::command]
+fn db_list_session_drafts() -> Result<Vec<SessionDraftRecord>, String> {
+    let db = get_db()?;
+    db.list_session_drafts()
+}
+
+#[tauri::command]
+fn db_remove_session_draft(doc_id: String) -> Result<bool, String> {
+    let db = get_db()?;
+    db.remove_session_draft(&doc_id)
+}
+
+#[tauri::command]
+fn db_save_custom_template(template: CustomTemplateRecord) -> Result<(), String> {
+    let db = get_db()?;
+    db.save_custom_template(&template)
+}
+
+#[tauri::command]
+fn db_list_custom_templates(category: Option<String>) -> Result<Vec<CustomTemplateRecord>, String> {
+    let db = get_db()?;
+    db.list_custom_templates(category.as_deref())
+}
+
+#[tauri::command]
+fn db_delete_custom_template(id: String) -> Result<bool, String> {
+    let db = get_db()?;
+    db.delete_custom_template(&id)
+}
+
+#[tauri::command]
+async fn vector_upsert_molecule(
+    id: String,
+    smiles: String,
+    formula: String,
+    title: String,
+    vector: Option<Vec<f32>>,
+) -> Result<(), String> {
+    let lance = get_lance().await?;
+    let emb = match vector {
+        Some(v) => v,
+        None => {
+            if let Ok(mol) = chemdraw_rs::chem::smiles_to_molecule(&smiles, [0.0, 0.0]) {
+                compute_chemical_embedding(&mol)
+            } else {
+                vec![0.0f32; 768]
+            }
+        }
+    };
+    let meta = VectorMetadata {
+        smiles,
+        formula,
+        title,
+    };
+    lance.upsert(&id, &emb, meta).await
+}
+
+#[tauri::command]
+async fn vector_search_similar(
+    query_vector: Option<Vec<f32>>,
+    query_smiles: Option<String>,
+    limit: Option<usize>,
+) -> Result<Vec<VectorHit>, String> {
+    let lance = get_lance().await?;
+    let vec = match query_vector {
+        Some(v) => v,
+        None => {
+            if let Some(smi) = query_smiles {
+                if let Ok(mol) = chemdraw_rs::chem::smiles_to_molecule(&smi, [0.0, 0.0]) {
+                    compute_chemical_embedding(&mol)
+                } else {
+                    return Err("无法从 SMILES 生成搜索向量".to_string());
+                }
+            } else {
+                return Err("必须提供 query_vector 或 query_smiles".to_string());
+            }
+        }
+    };
+    lance.search(&vec, limit.unwrap_or(10)).await
+}
+
+#[tauri::command]
+async fn vector_delete(id: String) -> Result<(), String> {
+    let lance = get_lance().await?;
+    lance.delete(&id).await
+}
+
+#[tauri::command]
+fn compute_molecule_embedding(mol: Molecule) -> Vec<f32> {
+    compute_chemical_embedding(&mol)
 }
 
 #[tauri::command]
@@ -1581,11 +1700,6 @@ pub fn run() {
             vector_search_similar,
             vector_delete,
             compute_molecule_embedding,
-            convert_format_to_xcdx,
-            convert_xcdx_to_format,
-            unpack_plugin_zip,
-            import_plugin_zip_dialog,
-            generate_sample_peptide_plugin_zip,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -41,12 +41,8 @@ import {
   type WorkspaceNode,
   calculateChemStats,
   type ChemicalCalculationResult,
-  computeFallbackChemStats,
-  exportBinaryFormat,
-  importBinaryFormat,
   isTauri,
   dbSaveSessionDraft,
-  dbListSessionDrafts,
   dbRemoveSessionDraft,
 } from '../api/chemApi';
 
@@ -338,147 +334,28 @@ export class MoleculeManager {
     }
   }
 
-  private debouncedAnalysisTimers = new Map<string, any>();
-  private scheduleDebouncedAnalysis(docId: string) {
-    if (this.debouncedAnalysisTimers.has(docId)) {
-      clearTimeout(this.debouncedAnalysisTimers.get(docId));
-    }
-    const timer = setTimeout(() => {
-      this.debouncedAnalysisTimers.delete(docId);
-      this.refreshAnalysis(docId);
-    }, 200);
-    this.debouncedAnalysisTimers.set(docId, timer);
-  }
-
-  public updateFastStats(doc: DocumentItem) {
-    const selectedAtoms = Array.from(doc.selectedAtomIds);
-    const selectedBonds = Array.from(doc.selectedBondIds);
-    doc.chemStats = computeFallbackChemStats(doc.molecule, selectedAtoms, selectedBonds);
-    this.scheduleDebouncedAnalysis(doc.id);
-  }
-
   private draftTimer: any = null;
   private queueSessionDraftSave(doc: DocumentItem) {
+    if (!isTauri) return;
     if (this.draftTimer) clearTimeout(this.draftTimer);
     this.draftTimer = setTimeout(() => {
-      this.flushSessionDraft(doc);
-    }, 800);
-  }
-
-  public async flushSessionDraft(doc: DocumentItem) {
-    try {
-      if (isTauri) {
-        let snapshotBytes: number[] | undefined;
-        try {
-          if (doc.molecule.atoms.length > 0) {
-            const raw = await exportBinaryFormat(doc.molecule, 'xcdx');
-            snapshotBytes = Array.from(raw);
-          }
-        } catch {
-          // fallback
-        }
-        await dbSaveSessionDraft({
+      try {
+        dbSaveSessionDraft({
           doc_id: doc.id,
           tab_index: 0,
           file_path: doc.filePath || undefined,
           is_dirty: doc.isDirty,
-          snapshot_xcdx: snapshotBytes,
           last_active_at: Math.floor(Date.now() / 1000),
         });
-      } else {
-        localStorage.setItem(`chemdraw_draft_${doc.id}`, JSON.stringify({
-          id: doc.id,
-          fileName: doc.fileName,
-          filePath: doc.filePath,
-          molecule: doc.molecule,
-          isDirty: doc.isDirty,
-          updatedAt: Date.now(),
-        }));
+      } catch {
+        // Ignored
       }
-    } catch (e) {
-      console.warn('Failed to flush session draft:', e);
-    }
-  }
-
-  public async restoreSessionDrafts(): Promise<boolean> {
-    try {
-      if (isTauri) {
-        const drafts = await dbListSessionDrafts();
-        if (drafts && drafts.length > 0) {
-          let restoredAny = false;
-          for (const draft of drafts) {
-            if (this.documents.has(draft.doc_id)) continue;
-            let mol: Molecule | null = null;
-            if (draft.snapshot_xcdx && draft.snapshot_xcdx.length > 0) {
-              try {
-                mol = await importBinaryFormat(new Uint8Array(draft.snapshot_xcdx), 'xcdx');
-              } catch {
-                // ignore
-              }
-            }
-            if (!mol && draft.file_path) {
-              try {
-                const loaded = await readChemicalFile(draft.file_path);
-                mol = loaded.molecule;
-              } catch {
-                // ignore
-              }
-            }
-            if (mol && (mol.atoms.length > 0 || draft.file_path)) {
-              const fileName = draft.file_path
-                ? draft.file_path.split(/[/\\]/).pop() || 'restored.cdxml'
-                : '未保存画稿.cdxml';
-              const newDoc = this.createDefaultDoc(draft.doc_id, fileName);
-              newDoc.filePath = draft.file_path || null;
-              newDoc.molecule = mol;
-              newDoc.history = [mol];
-              newDoc.isDirty = draft.is_dirty;
-              this.updateFastStats(newDoc);
-              this.documents.set(draft.doc_id, newDoc);
-              if (!this.activeDocId) this.activeDocId = draft.doc_id;
-              restoredAny = true;
-            }
-          }
-          if (restoredAny) {
-            this.notify();
-            return true;
-          }
-        }
-      } else {
-        const keys = Object.keys(localStorage).filter(k => k.startsWith('chemdraw_draft_'));
-        let restoredAny = false;
-        for (const k of keys) {
-          try {
-            const data = JSON.parse(localStorage.getItem(k) || '');
-            if (data && data.molecule && !this.documents.has(data.id)) {
-              const doc = this.createDefaultDoc(data.id, data.fileName || '未保存画稿.cdxml');
-              doc.molecule = data.molecule;
-              doc.history = [data.molecule];
-              doc.isDirty = data.isDirty;
-              doc.filePath = data.filePath || null;
-              this.updateFastStats(doc);
-              this.documents.set(data.id, doc);
-              if (!this.activeDocId) this.activeDocId = data.id;
-              restoredAny = true;
-            }
-          } catch {}
-        }
-        if (restoredAny) {
-          this.notify();
-          return true;
-        }
-      }
-    } catch (e) {
-      console.warn('Failed to restore session drafts:', e);
-    }
-    return false;
+    }, 1200);
   }
 
   public closeDocument(id: string) {
     if (isTauri) {
       dbRemoveSessionDraft(id).catch(() => {});
-    } else {
-      localStorage.removeItem(`chemdraw_draft_${id}`);
     }
     this.documents.delete(id);
     this.docHistory = this.docHistory.filter(hId => hId !== id);
@@ -537,14 +414,7 @@ export class MoleculeManager {
     doc.molecule = applyOp(doc.molecule, op);
     doc.historyManager.push(op);
     doc.isDirty = true;
-    this.updateFastStats(doc);
     this.queueSessionDraftSave(doc);
-    this.notify();
-  }
-
-  public setMolecule(newMol: Molecule, commitHistory = true, docId?: string) {
-    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
-    if (!doc) return;
     if (commitHistory) {
       doc.historyManager.push({
         type: 'set_full_molecule',
@@ -1720,11 +1590,9 @@ export class MoleculeManager {
     return newDoc;
   }
 
-  public async saveCurrentFile(docId?: string): Promise<boolean> {
-    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
-    if (!doc) return false;
-    if (!doc.filePath) {
-      return await this.saveCurrentFileAs(undefined, doc.id);
+  public async saveCurrentFile(): Promise<void> {
+    if (!this.currentFilePath) {
+      return await this.saveCurrentFileAs();
     }
     try {
       const ext = (

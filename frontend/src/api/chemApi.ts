@@ -790,31 +790,4 @@ export async function computeMoleculeEmbedding(mol: Molecule): Promise<number[]>
   return new Array(768).fill(0);
 }
 
-export interface PluginPackage {
-  manifest_json: string;
-  files: Record<string, string>;
-}
-
-export async function unpackPluginZip(zipBytes: number[]): Promise<PluginPackage> {
-  if (isTauri) {
-    return await invoke<PluginPackage>('unpack_plugin_zip', { zipBytes });
-  }
-  throw new Error('Web environment: please use client zip reader');
-}
-
-export async function importPluginZipDialog(): Promise<PluginPackage | null> {
-  if (isTauri) {
-    return await invoke<PluginPackage | null>('import_plugin_zip_dialog');
-  }
-  return null;
-}
-
-export async function generateSamplePeptidePluginZip(): Promise<number[]> {
-  if (isTauri) {
-    return await invoke<number[]>('generate_sample_peptide_plugin_zip');
-  }
-  return [];
-}
-
-
 
