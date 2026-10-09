@@ -1,0 +1,27 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.chemscript",
+  "name": "Python ChemScript 交互终端 (ChemScript REPL)",
+  "version": "1.0.0",
+  "description": "Python 3 化学脚本控制台，支持分子描述符批量计算、MMFF94 力场构象搜索与子结构着色匹配。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs",
+  "slot": "bottom-panel",
+  "slotConfig": {
+    "slot": "bottom-panel",
+    "id": "chemscript",
+    "title": "🐍 Python ChemScript",
+    "icon": "Terminal"
+  },
+  "contributes": {
+    "slots": [
+      {
+        "slot": "bottom-panel",
+        "id": "chemscript",
+        "title": "🐍 Python ChemScript",
+        "icon": "Terminal",
+        "description": "Python 化学计算与自动化脚本交互终端"
+      }
+    ]
+  }
+}

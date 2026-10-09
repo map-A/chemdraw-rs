@@ -33,6 +33,15 @@ export interface FontSettings {
   italic: boolean;
   subscript: boolean;
   superscript: boolean;
+  alignment?: 'left' | 'center' | 'right' | 'justify' | 'stacked_above' | 'automatic';
+  lineSpacing?: number;
+}
+
+export interface CurveSettings {
+  strokeStyle: 'plain' | 'dashed' | 'bold' | 'doubled';
+  arrowheadStart: 'none' | 'full' | 'half_left' | 'half_right';
+  arrowheadEnd: 'none' | 'full' | 'half_left' | 'half_right';
+  fillStyle: 'plain' | 'closed' | 'filled' | 'shaded' | 'faded';
 }
 
 export interface ColorSettings {
@@ -46,9 +55,16 @@ export interface Atom {
   pos: [number, number];
   charge: number;
   explicit_hydrogens?: number | null;
+  isotope?: number | null;
+  enhanced_stereo?: 'AND' | 'OR' | 'Absolute' | null;
+  stereo?: 'R' | 'S' | 'None' | null;
   color?: string;
   fontFamily?: string;
   fontSize?: number;
+  custom_label?: string;
+  partial_charge?: 'delta_plus' | 'delta_minus';
+  has_radical?: boolean;
+  has_lone_pair?: boolean;
 }
 
 export interface Bond {
@@ -56,6 +72,8 @@ export interface Bond {
   source: number; // Atom id
   target: number; // Atom id
   bond_type: BondType;
+  stereo?: 'None' | 'Cis' | 'Trans' | 'Wedge' | 'Hash' | null;
+  topology?: 'Ring' | 'Chain' | 'Any' | null;
   color?: string;
 }
 
@@ -64,6 +82,10 @@ export interface ReactionArrow {
   start_pos: [number, number];
   end_pos: [number, number];
   arrow_type: 'reaction' | 'equilibrium' | 'resonance' | 'curved' | 'curved_half' | 'retrosynthetic' | 'failed' | 'dashed';
+  stroke_style?: 'plain' | 'dashed' | 'bold' | 'doubled';
+  arrowhead_start?: 'none' | 'full' | 'half_left' | 'half_right';
+  arrowhead_end?: 'none' | 'full' | 'half_left' | 'half_right';
+  fill_style?: 'plain' | 'closed' | 'filled' | 'shaded' | 'faded';
 }
 
 export interface DrawingBracket {

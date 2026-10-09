@@ -56,7 +56,7 @@ export async function calculateChemStats(
   return computeFallbackChemStats(mol, selectedAtoms, selectedBonds);
 }
 
-function computeFallbackChemStats(
+export function computeFallbackChemStats(
   mol: Molecule,
   selectedAtoms?: number[],
   _selectedBonds?: number[]
@@ -276,11 +276,27 @@ export async function parseFormat(content: string, format: string, startPos?: [n
   };
 }
 
+export function fallbackMoleculeToCdxml(mol: Molecule): string {
+  let xml = `<?xml version="1.0" encoding="UTF-8" ?>\n<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd">\n<CDXML>\n  <page id="0">\n    <fragment id="1">\n`;
+  for (const a of mol.atoms) {
+    xml += `      <node id="${a.id}" Element="${a.element}" Charge="${a.charge || 0}" 2DPosition="${a.pos[0]} ${a.pos[1]}" />\n`;
+  }
+  for (const b of mol.bonds) {
+    const order = b.bond_type === 'Double' ? 2 : b.bond_type === 'Triple' ? 3 : 1;
+    xml += `      <bond id="${b.id}" Begin="${b.source}" End="${b.target}" Order="${order}" />\n`;
+  }
+  xml += `    </fragment>\n  </page>\n</CDXML>`;
+  return xml;
+}
+
 export async function exportFormat(mol: Molecule, format: string): Promise<string> {
   if (isTauri) {
     return await invoke<string>('export_format', { mol, format });
   }
-  return `Fallback text export for ${format}`;
+  const fmt = format.toLowerCase();
+  if (fmt === 'cdxml') return fallbackMoleculeToCdxml(mol);
+  if (fmt === 'json') return JSON.stringify(mol, null, 2);
+  return fallbackMoleculeToCdxml(mol);
 }
 
 export async function copyAsFormat(
@@ -402,6 +418,59 @@ export async function flipMoleculeAtoms(
   return mol;
 }
 
+export interface JoinAtomsResult {
+  molecule: Molecule;
+  joined_atom_id: number | null;
+  merged_count: number;
+}
+
+export async function joinMoleculeAtoms(
+  mol: Molecule,
+  atomIds?: number[],
+  tolerance: number = 25.0
+): Promise<JoinAtomsResult> {
+  if (isTauri) {
+    return await invoke<JoinAtomsResult>('join_molecule_atoms', {
+      mol,
+      atomIds,
+      tolerance,
+    });
+  }
+  return { molecule: mol, joined_atom_id: null, merged_count: 0 };
+}
+
+export async function scaleMoleculeAtoms(
+  mol: Molecule,
+  atomIds?: number[],
+  scaleFactor: number = 1.2,
+  center?: [number, number]
+): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('scale_molecule_atoms', {
+      mol,
+      atomIds,
+      scaleFactor,
+      center,
+    });
+  }
+  return mol;
+}
+
+export async function centerMoleculeOnPage(
+  mol: Molecule,
+  atomIds?: number[],
+  pageCenter?: [number, number]
+): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('center_molecule_on_page', {
+      mol,
+      atomIds,
+      pageCenter,
+    });
+  }
+  return mol;
+}
+
 export async function stampFunctionalGroup(
   mol: Molecule,
   group: string,
@@ -441,9 +510,33 @@ export interface LoadedChemicalFile {
   file_path: string;
   file_name: string;
   format: string;
+  original_format?: string;
   molecule: Molecule;
   atom_count: number;
   bond_count: number;
+  is_transmuted_to_xcdx?: boolean;
+}
+
+export async function convertFormatToXcdx(bytes: Uint8Array, fromFormat: string): Promise<Uint8Array> {
+  if (isTauri) {
+    const res = await invoke<number[]>('convert_format_to_xcdx', {
+      bytes: Array.from(bytes),
+      fromFormat,
+    });
+    return new Uint8Array(res);
+  }
+  return bytes;
+}
+
+export async function convertXcdxToFormat(xcdxBytes: Uint8Array, toFormat: string): Promise<Uint8Array> {
+  if (isTauri) {
+    const res = await invoke<number[]>('convert_xcdx_to_format', {
+      xcdxBytes: Array.from(xcdxBytes),
+      toFormat,
+    });
+    return new Uint8Array(res);
+  }
+  return xcdxBytes;
 }
 
 export async function openFolderDialog(): Promise<string | null> {
@@ -464,7 +557,8 @@ export async function saveFileDialog(defaultName?: string): Promise<string | nul
   if (isTauri) {
     return await invoke<string | null>('save_file_dialog', { defaultName });
   }
-  return null;
+  const entered = window.prompt('另存为化学文件 (输入保存文件名):', defaultName || 'untitled.cdxml');
+  return entered && entered.trim().length > 0 ? entered.trim() : null;
 }
 
 export async function readWorkspaceDirectory(dirPath: string, maxDepth?: number): Promise<WorkspaceNode> {
@@ -485,7 +579,19 @@ export async function saveChemicalFile(filePath: string, mol: Molecule, format: 
   if (isTauri) {
     return await invoke<number>('save_chemical_file', { filePath, mol, format });
   }
-  throw new Error('Saving chemical file requires Tauri backend');
+  // Browser mode fallback: export formatted file and trigger browser download
+  const content = await exportFormat(mol, format);
+  const blob = new Blob([content], { type: 'application/xml;charset=utf-8' });
+  const fileName = filePath.split(/[/\\]/).pop() || `molecule.${format}`;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  return content.length;
 }
 
 export async function createWorkspaceItem(parentPath: string, name: string, isDir: boolean): Promise<WorkspaceNode> {

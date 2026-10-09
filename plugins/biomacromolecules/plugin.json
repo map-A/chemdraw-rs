@@ -1,0 +1,27 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.biomacromolecules",
+  "name": "生物大分子与残基参数 (Macromolecules & HELM)",
+  "version": "1.0.0",
+  "description": "属性检查器插槽扩展: PDB 链标号、HELM 聚合物标识字符串、二级结构 (α-螺旋, β-折叠) 与等电点 pI / GRAVY 亲水性估计。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs",
+  "slot": "inspector",
+  "slotConfig": {
+    "slot": "inspector",
+    "id": "biomacromolecules",
+    "title": "生物大分子与残基 (Residues & HELM)",
+    "icon": "Dna"
+  },
+  "contributes": {
+    "slots": [
+      {
+        "slot": "inspector",
+        "id": "biomacromolecules",
+        "title": "生物大分子与残基 (Residues & HELM)",
+        "icon": "Dna",
+        "description": "HELM 大分子标识与残基二级结构管理"
+      }
+    ]
+  }
+}

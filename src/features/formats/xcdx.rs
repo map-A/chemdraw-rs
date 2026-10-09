@@ -138,6 +138,62 @@ impl XcdxPackage {
             unrecognized_files: HashMap::new(),
         }
     }
+
+    /// Transmute a ChemDraw XML (.cdxml) string into an XcdxPackage
+    pub fn from_cdxml(xml_content: &str) -> Result<Self, String> {
+        let molecule = crate::features::cdxml_to_molecule(xml_content)?;
+        let mut pkg = Self::from_molecule(molecule);
+        pkg.manifest.extra_fields.insert(
+            "source_format".to_string(),
+            serde_json::Value::String("cdxml".to_string()),
+        );
+        Ok(pkg)
+    }
+
+    /// Transmute a ChemDraw Binary (.cdx) byte buffer into an XcdxPackage
+    pub fn from_cdx(cdx_bytes: &[u8]) -> Result<Self, String> {
+        let molecule = crate::features::cdx_to_molecule(cdx_bytes)?;
+        let mut pkg = Self::from_molecule(molecule);
+        pkg.manifest.extra_fields.insert(
+            "source_format".to_string(),
+            serde_json::Value::String("cdx".to_string()),
+        );
+        Ok(pkg)
+    }
+
+    /// Export the XcdxPackage to ChemDraw standard CDXML text
+    pub fn to_cdxml(&self) -> String {
+        crate::features::molecule_to_cdxml(&self.molecule)
+    }
+
+    /// Export the XcdxPackage to ChemDraw binary CDX bytes
+    pub fn to_cdx(&self) -> Vec<u8> {
+        crate::features::molecule_to_cdx(&self.molecule)
+    }
+}
+
+/// Convert CDXML string directly to XCDX package binary bytes
+pub fn convert_cdxml_to_xcdx(xml_content: &str) -> Result<Vec<u8>, String> {
+    let pkg = XcdxPackage::from_cdxml(xml_content)?;
+    write_xcdx_package(&pkg)
+}
+
+/// Convert CDX bytes directly to XCDX package binary bytes
+pub fn convert_cdx_to_xcdx(cdx_bytes: &[u8]) -> Result<Vec<u8>, String> {
+    let pkg = XcdxPackage::from_cdx(cdx_bytes)?;
+    write_xcdx_package(&pkg)
+}
+
+/// Convert XCDX package binary bytes directly to CDXML string
+pub fn convert_xcdx_to_cdxml(xcdx_bytes: &[u8]) -> Result<String, String> {
+    let pkg = read_xcdx_package(xcdx_bytes)?;
+    Ok(pkg.to_cdxml())
+}
+
+/// Convert XCDX package binary bytes directly to CDX bytes
+pub fn convert_xcdx_to_cdx(xcdx_bytes: &[u8]) -> Result<Vec<u8>, String> {
+    let pkg = read_xcdx_package(xcdx_bytes)?;
+    Ok(pkg.to_cdx())
 }
 
 /// Pack an `XcdxPackage` into raw `.xcdx` bytes (Zip container)
@@ -533,5 +589,57 @@ mod tests {
 
         assert_eq!(decoded.molecule.atoms.len(), 6000);
         assert_eq!(decoded.molecule.bonds.len(), 5999);
+    }
+
+    #[test]
+    fn test_cdxml_to_xcdx_transmutation_roundtrip() {
+        let mut mol = Molecule::new();
+        let a1 = mol.add_atom(Element::C, [100.0, 100.0]);
+        let a2 = mol.add_atom(Element::O, [140.0, 120.0]);
+        mol.add_bond(a1, a2, BondType::Double);
+        let original_cdxml = crate::features::molecule_to_cdxml(&mol);
+
+        // Convert cdxml -> xcdx bytes
+        let xcdx_bytes = convert_cdxml_to_xcdx(&original_cdxml).expect("cdxml to xcdx failed");
+        assert!(!xcdx_bytes.is_empty());
+
+        // Read back xcdx package
+        let pkg = read_xcdx_package(&xcdx_bytes).expect("read xcdx package failed");
+        assert_eq!(pkg.molecule.atoms.len(), 2);
+        assert_eq!(pkg.molecule.bonds.len(), 1);
+        assert_eq!(
+            pkg.manifest.extra_fields.get("source_format").and_then(|v| v.as_str()),
+            Some("cdxml")
+        );
+
+        // Convert xcdx -> cdxml
+        let exported_cdxml = convert_xcdx_to_cdxml(&xcdx_bytes).expect("xcdx to cdxml failed");
+        assert!(exported_cdxml.contains("<CDXML"));
+    }
+
+    #[test]
+    fn test_cdx_to_xcdx_transmutation_roundtrip() {
+        let mut mol = Molecule::new();
+        let a1 = mol.add_atom(Element::N, [200.0, 200.0]);
+        let a2 = mol.add_atom(Element::C, [240.0, 200.0]);
+        mol.add_bond(a1, a2, BondType::Triple);
+        let original_cdx = crate::features::molecule_to_cdx(&mol);
+
+        // Convert cdx -> xcdx bytes
+        let xcdx_bytes = convert_cdx_to_xcdx(&original_cdx).expect("cdx to xcdx failed");
+        assert!(!xcdx_bytes.is_empty());
+
+        // Read back xcdx package
+        let pkg = read_xcdx_package(&xcdx_bytes).expect("read xcdx package failed");
+        assert_eq!(pkg.molecule.atoms.len(), 2);
+        assert_eq!(pkg.molecule.bonds.len(), 1);
+        assert_eq!(
+            pkg.manifest.extra_fields.get("source_format").and_then(|v| v.as_str()),
+            Some("cdx")
+        );
+
+        // Convert xcdx -> cdx
+        let exported_cdx = convert_xcdx_to_cdx(&xcdx_bytes).expect("xcdx to cdx failed");
+        assert!(crate::features::is_cdx_binary(&exported_cdx));
     }
 }

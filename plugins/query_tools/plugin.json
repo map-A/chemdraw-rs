@@ -1,0 +1,25 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.query_tools",
+  "name": "化学数据库检索与马库什标记 (Query Tools)",
+  "version": "1.0.0",
+  "description": "提供通配原子 (A, Q, X, M)、马库什取代基标记 (R1, R2) 以及标准检索原子画笔快捷切换。",
+  "author": "ChemDraw-RS Community",
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "toolbar",
+  "toolbar": {
+    "id": "query_tools",
+    "title": "检索标记 (Query Tools)",
+    "category": "other",
+    "dock": "floating",
+    "pos": { "x": 440, "y": 420 }
+  },
+  "commands": [
+    {
+      "id": "set_query_brush",
+      "title": "切换检索画笔",
+      "handler": "builtin:setActiveTool",
+      "description": "切换当前原子工具"
+    }
+  ]
+}

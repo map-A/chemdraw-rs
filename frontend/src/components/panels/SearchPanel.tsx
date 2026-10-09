@@ -369,7 +369,7 @@ export const SearchPanel: React.FC = () => {
 
                 {!collapsedAtoms && (
                   <div className="pl-4 pr-1 py-0.5 space-y-0.5">
-                    {matchedAtoms.map(atom => (
+                    {matchedAtoms.slice(0, 100).map(atom => (
                       <div
                         key={atom.id}
                         className="group flex items-center justify-between px-2 py-1 rounded hover:bg-slate-100 text-slate-700 text-xs"
@@ -398,6 +398,11 @@ export const SearchPanel: React.FC = () => {
                         )}
                       </div>
                     ))}
+                    {matchedAtoms.length > 100 && (
+                      <div className="text-[10px] text-slate-400 pl-2 py-1 italic">
+                        仅展示前 100 条匹配原子（共 {matchedAtoms.length} 条），以确保超大分子流畅响应
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -426,7 +431,7 @@ export const SearchPanel: React.FC = () => {
 
                 {!collapsedBonds && (
                   <div className="pl-4 pr-1 py-0.5 space-y-0.5">
-                    {matchedBonds.map(bond => (
+                    {matchedBonds.slice(0, 100).map(bond => (
                       <div
                         key={bond.id}
                         className="flex items-center justify-between px-2 py-1 rounded hover:bg-slate-100 text-slate-700 text-xs"
@@ -442,6 +447,11 @@ export const SearchPanel: React.FC = () => {
                         </div>
                       </div>
                     ))}
+                    {matchedBonds.length > 100 && (
+                      <div className="text-[10px] text-slate-400 pl-2 py-1 italic">
+                        仅展示前 100 条匹配化学键（共 {matchedBonds.length} 条），以确保超大分子流畅响应
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

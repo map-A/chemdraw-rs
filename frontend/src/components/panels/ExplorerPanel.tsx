@@ -9,18 +9,13 @@ import {
   ChevronRight,
   FolderPlus,
   FilePlus,
-  Layers,
-  CircleDot,
-  Minus,
-  MoveRight,
-  Brackets,
-  Sparkles,
   Check,
   ChevronsDownUp,
   Trash2,
   Edit3,
   X,
   RotateCcw,
+  Save,
 } from 'lucide-react';
 
 
@@ -53,7 +48,6 @@ export const ExplorerPanel: React.FC = () => {
   const store = useMoleculeStore();
   const toolbox = useToolboxStore();
   const sections = toolbox.explorerSections;
-  const mol = store.getMolecule();
 
   // Root folder path name (like VS Code workspace root, empty by default)
   const [workspaceName, setWorkspaceName] = useState<string>(() => store.workspaceName || '');
@@ -70,13 +64,7 @@ export const ExplorerPanel: React.FC = () => {
   const [collapsed, setCollapsed] = useState({
     openEditors: false,
     projectFiles: false,
-    primitivesTree: false,
-    overview: false,
   });
-
-  // Primitive sub-accordions
-  const [expandAtoms, setExpandAtoms] = useState(false);
-  const [expandBonds, setExpandBonds] = useState(false);
 
   // Folder expanded states
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
@@ -135,22 +123,14 @@ export const ExplorerPanel: React.FC = () => {
       setCollapsed({
         openEditors: false,
         projectFiles: false,
-        primitivesTree: false,
-        overview: false,
       });
-      setExpandAtoms(true);
-      setExpandBonds(true);
     };
 
     const handleCollapseAll = () => {
       setCollapsed({
         openEditors: true,
         projectFiles: true,
-        primitivesTree: true,
-        overview: true,
       });
-      setExpandAtoms(false);
-      setExpandBonds(false);
     };
 
     window.addEventListener('chemdraw-explorer-expand-all', handleExpandAll);
@@ -191,18 +171,6 @@ export const ExplorerPanel: React.FC = () => {
       renameInputRef.current.select();
     }
   }, [renamingId]);
-
-  // Backend Chemical Stats (Computed purely in Rust)
-  const stats = store.chemStats;
-  const elementCounts = stats.element_counts;
-  const bondCounts = stats.bond_type_counts;
-
-  const atomCount = stats.atom_count || mol.atoms.length;
-  const bondCount = stats.bond_count || mol.bonds.length;
-  const arrowCount = mol.arrows?.length || 0;
-  const bracketCount = mol.brackets?.length || 0;
-  const heteroatoms = mol.atoms.filter(a => a.element !== 'C' && a.element !== 'H');
-  const chargedAtoms = mol.atoms.filter(a => a.charge !== 0);
 
   // Recursive helpers for tree operations
   const findNode = (nodes: FileNode[], id: string): FileNode | null => {
@@ -657,6 +625,20 @@ export const ExplorerPanel: React.FC = () => {
                         {doc.filePath || '未保存画稿 (Unsaved)'}
                       </div>
                     </div>
+                    {/* Save dirty document button */}
+                    {doc.isDirty && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          store.setActiveDocument(doc.id);
+                          store.saveCurrentFile(doc.id);
+                        }}
+                        className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-slate-200 text-sky-600 hover:text-sky-800 transition-opacity"
+                        title="保存此文档 (Save, ⌘S)"
+                      >
+                        <Save className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     {/* Close document button */}
                     <button
                       onClick={(e) => {
@@ -724,8 +706,6 @@ export const ExplorerPanel: React.FC = () => {
                     setCollapsed({
                       openEditors: true,
                       projectFiles: true,
-                      primitivesTree: true,
-                      overview: true,
                     });
                     setExpandedFolders({});
                   }}
@@ -764,172 +744,6 @@ export const ExplorerPanel: React.FC = () => {
           )}
         </div>
         )}
-
-        {/* Section 3: STRUCTURE PRIMITIVES TREE (结构图元树 - 保留并支持折叠) */}
-        {sections.primitivesTree && (
-        <div className="py-1">
-          <button
-            onClick={() => toggleSection('primitivesTree')}
-            className="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold text-slate-700 uppercase tracking-wider hover:bg-slate-50 transition-colors text-left"
-          >
-            <span className="flex items-center gap-1 font-bold">
-              {collapsed.primitivesTree ? (
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-              ) : (
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-              )}
-              <Layers className="w-3.5 h-3.5 text-sky-600" />
-              结构图元树 (Primitive Entities)
-            </span>
-            <span className="font-mono text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-semibold">
-              {atomCount + bondCount + arrowCount + bracketCount}
-            </span>
-          </button>
-
-          {!collapsed.primitivesTree && (
-            <div className="px-2 py-1 space-y-1">
-              {/* Atoms Node */}
-              <div className="rounded border border-slate-100 overflow-hidden">
-                <button
-                  onClick={() => setExpandAtoms(!expandAtoms)}
-                  className="w-full flex items-center justify-between px-2 py-1.5 bg-slate-50/70 hover:bg-slate-100 text-slate-700 transition-colors text-left font-medium"
-                >
-                  <div className="flex items-center gap-1.5">
-                    {expandAtoms ? (
-                      <ChevronDown className="w-3 h-3 text-slate-400" />
-                    ) : (
-                      <ChevronRight className="w-3 h-3 text-slate-400" />
-                    )}
-                    <CircleDot className="w-3.5 h-3.5 text-sky-600" />
-                    <span>Atoms (原子节点)</span>
-                  </div>
-                  <span className="font-mono text-[11px] bg-white border border-slate-200 px-1.5 py-0.2 rounded text-slate-700 font-semibold">
-                    {atomCount}
-                  </span>
-                </button>
-
-                {expandAtoms && (
-                  <div className="px-3 py-1 bg-white divide-y divide-slate-50 text-[11px]">
-                    {elementCounts.length > 0 ? (
-                      elementCounts.map(([elem, count]) => (
-                        <div key={elem} className="flex justify-between items-center py-1 text-slate-600">
-                          <span className="font-mono font-bold text-slate-800">{elem} 元素</span>
-                          <span className="font-mono text-slate-500">× {count}</span>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-slate-400 py-1 text-center">暂无原子</div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Bonds Node */}
-              <div className="rounded border border-slate-100 overflow-hidden">
-                <button
-                  onClick={() => setExpandBonds(!expandBonds)}
-                  className="w-full flex items-center justify-between px-2 py-1.5 bg-slate-50/70 hover:bg-slate-100 text-slate-700 transition-colors text-left font-medium"
-                >
-                  <div className="flex items-center gap-1.5">
-                    {expandBonds ? (
-                      <ChevronDown className="w-3 h-3 text-slate-400" />
-                    ) : (
-                      <ChevronRight className="w-3 h-3 text-slate-400" />
-                    )}
-                    <Minus className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Bonds (化学键)</span>
-                  </div>
-                  <span className="font-mono text-[11px] bg-white border border-slate-200 px-1.5 py-0.2 rounded text-slate-700 font-semibold">
-                    {bondCount}
-                  </span>
-                </button>
-
-                {expandBonds && (
-                  <div className="px-3 py-1 bg-white divide-y divide-slate-50 text-[11px]">
-                    {bondCounts.length > 0 ? (
-                      bondCounts.map(([type, count]) => (
-                        <div key={type} className="flex justify-between items-center py-1 text-slate-600">
-                          <span className="text-slate-700">{type} 键</span>
-                          <span className="font-mono text-slate-500">× {count}</span>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-slate-400 py-1 text-center">暂无化学键</div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Reaction Arrows */}
-              <div className="flex items-center justify-between px-2 py-1.5 bg-slate-50/70 rounded border border-slate-100">
-                <div className="flex items-center gap-1.5 font-medium">
-                  <MoveRight className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>Reaction Arrows (反应箭头)</span>
-                </div>
-                <span className="font-mono text-[11px] bg-white border border-slate-200 px-1.5 py-0.2 rounded text-slate-700 font-semibold">
-                  {arrowCount}
-                </span>
-              </div>
-
-              {/* Brackets */}
-              <div className="flex items-center justify-between px-2 py-1.5 bg-slate-50/70 rounded border border-slate-100">
-                <div className="flex items-center gap-1.5 font-medium">
-                  <Brackets className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Brackets (聚合物括弧)</span>
-                </div>
-                <span className="font-mono text-[11px] bg-white border border-slate-200 px-1.5 py-0.2 rounded text-slate-700 font-semibold">
-                  {bracketCount}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-        )}
-
-        {/* Section 4: STRUCTURE OVERVIEW (结构概述 - 保留并支持折叠) */}
-        {sections.overview && (
-        <div className="py-1">
-          <button
-            onClick={() => toggleSection('overview')}
-            className="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold text-slate-700 uppercase tracking-wider hover:bg-slate-50 transition-colors text-left"
-          >
-            <span className="flex items-center gap-1 font-bold">
-              {collapsed.overview ? (
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-              ) : (
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-              )}
-              <Sparkles className="w-3.5 h-3.5 text-sky-600" />
-              结构概述 (Structure Overview)
-            </span>
-          </button>
-
-          {!collapsed.overview && (
-            <div className="px-2 py-1">
-              <div className="bg-slate-50 border border-slate-200 rounded-md p-2 space-y-1.5 font-mono text-[11px]">
-                <div className="flex justify-between items-center text-slate-600">
-                  <span className="font-sans text-slate-500">化学式:</span>
-                  <strong className="text-slate-900 font-mono">{stats.subscript_formula}</strong>
-                </div>
-                <div className="flex justify-between items-center text-slate-600">
-                  <span className="font-sans text-slate-500">相对分子量:</span>
-                  <span className="font-semibold text-slate-800">{stats.formatted_mw}</span>
-                </div>
-                <div className="flex justify-between items-center text-slate-600">
-                  <span className="font-sans text-slate-500">杂原子总数:</span>
-                  <span className="text-slate-700 font-semibold">{heteroatoms.length}</span>
-                </div>
-                <div className="flex justify-between items-center text-slate-600">
-                  <span className="font-sans text-slate-500">形式净电荷:</span>
-                  <span className="text-slate-700 font-semibold">
-                    {chargedAtoms.reduce((acc, a) => acc + a.charge, 0)}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-        )}
       </div>
 
       {/* Explorer Side Bar Sections Context Menu */}
@@ -962,26 +776,6 @@ export const ExplorerPanel: React.FC = () => {
           >
             <span>工程文件与工作区 (Project Files)</span>
             {sections.projectFiles && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
-          </button>
-          <button
-            onClick={() => {
-              toolbox.toggleExplorerSection('primitivesTree');
-              setSidebarContextMenu(null);
-            }}
-            className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
-          >
-            <span>结构图元树 (Primitives Tree)</span>
-            {sections.primitivesTree && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
-          </button>
-          <button
-            onClick={() => {
-              toolbox.toggleExplorerSection('overview');
-              setSidebarContextMenu(null);
-            }}
-            className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
-          >
-            <span>结构概述 (Overview)</span>
-            {sections.overview && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
           </button>
           <div className="my-1 border-t border-slate-100" />
           <button

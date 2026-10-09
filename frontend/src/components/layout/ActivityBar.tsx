@@ -2,8 +2,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Files,
   Search,
-  SlidersHorizontal,
-  AlertCircle,
+  GitFork,
+  BookMarked,
+  Layers,
   Settings,
   Check,
   RotateCcw,
@@ -12,6 +13,7 @@ import {
   PanelRight,
   ArrowUp,
   ArrowDown,
+  Puzzle,
 } from 'lucide-react';
 import { useMoleculeStore } from '../../store/moleculeStore';
 import {
@@ -19,6 +21,7 @@ import {
   type ActivityTab,
   type ActivityBarTabsVisibility,
 } from '../../store/toolboxStore';
+import { pluginRegistry } from '../../plugin/pluginRegistry';
 
 interface ActivityBarProps {
   layoutMode?: 'vertical' | 'horizontal';
@@ -28,8 +31,17 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
   const store = useMoleculeStore();
   const toolbox = useToolboxStore();
 
+  const [, setPluginVersion] = useState(0);
+  useEffect(() => {
+    return pluginRegistry.subscribe(() => {
+      setPluginVersion((v) => v + 1);
+    });
+  }, []);
+
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
   const contextMenuRef = useRef<HTMLDivElement>(null);
+  const [draggedTab, setDraggedTab] = useState<ActivityTab | null>(null);
+  const [dragOverTab, setDragOverTab] = useState<ActivityTab | null>(null);
 
   const isHorizontal =
     layoutMode === 'horizontal' ||
@@ -61,8 +73,8 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
     e.preventDefault();
     e.stopPropagation();
 
-    const menuWidth = 220;
-    const menuHeight = 420;
+    const menuWidth = 240;
+    const menuHeight = 460;
     const x = Math.min(e.clientX, window.innerWidth - menuWidth - 10);
     const y = Math.min(e.clientY, window.innerHeight - menuHeight - 10);
 
@@ -125,16 +137,25 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
       icon: Search,
     },
     {
-      id: 'inspector' as ActivityTab,
-      key: 'inspector' as keyof ActivityBarTabsVisibility,
-      title: '属性检查器 (Properties)',
-      icon: SlidersHorizontal,
+      id: 'retrosynthesis' as ActivityTab,
+      key: 'retrosynthesis' as keyof ActivityBarTabsVisibility,
+      title: '逆合成路线树 (Retrosynthesis)',
+      icon: GitFork,
+      pluginId: 'chemdraw.plugin.retrosynthesis',
     },
     {
-      id: 'problems' as ActivityTab,
-      key: 'problems' as keyof ActivityBarTabsVisibility,
-      title: '问题诊断 (Problems)',
-      icon: AlertCircle,
+      id: 'eln' as ActivityTab,
+      key: 'eln' as keyof ActivityBarTabsVisibility,
+      title: 'ELN 实验记录本 (Lab Notebook)',
+      icon: BookMarked,
+      pluginId: 'chemdraw.plugin.eln',
+    },
+    {
+      id: 'library' as ActivityTab,
+      key: 'library' as keyof ActivityBarTabsVisibility,
+      title: '分子库筛选抽屉 (Screening Drawer)',
+      icon: Layers,
+      pluginId: 'chemdraw.plugin.chem_library',
     },
   ];
 
@@ -161,34 +182,90 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
       onContextMenu={handleContextMenu}
       className={`${barClass} select-none z-20 shrink-0 relative`}
     >
-      {/* Primary navigation icons (文档 / 搜索 / 属性 / 问题) */}
+      {/* Primary navigation icons (文档 / 搜索 / 逆合成 / ELN / 分子库) - 支持拖拽调整位置 */}
       <div
         className={`flex ${
           isHorizontal ? 'flex-row gap-1' : 'flex-col gap-1.5'
         } items-center`}
       >
-        {tabsConfig.map((tab) => {
-          if (!toolbox.activityBarTabs[tab.key]) return null;
-          const isActive = toolbox.activeActivityTab === tab.id && toolbox.sidebarVisible;
-          const Icon = tab.icon;
+        {[...tabsConfig]
+          .filter((tab) => !tab.pluginId || pluginRegistry.isPluginInstalled(tab.pluginId))
+          .sort((a, b) => {
+            const orderA = toolbox.activityBarTabOrder.indexOf(a.id);
+            const orderB = toolbox.activityBarTabOrder.indexOf(b.id);
+            return (orderA === -1 ? 99 : orderA) - (orderB === -1 ? 99 : orderB);
+          })
+          .map((tab) => {
+            if (!toolbox.activityBarTabs[tab.key]) return null;
+            const isActive = toolbox.activeActivityTab === tab.id && toolbox.sidebarVisible;
+            const isDragging = draggedTab === tab.id;
+            const isDragOver = dragOverTab === tab.id;
+            const Icon = tab.icon;
 
-          return (
-            <button
-              key={tab.id}
-              className={`${btnClass} ${
-                isActive
-                  ? 'text-sky-600 bg-white shadow-2xs font-semibold'
-                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/60'
-              }`}
-              title={tab.title}
-              onClick={() => handleTabClick(tab.id)}
-              onDoubleClick={() => handleTabDoubleClick(tab.id)}
-            >
-              {renderIndicator(isActive)}
-              <Icon className={iconClass} />
-            </button>
-          );
-        })}
+            return (
+              <div
+                key={tab.id}
+                draggable
+                style={{ WebkitUserDrag: 'element' } as React.CSSProperties}
+                onDragStart={(e) => {
+                  e.dataTransfer.setData('text/plain', tab.id);
+                  e.dataTransfer.effectAllowed = 'move';
+                  setDraggedTab(tab.id);
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'move';
+                  if (draggedTab && draggedTab !== tab.id && dragOverTab !== tab.id) {
+                    setDragOverTab(tab.id);
+                  }
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                    if (dragOverTab === tab.id) setDragOverTab(null);
+                  }
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const sourceId = (e.dataTransfer.getData('text/plain') || draggedTab) as ActivityTab;
+                  if (sourceId && sourceId !== tab.id) {
+                    toolbox.moveActivityBarTab(sourceId, tab.id);
+                  }
+                  setDraggedTab(null);
+                  setDragOverTab(null);
+                }}
+                onDragEnd={() => {
+                  setDraggedTab(null);
+                  setDragOverTab(null);
+                }}
+                className={`relative group ${isDragging ? 'opacity-30' : ''}`}
+              >
+                {/* Visual drop indicator line */}
+                {isDragOver && (
+                  <div
+                    className={`absolute ${
+                      isHorizontal ? '-left-1 top-1 bottom-1 w-1' : '-top-1 left-1 right-1 h-1'
+                    } bg-sky-500 rounded-full z-30 shadow-xs pointer-events-none`}
+                  />
+                )}
+                <button
+                  type="button"
+                  className={`${btnClass} cursor-grab active:cursor-grabbing transition-transform ${
+                    isDragOver ? 'ring-2 ring-sky-500 ring-offset-1 bg-sky-50 text-sky-700' : ''
+                  } ${
+                    isActive
+                      ? 'text-sky-600 bg-white shadow-2xs font-semibold'
+                      : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/60'
+                  }`}
+                  title={`${tab.title} (按住可拖拽调整位置)`}
+                  onClick={() => handleTabClick(tab.id)}
+                  onDoubleClick={() => handleTabDoubleClick(tab.id)}
+                >
+                  {renderIndicator(isActive)}
+                  <Icon className={iconClass} />
+                </button>
+              </div>
+            );
+          })}
       </div>
 
       {/* Settings & Preferences Entry */}
@@ -200,6 +277,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
         }`}
       >
         <button
+          type="button"
           className={`${btnClass} text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition-colors`}
           title="首选项设置 (Preferences, ⌘,)"
           onClick={() => store.setSettingsOpen(true)}
@@ -213,7 +291,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
         <div
           ref={contextMenuRef}
           style={{ top: `${contextMenu.y}px`, left: `${contextMenu.x}px` }}
-          className="fixed z-50 bg-white border border-slate-200 rounded-lg shadow-xl py-1.5 w-56 text-xs text-slate-700 font-normal animate-in fade-in zoom-in-95 duration-100"
+          className="fixed z-50 bg-white border border-slate-200 rounded-lg shadow-xl py-1.5 w-60 text-xs text-slate-700 font-normal animate-in fade-in zoom-in-95 duration-100"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -244,26 +322,54 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
             {toolbox.activityBarTabs.search && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
           </button>
 
-          <button
-            onClick={() => toolbox.toggleActivityBarTab('inspector')}
-            className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
-          >
-            <span className="flex items-center gap-2">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
-              属性检查器 (Inspector)
-            </span>
-            {toolbox.activityBarTabs.inspector && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
-          </button>
+          {pluginRegistry.isPluginInstalled('chemdraw.plugin.retrosynthesis') && (
+            <button
+              onClick={() => toolbox.toggleActivityBarTab('retrosynthesis')}
+              className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
+            >
+              <span className="flex items-center gap-2">
+                <GitFork className="w-3.5 h-3.5 text-slate-500" />
+                逆合成路线树 (Retrosynthesis)
+              </span>
+              {toolbox.activityBarTabs.retrosynthesis && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
+            </button>
+          )}
+
+          {pluginRegistry.isPluginInstalled('chemdraw.plugin.eln') && (
+            <button
+              onClick={() => toolbox.toggleActivityBarTab('eln')}
+              className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
+            >
+              <span className="flex items-center gap-2">
+                <BookMarked className="w-3.5 h-3.5 text-slate-500" />
+                ELN 实验记录本 (Notebook)
+              </span>
+              {toolbox.activityBarTabs.eln && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
+            </button>
+          )}
+
+          {pluginRegistry.isPluginInstalled('chemdraw.plugin.chem_library') && (
+            <button
+              onClick={() => toolbox.toggleActivityBarTab('library')}
+              className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
+            >
+              <span className="flex items-center gap-2">
+                <Layers className="w-3.5 h-3.5 text-slate-500" />
+                分子库筛选抽屉 (Library)
+              </span>
+              {toolbox.activityBarTabs.library && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
+            </button>
+          )}
 
           <button
-            onClick={() => toolbox.toggleActivityBarTab('problems')}
-            className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
+            onClick={() => {
+              setContextMenu(null);
+              window.dispatchEvent(new CustomEvent('chemdraw-open-plugin-manager'));
+            }}
+            className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-sky-50 text-sky-700 text-left font-medium mt-0.5 border-t border-slate-100/70"
           >
-            <span className="flex items-center gap-2">
-              <AlertCircle className="w-3.5 h-3.5 text-slate-500" />
-              问题诊断 (Problems)
-            </span>
-            {toolbox.activityBarTabs.problems && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
+            <Puzzle className="w-3.5 h-3.5 text-sky-600" />
+            <span>获取侧边栏插件 (插件中心)...</span>
           </button>
 
           <div className="my-1.5 border-t border-slate-100" />
@@ -359,13 +465,28 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
 
           <button
             onClick={() => {
+              const order: ActivityTab[] = ['explorer', 'search'];
+              if (pluginRegistry.isPluginInstalled('chemdraw.plugin.retrosynthesis')) order.push('retrosynthesis');
+              if (pluginRegistry.isPluginInstalled('chemdraw.plugin.eln')) order.push('eln');
+              if (pluginRegistry.isPluginInstalled('chemdraw.plugin.chem_library')) order.push('library');
+              toolbox.setActivityBarTabOrder(order);
+              setContextMenu(null);
+            }}
+            className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left text-slate-600"
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
+            重置图标排序 (Reset Tab Order)
+          </button>
+
+          <button
+            onClick={() => {
               toolbox.resetActivityBar();
               setContextMenu(null);
             }}
             className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left text-slate-600"
           >
             <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-            重置活动栏 (Reset Activity Bar)
+            重置活动栏全部设置 (Reset All)
           </button>
         </div>
       )}

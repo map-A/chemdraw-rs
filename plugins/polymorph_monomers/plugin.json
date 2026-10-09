@@ -1,0 +1,60 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.polymorph_monomers",
+  "name": "多肽与多态单体库 (Peptide & Polymorph Monomers)",
+  "version": "1.1.0",
+  "description": "20 种天然氨基酸单体、D-对映多态构型单体与非天然氨基酸快速构建工具栏。点击任意单体即可通过 Rust SMILES 引擎将完整结构置入画布。",
+  "author": "ChemDraw-RS Community",
+  "homepage": "https://github.com/chemdraw-rs",
+
+  "type": "toolbar",
+
+  "toolbar": {
+    "id": "polymorph_monomers",
+    "title": "多肽/多态单体库",
+    "category": "standard",
+    "dock": "floating",
+    "pos": { "x": 260, "y": 140 }
+  },
+
+  "commands": [
+    {
+      "id": "stamp_monomer",
+      "title": "将单体 SMILES 置入画布",
+      "description": "调用宿主 stampSmiles(smiles, label) API，通过 Tauri IPC invoke('smiles_to_molecule') 将结构合并到画布",
+      "handler": "builtin:stampSmiles"
+    }
+  ],
+
+  "monomers": [
+    { "id": "Ala", "name": "L-丙氨酸 (Alanine)", "code": "Ala", "type": "natural", "color": "bg-emerald-50 text-emerald-800 border-emerald-300", "smiles": "CC(C(=O)O)N" },
+    { "id": "Cys", "name": "L-半胱氨酸 (Cysteine)", "code": "Cys", "type": "natural", "color": "bg-amber-50 text-amber-800 border-amber-300", "smiles": "C(C(C(=O)O)N)S" },
+    { "id": "Asp", "name": "L-天冬氨酸 (Aspartate)", "code": "Asp", "type": "natural", "color": "bg-red-50 text-red-800 border-red-300", "smiles": "C(C(C(=O)O)N)C(=O)O" },
+    { "id": "Glu", "name": "L-谷氨酸 (Glutamate)", "code": "Glu", "type": "natural", "color": "bg-rose-50 text-rose-800 border-rose-300", "smiles": "C(CC(=O)O)C(C(=O)O)N" },
+    { "id": "Phe", "name": "L-苯丙氨酸 (Phenylalanine)", "code": "Phe", "type": "natural", "color": "bg-blue-50 text-blue-800 border-blue-300", "smiles": "C1=CC=C(C=C1)CC(C(=O)O)N" },
+    { "id": "Gly", "name": "甘氨酸 (Glycine)", "code": "Gly", "type": "natural", "color": "bg-slate-50 text-slate-800 border-slate-300", "smiles": "C(C(=O)O)N" },
+    { "id": "His", "name": "L-组氨酸 (Histidine)", "code": "His", "type": "natural", "color": "bg-purple-50 text-purple-800 border-purple-300", "smiles": "C1=C(NC=N1)CC(C(=O)O)N" },
+    { "id": "Ile", "name": "L-异亮氨酸 (Isoleucine)", "code": "Ile", "type": "natural", "color": "bg-teal-50 text-teal-800 border-teal-300", "smiles": "CCC(C)C(C(=O)O)N" },
+    { "id": "Lys", "name": "L-赖氨酸 (Lysine)", "code": "Lys", "type": "natural", "color": "bg-sky-50 text-sky-800 border-sky-300", "smiles": "C(CCN)CC(C(=O)O)N" },
+    { "id": "Leu", "name": "L-亮氨酸 (Leucine)", "code": "Leu", "type": "natural", "color": "bg-cyan-50 text-cyan-800 border-cyan-300", "smiles": "CC(C)CC(C(=O)O)N" },
+    { "id": "Met", "name": "L-甲硫氨酸 (Methionine)", "code": "Met", "type": "natural", "color": "bg-orange-50 text-orange-800 border-orange-300", "smiles": "CSCCC(C(=O)O)N" },
+    { "id": "Asn", "name": "L-天冬酰胺 (Asparagine)", "code": "Asn", "type": "natural", "color": "bg-pink-50 text-pink-800 border-pink-300", "smiles": "C(C(C(=O)O)N)C(=O)N" },
+    { "id": "Pro", "name": "L-脯氨酸 (Proline)", "code": "Pro", "type": "natural", "color": "bg-violet-50 text-violet-800 border-violet-300", "smiles": "C1CC(NC1)C(=O)O" },
+    { "id": "Gln", "name": "L-谷氨酰胺 (Glutamine)", "code": "Gln", "type": "natural", "color": "bg-fuchsia-50 text-fuchsia-800 border-fuchsia-300", "smiles": "C(CC(=O)N)C(C(=O)O)N" },
+    { "id": "Arg", "name": "L-精氨酸 (Arginine)", "code": "Arg", "type": "natural", "color": "bg-indigo-50 text-indigo-800 border-indigo-300", "smiles": "C(CC(C(=O)O)N)CN=C(N)N" },
+    { "id": "Ser", "name": "L-丝氨酸 (Serine)", "code": "Ser", "type": "natural", "color": "bg-lime-50 text-lime-800 border-lime-300", "smiles": "C(C(C(=O)O)N)O" },
+    { "id": "Thr", "name": "L-苏氨酸 (Threonine)", "code": "Thr", "type": "natural", "color": "bg-emerald-50 text-emerald-800 border-emerald-300", "smiles": "CC(C(C(=O)O)N)O" },
+    { "id": "Val", "name": "L-缬氨酸 (Valine)", "code": "Val", "type": "natural", "color": "bg-yellow-50 text-yellow-800 border-yellow-300", "smiles": "CC(C)C(C(=O)O)N" },
+    { "id": "Trp", "name": "L-色氨酸 (Tryptophan)", "code": "Trp", "type": "natural", "color": "bg-stone-50 text-stone-800 border-stone-300", "smiles": "C1=CC=C2C(=C1)C(=CN2)CC(C(=O)O)N" },
+    { "id": "Tyr", "name": "L-酪氨酸 (Tyrosine)", "code": "Tyr", "type": "natural", "color": "bg-amber-50 text-amber-800 border-amber-300", "smiles": "C1=CC(=CC=C1CC(C(=O)O)N)O" },
+    { "id": "D-Ala", "name": "D-丙氨酸 (D-Alanine 对映多态)", "code": "d-Ala", "type": "polymorph", "color": "bg-purple-100 text-purple-900 border-purple-400 font-bold", "smiles": "C[C@@H](C(=O)O)N" },
+    { "id": "D-Phe", "name": "D-苯丙氨酸 (D-Phe 对映多态)", "code": "d-Phe", "type": "polymorph", "color": "bg-purple-100 text-purple-900 border-purple-400 font-bold", "smiles": "C1=CC=C(C=C1)C[C@@H](C(=O)O)N" },
+    { "id": "D-Ser", "name": "D-丝氨酸 (D-Ser 对映多态)", "code": "d-Ser", "type": "polymorph", "color": "bg-purple-100 text-purple-900 border-purple-400 font-bold", "smiles": "C([C@@H](C(=O)O)N)O" },
+    { "id": "D-Leu", "name": "D-亮氨酸 (D-Leu 对映多态)", "code": "d-Leu", "type": "polymorph", "color": "bg-purple-100 text-purple-900 border-purple-400 font-bold", "smiles": "CC(C)C[C@@H](C(=O)O)N" },
+    { "id": "Aib", "name": "2-氨基异丁酸 (Aib 非天然)", "code": "Aib", "type": "unnatural", "color": "bg-indigo-100 text-indigo-900 border-indigo-400 font-bold", "smiles": "CC(C)(C(=O)O)N" },
+    { "id": "Nle", "name": "正亮氨酸 (Norleucine)", "code": "Nle", "type": "unnatural", "color": "bg-sky-100 text-sky-900 border-sky-400 font-bold", "smiles": "CCCCC(C(=O)O)N" },
+    { "id": "b-Ala", "name": "β-丙氨酸 (Beta-Alanine)", "code": "β-Ala", "type": "unnatural", "color": "bg-teal-100 text-teal-900 border-teal-400 font-bold", "smiles": "NCCC(=O)O" },
+    { "id": "GABA", "name": "γ-氨基丁酸 (GABA)", "code": "GABA", "type": "unnatural", "color": "bg-rose-100 text-rose-900 border-rose-400 font-bold", "smiles": "NCCCC(=O)O" },
+    { "id": "Orn", "name": "鸟氨酸 (Ornithine)", "code": "Orn", "type": "unnatural", "color": "bg-amber-100 text-amber-900 border-amber-400 font-bold", "smiles": "C(CCN)C(C(=O)O)N" }
+  ]
+}
