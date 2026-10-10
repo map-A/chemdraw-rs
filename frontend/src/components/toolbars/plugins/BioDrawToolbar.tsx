@@ -42,8 +42,8 @@ export const BioDrawToolbar: React.FC = () => {
   };
 
   return (
-    <DockableToolbarFrame toolbarId="biodraw" title="BioDraw 生物绘制">
-      <div className="flex flex-col gap-1 w-[190px] select-none p-0.5">
+    <DockableToolbarFrame toolbarId="biodraw" title="BioDraw 生物绘制" defaultWidth={190} minWidth={150}>
+      <div className="flex flex-col gap-1 w-full min-w-[150px] select-none p-0.5">
         <div className="text-[10px] text-slate-400">
           点击置入生物分子母核或激活宏观图元模式
         </div>

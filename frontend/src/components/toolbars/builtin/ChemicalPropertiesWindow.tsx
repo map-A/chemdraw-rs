@@ -8,8 +8,8 @@ export const ChemicalPropertiesWindow: React.FC = () => {
   const report = doc?.report;
 
   return (
-    <DockableToolbarFrame toolbarId="properties_window" title="理化属性 (Properties)">
-      <div className="flex flex-col gap-1.5 w-56 p-1 text-xs">
+    <DockableToolbarFrame toolbarId="properties_window" title="理化属性 (Properties)" defaultWidth={224} minWidth={180}>
+      <div className="flex flex-col gap-1.5 w-full min-w-[180px] p-1 text-xs">
         <div className="flex justify-between border-b border-slate-100 pb-1">
           <span className="text-slate-500">分子式 (Formula):</span>
           <span className="font-mono font-semibold text-slate-800">{report?.formula || '—'}</span>

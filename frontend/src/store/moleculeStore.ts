@@ -10,6 +10,9 @@ import type {
   ElementSymbol,
   ReactionArrow,
   DrawingBracket,
+  TextAnnotation,
+  DrawingShape,
+  ElementGroup,
   FontSettings,
   CurveSettings,
 } from '../types/chem';
@@ -28,6 +31,7 @@ import {
   scaleMoleculeAtoms,
   centerMoleculeOnPage,
   stampFunctionalGroup,
+  applyChemToolAction,
   loadBenchmarkDataset,
   parseFormat,
   smilesToMolecule,
@@ -41,9 +45,15 @@ import {
   type WorkspaceNode,
   calculateChemStats,
   type ChemicalCalculationResult,
+  computeFallbackChemStats,
+  exportBinaryFormat,
+  importBinaryFormat,
   isTauri,
   dbSaveSessionDraft,
+  dbListSessionDrafts,
   dbRemoveSessionDraft,
+  fitViewportToScreen,
+  validateStructureDetailed,
 } from '../api/chemApi';
 
 const DEFAULT_BENZENE: Molecule = {
@@ -89,6 +99,10 @@ export interface DocumentItem {
   historyIndex: number;
   selectedAtomIds: Set<number>;
   selectedBondIds: Set<number>;
+  selectedArrowIds: Set<number>;
+  selectedBracketIds: Set<number>;
+  selectedTextIds: Set<number>;
+  selectedShapeIds: Set<number>;
   hoveredAtomId: number | null;
   hoveredBondId: number | null;
   pan: [number, number];
@@ -170,6 +184,10 @@ export class MoleculeManager {
       historyIndex: 0,
       selectedAtomIds: new Set<number>(),
       selectedBondIds: new Set<number>(),
+      selectedArrowIds: new Set<number>(),
+      selectedBracketIds: new Set<number>(),
+      selectedTextIds: new Set<number>(),
+      selectedShapeIds: new Set<number>(),
       hoveredAtomId: null,
       hoveredBondId: null,
       pan: [0, 0],
@@ -215,6 +233,18 @@ export class MoleculeManager {
 
   public get selectedBondIds(): Set<number> { return this.activeDoc?.selectedBondIds || new Set(); }
   public set selectedBondIds(s: Set<number>) { if (this.activeDoc) this.activeDoc.selectedBondIds = s; }
+
+  public get selectedArrowIds(): Set<number> { return this.activeDoc?.selectedArrowIds || new Set(); }
+  public set selectedArrowIds(s: Set<number>) { if (this.activeDoc) this.activeDoc.selectedArrowIds = s; }
+
+  public get selectedBracketIds(): Set<number> { return this.activeDoc?.selectedBracketIds || new Set(); }
+  public set selectedBracketIds(s: Set<number>) { if (this.activeDoc) this.activeDoc.selectedBracketIds = s; }
+
+  public get selectedTextIds(): Set<number> { return this.activeDoc?.selectedTextIds || new Set(); }
+  public set selectedTextIds(s: Set<number>) { if (this.activeDoc) this.activeDoc.selectedTextIds = s; }
+
+  public get selectedShapeIds(): Set<number> { return this.activeDoc?.selectedShapeIds || new Set(); }
+  public set selectedShapeIds(s: Set<number>) { if (this.activeDoc) this.activeDoc.selectedShapeIds = s; }
 
   public get hoveredAtomId(): number | null { return this.activeDoc?.hoveredAtomId || null; }
   public set hoveredAtomId(h: number | null) { if (this.activeDoc) this.activeDoc.hoveredAtomId = h; }
@@ -334,28 +364,147 @@ export class MoleculeManager {
     }
   }
 
+  private debouncedAnalysisTimers = new Map<string, any>();
+  private scheduleDebouncedAnalysis(docId: string) {
+    if (this.debouncedAnalysisTimers.has(docId)) {
+      clearTimeout(this.debouncedAnalysisTimers.get(docId));
+    }
+    const timer = setTimeout(() => {
+      this.debouncedAnalysisTimers.delete(docId);
+      this.refreshAnalysis(docId);
+    }, 200);
+    this.debouncedAnalysisTimers.set(docId, timer);
+  }
+
+  public updateFastStats(doc: DocumentItem) {
+    const selectedAtoms = Array.from(doc.selectedAtomIds);
+    const selectedBonds = Array.from(doc.selectedBondIds);
+    doc.chemStats = computeFallbackChemStats(doc.molecule, selectedAtoms, selectedBonds);
+    this.scheduleDebouncedAnalysis(doc.id);
+  }
+
   private draftTimer: any = null;
   private queueSessionDraftSave(doc: DocumentItem) {
-    if (!isTauri) return;
     if (this.draftTimer) clearTimeout(this.draftTimer);
     this.draftTimer = setTimeout(() => {
-      try {
-        dbSaveSessionDraft({
+      this.flushSessionDraft(doc);
+    }, 800);
+  }
+
+  public async flushSessionDraft(doc: DocumentItem) {
+    try {
+      if (isTauri) {
+        let snapshotBytes: number[] | undefined;
+        try {
+          if (doc.molecule.atoms.length > 0) {
+            const raw = await exportBinaryFormat(doc.molecule, 'xcdx');
+            snapshotBytes = Array.from(raw);
+          }
+        } catch {
+          // fallback
+        }
+        await dbSaveSessionDraft({
           doc_id: doc.id,
           tab_index: 0,
           file_path: doc.filePath || undefined,
           is_dirty: doc.isDirty,
+          snapshot_xcdx: snapshotBytes,
           last_active_at: Math.floor(Date.now() / 1000),
         });
-      } catch {
-        // Ignored
+      } else {
+        localStorage.setItem(`chemdraw_draft_${doc.id}`, JSON.stringify({
+          id: doc.id,
+          fileName: doc.fileName,
+          filePath: doc.filePath,
+          molecule: doc.molecule,
+          isDirty: doc.isDirty,
+          updatedAt: Date.now(),
+        }));
       }
-    }, 1200);
+    } catch (e) {
+      console.warn('Failed to flush session draft:', e);
+    }
+  }
+
+  public async restoreSessionDrafts(): Promise<boolean> {
+    try {
+      if (isTauri) {
+        const drafts = await dbListSessionDrafts();
+        if (drafts && drafts.length > 0) {
+          let restoredAny = false;
+          for (const draft of drafts) {
+            if (this.documents.has(draft.doc_id)) continue;
+            let mol: Molecule | null = null;
+            if (draft.snapshot_xcdx && draft.snapshot_xcdx.length > 0) {
+              try {
+                mol = await importBinaryFormat(new Uint8Array(draft.snapshot_xcdx), 'xcdx');
+              } catch {
+                // ignore
+              }
+            }
+            if (!mol && draft.file_path) {
+              try {
+                const loaded = await readChemicalFile(draft.file_path);
+                mol = loaded.molecule;
+              } catch {
+                // ignore
+              }
+            }
+            if (mol && (mol.atoms.length > 0 || draft.file_path)) {
+              const fileName = draft.file_path
+                ? draft.file_path.split(/[/\\]/).pop() || 'restored.cdxml'
+                : '未保存画稿.cdxml';
+              const newDoc = this.createDefaultDoc(draft.doc_id, fileName);
+              newDoc.filePath = draft.file_path || null;
+              newDoc.molecule = mol;
+              newDoc.history = [mol];
+              newDoc.isDirty = draft.is_dirty;
+              this.updateFastStats(newDoc);
+              this.documents.set(draft.doc_id, newDoc);
+              if (!this.activeDocId) this.activeDocId = draft.doc_id;
+              restoredAny = true;
+            }
+          }
+          if (restoredAny) {
+            this.notify();
+            return true;
+          }
+        }
+      } else {
+        const keys = Object.keys(localStorage).filter(k => k.startsWith('chemdraw_draft_'));
+        let restoredAny = false;
+        for (const k of keys) {
+          try {
+            const data = JSON.parse(localStorage.getItem(k) || '');
+            if (data && data.molecule && !this.documents.has(data.id)) {
+              const doc = this.createDefaultDoc(data.id, data.fileName || '未保存画稿.cdxml');
+              doc.molecule = data.molecule;
+              doc.history = [data.molecule];
+              doc.isDirty = data.isDirty;
+              doc.filePath = data.filePath || null;
+              this.updateFastStats(doc);
+              this.documents.set(data.id, doc);
+              if (!this.activeDocId) this.activeDocId = data.id;
+              restoredAny = true;
+            }
+          } catch {}
+        }
+        if (restoredAny) {
+          this.notify();
+          return true;
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to restore session drafts:', e);
+    }
+    return false;
   }
 
   public closeDocument(id: string) {
     if (isTauri) {
       dbRemoveSessionDraft(id).catch(() => {});
+    } else {
+      localStorage.removeItem(`chemdraw_draft_${id}`);
     }
     this.documents.delete(id);
     this.docHistory = this.docHistory.filter(hId => hId !== id);
@@ -414,7 +563,14 @@ export class MoleculeManager {
     doc.molecule = applyOp(doc.molecule, op);
     doc.historyManager.push(op);
     doc.isDirty = true;
+    this.updateFastStats(doc);
     this.queueSessionDraftSave(doc);
+    this.notify();
+  }
+
+  public setMolecule(newMol: Molecule, commitHistory = true, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
     if (commitHistory) {
       doc.historyManager.push({
         type: 'set_full_molecule',
@@ -464,11 +620,23 @@ export class MoleculeManager {
     this.notify();
   }
 
-  public setSelection(atomIds: number[], bondIds: number[], docId?: string) {
+  public setSelection(
+    atomIds: number[],
+    bondIds: number[],
+    arrowIds: number[] = [],
+    bracketIds: number[] = [],
+    textIds: number[] = [],
+    shapeIds: number[] = [],
+    docId?: string
+  ) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
     doc.selectedAtomIds = new Set(atomIds);
     doc.selectedBondIds = new Set(bondIds);
+    doc.selectedArrowIds = new Set(arrowIds);
+    doc.selectedBracketIds = new Set(bracketIds);
+    doc.selectedTextIds = new Set(textIds);
+    doc.selectedShapeIds = new Set(shapeIds);
     this.updateFastStats(doc);
     this.notify();
   }
@@ -478,6 +646,10 @@ export class MoleculeManager {
     if (!doc) return;
     doc.selectedAtomIds.clear();
     doc.selectedBondIds.clear();
+    doc.selectedArrowIds.clear();
+    doc.selectedBracketIds.clear();
+    doc.selectedTextIds.clear();
+    doc.selectedShapeIds.clear();
     this.updateFastStats(doc);
     this.notify();
   }
@@ -487,6 +659,29 @@ export class MoleculeManager {
     if (!doc) return;
     doc.selectedAtomIds = new Set(doc.molecule.atoms.map(a => a.id));
     doc.selectedBondIds = new Set(doc.molecule.bonds.map(b => b.id));
+    doc.selectedArrowIds = new Set((doc.molecule.arrows || []).map(a => a.id));
+    doc.selectedBracketIds = new Set((doc.molecule.brackets || []).map(b => b.id));
+    doc.selectedTextIds = new Set((doc.molecule.texts || []).map(t => t.id));
+    doc.selectedShapeIds = new Set((doc.molecule.shapes || []).map(s => s.id));
+    this.updateFastStats(doc);
+    this.notify();
+  }
+
+  public invertSelection(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const curAtoms = doc.selectedAtomIds;
+    doc.selectedAtomIds = new Set(doc.molecule.atoms.filter(a => !curAtoms.has(a.id)).map(a => a.id));
+    const curBonds = doc.selectedBondIds;
+    doc.selectedBondIds = new Set(doc.molecule.bonds.filter(b => !curBonds.has(b.id)).map(b => b.id));
+    const curArrows = doc.selectedArrowIds;
+    doc.selectedArrowIds = new Set((doc.molecule.arrows || []).filter(a => !curArrows.has(a.id)).map(a => a.id));
+    const curBrackets = doc.selectedBracketIds;
+    doc.selectedBracketIds = new Set((doc.molecule.brackets || []).filter(b => !curBrackets.has(b.id)).map(b => b.id));
+    const curTexts = doc.selectedTextIds;
+    doc.selectedTextIds = new Set((doc.molecule.texts || []).filter(t => !curTexts.has(t.id)).map(t => t.id));
+    const curShapes = doc.selectedShapeIds;
+    doc.selectedShapeIds = new Set((doc.molecule.shapes || []).filter(s => !curShapes.has(s.id)).map(s => s.id));
     this.updateFastStats(doc);
     this.notify();
   }
@@ -496,6 +691,30 @@ export class MoleculeManager {
     if (doc) {
       doc.pan = pan;
       doc.zoom = zoom;
+      this.notify();
+    }
+  }
+
+  public async fitToScreen(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc || doc.molecule.atoms.length === 0) {
+      if (doc) {
+        doc.zoom = 1.0;
+        doc.pan = [0, 0];
+        this.notify();
+      }
+      return;
+    }
+    const width = typeof window !== 'undefined' ? window.innerWidth - 320 : 1200;
+    const height = typeof window !== 'undefined' ? window.innerHeight - 150 : 800;
+    try {
+      const fit = await fitViewportToScreen(doc.molecule, width, height, 70);
+      doc.zoom = fit.zoom;
+      doc.pan = fit.pan;
+      this.notify();
+    } catch {
+      doc.zoom = 1.0;
+      doc.pan = [0, 0];
       this.notify();
     }
   }
@@ -621,7 +840,14 @@ export class MoleculeManager {
   }
 
   public hasSelection(): boolean {
-    return this.selectedAtomIds.size > 0 || this.selectedBondIds.size > 0;
+    return (
+      this.selectedAtomIds.size > 0 ||
+      this.selectedBondIds.size > 0 ||
+      this.selectedArrowIds.size > 0 ||
+      this.selectedBracketIds.size > 0 ||
+      this.selectedTextIds.size > 0 ||
+      this.selectedShapeIds.size > 0
+    );
   }
 
   public async copyAs(format: string) {
@@ -740,6 +966,34 @@ export class MoleculeManager {
     }
   }
 
+  public async checkStructure(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc || doc.molecule.atoms.length === 0) return;
+    try {
+      const detailedWarnings = await validateStructureDetailed(doc.molecule);
+      if (detailedWarnings.length > 0) {
+        const topWarn = detailedWarnings[0];
+        window.dispatchEvent(
+          new CustomEvent('chemdraw-notification', {
+            detail: {
+              message: `化学校验发现 ${detailedWarnings.length} 项问题: [${topWarn.code}] ${topWarn.message}`,
+              type: topWarn.severity === 'error' ? 'error' : 'warning',
+            },
+          })
+        );
+      } else {
+        window.dispatchEvent(
+          new CustomEvent('chemdraw-notification', {
+            detail: { message: '化学校验已完成：未发现价态、碰撞或电荷冲突', type: 'success' },
+          })
+        );
+      }
+      this.refreshAnalysis(doc.id);
+    } catch (e) {
+      console.error('Validation failed:', e);
+    }
+  }
+
   public async loadPreset(name: string) {
     try {
       const mol = await apiLoadPreset(name);
@@ -771,18 +1025,183 @@ export class MoleculeManager {
 
   public deleteSelected(docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
-    if (!doc || (doc.selectedAtomIds.size === 0 && doc.selectedBondIds.size === 0)) return;
-    
+    if (!doc) return;
+
+    const hasAnySelection =
+      doc.selectedAtomIds.size > 0 ||
+      doc.selectedBondIds.size > 0 ||
+      doc.selectedArrowIds.size > 0 ||
+      doc.selectedBracketIds.size > 0 ||
+      doc.selectedTextIds.size > 0 ||
+      doc.selectedShapeIds.size > 0;
+
+    if (!hasAnySelection) return;
+
     const newAtoms = doc.molecule.atoms.filter(a => !doc.selectedAtomIds.has(a.id));
-    const newBonds = doc.molecule.bonds.filter(b => 
-      !doc.selectedBondIds.has(b.id) &&
-      !doc.selectedAtomIds.has(b.source) &&
-      !doc.selectedAtomIds.has(b.target)
+    const newBonds = doc.molecule.bonds.filter(
+      b =>
+        !doc.selectedBondIds.has(b.id) &&
+        !doc.selectedAtomIds.has(b.source) &&
+        !doc.selectedAtomIds.has(b.target)
     );
-    
+    const newArrows = (doc.molecule.arrows || []).filter(a => !doc.selectedArrowIds.has(a.id));
+    const newBrackets = (doc.molecule.brackets || []).filter(b => !doc.selectedBracketIds.has(b.id));
+    const newTexts = (doc.molecule.texts || []).filter(t => !doc.selectedTextIds.has(t.id));
+    const newShapes = (doc.molecule.shapes || []).filter(s => !doc.selectedShapeIds.has(s.id));
+
     doc.selectedAtomIds.clear();
     doc.selectedBondIds.clear();
-    this.setMolecule({ atoms: newAtoms, bonds: newBonds }, true, doc.id);
+    doc.selectedArrowIds.clear();
+    doc.selectedBracketIds.clear();
+    doc.selectedTextIds.clear();
+    doc.selectedShapeIds.clear();
+
+    this.setMolecule(
+      {
+        ...doc.molecule,
+        atoms: newAtoms,
+        bonds: newBonds,
+        arrows: newArrows,
+        brackets: newBrackets,
+        texts: newTexts,
+        shapes: newShapes,
+      },
+      true,
+      doc.id
+    );
+  }
+
+  public groupSelected(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc || !this.hasSelection()) return;
+    const atom_ids = Array.from(doc.selectedAtomIds);
+    const bond_ids = Array.from(doc.selectedBondIds);
+    const arrow_ids = Array.from(doc.selectedArrowIds);
+    const bracket_ids = Array.from(doc.selectedBracketIds);
+    const text_ids = Array.from(doc.selectedTextIds);
+    const shape_ids = Array.from(doc.selectedShapeIds);
+    const existingGroups = doc.molecule.groups || [];
+    const maxGroupId = existingGroups.reduce((m, g) => Math.max(m, g.id), 0) + 1;
+    const newGroup: ElementGroup = {
+      id: maxGroupId,
+      atom_ids,
+      bond_ids,
+      arrow_ids,
+      bracket_ids,
+      text_ids,
+      shape_ids,
+    };
+    this.applyTransaction({ type: 'add_group', group: newGroup }, doc.id);
+  }
+
+  public ungroupSelected(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc || !doc.molecule.groups || doc.molecule.groups.length === 0) return;
+    const groupsToRemove = doc.molecule.groups.filter(g =>
+      (g.atom_ids || []).some(id => doc.selectedAtomIds.has(id)) ||
+      (g.bond_ids || []).some(id => doc.selectedBondIds.has(id)) ||
+      (g.arrow_ids && g.arrow_ids.some(id => doc.selectedArrowIds.has(id))) ||
+      (g.bracket_ids && g.bracket_ids.some(id => doc.selectedBracketIds.has(id))) ||
+      (g.text_ids && g.text_ids.some(id => doc.selectedTextIds.has(id))) ||
+      (g.shape_ids && g.shape_ids.some(id => doc.selectedShapeIds.has(id)))
+    );
+    for (const g of groupsToRemove) {
+      this.applyTransaction({ type: 'remove_group', id: g.id, prevGroup: g }, doc.id);
+    }
+  }
+
+  public bringToFront(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const prevMol = doc.molecule;
+    const newMol: Molecule = { ...prevMol };
+    if (doc.selectedAtomIds.size > 0) {
+      const nonSel = (prevMol.atoms || []).filter(a => !doc.selectedAtomIds.has(a.id));
+      const sel = (prevMol.atoms || []).filter(a => doc.selectedAtomIds.has(a.id));
+      newMol.atoms = [...nonSel, ...sel];
+    }
+    if (doc.selectedBondIds.size > 0) {
+      const nonSel = (prevMol.bonds || []).filter(b => !doc.selectedBondIds.has(b.id));
+      const sel = (prevMol.bonds || []).filter(b => doc.selectedBondIds.has(b.id));
+      newMol.bonds = [...nonSel, ...sel];
+    }
+    if (doc.selectedTextIds.size > 0 && prevMol.texts) {
+      const nonSel = prevMol.texts.filter(t => !doc.selectedTextIds.has(t.id));
+      const sel = prevMol.texts.filter(t => doc.selectedTextIds.has(t.id));
+      newMol.texts = [...nonSel, ...sel];
+    }
+    if (doc.selectedShapeIds.size > 0 && prevMol.shapes) {
+      const nonSel = prevMol.shapes.filter(s => !doc.selectedShapeIds.has(s.id));
+      const sel = prevMol.shapes.filter(s => doc.selectedShapeIds.has(s.id));
+      newMol.shapes = [...nonSel, ...sel];
+    }
+    this.setMolecule(newMol, true, doc.id);
+  }
+
+  public sendToBack(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const prevMol = doc.molecule;
+    const newMol: Molecule = { ...prevMol };
+    if (doc.selectedAtomIds.size > 0) {
+      const nonSel = (prevMol.atoms || []).filter(a => !doc.selectedAtomIds.has(a.id));
+      const sel = (prevMol.atoms || []).filter(a => doc.selectedAtomIds.has(a.id));
+      newMol.atoms = [...sel, ...nonSel];
+    }
+    if (doc.selectedBondIds.size > 0) {
+      const nonSel = (prevMol.bonds || []).filter(b => !doc.selectedBondIds.has(b.id));
+      const sel = (prevMol.bonds || []).filter(b => doc.selectedBondIds.has(b.id));
+      newMol.bonds = [...sel, ...nonSel];
+    }
+    if (doc.selectedTextIds.size > 0 && prevMol.texts) {
+      const nonSel = prevMol.texts.filter(t => !doc.selectedTextIds.has(t.id));
+      const sel = prevMol.texts.filter(t => doc.selectedTextIds.has(t.id));
+      newMol.texts = [...sel, ...nonSel];
+    }
+    if (doc.selectedShapeIds.size > 0 && prevMol.shapes) {
+      const nonSel = prevMol.shapes.filter(s => !doc.selectedShapeIds.has(s.id));
+      const sel = prevMol.shapes.filter(s => doc.selectedShapeIds.has(s.id));
+      newMol.shapes = [...sel, ...nonSel];
+    }
+    this.setMolecule(newMol, true, doc.id);
+  }
+
+  public addTextAnnotation(textData: Partial<TextAnnotation>, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const maxId = (doc.molecule.texts || []).reduce((m, t) => Math.max(m, t.id), 0) + 1;
+    const newText: TextAnnotation = {
+      id: maxId,
+      pos: textData.pos || [200, 200],
+      text: textData.text || 'Text',
+      format: textData.format || 'plain',
+      fontFamily: textData.fontFamily || this.currentFont.family || 'Arial',
+      fontSize: textData.fontSize || this.currentFont.size || 14,
+      bold: textData.bold ?? this.currentFont.bold ?? false,
+      italic: textData.italic ?? this.currentFont.italic ?? false,
+      color: textData.color || this.currentColor || '#000000',
+      alignment: textData.alignment || (this.currentFont.alignment === 'center' ? 'center' : this.currentFont.alignment === 'right' ? 'right' : 'left'),
+    };
+    this.applyTransaction({ type: 'add_text', text: newText }, doc.id);
+    return newText;
+  }
+
+  public addDrawingShape(shapeData: Partial<DrawingShape>, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const maxId = (doc.molecule.shapes || []).reduce((m, s) => Math.max(m, s.id), 0) + 1;
+    const newShape: DrawingShape = {
+      id: maxId,
+      shape_type: shapeData.shape_type || 'rectangle',
+      start_pos: shapeData.start_pos || [150, 150],
+      end_pos: shapeData.end_pos || [250, 250],
+      stroke_color: shapeData.stroke_color || this.currentColor || '#000000',
+      fill_color: shapeData.fill_color,
+      line_width: shapeData.line_width || 1.5,
+      line_style: shapeData.line_style || 'solid',
+    };
+    this.applyTransaction({ type: 'add_shape', shape: newShape }, doc.id);
+    return newShape;
   }
 
   public ensureDoc(docId?: string): DocumentItem {
@@ -843,9 +1262,49 @@ export class MoleculeManager {
     return nextId;
   }
 
-  public addRing(center: [number, number], sides: number, aromatic = false, radius = 40.0, _ringType?: string, docId?: string) {
+  public async applyToolActionWithBackend(
+    tool: ChemTool,
+    pos: [number, number],
+    targetAtomId?: number,
+    targetBondId?: number,
+    bondSourceAtomId?: number,
+    docId?: string
+  ): Promise<boolean> {
+    const doc = this.ensureDoc(docId);
+    if (!isTauri) return false;
+
+    try {
+      const updated = await applyChemToolAction(
+        doc.molecule,
+        tool,
+        pos,
+        targetAtomId,
+        targetBondId,
+        bondSourceAtomId
+      );
+      this.setMolecule(updated, true, doc.id);
+      return true;
+    } catch (e) {
+      console.warn('Rust backend applyChemToolAction failed:', e);
+      return false;
+    }
+  }
+
+  public async addRing(center: [number, number], sides: number, aromatic = false, radius = 40.0, ringType?: string, docId?: string) {
     const doc = this.ensureDoc(docId);
     const mol = doc.molecule;
+    const ringKey = ringType || (aromatic ? 'phenyl' : sides === 3 ? 'cyclopropane' : sides === 4 ? 'cyclobutane' : sides === 5 ? 'cyclopentane' : sides === 6 ? 'cyclohexane' : sides === 7 ? 'cycloheptane' : sides === 8 ? 'cyclooctane' : 'cyclohexane');
+
+    if (isTauri) {
+      try {
+        const updated = await stampFunctionalGroup(mol, ringKey, center, radius);
+        this.setMolecule(updated, true, doc.id);
+        return;
+      } catch (err) {
+        console.warn('Rust stampFunctionalGroup failed, falling back to local geometry generator:', err);
+      }
+    }
+
     const angleStep = (2 * Math.PI) / sides;
     const atomIds: number[] = [];
     const maxAtomId = mol.atoms.reduce((max, a) => Math.max(max, a.id), 0);
@@ -1537,6 +1996,10 @@ export class MoleculeManager {
         historyIndex: 0,
         selectedAtomIds: new Set(),
         selectedBondIds: new Set(),
+        selectedArrowIds: new Set(),
+        selectedBracketIds: new Set(),
+        selectedTextIds: new Set(),
+        selectedShapeIds: new Set(),
         hoveredAtomId: null,
         hoveredBondId: null,
         pan: [0, 0],
@@ -1590,9 +2053,11 @@ export class MoleculeManager {
     return newDoc;
   }
 
-  public async saveCurrentFile(): Promise<void> {
-    if (!this.currentFilePath) {
-      return await this.saveCurrentFileAs();
+  public async saveCurrentFile(docId?: string): Promise<boolean> {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return false;
+    if (!doc.filePath) {
+      return await this.saveCurrentFileAs(undefined, doc.id);
     }
     try {
       const ext = (

@@ -43,8 +43,8 @@ export const CurvesToolbar: React.FC = () => {
   };
 
   return (
-    <DockableToolbarFrame toolbarId="curves" title="自由曲线与机理箭头 (Curves)">
-      <div className="flex flex-col gap-2 w-56 select-none text-xs">
+    <DockableToolbarFrame toolbarId="curves" title="自由曲线与机理箭头 (Curves)" defaultWidth={224} minWidth={190}>
+      <div className="flex flex-col gap-2 w-full min-w-[190px] select-none text-xs">
         {/* 1. Curve Drawing Tool Selector */}
         <div>
           <div className="text-[10px] text-slate-400 mb-1">曲线与弧线绘制工具:</div>

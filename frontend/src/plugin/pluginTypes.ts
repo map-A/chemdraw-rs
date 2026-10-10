@@ -99,6 +99,7 @@ export interface PluginContext {
   registerCommand: (commandId: string, handler: () => void | Promise<void>) => void;
   activeTool: ChemTool;
   setActiveTool: (tool: ChemTool) => void;
+  canvas?: any;
 }
 
 /**

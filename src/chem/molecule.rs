@@ -341,6 +341,20 @@ impl Molecule {
         mw
     }
 
+    /// Compute monoisotopic exact mass in Da in O(N + B)
+    pub fn compute_monoisotopic_mass(&self) -> f64 {
+        let valence_map = self.compute_valence_map();
+        let mut mass = 0.0;
+        let h_mass = Element::H.monoisotopic_mass();
+        for atom in &self.atoms {
+            mass += atom.element.monoisotopic_mass();
+            let used = valence_map.get(&atom.id).copied().unwrap_or(0);
+            let h_count = self.implicit_hydrogens_cached(atom, used);
+            mass += (h_count as f64) * h_mass;
+        }
+        mass
+    }
+
     /// Calculate centroid of given atoms (or all atoms if empty)
     pub fn centroid(&self, atom_ids: &[usize]) -> Option<[f32; 2]> {
         let target_atoms: Vec<&Atom> = if atom_ids.is_empty() {

@@ -96,11 +96,48 @@ export interface DrawingBracket {
   subscript?: string;
 }
 
+export interface TextAnnotation {
+  id: number;
+  pos: [number, number];
+  text: string;
+  format?: 'plain' | 'formula';
+  fontFamily?: string;
+  fontSize?: number;
+  bold?: boolean;
+  italic?: boolean;
+  color?: string;
+  alignment?: 'left' | 'center' | 'right';
+}
+
+export interface DrawingShape {
+  id: number;
+  shape_type: 'rectangle' | 'oval' | 'line';
+  start_pos: [number, number];
+  end_pos: [number, number];
+  stroke_color?: string;
+  fill_color?: string;
+  line_width?: number;
+  line_style?: 'solid' | 'dashed' | 'dotted';
+}
+
+export interface ElementGroup {
+  id: number;
+  atom_ids?: number[];
+  bond_ids?: number[];
+  arrow_ids?: number[];
+  bracket_ids?: number[];
+  text_ids?: number[];
+  shape_ids?: number[];
+}
+
 export interface Molecule {
   atoms: Atom[];
   bonds: Bond[];
   arrows?: ReactionArrow[];
   brackets?: DrawingBracket[];
+  texts?: TextAnnotation[];
+  shapes?: DrawingShape[];
+  groups?: ElementGroup[];
 }
 
 export interface NmrPeak {

@@ -41,8 +41,8 @@ export const AccessoriesToolbar: React.FC = () => {
   };
 
   return (
-    <DockableToolbarFrame toolbarId="accessories" title="实验仪器与溶剂 (Accessories)">
-      <div className="flex flex-col gap-1.5 w-[180px] select-none p-0.5">
+    <DockableToolbarFrame toolbarId="accessories" title="实验仪器与溶剂 (Accessories)" defaultWidth={180} minWidth={150}>
+      <div className="flex flex-col gap-1.5 w-full min-w-[150px] select-none p-0.5">
         <div className="text-[10px] text-slate-400">
           点击溶剂快速置入化学结构，或插入仪器标注:
         </div>

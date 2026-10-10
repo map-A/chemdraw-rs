@@ -32,7 +32,7 @@ export const WorkbenchHost: React.FC = () => {
       {hasTopDock && (
         <div
           id="dock-shelf-top"
-          className={`shrink-0 bg-slate-100/90 border-b border-slate-200/90 z-20 flex flex-row flex-wrap items-center gap-1.5 p-1.5 shadow-2xs max-h-48 overflow-y-auto transition-colors ${
+          className={`shrink-0 bg-slate-100/90 border-b border-slate-200/90 z-20 flex flex-row flex-wrap items-start gap-1.5 p-1.5 shadow-2xs max-h-56 overflow-y-auto transition-colors ${
             isDraggingTop ? 'bg-sky-50/60 ring-2 ring-inset ring-sky-300' : ''
           }`}
         >
@@ -127,7 +127,7 @@ export const WorkbenchHost: React.FC = () => {
       {hasBottomDock && (
         <div
           id="dock-shelf-bottom"
-          className={`shrink-0 bg-slate-100/90 border-t border-slate-200/90 z-20 flex flex-row flex-wrap items-center gap-1.5 p-1.5 shadow-2xs max-h-48 overflow-y-auto transition-colors ${
+          className={`shrink-0 bg-slate-100/90 border-t border-slate-200/90 z-20 flex flex-row flex-wrap items-end gap-1.5 p-1.5 shadow-2xs max-h-56 overflow-y-auto transition-colors ${
             isDraggingBottom ? 'bg-sky-50/60 ring-2 ring-inset ring-sky-300' : ''
           }`}
         >
@@ -154,36 +154,54 @@ export const WorkbenchHost: React.FC = () => {
 
       {/* 4. Floating Overlay Layer (for all floating toolbars and floating dialogs) */}
       <div className="absolute inset-0 pointer-events-none z-30 overflow-hidden">
-        <div className="pointer-events-auto">
-          <ToolbarHost dock="floating" />
-        </div>
+        <ToolbarHost dock="floating" />
       </div>
 
-      {/* 5. Live Cursor-Following Tile Drag Preview */}
-      {dragSession && (
+
+      {/* 5. WYSIWYG Magnetic Snap & Stacking Guide Line */}
+      {dragSession && dragSession.snapGuide && (
         <div
+          className="pointer-events-none absolute z-50 transition-all duration-75"
           style={{
-            transform: `translate3d(${dragSession.x}px, ${dragSession.y}px, 0)`,
-            width: `${dragSession.width}px`,
+            left: `${Math.min(dragSession.snapGuide.x1, dragSession.snapGuide.x2)}px`,
+            top: `${Math.min(dragSession.snapGuide.y1, dragSession.snapGuide.y2)}px`,
+            width: `${Math.max(2, Math.abs(dragSession.snapGuide.x2 - dragSession.snapGuide.x1))}px`,
+            height: `${Math.max(2, Math.abs(dragSession.snapGuide.y2 - dragSession.snapGuide.y1))}px`,
           }}
-          className="pointer-events-none absolute top-0 left-0 z-50 rounded-lg border-2 border-sky-500 bg-white/95 shadow-2xl backdrop-blur-md p-1 select-none transition-shadow"
         >
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 bg-sky-50/90 px-2 py-1 rounded border border-sky-200">
-            <Move className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-            <span className="truncate">{dragSession.title}</span>
-            {dragSession.targetEdge ? (
-              <span className="ml-auto text-[10px] text-sky-700 bg-sky-200/80 px-1.5 py-0.5 rounded font-mono uppercase font-bold shrink-0">
-                {dragSession.targetEdge === 'top' && '顶部停靠'}
-                {dragSession.targetEdge === 'bottom' && '底部停靠'}
-                {dragSession.targetEdge === 'left' && '左侧停靠'}
-                {dragSession.targetEdge === 'right' && '右侧停靠'}
-              </span>
-            ) : (
-              <span className="ml-auto text-[10px] text-slate-600 bg-slate-200/80 px-1.5 py-0.5 rounded font-mono shrink-0">
-                自由浮动
-              </span>
-            )}
-          </div>
+          <div className="w-full h-full bg-sky-500 shadow-[0_0_10px_rgba(56,189,248,0.9)] animate-pulse rounded-full" />
+          {dragSession.snapGuide.label && (
+            <div
+              className="absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-sky-600/95 text-white text-[10px] font-semibold rounded-md shadow-md whitespace-nowrap pointer-events-none backdrop-blur-xs flex items-center gap-1 border border-sky-400"
+            >
+              <span>⚡</span>
+              <span>{dragSession.snapGuide.label}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 6. Edge Snap Zone Highlight Preview */}
+      {dragSession && dragSession.targetEdge && (
+        <div
+          className={`pointer-events-none absolute z-40 rounded-xl border-2 border-dashed border-sky-500 bg-sky-500/20 backdrop-blur-xs flex items-center justify-center font-bold text-sm text-sky-800 animate-pulse shadow-lg transition-all ${
+            dragSession.targetEdge === 'top'
+              ? 'top-2 left-4 right-4 h-12'
+              : dragSession.targetEdge === 'bottom'
+              ? 'bottom-2 left-4 right-4 h-12'
+              : dragSession.targetEdge === 'left'
+              ? 'left-2 top-4 bottom-4 w-20'
+              : 'right-2 top-4 bottom-4 w-20'
+          }`}
+        >
+          {dragSession.targetEdge === 'top' && '⚡ 吸附至顶部 (Snap to Top)'}
+          {dragSession.targetEdge === 'bottom' && '⚡ 吸附到底部 (Snap to Bottom)'}
+          {dragSession.targetEdge === 'left' && (
+            <span className="[writing-mode:vertical-lr] tracking-widest">⚡ 吸附至左侧 (Snap to Left)</span>
+          )}
+          {dragSession.targetEdge === 'right' && (
+            <span className="[writing-mode:vertical-lr] tracking-widest">⚡ 吸附至右侧 (Snap to Right)</span>
+          )}
         </div>
       )}
     </div>

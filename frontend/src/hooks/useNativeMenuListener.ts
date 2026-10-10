@@ -234,12 +234,7 @@ export function useNativeMenuListener() {
             moleculeStore.clearReactionNumbers();
             break;
           case 'check_structure':
-            moleculeStore.refreshAnalysis();
-            window.dispatchEvent(
-              new CustomEvent('chemdraw-notification', {
-                detail: { message: '化学校验已完成：未发现严重价态冲突', type: 'success' },
-              })
-            );
+            moleculeStore.checkStructure();
             break;
           case 'toggle_aromatic':
             moleculeStore.toggleAromaticDisplay();
@@ -382,6 +377,7 @@ export function useNativeMenuListener() {
               break;
             }
             case 'bring_to_front':
+              moleculeStore.bringToFront();
               window.dispatchEvent(
                 new CustomEvent('chemdraw-notification', {
                   detail: { message: '选区图元已置于顶层 (Bring to Front)', type: 'info' },
@@ -389,6 +385,7 @@ export function useNativeMenuListener() {
               );
               break;
             case 'send_to_back':
+              moleculeStore.sendToBack();
               window.dispatchEvent(
                 new CustomEvent('chemdraw-notification', {
                   detail: { message: '选区图元已置于底层 (Send to Back)', type: 'info' },
@@ -444,9 +441,11 @@ export function useNativeMenuListener() {
               moleculeStore.joinSelected();
               break;
             case 'group':
+              moleculeStore.groupSelected();
               window.dispatchEvent(new CustomEvent('chemdraw-notification', { detail: { message: '对象已成组 (Group)', type: 'info' } }));
               break;
             case 'ungroup':
+              moleculeStore.ungroupSelected();
               window.dispatchEvent(new CustomEvent('chemdraw-notification', { detail: { message: '对象已解组 (Ungroup)', type: 'info' } }));
               break;
             case 'rotate_cw':
@@ -517,9 +516,11 @@ export function useNativeMenuListener() {
               moleculeStore.zoom = Math.max(0.2, moleculeStore.zoom / 1.25);
               break;
             case 'actual_size':
-            case 'fit_screen':
               moleculeStore.zoom = 1.0;
               moleculeStore.pan = [0, 0];
+              break;
+            case 'fit_screen':
+              moleculeStore.fitToScreen();
               break;
 
             // Benchmarks (Other Menu)
@@ -662,6 +663,7 @@ export function useNativeMenuListener() {
 
             // 3D / Grid / Snapping
             case 'toggle_3d':
+              toolboxStore.setToolbarVisible('chem3d_window', true);
               moleculeStore.setActiveTool(moleculeStore.activeTool === 'rotate_3d' ? 'lasso' : 'rotate_3d');
               break;
             case 'toggle_grid':

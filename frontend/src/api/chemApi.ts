@@ -488,6 +488,27 @@ export async function stampFunctionalGroup(
   return mol;
 }
 
+export async function applyChemToolAction(
+  mol: Molecule,
+  tool: string,
+  pos: [number, number],
+  targetAtomId?: number,
+  targetBondId?: number,
+  bondSourceAtomId?: number
+): Promise<Molecule> {
+  if (isTauri) {
+    return await invoke<Molecule>('apply_chem_tool_action', {
+      mol,
+      tool,
+      pos,
+      targetAtomId: targetAtomId ?? null,
+      targetBondId: targetBondId ?? null,
+      bondSourceAtomId: bondSourceAtomId ?? null,
+    });
+  }
+  return mol;
+}
+
 export async function loadBenchmarkDataset(name: string): Promise<Molecule> {
   if (isTauri) {
     return await invoke<Molecule>('load_benchmark_dataset', { name });
@@ -789,5 +810,252 @@ export async function computeMoleculeEmbedding(mol: Molecule): Promise<number[]>
   }
   return new Array(768).fill(0);
 }
+
+export interface PluginPackage {
+  manifest_json: string;
+  files: Record<string, string>;
+}
+
+export async function unpackPluginZip(zipBytes: number[]): Promise<PluginPackage> {
+  if (isTauri) {
+    return await invoke<PluginPackage>('unpack_plugin_zip', { zipBytes });
+  }
+  throw new Error('Web environment: please use client zip reader');
+}
+
+export async function importPluginZipDialog(): Promise<PluginPackage | null> {
+  if (isTauri) {
+    return await invoke<PluginPackage | null>('import_plugin_zip_dialog');
+  }
+  return null;
+}
+
+export async function generateSamplePeptidePluginZip(): Promise<number[]> {
+  if (isTauri) {
+    return await invoke<number[]>('generate_sample_peptide_plugin_zip');
+  }
+  return [];
+}
+
+// --------------------------------------------------------------------------
+// View Menu (视图菜单) Rust-Powered High Performance Features
+// --------------------------------------------------------------------------
+
+export interface Atom3D {
+  id: number;
+  element: string;
+  pos: [number, number, number];
+  vdw_radius: number;
+  color: string;
+  is_hydrogen: boolean;
+}
+
+export interface Bond3D {
+  id: number;
+  source: number;
+  target: number;
+  bond_type: string;
+  order: number;
+}
+
+export interface Molecule3D {
+  atoms: Atom3D[];
+  bonds: Bond3D[];
+  center: [number, number, number];
+  radius: number;
+  formula: string;
+  mw: number;
+}
+
+export async function generate3dCoordinates(mol: Molecule): Promise<Molecule3D> {
+  if (isTauri) {
+    return await invoke<Molecule3D>('generate_3d_coordinates', { mol });
+  }
+  // Client fallback
+  return {
+    atoms: mol.atoms.map(a => ({
+      id: a.id,
+      element: a.element,
+      pos: [a.pos[0] * 0.038, -a.pos[1] * 0.038, 0],
+      vdw_radius: 1.7,
+      color: '#38bdf8',
+      is_hydrogen: a.element === 'H',
+    })),
+    bonds: mol.bonds.map(b => ({
+      id: b.id,
+      source: b.source,
+      target: b.target,
+      bond_type: b.bond_type,
+      order: b.bond_type === 'Double' ? 2 : b.bond_type === 'Triple' ? 3 : 1,
+    })),
+    center: [0, 0, 0],
+    radius: 3.5,
+    formula: 'Molecule',
+    mw: 100.0,
+  };
+}
+
+export interface ChemicalComponent {
+  id: number;
+  role: 'reactant' | 'reagent' | 'product';
+  formula: string;
+  molecular_weight: number;
+  exact_mass: number;
+  mass_mg: number;
+  mmol: number;
+  equivalents: number;
+  is_limiting: boolean;
+  atom_count: number;
+  bond_count: number;
+  atom_ids: number[];
+}
+
+export interface StoichiometryReport {
+  components: ChemicalComponent[];
+  limiting_reactant_id: number | null;
+  theoretical_yield_mg: number;
+  theoretical_yield_mmol: number;
+  isolated_yield_percent: number;
+  atom_economy_percent: number;
+  is_balanced: boolean;
+  reaction_equation_str: string;
+}
+
+export async function calculateStoichiometry(
+  mol: Molecule,
+  limitingScaleMg?: number,
+  isolatedMg?: number
+): Promise<StoichiometryReport> {
+  if (isTauri) {
+    return await invoke<StoichiometryReport>('calculate_stoichiometry', {
+      mol,
+      limitingScaleMg,
+      isolatedMg,
+    });
+  }
+  // Client fallback
+  return {
+    components: [],
+    limiting_reactant_id: null,
+    theoretical_yield_mg: limitingScaleMg || 100,
+    theoretical_yield_mmol: 1.0,
+    isolated_yield_percent: 85,
+    atom_economy_percent: 100,
+    is_balanced: false,
+    reaction_equation_str: 'Client Mode',
+  };
+}
+
+export interface ChemicalWarningDetail {
+  atom_id: number | null;
+  bond_id: number | null;
+  severity: 'error' | 'warning' | 'info';
+  code: string;
+  message: string;
+  suggestion: string | null;
+  pos: [number, number] | null;
+}
+
+export async function validateStructureDetailed(mol: Molecule): Promise<ChemicalWarningDetail[]> {
+  if (isTauri) {
+    return await invoke<ChemicalWarningDetail[]>('validate_structure_detailed', { mol });
+  }
+  return [];
+}
+
+export interface CadGeometryMetrics {
+  bbox: [number, number, number, number];
+  width: number;
+  height: number;
+  center_of_mass: [number, number];
+  centroid: [number, number];
+  radius_of_gyration: number;
+  principal_angle_deg: number;
+  avg_bond_length: number;
+  total_atoms: number;
+  total_bonds: number;
+}
+
+export async function computeCadGeometry(
+  mol: Molecule,
+  selectedAtoms?: number[]
+): Promise<CadGeometryMetrics> {
+  if (isTauri) {
+    return await invoke<CadGeometryMetrics>('compute_cad_geometry', {
+      mol,
+      selectedAtoms: selectedAtoms ?? [],
+    });
+  }
+  return {
+    bbox: [0, 0, 100, 100],
+    width: 100,
+    height: 100,
+    center_of_mass: [50, 50],
+    centroid: [50, 50],
+    radius_of_gyration: 25,
+    principal_angle_deg: 0,
+    avg_bond_length: 40,
+    total_atoms: mol.atoms.length,
+    total_bonds: mol.bonds.length,
+  };
+}
+
+export interface ViewportFitResult {
+  pan: [number, number];
+  zoom: number;
+  content_center: [number, number];
+}
+
+export async function fitViewportToScreen(
+  mol: Molecule,
+  viewportWidth: number,
+  viewportHeight: number,
+  padding?: number
+): Promise<ViewportFitResult> {
+  if (isTauri) {
+    return await invoke<ViewportFitResult>('fit_viewport_to_screen', {
+      mol,
+      viewportWidth,
+      viewportHeight,
+      padding,
+    });
+  }
+  return {
+    pan: [viewportWidth / 2 - 300, viewportHeight / 2 - 250],
+    zoom: 1.0,
+    content_center: [300, 250],
+  };
+}
+
+export interface SnapResult {
+  snapped_pos: [number, number];
+  is_angle_snapped: boolean;
+  snapped_angle_deg: number | null;
+  is_length_snapped: boolean;
+}
+
+export async function calculateCadSnapping(
+  cursorPos: [number, number],
+  anchorPos?: [number, number],
+  gridSize?: number,
+  bondLength?: number
+): Promise<SnapResult> {
+  if (isTauri) {
+    return await invoke<SnapResult>('calculate_cad_snapping', {
+      cursorPos,
+      anchorPos: anchorPos ?? null,
+      gridSize: gridSize ?? 20.0,
+      bondLength: bondLength ?? 40.0,
+    });
+  }
+  return {
+    snapped_pos: cursorPos,
+    is_angle_snapped: false,
+    snapped_angle_deg: null,
+    is_length_snapped: false,
+  };
+}
+
+
 
 

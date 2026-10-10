@@ -79,12 +79,12 @@ export const PeriodicTableWindow: React.FC = () => {
   };
 
   return (
-    <DockableToolbarFrame toolbarId="periodic_table_window" title="元素周期表 (Periodic Table)">
-      <div className="flex flex-col gap-1.5 w-[240px] select-none p-0.5">
+    <DockableToolbarFrame toolbarId="periodic_table_window" title="元素周期表 (Periodic Table)" defaultWidth={240} minWidth={180}>
+      <div className="flex flex-col gap-1.5 w-full min-w-[180px] select-none p-0.5">
         <div className="text-[10px] text-slate-400">
           点击常用元素激活画笔，其他金属元素直接置入画布
         </div>
-        <div className="flex flex-wrap gap-1 max-h-[220px] overflow-y-auto">
+        <div className="flex flex-wrap gap-1">
           {ELEMENTS.map(e => {
             const style = CATEGORY_STYLES[e.category] || 'bg-slate-50 text-slate-700 border-slate-200';
             const isTool = !!DIRECT_TOOLS[e.symbol];

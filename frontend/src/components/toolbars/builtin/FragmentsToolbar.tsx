@@ -16,8 +16,8 @@ export const FragmentsToolbar: React.FC = () => {
   ];
 
   return (
-    <DockableToolbarFrame toolbarId="fragments" title="常用化学基团 (Fragments)">
-      <div className="flex flex-wrap items-center gap-1 max-w-[190px]">
+    <DockableToolbarFrame toolbarId="fragments" title="常用化学基团 (Fragments)" defaultWidth={190} minWidth={150}>
+      <div className="flex flex-wrap items-center gap-1 w-full min-w-[150px]">
         {fragments.map(f => (
           <button
             key={f.id}

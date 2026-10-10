@@ -16,8 +16,8 @@ export const ArrowsToolbar: React.FC = () => {
   ];
 
   return (
-    <DockableToolbarFrame toolbarId="arrows" title="反应箭头 (Arrows)">
-      <div className="flex flex-wrap items-center gap-1 max-w-[140px]">
+    <DockableToolbarFrame toolbarId="arrows" title="反应箭头 (Arrows)" defaultWidth={140} minWidth={120}>
+      <div className="flex flex-wrap items-center gap-1 w-full min-w-[120px]">
         {arrows.map(a => (
           <button
             key={a.id}

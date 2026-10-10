@@ -55,8 +55,8 @@ export const HelmToolbar: React.FC = () => {
   };
 
   return (
-    <DockableToolbarFrame toolbarId="helm" title="HELM 单体 (HELM Monomers)">
-      <div className="flex flex-col gap-1.5 w-[210px] select-none p-0.5 text-xs">
+    <DockableToolbarFrame toolbarId="helm" title="HELM 单体 (HELM Monomers)" defaultWidth={210} minWidth={160}>
+      <div className="flex flex-col gap-1.5 w-full min-w-[160px] select-none p-0.5 text-xs">
         {/* Category Filter */}
         <div className="flex gap-0.5 text-[10px] border-b border-slate-100 pb-1">
           <button

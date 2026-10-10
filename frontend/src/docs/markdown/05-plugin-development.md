@@ -141,7 +141,89 @@ export function deactivate() {
 
 ---
 
-## 5. 打包发布与本地调试
+## 5. 画布扩展 SDK (Canvas Bridge API)
+
+为方便插件对画布图形与化学结构进行高阶控制，系统在 `ctx.canvas` 以及全局 `window.chemCanvasAPI` 注入了完整的 Canvas SDK：
+
+```typescript
+export interface ChemdrawCanvasBridge {
+  // 1. 获取分子与选区
+  getMolecule(): Molecule;
+  getSelection(): CanvasSelectionInfo; // 包含选中的原子、键、箭头、括号、文本、形状与成组
+  getBoundingBox(onlySelected?: boolean): BoundingBox | null;
+
+  // 2. 结构置入与图元创建
+  insertSmiles(smiles: string, center?: [number, number]): Promise<void>;
+  insertElements(elements: {
+    atoms?: Atom[];
+    bonds?: Bond[];
+    texts?: TextAnnotation[];
+    shapes?: DrawingShape[];
+  }): void;
+  addText(text: Partial<TextAnnotation>): TextAnnotation | undefined;
+  addShape(shape: Partial<DrawingShape>): DrawingShape | undefined;
+
+  // 3. 几何变换与排版算法
+  groupSelected(): void;
+  ungroupSelected(): void;
+  bringToFront(): void;
+  sendToBack(): void;
+  applyTransform(transform: {
+    type: 'rotate' | 'scale' | 'flip' | 'align' | 'distribute';
+    value?: any;
+  }): void;
+  cleanUp(): Promise<void>; // 调用 Rust 后端 2D 力导向结构美化引擎
+
+  // 4. 化学理化分析与事务
+  calculateProperties(): Promise<ChemicalCalculationResult | null>;
+  executeTransaction(op: ChemOp): void;
+
+  // 5. 事件监听与总线
+  on(event: string, callback: (...args: any[]) => void): () => void;
+  emit(event: string, payload?: any): void;
+
+  // 6. 3D 构型、反应计量与 CAD 几何分析
+  generate3D(): Promise<Molecule3D | null>; // 调用 Rust VSEPR 力场生成 3D 构型与球棍坐标
+  calculateStoichiometry(limitingScaleMg?: number, isolatedMg?: number): Promise<StoichiometryReport | null>; // 反应方程式与投料产率分析
+  validateStructure(): Promise<ChemicalWarningDetail[]>; // 结构校验与价态位阻警告
+  getCadGeometry(): Promise<CadGeometryMetrics | null>; // 加权质心、回转半径与主惯性轴
+  fitToScreen(): Promise<void>; // 视口自适应缩放与居中
+}
+```
+
+### 示例：在插件中置入反应机理注释与芳香底物
+```typescript
+export async function activate(ctx: PluginContext) {
+  // 置入底物分子
+  await ctx.canvas.insertSmiles('c1ccc(cc1)C(=O)O');
+
+  // 添加反应产率文本注释
+  ctx.canvas.addText({
+    text: '产率: 94% (ee > 99%)',
+    pos: [350, 180],
+    fontSize: 13,
+    color: '#0284c7',
+    bold: true,
+  });
+
+  // 添加高亮框
+  ctx.canvas.addShape({
+    shape_type: 'rectangle',
+    start_pos: [200, 150],
+    end_pos: [420, 280],
+    stroke_color: '#38bdf8',
+    line_style: 'dashed',
+    line_width: 1.5,
+  });
+
+  // 执行力导向结构一键规范化
+  await ctx.canvas.cleanUp();
+}
+```
+
+---
+
+## 6. 打包发布与本地调试
 
 ### 目录结构标准
 ```

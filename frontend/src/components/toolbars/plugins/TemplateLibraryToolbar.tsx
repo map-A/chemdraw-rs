@@ -113,8 +113,8 @@ export const TemplateLibraryToolbar: React.FC = () => {
     : currentGroup?.items || [];
 
   return (
-    <DockableToolbarFrame toolbarId="templates_plugin" title="领域模板库 (Templates)">
-      <div className="flex flex-col gap-1.5 w-64 text-xs select-none p-0.5">
+    <DockableToolbarFrame toolbarId="templates_plugin" title="领域模板库 (Templates)" defaultWidth={256} minWidth={190}>
+      <div className="flex flex-col gap-1.5 w-full min-w-[190px] text-xs select-none p-0.5">
         {/* Search */}
         <div className="flex items-center gap-1 bg-slate-100 rounded px-1.5 py-0.5 border border-slate-200">
           <Search className="w-3 h-3 text-slate-400 shrink-0" />

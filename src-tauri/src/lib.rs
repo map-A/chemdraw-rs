@@ -210,6 +210,7 @@ fn parse_format(content: String, format: String, start_pos: Option<[f32; 2]>) ->
         "smiles" => chemdraw_rs::chem::smiles_to_molecule(&content, pos),
         "cdxml" => chemdraw_rs::features::cdxml_to_molecule(&content),
         "mol" | "molfile" => chemdraw_rs::features::import_molfile_v2000(&content),
+        "json" => serde_json::from_str::<Molecule>(&content).map_err(|e| format!("JSON 解析失败: {}", e)),
         _ => Err(format!("不支持的文本解析格式: {}", format)),
     }
 }
@@ -220,6 +221,7 @@ fn export_format(mol: Molecule, format: String) -> Result<String, String> {
         "smiles" => Ok(chemdraw_rs::chem::molecule_to_smiles(&mol)),
         "cdxml" => Ok(chemdraw_rs::features::molecule_to_cdxml(&mol)),
         "mol" | "molfile" => Ok(chemdraw_rs::features::export_molfile_v2000(&mol, "Molecule")),
+        "json" => serde_json::to_string_pretty(&mol).map_err(|e| format!("JSON 序列化失败: {}", e)),
         "svg" => {
             let style = chemdraw_rs::chem::ChemicalStyle::default();
             Ok(chemdraw_rs::features::export_to_svg(&mol, &style))
@@ -253,6 +255,7 @@ fn copy_as_format(
         "smiles" => Ok(chemdraw_rs::chem::molecule_to_smiles(&target_mol)),
         "cdxml" => Ok(chemdraw_rs::features::molecule_to_cdxml(&target_mol)),
         "mol" | "molfile" => Ok(chemdraw_rs::features::export_molfile_v2000(&target_mol, "ChemDraw-RS")),
+        "json" => serde_json::to_string_pretty(&target_mol).map_err(|e| format!("JSON 序列化失败: {}", e)),
         "svg" => {
             let style = chemdraw_rs::chem::ChemicalStyle::default();
             Ok(chemdraw_rs::features::export_to_svg(&target_mol, &style))
@@ -473,6 +476,175 @@ fn center_molecule_on_page(
 }
 
 #[tauri::command]
+fn generate_3d_coordinates(mol: Molecule) -> Result<chemdraw_rs::features::Molecule3D, String> {
+    chemdraw_rs::features::generate_3d_coordinates(&mol)
+}
+
+#[tauri::command]
+fn calculate_stoichiometry(
+    mol: Molecule,
+    limiting_scale_mg: Option<f64>,
+    isolated_mg: Option<f64>,
+) -> Result<chemdraw_rs::features::StoichiometryReport, String> {
+    chemdraw_rs::features::analyze_stoichiometry(&mol, limiting_scale_mg, isolated_mg)
+}
+
+#[tauri::command]
+fn validate_structure_detailed(mol: Molecule) -> Vec<chemdraw_rs::features::ChemicalWarningDetail> {
+    chemdraw_rs::features::validate_structure_detailed(&mol)
+}
+
+#[tauri::command]
+fn compute_cad_geometry(
+    mol: Molecule,
+    selected_atoms: Option<Vec<usize>>,
+) -> Result<chemdraw_rs::features::CadGeometryMetrics, String> {
+    chemdraw_rs::features::compute_cad_geometry(&mol, selected_atoms.as_deref())
+}
+
+#[tauri::command]
+fn fit_viewport_to_screen(
+    mol: Molecule,
+    viewport_width: f32,
+    viewport_height: f32,
+    padding: Option<f32>,
+) -> chemdraw_rs::features::ViewportFitResult {
+    chemdraw_rs::features::fit_viewport_to_screen(&mol, viewport_width, viewport_height, padding)
+}
+
+#[tauri::command]
+fn calculate_cad_snapping(
+    cursor_pos: [f32; 2],
+    anchor_pos: Option<[f32; 2]>,
+    grid_size: f32,
+    bond_length: f32,
+) -> chemdraw_rs::features::SnapResult {
+    chemdraw_rs::features::calculate_cad_snapping(cursor_pos, anchor_pos, grid_size, bond_length)
+}
+
+#[tauri::command]
+fn apply_chem_tool_action(
+    mut mol: Molecule,
+    tool: String,
+    pos: [f32; 2],
+    target_atom_id: Option<usize>,
+    target_bond_id: Option<usize>,
+    bond_source_atom_id: Option<usize>,
+) -> Result<Molecule, String> {
+    if tool.starts_with("ring_") {
+        let (num_vertices, is_benzene, radius) = match tool.as_str() {
+            "ring_cyclopropane" => (3, false, 28.0),
+            "ring_cyclobutane" => (4, false, 32.0),
+            "ring_cyclopentane" => (5, false, 38.0),
+            "ring_cyclopentadiene" => (5, false, 38.0),
+            "ring_cyclohexane" => (6, false, 42.0),
+            "ring_benzene" => (6, true, 42.0),
+            "ring_chair" => {
+                let dx = 42.0 * 0.866;
+                let dy = 42.0 * 0.5;
+                let a0 = mol.add_atom(Element::C, [pos[0] - dx, pos[1] - dy * 0.5]);
+                let a1 = mol.add_atom(Element::C, [pos[0] - dx * 0.4, pos[1] - dy * 1.5]);
+                let a2 = mol.add_atom(Element::C, [pos[0] + dx * 0.6, pos[1] - dy * 1.2]);
+                let a3 = mol.add_atom(Element::C, [pos[0] + dx, pos[1] + dy * 0.5]);
+                let a4 = mol.add_atom(Element::C, [pos[0] + dx * 0.4, pos[1] + dy * 1.5]);
+                let a5 = mol.add_atom(Element::C, [pos[0] - dx * 0.6, pos[1] + dy * 1.2]);
+                mol.add_bond(a0, a1, BondType::Single);
+                mol.add_bond(a1, a2, BondType::Single);
+                mol.add_bond(a2, a3, BondType::Single);
+                mol.add_bond(a3, a4, BondType::Single);
+                mol.add_bond(a4, a5, BondType::Single);
+                mol.add_bond(a5, a0, BondType::Single);
+                return Ok(mol);
+            }
+            "ring_cycloheptane" => (7, false, 45.0),
+            "ring_cyclooctane" => (8, false, 48.0),
+            _ => (6, false, 42.0),
+        };
+        let ids = mol.add_ring(pos, num_vertices, is_benzene, radius);
+        if tool == "ring_cyclopentadiene" && ids.len() == 5 {
+            if let Some(b) = mol.find_bond_between(ids[0], ids[1]).map(|b| b.id) {
+                if let Some(bond) = mol.get_bond_mut(b) { bond.bond_type = BondType::Double; }
+            }
+            if let Some(b) = mol.find_bond_between(ids[2], ids[3]).map(|b| b.id) {
+                if let Some(bond) = mol.get_bond_mut(b) { bond.bond_type = BondType::Double; }
+            }
+        }
+        return Ok(mol);
+    }
+
+    if tool.starts_with("atom_") {
+        let sym = tool.trim_start_matches("atom_");
+        let elem = Element::from_symbol(sym)
+            .or_else(|| Element::from_symbol(&sym.to_uppercase()))
+            .unwrap_or(Element::C);
+        if let Some(aid) = target_atom_id {
+            if let Some(atom) = mol.get_atom_mut(aid) {
+                atom.element = elem;
+            }
+        } else {
+            mol.add_atom(elem, pos);
+        }
+        return Ok(mol);
+    }
+
+    if tool.starts_with("bond_") {
+        let bkey = tool.trim_start_matches("bond_");
+        let btype = match bkey {
+            "double" => BondType::Double,
+            "triple" => BondType::Triple,
+            "wedge" => BondType::Wedge,
+            "hash" => BondType::Hash,
+            _ => BondType::Single,
+        };
+        if let Some(bid) = target_bond_id {
+            if let Some(bond) = mol.get_bond_mut(bid) {
+                bond.bond_type = btype;
+            }
+        } else if let Some(src_id) = bond_source_atom_id {
+            if let Some(dst_id) = target_atom_id {
+                if src_id != dst_id {
+                    mol.add_bond(src_id, dst_id, btype);
+                }
+            } else {
+                let new_aid = mol.add_atom(Element::C, pos);
+                mol.add_bond(src_id, new_aid, btype);
+            }
+        } else if let Some(aid) = target_atom_id {
+            let offset_pos = [pos[0] + 35.0, pos[1] - 20.0];
+            let new_aid = mol.add_atom(Element::C, offset_pos);
+            mol.add_bond(aid, new_aid, btype);
+        } else {
+            let new_aid = mol.add_atom(Element::C, pos);
+            let offset_pos = [pos[0] + 35.0, pos[1] - 20.0];
+            let new_aid2 = mol.add_atom(Element::C, offset_pos);
+            mol.add_bond(new_aid, new_aid2, btype);
+        }
+        return Ok(mol);
+    }
+
+    if tool == "eraser" {
+        if let Some(aid) = target_atom_id {
+            mol.remove_atom(aid);
+        } else if let Some(bid) = target_bond_id {
+            mol.remove_bond(bid);
+        }
+        return Ok(mol);
+    }
+
+    if let Some(aid) = target_atom_id {
+        if let Some(atom) = mol.get_atom_mut(aid) {
+            match tool.as_str() {
+                "charge_plus" => { atom.charge = atom.charge.saturating_add(1); }
+                "charge_minus" => { atom.charge = atom.charge.saturating_sub(1); }
+                _ => {}
+            }
+        }
+    }
+
+    Ok(mol)
+}
+
+#[tauri::command]
 fn stamp_functional_group(
     mut mol: Molecule,
     group: String,
@@ -482,7 +654,15 @@ fn stamp_functional_group(
     let pos = center.unwrap_or([300.0, 300.0]);
     let len = bond_length.unwrap_or(40.0);
     let fg = match group.to_lowercase().as_str() {
-        "phenyl" => chemdraw_rs::features::FunctionalGroup::Phenyl,
+        "phenyl" | "ring_benzene" | "benzene" => chemdraw_rs::features::FunctionalGroup::Phenyl,
+        "cyclopropane" | "ring_cyclopropane" => chemdraw_rs::features::FunctionalGroup::Cyclopropane,
+        "cyclobutane" | "ring_cyclobutane" => chemdraw_rs::features::FunctionalGroup::Cyclobutane,
+        "cyclopentane" | "ring_cyclopentane" => chemdraw_rs::features::FunctionalGroup::Cyclopentane,
+        "cyclopentadiene" | "ring_cyclopentadiene" => chemdraw_rs::features::FunctionalGroup::Cyclopentadiene,
+        "cyclohexane" | "ring_cyclohexane" => chemdraw_rs::features::FunctionalGroup::Cyclohexane,
+        "chair" | "ring_chair" => chemdraw_rs::features::FunctionalGroup::Chair,
+        "cycloheptane" | "ring_cycloheptane" => chemdraw_rs::features::FunctionalGroup::Cycloheptane,
+        "cyclooctane" | "ring_cyclooctane" => chemdraw_rs::features::FunctionalGroup::Cyclooctane,
         "tertbutyl" | "tbutyl" => chemdraw_rs::features::FunctionalGroup::TertButyl,
         "carboxyl" => chemdraw_rs::features::FunctionalGroup::Carboxyl,
         "nitro" => chemdraw_rs::features::FunctionalGroup::Nitro,
@@ -755,7 +935,11 @@ fn index_file_in_db(path: &str, name: &str, format: &str, mol: &Molecule) {
         file_hash: hash,
         formula: Some(mol.compute_formula()),
         molecular_weight: Some(mol.compute_molecular_weight()),
-        smiles: Some(chemdraw_rs::chem::molecule_to_smiles(mol)),
+        smiles: if mol.atoms.len() > 3000 {
+            None
+        } else {
+            Some(chemdraw_rs::chem::molecule_to_smiles(mol))
+        },
         inchikey: None,
         atom_count: mol.atoms.len(),
         bond_count: mol.bonds.len(),
@@ -786,9 +970,11 @@ fn save_chemical_file(file_path: String, mol: Molecule, format: String) -> Resul
         .file_name()
         .map(|f| f.to_string_lossy().to_string())
         .unwrap_or_else(|| "unnamed".to_string());
-    index_file_in_db(&file_path, &fname, &format, &mol);
 
-    match format.to_lowercase().as_str() {
+    let final_path_str = path.to_string_lossy().to_string();
+    index_file_in_db(&final_path_str, &fname, &effective_format, &mol);
+
+    let written_len = match effective_format.as_str() {
         "cdxml" => {
             let xml = chemdraw_rs::features::molecule_to_cdxml(&mol);
             std::fs::write(&path, xml.as_bytes()).map_err(|e| format!("写入 CDXML 失败: {}", e))?;
@@ -992,131 +1178,6 @@ fn convert_xcdx_to_format(xcdx_bytes: Vec<u8>, to_format: String) -> Result<Vec<
         "cdx" => chemdraw_rs::features::convert_xcdx_to_cdx(&xcdx_bytes),
         _ => Err(format!("不支持从 XCDX 导出的格式: {}", to_format)),
     }
-}
-
-// -------------------------------------------------------------
-// Database & Vector Storage Tauri Commands
-// -------------------------------------------------------------
-
-#[tauri::command]
-fn db_search_documents(
-    query: String,
-    min_mw: Option<f64>,
-    max_mw: Option<f64>,
-    limit: Option<usize>,
-) -> Result<Vec<DocumentIndexRecord>, String> {
-    let db = get_db()?;
-    db.search_documents(&query, min_mw, max_mw, limit.unwrap_or(50))
-}
-
-#[tauri::command]
-fn db_list_recent_documents(limit: Option<usize>) -> Result<Vec<DocumentIndexRecord>, String> {
-    let db = get_db()?;
-    db.list_recent_documents(limit.unwrap_or(20))
-}
-
-#[tauri::command]
-fn db_delete_document(file_path: String) -> Result<bool, String> {
-    let db = get_db()?;
-    db.delete_document(&file_path)
-}
-
-#[tauri::command]
-fn db_save_session_draft(draft: SessionDraftRecord) -> Result<(), String> {
-    let db = get_db()?;
-    db.save_session_draft(&draft)
-}
-
-#[tauri::command]
-fn db_list_session_drafts() -> Result<Vec<SessionDraftRecord>, String> {
-    let db = get_db()?;
-    db.list_session_drafts()
-}
-
-#[tauri::command]
-fn db_remove_session_draft(doc_id: String) -> Result<bool, String> {
-    let db = get_db()?;
-    db.remove_session_draft(&doc_id)
-}
-
-#[tauri::command]
-fn db_save_custom_template(template: CustomTemplateRecord) -> Result<(), String> {
-    let db = get_db()?;
-    db.save_custom_template(&template)
-}
-
-#[tauri::command]
-fn db_list_custom_templates(category: Option<String>) -> Result<Vec<CustomTemplateRecord>, String> {
-    let db = get_db()?;
-    db.list_custom_templates(category.as_deref())
-}
-
-#[tauri::command]
-fn db_delete_custom_template(id: String) -> Result<bool, String> {
-    let db = get_db()?;
-    db.delete_custom_template(&id)
-}
-
-#[tauri::command]
-async fn vector_upsert_molecule(
-    id: String,
-    smiles: String,
-    formula: String,
-    title: String,
-    vector: Option<Vec<f32>>,
-) -> Result<(), String> {
-    let lance = get_lance().await?;
-    let emb = match vector {
-        Some(v) => v,
-        None => {
-            if let Ok(mol) = chemdraw_rs::chem::smiles_to_molecule(&smiles, [0.0, 0.0]) {
-                compute_chemical_embedding(&mol)
-            } else {
-                vec![0.0f32; 768]
-            }
-        }
-    };
-    let meta = VectorMetadata {
-        smiles,
-        formula,
-        title,
-    };
-    lance.upsert(&id, &emb, meta).await
-}
-
-#[tauri::command]
-async fn vector_search_similar(
-    query_vector: Option<Vec<f32>>,
-    query_smiles: Option<String>,
-    limit: Option<usize>,
-) -> Result<Vec<VectorHit>, String> {
-    let lance = get_lance().await?;
-    let vec = match query_vector {
-        Some(v) => v,
-        None => {
-            if let Some(smi) = query_smiles {
-                if let Ok(mol) = chemdraw_rs::chem::smiles_to_molecule(&smi, [0.0, 0.0]) {
-                    compute_chemical_embedding(&mol)
-                } else {
-                    return Err("无法从 SMILES 生成搜索向量".to_string());
-                }
-            } else {
-                return Err("必须提供 query_vector 或 query_smiles".to_string());
-            }
-        }
-    };
-    lance.search(&vec, limit.unwrap_or(10)).await
-}
-
-#[tauri::command]
-async fn vector_delete(id: String) -> Result<(), String> {
-    let lance = get_lance().await?;
-    lance.delete(&id).await
-}
-
-#[tauri::command]
-fn compute_molecule_embedding(mol: Molecule) -> Vec<f32> {
-    compute_chemical_embedding(&mol)
 }
 
 #[tauri::command]
@@ -1676,6 +1737,7 @@ pub fn run() {
             join_molecule_atoms,
             center_molecule_on_page,
             stamp_functional_group,
+            apply_chem_tool_action,
             load_benchmark_dataset,
             open_folder_dialog,
             open_file_dialog,
@@ -1700,6 +1762,17 @@ pub fn run() {
             vector_search_similar,
             vector_delete,
             compute_molecule_embedding,
+            convert_format_to_xcdx,
+            convert_xcdx_to_format,
+            unpack_plugin_zip,
+            import_plugin_zip_dialog,
+            generate_sample_peptide_plugin_zip,
+            generate_3d_coordinates,
+            calculate_stoichiometry,
+            validate_structure_detailed,
+            compute_cad_geometry,
+            fit_viewport_to_screen,
+            calculate_cad_snapping,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

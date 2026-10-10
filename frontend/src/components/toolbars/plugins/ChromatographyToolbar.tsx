@@ -36,8 +36,8 @@ export const ChromatographyToolbar: React.FC = () => {
   };
 
   return (
-    <DockableToolbarFrame toolbarId="chromatography" title="薄层色谱 TLC (Chromatography)">
-      <div className="flex flex-col gap-2 w-[210px] select-none text-xs p-0.5">
+    <DockableToolbarFrame toolbarId="chromatography" title="薄层色谱 TLC (Chromatography)" defaultWidth={210} minWidth={180}>
+      <div className="flex flex-col gap-2 w-full min-w-[180px] select-none text-xs p-0.5">
         <div className="text-[10px] text-slate-400">
           点击色谱板添加斑点并自动计算 Rf 迁移率:
         </div>

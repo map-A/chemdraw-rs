@@ -1,4 +1,13 @@
-import type { Atom, Bond, ReactionArrow, DrawingBracket, Molecule } from '../types/chem';
+import type {
+  Atom,
+  Bond,
+  ReactionArrow,
+  DrawingBracket,
+  TextAnnotation,
+  DrawingShape,
+  ElementGroup,
+  Molecule,
+} from '../types/chem';
 
 export type ChemOp =
   | { type: 'add_atom'; atom: Atom }
@@ -12,6 +21,16 @@ export type ChemOp =
   | { type: 'remove_arrow'; id: number; prevArrow: ReactionArrow }
   | { type: 'add_bracket'; bracket: DrawingBracket }
   | { type: 'remove_bracket'; id: number; prevBracket: DrawingBracket }
+  | { type: 'add_text'; text: TextAnnotation }
+  | { type: 'remove_text'; id: number; prevText: TextAnnotation }
+  | { type: 'move_texts'; deltas: Array<{ id: number; dx: number; dy: number }> }
+  | { type: 'set_text_prop'; id: number; field: keyof TextAnnotation; prev: any; next: any }
+  | { type: 'add_shape'; shape: DrawingShape }
+  | { type: 'remove_shape'; id: number; prevShape: DrawingShape }
+  | { type: 'move_shapes'; deltas: Array<{ id: number; dx: number; dy: number }> }
+  | { type: 'set_shape_prop'; id: number; field: keyof DrawingShape; prev: any; next: any }
+  | { type: 'add_group'; group: ElementGroup }
+  | { type: 'remove_group'; id: number; prevGroup: ElementGroup }
   | { type: 'set_full_molecule'; prev: Molecule; next: Molecule }
   | { type: 'batch'; ops: ChemOp[] };
 
@@ -46,6 +65,32 @@ export function invertOp(op: ChemOp): ChemOp {
       return { type: 'remove_bracket', id: op.bracket.id, prevBracket: op.bracket };
     case 'remove_bracket':
       return { type: 'add_bracket', bracket: op.prevBracket };
+    case 'add_text':
+      return { type: 'remove_text', id: op.text.id, prevText: op.text };
+    case 'remove_text':
+      return { type: 'add_text', text: op.prevText };
+    case 'move_texts':
+      return {
+        type: 'move_texts',
+        deltas: op.deltas.map(d => ({ id: d.id, dx: -d.dx, dy: -d.dy })),
+      };
+    case 'set_text_prop':
+      return { type: 'set_text_prop', id: op.id, field: op.field, prev: op.next, next: op.prev };
+    case 'add_shape':
+      return { type: 'remove_shape', id: op.shape.id, prevShape: op.shape };
+    case 'remove_shape':
+      return { type: 'add_shape', shape: op.prevShape };
+    case 'move_shapes':
+      return {
+        type: 'move_shapes',
+        deltas: op.deltas.map(d => ({ id: d.id, dx: -d.dx, dy: -d.dy })),
+      };
+    case 'set_shape_prop':
+      return { type: 'set_shape_prop', id: op.id, field: op.field, prev: op.next, next: op.prev };
+    case 'add_group':
+      return { type: 'remove_group', id: op.group.id, prevGroup: op.group };
+    case 'remove_group':
+      return { type: 'add_group', group: op.prevGroup };
     case 'set_full_molecule':
       return { type: 'set_full_molecule', prev: op.next, next: op.prev };
     case 'batch':
@@ -138,6 +183,92 @@ export function applyOp(mol: Molecule, op: ChemOp): Molecule {
       return {
         ...mol,
         brackets: (mol.brackets || []).filter(b => b.id !== op.id),
+      };
+
+    case 'add_text':
+      return {
+        ...mol,
+        texts: [...(mol.texts || []).filter(t => t.id !== op.text.id), op.text],
+      };
+
+    case 'remove_text':
+      return {
+        ...mol,
+        texts: (mol.texts || []).filter(t => t.id !== op.id),
+      };
+
+    case 'move_texts': {
+      const deltaMap = new Map<number, { dx: number; dy: number }>();
+      for (const d of op.deltas) {
+        deltaMap.set(d.id, { dx: d.dx, dy: d.dy });
+      }
+      return {
+        ...mol,
+        texts: (mol.texts || []).map(t => {
+          const d = deltaMap.get(t.id);
+          if (d) {
+            return { ...t, pos: [t.pos[0] + d.dx, t.pos[1] + d.dy] as [number, number] };
+          }
+          return t;
+        }),
+      };
+    }
+
+    case 'set_text_prop':
+      return {
+        ...mol,
+        texts: (mol.texts || []).map(t => (t.id === op.id ? { ...t, [op.field]: op.next } : t)),
+      };
+
+    case 'add_shape':
+      return {
+        ...mol,
+        shapes: [...(mol.shapes || []).filter(s => s.id !== op.shape.id), op.shape],
+      };
+
+    case 'remove_shape':
+      return {
+        ...mol,
+        shapes: (mol.shapes || []).filter(s => s.id !== op.id),
+      };
+
+    case 'move_shapes': {
+      const deltaMap = new Map<number, { dx: number; dy: number }>();
+      for (const d of op.deltas) {
+        deltaMap.set(d.id, { dx: d.dx, dy: d.dy });
+      }
+      return {
+        ...mol,
+        shapes: (mol.shapes || []).map(s => {
+          const d = deltaMap.get(s.id);
+          if (d) {
+            return {
+              ...s,
+              start_pos: [s.start_pos[0] + d.dx, s.start_pos[1] + d.dy] as [number, number],
+              end_pos: [s.end_pos[0] + d.dx, s.end_pos[1] + d.dy] as [number, number],
+            };
+          }
+          return s;
+        }),
+      };
+    }
+
+    case 'set_shape_prop':
+      return {
+        ...mol,
+        shapes: (mol.shapes || []).map(s => (s.id === op.id ? { ...s, [op.field]: op.next } : s)),
+      };
+
+    case 'add_group':
+      return {
+        ...mol,
+        groups: [...(mol.groups || []).filter(g => g.id !== op.group.id), op.group],
+      };
+
+    case 'remove_group':
+      return {
+        ...mol,
+        groups: (mol.groups || []).filter(g => g.id !== op.id),
       };
 
     case 'set_full_molecule':

@@ -59,8 +59,8 @@ export const MarkushQueryToolbar: React.FC = () => {
   };
 
   return (
-    <DockableToolbarFrame toolbarId="markush_query" title="Markush 专利检索工具 (Markush Query)">
-      <div className="flex flex-col gap-2.5 w-[230px] text-xs select-none">
+    <DockableToolbarFrame toolbarId="markush_query" title="Markush 专利检索工具 (Markush Query)" defaultWidth={230} minWidth={190}>
+      <div className="flex flex-col gap-2.5 w-full min-w-[190px] text-xs select-none">
         {/* Banner */}
         <div className="flex items-center gap-1.5 bg-purple-50 border border-purple-200 text-purple-900 rounded p-1.5">
           <Database className="w-3.5 h-3.5 text-purple-600" />

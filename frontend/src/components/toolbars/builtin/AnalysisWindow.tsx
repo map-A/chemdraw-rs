@@ -24,8 +24,8 @@ export const AnalysisWindow: React.FC = () => {
   const hasAtoms = (doc?.molecule.atoms.length ?? 0) > 0;
 
   return (
-    <DockableToolbarFrame toolbarId="analysis_window" title="化学结构分析 (Structure Analysis)">
-      <div className="flex flex-col gap-2.5 w-64 p-1 text-xs select-none">
+    <DockableToolbarFrame toolbarId="analysis_window" title="化学结构分析 (Structure Analysis)" defaultWidth={256} minWidth={200}>
+      <div className="flex flex-col gap-2.5 w-full min-w-[200px] p-1 text-xs select-none">
         {/* Selection Indicator */}
         {stats.is_selection && (
           <div className="px-2 py-1 bg-sky-50 border border-sky-200 rounded text-[11px] text-sky-700 flex items-center justify-between">

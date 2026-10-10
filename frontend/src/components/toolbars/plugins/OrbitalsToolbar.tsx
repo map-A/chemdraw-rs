@@ -28,8 +28,8 @@ export const OrbitalsToolbar: React.FC = () => {
   };
 
   return (
-    <DockableToolbarFrame toolbarId="orbitals" title="原子分子轨道 (Orbitals)">
-      <div className="flex flex-col gap-1.5 w-[190px] select-none p-0.5">
+    <DockableToolbarFrame toolbarId="orbitals" title="原子分子轨道 (Orbitals)" defaultWidth={190} minWidth={150}>
+      <div className="flex flex-col gap-1.5 w-full min-w-[150px] select-none p-0.5">
         <div className="text-[10px] text-slate-400">
           点击置入对应杂化与轨道对称性特征结构:
         </div>

@@ -70,10 +70,12 @@ export const QuickToolbar: React.FC<QuickToolbarProps> = () => {
     <DockableToolbarFrame
       toolbarId="quick"
       title="快捷工具"
+      defaultWidth={isVertical ? 48 : 580}
+      minWidth={isVertical ? 48 : 200}
       className={isVertical ? 'w-auto' : ''}
     >
       <div
-        className={`flex items-center gap-1.5 ${
+        className={`flex items-center gap-1.5 h-fit ${
           isVertical ? 'flex-col items-center' : 'flex-row items-center flex-wrap'
         }`}
       >

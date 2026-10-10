@@ -135,10 +135,7 @@ export const ToolbarHost: React.FC<ToolbarHostProps> = ({ dock, onDragSnapChange
     }
   };
 
-  const matchingToolbarIds = Object.keys(toolbox.toolbars).filter(id => {
-    const tb = toolbox.toolbars[id];
-    return tb && tb.visible && tb.dock === dock;
-  });
+  const matchingToolbarIds = toolbox.getDockOrder(dock);
 
   if (matchingToolbarIds.length === 0) return null;
 

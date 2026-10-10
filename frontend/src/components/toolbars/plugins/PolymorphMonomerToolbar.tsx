@@ -94,7 +94,8 @@ export const PolymorphMonomerToolbar: React.FC<PolymorphMonomerToolbarProps> = (
     <DockableToolbarFrame
       toolbarId="polymorph_monomers"
       title="多肽/多态单体库"
-      className={isVertical ? 'w-[140px]' : 'max-w-[420px]'}
+      defaultWidth={160}
+      minWidth={130}
     >
       <div className="flex flex-col gap-1.5 w-full select-none">
         {/* Search & Filter Header */}

@@ -42,8 +42,8 @@ export const QueryToolsToolbar: React.FC = () => {
   };
 
   return (
-    <DockableToolbarFrame toolbarId="query_tools" title="检索标记 (Query Tools)">
-      <div className="flex flex-col gap-1.5 w-[190px] select-none p-0.5">
+    <DockableToolbarFrame toolbarId="query_tools" title="检索标记 (Query Tools)" defaultWidth={190} minWidth={150}>
+      <div className="flex flex-col gap-1.5 w-full min-w-[150px] select-none p-0.5">
         <div className="text-[10px] text-slate-400">
           点击激活对应检索原子画笔或置入马库什通配符:
         </div>

@@ -167,7 +167,7 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
     }
   };
 
-  const handleSelectTool = (toolId: ChemTool, isDoubleClick = false) => {
+  const handleSelectTool = async (toolId: ChemTool, isDoubleClick = false) => {
     store.setActiveTool(toolId);
     setOpenFlyout(null);
 
@@ -187,10 +187,13 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
         else if (toolId === 'ring_cycloheptane') { sides = 7; radius = 45; }
         else if (toolId === 'ring_cyclooctane') { sides = 8; radius = 48; }
 
-        store.addRing([400, 300], sides, aromatic, radius, toolId, targetDocId);
+        await store.addRing([400, 300], sides, aromatic, radius, toolId, targetDocId);
       } else if (toolId.startsWith('atom_')) {
-        const elem = toolId.replace('atom_', '').toUpperCase() as ElementSymbol;
-        store.addAtom(elem, [400, 300], targetDocId);
+        const handled = await store.applyToolActionWithBackend(toolId, [400, 300], undefined, undefined, undefined, targetDocId);
+        if (!handled) {
+          const elem = toolId.replace('atom_', '').toUpperCase() as ElementSymbol;
+          store.addAtom(elem, [400, 300], targetDocId);
+        }
       }
     }
   };
@@ -209,7 +212,7 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
     return (
       <div className="relative inline-flex flex-shrink-0" key={group.groupId}>
         <button
-          className={`w-7 h-7 relative rounded flex items-center justify-center transition-all border ${
+          className={`w-[27px] h-[27px] relative rounded flex items-center justify-center transition-all border ${
             isGroupActive
               ? 'bg-sky-500 text-white border-sky-600 shadow-inner'
               : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200/90 shadow-2xs'
@@ -280,7 +283,7 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
         onClick={() => handleSelectTool(t.id)}
         onDoubleClick={() => handleSelectTool(t.id, true)}
         title={`${t.label} (双击画布快速放置)`}
-        className={`w-7 h-7 rounded flex items-center justify-center transition-all border shrink-0 ${
+        className={`w-[27px] h-[27px] rounded flex items-center justify-center transition-all border shrink-0 ${
           isActive
             ? 'bg-sky-500 text-white border-sky-600 shadow-inner'
             : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200/90 shadow-2xs'
@@ -295,15 +298,16 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
     <DockableToolbarFrame
       toolbarId="main"
       title="ChemDraw 工具"
-      className={isVertical ? 'w-[78px]' : ''}
+      minWidth={68}
+      contentClassName="p-0.5"
     >
-      <div className={`flex ${isVertical ? 'flex-col items-center gap-1.5' : 'flex-row items-center gap-1.5'}`}>
+      <div className={`flex ${isVertical ? 'flex-col items-center gap-1 w-full h-fit' : 'flex-row items-center gap-1 h-fit'}`}>
         {/* 1. Tool Buttons Grid / Flex Strip */}
         <div
           className={`${
             isVertical
-              ? 'grid grid-cols-2 gap-1 w-full justify-items-center'
-              : 'flex items-center gap-1 shrink-0'
+              ? 'grid grid-cols-[repeat(auto-fill,minmax(27px,1fr))] gap-0.5 w-full justify-items-center h-fit self-start'
+              : 'flex flex-wrap items-center gap-0.5 shrink-0 h-fit'
           }`}
         >
           {FIXED_TOOLS.map(t => renderFixedToolButton(t))}
@@ -321,7 +325,7 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
         </div>
 
         {isVertical ? (
-          <div className="w-full h-px bg-slate-200 my-1" />
+          <div className="w-full h-px bg-slate-200 my-0.5 shrink-0" />
         ) : (
           <span className="w-px h-5 bg-slate-200 mx-0.5 shrink-0" />
         )}
@@ -330,8 +334,8 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
         <div
           className={`${
             isVertical
-              ? 'grid grid-cols-2 gap-1 w-full justify-items-center'
-              : 'flex items-center gap-1 shrink-0'
+              ? 'grid grid-cols-[repeat(auto-fill,minmax(27px,1fr))] gap-0.5 w-full justify-items-center h-fit self-start'
+              : 'flex flex-wrap items-center gap-0.5 shrink-0 h-fit'
           }`}
         >
           {ELEMENTS.map(elem => {
@@ -343,7 +347,7 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
                 onClick={() => handleSelectTool(toolId)}
                 onDoubleClick={() => handleSelectTool(toolId, true)}
                 title={`元素: ${elem} (双击画布添加原子)`}
-                className={`w-7 h-7 rounded font-mono font-bold text-xs flex items-center justify-center transition-all border shrink-0 ${
+                className={`w-[27px] h-[27px] rounded font-mono font-bold text-xs flex items-center justify-center transition-all border shrink-0 ${
                   isActive
                     ? 'bg-sky-500 text-white border-sky-600 shadow-inner'
                     : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200/90 shadow-2xs'

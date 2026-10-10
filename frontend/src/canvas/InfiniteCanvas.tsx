@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { useMoleculeStore } from '../store/moleculeStore';
-import type { Atom, Bond, ElementSymbol, BondType, ReactionArrow, DrawingBracket } from '../types/chem';
+import type { Atom, Bond, ElementSymbol, BondType, ReactionArrow, DrawingBracket, TextAnnotation, DrawingShape } from '../types/chem';
 import { createWgpuChemRenderer, packMoleculeForGpu } from './WgpuChemBridge';
 import type { WgpuChemCanvas } from '../wasm/chem-render/chem_render';
 import { getElement, getElementColor } from '../constants/periodicTable';
@@ -422,6 +422,108 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     ctx.restore();
   };
 
+  // Helper to draw DrawingShape on canvas
+  const drawShape = (
+    ctx: CanvasRenderingContext2D,
+    shape: DrawingShape,
+    isSelected = false
+  ) => {
+    ctx.save();
+    ctx.strokeStyle = shape.stroke_color || '#0f172a';
+    ctx.lineWidth = shape.line_width || 1.5;
+    if (shape.line_style === 'dashed') {
+      ctx.setLineDash([6, 4]);
+    } else if (shape.line_style === 'dotted') {
+      ctx.setLineDash([2, 2]);
+    } else {
+      ctx.setLineDash([]);
+    }
+    if (shape.fill_color) {
+      ctx.fillStyle = shape.fill_color;
+    }
+
+    const [x1, y1] = shape.start_pos;
+    const [x2, y2] = shape.end_pos;
+    const minX = Math.min(x1, x2);
+    const minY = Math.min(y1, y2);
+    const w = Math.abs(x2 - x1);
+    const h = Math.abs(y2 - y1);
+
+    ctx.beginPath();
+    switch (shape.shape_type) {
+      case 'rectangle': {
+        if (shape.fill_color) ctx.fillRect(minX, minY, w, h);
+        ctx.strokeRect(minX, minY, w, h);
+        break;
+      }
+      case 'oval': {
+        const cx = (x1 + x2) / 2;
+        const cy = (y1 + y2) / 2;
+        const rx = Math.max(1, w / 2);
+        const ry = Math.max(1, h / 2);
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        if (shape.fill_color) ctx.fill();
+        ctx.stroke();
+        break;
+      }
+      case 'line': {
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        break;
+      }
+      default: {
+        if (shape.fill_color) ctx.fillRect(minX, minY, w, h);
+        ctx.strokeRect(minX, minY, w, h);
+        break;
+      }
+    }
+
+    if (isSelected) {
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 2]);
+      ctx.strokeRect(minX - 3, minY - 3, w + 6, h + 6);
+    }
+    ctx.restore();
+  };
+
+  // Helper to draw TextAnnotation on canvas
+  const drawTextAnnotation = (
+    ctx: CanvasRenderingContext2D,
+    txt: TextAnnotation,
+    isSelected = false
+  ) => {
+    ctx.save();
+    const fontBold = txt.bold ? 'bold ' : '';
+    const fontItalic = txt.italic ? 'italic ' : '';
+    const fontSize = txt.fontSize || 14;
+    const fontFam = txt.fontFamily || 'Arial';
+    ctx.font = `${fontItalic}${fontBold}${fontSize}px ${fontFam}, -apple-system, sans-serif`;
+    ctx.fillStyle = txt.color || '#0f172a';
+    ctx.textAlign = (txt.alignment as CanvasTextAlign) || 'left';
+    ctx.textBaseline = 'top';
+
+    const lines = txt.text.split('\n');
+    let maxWidth = 0;
+    const lineHeight = fontSize * 1.3;
+    lines.forEach((line, i) => {
+      const metrics = ctx.measureText(line);
+      if (metrics.width > maxWidth) maxWidth = metrics.width;
+      ctx.fillText(line, txt.pos[0], txt.pos[1] + i * lineHeight);
+    });
+
+    if (isSelected) {
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 2]);
+      const totalH = lines.length * lineHeight;
+      const offsetX = txt.alignment === 'center' ? -maxWidth / 2 : txt.alignment === 'right' ? -maxWidth : 0;
+      ctx.strokeRect(txt.pos[0] + offsetX - 3, txt.pos[1] - 3, maxWidth + 6, totalH + 6);
+    }
+    ctx.restore();
+  };
+
   // Ghost ring outline preview when ring tool is active
   const drawGhostRing = (
     ctx: CanvasRenderingContext2D,
@@ -590,6 +692,22 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     }
     if (dragBracket) {
       drawBracket(ctx, dragBracket.start, dragBracket.current, dragBracket.type, undefined, true);
+    }
+
+    // 3.1. Render Drawing Shapes (CAD shapes: rectangles, circles, lines)
+    if (mol.shapes) {
+      for (const shape of mol.shapes) {
+        const isSelected = targetDoc.selectedShapeIds.has(shape.id);
+        drawShape(ctx, shape, isSelected);
+      }
+    }
+
+    // 3.2. Render Text Annotations
+    if (mol.texts) {
+      for (const txt of mol.texts) {
+        const isSelected = targetDoc.selectedTextIds.has(txt.id);
+        drawTextAnnotation(ctx, txt, isSelected);
+      }
     }
 
     // 4. Render Bonds (fallback to 2D canvas if WGPU is inactive)
@@ -1115,6 +1233,9 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       } else {
         if (isElement) {
           store.addAtom(normalizedElem, [Math.round(inlineEditor.wx), Math.round(inlineEditor.wy)], targetDocId);
+        } else if (trimmed.includes(' ') || trimmed.length > 5 || trimmed.includes(':') || trimmed.includes('%')) {
+          // Freeform text note / caption
+          store.addTextAnnotation({ text: trimmed, pos: [Math.round(inlineEditor.wx), Math.round(inlineEditor.wy)] }, targetDocId);
         } else {
           const newId = store.addAtom('C', [Math.round(inlineEditor.wx), Math.round(inlineEditor.wy)], targetDocId);
           const mol = store.getMolecule(targetDocId);
@@ -1128,7 +1249,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   };
 
   // Mouse Handlers
-  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handleMouseDown = async (e: React.MouseEvent<HTMLCanvasElement>) => {
     const targetDocId = docId || store.activeDocId;
     if (store.activeDocId !== targetDocId) {
       store.setActiveDocument(targetDocId);
@@ -1222,7 +1343,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       return;
     }
 
-    // Instantly stamp ring on click!
+    // Instantly stamp ring on click via Rust backend
     if (store.activeTool.startsWith('ring_')) {
       let sides = 6;
       let aromatic = false;
@@ -1238,7 +1359,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       else if (tool === 'ring_cyclooctane') { sides = 8; radius = 48; }
       else if (tool === 'ring_cyclopentadiene') { sides = 5; radius = 38; }
 
-      store.addRing([Math.round(wx), Math.round(wy)], sides, aromatic, radius, tool, targetDocId);
+      await store.addRing([Math.round(wx), Math.round(wy)], sides, aromatic, radius, tool, targetDocId);
       render();
       return;
     }
@@ -1266,32 +1387,35 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       store.activeTool === 'delta_minus'
     ) {
       if (hitAtom) {
-        const mol = store.getMolecule(targetDocId);
-        const updated = mol.atoms.map(a => {
-          if (a.id !== hitAtom.id) return a;
-          if (store.activeTool === 'charge_plus') return { ...a, charge: a.charge + 1 };
-          if (store.activeTool === 'charge_minus') return { ...a, charge: a.charge - 1 };
-          if (store.activeTool === 'delta_plus') {
-            return {
-              ...a,
-              partial_charge: a.partial_charge === 'delta_plus' ? undefined : ('delta_plus' as const),
-            };
-          }
-          if (store.activeTool === 'delta_minus') {
-            return {
-              ...a,
-              partial_charge: a.partial_charge === 'delta_minus' ? undefined : ('delta_minus' as const),
-            };
-          }
-          if (store.activeTool === 'radical') {
-            return { ...a, has_radical: !a.has_radical };
-          }
-          if (store.activeTool === 'lone_pair') {
-            return { ...a, has_lone_pair: !a.has_lone_pair };
-          }
-          return a;
-        });
-        store.setMolecule({ ...mol, atoms: updated }, true, targetDocId);
+        const handled = await store.applyToolActionWithBackend(store.activeTool, [wx, wy], hitAtom.id, undefined, undefined, targetDocId);
+        if (!handled) {
+          const mol = store.getMolecule(targetDocId);
+          const updated = mol.atoms.map(a => {
+            if (a.id !== hitAtom.id) return a;
+            if (store.activeTool === 'charge_plus') return { ...a, charge: a.charge + 1 };
+            if (store.activeTool === 'charge_minus') return { ...a, charge: a.charge - 1 };
+            if (store.activeTool === 'delta_plus') {
+              return {
+                ...a,
+                partial_charge: a.partial_charge === 'delta_plus' ? undefined : ('delta_plus' as const),
+              };
+            }
+            if (store.activeTool === 'delta_minus') {
+              return {
+                ...a,
+                partial_charge: a.partial_charge === 'delta_minus' ? undefined : ('delta_minus' as const),
+              };
+            }
+            if (store.activeTool === 'radical') {
+              return { ...a, has_radical: !a.has_radical };
+            }
+            if (store.activeTool === 'lone_pair') {
+              return { ...a, has_lone_pair: !a.has_lone_pair };
+            }
+            return a;
+          });
+          store.setMolecule({ ...mol, atoms: updated }, true, targetDocId);
+        }
         render();
       }
       return;
@@ -1299,14 +1423,17 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
 
     // Atom elements
     if (store.activeTool.startsWith('atom_')) {
-      const raw = store.activeTool.replace('atom_', '');
-      const elem = (getElement(raw)?.symbol || (raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase())) as ElementSymbol;
-      if (hitAtom) {
-        const mol = store.getMolecule(targetDocId);
-        const updated = mol.atoms.map(a => (a.id === hitAtom.id ? { ...a, element: elem } : a));
-        store.setMolecule({ ...mol, atoms: updated }, true, targetDocId);
-      } else {
-        store.addAtom(elem, [Math.round(wx), Math.round(wy)], targetDocId);
+      const handled = await store.applyToolActionWithBackend(store.activeTool, [Math.round(wx), Math.round(wy)], hitAtom?.id, undefined, undefined, targetDocId);
+      if (!handled) {
+        const raw = store.activeTool.replace('atom_', '');
+        const elem = (getElement(raw)?.symbol || (raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase())) as ElementSymbol;
+        if (hitAtom) {
+          const mol = store.getMolecule(targetDocId);
+          const updated = mol.atoms.map(a => (a.id === hitAtom.id ? { ...a, element: elem } : a));
+          store.setMolecule({ ...mol, atoms: updated }, true, targetDocId);
+        } else {
+          store.addAtom(elem, [Math.round(wx), Math.round(wy)], targetDocId);
+        }
       }
       render();
       return;
@@ -1331,9 +1458,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         setDragStartAtom(hitAtom.id);
         setDragCurrentPos([wx, wy]);
       } else if (hitBond) {
-        const mol = store.getMolecule(targetDocId);
-        const updated = mol.bonds.map(b => (b.id === hitBond.id ? { ...b, bond_type: bType } : b));
-        store.setMolecule({ ...mol, bonds: updated }, true, targetDocId);
+        const handled = await store.applyToolActionWithBackend(store.activeTool, [wx, wy], undefined, hitBond.id, undefined, targetDocId);
+        if (!handled) {
+          const mol = store.getMolecule(targetDocId);
+          const updated = mol.bonds.map(b => (b.id === hitBond.id ? { ...b, bond_type: bType } : b));
+          store.setMolecule({ ...mol, bonds: updated }, true, targetDocId);
+        }
         render();
       } else {
         const newAtomId = store.addAtom('C', [Math.round(wx), Math.round(wy)], targetDocId);
@@ -1411,7 +1541,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     render();
   };
 
-  const handleMouseUp = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handleMouseUp = async (e: React.MouseEvent<HTMLCanvasElement>) => {
     const targetDocId = docId || store.activeDocId;
     if (isPanning) {
       setIsPanning(false);
@@ -1462,7 +1592,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         .filter(b => selectedAtoms.includes(b.source) && selectedAtoms.includes(b.target))
         .map(b => b.id);
 
-      store.setSelection(selectedAtoms, selectedBonds, targetDocId);
+      store.setSelection(selectedAtoms, selectedBonds, [], [], [], [], targetDocId);
       setMarqueeBox(null);
       render();
       return;
@@ -1491,10 +1621,16 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       else if (bKey === 'hollow_wedge') bType = 'HollowWedge';
 
       if (hitAtom && hitAtom.id !== dragStartAtom) {
-        store.addBond(dragStartAtom, hitAtom.id, bType, targetDocId);
+        const handled = await store.applyToolActionWithBackend(store.activeTool, [Math.round(wx), Math.round(wy)], hitAtom.id, undefined, dragStartAtom, targetDocId);
+        if (!handled) {
+          store.addBond(dragStartAtom, hitAtom.id, bType, targetDocId);
+        }
       } else if (!hitAtom) {
-        const targetAtomId = store.addAtom('C', [Math.round(wx), Math.round(wy)], targetDocId);
-        store.addBond(dragStartAtom, targetAtomId, bType, targetDocId);
+        const handled = await store.applyToolActionWithBackend(store.activeTool, [Math.round(wx), Math.round(wy)], undefined, undefined, dragStartAtom, targetDocId);
+        if (!handled) {
+          const targetAtomId = store.addAtom('C', [Math.round(wx), Math.round(wy)], targetDocId);
+          store.addBond(dragStartAtom, targetAtomId, bType, targetDocId);
+        }
       }
 
       setDragStartAtom(null);
@@ -1726,10 +1862,10 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
             onClick={() => {
               const targetDocId = docId || store.activeDocId;
               if (contextMenu.targetAtomId) {
-                store.setSelection([contextMenu.targetAtomId], [], targetDocId);
+                store.setSelection([contextMenu.targetAtomId], [], [], [], [], [], targetDocId);
                 store.deleteSelected(targetDocId);
               } else if (contextMenu.targetBondId) {
-                store.setSelection([], [contextMenu.targetBondId], targetDocId);
+                store.setSelection([], [contextMenu.targetBondId], [], [], [], [], targetDocId);
                 store.deleteSelected(targetDocId);
               }
               setContextMenu({ visible: false, x: 0, y: 0 });

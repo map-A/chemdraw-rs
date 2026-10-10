@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useToolboxStore, type DockPosition } from '../../store/toolboxStore';
 import { toolbarDragManager, useToolbarDrag } from '../../store/toolbarDragStore';
 import {
@@ -8,6 +9,8 @@ import {
   PanelBottom,
   PanelLeft,
   PanelRight,
+  ChevronDown,
+  ChevronUp,
   X,
 } from 'lucide-react';
 
@@ -26,7 +29,37 @@ export interface DockableToolbarFrameProps {
   onDragSnapChange?: any;
   className?: string;
   contentClassName?: string;
+  defaultWidth?: number;
+  minWidth?: number;
+  minHeight?: number;
 }
+
+export const TOOLBAR_MIN_WIDTHS: Record<string, number> = {
+  main: 68,
+  quick: 200,
+  helm: 190,
+  biodraw: 180,
+  chromatography: 210,
+  orbitals: 170,
+  query_tools: 190,
+  accessories: 180,
+  templates_plugin: 220,
+  markush_query: 220,
+  analysis_window: 240,
+  properties_window: 230,
+  info_window: 200,
+  periodic_table_window: 230,
+  character_map_window: 160,
+  chem3d_window: 230,
+  stoichiometry_window: 260,
+  text: 210,
+  object: 210,
+  colors: 200,
+  curves: 200,
+  arrows: 140,
+  fragments: 160,
+  polymorph_monomers: 160,
+};
 
 export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
   toolbarId,
@@ -34,12 +67,16 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
   children,
   className = '',
   contentClassName = '',
+  defaultWidth,
+  minWidth,
+  minHeight,
 }) => {
   const toolbox = useToolboxStore();
   const dragSession = useToolbarDrag();
   const toolbar = toolbox.getToolbar(toolbarId);
 
   const [isDockMenuOpen, setIsDockMenuOpen] = useState(false);
+  const [isResizing, setIsResizing] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const dockMenuRef = useRef<HTMLDivElement>(null);
 
@@ -56,9 +93,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [isDockMenuOpen]);
 
-  const isCurrentDragging = dragSession?.toolbarId === toolbarId;
-
-  // Unified Drag Start
+  // Unified Drag Start for Moving / Snapping
   const handleDragStart = (e: React.MouseEvent) => {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -76,59 +111,229 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
       e.clientX,
       e.clientY,
       frameRect.left,
-      frameRect.top
+      frameRect.top,
+      toolbar?.dock ?? 'floating'
     );
+  };
+
+  const effectiveMinWidth = Math.max(
+    minWidth ?? defaultWidth ?? TOOLBAR_MIN_WIDTHS[toolbarId] ?? 160,
+    68
+  );
+  const width = toolbar?.size?.width ?? defaultWidth ?? (toolbarId === 'main' ? 68 : effectiveMinWidth);
+  const height = toolbar?.size?.height;
+
+  // Resize handler for East, South, West, North, South-East, and South-West borders
+  const handleResizeStart = (
+    e: React.MouseEvent,
+    direction: 'e' | 'w' | 's' | 'n' | 'se' | 'sw'
+  ) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const frameElem = frameRef.current;
+    if (!frameElem) return;
+    const startRect = frameElem.getBoundingClientRect();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startW = startRect.width;
+    const startH = startRect.height;
+
+    // Helper to calculate natural snug content height needed by title bar + inner body
+    const getSnugContentHeight = () => {
+      const titleBar = frameElem.firstElementChild as HTMLElement | null;
+      const bodyElem = frameElem.children[1] as HTMLElement | null;
+      const titleH = titleBar?.offsetHeight ?? 28;
+      const bodyH = bodyElem?.scrollHeight ?? bodyElem?.offsetHeight ?? 30;
+      return Math.max(minHeight ?? 36, titleH + bodyH + 4);
+    };
+
+    setIsResizing(true);
+    const cursor =
+      direction === 'e' || direction === 'w'
+        ? 'ew-resize'
+        : direction === 's' || direction === 'n'
+        ? 'ns-resize'
+        : direction === 'sw'
+        ? 'nesw-resize'
+        : 'nwse-resize';
+    document.body.style.cursor = cursor;
+    document.body.style.userSelect = 'none';
+
+    let lastW = startW;
+    let lastH = startH;
+
+    const handleMouseMove = (ev: MouseEvent) => {
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+
+      if (direction === 'e' || direction === 'se') {
+        lastW = Math.max(effectiveMinWidth, Math.min(window.innerWidth - startRect.left - 10, startW + dx));
+        frameElem.style.width = `${lastW}px`;
+        // When widening/narrowing, let height adapt naturally to column reflow
+        if (direction === 'e') {
+          frameElem.style.height = 'auto';
+        }
+      } else if (direction === 'w') {
+        // Dragging left on a right-docked toolbar increases width
+        lastW = Math.max(effectiveMinWidth, Math.min(startRect.right - 10, startW - dx));
+        frameElem.style.width = `${lastW}px`;
+        frameElem.style.height = 'auto';
+      } else if (direction === 'sw') {
+        lastW = Math.max(effectiveMinWidth, Math.min(startRect.right - 10, startW - dx));
+        frameElem.style.width = `${lastW}px`;
+      }
+
+      if (direction === 's' || direction === 'se' || direction === 'sw') {
+        // Height can shrink upwards smoothly down to snug content height (removes dead blank space)
+        const curNaturalH = getSnugContentHeight();
+        const clampedH = Math.max(curNaturalH, Math.min(window.innerHeight - startRect.top - 10, startH + dy));
+        lastH = clampedH;
+        frameElem.style.height = `${lastH}px`;
+      } else if (direction === 'n') {
+        const curNaturalH = getSnugContentHeight();
+        const clampedH = Math.max(curNaturalH, Math.min(startRect.bottom - 10, startH - dy));
+        lastH = clampedH;
+        frameElem.style.height = `${lastH}px`;
+      }
+    };
+
+    const handleMouseUp = () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      setIsResizing(false);
+
+      if (direction === 'e' || direction === 'w') {
+        // Column reflow: save width, and reset height so it wraps snugly with 0 bottom blank space
+        toolbox.resetToolbarSize(toolbarId, 'height');
+        toolbox.setToolbarSize(toolbarId, { width: Math.round(lastW) });
+        if (frameElem) frameElem.style.height = 'auto';
+      } else if (direction === 's' || direction === 'n') {
+        const curNaturalH = getSnugContentHeight();
+        // Snapped tightly to content? Leave height as 'auto' for perfect adaptive snug fit
+        if (Math.abs(lastH - curNaturalH) <= 6 || lastH <= curNaturalH) {
+          toolbox.resetToolbarSize(toolbarId, 'height');
+          if (frameElem) frameElem.style.height = 'auto';
+        } else {
+          toolbox.setToolbarSize(toolbarId, { height: Math.round(lastH) });
+        }
+      } else if (direction === 'se' || direction === 'sw') {
+        const curNaturalH = getSnugContentHeight();
+        if (Math.abs(lastH - curNaturalH) <= 6 || lastH <= curNaturalH) {
+          toolbox.resetToolbarSize(toolbarId, 'height');
+          toolbox.setToolbarSize(toolbarId, { width: Math.round(lastW) });
+          if (frameElem) frameElem.style.height = 'auto';
+        } else {
+          toolbox.setToolbarSize(toolbarId, { width: Math.round(lastW), height: Math.round(lastH) });
+        }
+      }
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+  };
+
+  const handleResetWidth = () => {
+    toolbox.resetToolbarSize(toolbarId, 'width');
+    if (frameRef.current) {
+      frameRef.current.style.width = `${effectiveMinWidth}px`;
+    }
+  };
+
+  const handleResetHeight = () => {
+    toolbox.resetToolbarSize(toolbarId, 'height');
+    if (frameRef.current) {
+      frameRef.current.style.height = 'auto';
+    }
   };
 
   if (!toolbar?.visible) return null;
 
   const dock = toolbar.dock;
   const isFloating = dock === 'floating';
+  const isCurrentDragging = dragSession?.toolbarId === toolbarId;
+  const isCollapsed = Boolean(toolbar?.collapsed);
 
-  return (
+  // Dynamic floating z-index derived from order in floating stack
+  const floatingStackIndex = isFloating
+    ? (toolbox.dockOrder['floating']?.indexOf(toolbarId) ?? 0)
+    : 0;
+  const currentZIndex = isCurrentDragging ? 100 : 40 + Math.max(0, floatingStackIndex);
+
+  // Live coordinates during drag, or saved coordinates when resting
+  const posX = isCurrentDragging && dragSession ? dragSession.x : toolbar.pos.x;
+  const posY = isCurrentDragging && dragSession ? dragSession.y : toolbar.pos.y;
+
+  const frameContent = (
     <div
       ref={frameRef}
       data-toolbar-id={toolbarId}
-      style={
-        isFloating
+      onMouseDown={() => {
+        if (isFloating) {
+          toolbox.bringToFront(toolbarId);
+        }
+      }}
+      style={{
+        ...(isFloating || isCurrentDragging
           ? {
-              left: `${toolbar.pos.x}px`,
-              top: `${toolbar.pos.y}px`,
+              left: `${posX}px`,
+              top: `${posY}px`,
+              position: 'absolute',
+              zIndex: currentZIndex,
             }
-          : undefined
-      }
-      className={`shrink-0 rounded-lg border border-slate-200/90 bg-white shadow-2xs select-none transition-shadow ${
-        isFloating
-          ? 'absolute z-40 shadow-xl border-slate-300/90 bg-white/95 backdrop-blur-md max-h-[85vh] overflow-y-auto'
-          : 'h-auto w-auto max-w-full'
+          : {}),
+        width: width ? `${width}px` : undefined,
+        height: isCollapsed ? 'auto' : (height ? `${height}px` : 'auto'),
+        minWidth: `${effectiveMinWidth}px`,
+        minHeight: isCollapsed ? undefined : (minHeight ? `${minHeight}px` : undefined),
+      }}
+      className={`shrink-0 rounded-lg border border-slate-200/90 bg-white shadow-2xs select-none transition-shadow relative flex flex-col ${
+        isFloating || isCurrentDragging
+          ? 'absolute shadow-xl border-slate-300/90 bg-white/95 backdrop-blur-md max-h-[92vh] pointer-events-auto'
+          : 'max-w-full'
       } ${
         isCurrentDragging
-          ? 'opacity-35 ring-2 ring-sky-400 ring-dashed pointer-events-none'
+          ? 'ring-2 ring-sky-500 shadow-2xl opacity-95 scale-[1.01] pointer-events-none'
           : 'hover:shadow-sm'
-      } ${className}`}
+      } ${isResizing ? 'ring-2 ring-sky-400/50' : ''} ${className}`}
     >
       {/* Unified Micro-Grip Header Strip */}
       <div
-        className="flex items-center justify-between bg-slate-50/95 border-b border-slate-100 px-1.5 py-0.5 text-slate-500 rounded-t-lg select-none"
-        ref={dockMenuRef}
+        onMouseDown={handleDragStart}
+        onDoubleClick={() =>
+          toolbox.setToolbarDock(toolbarId, dock === 'floating' ? 'top' : 'floating')
+        }
+        className="flex items-center justify-between bg-slate-50/95 border-b border-slate-100 px-1 py-0.5 text-slate-500 rounded-t-lg select-none min-h-[22px] shrink-0 cursor-grab active:cursor-grabbing hover:bg-slate-100/90 transition-colors"
       >
         {/* Micro-Grip Drag Handle */}
-        <div
-          onMouseDown={handleDragStart}
-          onDoubleClick={() =>
-            toolbox.setToolbarDock(toolbarId, dock === 'floating' ? 'top' : 'floating')
-          }
-          className="flex items-center gap-1 cursor-grab active:cursor-grabbing flex-1 truncate pr-1 hover:text-slate-800 transition-colors"
-          title={`拖拽移动: ${title} (周围边缘磁贴吸附 / 自由浮动，双击切换)`}
-        >
+        <div className="flex items-center gap-0.5 flex-1 min-w-0 pr-0.5 pointer-events-none">
           <GripVertical className="w-3.5 h-3.5 text-slate-400 shrink-0 hover:text-sky-600" />
-          <span className="text-[11px] font-semibold text-slate-700 truncate tracking-tight">
+          <span className="text-[10px] font-semibold text-slate-700 truncate tracking-tight">
             {title}
           </span>
         </div>
 
-        {/* Dock Switcher & Close Buttons */}
-        <div className="flex items-center gap-0.5 shrink-0">
+        {/* Dock Switcher, Collapse & Close Buttons */}
+        <div
+          onMouseDown={e => e.stopPropagation()}
+          className="flex items-center gap-0.5 shrink-0 relative pointer-events-auto"
+        >
+          {/* Fold / Collapse Button */}
+          <button
+            onClick={() => toolbox.toggleCollapse(toolbarId)}
+            className="p-0.5 hover:bg-slate-200/70 rounded text-slate-400 hover:text-slate-700 transition-colors"
+            title={isCollapsed ? '展开工具栏内容' : '折叠收起工具栏'}
+          >
+            {isCollapsed ? (
+              <ChevronDown className="w-3 h-3 text-sky-600" />
+            ) : (
+              <ChevronUp className="w-3 h-3" />
+            )}
+          </button>
+
           <button
             onClick={() => setIsDockMenuOpen(prev => !prev)}
             className="p-0.5 hover:bg-slate-200/70 rounded text-slate-400 hover:text-slate-700 transition-colors"
@@ -151,7 +356,10 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
 
           {/* Dock Direction Picker Popup */}
           {isDockMenuOpen && (
-            <div className="absolute top-full right-0 mt-1 w-32 bg-white rounded-lg shadow-xl border border-slate-200 py-1 z-50 text-xs text-slate-700">
+            <div
+              ref={dockMenuRef}
+              className="absolute top-full right-0 mt-1 w-32 bg-white rounded-lg shadow-xl border border-slate-200 py-1 z-50 text-xs text-slate-700"
+            >
               <button
                 onClick={() => {
                   toolbox.setToolbarDock(toolbarId, 'top');
@@ -218,10 +426,119 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
         </div>
       </div>
 
-      {/* Tile Body: Compact Windows 8 Tile Flow */}
-      <div className={`p-1 ${contentClassName}`}>
-        {children}
-      </div>
+      {/* Tile Body */}
+      {!isCollapsed && (
+        <div className={`p-1 w-full overflow-y-auto max-h-[calc(92vh-32px)] ${contentClassName}`}>
+          {children}
+        </div>
+      )}
+
+      {/* Unified 2D Resize Handles for Both Floating & Embedded Toolbars */}
+      {!isCollapsed && (
+        <>
+          {/* 1. Horizontal Width Handle (Left edge for right dock, Right edge for all others) */}
+          {dock === 'right' ? (
+            <div
+              onMouseDown={e => handleResizeStart(e, 'w')}
+              onDoubleClick={handleResetWidth}
+              className="absolute top-0 -left-1 w-2.5 h-full cursor-ew-resize group z-20"
+              title="向左拖拽调节宽度 (双击恢复自适应宽度)"
+            >
+              <div className="h-full w-1 mr-auto bg-transparent group-hover:bg-sky-400/60 group-active:bg-sky-500 rounded-l transition-colors" />
+            </div>
+          ) : (
+            <div
+              onMouseDown={e => handleResizeStart(e, 'e')}
+              onDoubleClick={handleResetWidth}
+              className="absolute top-0 -right-1 w-2.5 h-full cursor-ew-resize group z-20"
+              title="向右拖拽调节宽度 / 列数 (双击恢复自适应宽度)"
+            >
+              <div className="h-full w-1 ml-auto bg-transparent group-hover:bg-sky-400/60 group-active:bg-sky-500 rounded-r transition-colors" />
+            </div>
+          )}
+
+          {/* 2. Vertical Height Handle (Top edge for bottom dock, Bottom edge for all others) */}
+          {dock === 'bottom' ? (
+            <div
+              onMouseDown={e => handleResizeStart(e, 'n')}
+              onDoubleClick={handleResetHeight}
+              className="absolute -top-1 left-0 right-0 h-2.5 cursor-ns-resize group z-20"
+              title="向上拖拽调节高度 (双击适应内容高度)"
+            >
+              <div className="w-full h-1 mb-auto bg-transparent group-hover:bg-sky-400/60 group-active:bg-sky-500 rounded-t transition-colors" />
+            </div>
+          ) : (
+            <div
+              onMouseDown={e => handleResizeStart(e, 's')}
+              onDoubleClick={handleResetHeight}
+              className="absolute -bottom-1 left-0 right-0 h-2.5 cursor-ns-resize group z-20"
+              title="向下/向上拖拽调节高度 (双击适应内容高度)"
+            >
+              <div className="w-full h-1 mt-auto bg-transparent group-hover:bg-sky-400/60 group-active:bg-sky-500 rounded-b transition-colors" />
+            </div>
+          )}
+
+          {/* 3. 2D Corner Grip Handle (Bottom-left for right dock, Bottom-right for all others) */}
+          {dock === 'right' ? (
+            <div
+              onMouseDown={e => handleResizeStart(e, 'sw')}
+              onDoubleClick={() => {
+                handleResetWidth();
+                handleResetHeight();
+              }}
+              className="absolute -bottom-1 -left-1 w-4 h-4 cursor-nesw-resize flex items-end justify-start p-0.5 text-slate-300 hover:text-sky-600 active:text-sky-700 transition-colors z-30 select-none group"
+              title="自由拖拽工具栏大小 (双击恢复自适应布局)"
+            >
+              <svg className="w-2.5 h-2.5 drop-shadow-xs" viewBox="0 0 6 6" fill="currentColor">
+                <circle cx="1" cy="5" r="0.75" />
+                <circle cx="1" cy="2.5" r="0.75" />
+                <circle cx="3.5" cy="5" r="0.75" />
+              </svg>
+            </div>
+          ) : (
+            <div
+              onMouseDown={e => handleResizeStart(e, 'se')}
+              onDoubleClick={() => {
+                handleResetWidth();
+                handleResetHeight();
+              }}
+              className="absolute -bottom-1 -right-1 w-4 h-4 cursor-nwse-resize flex items-end justify-end p-0.5 text-slate-300 hover:text-sky-600 active:text-sky-700 transition-colors z-30 select-none group"
+              title="自由拖拽工具栏大小 (双击恢复自适应布局)"
+            >
+              <svg className="w-2.5 h-2.5 drop-shadow-xs" viewBox="0 0 6 6" fill="currentColor">
+                <circle cx="5" cy="5" r="0.75" />
+                <circle cx="5" cy="2.5" r="0.75" />
+                <circle cx="2.5" cy="5" r="0.75" />
+              </svg>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
+
+  if (isCurrentDragging) {
+    const workbenchRoot =
+      typeof document !== 'undefined' ? document.getElementById('workbench-root') : null;
+    const portalled = workbenchRoot ? createPortal(frameContent, workbenchRoot) : frameContent;
+
+    if (!isFloating) {
+      return (
+        <>
+          <div
+            style={{
+              width: width ? `${width}px` : `${effectiveMinWidth}px`,
+              height: height ? `${height}px` : '36px',
+            }}
+            className="shrink-0 rounded-lg border-2 border-dashed border-sky-400/80 bg-sky-100/50 transition-all"
+          />
+          {portalled}
+        </>
+      );
+    }
+
+    return portalled;
+  }
+
+  return frameContent;
 };

@@ -31,6 +31,8 @@ export interface DockableToolbarConfig {
   visible: boolean;
   dock: DockPosition;
   pos: { x: number; y: number };
+  size?: { width?: number; height?: number };
+  collapsed?: boolean;
 }
 
 export interface ToolboxState {
@@ -49,7 +51,7 @@ class ToolboxManager {
   private listeners = new Set<() => void>();
 
   public toolbars: Record<string, DockableToolbarConfig> = {
-    main: { id: 'main', title: 'Main ChemTools', category: 'main', visible: true, dock: 'floating', pos: { x: 70, y: 70 } },
+    main: { id: 'main', title: 'Main ChemTools', category: 'main', visible: true, dock: 'floating', pos: { x: 70, y: 70 }, size: { width: 68 } },
     quick: { id: 'quick', title: 'Quick CAD Toolbar', category: 'main', visible: true, dock: 'top', pos: { x: 140, y: 16 } },
     helm: { id: 'helm', title: 'HELM Monomer Toolbar', category: 'plugin', visible: false, dock: 'floating', pos: { x: 160, y: 100 } },
     biodraw: { id: 'biodraw', title: 'BioDraw Toolbar', category: 'plugin', visible: false, dock: 'floating', pos: { x: 200, y: 120 } },
@@ -96,6 +98,14 @@ class ToolboxManager {
   public chemToolsDock: DockPosition = 'floating';
   public chemToolsPos = { x: 70, y: 70 };
   public chemToolsVisible = true;
+
+  public dockOrder: Record<DockPosition, string[]> = {
+    top: ['quick'],
+    bottom: [],
+    left: [],
+    right: [],
+    floating: ['main'],
+  };
 
   public activityBarLocation: ActivityBarLocation = 'left';
   public activityBarAlign: ActivityBarAlign = 'top';
@@ -169,11 +179,37 @@ class ToolboxManager {
         this.toolbars['main'].dock = this.chemToolsDock;
         this.toolbars['main'].pos = this.chemToolsPos;
         this.toolbars['main'].visible = this.chemToolsVisible;
+        if (!this.toolbars['main'].size?.width) {
+          this.toolbars['main'].size = { ...this.toolbars['main'].size, width: 68 };
+        }
+        // Remove stale/buggy fixed height on main chemtools so it starts with compact snug fit
+        if (this.toolbars['main'].size?.height && this.toolbars['main'].size.height > 440) {
+          delete this.toolbars['main'].size.height;
+        }
       }
       if (this.toolbars['quick']) {
         this.toolbars['quick'].dock = this.quickToolbarDock;
         this.toolbars['quick'].pos = this.quickToolbarPos;
         this.toolbars['quick'].visible = this.quickToolbarVisible;
+        if (this.toolbars['quick'].size?.height && this.toolbars['quick'].size.height > 200) {
+          delete this.toolbars['quick'].size.height;
+        }
+      }
+
+      const dOrderRaw = localStorage.getItem('chemdraw_dock_order');
+      if (dOrderRaw) {
+        try {
+          const parsed = JSON.parse(dOrderRaw);
+          if (parsed && typeof parsed === 'object') {
+            for (const d of ['top', 'bottom', 'left', 'right', 'floating'] as DockPosition[]) {
+              if (Array.isArray(parsed[d])) {
+                this.dockOrder[d] = parsed[d];
+              }
+            }
+          }
+        } catch {
+          // ignore
+        }
       }
 
       const aVis = localStorage.getItem('chemdraw_activity_visible');
@@ -328,13 +364,45 @@ class ToolboxManager {
     this.setToolbarVisible(id, !this.toolbars[id].visible);
   }
 
-  public setToolbarDock(id: string, dock: DockPosition) {
+  public setToolbarDock(id: string, dock: DockPosition, targetIndex?: number) {
     if (!this.toolbars[id]) return;
     this.toolbars[id].dock = dock;
     if (id === 'main') this.chemToolsDock = dock;
     if (id === 'quick') this.quickToolbarDock = dock;
+
+    // Remove id from all dock orders
+    for (const d of ['top', 'bottom', 'left', 'right', 'floating'] as DockPosition[]) {
+      this.dockOrder[d] = this.dockOrder[d].filter(item => item !== id);
+    }
+
+    // Insert at specific index or append to target dock
+    if (targetIndex !== undefined && targetIndex >= 0 && targetIndex <= this.dockOrder[dock].length) {
+      this.dockOrder[dock].splice(targetIndex, 0, id);
+    } else {
+      this.dockOrder[dock].push(id);
+    }
+
     this.saveToolbarsState();
     this.notify();
+  }
+
+  public getDockOrder(dock: DockPosition): string[] {
+    const list = this.dockOrder[dock] || [];
+    const result = list.filter(id => {
+      const tb = this.toolbars[id];
+      return tb && tb.visible && tb.dock === dock;
+    });
+
+    for (const id in this.toolbars) {
+      const tb = this.toolbars[id];
+      if (tb && tb.visible && tb.dock === dock && !result.includes(id)) {
+        result.push(id);
+        if (!this.dockOrder[dock].includes(id)) {
+          this.dockOrder[dock].push(id);
+        }
+      }
+    }
+    return result;
   }
 
   public registerDynamicToolbar(config: DockableToolbarConfig) {
@@ -359,9 +427,44 @@ class ToolboxManager {
     this.notify();
   }
 
+  public setToolbarSize(id: string, size: { width?: number; height?: number }) {
+    if (!this.toolbars[id]) return;
+    this.toolbars[id].size = { ...this.toolbars[id].size, ...size };
+    this.saveToolbarsState();
+    this.notify();
+  }
+
+  public resetToolbarSize(id: string, dimension?: 'width' | 'height') {
+    if (!this.toolbars[id]) return;
+    if (!dimension) {
+      delete this.toolbars[id].size;
+    } else if (this.toolbars[id].size) {
+      delete this.toolbars[id].size[dimension];
+    }
+    this.saveToolbarsState();
+    this.notify();
+  }
+
+  public bringToFront(id: string) {
+    if (!this.toolbars[id]) return;
+    const list = (this.dockOrder['floating'] || []).filter(item => item !== id);
+    list.push(id);
+    this.dockOrder['floating'] = list;
+    this.saveToolbarsState();
+    this.notify();
+  }
+
+  public toggleCollapse(id: string) {
+    if (!this.toolbars[id]) return;
+    this.toolbars[id].collapsed = !this.toolbars[id].collapsed;
+    this.saveToolbarsState();
+    this.notify();
+  }
+
   private saveToolbarsState() {
     try {
       localStorage.setItem('chemdraw_toolbars', JSON.stringify(this.toolbars));
+      localStorage.setItem('chemdraw_dock_order', JSON.stringify(this.dockOrder));
     } catch {
       // ignore
     }

@@ -9,8 +9,8 @@ export const CharacterMapWindow: React.FC = () => {
   ];
 
   return (
-    <DockableToolbarFrame toolbarId="character_map_window" title="特殊字符映射 (Character Map)">
-      <div className="flex flex-wrap gap-1 max-w-[160px] p-1">
+    <DockableToolbarFrame toolbarId="character_map_window" title="特殊字符映射 (Character Map)" defaultWidth={160} minWidth={120}>
+      <div className="flex flex-wrap gap-1 w-full min-w-[120px] p-1">
         {chars.map((ch, idx) => (
           <button
             key={idx}

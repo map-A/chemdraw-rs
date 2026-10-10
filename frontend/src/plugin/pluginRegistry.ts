@@ -10,6 +10,7 @@ import type {
 } from './pluginTypes';
 import { moleculeStore } from '../store/moleculeStore';
 import { toolboxStore } from '../store/toolboxStore';
+import { chemCanvasBridge } from './canvasBridge';
 
 export interface MarketplacePluginItem {
   id: string;
@@ -543,6 +544,7 @@ class PluginRegistry {
           setActiveTool: (tool) => {
             moleculeStore.setActiveTool(tool);
           },
+          canvas: chemCanvasBridge,
         };
         await plugin.activate(ctx);
       }
