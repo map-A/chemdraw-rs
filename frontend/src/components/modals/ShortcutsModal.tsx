@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useMoleculeStore } from '../../store/moleculeStore';
+import { useDocumentStore } from '../../store';
 import { Keyboard, X, Search, Sparkles } from 'lucide-react';
 
 interface ShortcutItem {
@@ -51,7 +51,7 @@ const ALL_SHORTCUTS: ShortcutItem[] = [
 ];
 
 export const ShortcutsModal: React.FC = () => {
-  const store = useMoleculeStore();
+  const store = useDocumentStore();
   const [tab, setTab] = useState<'all' | 'hotkeys' | 'shortcuts' | 'mouse'>('all');
   const [search, setSearch] = useState('');
 

@@ -1,5 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useMoleculeStore } from '../../store/moleculeStore';
+import { useDocumentStore } from '../../store';
+import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
+import { loadPreset } from '@plugins/template_library/ui';
+import { pasteSmiles } from '@plugins/structure/ui';
+import { executeWasmAction } from '../../plugin/wasmDispatcher';
 import { Terminal as TerminalIcon, Play, Trash2, Copy, Check } from 'lucide-react';
 
 interface LogEntry {
@@ -10,7 +14,8 @@ interface LogEntry {
 }
 
 export const TerminalPanel: React.FC = () => {
-  const store = useMoleculeStore();
+  const store = useDocumentStore();
+  const spec = useSpectroscopyStore();
   const [inputVal, setInputVal] = useState('');
   const [copied, setCopied] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -73,24 +78,24 @@ export const TerminalPanel: React.FC = () => {
       return;
     }
     if (lower === 'formula') {
-      addLog(`Formula: ${store.chemStats.raw_formula} (${store.chemStats.subscript_formula})`);
-      addLog(`MW: ${store.chemStats.formatted_mw}`);
+      addLog(`Formula: ${spec.chemStats.raw_formula} (${spec.chemStats.subscript_formula})`);
+      addLog(`MW: ${spec.chemStats.formatted_mw}`);
       return;
     }
     if (lower === 'clean') {
-      await store.cleanUp();
+      await executeWasmAction('struct.cleanup');
       addLog('Structure force-directed 2D cleaned up via Rust backend.', 'success');
       return;
     }
     if (lower === 'benzene' || lower === 'aspirin') {
-      await store.loadPreset(lower);
+      await loadPreset(lower);
       addLog(`Loaded preset: ${lower}`, 'success');
       return;
     }
     if (lower.startsWith('smiles ')) {
       const smiles = cmd.slice(7).trim();
       try {
-        await store.pasteSpecial('smiles', smiles);
+        await pasteSmiles(smiles);
         addLog(`Imported SMILES "${smiles}" onto canvas.`, 'success');
       } catch (err: any) {
         addLog(`Error parsing SMILES: ${err?.message || err}`, 'warn');

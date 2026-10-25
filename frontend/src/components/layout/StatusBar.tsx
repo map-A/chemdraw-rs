@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useMoleculeStore } from '../../store/moleculeStore';
+import { useDocumentStore } from '../../store';
+import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
 import { AlertCircle, Check } from 'lucide-react';
 
 interface StatusBarProps {
@@ -7,10 +8,11 @@ interface StatusBarProps {
 }
 
 export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
-  const store = useMoleculeStore();
-  const warnings = store.report?.valence_warnings ?? [];
+  const store = useDocumentStore();
+  const spec = useSpectroscopyStore();
+  const warnings = spec.report?.valence_warnings ?? [];
   const selectedCount = store.selectedAtomIds.size + store.selectedBondIds.size;
-  const stats = store.chemStats;
+  const stats = spec.chemStats;
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
   useEffect(() => {

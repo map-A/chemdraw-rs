@@ -3,7 +3,7 @@ pub mod shaders;
 pub mod types;
 
 pub use pipeline::ChemRenderer;
-pub use types::{GpuAtom, GpuBond, GpuUniforms};
+pub use types::{GpuAtom, GpuBond, GpuNode, GpuEdge, GpuUniforms};
 
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
@@ -96,6 +96,16 @@ impl WgpuChemCanvas {
     #[wasm_bindgen]
     pub fn set_viewport(&mut self, pan_x: f32, pan_y: f32, zoom: f32) {
         self.renderer.set_viewport(pan_x, pan_y, zoom);
+    }
+
+    /// Generic CAD graph geometry update
+    #[wasm_bindgen]
+    pub fn update_graph_geometry(
+        &mut self,
+        nodes_data: &[f32],
+        edges_data: &[f32],
+    ) {
+        self.update_geometry(nodes_data, edges_data);
     }
 
     #[wasm_bindgen]

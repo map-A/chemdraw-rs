@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useMoleculeStore } from '../../store/moleculeStore';
+import { useDocumentStore } from '../../store';
 import { Type, X, Check, BookOpen } from 'lucide-react';
 import type { FontSettings } from '../../types/chem';
 
@@ -20,7 +20,7 @@ const JOURNAL_PRESETS: { name: string; label: string; font: Partial<FontSettings
 ];
 
 export const FontManagerModal: React.FC = () => {
-  const store = useMoleculeStore();
+  const store = useDocumentStore();
   const [font, setFont] = useState<FontSettings>({ ...store.currentFont });
 
   if (!store.isFontManagerOpen) return null;

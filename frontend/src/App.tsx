@@ -1,3 +1,4 @@
+import { featureRegistry } from './plugin/featureRegistry';
 import { useEffect } from 'react';
 import { TitleBar } from './components/layout/TitleBar';
 import { ActivityBar } from './components/layout/ActivityBar';
@@ -8,17 +9,14 @@ import { StatusBar } from './components/layout/StatusBar';
 import { ColorManagerModal } from './components/modals/ColorManagerModal';
 import { FontManagerModal } from './components/modals/FontManagerModal';
 import { SettingsModal } from './components/modals/SettingsModal';
-import { PeriodicTableModal } from './components/modals/PeriodicTableModal';
-import { PageSetupModal } from './components/modals/PageSetupModal';
 import { HelpCenterModal } from './components/modals/HelpCenterModal';
 import { AboutModal } from './components/modals/AboutModal';
-import { PluginManagerModal } from './components/plugin/PluginManagerModal';
-import { useNativeMenuListener } from './hooks/useNativeMenuListener';
+import { useNativeMenuBridge } from './plugin/nativeMenuBridge';
 import { useToolboxStore, type ActivityTab } from './store/toolboxStore';
-import { moleculeStore } from './store/moleculeStore';
+import { documentStore } from './store';
 
 export function App() {
-  useNativeMenuListener();
+  useNativeMenuBridge();
   const toolbox = useToolboxStore();
 
   // Global Save shortcuts (⌘S / Ctrl+S and ⇧⌘S / Ctrl+Shift+S) & Cheat Sheet (⌘/)
@@ -28,15 +26,15 @@ export function App() {
         e.preventDefault();
         e.stopPropagation();
         if (e.shiftKey) {
-          moleculeStore.saveCurrentFileAs();
+          documentStore.saveCurrentFileAs();
         } else {
-          moleculeStore.saveCurrentFile();
+          documentStore.saveCurrentFile();
         }
       }
       if ((e.metaKey || e.ctrlKey) && e.key === '/') {
         e.preventDefault();
         e.stopPropagation();
-        moleculeStore.setShortcutsOpen(!moleculeStore.isShortcutsOpen);
+        documentStore.setShortcutsOpen(!documentStore.isShortcutsOpen);
       }
     };
     window.addEventListener('keydown', handleGlobalShortcuts, true);
@@ -96,15 +94,17 @@ export function App() {
       {/* Top Window TitleBar with Top-Right Layout Controls */}
       <TitleBar />
 
-      {/* Preferences, Color Manager, Font Manager & Periodic Table Modals */}
+      {/* System Framework Shell Modals */}
       <ColorManagerModal />
       <FontManagerModal />
       <SettingsModal />
-      <PeriodicTableModal />
-      <PageSetupModal />
       <HelpCenterModal />
       <AboutModal />
-      <PluginManagerModal />
+
+      {/* Dynamically Loaded Feature Plugin Modals */}
+      {Object.entries(featureRegistry.getAllModals()).map(([key, ModalComp]) => (
+        <ModalComp key={key} />
+      ))}
 
       {/* Main Workbench Area: ActivityBar + Primary SideBar Box + CAD 4-Edge Workbench + Secondary SideBar */}
       <div className="flex-1 flex flex-row overflow-hidden relative">

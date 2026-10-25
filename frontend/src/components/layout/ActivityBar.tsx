@@ -15,7 +15,7 @@ import {
   ArrowDown,
   Puzzle,
 } from 'lucide-react';
-import { useMoleculeStore } from '../../store/moleculeStore';
+import { useDocumentStore } from '../../store';
 import {
   useToolboxStore,
   type ActivityTab,
@@ -28,7 +28,7 @@ interface ActivityBarProps {
 }
 
 export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
-  const store = useMoleculeStore();
+  const store = useDocumentStore();
   const toolbox = useToolboxStore();
 
   const [, setPluginVersion] = useState(0);

@@ -1,0 +1,34 @@
+import type { Atom, Bond, DrawingShape, ReactionArrow, DrawingBracket } from '../../types/chem';
+import type { DocumentManager } from '../../store/documentStore';
+
+export interface ToolContext {
+  store: DocumentManager;
+  targetDocId: string;
+  pan: [number, number];
+  zoom: number;
+  screenToWorld: (sx: number, sy: number) => [number, number];
+  findAtomNear: (wx: number, wy: number, threshold?: number) => Atom | null;
+  findBondNear: (wx: number, wy: number, threshold?: number) => Bond | null;
+  findShapeNear: (wx: number, wy: number, threshold?: number) => DrawingShape | null;
+  requestRepaint: () => void;
+  openInlineEditor: (params: { wx: number; wy: number; targetAtomId: number | null; initialText: string }) => void;
+}
+
+export interface DragArrowState {
+  start: [number, number];
+  current: [number, number];
+  type: ReactionArrow['arrow_type'];
+}
+
+export interface DragBracketState {
+  start: [number, number];
+  current: [number, number];
+  type: DrawingBracket['bracket_type'];
+}
+
+export interface MarqueeBox {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}

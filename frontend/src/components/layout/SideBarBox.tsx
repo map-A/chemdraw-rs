@@ -1,10 +1,8 @@
+import { featureRegistry } from '../../plugin/featureRegistry';
 import React, { useState, useCallback, useEffect } from 'react';
 import { useToolboxStore } from '../../store/toolboxStore';
 import { ExplorerPanel } from '../panels/ExplorerPanel';
 import { SearchPanel } from '../panels/SearchPanel';
-import { RetrosynthesisPanel } from '../panels/plugins/RetrosynthesisPanel';
-import { ElnPanel } from '../panels/plugins/ElnPanel';
-import { LibraryPanel } from '../panels/plugins/LibraryPanel';
 import { ActivityBar } from './ActivityBar';
 import { pluginRegistry } from '../../plugin/pluginRegistry';
 
@@ -77,9 +75,16 @@ export const SideBarBox: React.FC = () => {
       <div className="flex-1 overflow-hidden relative bg-white">
         {toolbox.activeActivityTab === 'explorer' && <ExplorerPanel />}
         {toolbox.activeActivityTab === 'search' && <SearchPanel />}
-        {toolbox.activeActivityTab === 'retrosynthesis' && pluginRegistry.isPluginInstalled('chemdraw.plugin.retrosynthesis') && <RetrosynthesisPanel />}
-        {toolbox.activeActivityTab === 'eln' && pluginRegistry.isPluginInstalled('chemdraw.plugin.eln') && <ElnPanel />}
-        {toolbox.activeActivityTab === 'library' && pluginRegistry.isPluginInstalled('chemdraw.plugin.chem_library') && <LibraryPanel />}
+        {(() => {
+          const tab = toolbox.activeActivityTab;
+          if (tab !== 'explorer' && tab !== 'search') {
+            const FeatPanel = featureRegistry.getPanel(tab);
+            if (FeatPanel) {
+              return <FeatPanel />;
+            }
+          }
+          return null;
+        })()}
       </div>
 
       {/* 3. Horizontal Activity Bar when docked at Bottom */}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.edit",
+  "name": "编辑与剪贴板增强插件 (Edit & Clipboard System)",
+  "version": "1.0.0",
+  "description": "基于 Rust 原生内核的撤销重做、剪切复制粘贴、特殊格式多态导出 (Copy As SMILES/CDXML/MOL/InChI)",
+  "author": "ChemDraw-RS Official",
+  "entry": {
+    "wasm": "chemdraw_plugin_edit.wasm",
+    "ui": "./ui/index.ts"
+  }
+}

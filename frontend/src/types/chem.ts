@@ -111,13 +111,14 @@ export interface TextAnnotation {
 
 export interface DrawingShape {
   id: number;
-  shape_type: 'rectangle' | 'oval' | 'line';
+  shape_type: 'rectangle' | 'oval' | 'line' | 'path';
   start_pos: [number, number];
   end_pos: [number, number];
   stroke_color?: string;
   fill_color?: string;
   line_width?: number;
   line_style?: 'solid' | 'dashed' | 'dotted';
+  svg_path?: string;
 }
 
 export interface ElementGroup {
@@ -140,27 +141,12 @@ export interface Molecule {
   groups?: ElementGroup[];
 }
 
-export interface NmrPeak {
-  shift_ppm: number;
-  intensity: number;
-  splitting: string;
-  assignment: string;
-}
-
-export interface NmrSpectrumResult {
-  nucleus: string;
-  frequency_mhz: number;
-  peaks: NmrPeak[];
-  summary: string;
-}
-
-export interface ChemicalPropertyReport {
-  formula: string;
-  molecular_weight: number;
-  exact_mass: number;
-  elemental_analysis: [string, number][];
-  valence_warnings: [number, string][];
-}
+// Feature-specific types decoupled to respective plugins
+export type {
+  NmrPeak,
+  NmrSpectrumResult,
+  ChemicalPropertyReport,
+} from '@plugins/spectroscopy/ui/types';
 
 export type ChemTool =
   // Selection
@@ -182,16 +168,25 @@ export type ChemTool =
   | 'bond_wavy'
   | 'bond_hollow_wedge'
   | 'bond_dative'
-  // Rings
   | 'ring_cyclopropane'
   | 'ring_cyclobutane'
   | 'ring_cyclopentane'
   | 'ring_cyclohexane'
   | 'ring_chair'
+  | 'ring_chair2'
   | 'ring_cycloheptane'
   | 'ring_cyclooctane'
   | 'ring_benzene'
   | 'ring_cyclopentadiene'
+  // Chains
+  | 'chain_acyclic'
+  | 'chain_snaking'
+  // Special ChemDraw Tools
+  | 'table'
+  | 'pen_curve'
+  | 'query_atom'
+  | 'tlc_plate'
+  | 'template'
   // Arrows (ChemDraw rich arrow palette)
   | 'arrow_reaction'
   | 'arrow_equilibrium'
@@ -229,3 +224,95 @@ export type ChemTool =
   | 'atom_cl'
   | 'atom_br'
   | 'atom_i';
+
+// ==========================================
+// 3D, Analysis & CAD Domain Types
+// ==========================================
+
+export interface Atom3D {
+  id: number;
+  element: string;
+  pos: [number, number, number];
+  vdw_radius: number;
+  color: string;
+  is_hydrogen: boolean;
+}
+
+export interface Bond3D {
+  id: number;
+  source: number;
+  target: number;
+  bond_type: string;
+  order: number;
+}
+
+export interface Molecule3D {
+  atoms: Atom3D[];
+  bonds: Bond3D[];
+  center: [number, number, number];
+  radius: number;
+  formula: string;
+  mw: number;
+}
+
+export interface ChemicalComponent {
+  id: number;
+  role: 'reactant' | 'reagent' | 'product';
+  formula: string;
+  molecular_weight: number;
+  exact_mass: number;
+  mass_mg: number;
+  mmol: number;
+  equivalents: number;
+  is_limiting: boolean;
+  atom_count: number;
+  bond_count: number;
+  atom_ids: number[];
+}
+
+export interface StoichiometryReport {
+  components: ChemicalComponent[];
+  limiting_reactant_id: number | null;
+  theoretical_yield_mg: number;
+  theoretical_yield_mmol: number;
+  isolated_yield_percent: number;
+  atom_economy_percent: number;
+  is_balanced: boolean;
+  reaction_equation_str: string;
+}
+
+export interface ChemicalWarningDetail {
+  atom_id: number | null;
+  bond_id: number | null;
+  severity: 'error' | 'warning' | 'info';
+  code: string;
+  message: string;
+  suggestion: string | null;
+  pos: [number, number] | null;
+}
+
+export interface CadGeometryMetrics {
+  bbox: [number, number, number, number];
+  width: number;
+  height: number;
+  center_of_mass: [number, number];
+  centroid: [number, number];
+  radius_of_gyration: number;
+  principal_angle_deg: number;
+  avg_bond_length: number;
+  total_atoms: number;
+  total_bonds: number;
+}
+
+export interface ViewportFitResult {
+  pan: [number, number];
+  zoom: number;
+  content_center: [number, number];
+}
+
+export interface SnapResult {
+  snapped_pos: [number, number];
+  is_angle_snapped: boolean;
+  snapped_angle_deg: number | null;
+  is_length_snapped: boolean;
+}

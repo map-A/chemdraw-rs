@@ -1,10 +1,12 @@
 import React from 'react';
-import { useMoleculeStore } from '../../store/moleculeStore';
+import { useDocumentStore } from '../../store';
+import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
 
 export const ProblemsPanel: React.FC = () => {
-  const store = useMoleculeStore();
-  const warnings = store.report?.valence_warnings ?? [];
+  const store = useDocumentStore();
+  const spec = useSpectroscopyStore();
+  const warnings = spec.report?.valence_warnings ?? [];
 
   return (
     <div className="w-full h-full bg-white flex flex-col p-3 overflow-y-auto select-none text-xs text-slate-700">

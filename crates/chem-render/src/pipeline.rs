@@ -302,6 +302,11 @@ impl ChemRenderer {
         );
     }
 
+    /// Generic CAD graph upload
+    pub fn upload_graph(&mut self, nodes: &[GpuAtom], edges: &[GpuBond]) {
+        self.upload_molecules(nodes, edges);
+    }
+
     pub fn upload_molecules(&mut self, atoms: &[GpuAtom], bonds: &[GpuBond]) {
         self.atom_count = atoms.len() as u32;
         if !atoms.is_empty() {

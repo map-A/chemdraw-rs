@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useMoleculeStore } from '../../store/moleculeStore';
+import { useDocumentStore } from '../../store';
 import { Palette, X, Check, Pipette } from 'lucide-react';
 
 const STANDARD_PALETTE = [
@@ -22,7 +22,7 @@ const STANDARD_PALETTE = [
 ];
 
 export const ColorManagerModal: React.FC = () => {
-  const store = useMoleculeStore();
+  const store = useDocumentStore();
   const [selectedColor, setSelectedColor] = useState(store.currentColor);
   const [customHex, setCustomHex] = useState(store.currentColor);
 

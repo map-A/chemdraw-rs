@@ -1,0 +1,20 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.chem_tools",
+  "name": "化学绘图主工具箱 (Chemical Drawing Toolbox)",
+  "version": "1.0.0",
+  "description": "ChemDraw 经典 2 列浮动/停靠绘图工具栏，提供化学键、碳氢环系、反应箭头、括号与电荷标记。",
+  "author": "ChemDraw-RS Official",
+  "entry": {
+    "ui": "./ui/index.ts"
+  },
+  "contributes": {
+    "toolbars": [
+      {
+        "id": "chem_tools",
+        "title": "化学主工具栏 (Drawing Tools)",
+        "component": "ChemToolsBox"
+      }
+    ]
+  }
+}

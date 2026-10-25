@@ -1,3 +1,4 @@
+import { spectroscopyStore } from "@plugins/spectroscopy/ui";
 import type {
   ChemdrawPluginManifest,
   PluginContext,
@@ -8,9 +9,8 @@ import type {
   ViewContribution,
   OverlayContribution,
 } from './pluginTypes';
-import { moleculeStore } from '../store/moleculeStore';
+import { documentStore } from '../store/documentStore';
 import { toolboxStore } from '../store/toolboxStore';
-import { chemCanvasBridge } from './canvasBridge';
 
 export interface MarketplacePluginItem {
   id: string;
@@ -531,20 +531,20 @@ class PluginRegistry {
         const ctx: PluginContext = {
           pluginId,
           getMolecule: () => {
-            const doc = moleculeStore.activeDoc;
+            const doc = documentStore.activeDoc;
             return doc ? doc.molecule : { atoms: [], bonds: [] };
           },
           applyTransaction: (op) => {
-            moleculeStore.applyTransaction(op);
+            documentStore.applyTransaction(op);
           },
           registerCommand: (commandId, handler) => {
             this.commandHandlers.set(commandId, handler);
           },
-          activeTool: moleculeStore.activeTool,
+          activeTool: documentStore.activeTool,
           setActiveTool: (tool) => {
-            moleculeStore.setActiveTool(tool);
+            documentStore.setActiveTool(tool);
           },
-          canvas: chemCanvasBridge,
+          
         };
         await plugin.activate(ctx);
       }
@@ -641,7 +641,7 @@ class PluginRegistry {
       },
       (ctx) => {
         ctx.registerCommand('chemdraw.properties.refresh', () => {
-          moleculeStore.refreshAnalysis();
+          spectroscopyStore.refreshAnalysis();
         });
       }
     );
@@ -665,10 +665,10 @@ class PluginRegistry {
       },
       (ctx) => {
         ctx.registerCommand('chemdraw.nmr.predict1h', () => {
-          moleculeStore.refreshAnalysis();
+          spectroscopyStore.refreshAnalysis();
         });
         ctx.registerCommand('chemdraw.nmr.predict13c', () => {
-          moleculeStore.refreshAnalysis();
+          spectroscopyStore.refreshAnalysis();
         });
       }
     );

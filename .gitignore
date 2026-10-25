@@ -1,4 +1,20 @@
-**/target/**
-**/node_modules/**
-**/dist/**
+# Build targets
+target/
+**/target/
+dist/
+**/dist/
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# OS metadata
 .DS_Store
+**/.DS_Store
+
+# Compiled Wasm plugin artifacts
+plugins_wasm/*.wasm
+
+# Environment / local settings
+.env.local
+.qoder/settings.local.json

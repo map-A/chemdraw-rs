@@ -26,28 +26,34 @@ impl Default for GpuUniforms {
     }
 }
 
-/// Atom instance data sent to GPU (32 bytes, 16-byte aligned).
+/// Generic Node instance data sent to GPU (32 bytes, 16-byte aligned).
+/// Used for billboard discs, atoms, beads, and control vertices.
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Pod, Zeroable, Serialize, Deserialize)]
 pub struct GpuAtom {
     pub pos: [f32; 2],     // World position (x, y)
     pub radius: f32,       // Pixel radius
-    pub flags: u32,        // Bit 0: selected, Bit 1: hovered, Bit 2: heteroatom
+    pub flags: u32,        // Bit 0: selected, Bit 1: hovered, Bit 2: custom/highlight
     pub color: [f32; 4],    // RGBA in [0.0, 1.0]
 }
 
-/// Bond instance data sent to GPU (48 bytes, 16-byte aligned).
+/// Generic Edge instance data sent to GPU (48 bytes, 16-byte aligned).
+/// Used for stroked line segments, chemical bonds, biopolymer links, and vectors.
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Pod, Zeroable, Serialize, Deserialize)]
 pub struct GpuBond {
-    pub p1: [f32; 2],       // Start atom position (x, y)
-    pub p2: [f32; 2],       // End atom position (x, y)
+    pub p1: [f32; 2],       // Start node position (x, y)
+    pub p2: [f32; 2],       // End node position (x, y)
     pub width: f32,        // Line stroke thickness (px)
-    pub bond_type: u32,    // 1: single, 2: double, 3: triple, 4: wedge, 5: hash, 6: aromatic
+    pub bond_type: u32,    // 1: single/solid, 2: double, 3: triple, 4: wedge/arrow, 5: hash/dashed, 6: aromatic
     pub flags: u32,        // Bit 0: selected, Bit 1: hovered
     pub _pad: f32,         // Padding to 16 bytes
     pub color: [f32; 4],    // RGBA
 }
+
+/// Generic CAD graph aliases
+pub type GpuNode = GpuAtom;
+pub type GpuEdge = GpuBond;
 
 /// Unit vertex for instanced billboarding
 #[repr(C)]

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.template",
+  "name": "新特性插件模板 (Feature Plugin Template)",
+  "version": "1.0.0",
+  "description": "ChemDraw-RS 垂直自包含特性插件标准参考模板。包含后端 Rust/Wasm 算法与前端 React 面板全部代码。",
+  "author": "ChemDraw-RS Community",
+  "entry": {
+    "wasm": "chemdraw_plugin_template.wasm",
+    "ui": "./ui/index.ts"
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["TemplateMenu"],
+        "command_id": "template.action_demo",
+        "label": "🚀 运行模板演示功能 (Run Template Demo)",
+        "shortcut": "CommandOrControl+Shift+T",
+        "order": 10
+      }
+    ],
+    "views": [
+      {
+        "id": "template_panel",
+        "title": "⚡ 模板功能视窗 (Template Panel)",
+        "slot": "dock-right",
+        "component": "TemplatePanel"
+      }
+    ]
+  }
+}

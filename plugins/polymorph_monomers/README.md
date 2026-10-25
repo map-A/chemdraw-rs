@@ -41,7 +41,7 @@ WebGPU 渲染引擎 (chem-render) 立即呈现结构
 ### 宿主侧 API（`commands.handler: "builtin:stampSmiles"`）
 
 ```typescript
-// 宿主暴露的核心 API (moleculeStore.stampSmiles)
+// 宿主暴露的核心 API (stampSmiles)
 store.stampSmiles(
   smiles: string,    // 来自 plugin.json monomers[n].smiles
   center?: [x, y],  // 世界坐标，默认当前画布视口中心

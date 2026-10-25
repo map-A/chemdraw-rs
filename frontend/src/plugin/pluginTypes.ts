@@ -1,5 +1,5 @@
 import type { Molecule, ChemTool } from '../types/chem';
-import type { ChemOp } from '../core/transaction';
+import type { ChemOp } from '@/core';
 
 /**
  * ChemDraw Plugin Manifest format following VS Code / Figma declarative contribution specifications.

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.file",
+  "name": "文件与格式系统插件 (File & Export System)",
+  "version": "1.0.0",
+  "description": "基于 Rust 原生内核的文件新建、打开、保存、格式双向解析与转换 (SMILES/CDXML/MOL/SVG)",
+  "author": "ChemDraw-RS Official",
+  "entry": {
+    "wasm": "chemdraw_plugin_file.wasm",
+    "ui": "./ui/index.ts"
+  },
+  "contributes": {
+    "menus": [
+      { "menu_path": ["File"], "command_id": "file.new", "label": "新建画卷 (New Drawing)", "shortcut": "CommandOrControl+N", "order": 10 },
+      { "menu_path": ["File"], "command_id": "file.open", "label": "打开结构文件... (Open...)", "shortcut": "CommandOrControl+O", "order": 30 },
+      { "menu_path": ["File"], "command_id": "file.save", "label": "保存画卷... (Save As...)", "shortcut": "CommandOrControl+S", "order": 40 },
+      { "menu_path": ["File", "导入化学结构 (Import)"], "command_id": "file.import_smiles", "label": "SMILES 化学字符串...", "order": 50 },
+      { "menu_path": ["File", "导出图像与格式 (Export)"], "command_id": "file.export_svg", "label": "矢量图 SVG (*.svg)...", "order": 63 }
+    ]
+  }
+}
