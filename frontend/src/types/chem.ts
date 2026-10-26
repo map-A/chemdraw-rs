@@ -57,6 +57,7 @@ export interface Atom {
   explicit_hydrogens?: number | null;
   isotope?: number | null;
   enhanced_stereo?: 'AND' | 'OR' | 'Absolute' | null;
+  stereo_group?: number | null;
   stereo?: 'R' | 'S' | 'None' | null;
   color?: string;
   fontFamily?: string;
@@ -65,6 +66,17 @@ export interface Atom {
   partial_charge?: 'delta_plus' | 'delta_minus';
   has_radical?: boolean;
   has_lone_pair?: boolean;
+  // ChemDraw query attributes
+  substituents?: string | null;
+  free_sites?: number | null;
+  implicit_hydrogens?: 'allowed' | 'not_allowed' | null;
+  ring_bond_count?: string | null;
+  unsaturation?: string | null;
+  abnormal_valence?: boolean | null;
+  reaction_change?: string | null;
+  reaction_stereo?: string | null;
+  translation?: string | null;
+  isotopic_abundance?: string | null;
 }
 
 export interface Bond {
@@ -73,7 +85,9 @@ export interface Bond {
   target: number; // Atom id
   bond_type: BondType;
   stereo?: 'None' | 'Cis' | 'Trans' | 'Wedge' | 'Hash' | null;
-  topology?: 'Ring' | 'Chain' | 'Any' | null;
+  topology?: 'Ring' | 'Chain' | 'Any' | 'Unspecified' | null;
+  reaction_center?: 'Center' | 'MakeOrBreak' | 'Change' | 'MakeAndChange' | 'NotCenter' | 'NotModified' | 'Unmapped' | 'Unspecified' | null;
+  position?: 'auto' | 'left' | 'center' | 'right' | null;
   color?: string;
 }
 
@@ -94,6 +108,9 @@ export interface DrawingBracket {
   end_pos: [number, number];
   bracket_type: 'square' | 'curve' | 'polymer';
   subscript?: string;
+  usage?: string;
+  repeat_pattern?: 'HeadToTail' | 'HeadToHead' | 'Either' | null;
+  flip_type?: 'NoFlip' | 'Flip' | 'Unspecified' | null;
 }
 
 export interface TextAnnotation {
@@ -315,4 +332,96 @@ export interface SnapResult {
   is_angle_snapped: boolean;
   snapped_angle_deg: number | null;
   is_length_snapped: boolean;
+}
+
+// ==========================================
+// Document Settings, Styling & Page Setup Models
+// ==========================================
+
+export type JournalPreset =
+  | 'ACS1996'
+  | 'RSC'
+  | 'Wiley'
+  | 'Nature'
+  | 'DarkMode'
+  | 'Slide'
+  | 'Custom';
+
+export interface ChemicalStyle {
+  preset: JournalPreset;
+  atom_font_size: number;
+  bond_length: number;
+  bond_stroke_width: number;
+  bold_width: number;
+  double_bond_spacing: number;
+  hash_spacing: number;
+  atom_label_margin: number;
+  chain_angle_deg: number;
+  show_terminal_carbons: boolean;
+  show_atom_numbers: boolean;
+  show_stereochemistry: boolean;
+  bg_color: string;
+  fg_color: string;
+}
+
+export const DEFAULT_CHEMICAL_STYLE: ChemicalStyle = {
+  preset: 'ACS1996',
+  atom_font_size: 11.5,
+  bond_length: 42.0,
+  bond_stroke_width: 1.8,
+  bold_width: 5.5,
+  double_bond_spacing: 4.8,
+  hash_spacing: 3.0,
+  atom_label_margin: 9.5,
+  chain_angle_deg: 120.0,
+  show_terminal_carbons: false,
+  show_atom_numbers: false,
+  show_stereochemistry: true,
+  bg_color: '#ffffff',
+  fg_color: '#0f172a',
+};
+
+export interface PageMargins {
+  top_mm: number;
+  bottom_mm: number;
+  left_mm: number;
+  right_mm: number;
+}
+
+export type PaperSize = 'A4' | 'A3' | 'Letter' | 'Legal' | 'B5' | 'Custom';
+export type PageOrientation = 'Portrait' | 'Landscape';
+
+export interface PageSetupConfig {
+  paper_size: PaperSize;
+  orientation: PageOrientation;
+  margins: PageMargins;
+  scale_percent: number;
+  show_page_boundary: boolean;
+  show_tile_grid: boolean;
+  tiles_across: number;
+  tiles_down: number;
+  print_document_title: boolean;
+}
+
+export const DEFAULT_PAGE_SETUP: PageSetupConfig = {
+  paper_size: 'A4',
+  orientation: 'Portrait',
+  margins: { top_mm: 20.0, bottom_mm: 20.0, left_mm: 20.0, right_mm: 20.0 },
+  scale_percent: 100.0,
+  show_page_boundary: false,
+  show_tile_grid: false,
+  tiles_across: 1,
+  tiles_down: 1,
+  print_document_title: true,
+};
+
+export interface DocumentMetadata {
+  title: string;
+  author: string;
+  organization: string;
+  comments: string;
+  keywords: string[];
+  created_at: number;
+  updated_at: number;
+  custom_properties: Record<string, string>;
 }

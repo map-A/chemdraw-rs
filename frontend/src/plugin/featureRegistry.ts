@@ -88,6 +88,34 @@ class FeatureRegistry {
     }
     return res;
   }
+
+  public registerToolbar(id: string, comp: ComponentType<any>) {
+    this.toolbarComponents.set(id, comp);
+  }
+
+  public unregisterToolbar(id: string) {
+    this.toolbarComponents.delete(id);
+  }
+
+  public registerPanel(id: string, comp: ComponentType<any>) {
+    this.panelComponents.set(id, comp);
+  }
+
+  public unregisterPanel(id: string) {
+    this.panelComponents.delete(id);
+  }
+
+  public registerModal(id: string, comp: ComponentType<any>) {
+    this.modalComponents.set(id, comp);
+  }
+
+  public unregisterModal(id: string) {
+    this.modalComponents.delete(id);
+  }
 }
 
 export const featureRegistry = new FeatureRegistry();
+
+if (typeof window !== 'undefined') {
+  (window as any).__CHEMDRAW_FEATURE_REGISTRY__ = featureRegistry;
+}

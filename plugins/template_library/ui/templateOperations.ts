@@ -1,5 +1,5 @@
 import type { Molecule } from '@/types/chem';
-import { smilesToMolecule } from '@plugins/structure/ui/smilesOperations';
+import { smilesToMolecule } from '@/plugin/pluginSdk';
 import { documentStore } from '@/store/documentStore';
 
 export const DEFAULT_BENZENE: Molecule = {

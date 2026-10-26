@@ -1,14 +1,15 @@
-//! ChemDraw-RS Feature Subsystem (Aggregated & Re-exported from Vertical Plugins)
+//! ChemDraw-RS Feature Subsystem (Aggregated & Re-exported from Crates and Plugins)
 //!
 //! Architectural Design:
-//! All domain algorithms have been relocated into their respective self-contained plugins under `plugins/<feature>/src/backend`.
-//! This module aggregates and re-exports them to preserve 100% backward compatibility for Tauri and internal tools.
+//! Core domain algorithms are located in clean, standalone crates under `crates/`:
+//! - `crates/chemdraw-formats`: CDXML, Molfile, CDX, XCDX, SVG, PNG, PDF, PageSetup
+//! - `crates/chemdraw-structure`: 2D Clean Up, 3D Conformer, Validation
 
-pub use chemdraw_plugin_file::backend as file;
-pub use chemdraw_plugin_file::backend::*;
+pub use chemdraw_formats as file;
+pub use chemdraw_formats::*;
 
-pub use chemdraw_plugin_structure::backend as structure;
-pub use chemdraw_plugin_structure::backend::*;
+pub use chemdraw_structure as structure;
+pub use chemdraw_structure::*;
 
 pub use chemdraw_plugin_spectroscopy::backend as spectroscopy;
 pub use chemdraw_plugin_spectroscopy::backend::*;

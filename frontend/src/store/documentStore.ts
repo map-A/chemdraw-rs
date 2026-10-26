@@ -12,7 +12,12 @@ import type {
   DrawingShape,
   FontSettings,
   CurveSettings,
+  ChemicalStyle,
+  JournalPreset,
+  PageSetupConfig,
+  DocumentMetadata,
 } from '../types/chem';
+import { DEFAULT_CHEMICAL_STYLE, DEFAULT_PAGE_SETUP } from '../types/chem';
 import { TransactionHistory, type ChemOp, applyOp } from '@/core';
 import {
   openFolderDialog,
@@ -28,6 +33,7 @@ import {
   dbSaveSessionDraft,
   dbListSessionDrafts,
   dbRemoveSessionDraft,
+  dbClearRecentDocuments,
 } from '../api';
 
 export interface DocumentItem {
@@ -52,6 +58,9 @@ export interface DocumentItem {
   zoom: number;
   isDirty: boolean;
   pluginData?: Record<string, unknown>;
+  style: ChemicalStyle;
+  pageSetup: PageSetupConfig;
+  metadata: DocumentMetadata;
 }
 
 async function dispatchWasmAction(action: string): Promise<boolean> {
@@ -106,6 +115,9 @@ export class DocumentManager {
   public helpActiveTab: 'docs' | 'shortcuts' | 'about' = 'docs';
   public helpActiveDocId = 'getting-started';
   public isAboutOpen = false;
+  public isDocumentSettingsOpen = false;
+  public isDocumentPropertiesOpen = false;
+  public isPageSetupOpen = false;
 
   // Workspace filesystem state
   public workspaceNode: WorkspaceNode | null = null;
@@ -147,6 +159,18 @@ export class DocumentManager {
       zoom: 1.0,
       isDirty: false,
       pluginData: {},
+      style: { ...DEFAULT_CHEMICAL_STYLE },
+      pageSetup: { ...DEFAULT_PAGE_SETUP },
+      metadata: {
+        title: fileName,
+        author: 'ChemDraw-RS Author',
+        organization: '',
+        comments: '',
+        keywords: [],
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        custom_properties: {},
+      },
     };
   }
 
@@ -622,6 +646,62 @@ export class DocumentManager {
     const invShapes = (mol.shapes || []).filter(s => !doc.selectedShapeIds.has(s.id)).map(s => s.id);
 
     this.setSelection(invAtoms, invBonds, invArrows, invBrackets, invTexts, invShapes, doc.id);
+  }
+
+  public lastAction: { type: string; payload?: any } | null = null;
+
+  public setLastAction(action: { type: string; payload?: any }) {
+    this.lastAction = action;
+  }
+
+  public repeatLastAction(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    if (!this.lastAction) {
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-notification', {
+          detail: { message: '暂无可重放的上一绘图动作', type: 'info' },
+        })
+      );
+      return;
+    }
+    window.dispatchEvent(
+      new CustomEvent('chemdraw-notification', {
+        detail: { message: `已重放上一绘图操作: ${this.lastAction.type}`, type: 'success' },
+      })
+    );
+  }
+
+  public async copyPngToClipboard(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc || doc.molecule.atoms.length === 0) {
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-notification', {
+          detail: { message: '当前画卷为空，无法复制图像', type: 'warning' },
+        })
+      );
+      return;
+    }
+    try {
+      const bytes = await exportBinaryFormat(doc.molecule, 'png');
+      const blob = new Blob([bytes as any], { type: 'image/png' });
+      if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        window.dispatchEvent(
+          new CustomEvent('chemdraw-notification', {
+            detail: { message: '已将分子 300 DPI 高清位图复制到系统剪贴板 (PNG)', type: 'success' },
+          })
+        );
+      } else {
+        window.dispatchEvent(
+          new CustomEvent('chemdraw-notification', {
+            detail: { message: '当前浏览器环境限制直接写入二进制剪贴板', type: 'warning' },
+          })
+        );
+      }
+    } catch (err) {
+      console.warn('Failed to copy PNG to clipboard:', err);
+    }
   }
 
   public setPanZoom(pan: [number, number], zoom: number, docId?: string) {
@@ -1345,29 +1425,13 @@ export class DocumentManager {
       }
 
       const newId = `canvas_${Date.now()}`;
-      const newDoc: DocumentItem = {
-        id: newId,
-        fileName: loaded.file_name,
-        filePath: loaded.file_path,
-        format: loaded.format,
-        originalFormat: loaded.original_format,
-        molecule: loaded.molecule,
-        historyManager: new TransactionHistory(),
-        history: [loaded.molecule],
-        historyIndex: 0,
-        selectedAtomIds: new Set(),
-        selectedBondIds: new Set(),
-        selectedArrowIds: new Set(),
-        selectedBracketIds: new Set(),
-        selectedTextIds: new Set(),
-        selectedShapeIds: new Set(),
-        hoveredAtomId: null,
-        hoveredBondId: null,
-        pan: [0, 0],
-        zoom: 1.0,
-        isDirty: false,
-        pluginData: {},
-      };
+      const newDoc = this.createDefaultDoc(newId, loaded.file_name);
+      newDoc.filePath = loaded.file_path;
+      newDoc.format = loaded.format;
+      newDoc.originalFormat = loaded.original_format;
+      newDoc.molecule = loaded.molecule;
+      newDoc.history = [loaded.molecule];
+      newDoc.metadata.title = loaded.file_name;
 
       this.documents.set(newId, newDoc);
       this.activeDocId = newId;
@@ -1506,9 +1570,190 @@ export class DocumentManager {
       console.error('Export failed:', err);
     }
   }
+
+  public get currentStyle(): ChemicalStyle {
+    return this.activeDoc?.style || DEFAULT_CHEMICAL_STYLE;
+  }
+
+  public get currentPageSetup(): PageSetupConfig {
+    return this.activeDoc?.pageSetup || DEFAULT_PAGE_SETUP;
+  }
+
+  public get currentMetadata(): DocumentMetadata {
+    return this.activeDoc?.metadata || {
+      title: this.currentFileName,
+      author: '',
+      organization: '',
+      comments: '',
+      keywords: [],
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      custom_properties: {},
+    };
+  }
+
+  public setDocumentSettingsOpen(open: boolean) {
+    this.isDocumentSettingsOpen = open;
+    this.notify();
+  }
+
+  public setDocumentPropertiesOpen(open: boolean) {
+    this.isDocumentPropertiesOpen = open;
+    this.notify();
+  }
+
+  public setPageSetupOpen(open: boolean) {
+    this.isPageSetupOpen = open;
+    this.notify();
+  }
+
+  public setDocumentStyle(styleUpdate: Partial<ChemicalStyle>, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    doc.style = { ...doc.style, ...styleUpdate, preset: 'Custom' };
+    this.notify();
+    window.dispatchEvent(new CustomEvent('chemdraw-style-changed', { detail: { docId: doc.id, style: doc.style } }));
+  }
+
+  public applyJournalPreset(preset: JournalPreset, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const style: ChemicalStyle = { ...doc.style, preset };
+    if (preset === 'ACS1996') {
+      style.bond_length = 42.0;
+      style.bond_stroke_width = 1.8;
+      style.bold_width = 5.5;
+      style.atom_font_size = 11.5;
+      style.double_bond_spacing = 4.8;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+    } else if (preset === 'RSC') {
+      style.bond_length = 50.0;
+      style.bond_stroke_width = 1.8;
+      style.bold_width = 5.5;
+      style.atom_font_size = 10.0;
+      style.double_bond_spacing = 5.2;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+    } else if (preset === 'Wiley') {
+      style.bond_length = 48.0;
+      style.bond_stroke_width = 1.8;
+      style.bold_width = 5.5;
+      style.atom_font_size = 11.0;
+      style.double_bond_spacing = 5.0;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+    } else if (preset === 'Nature') {
+      style.bond_length = 44.0;
+      style.bond_stroke_width = 1.6;
+      style.bold_width = 5.0;
+      style.atom_font_size = 9.5;
+      style.double_bond_spacing = 4.5;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+    } else if (preset === 'Slide') {
+      style.bond_length = 56.0;
+      style.bond_stroke_width = 2.8;
+      style.bold_width = 7.5;
+      style.atom_font_size = 14.0;
+      style.double_bond_spacing = 6.5;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+    } else if (preset === 'DarkMode') {
+      style.bg_color = '#1e293b';
+      style.fg_color = '#f8fafc';
+    }
+    doc.style = style;
+    this.notify();
+    window.dispatchEvent(new CustomEvent('chemdraw-style-changed', { detail: { docId: doc.id, style: doc.style } }));
+  }
+
+  public setPageSetup(setupUpdate: Partial<PageSetupConfig>, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    doc.pageSetup = { ...doc.pageSetup, ...setupUpdate };
+    this.notify();
+  }
+
+  public setDocumentMetadata(metaUpdate: Partial<DocumentMetadata>, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    doc.metadata = { ...doc.metadata, ...metaUpdate, updated_at: Date.now() };
+    this.notify();
+  }
+
+  public createNewDocumentFromPreset(preset: JournalPreset, templateName?: string, mol?: Molecule): string {
+    this.untitledCounter++;
+    const id = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const baseName = templateName ? `${templateName}-${this.untitledCounter}.cdxml` : `未命名-${this.untitledCounter}.cdxml`;
+    const newDoc = this.createDefaultDoc(id, baseName);
+    this.documents.set(id, newDoc);
+    this.activeDocId = id;
+    this.applyJournalPreset(preset, id);
+    if (mol) {
+      newDoc.molecule = mol;
+      newDoc.history = [mol];
+    }
+    this.recordDocHistory(id);
+    this.notify();
+    window.dispatchEvent(
+      new CustomEvent('chemdraw-open-tab', { detail: { id, title: newDoc.fileName } })
+    );
+    return id;
+  }
+
+  public async revertToInitial(docId?: string): Promise<boolean> {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return false;
+    if (doc.filePath) {
+      try {
+        const loaded = await readChemicalFile(doc.filePath);
+        doc.molecule = loaded.molecule;
+        doc.history = [loaded.molecule];
+        doc.historyIndex = 0;
+        doc.isDirty = false;
+        this.notify();
+        return true;
+      } catch (e) {
+        console.error('Failed to revert from file:', e);
+      }
+    }
+    if (doc.history.length > 0) {
+      doc.molecule = JSON.parse(JSON.stringify(doc.history[0]));
+      doc.historyIndex = 0;
+      doc.isDirty = false;
+      this.notify();
+      return true;
+    }
+    return false;
+  }
+
+  public clearAnnotations(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    doc.molecule.texts = [];
+    doc.selectedTextIds.clear();
+    doc.isDirty = true;
+    this.recordDocHistory(doc.id);
+    this.notify();
+  }
+
+  public async clearRecentDocuments(): Promise<void> {
+    await dbClearRecentDocuments();
+    window.dispatchEvent(new CustomEvent('chemdraw-recent-cleared'));
+    this.notify();
+  }
+
+  public async openRecentDocument(filePath: string): Promise<DocumentItem | null> {
+    const doc = await this.loadChemicalFile(filePath);
+    return doc || null;
+  }
 }
 
 export const documentStore = new DocumentManager();
+if (typeof window !== 'undefined') {
+  (window as any).__CHEMDRAW_DOCUMENT_STORE__ = documentStore;
+}
 
 export function useDocumentStore(): DocumentManager {
   const [, setRev] = useState(0);

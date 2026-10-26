@@ -1,0 +1,242 @@
+[
+  {
+    "filename": "Advanced BioDraw.ctp",
+    "name": "Advanced BioDraw",
+    "extension": ".ctp",
+    "size_bytes": 171125,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Amino Acid Side Chains.ctp",
+    "name": "Amino Acid Side Chains",
+    "extension": ".ctp",
+    "size_bytes": 18030,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Amino Acids.ctp",
+    "name": "Amino Acids",
+    "extension": ".ctp",
+    "size_bytes": 31197,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Anatomy.ctp",
+    "name": "Anatomy",
+    "extension": ".ctp",
+    "size_bytes": 1483992,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Animals.ctp",
+    "name": "Animals",
+    "extension": ".ctp",
+    "size_bytes": 1280729,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Aromatics.ctp",
+    "name": "Aromatics",
+    "extension": ".ctp",
+    "size_bytes": 62988,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Bicyclics.ctp",
+    "name": "Bicyclics",
+    "extension": ".ctp",
+    "size_bytes": 19572,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Bio Instruments.ctp",
+    "name": "Bio Instruments",
+    "extension": ".ctp",
+    "size_bytes": 411072,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "BioArt.ctp",
+    "name": "BioArt",
+    "extension": ".ctp",
+    "size_bytes": 23906,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Bugs.ctp",
+    "name": "Bugs",
+    "extension": ".ctp",
+    "size_bytes": 485555,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Clipware, part 1.ctp",
+    "name": "Clipware, part 1",
+    "extension": ".ctp",
+    "size_bytes": 1122671,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Clipware, part 2.ctp",
+    "name": "Clipware, part 2",
+    "extension": ".ctp",
+    "size_bytes": 932297,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Conformers.ctp",
+    "name": "Conformers",
+    "extension": ".ctp",
+    "size_bytes": 33370,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Cp Rings.ctp",
+    "name": "Cp Rings",
+    "extension": ".ctp",
+    "size_bytes": 18996,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Cycloalkanes.ctp",
+    "name": "Cycloalkanes",
+    "extension": ".ctp",
+    "size_bytes": 34393,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "DNA Templates.ctp",
+    "name": "DNA Templates",
+    "extension": ".ctp",
+    "size_bytes": 49425,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Functional Groups.ctp",
+    "name": "Functional Groups",
+    "extension": ".ctp",
+    "size_bytes": 19035,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Hexoses.ctp",
+    "name": "Hexoses",
+    "extension": ".ctp",
+    "size_bytes": 91656,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Metallocenes.ctp",
+    "name": "Metallocenes",
+    "extension": ".ctp",
+    "size_bytes": 19348,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Microorganisms.ctp",
+    "name": "Microorganisms",
+    "extension": ".ctp",
+    "size_bytes": 117935,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Nanotubes.ctp",
+    "name": "Nanotubes",
+    "extension": ".ctp",
+    "size_bytes": 342950,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "New Templates.cts",
+    "name": "New Templates",
+    "extension": ".cts",
+    "size_bytes": 567,
+    "is_ctp": false,
+    "is_cts": true
+  },
+  {
+    "filename": "Organelles.ctp",
+    "name": "Organelles",
+    "extension": ".ctp",
+    "size_bytes": 222872,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Ph Rings.ctp",
+    "name": "Ph Rings",
+    "extension": ".ctp",
+    "size_bytes": 19466,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Polyhedra.ctp",
+    "name": "Polyhedra",
+    "extension": ".ctp",
+    "size_bytes": 26325,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Polypeptides.ctp",
+    "name": "Polypeptides",
+    "extension": ".ctp",
+    "size_bytes": 41850,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "RNA Templates.ctp",
+    "name": "RNA Templates",
+    "extension": ".ctp",
+    "size_bytes": 49568,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Shapes.ctp",
+    "name": "Shapes",
+    "extension": ".ctp",
+    "size_bytes": 182999,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Stereocenters.ctp",
+    "name": "Stereocenters",
+    "extension": ".ctp",
+    "size_bytes": 9306,
+    "is_ctp": true,
+    "is_cts": false
+  },
+  {
+    "filename": "Supramolecules.ctp",
+    "name": "Supramolecules",
+    "extension": ".ctp",
+    "size_bytes": 158025,
+    "is_ctp": true,
+    "is_cts": false
+  }
+]

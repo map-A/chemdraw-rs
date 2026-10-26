@@ -6,11 +6,10 @@ import { SideBarBox } from './components/layout/SideBarBox';
 import { SecondarySideBar } from './components/layout/SecondarySideBar';
 import { WorkbenchHost } from './components/layout/WorkbenchHost';
 import { StatusBar } from './components/layout/StatusBar';
-import { ColorManagerModal } from './components/modals/ColorManagerModal';
-import { FontManagerModal } from './components/modals/FontManagerModal';
 import { SettingsModal } from './components/modals/SettingsModal';
 import { HelpCenterModal } from './components/modals/HelpCenterModal';
 import { AboutModal } from './components/modals/AboutModal';
+import { ShortcutsModal } from './components/modals/ShortcutsModal';
 import { useNativeMenuBridge } from './plugin/nativeMenuBridge';
 import { useToolboxStore, type ActivityTab } from './store/toolboxStore';
 import { documentStore } from './store';
@@ -95,11 +94,10 @@ export function App() {
       <TitleBar />
 
       {/* System Framework Shell Modals */}
-      <ColorManagerModal />
-      <FontManagerModal />
       <SettingsModal />
       <HelpCenterModal />
       <AboutModal />
+      <ShortcutsModal />
 
       {/* Dynamically Loaded Feature Plugin Modals */}
       {Object.entries(featureRegistry.getAllModals()).map(([key, ModalComp]) => (

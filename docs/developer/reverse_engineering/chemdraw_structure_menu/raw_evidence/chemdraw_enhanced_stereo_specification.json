@@ -1,0 +1,39 @@
+{
+  "system": "ChemDraw Enhanced Stereochemistry (MDL V3000 / IUPAC Specification)",
+  "application": "ChemDraw Professional v26.0.0.6599",
+  "modes": [
+    {
+      "type": "Absolute",
+      "symbol": "ABS",
+      "command": "changeEnhancedStereochemistry_MarkAsAbsolute",
+      "description": "The structure represents a single stereoisomer of known absolute configuration at this center.",
+      "cdxml_attribute": "EnhancedStereoType=\"Absolute\""
+    },
+    {
+      "type": "OR",
+      "symbol": "orX (e.g. or1, or2)",
+      "command": "changeEnhancedStereochemistry_CreateOrGroup",
+      "description": "The structure represents one stereoisomer of known relative configuration, but the absolute stereochemistry is unknown (either (R) OR (S)).",
+      "cdxml_attribute": "EnhancedStereoType=\"Or\" EnhancedStereoGroupNum=\"1\""
+    },
+    {
+      "type": "AND",
+      "symbol": "&X (e.g. &1, &2)",
+      "command": "changeEnhancedStereochemistry_CreateAndGroup",
+      "description": "The structure represents a mixture of stereoisomers (such as a racemate or diastereomeric blend).",
+      "cdxml_attribute": "EnhancedStereoType=\"And\" EnhancedStereoGroupNum=\"1\""
+    },
+    {
+      "type": "ClearAll",
+      "command": "changeEnhancedStereochemistry_ClearAll",
+      "description": "Removes all enhanced stereochemical group indicators and reverts to standard drawing conventions.",
+      "cdxml_attribute": "None"
+    }
+  ],
+  "query_bond_types": [
+    "Single Up (Wedge)",
+    "Single Down (Hash)",
+    "Double Either (Cis/Trans Unknown)",
+    "Single Either (Wavy)"
+  ]
+}

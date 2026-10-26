@@ -6,7 +6,7 @@ import {
   Copy,
 } from 'lucide-react';
 import { useDocumentStore } from '@/store';
-import { stampSmiles } from '@plugins/structure/ui';
+import { stampSmiles } from '@/plugin/pluginSdk';
 
 interface LibraryCompound {
   id: string;

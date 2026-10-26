@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useDocumentStore } from '@/store';
 import { useSpectroscopyStore } from './spectroscopyStore';
-import { autoFormatFormula } from '@plugins/structure/ui';
+import { autoFormatFormula } from '@/plugin/structureActions';
 import { useToolboxStore } from '@/store/toolboxStore';
 import { pluginRegistry } from '@/plugin/pluginRegistry';
 import type { BondType, ElementSymbol } from '@/types/chem';

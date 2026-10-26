@@ -81,6 +81,14 @@ export async function dbDeleteDocument(filePath: string): Promise<boolean> {
   return false;
 }
 
+export async function dbClearRecentDocuments(): Promise<boolean> {
+  if (isTauri) {
+    await invoke<void>('db_clear_recent_documents');
+    return true;
+  }
+  return false;
+}
+
 export async function dbSaveSessionDraft(draft: SessionDraftRecord): Promise<void> {
   if (isTauri) {
     await invoke<void>('db_save_session_draft', { draft });

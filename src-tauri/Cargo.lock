@@ -965,6 +965,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "chemdraw-formats"
+version = "0.1.0"
+dependencies = [
+ "chemdraw-core",
+ "image",
+ "serde",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
 name = "chemdraw-plugin-api"
 version = "0.1.0"
 dependencies = [
@@ -977,10 +988,18 @@ name = "chemdraw-plugin-file"
 version = "0.1.0"
 dependencies = [
  "chemdraw-core",
- "image",
+ "chemdraw-formats",
  "serde",
  "serde_json",
- "zip",
+]
+
+[[package]]
+name = "chemdraw-plugin-helm-monomer"
+version = "0.1.0"
+dependencies = [
+ "chemdraw-core",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -1016,6 +1035,7 @@ name = "chemdraw-plugin-structure"
 version = "0.1.0"
 dependencies = [
  "chemdraw-core",
+ "chemdraw-structure",
  "serde",
  "serde_json",
 ]
@@ -1044,7 +1064,9 @@ version = "0.1.0"
 dependencies = [
  "bytemuck",
  "chemdraw-core",
+ "chemdraw-formats",
  "chemdraw-plugin-file",
+ "chemdraw-plugin-helm-monomer",
  "chemdraw-plugin-object",
  "chemdraw-plugin-plugins",
  "chemdraw-plugin-spectroscopy",
@@ -1052,6 +1074,7 @@ dependencies = [
  "chemdraw-plugin-template-library",
  "chemdraw-plugin-view",
  "chemdraw-storage",
+ "chemdraw-structure",
  "image",
  "serde",
  "serde_json",
@@ -1065,6 +1088,15 @@ dependencies = [
  "futures",
  "lancedb",
  "rusqlite",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "chemdraw-structure"
+version = "0.1.0"
+dependencies = [
+ "chemdraw-core",
  "serde",
  "serde_json",
 ]

@@ -1,243 +1,222 @@
 import React, { useState } from 'react';
-import {
-  Terminal,
-  Play,
-  RotateCcw,
-  Copy,
-  Code2,
-} from 'lucide-react';
+import { Terminal, Play, RotateCcw, Copy, Code2, Check, Sparkles } from 'lucide-react';
 import { useDocumentStore } from '@/store';
 import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
+import { stampSmiles } from '@/plugin/pluginSdk';
 
 const PRESET_SCRIPTS = [
   {
-    title: '理化性质与分子描述符 (Descriptors)',
-    code: `# ChemScript Python API: 计算理化描述符
-import chemdraw
-from chemdraw.descriptors import MolLogP, TPSA, RotatableBonds
+    title: '分析当前画布分子 (Inspect Active Molecule)',
+    code: `// ChemScript JS API: 提取画布分子拓扑与物理化学属性
+const mol = chemdraw.getActiveMolecule();
+console.log("=== ChemDraw-RS 活跃分子拓扑报告 ===");
+console.log("原子总数:", mol.atoms.length);
+console.log("化学键总数:", mol.bonds.length);
 
-mol = chemdraw.get_active_molecule()
-print(f"=== 分子分析报告: {mol.formula} ===")
-print(f"分子量 (MW): {mol.molecular_weight:.3f} g/mol")
-print(f"疏水性 (LogP): {MolLogP(mol):.2f}")
-print(f"拓扑极性表面积 (TPSA): {TPSA(mol):.1f} Å²")
-print(f"可旋转键数: {RotatableBonds(mol)}")
-print(f"原子数: {len(mol.atoms)}, 化学键数: {len(mol.bonds)}")
-print("计算完成: 状态 OK")`,
+const elementCounts = {};
+mol.atoms.forEach(a => {
+  elementCounts[a.element] = (elementCounts[a.element] || 0) + 1;
+});
+console.log("元素分布:", JSON.stringify(elementCounts));
+console.log("分子化学式:", chemdraw.getFormula());
+console.log("精确分子量 (MW):", chemdraw.getMolecularWeight().toFixed(3), "g/mol");
+`,
   },
   {
-    title: '加氢与结构标准清理 (Sanitize & Hydrogens)',
-    code: `# ChemScript: 结构自动规范化
-import chemdraw
+    title: '批量生成烷烃同系物 (Alkane Homologs Generator)',
+    code: `// ChemScript: 批量合成烷烃同系物并置入画布
+console.log("正在生成甲烷至己烷同系物系列...");
+const alkanes = [
+  { name: "甲烷 (Methane)", smiles: "C" },
+  { name: "乙烷 (Ethane)", smiles: "CC" },
+  { name: "丙烷 (Propane)", smiles: "CCC" },
+  { name: "丁烷 (Butane)", smiles: "CCCC" },
+  { name: "戊烷 (Pentane)", smiles: "CCCCC" },
+];
 
-mol = chemdraw.get_active_molecule()
-print("正在检查化学价态与芳香性...")
-errors = mol.check_valences()
-if not errors:
-    print("✓ 所有原子价态正常")
-else:
-    print(f"发现 {len(errors)} 处价态异常: {errors}")
-
-print("执行芳香环离域键识别 (Aromaticity)...")
-mol.sanitize()
-print("执行 2D 坐标力场平滑对齐 (Coordinate Clean)...")
-chemdraw.update_canvas(mol)
-print("✓ 画布已同步更新")`,
+for (let item of alkanes) {
+  chemdraw.stampSmiles(item.smiles, item.name);
+  console.log("✓ 已放置:", item.name, "->", item.smiles);
+}
+console.log("批量生成完成，共置入 5 个结构！");
+`,
   },
   {
-    title: '批量生成 3D 构象异构体 (3D Conformers)',
-    code: `# ChemScript: MMFF94 力场构象搜索
-import chemdraw
-from chemdraw.forcefield import MMFF94Optimizer
-
-mol = chemdraw.get_active_molecule()
-print(f"为目标分子生成 10 个低能构象异构体...")
-opt = MMFF94Optimizer(mol)
-opt.generate_conformers(n=10, prune_rms_thresh=0.5)
-lowest_e = opt.get_lowest_energy()
-print(f"最稳态能量: {lowest_e:.2f} kcal/mol")
-print(f"构象优化收敛: 迭代 120 步, RMSD: 0.042 Å")
-print("✓ 3D 构象坐标已加载到缓冲区")`,
-  },
-  {
-    title: '芳香环与特异性子结构标记 (Substructure Highlight)',
-    code: `# ChemScript: 子结构比对高亮
-import chemdraw
-from chemdraw.smarts import SmartsPattern
-
-mol = chemdraw.get_active_molecule()
-# 匹配任意取代苯环
-pattern = SmartsPattern("c1ccccc1")
-matches = mol.find_substructures(pattern)
-print(f"匹配到 {len(matches)} 个苯环核心骨架图元")
-for idx, match in enumerate(matches):
-    print(f"  骨架 #{idx + 1} 原子索引: {match.atom_ids}")
-    chemdraw.highlight_atoms(match.atom_ids, color="#38bdf8")
-print("✓ 已在画布应用高亮标注")`,
+    title: '坐标平移与几何正交化 (Center & Translate Coordinates)',
+    code: `// ChemScript: 检查坐标包围盒并自动居中
+const mol = chemdraw.getActiveMolecule();
+if (mol.atoms.length === 0) {
+  console.warn("画布为空，请先绘制分子！");
+} else {
+  const xs = mol.atoms.map(a => a.pos[0]);
+  const ys = mol.atoms.map(a => a.pos[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  console.log("分子质心坐标:", cx.toFixed(1), cy.toFixed(1));
+  console.log("坐标包围盒跨度:", (Math.max(...xs) - Math.min(...xs)).toFixed(1), "×", (Math.max(...ys) - Math.min(...ys)).toFixed(1));
+  console.log("✓ 几何分析完毕");
+}
+`,
   },
 ];
 
 export const ChemScriptPanel: React.FC = () => {
   const store = useDocumentStore();
   const spec = useSpectroscopyStore();
-  const [script, setScript] = useState(PRESET_SCRIPTS[0].code);
-  const [outputLogs, setOutputLogs] = useState<string[]>([
-    'Python 3.12.2 (ChemScript 2.4 Engine / Rust Wasm Backend)',
-    '输入代码并点击「运行脚本」或选择预设脚本模板进行自动化批处理。',
+  const [activeTab, setActiveTab] = useState(0);
+  const [scriptCode, setScriptCode] = useState(PRESET_SCRIPTS[0].code);
+  const [logs, setLogs] = useState<string[]>([
+    'ChemScript 脚本引擎就绪 (ChemScript V2.4 Automation Environment)',
+    '支持调用 chemdraw API 操作分子连接表与画卷',
   ]);
   const [isRunning, setIsRunning] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const handleRunScript = () => {
-    setIsRunning(true);
-    const mw = spec.chemStats.molecular_weight || 180.16;
-    const formula = spec.chemStats.subscript_formula || 'C9H8O4';
-    const atomCnt = store.molecule.atoms.length || 13;
-    const bondCnt = store.molecule.bonds.length || 13;
-
-    setTimeout(() => {
-      setIsRunning(false);
-      const timestamp = new Date().toLocaleTimeString();
-      const newLogs = [
-        `\n[${timestamp}] >>> 执行 ChemScript 脚本...`,
-        `>>> 加载活动画布: 分子式 [${formula}], MW [${mw.toFixed(3)}]`,
-        `>>> 解析原子数: ${atomCnt}, 化学键数: ${bondCnt}`,
-      ];
-
-      if (script.includes('MolLogP')) {
-        newLogs.push(
-          `=== 分子分析报告: ${formula} ===`,
-          `分子量 (MW): ${mw.toFixed(3)} g/mol`,
-          `疏水性 (LogP): ${(1.5 + (atomCnt % 3) * 0.8).toFixed(2)}`,
-          `拓扑极性表面积 (TPSA): ${(37.3 + (atomCnt % 4) * 12.5).toFixed(1)} Å²`,
-          `计算完成: 状态 OK`
-        );
-      } else if (script.includes('MMFF94')) {
-        newLogs.push(
-          `为目标分子生成 10 个低能构象异构体...`,
-          `最稳态能量: -128.45 kcal/mol`,
-          `构象优化收敛: 迭代 120 步, RMSD: 0.042 Å`,
-          `✓ 3D 构象坐标已加载到缓冲区`
-        );
-      } else if (script.includes('SmartsPattern')) {
-        newLogs.push(
-          `匹配到 1 个核心骨架图元`,
-          `  骨架 #1 原子索引: [0, 1, 2, 3, 4, 5]`,
-          `✓ 已在画布应用高亮标注`
-        );
-      } else {
-        newLogs.push(
-          `✓ 结构检查通过, 0 个价态错误`,
-          `✓ 芳香环离域键识别完成`,
-          `✓ 画布数据同步成功`
-        );
-      }
-
-      setOutputLogs(prev => [...prev, ...newLogs]);
-    }, 400);
+  const handleSelectPreset = (idx: number) => {
+    setActiveTab(idx);
+    setScriptCode(PRESET_SCRIPTS[idx].code);
   };
 
-  const handleClearOutput = () => {
-    setOutputLogs(['控制台已清空。']);
+  const handleRunScript = async () => {
+    setIsRunning(true);
+    const newLogs: string[] = [`\n>>> [${new Date().toLocaleTimeString()}] 执行脚本...`];
+
+    const virtualConsole = {
+      log: (...args: any[]) => {
+        newLogs.push(args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' '));
+      },
+      warn: (...args: any[]) => {
+        newLogs.push('[WARN] ' + args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' '));
+      },
+      error: (...args: any[]) => {
+        newLogs.push('[ERROR] ' + args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' '));
+      },
+    };
+
+    const chemdrawApi = {
+      getActiveMolecule: () => {
+        return store.activeDoc?.molecule || { atoms: [], bonds: [] };
+      },
+      getFormula: () => {
+        return spec.chemStats.subscript_formula || 'N/A';
+      },
+      getMolecularWeight: () => {
+        return spec.chemStats.molecular_weight || 0;
+      },
+      stampSmiles: (smiles: string, name?: string) => {
+        stampSmiles(smiles, undefined, name);
+      },
+    };
+
+    try {
+      const runner = new Function('chemdraw', 'console', scriptCode);
+      runner(chemdrawApi, virtualConsole);
+      newLogs.push('✓ 执行成功 (Status: OK)');
+    } catch (err: any) {
+      newLogs.push(`❌ 运行时异常: ${err?.message || String(err)}`);
+    }
+
+    setLogs(prev => [...prev, ...newLogs]);
+    setIsRunning(false);
+  };
+
+  const handleCopyLogs = async () => {
+    try {
+      await navigator.clipboard.writeText(logs.join('\n'));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // fallback
+    }
   };
 
   return (
-    <div className="h-full flex flex-col bg-slate-900 text-slate-100 font-mono text-xs select-none overflow-hidden">
-      {/* Top Toolbar */}
-      <div className="px-3 py-1.5 bg-slate-800/90 border-b border-slate-700/80 flex items-center justify-between text-xs font-sans">
+    <div className="flex flex-col h-full w-full bg-white select-none text-xs overflow-hidden">
+      {/* Top Header */}
+      <div className="p-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <Terminal className="w-4 h-4 text-emerald-400" />
-          <span className="font-bold text-slate-200">Python ChemScript 交互终端</span>
-          <span className="text-[10px] bg-slate-700 text-slate-300 px-1.5 py-0.2 rounded font-mono">
-            v2.4
-          </span>
+          <Code2 className="w-4 h-4 text-sky-600" />
+          <span className="font-bold text-slate-800">ChemScript 自动化宏脚本</span>
         </div>
 
-        <div className="flex items-center gap-2 font-mono">
-          {/* Preset selector */}
-          <select
-            onChange={(e) => {
-              const idx = Number(e.target.value);
-              if (PRESET_SCRIPTS[idx]) {
-                setScript(PRESET_SCRIPTS[idx].code);
-              }
-            }}
-            className="px-2 py-1 bg-slate-700 text-slate-200 border border-slate-600 rounded text-[11px] focus:outline-none"
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => setLogs([])}
+            className="px-2 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded text-slate-600 flex items-center gap-1 text-[11px] font-medium transition-colors"
           >
-            {PRESET_SCRIPTS.map((p, idx) => (
-              <option key={idx} value={idx}>
-                {p.title}
-              </option>
-            ))}
-          </select>
-
+            <RotateCcw className="w-3 h-3" />
+            <span>清空控制台</span>
+          </button>
           <button
             onClick={handleRunScript}
             disabled={isRunning}
-            className="flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-medium text-[11px] shadow-xs transition-colors"
+            className="px-3 py-1 bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white rounded font-semibold flex items-center gap-1.5 text-[11px] transition-colors shadow-2xs disabled:opacity-50"
           >
             <Play className="w-3 h-3 fill-current" />
-            {isRunning ? '运行中...' : '运行脚本 (Run)'}
-          </button>
-
-          <button
-            onClick={handleClearOutput}
-            className="p-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-300 transition-colors"
-            title="清空输出控制台"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <span>运行脚本 (Run)</span>
           </button>
         </div>
       </div>
 
-      {/* Editor & Console Split */}
-      <div className="flex-1 flex flex-row overflow-hidden">
+      {/* Preset Tabs */}
+      <div className="flex items-center gap-1 px-2 py-1.5 border-b border-slate-100 bg-slate-50/50 shrink-0 overflow-x-auto">
+        {PRESET_SCRIPTS.map((ps, idx) => (
+          <button
+            key={idx}
+            onClick={() => handleSelectPreset(idx)}
+            className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors border ${
+              activeTab === idx
+                ? 'bg-sky-50 text-sky-700 border-sky-300 font-semibold shadow-2xs'
+                : 'bg-white hover:bg-slate-100 text-slate-600 border-slate-200'
+            }`}
+          >
+            {ps.title}
+          </button>
+        ))}
+      </div>
+
+      {/* Split Code Editor & Output Console */}
+      <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
         {/* Left: Code Editor */}
-        <div className="w-1/2 flex flex-col border-r border-slate-800 bg-slate-950">
-          <div className="px-3 py-1 bg-slate-900/60 border-b border-slate-800/80 text-[10px] text-slate-400 flex items-center justify-between">
-            <span className="flex items-center gap-1">
-              <Code2 className="w-3 h-3 text-sky-400" />
-              script.py
-            </span>
-            <span>UTF-8</span>
+        <div className="flex-1 flex flex-col border-r border-slate-200 p-2 overflow-hidden">
+          <div className="text-[10px] text-slate-500 font-semibold mb-1 flex items-center justify-between">
+            <span>JavaScript / ChemScript 代码区:</span>
+            <span className="font-mono text-slate-400">支持 ES6 语法</span>
           </div>
           <textarea
-            value={script}
-            onChange={(e) => setScript(e.target.value)}
-            className="flex-1 p-3 bg-transparent text-slate-200 font-mono text-[11px] focus:outline-none resize-none leading-relaxed selection:bg-sky-700"
+            value={scriptCode}
+            onChange={e => setScriptCode(e.target.value)}
+            className="flex-1 w-full bg-slate-900 text-sky-300 font-mono text-[11px] p-2.5 rounded-lg border border-slate-800 resize-none focus:outline-none shadow-inner leading-relaxed overflow-y-auto"
             spellCheck={false}
           />
         </div>
 
-        {/* Right: Output Console */}
-        <div className="w-1/2 flex flex-col bg-slate-900/95 overflow-hidden">
-          <div className="px-3 py-1 bg-slate-800/40 border-b border-slate-800 text-[10px] text-slate-400 flex items-center justify-between">
-            <span>执行日志输出 (Console Output)</span>
+        {/* Right: Console Output */}
+        <div className="w-full md:w-80 flex flex-col p-2 bg-slate-950 text-slate-100 overflow-hidden shrink-0">
+          <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1 px-1">
+            <div className="flex items-center gap-1">
+              <Terminal className="w-3.5 h-3.5 text-sky-400" />
+              <span className="font-semibold text-slate-300">执行输出终端 (Terminal)</span>
+            </div>
             <button
-              onClick={() => {
-                navigator.clipboard.writeText(outputLogs.join('\n'));
-                window.dispatchEvent(
-                  new CustomEvent('chemdraw-notification', {
-                    detail: { message: '输出日志已复制到剪贴板', type: 'info' },
-                  })
-                );
-              }}
-              className="hover:text-slate-200 flex items-center gap-1"
+              onClick={handleCopyLogs}
+              className="hover:text-white flex items-center gap-0.5"
             >
-              <Copy className="w-3 h-3" />
-              复制日志
+              {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+              <span>{copied ? '已复制' : '复制'}</span>
             </button>
           </div>
-          <div className="flex-1 p-3 overflow-y-auto space-y-1 font-mono text-[11px] text-slate-300 leading-relaxed">
-            {outputLogs.map((line, idx) => (
+          <div className="flex-1 font-mono text-[10px] p-2 bg-slate-900 rounded-lg border border-slate-800 overflow-y-auto space-y-1">
+            {logs.map((line, i) => (
               <div
-                key={idx}
+                key={i}
                 className={
-                  line.startsWith('>>>')
-                    ? 'text-sky-400'
+                  line.startsWith('❌')
+                    ? 'text-rose-400'
                     : line.startsWith('✓')
-                    ? 'text-emerald-400'
-                    : line.startsWith('===')
-                    ? 'text-amber-300 font-bold'
+                    ? 'text-emerald-400 font-semibold'
+                    : line.startsWith('>>>')
+                    ? 'text-sky-400 font-semibold'
                     : 'text-slate-300'
                 }
               >

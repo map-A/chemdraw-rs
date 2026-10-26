@@ -1,0 +1,26 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.name_to_structure",
+  "name": "化学品名称与 IUPAC 互转模块 (Name to Structure)",
+  "version": "1.0.0",
+  "description": "根据英文通用名/IUPAC 命名自动解析生成化学结构，支持结构导出为规范 IUPAC 与 SMILES 字符串。",
+  "author": "ChemDraw-RS",
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["Structure", "名称与标识符 (Names & Identifiers)"],
+        "command_id": "name_to_struct",
+        "label": "🔤 化学品名称转结构 (Name to Structure)...",
+        "shortcut": "Shift+CmdOrCtrl+N",
+        "order": 10
+      },
+      {
+        "menu_path": ["Structure", "名称与标识符 (Names & Identifiers)"],
+        "command_id": "struct_to_name",
+        "label": "🧬 结构生成规范 IUPAC / SMILES (Structure to Name)",
+        "shortcut": "Alt+CmdOrCtrl+N",
+        "order": 11
+      }
+    ]
+  }
+}

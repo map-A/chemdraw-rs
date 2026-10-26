@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useDocumentStore } from '@/store';
-import { cleanUpStructure } from '@plugins/structure/ui';
+import { cleanUpStructure } from '@/plugin/structureActions';
 import { useToolboxStore, type DockPosition } from '@/store/toolboxStore';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import {

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { listen } from '@tauri-apps/api/event';
-import { executeWasmAction } from './wasmDispatcher';
 import { toolboxStore } from '../store/toolboxStore';
+import { menuRegistry } from './menuRegistry';
 import { syncMenuChecked, isTauri } from '../api';
 
 let hasRegisteredListener = false;
@@ -9,8 +9,8 @@ let lastProcessedAction = '';
 let lastProcessedTime = 0;
 
 /**
- * Native macOS/Desktop Top Menu Bar Bridge to Wasm Sandbox Microkernel.
- * Intercepts Tauri `menu-event` and dispatches actions to Wasm plugin microkernel.
+ * Native macOS/Desktop Top Menu Bar Bridge to Menu Slot Microkernel.
+ * Intercepts Tauri `menu-event` and routes commands through MenuRegistry.
  */
 export function useNativeMenuBridge() {
   useEffect(() => {
@@ -49,15 +49,45 @@ export function useNativeMenuBridge() {
         lastProcessedAction = action;
         lastProcessedTime = now;
 
-        // UI Toolbar toggle commands
-        if (action.startsWith('toggle_toolbar_')) {
-          const tbId = action.replace('toggle_toolbar_', '');
-          toolboxStore.toggleToolbar(tbId);
+        // Open recent file directly
+        if (action.startsWith('open_file:')) {
+          const filePath = action.replace('open_file:', '');
+          const { documentStore } = await import('../store');
+          await documentStore.loadChemicalFile(filePath);
           return;
         }
 
-        // Direct dispatch to Wasm Sandbox Microkernel
-        await executeWasmAction(action).catch((err) => {
+        // Template category selection from View -> Templates sub-menu
+        const TEMPLATE_CATEGORY_MAP: Record<string, string> = {
+          template_aromatics: 'Aromatics',
+          template_amino_acids: 'Amino Acids',
+          template_anatomy: 'Anatomy',
+          template_bicyclics: 'Bicyclics',
+          template_bio_instruments: 'Bio Instruments',
+          template_conformers: 'Conformers',
+          template_cycloalkanes: 'Cycloalkanes',
+          template_dna_rna: 'DNA Templates',
+          template_functional_groups: 'Functional Groups',
+          template_hexoses: 'Hexoses',
+          template_nanotubes: 'Nanotubes',
+          template_polyhedra: 'Polyhedra',
+          template_supramolecules: 'Supramolecules',
+        };
+
+        if (action in TEMPLATE_CATEGORY_MAP) {
+          const targetCat = TEMPLATE_CATEGORY_MAP[action];
+          toolboxStore.setToolbarVisible('templates_plugin', true);
+          window.dispatchEvent(
+            new CustomEvent('chemdraw-select-template-category', { detail: targetCat })
+          );
+          for (const [id, c] of Object.entries(TEMPLATE_CATEGORY_MAP)) {
+            syncMenuChecked(id, c === targetCat);
+          }
+          return;
+        }
+
+        // Dispatch via central MenuRegistry
+        await menuRegistry.dispatchCommand(action).catch((err) => {
           console.warn(`[NativeMenuBridge] Action "${action}" unhandled:`, err);
         });
       });

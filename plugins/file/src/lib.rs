@@ -1,12 +1,11 @@
-pub mod backend;
-
-pub use backend::*;
+pub use chemdraw_formats as backend;
+pub use chemdraw_formats::*;
 
 #[cfg(feature = "wasm")]
 mod wasm_interface {
-    use super::backend::formats::cdxml::{cdxml_to_molecule, molecule_to_cdxml};
-    use super::backend::formats::molfile::{export_molfile_v2000, import_molfile_v2000};
-    use super::backend::svg_export::export_to_svg;
+    use chemdraw_formats::formats::cdxml::{cdxml_to_molecule, molecule_to_cdxml};
+    use chemdraw_formats::formats::molfile::{export_molfile_v2000, import_molfile_v2000};
+    use chemdraw_formats::svg_export::export_to_svg;
     use chemdraw_core::style::ChemicalStyle;
     use chemdraw_core::{molecule_to_smiles, smiles_to_molecule, Element, Molecule};
     use chemdraw_plugin_api::{
@@ -21,7 +20,7 @@ mod wasm_interface {
             id: "chemdraw.plugin.file".to_string(),
             name: "文件与格式系统插件 (File & Export System)".to_string(),
             version: "1.0.0".to_string(),
-            description: "基于 Rust 原生内核的文件新建、打开、保存、格式双向解析与转换 (SMILES/CDXML/MOL/SVG)".to_string(),
+            description: "基于 Rust 原生内核的文件新建、期刊规范模板、保存、格式双向解析与转换 (SMILES/CDXML/MOL/SVG/XCDX) 及文档排版设置".to_string(),
             author: "ChemDraw-RS".to_string(),
         }))
     }
@@ -34,17 +33,19 @@ mod wasm_interface {
             MenuContribution::new(&["File", "从模板新建 (New from Template)"], "file.template_acs", "ACS 1996 规范标准模板", 20),
             MenuContribution::new(&["File", "从模板新建 (New from Template)"], "file.template_nature", "Nature / Science 期刊排版模板", 21),
             MenuContribution::new(&["File", "从模板新建 (New from Template)"], "file.template_rsc", "RSC 英国皇家化学会模板", 22),
-            MenuContribution::new(&["File", "从模板新建 (New from Template)"], "file.template_reaction", "标准有机合成路线图 (Synthetic Sheet)", 23),
-            MenuContribution::separator(&["File"], 25),
+            MenuContribution::new(&["File", "从模板新建 (New from Template)"], "file.template_wiley", "Wiley Angewandte 期刊模板", 23),
+            MenuContribution::new(&["File", "从模板新建 (New from Template)"], "file.template_dark", "Dark Mode 深色模板", 24),
+            MenuContribution::new(&["File", "从模板新建 (New from Template)"], "file.template_slide", "16:9 演示文稿幻灯片模板", 25),
+            MenuContribution::new(&["File", "从模板新建 (New from Template)"], "file.template_reaction", "标准有机合成路线图 (Synthetic Sheet)", 26),
+            MenuContribution::separator(&["File"], 28),
             MenuContribution::new(&["File"], "file.open", "打开结构文件... (Open...)", 30)
                 .with_shortcut("CmdOrCtrl+O"),
-            MenuContribution::new(&["File", "打开最近 (Open Recent)"], "file.recent_benzene", "benzene_derivative.json", 31),
-            MenuContribution::new(&["File", "打开最近 (Open Recent)"], "file.recent_aspirin", "aspirin_synthesis.json", 32),
-            MenuContribution::new(&["File", "打开最近 (Open Recent)"], "file.recent_caffeine", "caffeine_alkaloid.json", 33),
+            MenuContribution::new(&["File", "打开最近 (Open Recent)"], "file.clear_recent", "清除历史记录 (Clear Recent)", 39),
             MenuContribution::separator(&["File"], 35),
             MenuContribution::new(&["File"], "file.save", "保存画卷... (Save As...)", 40)
                 .with_shortcut("CmdOrCtrl+S"),
             MenuContribution::new(&["File"], "file.save_all", "全部保存 (Save All)", 41),
+            MenuContribution::new(&["File"], "file.revert", "恢复未保存版本 (Revert to Saved)", 42),
             MenuContribution::separator(&["File"], 45),
             MenuContribution::new(&["File", "导入化学结构 (Import)"], "file.import_smiles", "SMILES 化学字符串...", 50),
             MenuContribution::new(&["File", "导入化学结构 (Import)"], "file.import_cdxml", "ChemDraw CDXML (*.cdxml)...", 51),
@@ -56,13 +57,26 @@ mod wasm_interface {
             MenuContribution::new(&["File", "导出为 (Export As)"], "file.export_svg", "SVG 矢量图形 (*.svg)...", 63),
             MenuContribution::new(&["File", "导出为 (Export As)"], "file.export_png", "高分辨率 PNG 图像 (300 DPI)...", 64),
             MenuContribution::separator(&["File"], 65),
-            MenuContribution::new(&["File", "经典预设分子 (Presets)"], "file.preset_benzene", "苯环 (Benzene)", 70),
-            MenuContribution::new(&["File", "经典预设分子 (Presets)"], "file.preset_aspirin", "阿司匹林 (Aspirin)", 71),
-            MenuContribution::new(&["File", "经典预设分子 (Presets)"], "file.preset_caffeine", "咖啡因 (Caffeine)", 72),
-            MenuContribution::new(&["File", "经典预设分子 (Presets)"], "file.preset_cholesterol", "胆固醇 (Cholesterol)", 73),
-            MenuContribution::new(&["File", "经典预设分子 (Presets)"], "file.preset_penicillin", "青霉素 G (Penicillin G)", 74),
+            MenuContribution::new(&["File"], "file.page_setup", "页面排版与打印设置 (Page Setup)...", 70),
+            MenuContribution::new(&["File"], "file.print", "打印画稿 (Print)...", 71)
+                .with_shortcut("CmdOrCtrl+P"),
             MenuContribution::separator(&["File"], 75),
-            MenuContribution::new(&["File"], "file.page_setup", "页面排版与打印设置 (Page Setup)...", 80),
+            MenuContribution::new(&["File"], "file.document_settings", "文档绘图与排版设置 (Document Settings)...", 80),
+            MenuContribution::new(&["File"], "file.document_properties", "文档属性与元数据 (Document Properties)...", 81),
+            MenuContribution::new(&["File"], "file.document_annotations", "清除文档批注 (Clear Annotations)", 82),
+            MenuContribution::separator(&["File"], 85),
+            MenuContribution::new(&["File", "应用期刊样式规范 (Apply Settings from)"], "file.apply_style_acs", "ACS 1996 规范 (JACS)", 90),
+            MenuContribution::new(&["File", "应用期刊样式规范 (Apply Settings from)"], "file.apply_style_nature", "Nature Chemistry 标准", 91),
+            MenuContribution::new(&["File", "应用期刊样式规范 (Apply Settings from)"], "file.apply_style_rsc", "RSC 英国皇家化学会标准", 92),
+            MenuContribution::new(&["File", "应用期刊样式规范 (Apply Settings from)"], "file.apply_style_wiley", "Wiley (Angewandte Chemie) 标准", 93),
+            MenuContribution::new(&["File", "应用期刊样式规范 (Apply Settings from)"], "file.apply_style_dark", "Dark Mode 深色规范", 94),
+            MenuContribution::new(&["File", "应用期刊样式规范 (Apply Settings from)"], "file.apply_style_slide", "Presentation Slide 演示规范", 95),
+            MenuContribution::separator(&["File"], 96),
+            MenuContribution::new(&["File", "经典预设分子 (Presets)"], "file.preset_benzene", "苯环 (Benzene)", 100),
+            MenuContribution::new(&["File", "经典预设分子 (Presets)"], "file.preset_aspirin", "阿司匹林 (Aspirin)", 101),
+            MenuContribution::new(&["File", "经典预设分子 (Presets)"], "file.preset_caffeine", "咖啡因 (Caffeine)", 102),
+            MenuContribution::new(&["File", "经典预设分子 (Presets)"], "file.preset_cholesterol", "胆固醇 (Cholesterol)", 103),
+            MenuContribution::new(&["File", "经典预设分子 (Presets)"], "file.preset_penicillin", "青霉素 G (Penicillin G)", 104),
         ];
         Ok(Json(menus))
     }
@@ -163,19 +177,85 @@ mod wasm_interface {
             }
 
             "file.template_acs" => {
-                Ok(Json(CommandResult::ok().with_toast("已应用 ACS 1996 规范画板参数与线宽设置")))
+                Ok(Json(CommandResult::ok().with_toast("已新建 ACS 1996 规范标准画卷")))
             }
 
             "file.template_nature" => {
-                Ok(Json(CommandResult::ok().with_toast("已应用 Nature / Science 出版级排版样式模板")))
+                Ok(Json(CommandResult::ok().with_toast("已新建 Nature Chemistry 期刊排版画卷")))
             }
 
             "file.template_rsc" => {
-                Ok(Json(CommandResult::ok().with_toast("已应用 RSC 英国皇家化学学会样式")))
+                Ok(Json(CommandResult::ok().with_toast("已新建 RSC 英国皇家化学会标准画卷")))
+            }
+
+            "file.template_wiley" => {
+                Ok(Json(CommandResult::ok().with_toast("已新建 Wiley Angewandte 期刊规范画卷")))
+            }
+
+            "file.template_dark" => {
+                Ok(Json(CommandResult::ok().with_toast("已新建 Dark Mode 深色画卷")))
+            }
+
+            "file.template_slide" => {
+                Ok(Json(CommandResult::ok().with_toast("已新建 16:9 演示文稿幻灯片画卷")))
             }
 
             "file.template_reaction" => {
-                Ok(Json(CommandResult::ok().with_toast("已置入标准有机化学反应路线图基准网格")))
+                Ok(Json(CommandResult::ok().with_toast("已新建标准有机化学合成路线画卷")))
+            }
+
+            "file.apply_style_acs" => {
+                Ok(Json(CommandResult::ok().with_toast("已应用 ACS 1996 规范 (JACS)")))
+            }
+
+            "file.apply_style_nature" => {
+                Ok(Json(CommandResult::ok().with_toast("已应用 Nature Chemistry 规范")))
+            }
+
+            "file.apply_style_rsc" => {
+                Ok(Json(CommandResult::ok().with_toast("已应用 RSC 英国皇家化学会规范")))
+            }
+
+            "file.apply_style_wiley" => {
+                Ok(Json(CommandResult::ok().with_toast("已应用 Wiley Angewandte 规范")))
+            }
+
+            "file.apply_style_dark" => {
+                Ok(Json(CommandResult::ok().with_toast("已应用 Dark Mode 深色规范")))
+            }
+
+            "file.apply_style_slide" => {
+                Ok(Json(CommandResult::ok().with_toast("已应用 Presentation Slide 演示规范")))
+            }
+
+            "file.clear_recent" => {
+                Ok(Json(CommandResult::ok().with_toast("已清空最近文档历史记录")))
+            }
+
+            "file.document_settings" => {
+                Ok(Json(CommandResult::ok().with_modal_window(
+                    "文档绘图与排版设置",
+                    "请使用可视化的文档设置弹窗调整当前画卷的几何与排版规则",
+                )))
+            }
+
+            "file.document_properties" => {
+                Ok(Json(CommandResult::ok().with_modal_window(
+                    "文档属性与元数据",
+                    "请使用文档属性面板编辑作者、标题及扩展元数据",
+                )))
+            }
+
+            "file.document_annotations" => {
+                Ok(Json(CommandResult::ok().with_toast("已清除当前画卷上的所有批注文本")))
+            }
+
+            "file.revert" => {
+                Ok(Json(CommandResult::ok().with_toast("已恢复未修改版本")))
+            }
+
+            "file.print" => {
+                Ok(Json(CommandResult::ok()))
             }
 
             "file.open" => {
@@ -185,15 +265,23 @@ mod wasm_interface {
                     filters: vec![
                         FileFilter {
                             name: "所有支持的化学文件".to_string(),
-                            extensions: vec!["cdxml".to_string(), "mol".to_string(), "json".to_string(), "xcdx".to_string()],
+                            extensions: vec!["cdxml".to_string(), "mol".to_string(), "json".to_string(), "xcdx".to_string(), "cdx".to_string()],
                         },
                         FileFilter {
-                            name: "ChemDraw CDXML".to_string(),
+                            name: "ChemDraw CDXML (*.cdxml)".to_string(),
                             extensions: vec!["cdxml".to_string()],
                         },
                         FileFilter {
-                            name: "MDL Molfile".to_string(),
+                            name: "ChemDraw 二进制 (*.cdx)".to_string(),
+                            extensions: vec!["cdx".to_string()],
+                        },
+                        FileFilter {
+                            name: "MDL Molfile (*.mol)".to_string(),
                             extensions: vec!["mol".to_string()],
+                        },
+                        FileFilter {
+                            name: "ChemDraw-RS 现代文件 (*.xcdx, *.json)".to_string(),
+                            extensions: vec!["xcdx".to_string(), "json".to_string()],
                         },
                     ],
                     default_name: None,
@@ -207,19 +295,27 @@ mod wasm_interface {
                     title: "保存化学图元".to_string(),
                     filters: vec![
                         FileFilter {
-                            name: "ChemDraw-RS 现代文件 (*.json)".to_string(),
-                            extensions: vec!["json".to_string()],
-                        },
-                        FileFilter {
                             name: "ChemDraw CDXML (*.cdxml)".to_string(),
                             extensions: vec!["cdxml".to_string()],
+                        },
+                        FileFilter {
+                            name: "ChemDraw-RS 复合包 (*.xcdx)".to_string(),
+                            extensions: vec!["xcdx".to_string()],
                         },
                         FileFilter {
                             name: "MDL Molfile (*.mol)".to_string(),
                             extensions: vec!["mol".to_string()],
                         },
+                        FileFilter {
+                            name: "ChemDraw 二进制 (*.cdx)".to_string(),
+                            extensions: vec!["cdx".to_string()],
+                        },
+                        FileFilter {
+                            name: "JSON 数据 (*.json)".to_string(),
+                            extensions: vec!["json".to_string()],
+                        },
                     ],
-                    default_name: Some("drawing.json".to_string()),
+                    default_name: Some("drawing.cdxml".to_string()),
                 };
                 Ok(Json(CommandResult::ok().with_file_dialog(req)))
             }

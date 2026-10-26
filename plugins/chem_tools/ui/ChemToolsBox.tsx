@@ -593,6 +593,9 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
                     key={lib.id}
                     onClick={() => {
                       toolbox.setToolbarVisible('templates_plugin', true);
+                      window.dispatchEvent(
+                        new CustomEvent('chemdraw-select-template-category', { detail: lib.id })
+                      );
                       setOpenFlyout(null);
                     }}
                     className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition-colors"

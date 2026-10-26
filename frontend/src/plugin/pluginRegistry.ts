@@ -182,6 +182,23 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginItem[] = [
       author: 'ChemDraw-RS Community',
       type: 'toolbar',
       toolbar: { id: 'helm', title: 'HELM 单体 (HELM Monomers)', category: 'standard', dock: 'floating', pos: { x: 160, y: 100 } },
+      contributes: {
+        menus: [
+          {
+            menu_path: ['View', '工具栏 (Toolbars)'],
+            command_id: 'toggle_toolbar_helm',
+            label: 'HELM 单体工具栏 (HELM Monomers)',
+            type: 'checkbox',
+            order: 30,
+          },
+          {
+            menu_path: ['Structure', '生物大分子 (Biopolymers)'],
+            command_id: 'helm.open_sequence_builder',
+            label: 'HELM 序列与多聚体构建器 (HELM Builder)...',
+            order: 20,
+          },
+        ],
+      },
     },
   },
   {
@@ -449,7 +466,7 @@ class PluginRegistry {
         toolboxStore.uninstallPluginSidebarTab(slotId);
       }
     } else if (manifest.toolbar) {
-      toolboxStore.setToolbarVisible(manifest.toolbar.id, false);
+      toolboxStore.unregisterDynamicToolbar(manifest.toolbar.id);
     }
 
     this.notify();
@@ -693,3 +710,7 @@ class PluginRegistry {
 }
 
 export const pluginRegistry = new PluginRegistry();
+
+if (typeof window !== 'undefined') {
+  (window as any).__CHEMDRAW_PLUGIN_REGISTRY__ = pluginRegistry;
+}

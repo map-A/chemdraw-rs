@@ -340,6 +340,13 @@ impl Database {
         Ok(changed > 0)
     }
 
+    pub fn clear_all_documents(&self) -> Result<(), String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        conn.execute("DELETE FROM document_index", [])
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
     // ==========================================
     // 2. Editor Sessions & Recovery Drafts
     // ==========================================

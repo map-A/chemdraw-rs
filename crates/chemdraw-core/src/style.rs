@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-/// Standard Chemical Publication Journal Styles
+/// Standard Chemical Publication Journal Styles matching ChemDraw Stationery
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum JournalPreset {
     #[default]
@@ -8,6 +8,8 @@ pub enum JournalPreset {
     RSC,      // Royal Society of Chemistry (Chem. Sci., Chem. Commun.)
     Wiley,    // Wiley-VCH (Angewandte Chemie, Chem. Eur. J.)
     Nature,   // Nature Chemistry / Nature Portfolio
+    DarkMode, // Dark Mode (high-contrast for dark canvases)
+    Slide,    // Presentation Slide (heavy lines & large fonts for PPT)
     Custom,   // User customized parameters
 }
 
@@ -18,6 +20,8 @@ impl JournalPreset {
             JournalPreset::RSC => "RSC Journals (Chem. Sci.)",
             JournalPreset::Wiley => "Wiley (Angewandte Chemie)",
             JournalPreset::Nature => "Nature Chemistry",
+            JournalPreset::DarkMode => "Dark Mode (深色模式)",
+            JournalPreset::Slide => "Presentation Slide (演示文稿)",
             JournalPreset::Custom => "Custom Settings (自定义)",
         }
     }
@@ -41,8 +45,37 @@ pub struct ChemicalStyle {
     pub hash_spacing: f32,
     /// Atom text label background white cutout padding
     pub atom_label_margin: f32,
+    /// Standard chain angle in degrees (usually 120.0)
+    #[serde(default = "default_chain_angle")]
+    pub chain_angle_deg: f32,
     /// Show carbon labels on terminal carbons (e.g. CH3)
+    #[serde(default)]
     pub show_terminal_carbons: bool,
+    /// Show atom topology / NMR sequence numbers
+    #[serde(default)]
+    pub show_atom_numbers: bool,
+    /// Show CIP (R/S) and double bond (E/Z) stereochemical descriptors
+    #[serde(default = "default_true")]
+    pub show_stereochemistry: bool,
+    /// Canvas background color
+    #[serde(default = "default_bg_color")]
+    pub bg_color: String,
+    /// Canvas default foreground stroke color
+    #[serde(default = "default_fg_color")]
+    pub fg_color: String,
+}
+
+fn default_chain_angle() -> f32 {
+    120.0
+}
+fn default_true() -> bool {
+    true
+}
+fn default_bg_color() -> String {
+    "#ffffff".to_string()
+}
+fn default_fg_color() -> String {
+    "#0f172a".to_string()
 }
 
 impl Default for ChemicalStyle {
@@ -70,7 +103,12 @@ impl ChemicalStyle {
             double_bond_spacing: 4.8,
             hash_spacing: 3.0,
             atom_label_margin: 9.5,
+            chain_angle_deg: 120.0,
             show_terminal_carbons: false,
+            show_atom_numbers: false,
+            show_stereochemistry: true,
+            bg_color: "#ffffff".to_string(),
+            fg_color: "#0f172a".to_string(),
         }
     }
 
@@ -88,7 +126,12 @@ impl ChemicalStyle {
             double_bond_spacing: 5.2,
             hash_spacing: 3.2,
             atom_label_margin: 8.5,
+            chain_angle_deg: 120.0,
             show_terminal_carbons: false,
+            show_atom_numbers: false,
+            show_stereochemistry: true,
+            bg_color: "#ffffff".to_string(),
+            fg_color: "#0f172a".to_string(),
         }
     }
 
@@ -106,7 +149,12 @@ impl ChemicalStyle {
             double_bond_spacing: 5.0,
             hash_spacing: 3.0,
             atom_label_margin: 9.0,
+            chain_angle_deg: 120.0,
             show_terminal_carbons: false,
+            show_atom_numbers: false,
+            show_stereochemistry: true,
+            bg_color: "#ffffff".to_string(),
+            fg_color: "#0f172a".to_string(),
         }
     }
 
@@ -123,7 +171,52 @@ impl ChemicalStyle {
             double_bond_spacing: 4.5,
             hash_spacing: 2.8,
             atom_label_margin: 8.0,
+            chain_angle_deg: 120.0,
             show_terminal_carbons: false,
+            show_atom_numbers: false,
+            show_stereochemistry: true,
+            bg_color: "#ffffff".to_string(),
+            fg_color: "#0f172a".to_string(),
+        }
+    }
+
+    /// Presentation Slide Standard (thicker strokes for projected presentation)
+    pub fn slide() -> Self {
+        Self {
+            preset: JournalPreset::Slide,
+            atom_font_size: 14.0,
+            bond_length: 56.0,
+            bond_stroke_width: 2.8,
+            bold_width: 7.5,
+            double_bond_spacing: 6.5,
+            hash_spacing: 4.0,
+            atom_label_margin: 12.0,
+            chain_angle_deg: 120.0,
+            show_terminal_carbons: false,
+            show_atom_numbers: false,
+            show_stereochemistry: true,
+            bg_color: "#ffffff".to_string(),
+            fg_color: "#0f172a".to_string(),
+        }
+    }
+
+    /// Dark Mode Standard
+    pub fn dark_mode() -> Self {
+        Self {
+            preset: JournalPreset::DarkMode,
+            atom_font_size: 11.5,
+            bond_length: 42.0,
+            bond_stroke_width: 1.8,
+            bold_width: 5.5,
+            double_bond_spacing: 4.8,
+            hash_spacing: 3.0,
+            atom_label_margin: 9.5,
+            chain_angle_deg: 120.0,
+            show_terminal_carbons: false,
+            show_atom_numbers: false,
+            show_stereochemistry: true,
+            bg_color: "#1e293b".to_string(),
+            fg_color: "#f8fafc".to_string(),
         }
     }
 
@@ -133,6 +226,8 @@ impl ChemicalStyle {
             JournalPreset::RSC => *self = Self::rsc(),
             JournalPreset::Wiley => *self = Self::wiley(),
             JournalPreset::Nature => *self = Self::nature(),
+            JournalPreset::Slide => *self = Self::slide(),
+            JournalPreset::DarkMode => *self = Self::dark_mode(),
             JournalPreset::Custom => self.preset = JournalPreset::Custom,
         }
     }

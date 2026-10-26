@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
-import { colorByElement } from '@plugins/structure/ui';
+import { colorByElement } from '@/plugin/structureActions';
 import { useToolboxStore } from '@/store/toolboxStore';
 import { Pipette, Sparkles, Highlighter, CircleDot, Sliders } from 'lucide-react';
 

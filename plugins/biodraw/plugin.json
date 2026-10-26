@@ -1,5 +1,5 @@
 {
-  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
   "id": "chemdraw.plugin.biodraw",
   "name": "BioDraw 生物绘制图元扩展 (BioDraw Toolbar)",
   "version": "1.0.0",
@@ -14,12 +14,27 @@
     "dock": "floating",
     "pos": { "x": 200, "y": 120 }
   },
-  "commands": [
-    {
-      "id": "stamp_bio_structure",
-      "title": "置入生物分子母核",
-      "handler": "builtin:stampSmiles",
-      "description": "置入 ATP、葡萄糖等高频生物核心分子"
-    }
-  ]
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "工具栏 (Toolbars)"],
+        "command_id": "toggle_toolbar_biodraw",
+        "label": "BioDraw 生物绘制 (BioDraw)",
+        "type": "checkbox",
+        "order": 31
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_biodraw",
+        "title": "切换 BioDraw 生物绘制工具栏显示"
+      },
+      {
+        "id": "stamp_bio_structure",
+        "title": "置入生物分子母核",
+        "handler": "builtin:stampSmiles",
+        "description": "置入 ATP、葡萄糖等高频生物核心分子"
+      }
+    ]
+  }
 }

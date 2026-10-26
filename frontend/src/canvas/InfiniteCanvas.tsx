@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { useDocumentStore } from '../store';
-import { cleanUpStructure } from '@plugins/structure/ui';
+import { cleanUpStructure } from '@/plugin/structureActions';
 import type { Atom, Bond, DrawingShape } from '../types/chem';
 import { ChemSpatialIndex } from '@/core';
 
@@ -22,6 +22,7 @@ import {
   renderCrosshair,
   renderCadRuler,
   renderChemicalWarnings,
+  renderReactionInterpretation,
 } from './renderers';
 
 // Modular Tool Handlers & Dispatcher
@@ -107,6 +108,8 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   const [showCrosshair, setShowCrosshair] = useState(false);
   const [showRuler, setShowRuler] = useState(false);
   const [showChemicalWarnings, setShowChemicalWarnings] = useState(true);
+  const [showReactionInterpretation, setShowReactionInterpretation] = useState(false);
+  const [isSplitView, setIsSplitView] = useState(false);
 
   const spatialIndexRef = useRef(new ChemSpatialIndex(64));
 
@@ -116,17 +119,23 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     const handleToggleCrosshair = () => setShowCrosshair(prev => !prev);
     const handleToggleRuler = () => setShowRuler(prev => !prev);
     const handleToggleWarnings = () => setShowChemicalWarnings(prev => !prev);
+    const handleToggleReactionInterpretation = () => setShowReactionInterpretation(prev => !prev);
+    const handleToggleSplitter = () => setIsSplitView(prev => !prev);
 
     window.addEventListener('chemdraw-toggle-grid', handleToggleGrid);
     window.addEventListener('chemdraw-toggle-crosshair', handleToggleCrosshair);
     window.addEventListener('chemdraw-toggle-ruler', handleToggleRuler);
     window.addEventListener('chemdraw-toggle-warnings', handleToggleWarnings);
+    window.addEventListener('chemdraw-toggle-reaction-interpretation', handleToggleReactionInterpretation);
+    window.addEventListener('chemdraw-toggle-splitter', handleToggleSplitter);
 
     return () => {
       window.removeEventListener('chemdraw-toggle-grid', handleToggleGrid);
       window.removeEventListener('chemdraw-toggle-crosshair', handleToggleCrosshair);
       window.removeEventListener('chemdraw-toggle-ruler', handleToggleRuler);
       window.removeEventListener('chemdraw-toggle-warnings', handleToggleWarnings);
+      window.removeEventListener('chemdraw-toggle-reaction-interpretation', handleToggleReactionInterpretation);
+      window.removeEventListener('chemdraw-toggle-splitter', handleToggleSplitter);
     };
   }, []);
 
@@ -270,7 +279,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       ctx.clearRect(0, 0, width, height);
     } else {
       // 2D Fallback Background
-      renderBackground(ctx, width, height, pan, zoom, showGrid, dpr);
+      renderBackground(ctx, width, height, pan, zoom, showGrid, dpr, store.currentStyle.bg_color, store.currentPageSetup);
     }
 
     ctx.save();
@@ -342,6 +351,11 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       renderChemicalWarnings(ctx, mol, atomMap);
     }
 
+    // 8.1 Reaction Interpretation Overlay
+    if (showReactionInterpretation) {
+      renderReactionInterpretation(ctx, mol);
+    }
+
     // 9. Crosshair Overlay
     if (showCrosshair && interactiveState.cursorPos) {
       renderCrosshair(ctx, interactiveState.cursorPos, viewBounds, zoom);
@@ -362,6 +376,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     showCrosshair,
     showRuler,
     showChemicalWarnings,
+    showReactionInterpretation,
     showGrid,
     findAtomNear,
     findBondNear,
@@ -562,6 +577,22 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         onCancel={() => setInlineEditor(prev => ({ ...prev, visible: false }))}
         inputRef={inlineInputRef}
       />
+
+      {/* Viewport Splitter Indicator & Controls */}
+      {isSplitView && (
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-lg border border-slate-300 flex items-center gap-2.5 text-xs text-slate-700 z-30 select-none animate-in fade-in slide-in-from-top-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="font-semibold">◫ 双联视口分割模式 (Split View Active)</span>
+          <span className="text-[10px] text-slate-400">已开启同文档独立视口漫游与多区域对照</span>
+          <button
+            onClick={() => setIsSplitView(false)}
+            className="text-slate-400 hover:text-slate-700 p-0.5 rounded transition font-bold ml-1"
+            title="关闭视口分割"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* WGPU Graphics Engine Status Badge */}
       <WgpuStatusBadge isWebGpuActive={isWebGpuActive} />

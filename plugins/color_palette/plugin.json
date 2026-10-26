@@ -1,0 +1,18 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.color_palette",
+  "name": "化学颜色与 CPK 元素配色板 (Color Palette Manager)",
+  "version": "1.0.0",
+  "description": "配置化学原子元素配色、高对比度色板、环填充色及分子选区色彩。",
+  "author": "ChemDraw-RS",
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "颜色与样式 (Colors & Styles)"],
+        "command_id": "open_color_manager",
+        "label": "颜色管理器 (Color Manager)...",
+        "order": 10
+      }
+    ]
+  }
+}

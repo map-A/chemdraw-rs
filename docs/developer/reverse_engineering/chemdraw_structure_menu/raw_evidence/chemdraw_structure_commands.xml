@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ChemDrawStructureCommands xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" source="/Applications/ChemDraw.app/Contents/Resources/SpecialPurpose/GUI/Common/XML/Commands/CommandDefinitions.xml" appVersion="26.0.0.6599">
+  <ns0:CommandDefinition>
+    <ns0:Command command="add3DProperty_Angle" />
+    <ns0:Tooltip localizationName="Add3DAngleTooltip">Add 3D Angle</ns0:Tooltip>
+    <ns0:Handler name="add3DPropertyHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="add3DProperty_Centroid" />
+    <ns0:Tooltip localizationName="Add3DCentroidTooltip">Add 3D Centroid</ns0:Tooltip>
+    <ns0:Handler name="add3DPropertyHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="add3DProperty_Dihedral" />
+    <ns0:Tooltip localizationName="Add3DDihedralTooltip">Add 3D Dihedral</ns0:Tooltip>
+    <ns0:Handler name="add3DPropertyHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="add3DProperty_Distance" />
+    <ns0:Tooltip localizationName="Add3DDistanceTooltip">Add 3D Distance</ns0:Tooltip>
+    <ns0:Handler name="add3DPropertyHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="add3DProperty_ExclusionSphere" />
+    <ns0:Tooltip localizationName="Add3DExclusionSphereTooltip">Add 3D Exclusion Sphere</ns0:Tooltip>
+    <ns0:Handler name="add3DPropertyHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="add3DProperty_Line" />
+    <ns0:Tooltip localizationName="Add3DLineTooltip">Add 3D Line</ns0:Tooltip>
+    <ns0:Handler name="add3DPropertyHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="add3DProperty_Normal" />
+    <ns0:Tooltip localizationName="Add3DNormalTooltip">Add 3D Normal</ns0:Tooltip>
+    <ns0:Handler name="add3DPropertyHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="add3DProperty_Plane" />
+    <ns0:Tooltip localizationName="Add3DPlaneTooltip">Add 3D Plane</ns0:Tooltip>
+    <ns0:Handler name="add3DPropertyHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="add3DProperty_Point" />
+    <ns0:Tooltip localizationName="Add3DPointTooltip">Add 3D Point</ns0:Tooltip>
+    <ns0:Handler name="add3DPropertyHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="addMultiCenterAttachment" />
+    <ns0:Tooltip localizationName="addMultiCenterAttachment_LongTooltip" longForm="true">Add a node which represents a multi-center attachment (e.g. pi-aryl)</ns0:Tooltip>
+    <ns0:Handler name="addMultiCenterAttachmentHandler" />
+    <ns0:Data NodeType="MultiAttachment" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="addVariableAttachment" />
+    <ns0:Tooltip localizationName="addVariableAttachment_LongTooltip" longForm="true">Add a node which represents a variable attachment (i.e. mixture of isomers)</ns0:Tooltip>
+    <ns0:Handler name="addVariableAttachmentHandler" />
+    <ns0:Data NodeType="VariableAttachment" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="analyzeStoichiometry" />
+    <ns0:Tooltip localizationName="analyzeStoichiometry_Tooltip">Stoichiometry</ns0:Tooltip>
+    <ns0:Tooltip localizationName="analyzeStoichiometry_LongTooltip" longForm="true">Creates a stoichiometry analysis grid for the selected reaction</ns0:Tooltip>
+    <ns0:Handler name="analyzeStoichiometryHandler" />
+    <ns0:Graphic sharedGraphic="Structure_StoichiometryGrid" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="autoNumberReaction" />
+    <ns0:Tooltip localizationName="autoNumberReaction_Tooltip">Autonumber Reaction</ns0:Tooltip>
+    <ns0:Tooltip localizationName="autoNumberReaction_LongTooltip" longForm="true">Automatically number the components in a reaction</ns0:Tooltip>
+    <ns0:Handler name="autoNumberReactionHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="autoNumberReactionClear" />
+    <ns0:Tooltip localizationName="autoNumberReactionClear_Tooltip">Clear Reaction Numbers</ns0:Tooltip>
+    <ns0:Tooltip localizationName="autoNumberReactionClear_LongTooltip" longForm="true">Clear numbering of the components in a reaction</ns0:Tooltip>
+    <ns0:Handler name="autoNumberReactionClearHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="changeEnhancedStereochemistry_ClearAll" />
+    <ns0:Tooltip localizationName="changeStereochemistryClearAll_Tooltip">Change Enhanced Stereochemistry: Clear All</ns0:Tooltip>
+    <ns0:Handler name="changeEnhancedStereochemistryHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="changeEnhancedStereochemistry_CreateAndGroup" />
+    <ns0:Tooltip localizationName="changeStereochemistryCreateAndGroup_LongTooltip" longForm="true">Change Enhanced Stereochemistry: Create And Group</ns0:Tooltip>
+    <ns0:Tooltip localizationName="changeStereochemistryCreateAndGroup_Tooltip">Create And Group</ns0:Tooltip>
+    <ns0:Handler name="changeEnhancedStereochemistryHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="changeEnhancedStereochemistry_CreateOrGroup" />
+    <ns0:Tooltip localizationName="changeStereochemistryCreateOrGroup_Tooltip">Create Or Group</ns0:Tooltip>
+    <ns0:Tooltip localizationName="changeStereochemistryCreateOrGroup_LongTooltip" longForm="true">Change Enhanced Stereochemistry: Create Or Group</ns0:Tooltip>
+    <ns0:Handler name="changeEnhancedStereochemistryHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="changeEnhancedStereochemistry_MarkAsAbsolute" />
+    <ns0:Tooltip localizationName="changeStereochemistryMarkAsAbsolute_LongTooltip" longForm="true">Change Enhanced Stereochemistry: Mark As Absolute</ns0:Tooltip>
+    <ns0:Tooltip localizationName="changeStereochemistryMarkAsAbsolute_Tooltip">Mark As Absolute</ns0:Tooltip>
+    <ns0:Handler name="changeEnhancedStereochemistryHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="checkStructure" />
+    <ns0:Tooltip localizationName="CheckStructureToolTip">Check Structure</ns0:Tooltip>
+    <ns0:Tooltip localizationName="checkStructure_LongTooltip" longForm="true">Checks the selected structure(s)</ns0:Tooltip>
+    <ns0:Handler name="checkStructureHandler" />
+    <ns0:Graphic sharedGraphic="General_Check_Structure" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="cleanReaction" />
+    <ns0:Tooltip localizationName="cleanReaction_Tooltip">Clean Up Reaction</ns0:Tooltip>
+    <ns0:Tooltip localizationName="cleanReaction_LongTooltip" longForm="true">Reposition the selected reaction components</ns0:Tooltip>
+    <ns0:Handler name="cleanReactionHandler" />
+    <ns0:CommandEquivalent keyCharacter="X" shiftDown="true" />
+    <ns0:Data>
+      <ns0:CleanReactionParameters addPluses="true" tryToReposition="false" />
+    </ns0:Data>
+    <ns0:Graphic sharedGraphic="General_Clean_Up_Reaction" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="augmentedCleanReaction" />
+    <ns0:Tooltip localizationName="augmentedCleanReaction_Tooltip">Augmented Clean Up Reaction</ns0:Tooltip>
+    <ns0:Tooltip localizationName="augmentedCleanReaction_LongTooltip" longForm="true">Reposition the selected reaction components</ns0:Tooltip>
+    <ns0:Handler name="augmentedCleanReaction" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="cleanSequence" />
+    <ns0:Tooltip localizationName="cleanSequence_Tooltip">Clean Up Biopolymer</ns0:Tooltip>
+    <ns0:Tooltip localizationName="cleanSequence_LongTooltip" longForm="true">Reposition the selected biopolymer</ns0:Tooltip>
+    <ns0:Handler name="cleanSequenceHandler" />
+    <ns0:Graphic sharedGraphic="General_Clean_Up_Sequence" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="cleanStructure" />
+    <ns0:Tooltip localizationName="cleanStructure_Tooltip">Clean Up Structure</ns0:Tooltip>
+    <ns0:Tooltip localizationName="cleanStructure_LongTooltip" longForm="true">Reposition the selected atom(s)</ns0:Tooltip>
+    <ns0:Handler name="cleanReactionHandler" />
+    <ns0:CommandEquivalent keyCharacter="K" shiftDown="true" />
+    <ns0:Data>
+      <ns0:CleanUpParameters showErrors="true" variations="Tidy MakeADifference" />
+    </ns0:Data>
+    <ns0:Graphic sharedGraphic="General_Clean_Up_Structure" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="2DTo3D" />
+    <ns0:Tooltip localizationName="2DTo3D_Tooltip">3D Clean Up</ns0:Tooltip>
+    <ns0:Tooltip localizationName="2DTo3D_LongTooltip" longForm="true">3D clean up for the selected atoms</ns0:Tooltip>
+    <ns0:Handler name="2DTo3DHandler" />
+    <ns0:CommandEquivalent keyCharacter="D" shiftDown="true" />
+    <ns0:Graphic sharedGraphic="View_Chem3D" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="clearReactionMap" />
+    <ns0:Tooltip localizationName="clearReactionMap_LongTooltip" longForm="true">Clears the reaction mapping for the selected atom(s)</ns0:Tooltip>
+    <ns0:Tooltip localizationName="clearReactionMap_Tooltip">Clear Reaction Mapping</ns0:Tooltip>
+    <ns0:Handler name="clearReactionMapHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="contractLabel" />
+    <ns0:Tooltip localizationName="contractLabel_Tooltip">Contract Label</ns0:Tooltip>
+    <ns0:Tooltip localizationName="contractLabel_LongTooltip" longForm="true">Contract the selected fragment into an atom label</ns0:Tooltip>
+    <ns0:Handler name="contractLabelHandler" />
+    <ns0:Graphic sharedGraphic="Contract_Label" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="convertNameToStructure" />
+    <ns0:Tooltip localizationName="convertNameToStructure_Tooltip">Name to Structure</ns0:Tooltip>
+    <ns0:Tooltip localizationName="convertNameToStructure_LongTooltip" longForm="true">Generate the structure corresponding to a chemical name</ns0:Tooltip>
+    <ns0:Handler name="convertNameToStructureHandler" />
+    <ns0:CommandEquivalent keyCharacter="N" shiftDown="true" />
+    <ns0:Graphic sharedGraphic="Structure_NameToStruct" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="addStructToDictionary" />
+    <ns0:Tooltip localizationName="AddStructToDictionary_LongTooltip" longForm="true">The dictionary saves the name and the SMILES string of the structure</ns0:Tooltip>
+    <ns0:Handler name="toggleDialog" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="convertStructureToName" />
+    <ns0:Tooltip localizationName="convertStructureToName_Tooltip">Structure to Name</ns0:Tooltip>
+    <ns0:Tooltip localizationName="convertStructureToName_LongTooltip" longForm="true">Generate the name corresponding to a chemical structure</ns0:Tooltip>
+    <ns0:Handler name="convertStructureToNameHandler" />
+    <ns0:CommandEquivalent keyCharacter="N" optionDown="true" />
+    <ns0:Graphic sharedGraphic="Structure_StructToName" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="expandGenericStructure" />
+    <ns0:Tooltip localizationName="expandGenericStructure_LongTooltip" longForm="true">Expand alternative groups, anonymous alternative groups, and element lists into multiple molecules</ns0:Tooltip>
+    <ns0:Handler name="expandGenericStructureHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="expandGenericStructureToSD" />
+    <ns0:Tooltip localizationName="expandGenericStructureToSD_LongTooltip" longForm="true">Expand alternative groups, anonymous alternative groups, and element lists into an SD file</ns0:Tooltip>
+    <ns0:Handler name="expandGenericStructureToSDHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="toggleKekulization" />
+    <ns0:Tooltip localizationName="toggleKekulization_LongTooltip" longForm="true">Toggle the aromatic representation of the selected rings</ns0:Tooltip>
+    <ns0:CommandEquivalent keyCharacter="k" optionDown="true" platformSpecific="Mac" />
+    <ns0:CommandEquivalent keyCharacter="k" commandDown="false" optionDown="true" platformSpecific="Windows" />
+    <ns0:Handler name="toggleKekulizationHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="toggleHydrogenDisplay" />
+    <ns0:Tooltip localizationName="toggleHydrogenDisplay_LongTooltip" longForm="true">Toggle display of explicit hydrogens on selected atoms</ns0:Tooltip>
+    <ns0:Handler name="toggleHydrogenDisplay" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="toggleStructurePerspective" />
+    <ns0:Tooltip localizationName="toggleStructurePerspective_LongTooltip" longForm="true">Show the structure perspective</ns0:Tooltip>
+    <ns0:Handler name="toggleStructurePerspectiveHandler" />
+    <ns0:CommandEquivalent keyCharacter="s" optionDown="true" platformSpecific="Mac" />
+    <ns0:CommandEquivalent keyCharacter="d" commandDown="false" optionDown="true" platformSpecific="Windows" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="expandLabel" />
+    <ns0:Tooltip localizationName="expandLabel_Tooltip">Expand Label</ns0:Tooltip>
+    <ns0:Tooltip localizationName="expandLabel_LongTooltip" longForm="true">Expand the selected atom label(s) into individual atoms and bonds</ns0:Tooltip>
+    <ns0:Handler name="expandLabelHandler" />
+    <ns0:Graphic sharedGraphic="Expand_Label" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="makeSpectrumStructureAssignment" />
+    <ns0:Tooltip localizationName="makeSpectrumStructureAssignment_LongTooltip" longForm="true">Associate a structural fragment with a portion of a chemical spectrum</ns0:Tooltip>
+    <ns0:Handler name="makeSpectrumStructureAssignmentHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="clearSpectrumStructureAssignment" />
+    <ns0:Tooltip localizationName="clearSpectrumStructureAssignment_LongTooltip" longForm="true">Disassociate a structural fragment from a portion of a chemical spectrum</ns0:Tooltip>
+    <ns0:Handler name="clearSpectrumStructureAssignmentHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="mapReactionAtoms" />
+    <ns0:Tooltip localizationName="mapReactionAtoms_LongTooltip" longForm="true">Computes the mapping between the atoms of the products and reactants in the selected reaction</ns0:Tooltip>
+    <ns0:Handler name="mapReactionAtomsHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="predict1H_NMR_Shifts" />
+    <ns0:Tooltip localizationName="predict1H_NMR_Shifts_Tooltip">¹H-NMR</ns0:Tooltip>
+    <ns0:Tooltip localizationName="predict1H_NMR_Shifts_LongTooltip" longForm="true">Display a calculated ¹H NMR spectrum for the selected structure</ns0:Tooltip>
+    <ns0:Handler name="predictNMRHandler" />
+    <ns0:Data>
+      <ns0:NMRDefinition variation="1H" />
+    </ns0:Data>
+    <ns0:Graphic sharedGraphic="Structure_NMR_H1" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="predict13C_NMR_Shifts" />
+    <ns0:Tooltip localizationName="predict13C_NMR_Shifts_Tooltip">¹³C-NMR</ns0:Tooltip>
+    <ns0:Tooltip localizationName="predict13C_NMR_Shifts_LongTooltip" longForm="true">Display a calculated ¹³C NMR spectrum for the selected structure</ns0:Tooltip>
+    <ns0:Handler name="predictNMRHandler" />
+    <ns0:Data>
+      <ns0:NMRDefinition variation="13C" />
+    </ns0:Data>
+    <ns0:Graphic sharedGraphic="Structure_NMR_C13" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="showAtomPropertiesDialog" />
+    <ns0:Tooltip localizationName="showAtomPropertiesDialog_LongTooltip" longForm="true">Sets properties of the selected atom(s)</ns0:Tooltip>
+    <ns0:Handler name="toggleDialog" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="showBondPropertiesDialog" />
+    <ns0:Tooltip localizationName="showBondPropertiesDialog_LongTooltip" longForm="true">Sets properties of the selected bond(s)</ns0:Tooltip>
+    <ns0:Handler name="toggleDialog" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="showBracketPropertiesDialog" />
+    <ns0:Tooltip localizationName="showBracketPropertiesDialog_LongTooltip" longForm="true">Sets properties of the selected bracket(s)</ns0:Tooltip>
+    <ns0:Handler name="toggleDialog" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="showDefineNicknameDialog" />
+    <ns0:Tooltip localizationName="showDefineNicknameDialog_LongTooltip" longForm="true">Displays the list of defined nicknames</ns0:Tooltip>
+    <ns0:Handler name="toggleDialog" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="showRLogicQueryDialog" />
+    <ns0:Tooltip localizationName="showRLogicQueryDialog_LongTooltip" longForm="true">Create R-Logic queries</ns0:Tooltip>
+    <ns0:Handler name="toggleDialog" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="changeEnhancedStereochemistry_MarkAsAbsolute" />
+    <ns0:Tooltip localizationName="changeEnhancedStereochemistryMarkAsAbsolute_Tooltip">Change Enhanced Stereochemistry: Mark As Absolute</ns0:Tooltip>
+    <ns0:Handler name="setAtomEnhancedStereochemistryQueryHandler" />
+  </ns0:CommandDefinition>
+</ChemDrawStructureCommands>

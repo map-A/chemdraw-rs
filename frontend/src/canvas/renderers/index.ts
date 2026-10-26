@@ -8,3 +8,4 @@ export * from './renderAtoms';
 export * from './renderGhosts';
 export * from './renderOverlays';
 export * from './renderWarnings';
+export * from './renderReactionInterpretation';

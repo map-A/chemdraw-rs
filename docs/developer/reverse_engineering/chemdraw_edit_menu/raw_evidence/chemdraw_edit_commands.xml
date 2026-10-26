@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ChemDrawEditCommands xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" source="/Applications/ChemDraw.app/Contents/Resources/SpecialPurpose/GUI/Common/XML/Commands/CommandDefinitions.xml" appVersion="26.0.0.6599">
+  <ns0:CommandDefinition>
+    <ns0:Command command="askForFileToInsert" />
+    <ns0:Tooltip localizationName="askForFileToInsert_LongTooltip" longForm="true">Inserts graphic from a file</ns0:Tooltip>
+    <ns0:Handler name="askForFileToInsertHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="clear" />
+    <ns0:Tooltip localizationName="clear_LongTooltip" longForm="true">Removes the selected objects</ns0:Tooltip>
+    <ns0:Handler name="delete" />
+    <ns0:CommandEquivalent keyCharacter="delete" commandDown="false" platformSpecific="Windows" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="copy" />
+    <ns0:Tooltip localizationName="CopyButtonTooltip">Copy</ns0:Tooltip>
+    <ns0:Tooltip localizationName="CopyButtonLongTooltip" longForm="true">Copies the selection to the the clipboard</ns0:Tooltip>
+    <ns0:Handler name="copyHandler" />
+    <ns0:CommandEquivalent keyCharacter="C" />
+    <ns0:Graphic sharedGraphic="General_Copy" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="copyAsInChI" />
+    <ns0:Tooltip localizationName="copyAsInChi_LongTooltip" longForm="true">Copy the selected structure(s) to the clipboard as an InChI string</ns0:Tooltip>
+    <ns0:Handler name="copyAsHandler" />
+    <ns0:Data>
+      <ns0:CopyAsDefinition interactive="false" targetType="InChi" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="copyAsInChIKey" />
+    <ns0:Tooltip localizationName="copyAsInChi_LongTooltip" longForm="true">Copy the selected structure(s) to the clipboard as an InChI Key string</ns0:Tooltip>
+    <ns0:Handler name="copyAsHandler" />
+    <ns0:Data>
+      <ns0:CopyAsDefinition interactive="false" targetType="InChiKey" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="copyAsSLN" />
+    <ns0:Tooltip localizationName="copyAsSLN_LongTooltip" longForm="true">Copy the selected structure(s) to the clipboard as a Sybyl Line Notation string</ns0:Tooltip>
+    <ns0:Handler name="copyAsHandler" />
+    <ns0:Data>
+      <ns0:CopyAsDefinition interactive="false" targetType="SLN" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="copyAsSMILES" />
+    <ns0:Tooltip localizationName="copyAsSMILES_LongTooltip" longForm="true">Copy the selected structure(s) to the clipboard as a SMILES string</ns0:Tooltip>
+    <ns0:Handler name="copyAsHandler" />
+    <ns0:CommandEquivalent keyCharacter="C" optionDown="true" />
+    <ns0:Data>
+      <ns0:CopyAsDefinition interactive="false" targetType="SMILES" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="copyAsHELM" />
+    <ns0:Tooltip localizationName="copyAsHELM_LongTooltip" longForm="true">Copy the selected structure(s) to the clipboard as HELM text</ns0:Tooltip>
+    <ns0:Handler name="copyAsHandler" />
+    <ns0:CommandEquivalent keyCharacter="E" optionDown="true" />
+    <ns0:Data>
+      <ns0:CopyAsDefinition interactive="false" targetType="HELM" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="copyAsFASTA" />
+    <ns0:Tooltip localizationName="copyAsFASTA_LongTooltip" longForm="true">Copy the selected structure(s) to the clipboard as FASTA text</ns0:Tooltip>
+    <ns0:Handler name="copyAsHandler" />
+    <ns0:Data>
+      <ns0:CopyAsDefinition interactive="false" targetType="FASTA" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="copyAs3MF" />
+    <ns0:Tooltip localizationName="copyAs3MF_Tooltip">Copy as 3MF (Ball and Stick)</ns0:Tooltip>
+    <ns0:Tooltip localizationName="copyAs3MF_LongTooltip" longForm="true">Copy the selected structure(s) to the clipboard as 3MF (Ball and Stick)</ns0:Tooltip>
+    <ns0:Handler name="copyAsHandler" />
+    <ns0:Data>
+      <ns0:CopyAsDefinition interactive="false" targetType="3MF" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="copyAs3MFStickOnly" />
+    <ns0:Tooltip localizationName="copyAs3MFStickOnly_Tooltip">Copy as 3MF(Stick)</ns0:Tooltip>
+    <ns0:Tooltip localizationName="copyAs3MFStickOnly_LongTooltip" longForm="true">Copy the selected structure(s) to the clipboard as 3MF(Stick)</ns0:Tooltip>
+    <ns0:Handler name="copyAsHandler" />
+    <ns0:Data>
+      <ns0:CopyAsDefinition interactive="false" targetType="3MF" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="copyAsCdxml" />
+    <ns0:Tooltip localizationName="copyAsCdxml_LongTooltip" longForm="true">Copy the selected structure(s) to the clipboard as CDXML data</ns0:Tooltip>
+    <ns0:Handler name="copyAsHandler" />
+    <ns0:CommandEquivalent keyCharacter="D" />
+    <ns0:Data>
+      <ns0:CopyAsDefinition interactive="false" targetType="CDXML" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="copyAsMol" />
+    <ns0:Tooltip localizationName="copyAsMol_LongTooltip" longForm="true">Copy the selected structure(s) to the clipboard as Molfile data</ns0:Tooltip>
+    <ns0:Handler name="copyAsHandler" />
+    <ns0:CommandEquivalent keyCharacter="O" optionDown="true" shiftDown="true" />
+    <ns0:Data>
+      <ns0:CopyAsDefinition interactive="false" targetType="MOL" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="copyAsMolV3000" />
+    <ns0:Tooltip localizationName="copyAsMolV3000_LongTooltip" longForm="true">Copy the selected structure(s) to the clipboard as Mol V3000 data</ns0:Tooltip>
+    <ns0:Handler name="copyAsHandler" />
+    <ns0:CommandEquivalent keyCharacter="O" optionDown="true" />
+    <ns0:Data>
+      <ns0:CopyAsDefinition interactive="false" targetType="MOLV3000" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="copyAsPNG" />
+    <ns0:Tooltip localizationName="copyAsPNG_LongTooltip" longForm="true">Copy the selected structure(s) to the clipboard as PNG</ns0:Tooltip>
+    <ns0:Handler name="copyAsHandler" />
+    <ns0:Data>
+      <ns0:CopyAsDefinition interactive="false" targetType="PNG" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="cut" />
+    <ns0:Tooltip localizationName="CutButtonTooltip">Cut</ns0:Tooltip>
+    <ns0:Tooltip localizationName="CutButtonLongTooltip" longForm="true">Cuts the selection and puts it on the clipboard</ns0:Tooltip>
+    <ns0:Handler name="cutHandler" />
+    <ns0:CommandEquivalent keyCharacter="X" />
+    <ns0:Graphic sharedGraphic="General_Cut" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="paste" />
+    <ns0:Tooltip localizationName="PasteButtonTooltip">Paste</ns0:Tooltip>
+    <ns0:Tooltip localizationName="PasteButtonLongTooltip" longForm="true">Pastes the clipboard contents into the document</ns0:Tooltip>
+    <ns0:Handler name="pasteHandler" />
+    <ns0:CommandEquivalent keyCharacter="V" />
+    <ns0:Graphic sharedGraphic="General_Paste" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="pasteAsInChi" />
+    <ns0:Tooltip localizationName="pasteAsInChi_LongTooltip" longForm="true">Paste the structure(s) from the clipboard, interpreting the text as a InChI string</ns0:Tooltip>
+    <ns0:Handler name="pasteSpecialHandler" />
+    <ns0:Data>
+      <ns0:PasteAsDefinition targetType="InChi" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="pasteAsSMILES" />
+    <ns0:Tooltip localizationName="pasteAsSMILES_LongTooltip" longForm="true">Paste the structure(s) from the clipboard, interpreting the text as a SMILES string</ns0:Tooltip>
+    <ns0:Handler name="pasteSpecialHandler" />
+    <ns0:CommandEquivalent keyCharacter="P" optionDown="true" />
+    <ns0:Data>
+      <ns0:PasteAsDefinition targetType="SMILES" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="pasteAsMol" />
+    <ns0:Tooltip localizationName="pasteAsMol_LongTooltip" longForm="true">Paste the structure(s) from the clipboard, interpreting the text as MOL/CDXML data</ns0:Tooltip>
+    <ns0:Handler name="pasteSpecialHandler" />
+    <ns0:CommandEquivalent keyCharacter="P" optionDown="true" shiftDown="true" />
+    <ns0:Data>
+      <ns0:PasteAsDefinition targetType="MOL" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="pasteAsSequence" />
+    <ns0:Tooltip localizationName="pasteAsSequence_LongTooltip" longForm="true">Paste the structure(s) from the clipboard, interpreting the text as a Biopolymer string</ns0:Tooltip>
+    <ns0:Handler name="pasteSpecialHandler" />
+    <ns0:Data>
+      <ns0:PasteAsDefinition targetType="Biopolymer" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="pasteAsPeptide" />
+    <ns0:Tooltip localizationName="pasteAsPeptide_LongTooltip" longForm="true">Paste the structure(s) from the clipboard, interpreting the text as a Peptide string</ns0:Tooltip>
+    <ns0:Handler name="pasteSpecialHandler" />
+    <ns0:Data>
+      <ns0:PasteAsDefinition targetType="Peptide" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="pasteAsDNA" />
+    <ns0:Tooltip localizationName="pasteAsDNA_LongTooltip" longForm="true">Paste the structure(s) from the clipboard, interpreting the text as a DNA string</ns0:Tooltip>
+    <ns0:Handler name="pasteSpecialHandler" />
+    <ns0:Data>
+      <ns0:PasteAsDefinition targetType="DNA" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="pasteAsRNA" />
+    <ns0:Tooltip localizationName="pasteAsRNA_LongTooltip" longForm="true">Paste the structure(s) from the clipboard, interpreting the text as a RNA string</ns0:Tooltip>
+    <ns0:Handler name="pasteSpecialHandler" />
+    <ns0:Data>
+      <ns0:PasteAsDefinition targetType="RNA" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="pasteAsHELM" />
+    <ns0:Tooltip localizationName="pasteAsHELM_LongTooltip" longForm="true">Paste the structure(s) from the clipboard, interpreting the text as a HELM string</ns0:Tooltip>
+    <ns0:Handler name="pasteSpecialHandler" />
+    <ns0:CommandEquivalent keyCharacter="E" shiftDown="true" />
+    <ns0:Data>
+      <ns0:PasteAsDefinition targetType="HELM" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="pasteAsStructureToName" />
+    <ns0:Tooltip localizationName="pasteAsStructureToName_LongTooltip" longForm="true">Paste the structure(s) from the clipboard</ns0:Tooltip>
+    <ns0:Handler name="pasteSpecialHandler" />
+    <ns0:Data>
+      <ns0:PasteAsDefinition targetType="NAME" />
+    </ns0:Data>
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="redo" />
+    <ns0:Tooltip localizationName="RedoButtonTooltip">Redo</ns0:Tooltip>
+    <ns0:Tooltip localizationName="redo_LongTooltip" longForm="true">Redoes the previously undone action</ns0:Tooltip>
+    <ns0:Handler name="redoHandler" />
+    <ns0:CommandEquivalent keyCharacter="Y" platformSpecific="Mac" />
+    <ns0:CommandEquivalent keyCharacter="Z" shiftDown="true" platformSpecific="Windows" />
+    <ns0:Graphic sharedGraphic="General_Redo" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="repeatLastAction" />
+    <ns0:Tooltip localizationName="repeatLastAction_LongTooltip" longForm="true">Repeats the previous action</ns0:Tooltip>
+    <ns0:Handler name="redoHandler" />
+    <ns0:CommandEquivalent keyCharacter="Y" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="selectAll" />
+    <ns0:Tooltip localizationName="selectAll_LongTooltip" longForm="true">Selects every object in the document</ns0:Tooltip>
+    <ns0:Handler name="selectAllHandler" />
+    <ns0:CommandEquivalent keyCharacter="A" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="invertSelection" />
+    <ns0:Tooltip localizationName="invertSelection_LongTooltip" longForm="true">Invert the selection state of every object in the document</ns0:Tooltip>
+    <ns0:Handler name="invertSelectionHandler" />
+    <ns0:CommandEquivalent keyCharacter="I" shiftDown="true" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="deleteTemplateColumn" />
+    <ns0:Tooltip localizationName="deleteTemplateColumn_Tooltip">Delete Column</ns0:Tooltip>
+    <ns0:Tooltip localizationName="deleteTemplateColumn_LongTooltip" longForm="true">Delete the column containing the current template from a templates document</ns0:Tooltip>
+    <ns0:Handler name="modifyTemplateHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="deleteTemplateRow" />
+    <ns0:Tooltip localizationName="deleteTemplateRow_LongTooltip" longForm="true">Delete the row containing the current template from a templates document</ns0:Tooltip>
+    <ns0:Handler name="modifyTemplateHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="addTemplateColumnAfter" />
+    <ns0:Tooltip localizationName="addTemplateColumnAfter_LongTooltip" longForm="true">Add another column to a templates document</ns0:Tooltip>
+    <ns0:Handler name="modifyTemplateHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="addTemplateRowAfter" />
+    <ns0:Tooltip localizationName="addTemplateRowAfter_LongTooltip" longForm="true">Add another column to a templates document</ns0:Tooltip>
+    <ns0:Handler name="modifyTemplateHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="addTemplateColumnBefore" />
+    <ns0:Tooltip localizationName="addTemplateColumnBefore_LongTooltip" longForm="true">Add another row to a templates document</ns0:Tooltip>
+    <ns0:Handler name="modifyTemplateHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="addTemplateRowBefore" />
+    <ns0:Tooltip localizationName="addTemplateRowBefore_LongTooltip" longForm="true">Add another row to a templates document</ns0:Tooltip>
+    <ns0:Handler name="modifyTemplateHandler" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="undo" />
+    <ns0:Tooltip localizationName="UndoButtonTooltip">Undo</ns0:Tooltip>
+    <ns0:Tooltip localizationName="undo_LongTooltip" longForm="true">Undoes the last action</ns0:Tooltip>
+    <ns0:Handler name="undoHandler" />
+    <ns0:CommandEquivalent keyCharacter="Z" />
+    <ns0:Graphic sharedGraphic="General_Undo" />
+  </ns0:CommandDefinition>
+  <ns0:CommandDefinition>
+    <ns0:Command command="showClipboardWindow" />
+    <ns0:Tooltip localizationName="showClipboardWindow_LongTooltip" longForm="true">Shows or hides a window showing the contents of the clipboard</ns0:Tooltip>
+    <ns0:Handler name="toggleWindow" />
+  </ns0:CommandDefinition>
+</ChemDrawEditCommands>

@@ -273,7 +273,11 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
       data-toolbar-id={toolbarId}
       onMouseDown={() => {
         if (isFloating) {
-          toolbox.bringToFront(toolbarId);
+          const list = toolbox.dockOrder["floating"] || [];
+          const isAlreadyFront = list.length > 0 && list[list.length - 1] === toolbarId;
+          if (!isAlreadyFront) {
+            toolbox.bringToFront(toolbarId);
+          }
         }
       }}
       style={{

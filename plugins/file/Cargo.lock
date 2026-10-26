@@ -86,6 +86,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "chemdraw-formats"
+version = "0.1.0"
+dependencies = [
+ "chemdraw-core",
+ "image",
+ "serde",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
 name = "chemdraw-plugin-api"
 version = "0.1.0"
 dependencies = [
@@ -98,12 +109,11 @@ name = "chemdraw-plugin-file"
 version = "0.1.0"
 dependencies = [
  "chemdraw-core",
+ "chemdraw-formats",
  "chemdraw-plugin-api",
  "extism-pdk",
- "image",
  "serde",
  "serde_json",
- "zip",
 ]
 
 [[package]]

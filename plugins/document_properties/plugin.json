@@ -1,0 +1,18 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.document_properties",
+  "name": "文档属性与化合物统计 (Document Properties)",
+  "version": "1.0.0",
+  "description": "查看画稿作者元数据、化合物与原子数统计、化学式及自定义键值注释。",
+  "author": "ChemDraw-RS",
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["File"],
+        "command_id": "file.document_properties",
+        "label": "文档属性与元数据 (Document Properties)...",
+        "order": 50
+      }
+    ]
+  }
+}

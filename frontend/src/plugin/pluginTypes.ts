@@ -83,10 +83,16 @@ export interface TemplateContribution {
 }
 
 export interface MenuContribution {
-  command: string;
-  menu: 'file' | 'edit' | 'view' | 'object' | 'structure' | 'help';
+  command?: string;
+  command_id?: string;
+  menu?: string;
+  menu_path?: string[];
+  label?: string;
+  shortcut?: string;
   group?: string;
   order?: number;
+  type?: 'normal' | 'checkbox' | 'separator';
+  checked?: boolean;
 }
 
 /**

@@ -1,0 +1,31 @@
+{
+  "name": "chemdraw-ai-copilot",
+  "version": "1.0.0",
+  "description": "ChemDraw-RS Standalone AI Copilot Plugin with Claude & OpenAI Multi-Model Support",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "scripts": {
+    "build": "bash ./build.sh",
+    "pack": "bash ./build.sh"
+  },
+  "keywords": [
+    "chemdraw",
+    "plugin",
+    "ai-copilot",
+    "claude",
+    "openai",
+    "chemistry"
+  ],
+  "author": "ChemDraw-RS Community",
+  "license": "MIT",
+  "peerDependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "lucide-react": "^0.344.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3"
+  }
+}

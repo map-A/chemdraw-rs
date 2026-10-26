@@ -61,6 +61,9 @@ export function compileAtomsToGenericNodes(
     const showLabel =
       (atom.element !== 'C' ||
         atom.charge !== 0 ||
+        Boolean(atom.isotope) ||
+        Boolean(atom.enhanced_stereo) ||
+        Boolean(atom.substituents && atom.substituents !== 'Unspecified') ||
         isIsolated ||
         atom.custom_label ||
         atom.partial_charge ||
@@ -72,7 +75,12 @@ export function compileAtomsToGenericNodes(
     let subLabel: string | undefined = undefined;
 
     if (showLabel) {
-      label = atom.custom_label || atom.element;
+      let mainLabel = atom.custom_label || atom.element;
+      if (atom.isotope) {
+        mainLabel = `${atom.isotope}${mainLabel}`;
+      }
+      label = mainLabel;
+
       let suffix = '';
       if (atom.charge === 1) suffix += '+';
       else if (atom.charge === -1) suffix += '−';
@@ -82,6 +90,26 @@ export function compileAtomsToGenericNodes(
       else if (atom.partial_charge === 'delta_minus') suffix += ' δ−';
       if (atom.has_radical) suffix += ' •';
       if (atom.has_lone_pair) suffix += ' :';
+
+      // Enhanced stereochemistry rendering: (abs), or1, &1
+      if (atom.enhanced_stereo === 'Absolute') {
+        suffix += ' (abs)';
+      } else if (atom.enhanced_stereo === 'OR') {
+        suffix += ` or${atom.stereo_group || 1}`;
+      } else if (atom.enhanced_stereo === 'AND') {
+        suffix += ` &${atom.stereo_group || 1}`;
+      }
+
+      // Query substituents and ring bond count indicators
+      if (atom.substituents && atom.substituents !== 'Unspecified') {
+        if (atom.substituents === 'FreeSites') suffix += ` [s${atom.free_sites ?? 0}]`;
+        else if (atom.substituents === 'UpTo') suffix += ` [≤${atom.free_sites ?? 0}]`;
+        else if (atom.substituents === 'Exactly') suffix += ` [=${atom.free_sites ?? 0}]`;
+      }
+      if (atom.ring_bond_count && atom.ring_bond_count !== 'Any') {
+        suffix += ` [r:${atom.ring_bond_count}]`;
+      }
+
       subLabel = suffix;
     }
 

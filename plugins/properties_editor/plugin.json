@@ -1,0 +1,31 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.properties_editor",
+  "name": "原子与化学键微观属性编辑系统 (Properties Editor)",
+  "version": "1.0.0",
+  "description": "原子同位素质量、形式电荷、化合价、化学键类型拓扑及聚合物重复括号属性编辑弹窗。",
+  "author": "ChemDraw-RS",
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["Structure"],
+        "command_id": "atom_properties",
+        "label": "原子微观属性与查询设置 (Atom Properties)...",
+        "shortcut": "/",
+        "order": 1
+      },
+      {
+        "menu_path": ["Structure"],
+        "command_id": "bond_properties",
+        "label": "化学键变体与拓扑属性 (Bond Properties)...",
+        "order": 2
+      },
+      {
+        "menu_path": ["Structure"],
+        "command_id": "bracket_properties",
+        "label": "聚合物与括号属性 (Bracket Properties)...",
+        "order": 3
+      }
+    ]
+  }
+}

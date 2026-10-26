@@ -69,7 +69,17 @@ version = "0.1.0"
 dependencies = [
  "chemdraw-core",
  "chemdraw-plugin-api",
+ "chemdraw-structure",
  "extism-pdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "chemdraw-structure"
+version = "0.1.0"
+dependencies = [
+ "chemdraw-core",
  "serde",
  "serde_json",
 ]

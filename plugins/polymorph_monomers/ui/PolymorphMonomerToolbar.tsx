@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
-import { stampSmiles } from '@plugins/structure/ui';
+import { stampSmiles } from '@/plugin/pluginSdk';
 import { useToolboxStore } from '@/store/toolboxStore';
 import { Search } from 'lucide-react';
 

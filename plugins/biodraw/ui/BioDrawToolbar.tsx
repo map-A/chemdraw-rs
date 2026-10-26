@@ -1,68 +1,148 @@
-import React from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
-import { stampSmiles } from '@plugins/structure/ui';
+import { Search, Loader2 } from 'lucide-react';
+import type { Molecule } from '@/types/chem';
 
-interface BioItem {
-  id: string;
-  label: string;
-  icon: string;
-  smiles?: string;
-  tool?: string;
-  description: string;
+interface BioTemplateItem {
+  name: string;
+  category: string;
+  atomCount: number;
+  bondCount: number;
+  previewSvg?: string;
+  molecule: Molecule;
 }
 
-const BIO_ITEMS: BioItem[] = [
-  { id: 'atp', label: 'ATP 三磷酸腺苷', icon: '⚡', smiles: 'Nc1ncnc2n(cnc12)[C@@H]3O[C@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)O)[C@@H](O)[C@H]3O', description: '能量代谢核心底物' },
-  { id: 'glucose', label: 'D-葡萄糖 (Glucose)', icon: '🍬', smiles: 'OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O', description: '细胞核心碳源' },
-  { id: 'dna_helix', label: '双链 DNA (Double Helix)', icon: '🧬', description: '核酸双螺旋模式图元' },
-  { id: 'membrane', label: '磷脂双分子层 (Membrane)', icon: '🫧', description: '细胞膜磷脂分子图元' },
-  { id: 'protein', label: '球状蛋白质 (Protein)', icon: '🏉', description: '蛋白质三级结构模式' },
-  { id: 'channel', label: '离子通道受体 (Channel)', icon: '🕳️', description: '跨膜离子转运通道' },
-  { id: 'antibody', label: 'Y型抗体 IgG (Antibody)', icon: '🛡️', description: '免疫球蛋白图元' },
-  { id: 'microtubule', label: '微管骨架 (Microtubule)', icon: '🧪', description: '细胞骨架纤维束' },
-  { id: 'porphyrin', label: '卟啉环 (Porphyrin)', icon: '🟣', smiles: 'C1=CC2=CC3=CC=C(N3)C=C4C=CC(=N4)C=C5C=CC(=N5)C=C1N2', description: '血红素/叶绿素配体母核' },
+const BIODRAW_CATEGORIES = [
+  { id: 'amino_acids', name: '天然氨基酸 (Amino Acids)', file: '../assets/templates/amino_acids.json' },
+  { id: 'amino_acid_side_chains', name: '侧链基团 (Side Chains)', file: '../assets/templates/amino_acid_side_chains.json' },
+  { id: 'dna_templates', name: 'DNA 结构 (DNA)', file: '../assets/templates/dna_templates.json' },
+  { id: 'rna_templates', name: 'RNA 结构 (RNA)', file: '../assets/templates/rna_templates.json' },
+  { id: 'polypeptides', name: '多肽链 (Polypeptides)', file: '../assets/templates/polypeptides.json' },
+  { id: 'anatomy', name: '人体/器官 (Anatomy)', file: '../assets/templates/anatomy.json' },
+  { id: 'animals', name: '动物模型 (Animals)', file: '../assets/templates/animals.json' },
+  { id: 'organelles', name: '细胞器 (Organelles)', file: '../assets/templates/organelles.json' },
+  { id: 'microorganisms', name: '微生物/菌类 (Microbes)', file: '../assets/templates/microorganisms.json' },
+  { id: 'bugs', name: '模式昆虫 (Bugs)', file: '../assets/templates/bugs.json' },
+  { id: 'bioart', name: '科研图示 (BioArt)', file: '../assets/templates/bioart.json' },
+  { id: 'advanced_biodraw', name: '高级生物绘制 (Advanced)', file: '../assets/templates/advanced_biodraw.json' },
 ];
+
+const templateModules = import.meta.glob<BioTemplateItem[]>('../assets/templates/*.json');
 
 export const BioDrawToolbar: React.FC = () => {
   const store = useDocumentStore();
+  const [selectedCatId, setSelectedCatId] = useState<string>('amino_acids');
+  const [filterText, setFilterText] = useState<string>('');
+  const [categoryData, setCategoryData] = useState<Record<string, BioTemplateItem[]>>({});
+  const [loading, setLoading] = useState<boolean>(false);
 
-  const handleClick = async (item: BioItem) => {
-    if (item.smiles) {
-      // Direct SMILES molecule stamp
-      await stampSmiles(item.smiles, undefined, item.label);
-    } else {
-      // Schematic drawing annotation
-      store.setActiveTool('bracket_polymer');
-      window.dispatchEvent(
-        new CustomEvent('chemdraw-notification', {
-          detail: { message: `已激活 [${item.label}] 生物标注绘制模式`, type: 'info' },
+  // Lazy load JSON template data
+  useEffect(() => {
+    if (categoryData[selectedCatId]) return;
+
+    const catMeta = BIODRAW_CATEGORIES.find(c => c.id === selectedCatId);
+    if (!catMeta || !catMeta.file) return;
+
+    const loader = templateModules[catMeta.file];
+    if (loader) {
+      setLoading(true);
+      loader()
+        .then(mod => {
+          const items = (mod as any).default || mod;
+          setCategoryData(prev => ({ ...prev, [selectedCatId]: items }));
         })
-      );
+        .catch(err => {
+          console.error(`Failed to load biodraw category ${selectedCatId}:`, err);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
     }
+  }, [selectedCatId, categoryData]);
+
+  const currentItems = useMemo(() => {
+    const loaded = categoryData[selectedCatId] || [];
+    if (!filterText.trim()) return loaded;
+    const q = filterText.toLowerCase();
+    return loaded.filter(it => it.name.toLowerCase().includes(q));
+  }, [selectedCatId, categoryData, filterText]);
+
+  const handleInsertItem = (item: BioTemplateItem) => {
+    store.stampMolecule(item.molecule, undefined, item.name);
   };
 
   return (
-    <DockableToolbarFrame toolbarId="biodraw" title="BioDraw 生物绘制" defaultWidth={190} minWidth={150}>
-      <div className="flex flex-col gap-1 w-full min-w-[150px] select-none p-0.5">
-        <div className="text-[10px] text-slate-400">
-          点击置入生物分子母核或激活宏观图元模式
-        </div>
-        <div className="flex flex-wrap gap-1">
-          {BIO_ITEMS.map(item => (
+    <DockableToolbarFrame toolbarId="biodraw" title="BioDraw 生物绘制 (BioDraw)" defaultWidth={240} minWidth={190}>
+      <div className="flex flex-col gap-1.5 w-full select-none text-xs p-1">
+        {/* Category Selector Scroll Bar */}
+        <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto border-b border-slate-100 pb-1">
+          {BIODRAW_CATEGORIES.map(cat => (
             <button
-              key={item.id}
-              onClick={() => handleClick(item)}
-              className={`w-8 h-8 rounded border flex items-center justify-center text-sm shadow-2xs hover:scale-105 active:scale-95 transition-all ${
-                item.smiles
-                  ? 'bg-sky-50 border-sky-300 hover:bg-sky-100 text-sky-800'
-                  : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'
+              key={cat.id}
+              onClick={() => setSelectedCatId(cat.id)}
+              className={`px-2 py-0.5 rounded text-[10px] transition-colors border ${
+                selectedCatId === cat.id
+                  ? 'bg-emerald-600 text-white border-emerald-700 font-semibold shadow-2xs'
+                  : 'bg-white hover:bg-slate-100 text-slate-600 border-slate-200'
               }`}
-              title={`${item.label}\n${item.description}${item.smiles ? '\n[支持真实化学结构置入]' : ''}`}
             >
-              {item.icon}
+              {cat.name.split(' (')[0]}
             </button>
           ))}
+        </div>
+
+        {/* Filter Input */}
+        <div className="relative flex items-center bg-slate-100 rounded px-2 py-0.5 border border-slate-200">
+          <Search className="w-3 h-3 text-slate-400 mr-1.5 shrink-0" />
+          <input
+            type="text"
+            placeholder="筛选生物图元名称..."
+            value={filterText}
+            onChange={e => setFilterText(e.target.value)}
+            className="w-full bg-transparent text-[11px] text-slate-800 focus:outline-none placeholder:text-slate-400"
+          />
+          {filterText && (
+            <button
+              onClick={() => setFilterText('')}
+              className="text-[10px] text-slate-400 hover:text-slate-600 px-0.5"
+            >
+              ×
+            </button>
+          )}
+        </div>
+
+        {/* Gallery Grid */}
+        <div className="grid grid-cols-3 gap-1 max-h-64 overflow-y-auto p-1 bg-slate-50/70 rounded-lg border border-slate-200 min-h-[120px]">
+          {loading && (
+            <div className="col-span-3 py-8 flex flex-col items-center justify-center text-slate-400 gap-1.5">
+              <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
+              <span className="text-[10px]">加载生物结构组件...</span>
+            </div>
+          )}
+
+          {!loading && currentItems.map((it, idx) => (
+            <button
+              key={`${it.name}-${idx}`}
+              onClick={() => handleInsertItem(it)}
+              className="p-1 rounded bg-white hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 transition-all hover:scale-103 active:scale-97 flex flex-col items-center justify-between aspect-square group shadow-2xs overflow-hidden"
+              title={`${it.name}\n包含 ${it.atomCount} 个原子/节点, ${it.bondCount} 根连接线\n点击以生物矢量拓扑结构置入画布`}
+            >
+              <div
+                className="w-full flex-1 flex items-center justify-center pointer-events-none p-0.5"
+                dangerouslySetInnerHTML={{ __html: it.previewSvg || '' }}
+              />
+              <span className="w-full text-center text-[9px] font-medium text-slate-600 truncate group-hover:text-emerald-700">
+                {it.name}
+              </span>
+            </button>
+          ))}
+
+          {!loading && currentItems.length === 0 && (
+            <div className="col-span-3 py-8 text-center text-slate-400 text-[11px]">
+              未检索到匹配的生物图元
+            </div>
+          )}
         </div>
       </div>
     </DockableToolbarFrame>

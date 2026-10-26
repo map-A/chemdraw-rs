@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useDocumentStore } from '../../store';
 import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
 import { loadPreset } from '@plugins/template_library/ui';
-import { pasteSmiles } from '@plugins/structure/ui';
+import { pasteSmiles } from '@/plugin/pluginSdk';
 import { executeWasmAction } from '../../plugin/wasmDispatcher';
 import { Terminal as TerminalIcon, Play, Trash2, Copy, Check } from 'lucide-react';
 

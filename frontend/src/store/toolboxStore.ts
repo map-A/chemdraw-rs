@@ -794,6 +794,9 @@ class ToolboxManager {
 }
 
 export const toolboxStore = new ToolboxManager();
+if (typeof window !== 'undefined') {
+  (window as any).__CHEMDRAW_TOOLBOX_STORE__ = toolboxStore;
+}
 
 export function useToolboxStore() {
   const [, setTick] = useState(0);

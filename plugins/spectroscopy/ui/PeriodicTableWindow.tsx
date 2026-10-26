@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
-import { stampSmiles } from '@plugins/structure/ui';
+import { stampSmiles } from '@/plugin/pluginSdk';
 import type { ChemTool, ElementSymbol } from '@/types/chem';
 
 const DIRECT_TOOLS: Partial<Record<string, ChemTool>> = {

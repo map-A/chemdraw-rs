@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
+import { syncMenuChecked } from '@/api';
 import { Search, Plus, Trash2, Loader2 } from 'lucide-react';
 import type { Molecule } from '@/types/chem';
 import categoriesIndex from '../assets/categories_index.json';
@@ -39,7 +40,43 @@ export const TemplateLibraryToolbar: React.FC = () => {
   const [categoryData, setCategoryData] = useState<Record<string, ExtractedTemplateItem[]>>({});
   const [loading, setLoading] = useState<boolean>(false);
 
-  // Load custom templates from localStorage
+  // Listen for external category switch events (e.g. from top native View -> Templates menu or ChemToolsBox)
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const customEvent = e as CustomEvent<string>;
+      if (customEvent.detail && typeof customEvent.detail === 'string') {
+        setSelectedCat(customEvent.detail);
+      }
+    };
+    window.addEventListener('chemdraw-select-template-category', handler as EventListener);
+    return () => {
+      window.removeEventListener('chemdraw-select-template-category', handler as EventListener);
+    };
+  }, []);
+
+  // Sync active category checkmark to native top menu bar
+  useEffect(() => {
+    const catToMenuMap: Record<string, string> = {
+      'Aromatics': 'template_aromatics',
+      'Amino Acids': 'template_amino_acids',
+      'Anatomy': 'template_anatomy',
+      'Bicyclics': 'template_bicyclics',
+      'Bio Instruments': 'template_bio_instruments',
+      'Conformers': 'template_conformers',
+      'Cycloalkanes': 'template_cycloalkanes',
+      'DNA Templates': 'template_dna_rna',
+      'Functional Groups': 'template_functional_groups',
+      'Hexoses': 'template_hexoses',
+      'Nanotubes': 'template_nanotubes',
+      'Polyhedra': 'template_polyhedra',
+      'Supramolecules': 'template_supramolecules',
+    };
+    for (const [catName, menuId] of Object.entries(catToMenuMap)) {
+      syncMenuChecked(menuId, selectedCat === catName);
+    }
+  }, [selectedCat]);
+
+    // Load custom templates from localStorage
   useEffect(() => {
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);

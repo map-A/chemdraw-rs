@@ -6,6 +6,7 @@ export function drawBracket(
   end: [number, number],
   type: DrawingBracket['bracket_type'],
   subscript?: string,
+  usage?: string,
   isGhost = false
 ): void {
   ctx.save();
@@ -45,6 +46,11 @@ export function drawBracket(
     ctx.lineTo(maxX - cap, maxY);
     ctx.stroke();
 
+    if (usage && usage !== 'Unspecified') {
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.fillText(usage, maxX + 3, minY + 11);
+    }
     if (type === 'polymer' || subscript) {
       ctx.font = 'italic bold 13px sans-serif';
       ctx.fillStyle = ctx.strokeStyle;
@@ -61,10 +67,10 @@ export function renderBrackets(
 ): void {
   if (brackets) {
     for (const brk of brackets) {
-      drawBracket(ctx, brk.start_pos, brk.end_pos, brk.bracket_type, brk.subscript);
+      drawBracket(ctx, brk.start_pos, brk.end_pos, brk.bracket_type, brk.subscript, brk.usage);
     }
   }
   if (dragBracket) {
-    drawBracket(ctx, dragBracket.start, dragBracket.current, dragBracket.type, undefined, true);
+    drawBracket(ctx, dragBracket.start, dragBracket.current, dragBracket.type, undefined, undefined, true);
   }
 }

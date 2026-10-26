@@ -1,7 +1,7 @@
 import React from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
-import { autoFormatFormula } from '@plugins/structure/ui';
+import { autoFormatFormula } from '@/plugin/structureActions';
 import {
   Bold as BoldIcon,
   Italic as ItalicIcon,

@@ -3,7 +3,7 @@
   "id": "chemdraw.plugin.file",
   "name": "文件与格式系统插件 (File & Export System)",
   "version": "1.0.0",
-  "description": "基于 Rust 原生内核的文件新建、打开、保存、格式双向解析与转换 (SMILES/CDXML/MOL/SVG)",
+  "description": "基于 Rust 原生内核的文件新建、期刊规范模板、保存、格式双向解析与转换 (SMILES/CDXML/MOL/SVG/XCDX) 及文档排版设置",
   "author": "ChemDraw-RS Official",
   "entry": {
     "wasm": "chemdraw_plugin_file.wasm",
@@ -12,10 +12,37 @@
   "contributes": {
     "menus": [
       { "menu_path": ["File"], "command_id": "file.new", "label": "新建画卷 (New Drawing)", "shortcut": "CommandOrControl+N", "order": 10 },
+      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_acs", "label": "ACS 1996 规范标准模板", "order": 20 },
+      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_nature", "label": "Nature Chemistry 期刊模板", "order": 21 },
+      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_rsc", "label": "RSC 英国皇家化学会模板", "order": 22 },
+      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_wiley", "label": "Wiley (Angewandte Chemie) 模板", "order": 23 },
+      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_dark", "label": "Dark Mode 深色模板", "order": 24 },
+      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_slide", "label": "16:9 演示文稿幻灯片模板", "order": 25 },
+      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_reaction", "label": "标准有机合成路线图 (Synthetic Sheet)", "order": 26 },
       { "menu_path": ["File"], "command_id": "file.open", "label": "打开结构文件... (Open...)", "shortcut": "CommandOrControl+O", "order": 30 },
+      { "menu_path": ["File", "打开最近 (Open Recent)"], "command_id": "file.clear_recent", "label": "清除历史记录 (Clear Recent)", "order": 39 },
       { "menu_path": ["File"], "command_id": "file.save", "label": "保存画卷... (Save As...)", "shortcut": "CommandOrControl+S", "order": 40 },
+      { "menu_path": ["File"], "command_id": "file.save_all", "label": "全部保存 (Save All)", "order": 41 },
+      { "menu_path": ["File"], "command_id": "file.revert", "label": "恢复未保存版本 (Revert to Saved)", "order": 42 },
       { "menu_path": ["File", "导入化学结构 (Import)"], "command_id": "file.import_smiles", "label": "SMILES 化学字符串...", "order": 50 },
-      { "menu_path": ["File", "导出图像与格式 (Export)"], "command_id": "file.export_svg", "label": "矢量图 SVG (*.svg)...", "order": 63 }
+      { "menu_path": ["File", "导入化学结构 (Import)"], "command_id": "file.import_cdxml", "label": "ChemDraw CDXML (*.cdxml)...", "order": 51 },
+      { "menu_path": ["File", "导入化学结构 (Import)"], "command_id": "file.import_mol", "label": "MDL Molfile (*.mol)...", "order": 52 },
+      { "menu_path": ["File", "导出为 (Export As)"], "command_id": "file.export_smiles", "label": "导出为 SMILES (Copy SMILES)", "order": 60 },
+      { "menu_path": ["File", "导出为 (Export As)"], "command_id": "file.export_cdxml", "label": "ChemDraw CDXML 交换格式 (*.cdxml)...", "order": 61 },
+      { "menu_path": ["File", "导出为 (Export As)"], "command_id": "file.export_mol", "label": "MDL Molfile 格式 (*.mol)...", "order": 62 },
+      { "menu_path": ["File", "导出为 (Export As)"], "command_id": "file.export_svg", "label": "SVG 矢量图形 (*.svg)...", "order": 63 },
+      { "menu_path": ["File", "导出为 (Export As)"], "command_id": "file.export_png", "label": "高分辨率 PNG 图像 (300 DPI)...", "order": 64 },
+      { "menu_path": ["File"], "command_id": "file.page_setup", "label": "页面排版与打印设置 (Page Setup)...", "order": 70 },
+      { "menu_path": ["File"], "command_id": "file.print", "label": "打印画稿 (Print)...", "shortcut": "CommandOrControl+P", "order": 71 },
+      { "menu_path": ["File"], "command_id": "file.document_settings", "label": "文档绘图与排版设置 (Document Settings)...", "order": 80 },
+      { "menu_path": ["File"], "command_id": "file.document_properties", "label": "文档属性与元数据 (Document Properties)...", "order": 81 },
+      { "menu_path": ["File"], "command_id": "file.document_annotations", "label": "清除文档批注 (Clear Annotations)", "order": 82 },
+      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_acs", "label": "ACS 1996 规范 (JACS)", "order": 90 },
+      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_nature", "label": "Nature Chemistry 标准", "order": 91 },
+      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_rsc", "label": "RSC 英国皇家化学会标准", "order": 92 },
+      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_wiley", "label": "Wiley (Angewandte Chemie) 标准", "order": 93 },
+      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_dark", "label": "Dark Mode 深色规范", "order": 94 },
+      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_slide", "label": "Presentation Slide 演示规范", "order": 95 }
     ]
   }
 }

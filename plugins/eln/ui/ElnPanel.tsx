@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   BookMarked,
   Save,
@@ -9,6 +9,8 @@ import {
   User,
   Thermometer,
   Clock,
+  Check,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { useDocumentStore } from '@/store';
 import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
@@ -21,32 +23,54 @@ interface TlcLogEntry {
   observation: string;
 }
 
+interface ElnExperimentRecord {
+  id: string;
+  title: string;
+  author: string;
+  date: string;
+  solvent: string;
+  temperature: string;
+  duration: string;
+  massMg: string;
+  notes: string;
+  formula: string;
+  mw: number;
+  tlcEntries: TlcLogEntry[];
+}
+
+const LOCAL_STORAGE_KEY = 'chemdraw_eln_records_v1';
+
 export const ElnPanel: React.FC = () => {
   const store = useDocumentStore();
   const spec = useSpectroscopyStore();
+
+  const [records, setRecords] = useState<ElnExperimentRecord[]>([]);
+  const [selectedExpId, setSelectedExpId] = useState<string>('');
+
   const [expId, setExpId] = useState('EXP-202610-001');
-  const [title, setTitle] = useState('4-乙酰氨基苯酚的缩合合成');
+  const [title, setTitle] = useState('目标化合物缩合反应记录');
   const [author, setAuthor] = useState('Researcher');
-  const [solvent, setSolvent] = useState('AcOH / H2O (1:1)');
-  const [temperature, setTemperature] = useState('80 °C');
-  const [duration, setDuration] = useState('2.5 小时');
+  const [solvent, setSolvent] = useState('DCM / MeOH (10:1)');
+  const [temperature, setTemperature] = useState('25 °C');
+  const [duration, setDuration] = useState('2.0 小时');
   const [massMg, setMassMg] = useState('500');
-  const [notes, setNotes] = useState('反应进行 30 分钟后溶液呈浅黄色透明，TLC 显示原料点完全消失，生成单一极性产物点。');
+  const [notes, setNotes] = useState('室温搅拌下反应逐渐澄清，TLC 显示原料点完全转化，析出白色结晶性固体。');
+  const [savedSuccess, setSavedSuccess] = useState(false);
 
   const [tlcEntries, setTlcEntries] = useState<TlcLogEntry[]>([
     {
       id: '1',
       time: '0.5h',
-      system: 'DCM : MeOH = 10:1',
-      rfValue: '0.42',
-      observation: '新产物生成，原料剩余 ~10%',
+      system: 'PE : EA = 3:1',
+      rfValue: '0.35',
+      observation: '原料点剩余 ~20%，新产物点生成',
     },
     {
       id: '2',
       time: '2.0h',
-      system: 'DCM : MeOH = 10:1',
-      rfValue: '0.42',
-      observation: '原料完全反应，单一紫外荧光点',
+      system: 'PE : EA = 3:1',
+      rfValue: '0.35',
+      observation: '原料完全消失，单一产物荧光斑点',
     },
   ]);
 
@@ -54,241 +78,393 @@ export const ElnPanel: React.FC = () => {
   const formula = spec.chemStats.subscript_formula || 'C8H9NO2';
   const mmol = (Number(massMg) / (mw > 0 ? mw : 151.16)).toFixed(2);
 
-  const handleAddTlc = () => {
-    const newEntry: TlcLogEntry = {
-      id: String(Date.now()),
-      time: `${tlcEntries.length + 1}h`,
-      system: 'PE : EA = 3:1',
-      rfValue: '0.50',
-      observation: '取样点板跟踪',
+  // Load saved experiments from storage on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as ElnExperimentRecord[];
+        if (parsed.length > 0) {
+          setRecords(parsed);
+          setSelectedExpId(parsed[0].id);
+          loadRecordIntoForm(parsed[0]);
+        }
+      }
+    } catch {
+      // fallback
+    }
+  }, []);
+
+  const loadRecordIntoForm = (rec: ElnExperimentRecord) => {
+    setExpId(rec.id);
+    setTitle(rec.title);
+    setAuthor(rec.author);
+    setSolvent(rec.solvent);
+    setTemperature(rec.temperature);
+    setDuration(rec.duration);
+    setMassMg(rec.massMg);
+    setNotes(rec.notes);
+    setTlcEntries(rec.tlcEntries || []);
+  };
+
+  const handleSaveExperiment = () => {
+    const currentRec: ElnExperimentRecord = {
+      id: expId,
+      title,
+      author,
+      date: new Date().toLocaleDateString(),
+      solvent,
+      temperature,
+      duration,
+      massMg,
+      notes,
+      formula,
+      mw,
+      tlcEntries,
     };
-    setTlcEntries(prev => [...prev, newEntry]);
-  };
 
-  const handleRemoveTlc = (id: string) => {
-    setTlcEntries(prev => prev.filter(e => e.id !== id));
-  };
+    const exists = records.some(r => r.id === expId);
+    let updated: ElnExperimentRecord[];
+    if (exists) {
+      updated = records.map(r => (r.id === expId ? currentRec : r));
+    } else {
+      updated = [currentRec, ...records];
+    }
 
-  const handleExportMarkdown = () => {
-    const md = `# 电子实验记录本 (ELN Record): ${expId}
-## 实验名称: ${title}
-- **记录人员**: ${author}
-- **记录日期**: ${new Date().toISOString().split('T')[0]}
-- **目标产物**: ${formula} (MW: ${mw.toFixed(2)} g/mol)
-- **投料规模**: ${massMg} mg (${mmol} mmol)
-- **反应溶剂**: ${solvent}
-- **反应温度**: ${temperature}
-- **反应时长**: ${duration}
+    setRecords(updated);
+    setSelectedExpId(expId);
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
 
-### TLC 监测记录
-| 时间 | 展开剂系统 | Rf 值 | 现象描述 |
-| :--- | :--- | :--- | :--- |
-${tlcEntries.map(e => `| ${e.time} | ${e.system} | ${e.rfValue} | ${e.observation} |`).join('\n')}
+    setSavedSuccess(true);
+    setTimeout(() => setSavedSuccess(false), 2000);
 
-### 实验现象与结论
-${notes}
-`;
-    navigator.clipboard.writeText(md);
     window.dispatchEvent(
       new CustomEvent('chemdraw-notification', {
-        detail: { message: 'ELN 实验报告已复制为 Markdown 格式', type: 'success' },
+        detail: {
+          message: `电子实验记录 [${expId}: ${title}] 已持久化保存`,
+          type: 'success',
+        },
       })
     );
   };
 
+  const handleCreateNew = () => {
+    const newId = `EXP-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(records.length + 1).padStart(3, '0')}`;
+    setExpId(newId);
+    setTitle('新有机反应批次');
+    setNotes('在此输入反应操作步骤、现象观察与后处理纯化记录...');
+    setTlcEntries([]);
+  };
+
+  const handleDeleteRecord = (id: string) => {
+    const updated = records.filter(r => r.id !== id);
+    setRecords(updated);
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleAddTlc = () => {
+    const newEntry: TlcLogEntry = {
+      id: String(Date.now()),
+      time: `${tlcEntries.length + 1}h`,
+      system: solvent,
+      rfValue: '0.45',
+      observation: '监测点位正常',
+    };
+    setTlcEntries(prev => [...prev, newEntry]);
+  };
+
+  const handleExportReport = () => {
+    const text = [
+      `# 电子实验记录本 (ELN) - ${expId}`,
+      `**实验名称**: ${title}`,
+      `**实验人员**: ${author} | **日期**: ${new Date().toLocaleDateString()}`,
+      `----------------------------------------------------`,
+      `### 目标化学品理化数据`,
+      `- 分子式: ${formula}`,
+      `- 分子量 (MW): ${mw.toFixed(3)} g/mol`,
+      `- 投料质量: ${massMg} mg (${mmol} mmol)`,
+      ``,
+      `### 反应工艺参数`,
+      `- 溶剂体系: ${solvent}`,
+      `- 反应温度: ${temperature}`,
+      `- 反应时长: ${duration}`,
+      ``,
+      `### 实验步骤与现象记录`,
+      `${notes}`,
+      ``,
+      `### 反应过程监测 (TLC 跟踪表)`,
+      `| 取样时间 | 展开剂体系 | Rf 值 | 现象观察 |`,
+      `| :--- | :--- | :--- | :--- |`,
+      ...tlcEntries.map(t => `| ${t.time} | ${t.system} | ${t.rfValue} | ${t.observation} |`),
+    ].join('\n');
+
+    const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${expId}_experiment_report.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   return (
-    <div className="h-full flex flex-col bg-white text-slate-700 overflow-hidden select-none text-xs">
+    <div className="flex flex-col h-full w-full bg-white select-none text-xs overflow-hidden">
       {/* Top Header */}
-      <div className="px-3 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+      <div className="p-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <BookMarked className="w-4 h-4 text-emerald-600" />
-          <span className="font-bold text-slate-800">ELN 实验记录本</span>
+          <BookMarked className="w-4 h-4 text-sky-600" />
+          <span className="font-bold text-slate-800">电子实验记录本 (ELN)</span>
+          <span className="text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded font-mono">
+            {records.length} 篇存档
+          </span>
         </div>
-        <button
-          onClick={handleExportMarkdown}
-          className="flex items-center gap-1 px-2 py-1 text-[11px] rounded bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors"
-          title="导出实验记录为 Markdown 报告"
-        >
-          <Download className="w-3 h-3" />
-          导出报告
-        </button>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={handleCreateNew}
+            className="px-2 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded text-slate-700 flex items-center gap-1 text-[11px] font-medium transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5 text-sky-600" />
+            <span>新建实验</span>
+          </button>
+          <button
+            onClick={handleSaveExperiment}
+            className="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white rounded font-semibold flex items-center gap-1 text-[11px] transition-colors shadow-2xs"
+          >
+            {savedSuccess ? <Check className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
+            <span>{savedSuccess ? '已持久化保存' : '保存记录'}</span>
+          </button>
+          <button
+            onClick={handleExportReport}
+            className="px-2 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded text-slate-700 flex items-center gap-1 text-[11px] font-medium transition-colors"
+            title="导出为 Markdown 实验报告"
+          >
+            <Download className="w-3.5 h-3.5 text-slate-500" />
+            <span>导出 MD</span>
+          </button>
+        </div>
       </div>
 
-      {/* Main Content Form */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
-        {/* Experiment Meta */}
-        <div className="space-y-1.5 p-2.5 rounded-lg border border-slate-200/80 bg-slate-50/50">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">实验编号</span>
-            <input
-              type="text"
-              value={expId}
-              onChange={e => setExpId(e.target.value)}
-              className="text-right font-mono font-bold text-xs bg-transparent border-b border-slate-200 focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <span className="text-[10px] text-slate-500">实验名称</span>
-            <input
-              type="text"
-              value={title}
-              onChange={e => setTitle(e.target.value)}
-              className="w-full px-2 py-1 bg-white border border-slate-200 rounded text-slate-800 font-medium focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-
-          <div className="flex items-center gap-2 text-[10px] text-slate-500">
-            <div className="flex items-center gap-1 flex-1">
-              <User className="w-3 h-3" />
-              <input
-                type="text"
-                value={author}
-                onChange={e => setAuthor(e.target.value)}
-                className="w-full bg-transparent border-b border-slate-200 focus:border-emerald-500 focus:outline-none text-[11px]"
-              />
-            </div>
-            <div className="flex items-center gap-1">
-              <Calendar className="w-3 h-3" />
-              <span>{new Date().toISOString().split('T')[0]}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Stoichiometry Card */}
-        <div className="p-2.5 rounded-lg border border-slate-200/80 bg-slate-50/50 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-600">化学计量与结构快照</span>
-            <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
-              {formula}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-1.5 text-center">
-            <div className="p-1.5 bg-white rounded border border-slate-200/60">
-              <div className="text-[9px] text-slate-400">分子量 MW</div>
-              <div className="font-mono font-semibold text-slate-800">{mw.toFixed(2)}</div>
-            </div>
-            <div className="p-1.5 bg-white rounded border border-slate-200/60">
-              <div className="text-[9px] text-slate-400">投料质量 (mg)</div>
-              <input
-                type="number"
-                value={massMg}
-                onChange={e => setMassMg(e.target.value)}
-                className="w-full text-center font-mono font-semibold text-slate-800 focus:outline-none"
-              />
-            </div>
-            <div className="p-1.5 bg-white rounded border border-slate-200/60">
-              <div className="text-[9px] text-slate-400">摩尔量 (mmol)</div>
-              <div className="font-mono font-semibold text-emerald-600">{mmol}</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Reaction Conditions */}
-        <div className="p-2.5 rounded-lg border border-slate-200/80 bg-slate-50/50 space-y-2">
-          <span className="text-[10px] font-bold text-slate-600">反应操作条件</span>
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <span className="text-[9px] text-slate-400 flex items-center gap-1">
-                <Thermometer className="w-2.5 h-2.5" /> 温度
-              </span>
-              <input
-                type="text"
-                value={temperature}
-                onChange={e => setTemperature(e.target.value)}
-                className="w-full px-2 py-0.5 bg-white border border-slate-200 rounded mt-0.5 focus:border-emerald-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <span className="text-[9px] text-slate-400 flex items-center gap-1">
-                <Clock className="w-2.5 h-2.5" /> 反应时长
-              </span>
-              <input
-                type="text"
-                value={duration}
-                onChange={e => setDuration(e.target.value)}
-                className="w-full px-2 py-0.5 bg-white border border-slate-200 rounded mt-0.5 focus:border-emerald-500 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div>
-            <span className="text-[9px] text-slate-400">溶剂 / 体系</span>
-            <input
-              type="text"
-              value={solvent}
-              onChange={e => setSolvent(e.target.value)}
-              className="w-full px-2 py-0.5 bg-white border border-slate-200 rounded mt-0.5 focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-        </div>
-
-        {/* TLC Monitoring Table */}
-        <div className="p-2.5 rounded-lg border border-slate-200/80 bg-slate-50/50 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-600">TLC 薄层色谱监控记录</span>
-            <button
-              onClick={handleAddTlc}
-              className="flex items-center gap-0.5 text-[10px] text-emerald-600 hover:text-emerald-700"
-            >
-              <Plus className="w-3 h-3" /> 添加点板
-            </button>
-          </div>
-
-          <div className="space-y-1.5">
-            {tlcEntries.map((entry) => (
+      {/* Main Body */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Sidebar list of saved records */}
+        {records.length > 0 && (
+          <div className="w-48 border-r border-slate-200 bg-slate-50/70 p-1.5 overflow-y-auto space-y-1 shrink-0">
+            <div className="text-[10px] font-bold text-slate-400 px-1 mb-1">历史实验归档:</div>
+            {records.map(r => (
               <div
-                key={entry.id}
-                className="p-1.5 bg-white rounded border border-slate-200/80 flex items-center justify-between gap-2"
+                key={r.id}
+                onClick={() => {
+                  setSelectedExpId(r.id);
+                  loadRecordIntoForm(r);
+                }}
+                className={`p-1.5 rounded border text-left cursor-pointer transition-colors group flex items-center justify-between ${
+                  selectedExpId === r.id
+                    ? 'bg-sky-50 border-sky-300 text-sky-800 font-semibold'
+                    : 'bg-white hover:bg-slate-100 border-slate-200 text-slate-700'
+                }`}
               >
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-slate-700">{entry.time}</span>
-                    <span className="font-mono text-emerald-600 font-semibold">Rf: {entry.rfValue}</span>
-                    <span className="text-slate-400 text-[10px] truncate">{entry.system}</span>
-                  </div>
-                  <div className="text-[10px] text-slate-500 truncate mt-0.5">{entry.observation}</div>
+                <div className="truncate flex-1 min-w-0 pr-1">
+                  <div className="text-[11px] truncate">{r.title}</div>
+                  <div className="text-[9px] text-slate-400 font-mono">{r.id} · {r.date}</div>
                 </div>
                 <button
-                  onClick={() => handleRemoveTlc(entry.id)}
-                  className="text-slate-300 hover:text-rose-500 p-0.5 transition-colors"
+                  onClick={e => {
+                    e.stopPropagation();
+                    handleDeleteRecord(r.id);
+                  }}
+                  className="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-600 rounded"
+                  title="删除此记录"
                 >
                   <Trash2 className="w-3 h-3" />
                 </button>
               </div>
             ))}
           </div>
-        </div>
+        )}
 
-        {/* Observations Notes */}
-        <div className="p-2.5 rounded-lg border border-slate-200/80 bg-slate-50/50 space-y-1.5">
-          <span className="text-[10px] font-bold text-slate-600">实验现象与后处理总结</span>
-          <textarea
-            value={notes}
-            onChange={e => setNotes(e.target.value)}
-            rows={3}
-            className="w-full p-2 bg-white border border-slate-200 rounded text-slate-700 focus:border-emerald-500 focus:outline-none resize-none leading-relaxed"
-          />
-        </div>
-      </div>
+        {/* Form Editor */}
+        <div className="flex-1 p-3 overflow-y-auto space-y-3">
+          {/* Row 1: ID, Title, Author */}
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <label className="text-[10px] text-slate-500 font-semibold block mb-0.5">实验编号 (Exp ID):</label>
+              <input
+                type="text"
+                value={expId}
+                onChange={e => setExpId(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-slate-800 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-sky-400"
+              />
+            </div>
+            <div className="col-span-2">
+              <label className="text-[10px] text-slate-500 font-semibold block mb-0.5">实验名称 (Title):</label>
+              <input
+                type="text"
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-slate-800 font-medium text-xs focus:outline-none focus:ring-1 focus:ring-sky-400"
+              />
+            </div>
+          </div>
 
-      {/* Bottom Save State */}
-      <div className="p-2.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
-        <button
-          onClick={() => {
-            window.dispatchEvent(
-              new CustomEvent('chemdraw-notification', {
-                detail: { message: `实验记录 [${expId}] 草稿已保存到本地`, type: 'success' },
-              })
-            );
-          }}
-          className="flex items-center gap-1 px-3 py-1 rounded bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs font-medium transition-colors"
-        >
-          <Save className="w-3 h-3 text-emerald-600" />
-          保存记录草稿
-        </button>
-        <span className="text-[10px] text-slate-400">Slot: sidebar</span>
+          {/* Molecule Live Binding Banner */}
+          <div className="p-2 bg-sky-50/70 border border-sky-200 rounded-lg flex items-center justify-between text-sky-900">
+            <div className="flex items-center gap-3">
+              <div>
+                <span className="text-[10px] text-sky-600 font-semibold">目标化学式: </span>
+                <span className="font-bold font-mono">{formula}</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-sky-600 font-semibold">分子量 (MW): </span>
+                <span className="font-bold font-mono">{mw.toFixed(3)}</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-sky-600 font-semibold">投料量: </span>
+                <span className="font-bold font-mono">{massMg} mg ({mmol} mmol)</span>
+              </div>
+            </div>
+            <span className="text-[9px] bg-sky-200/70 text-sky-800 px-1.5 py-0.5 rounded font-medium">
+              实时画布联动
+            </span>
+          </div>
+
+          {/* Reaction Parameters */}
+          <div className="grid grid-cols-4 gap-2">
+            <div>
+              <label className="text-[10px] text-slate-500 font-semibold block mb-0.5">溶剂体系 (Solvent):</label>
+              <input
+                type="text"
+                value={solvent}
+                onChange={e => setSolvent(e.target.value)}
+                className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-slate-800 text-xs focus:outline-none focus:ring-1 focus:ring-sky-400"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-500 font-semibold block mb-0.5">反应温度 (Temp):</label>
+              <input
+                type="text"
+                value={temperature}
+                onChange={e => setTemperature(e.target.value)}
+                className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-slate-800 text-xs focus:outline-none focus:ring-1 focus:ring-sky-400"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-500 font-semibold block mb-0.5">反应时长 (Duration):</label>
+              <input
+                type="text"
+                value={duration}
+                onChange={e => setDuration(e.target.value)}
+                className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-slate-800 text-xs focus:outline-none focus:ring-1 focus:ring-sky-400"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-500 font-semibold block mb-0.5">投料质量 (mg):</label>
+              <input
+                type="text"
+                value={massMg}
+                onChange={e => setMassMg(e.target.value)}
+                className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-slate-800 text-xs focus:outline-none focus:ring-1 focus:ring-sky-400"
+              />
+            </div>
+          </div>
+
+          {/* Notes Textarea */}
+          <div className="space-y-0.5">
+            <label className="text-[10px] text-slate-500 font-semibold">实验过程记录与后处理现象 (Procedure & Notes):</label>
+            <textarea
+              rows={4}
+              value={notes}
+              onChange={e => setNotes(e.target.value)}
+              className="w-full bg-white border border-slate-200 rounded-lg p-2 text-slate-800 text-xs focus:outline-none focus:ring-1 focus:ring-sky-400 leading-relaxed"
+            />
+          </div>
+
+          {/* TLC Tracking Table */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold text-slate-600">反应过程监测跟踪表 (TLC Tracking):</span>
+              <button
+                onClick={handleAddTlc}
+                className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] flex items-center gap-1 font-medium"
+              >
+                <Plus className="w-3 h-3 text-sky-600" />
+                <span>添加取样点</span>
+              </button>
+            </div>
+            <div className="border border-slate-200 rounded-lg overflow-hidden">
+              <table className="w-full text-[11px] text-left">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                  <tr>
+                    <th className="p-1.5 w-20">取样时间</th>
+                    <th className="p-1.5 w-36">展开体系</th>
+                    <th className="p-1.5 w-20">Rf 迁移率</th>
+                    <th className="p-1.5">现象观察</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {tlcEntries.map((t, idx) => (
+                    <tr key={t.id} className="hover:bg-slate-50/50">
+                      <td className="p-1 font-mono text-slate-700">
+                        <input
+                          type="text"
+                          value={t.time}
+                          onChange={e => {
+                            const val = e.target.value;
+                            setTlcEntries(prev => prev.map((item, i) => (i === idx ? { ...item, time: val } : item)));
+                          }}
+                          className="w-full bg-transparent border-b border-transparent hover:border-slate-300 focus:border-sky-500 focus:outline-none"
+                        />
+                      </td>
+                      <td className="p-1 text-slate-700">
+                        <input
+                          type="text"
+                          value={t.system}
+                          onChange={e => {
+                            const val = e.target.value;
+                            setTlcEntries(prev => prev.map((item, i) => (i === idx ? { ...item, system: val } : item)));
+                          }}
+                          className="w-full bg-transparent border-b border-transparent hover:border-slate-300 focus:border-sky-500 focus:outline-none"
+                        />
+                      </td>
+                      <td className="p-1 font-mono text-slate-700 font-bold">
+                        <input
+                          type="text"
+                          value={t.rfValue}
+                          onChange={e => {
+                            const val = e.target.value;
+                            setTlcEntries(prev => prev.map((item, i) => (i === idx ? { ...item, rfValue: val } : item)));
+                          }}
+                          className="w-full bg-transparent border-b border-transparent hover:border-slate-300 focus:border-sky-500 focus:outline-none"
+                        />
+                      </td>
+                      <td className="p-1 text-slate-600">
+                        <input
+                          type="text"
+                          value={t.observation}
+                          onChange={e => {
+                            const val = e.target.value;
+                            setTlcEntries(prev => prev.map((item, i) => (i === idx ? { ...item, observation: val } : item)));
+                          }}
+                          className="w-full bg-transparent border-b border-transparent hover:border-slate-300 focus:border-sky-500 focus:outline-none"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

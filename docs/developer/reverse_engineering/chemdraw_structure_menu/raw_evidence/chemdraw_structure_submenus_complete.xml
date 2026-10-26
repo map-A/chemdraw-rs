@@ -1,0 +1,972 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ChemDrawStructureSubmenusEvidence>
+  <Submenus>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="Add3DPropertyMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Angle" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Dihedral" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Distance" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Line" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Plane" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_ExclusionSphere" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Normal" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Point" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Centroid" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="EnhancedStereochemistryMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_EnhancedStereochemistry_ClearAll" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_EnhancedStereochemistry_MarkAsAbsolute" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_EnhancedStereochemistry_CreateOrGroup" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_EnhancedStereochemistry_CreateAndGroup" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="AtomPropertiesMenuID" usage="atomClick">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Help_Mac" platformSpecific="Mac" maximumDepth="1" />
+        <ns0:TextMenuItem isSeparator="true" platformSpecific="Mac" maximumDepth="1" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_ShowWarnings" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Selection_ExplainThisWarnings" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Selection_ExplainThisWarnings_Separator" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_EditLabel" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_RepeatLastLabel" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ContractLabel" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ExpandLabel" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomProperties" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Substituents" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_ImplicitHydrogens" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_RingBondCount" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Unsaturation" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_ReactionChange" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_ReactionStereo" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Translation" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_IsotopicAbundance" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_AbnormalValence" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_EnhancedStereochemistry" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_InsertGenericLabel" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_ShowQueryIndicator" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ToggleShowingAtomStereochemistry" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_ShowEnhancedStereochemistry" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_ShowAtomNumber" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_ShowAtomID" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_ShowTerminalCarbonLabels" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AnnotateObject" />
+        <ns0:TextMenuItem sharedMenuItem="HighlightColorPickerToolbarID" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Molecule_Submenu" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="AtomPropertiesSubstituentsMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_Unspecified" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_FreeSites0" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_FreeSites1" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_FreeSites2" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_FreeSites3" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_FreeSites4" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_UpTo0" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_UpTo1" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_UpTo2" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_UpTo3" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_UpTo4" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_Exactly0" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_Exactly1" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_Exactly2" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_Exactly3" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomSubstituents_Exactly4" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="AtomPropertiesImplicitHydrogensMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_ImplicitNotAllowed" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_ImplicitAllowed" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="AtomPropertiesRingBondCountMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_RingBondCountAny" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_RingBondCountNoRingBonds" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_RingBondCountAsDrawn" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_RingBondCountSimpleRing" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_RingBondCountFusion" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_RingBondCountSpiroOrHigher" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="AtomPropertiesUnsaturationMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_UnsaturationUnspecified" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_UnsaturationMustBeAbsent" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_UnsaturationMustBePresent" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="AtomPropertyReactionChangeMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_ReactionChangeMayBeAnything" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_ReactionChangeMustBeAsSpecified" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="AtomPropertyReactionStereoMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_ReactionStereoAny" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_ReactionStereoInversion" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_ReactionStereoRetention" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="AtomPropertyTranslationMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_TranslationEqual" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_TranslationBroad" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_TranslationNarrow" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_TranslationAny" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="AtomPropertyIsotopicAbundanceMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_IsotopicAbundanceUnspecified" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_IsotopicAbundanceAny" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_IsotopicAbundanceNatural" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_IsotopicAbundanceEnriched" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_IsotopicAbundanceDeficient" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_IsotopicAbundanceNonnatural" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="AtomPropertyAbnormalValenceMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_AbnormalValenceNotAllowed" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_AbnormalValenceAllowed" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="AtomPropertyEnhancedStereochemistryMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_EnhancedStereochemistryAbsolute" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_EnhancedStereochemistryOr" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_EnhancedStereochemistryAnd" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="AtomInsertGenericLabelMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_Query_GenericPlaceholder" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="BondPropertiesMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_BondSingleVariationsSub" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_BondDoubleVariationsSub" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_BondTripleVariationsSub" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_BondQuadrupleVariationsSub" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_BondQueriesSub" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_BondPositionSub" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_BondProperties" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_BondTopologySub" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_BondReactionCenterSub" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_BondToggleQueryIndicator" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_BondToggleReactionIndicator" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ToggleShowingBondStereochemistry" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="SingleBondVariationMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_SinglePlain" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_SingleDashed" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_SingleHashed" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_SingleHashedWedged" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_SingleBold" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_SingleBoldWedged" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_SingleHollowWedged" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_SingleDative" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_SingleWavy" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="DoubleBondVariationMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_DoublePlain" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_DoubleBold" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_DoubleEither" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_DoubleTautomeric" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_DoubleAromatic" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="TripleBondVariationMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_TriplePlain" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="QuadrupleBonVariationMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Variation_QuadruplePlain" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="QueryBondMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Query_Any" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Query_S_Or_D" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Query_S_Or_A" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_Query_D_Or_A" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="BondTopologyMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_TopologyUnspecified" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_TopologyRing" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_TopologyChain" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_TopologyRingOrChain" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="BondReactionCenterMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_ReactionCenter_Unspecified" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_ReactionCenter_Center" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_ReactionCenter_MakeOrBreak" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_ReactionCenter_Change" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_ReactionCenter_MakeAndChange" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_ReactionCenter_NotCenter" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_ReactionCenter_NotModified" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_ReactionCenter_Unmapped" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="BondPositionMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_PositionAutomatic" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_PositionLeftTop" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_PositionCentered" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bond_PositionRightBottom" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="BracketPropertiesMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Brackets" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Parenthesis" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Braces" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_MolecularWeightOverride" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_BracketUsage" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_RepeatPattern" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_FlipType" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="BracketUsageMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_Unspecified" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_MultipleGroupOverride" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_AnyPolymer" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_Component" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_Copolymer" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_AlternateCopolymer" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_BlockCopolymer" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_RandomCopolymer" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_Crosslink" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_Generic" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_Graft" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_Mer" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_OrderedMixture" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_UnorderedMixture" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_Modification" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_Monomer" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_MultipleGroup" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_Usage_SRU" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="BracketRepeatPatternMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_RepeatPatternHeadToTail" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_RepeatPatternHeadToHead" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_RepeatPatternHeadToEitherOrUnknown" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="BracketFlipTypeMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_FlipTypeUnspecified" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_FlipTypeNoFlip" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Bracket_FlipTypeFlip" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="BiopolymerPropertiesMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_CleanUpSequence" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_LinearPeptide" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ExpandLabel" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ContractLabel" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Atom_EditLabel" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Biopolymer_ShowResidueID" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Biopolymer_ShowTermini" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Biopolymer_ShowBonds" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Biopolymer_ShowUnlinkedBranches" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_SwitchAminoAcidType" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_SwitchAminoAcidStereo" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_SelectSequenceBackbone" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_MergeResidue" />
+    </ns0:Menu>
+    <ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MoleculePropertiesMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Molecule_Cut" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Molecule_Copy" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Molecule_Clear" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Molecule_Select" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_CheckStructure" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_CleanUpStructure" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_CleanUpReaction" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Structure_AugmentedCleanupReaction" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Edit_CopyAs" />
+    </ns0:Menu>
+  </Submenus>
+  <SharedMenuItems>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="HighlightColorPickerToolbarID">
+        <ns0:Title localizationName="HighlightColorPickerToolbarID">Show Highlight Colors Toolbar</ns0:Title>
+        <ns0:Command command="toggleHighlightColorToolbar" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Add3DProperty_Angle">
+        <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Angle">Angle</ns0:Title>
+        <ns0:Command command="add3DProperty_Angle" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Add3DProperty_Centroid">
+        <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Centroid">Centroid</ns0:Title>
+        <ns0:Command command="add3DProperty_Centroid" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Add3DProperty_Dihedral">
+        <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Dihedral">Dihedral</ns0:Title>
+        <ns0:Command command="add3DProperty_Dihedral" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Add3DProperty_Distance">
+        <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Distance">Distance</ns0:Title>
+        <ns0:Command command="add3DProperty_Distance" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Add3DProperty_ExclusionSphere">
+        <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_ExclusionSphere">Exclusion Sphere</ns0:Title>
+        <ns0:Command command="add3DProperty_ExclusionSphere" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Add3DProperty_Line">
+        <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Line">Line</ns0:Title>
+        <ns0:Command command="add3DProperty_Line" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Add3DProperty_Normal">
+        <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Normal">Normal</ns0:Title>
+        <ns0:Command command="add3DProperty_Normal" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Add3DProperty_Plane">
+        <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Plane">Plane</ns0:Title>
+        <ns0:Command command="add3DProperty_Plane" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Add3DProperty_Point">
+        <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Point">Point</ns0:Title>
+        <ns0:Command command="add3DProperty_Point" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AnnotateObject" maximumDepth="1">
+        <ns0:Title localizationName="MenuItem_Object_ShowAnnotateObjectDialog">Annotate...</ns0:Title>
+        <ns0:Command command="showAnnotationDialog" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomProperties">
+        <ns0:Title localizationName="MenuItem_Structure_AtomProperties">Atom Properties...</ns0:Title>
+        <ns0:Command command="showAtomPropertiesDialog" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_Exactly0">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_Exactly0">Exactly:0</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryExactly0" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_Exactly1">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_Exactly1">Exactly:1</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryExactly1" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_Exactly2">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_Exactly2">Exactly:2</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryExactly2" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_Exactly3">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_Exactly3">Exactly:3</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryExactly3" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_Exactly4">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_Exactly4">Exactly:4</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryExactly4" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_FreeSites0">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_FreeSites0">Free Sites:0</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryFreeSite0" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_FreeSites1">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_FreeSites1">Free Sites:1</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryFreeSite1" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_FreeSites2">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_FreeSites2">Free Sites:2</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryFreeSite2" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_FreeSites3">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_FreeSites3">Free Sites:3</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryFreeSite3" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_FreeSites4">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_FreeSites4">Free Sites:4</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryFreeSite4" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_Unspecified">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_Unspecified">Unspecified</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryUnspecified" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_UpTo0">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_UpTo0">Up To:0</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryUpTo0" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_UpTo1">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_UpTo1">Up To:1</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryUpTo1" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_UpTo2">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_UpTo2">Up To:2</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryUpTo2" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_UpTo3">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_UpTo3">Up To:3</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryUpTo3" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_AtomSubstituents_UpTo4">
+        <ns0:Title localizationName="MenuItem_AtomSubstituents_UpTo4">Up To:4</ns0:Title>
+        <ns0:Command command="setAtomSubstituentQueryUpTo4" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_AbnormalValence" subMenuID="AtomPropertyAbnormalValenceMenuID">
+        <ns0:Title localizationName="MenuItem_Atom_AbnormalValence">Abnormal Valence</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_EditLabel">
+        <ns0:Title localizationName="MenuItem_Atom_EditLabel">Edit Label</ns0:Title>
+        <ns0:Command command="editAtomLabel" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_EnhancedStereochemistry" subMenuID="AtomPropertyEnhancedStereochemistryMenuID">
+        <ns0:Title localizationName="MenuItem_Atom_EnhancedStereochemistry">Enhanced Stere&amp;ochemistry</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_ImplicitAllowed">
+        <ns0:Title localizationName="MenuItem_Atom_ImplicitAllowed">Allowed</ns0:Title>
+        <ns0:Command command="setAtomQueryImplicitHydrogenAllowed" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_ImplicitHydrogens" subMenuID="AtomPropertiesImplicitHydrogensMenuID">
+        <ns0:Title localizationName="MenuItem_Atom_ImplicitHydrogens">Implicit Hydrogens</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_ImplicitNotAllowed">
+        <ns0:Title localizationName="MenuItem_Atom_ImplicitNotAllowed">Not Allowed</ns0:Title>
+        <ns0:Command command="setAtomQueryImplicitHydrogenNotAllowed" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_InsertGenericLabel" subMenuID="AtomInsertGenericLabelMenuID">
+        <ns0:Title localizationName="MenuItem_Atom_InsertGenericLabel">Insert Generic Label</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_IsotopicAbundance" subMenuID="AtomPropertyIsotopicAbundanceMenuID">
+        <ns0:Title localizationName="MenuItem_Atom_IsotopicAbundance">Isotopic Abundance</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_AbnormalValenceAllowed">
+        <ns0:Title localizationName="MenuItem_Atom_Query_AbnormalValenceAllowed">Allowed</ns0:Title>
+        <ns0:Command command="setAtomQueryAbnormalValenceAllowed" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_AbnormalValenceNotAllowed">
+        <ns0:Title localizationName="MenuItem_Atom_Query_AbnormalValenceNotAllowed">Not Allowed</ns0:Title>
+        <ns0:Command command="setAtomQueryAbnormalValenceNotAllowed" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_EnhancedStereochemistryAbsolute">
+        <ns0:Title localizationName="MenuItem_Atom_Query_EnhancedStereochemistryAbsolute">Absolute</ns0:Title>
+        <ns0:Command command="changeEnhancedStereochemistry_MarkAsAbsolute" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_EnhancedStereochemistryAnd">
+        <ns0:Title localizationName="MenuItem_Atom_Query_EnhancedStereochemistryAnd">And</ns0:Title>
+        <ns0:Command command="changeEnhancedStereochemistry_CreateAndGroup" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_EnhancedStereochemistryOr">
+        <ns0:Title localizationName="MenuItem_Atom_Query_EnhancedStereochemistryOr">Or</ns0:Title>
+        <ns0:Command command="changeEnhancedStereochemistry_CreateOrGroup" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_GenericPlaceholder">
+        <ns0:Title textSource="genericQueries" default="MenuItem_NoGenerics" />
+        <ns0:Command command="setGenericQueries" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_IsotopicAbundanceAny">
+        <ns0:Title localizationName="MenuItem_Atom_Query_IsotopicAbundanceAny">Any</ns0:Title>
+        <ns0:Command command="setAtomQueryIsotopicAbundanceAny" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_IsotopicAbundanceDeficient">
+        <ns0:Title localizationName="MenuItem_Atom_Query_IsotopicAbundanceDeficient">Deficient</ns0:Title>
+        <ns0:Command command="setAtomQueryIsotopicAbundanceDeficient" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_IsotopicAbundanceEnriched">
+        <ns0:Title localizationName="MenuItem_Atom_Query_IsotopicAbundanceEnriched">Enriched</ns0:Title>
+        <ns0:Command command="setAtomQueryIsotopicAbundanceEnriched" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_IsotopicAbundanceNatural">
+        <ns0:Title localizationName="MenuItem_Atom_Query_IsotopicAbundanceNatural">Natural</ns0:Title>
+        <ns0:Command command="setAtomQueryIsotopicAbundanceNatural" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_IsotopicAbundanceNonnatural">
+        <ns0:Title localizationName="MenuItem_Atom_Query_IsotopicAbundanceNonnatural">Nonnatural</ns0:Title>
+        <ns0:Command command="setAtomQueryIsotopicAbundanceNonnatural" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_IsotopicAbundanceUnspecified">
+        <ns0:Title localizationName="MenuItem_Atom_Query_IsotopicAbundanceUnspecified">Unspecified</ns0:Title>
+        <ns0:Command command="setAtomQueryIsotopicAbundanceUnspecified" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_ReactionStereoAny">
+        <ns0:Title localizationName="MenuItem_Atom_Query_ReactionStereoAny">Any</ns0:Title>
+        <ns0:Command command="setAtomQueryReactionStereoAny" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_ReactionStereoInversion">
+        <ns0:Title localizationName="MenuItem_Atom_Query_ReactionStereoInversion">Inversion</ns0:Title>
+        <ns0:Command command="setAtomQueryReactionStereoInversion" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_ReactionStereoRetention">
+        <ns0:Title localizationName="MenuItem_Atom_Query_ReactionStereoRetention">Retention</ns0:Title>
+        <ns0:Command command="setAtomQueryReactionStereoRetention" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_TranslationAny">
+        <ns0:Title localizationName="MenuItem_Atom_Query_TranslationAny">Any</ns0:Title>
+        <ns0:Command command="setAtomQueryTranslationAny" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_TranslationBroad">
+        <ns0:Title localizationName="MenuItem_Atom_Query_TranslationBroad">Broad</ns0:Title>
+        <ns0:Command command="setAtomQueryTranslationBroad" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_TranslationEqual">
+        <ns0:Title localizationName="MenuItem_Atom_Query_TranslationEqual">Equal</ns0:Title>
+        <ns0:Command command="setAtomQueryTranslationEqual" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_TranslationNarrow">
+        <ns0:Title localizationName="MenuItem_Atom_Query_TranslationNarrow">Narrow</ns0:Title>
+        <ns0:Command command="setAtomQueryTranslationNarrow" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_UnsaturationMustBeAbsent">
+        <ns0:Title localizationName="MenuItem_Atom_Query_UnsaturationMustBeAbsent">Must Be Absent</ns0:Title>
+        <ns0:Command command="setAtomQueryUnsaturationMustBeAbsent" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_UnsaturationMustBePresent">
+        <ns0:Title localizationName="MenuItem_Atom_Query_UnsaturationMustBePresent">Must Be Present</ns0:Title>
+        <ns0:Command command="setAtomQueryUnsaturationMustBePresent" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Query_UnsaturationUnspecified">
+        <ns0:Title localizationName="MenuItem_Atom_Query_UnsaturationUnspecified">Unspecified</ns0:Title>
+        <ns0:Command command="setAtomQueryUnsaturationUnspecified" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_ReactionChange" subMenuID="AtomPropertyReactionChangeMenuID">
+        <ns0:Title localizationName="MenuItem_Atom_ReactionChange">Reaction Change</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_ReactionChangeMayBeAnything">
+        <ns0:Title localizationName="MenuItem_Atom_ReactionChangeMayBeAnything">May Be Anything</ns0:Title>
+        <ns0:Command command="setReactionChangeMayBeAnything" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_ReactionChangeMustBeAsSpecified">
+        <ns0:Title localizationName="MenuItem_Atom_ReactionChangeMustBeAsSpecified">Must Be As Specified</ns0:Title>
+        <ns0:Command command="setReactionChangeMustBeAsSpecified" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_ReactionStereo" subMenuID="AtomPropertyReactionStereoMenuID">
+        <ns0:Title localizationName="MenuItem_Atom_ReactionStereo">Reaction Stereo</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_RepeatLastLabel">
+        <ns0:Title textSource="repeatLastLabelTitle" />
+        <ns0:Command command="repeatLastAtomLabel" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_RingBondCount" subMenuID="AtomPropertiesRingBondCountMenuID">
+        <ns0:Title localizationName="MenuItem_Atom_RingBondCount">Ring Bond Count</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_RingBondCountAny">
+        <ns0:Title localizationName="MenuItem_Atom_RingBondCountAny">Any</ns0:Title>
+        <ns0:Command command="setAtomQueryRingAny" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_RingBondCountAsDrawn">
+        <ns0:Title localizationName="MenuItem_Atom_RingBondCountAsDrawn">As Drawn</ns0:Title>
+        <ns0:Command command="setAtomQueryRingAsDrawn" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_RingBondCountFusion">
+        <ns0:Title localizationName="MenuItem_Atom_RingBondCountFusion">Fusion</ns0:Title>
+        <ns0:Command command="setAtomQueryRingFusion" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_RingBondCountNoRingBonds">
+        <ns0:Title localizationName="MenuItem_Atom_RingBondCountNoRingBonds">No Ring Bonds</ns0:Title>
+        <ns0:Command command="setAtomQueryNoRingBonds" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_RingBondCountSimpleRing">
+        <ns0:Title localizationName="MenuItem_Atom_RingBondCountSimpleRing">Simple Ring</ns0:Title>
+        <ns0:Command command="setAtomQuerySimpleRing" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_RingBondCountSpiroOrHigher">
+        <ns0:Title localizationName="MenuItem_Atom_RingBondCountSpiroOrHigher">Spiro or Higher</ns0:Title>
+        <ns0:Command command="setAtomQueryRingSpiroOrHigher" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_ShowAtomNumber">
+        <ns0:Title localizationName="MenuItem_Atom_ShowAtomNumber">Show Atom Number</ns0:Title>
+        <ns0:Command command="toggleShowingAtomNumber" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_ShowEnhancedStereochemistry">
+        <ns0:Title localizationName="MenuItem_Atom_ShowEnhancedStereochemistry">Show Enhanced Stereochemistry</ns0:Title>
+        <ns0:Command command="toggleEnhancedStereochemistry" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_ShowQueryIndicator">
+        <ns0:Title localizationName="MenuItem_Atom_ShowQueryIndicator">Show Query Indicator</ns0:Title>
+        <ns0:Command command="toggleAtomQueryIndicator" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_ShowTerminalCarbonLabels">
+        <ns0:Title localizationName="MenuItem_Atom_ShowTerminalCarbonLabels">Show Terminal Carbon Labels</ns0:Title>
+        <ns0:Command command="toggleShowingTerminalCarbonLabels" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_ShowWarnings">
+        <ns0:Title localizationName="MenuItem_Atom_ShowWarnings">Display Warnings</ns0:Title>
+        <ns0:Command command="showAtomChemicalWarnings" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Substituents" subMenuID="AtomPropertiesSubstituentsMenuID">
+        <ns0:Title localizationName="MenuItem_Atom_Substituents">Substituents</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Translation" subMenuID="AtomPropertyTranslationMenuID">
+        <ns0:Title localizationName="MenuItem_Atom_Translation">Translation</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Atom_Unsaturation" subMenuID="AtomPropertiesUnsaturationMenuID">
+        <ns0:Title localizationName="MenuItem_Atom_Unsaturation">Unsaturation</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Biopolymer_ShowBonds">
+        <ns0:Title localizationName="MenuItem_Biopolymer_ShowBonds">Show Bonds</ns0:Title>
+        <ns0:Command command="toggleShowingBiopolymerBonds" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Biopolymer_ShowResidueID">
+        <ns0:Title localizationName="MenuItem_Biopolymer_ShowResidueID">Show Residue ID</ns0:Title>
+        <ns0:Command command="toggleShowingBiopolymerResidueID" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Biopolymer_ShowTermini">
+        <ns0:Title localizationName="MenuItem_Biopolymer_ShowTermini">Show Explicit Termini Labels</ns0:Title>
+        <ns0:Command command="toggleShowingBiopolymerTermini" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Biopolymer_ShowUnlinkedBranches">
+        <ns0:Title localizationName="MenuItem_Biopolymer_ShowUnlinkedBranches">Show Unlinked Branches</ns0:Title>
+        <ns0:Command command="toggleShowingBiopolymerUnlinkedBranches" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_BondDoubleVariationsSub" subMenuID="DoubleBondVariationMenuID">
+        <ns0:Title localizationName="MenuItem_BondDoubleVariationsSub">Double</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_BondPositionSub" subMenuID="BondPositionMenuID">
+        <ns0:Title localizationName="MenuItem_BondPositionSub">Bond Position</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_BondProperties">
+        <ns0:Title localizationName="MenuItem_Structure_BondProperties">Bond Properties...</ns0:Title>
+        <ns0:Command command="showBondPropertiesDialog" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_BondQuadrupleVariationsSub" subMenuID="QuadrupleBonVariationMenuID">
+        <ns0:Title localizationName="MenuItem_BondQuadrupleVariationsSub">Quadruple</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_BondQueriesSub" subMenuID="QueryBondMenuID">
+        <ns0:Title localizationName="MenuItem_BondQueriesSub">Query</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_BondReactionCenterSub" subMenuID="BondReactionCenterMenuID">
+        <ns0:Title localizationName="MenuItem_BondReactionCenterSub">Reaction Center</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_BondSingleVariationsSub" subMenuID="SingleBondVariationMenuID">
+        <ns0:Title localizationName="MenuItem_BondSingleVariationsSub">Single</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_BondToggleQueryIndicator">
+        <ns0:Title localizationName="MenuItem_BondToggleQueryIndicator">Show Query Indicator</ns0:Title>
+        <ns0:Command command="toggleBondQueryIndicator" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_BondToggleReactionIndicator">
+        <ns0:Title localizationName="MenuItem_BondToggleReactionIndicator">Show Reaction Indicator</ns0:Title>
+        <ns0:Command command="toggleReactionIndicator" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_BondTopologySub" subMenuID="BondTopologyMenuID">
+        <ns0:Title localizationName="MenuItem_BondTopologySub">Topology</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_BondTripleVariationsSub" subMenuID="TripleBondVariationMenuID">
+        <ns0:Title localizationName="MenuItem_BondTripleVariationsSub">Triple</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_PositionAutomatic">
+        <ns0:Title localizationName="MenuItem_Bond_PositionAutomatic">Automatic</ns0:Title>
+        <ns0:Command command="setBondPositionAutomatic" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_PositionCentered">
+        <ns0:Title localizationName="MenuItem_Bond_PositionCentered">Centered</ns0:Title>
+        <ns0:Command command="setBondPostionCentered" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_PositionLeftTop">
+        <ns0:Title localizationName="MenuItem_Bond_PositionLeftTop">Left/Top</ns0:Title>
+        <ns0:Command command="setBondPositionLeftTop" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_PositionRightBottom">
+        <ns0:Title localizationName="MenuItem_Bond_PositionRightBottom">Right/Bottom</ns0:Title>
+        <ns0:Command command="setBondPositionRightBottom" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Query_Any">
+        <ns0:Title localizationName="MenuItem_Bond_Query_Any">Any</ns0:Title>
+        <ns0:Command command="setBondQueryAny" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Query_D_Or_A">
+        <ns0:Title localizationName="MenuItem_Bond_Query_D">D/A</ns0:Title>
+        <ns0:Command command="setBondQueryD_Or_A" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Query_S_Or_A">
+        <ns0:Title localizationName="MenuItem_Bond_Query_S">S/A</ns0:Title>
+        <ns0:Command command="setBondQueryS_Or_A" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Query_S_Or_D">
+        <ns0:Title localizationName="MenuItem_Bond_Query_S/D">S/D</ns0:Title>
+        <ns0:Command command="setBondQueryS_Or_D" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_ReactionCenter_Center">
+        <ns0:Title localizationName="MenuItem_Bond_ReactionCenter_Center">Center</ns0:Title>
+        <ns0:Command command="setBondReactionCenterCenter" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_ReactionCenter_Change">
+        <ns0:Title localizationName="MenuItem_Bond_ReactionCenter_Change">Change</ns0:Title>
+        <ns0:Command command="setBondReactionCenterChange" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_ReactionCenter_MakeAndChange">
+        <ns0:Title localizationName="MenuItem_Bond_ReactionCenter_MakeAndChange">Make and Change</ns0:Title>
+        <ns0:Command command="setBondReactionCenterMakeAndChange" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_ReactionCenter_MakeOrBreak">
+        <ns0:Title localizationName="MenuItem_Bond_ReactionCenter_MakeOrBreak">Make/Break</ns0:Title>
+        <ns0:Command command="setBondReactionCenterMakeOrBreak" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_ReactionCenter_NotCenter">
+        <ns0:Title localizationName="MenuItem_Bond_ReactionCenter_NotCenter">Not Center</ns0:Title>
+        <ns0:Command command="setBondReactionCenterNotCenter" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_ReactionCenter_NotModified">
+        <ns0:Title localizationName="MenuItem_Bond_ReactionCenter_NotModified">Not Modified</ns0:Title>
+        <ns0:Command command="setBondReactionCenterNotModified" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_ReactionCenter_Unmapped">
+        <ns0:Title localizationName="MenuItem_Bond_ReactionCenter_Unmapped">Unmapped</ns0:Title>
+        <ns0:Command command="setBondReactionCenterUnmapped" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_ReactionCenter_Unspecified">
+        <ns0:Title localizationName="MenuItem_Bond_ReactionCenter_Unspecified">Unspecified</ns0:Title>
+        <ns0:Command command="setBondReactionCenterUnspecified" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_TopologyChain">
+        <ns0:Title localizationName="MenuItem_Bond_TopologyChain">Chain</ns0:Title>
+        <ns0:Command command="setBondTopologyChain" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_TopologyRing">
+        <ns0:Title localizationName="MenuItem_Bond_TopologyRing">Ring</ns0:Title>
+        <ns0:Command command="setBondTopologyRing" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_TopologyRingOrChain">
+        <ns0:Title localizationName="MenuItem_Bond_TopologyRingOrChain">Ring or Chain</ns0:Title>
+        <ns0:Command command="setBondTopologyRingOrChain" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_TopologyUnspecified">
+        <ns0:Title localizationName="MenuItem_Bond_TopologyUnspecified">Unspecified</ns0:Title>
+        <ns0:Command command="setBondTopologyUnspecified" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_DoubleAromatic">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_DoubleAromatic">Aromatic</ns0:Title>
+        <ns0:Command command="setBondTypeDoubleAromatic" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_DoubleBold">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_DoubleBold">Bold</ns0:Title>
+        <ns0:Command command="setBondTypeDoubleBold" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_DoubleEither">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_DoubleEither">Double Either</ns0:Title>
+        <ns0:Command command="setBondTypeDoubleEither" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_DoublePlain">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_DoublePlain">Plain</ns0:Title>
+        <ns0:Command command="setBondTypeDoublePlain" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_DoubleTautomeric">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_DoubleTautomeric">Tautomeric</ns0:Title>
+        <ns0:Command command="setBondTypeDoubleTautomeric" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_QuadruplePlain">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_QuadruplePlain">Plain</ns0:Title>
+        <ns0:Command command="setBondTypeQuadruplePlain" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_SingleBold">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_SingleBold">Bold</ns0:Title>
+        <ns0:Command command="setBondTypeSingleBold" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_SingleBoldWedged">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_SingleBoldWedged">Bold Wedged</ns0:Title>
+        <ns0:Command command="setBondTypeSingleBoldWedged" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_SingleDashed">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_SingleDashed">Dashed</ns0:Title>
+        <ns0:Command command="setBondTypeSingleDashed" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_SingleDative">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_SingleDative">Dative</ns0:Title>
+        <ns0:Command command="setBondTypeSingleDative" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_SingleHashed">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_SingleHashed">Hashed</ns0:Title>
+        <ns0:Command command="setBondTypeSingleHashed" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_SingleHashedWedged">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_SingleHashedWedged">Hashed Wedged</ns0:Title>
+        <ns0:Command command="setBondTypeSingleHashWedged" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_SingleHollowWedged">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_SingleHollowWedged">Hollow Wedged</ns0:Title>
+        <ns0:Command command="setBondTypeSingleHollowWedged" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_SinglePlain">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_SinglePlain">Plain</ns0:Title>
+        <ns0:Command command="setBondTypeSinglePlain" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_SingleWavy">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_SingleWavy">Wavy</ns0:Title>
+        <ns0:Command command="setBondTypeSingleWavy" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bond_Variation_TriplePlain">
+        <ns0:Title localizationName="MenuItem_Bond_Variation_TriplePlain">Plain</ns0:Title>
+        <ns0:Command command="setBondTypeTriplePlain" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Braces">
+        <ns0:Title localizationName="MenuItem_Bracket_Braces">Braces</ns0:Title>
+        <ns0:Command command="setBracketVariationBraces" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_BracketUsage" subMenuID="BracketUsageMenuID">
+        <ns0:Title localizationName="MenuItem_Bracket_BracketUsage">Bracket Usage</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Brackets">
+        <ns0:Title localizationName="MenuItem_Bracket_Brakcets">Brackets</ns0:Title>
+        <ns0:Command command="setBracketVariationBrackets" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_FlipType" subMenuID="BracketFlipTypeMenuID">
+        <ns0:Title localizationName="MenuItem_Bracket_FlipType">Flip Type</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_FlipTypeFlip">
+        <ns0:Title localizationName="MenuItem_Bracket_FlipTypeFlip">Flip</ns0:Title>
+        <ns0:Command command="setBracketFlipTypeFlip" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_FlipTypeNoFlip">
+        <ns0:Title localizationName="MenuItem_Bracket_FlipTypeNoFlip">No Flip</ns0:Title>
+        <ns0:Command command="setBracketFlipTypeNoFlip" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_FlipTypeUnspecified">
+        <ns0:Title localizationName="MenuItem_Bracket_FlipTypeUnspecified">Unspecified</ns0:Title>
+        <ns0:Command command="setBracketFlipTypeUnspecified" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_MolecularWeightOverride">
+        <ns0:Title localizationName="MenuItem_Bracket_MolecularWeightOverride">Define Average Molecular Weight</ns0:Title>
+        <ns0:Command command="setMolecularWeightOverride" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Parenthesis">
+        <ns0:Title localizationName="MenuItem_Bracket_Parenthesis">Parenthesis</ns0:Title>
+        <ns0:Command command="setBracketVariationParenthesis" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_RepeatPattern" subMenuID="BracketRepeatPatternMenuID">
+        <ns0:Title localizationName="MenuItem_Bracket_RepeatPattern">Repeat Pattern</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_RepeatPatternHeadToEitherOrUnknown">
+        <ns0:Title localizationName="MenuItem_Bracket_RepeatPatternHeadToEitherOrUnknown">Either/Unknown</ns0:Title>
+        <ns0:Command command="setBracketRepeatPatternEitherOrUknown" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_RepeatPatternHeadToHead">
+        <ns0:Title localizationName="MenuItem_Bracket_RepeatPatternHeadToHead">Head-to-Head</ns0:Title>
+        <ns0:Command command="setBracketRepeatPatternHeadToHead" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_RepeatPatternHeadToTail">
+        <ns0:Title localizationName="MenuItem_Bracket_RepeatPatternHeadToTail">Head-to-Tail</ns0:Title>
+        <ns0:Command command="setBracketRepeatPatternHeadToTail" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_AlternateCopolymer">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_AlternateCopolymer">Copolymer, alternating (alt)</ns0:Title>
+        <ns0:Command command="setBracketUsageAlternateCopolymer" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_AnyPolymer">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_AnyPolymer">Anypolymer (anyp)</ns0:Title>
+        <ns0:Command command="setBracketUsageAnyPolymer" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_BlockCopolymer">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_BlockCopolymer">Copolymer, block (blk)</ns0:Title>
+        <ns0:Command command="setBracketUsageBlockCopolymer" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_Component">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_Component">Component (c)</ns0:Title>
+        <ns0:Command command="setBracketUsageComponent" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_Copolymer">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_Copolymer">Copolymer (co)</ns0:Title>
+        <ns0:Command command="setBracketUsageCopolymer" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_Crosslink">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_Crosslink">Crosslink (xl)</ns0:Title>
+        <ns0:Command command="setBracketUsageCrosslink" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_Generic">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_Generic">Generic ()</ns0:Title>
+        <ns0:Command command="setBracketUsageGeneric" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_Graft">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_Graft">Graft (grf)</ns0:Title>
+        <ns0:Command command="setBracketUsageGraft" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_Mer">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_Mer">Mer (mer)</ns0:Title>
+        <ns0:Command command="setBracketUsageMer" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_Modification">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_Modification">Modification (mod)</ns0:Title>
+        <ns0:Command command="setBracketUsageModification" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_Monomer">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_Monomer">Monomer (mon)</ns0:Title>
+        <ns0:Command command="setBracketUsageMonomer" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_MultipleGroup">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_MultipleGroup">Multiple Group (#)</ns0:Title>
+        <ns0:Command command="setBracketUsageMultipleGroup" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_MultipleGroupOverride">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_MultipleGroupOverride">Parameterizable(#/#-#/MW)</ns0:Title>
+        <ns0:Command command="setBracketUsageMultipleGroupOverride" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_OrderedMixture">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_OrderedMixture">Mixture, ordered (f)</ns0:Title>
+        <ns0:Command command="setBracketUsageOrderedMixture" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_RandomCopolymer">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_RandomCopolymer">Copolymer, random (ran)</ns0:Title>
+        <ns0:Command command="setBracketUsageRandomCopolymer" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_SRU">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_SRU">SRU (n)</ns0:Title>
+        <ns0:Command command="setBracketUsageSRU" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_UnorderedMixture">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_UnorderedMixture">Mixture, unordered (mix)</ns0:Title>
+        <ns0:Command command="setBracketUsageUnorderedMixture" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Bracket_Usage_Unspecified">
+        <ns0:Title localizationName="MenuItem_Bracket_Usage_Unspecified">Unspecified</ns0:Title>
+        <ns0:Command command="setBracketUsageUnspecified" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_CheckStructure">
+        <ns0:Title localizationName="MenuItem_Structure_CheckStructure">Chec&amp;k Structure</ns0:Title>
+        <ns0:Command command="checkStructure" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_CleanUpReaction">
+        <ns0:Title localizationName="MenuItem_Structure_CleanupReaction">Clean Up &amp;Reaction</ns0:Title>
+        <ns0:Command command="cleanReaction" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_CleanUpSequence">
+        <ns0:Title localizationName="MenuItem_Structure_CleanupSequence">Clean Up &amp;Biopolymer</ns0:Title>
+        <ns0:Command command="cleanSequence" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_CleanUpStructure">
+        <ns0:Title localizationName="MenuItem_Structure_CleanUpStructure">C&amp;lean Up Structure</ns0:Title>
+        <ns0:Command command="cleanStructure" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_ContractLabel">
+        <ns0:Title localizationName="MenuItem_Structure_ContractLabel">Cont&amp;ract Label</ns0:Title>
+        <ns0:Command command="contractLabel" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Edit_CopyAs" subMenuID="CopyAsMenuID">
+        <ns0:Title localizationName="MenuItem_Edit_Copy_As">C&amp;opy As</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_EnhancedStereochemistry_ClearAll">
+        <ns0:Title localizationName="MenuItem_Structure_EnhancedStereochemistry_Clear_All">&amp;Clear All</ns0:Title>
+        <ns0:Command command="changeEnhancedStereochemistry_ClearAll" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_EnhancedStereochemistry_CreateAndGroup">
+        <ns0:Title localizationName="MenuItem_EnhancedStereochemistry_CreateAndGroup">Create &amp;And Group</ns0:Title>
+        <ns0:Command command="changeEnhancedStereochemistry_CreateAndGroup" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_EnhancedStereochemistry_CreateOrGroup">
+        <ns0:Title localizationName="MenuItem_Structure_EnhancedStereochemistry_CreatOrGroup">Create &amp;Or Group</ns0:Title>
+        <ns0:Command command="changeEnhancedStereochemistry_CreateOrGroup" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_EnhancedStereochemistry_MarkAsAbsolute">
+        <ns0:Title localizationName="MenuItem_Structure_EnhancedStereochemistry_MarkAsAbsolute">Mark as A&amp;bsolute</ns0:Title>
+        <ns0:Command command="changeEnhancedStereochemistry_MarkAsAbsolute" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_ExpandLabel">
+        <ns0:Title localizationName="MenuItem_Structure_ExpandLabel">&amp;Expand Label</ns0:Title>
+        <ns0:Command command="expandLabel" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_LinearPeptide">
+        <ns0:Title localizationName="MenuItem_Structure_LinearPeptide">Linear Peptide</ns0:Title>
+        <ns0:Command command="setLinearPeptide" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_MergeResidue">
+        <ns0:Title localizationName="MenuItem_Structure_MergeResidue">M&amp;erge Sidechains With Residue</ns0:Title>
+        <ns0:Command command="mergeResidue" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Molecule_Clear">
+        <ns0:Title localizationName="MenuItem_Molectule_Clear">Clear</ns0:Title>
+        <ns0:Command command="clearMolecule" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Molecule_Copy">
+        <ns0:Title localizationName="MenuItem_Molecule_Copy">Copy</ns0:Title>
+        <ns0:Command command="copyMolecule" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Molecule_Cut">
+        <ns0:Title localizationName="MenuItem_Molecule_Cut">Cut</ns0:Title>
+        <ns0:Command command="cutMolecule" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Molecule_Select">
+        <ns0:Title localizationName="MenuItem_Molecule_Select">Select</ns0:Title>
+        <ns0:Command command="selectMolecule" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Molecule_Submenu" subMenuID="MoleculePropertiesMenuID" maximumDepth="1">
+        <ns0:Title localizationName="MenuItem_Molecule_Submenu">Molecule</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_SelectSequenceBackbone">
+        <ns0:Title localizationName="MenuItem_Structure_SelectSequenceBackbone">S&amp;elect Biopolymer Backbone</ns0:Title>
+        <ns0:Command command="selectSequenceBackbone" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Selection_ExplainThisWarnings">
+        <ns0:Title localizationName="MenuItem_Selection_ExplainWarnings">Explain This Warning</ns0:Title>
+        <ns0:Command command="explainSelectionChemicalWarnings" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_Selection_ExplainThisWarnings_Separator" isSeparator="true">
+        <ns0:Command command="explainSelectionChemicalWarnings" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_SwitchAminoAcidType">
+        <ns0:Title localizationName="MenuItem_Structure_SwitchAminoAcidType">Toggle Standard Amino Acid Style</ns0:Title>
+        <ns0:Command command="switchAminoAcidType" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_ToggleShowingAtomStereochemistry">
+        <ns0:Title localizationName="MenuItem_Object_ToggleShowingStereochemistry">Show Stereochemistry</ns0:Title>
+        <ns0:Command command="toggleAtomStereochemistry" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="MenuItem_ToggleShowingBondStereochemistry">
+        <ns0:Title localizationName="MenuItem_Object_ToggleShowingStereochemistry">Show Stereochemistry</ns0:Title>
+        <ns0:Command command="toggleBondStereochemistry" />
+    </ns0:TextMenuItem>
+  </SharedMenuItems>
+</ChemDrawStructureSubmenusEvidence>
