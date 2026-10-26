@@ -1,0 +1,12 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.plugins",
+  "name": "插件管理中心微内核 (Plugin Core Manager)",
+  "version": "1.0.0",
+  "description": "ChemDraw-RS 插件生命周期管理、市场目录分发与扩展工具箱挂载控制",
+  "author": "ChemDraw-RS Official",
+  "entry": {
+    "wasm": "chemdraw_plugin_plugins.wasm",
+    "ui": "./ui/index.ts"
+  }
+}

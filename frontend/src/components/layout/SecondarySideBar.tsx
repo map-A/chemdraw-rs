@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { X, SlidersHorizontal } from 'lucide-react';
 import { useToolboxStore } from '../../store/toolboxStore';
-import { InspectorPanel } from '../panels/InspectorPanel';
+import { featureRegistry } from '../../plugin/featureRegistry';
 
 export const SecondarySideBar: React.FC = () => {
   const toolbox = useToolboxStore();
@@ -68,7 +68,7 @@ export const SecondarySideBar: React.FC = () => {
 
       {/* 2. Main Inspector Content */}
       <div className="flex-1 overflow-hidden relative bg-white">
-        <InspectorPanel />
+        {(() => { const Comp = featureRegistry.getPanel('inspector'); return Comp ? <Comp /> : null; })()}
       </div>
 
       {/* 3. Drag Resize Handle */}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.structure",
+  "name": "结构核心算法与化学校验系统 (Structure Engine)",
+  "version": "1.0.0",
+  "description": "基于 Rust 原生内核的 2D 力导向坐标美化、化学校验、Name<->Structure 双向转换与官能团处理",
+  "author": "ChemDraw-RS Official",
+  "entry": {
+    "wasm": "chemdraw_plugin_structure.wasm",
+    "ui": "./ui/index.ts"
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["Structure"],
+        "command_id": "struct.cleanup",
+        "label": "✨ 结构力导向 2D 美化 (Clean Up 2D)",
+        "shortcut": "CommandOrControl+K",
+        "order": 10
+      },
+      {
+        "menu_path": ["Structure"],
+        "command_id": "struct.cleanup_reaction",
+        "label": "规范化反应路线基准线 (Clean Up Reaction)",
+        "order": 11
+      },
+      {
+        "menu_path": ["Structure"],
+        "command_id": "struct.check_structure",
+        "label": "🔍 检查化学式有效性 (Check Structure)",
+        "shortcut": "CommandOrControl+Shift+V",
+        "order": 15
+      },
+      {
+        "menu_path": ["Structure"],
+        "command_id": "struct.add_hydrogens",
+        "label": "➕ 显式补全氢原子 (Add Explicit Hydrogens)",
+        "order": 16
+      },
+      {
+        "menu_path": ["Structure"],
+        "command_id": "struct.remove_hydrogens",
+        "label": "➖ 移除显式氢原子 (Remove Explicit Hydrogens)",
+        "order": 17
+      },
+      {
+        "menu_path": ["Structure"],
+        "command_id": "struct.3d_conformer",
+        "label": "🧊 生成 3D 低能构象 (Generate 3D Conformation)",
+        "order": 25
+      }
+    ]
+  }
+}

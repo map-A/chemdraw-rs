@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useMoleculeStore } from '../../store/moleculeStore';
+import { useDocumentStore } from '../../store';
 import {
   X,
   Sparkles,
@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 
 export const AboutModal: React.FC = () => {
-  const store = useMoleculeStore();
+  const store = useDocumentStore();
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateMsg, setUpdateMsg] = useState<string | null>(null);
 

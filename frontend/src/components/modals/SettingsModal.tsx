@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useMoleculeStore } from '../../store/moleculeStore';
+import { useDocumentStore } from '../../store';
 import {
   X,
   Settings,
@@ -16,7 +16,7 @@ import {
 type SettingsTab = 'general' | 'rendering' | 'chemistry' | 'typography' | 'shortcuts';
 
 export const SettingsModal: React.FC = () => {
-  const store = useMoleculeStore();
+  const store = useDocumentStore();
   const [activeTab, setActiveTab] = useState<SettingsTab>('general');
   const [searchQuery, setSearchQuery] = useState('');
 

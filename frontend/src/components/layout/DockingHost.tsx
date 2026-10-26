@@ -1,3 +1,4 @@
+import { featureRegistry } from '../../plugin/featureRegistry';
 import React, { useCallback, useEffect, useRef } from 'react';
 import {
   DockviewReact,
@@ -10,16 +11,12 @@ import {
   type DockviewApi,
 } from 'dockview-react';
 import { InfiniteCanvas } from '../../canvas/InfiniteCanvas';
-import { InspectorPanel } from '../panels/InspectorPanel';
-import { NmrPanel } from '../panels/NmrPanel';
 import { ExplorerPanel } from '../panels/ExplorerPanel';
 import { SearchPanel } from '../panels/SearchPanel';
 import { TerminalPanel } from '../panels/TerminalPanel';
-import { ChemScriptPanel } from '../panels/plugins/ChemScriptPanel';
-import { DftMonitorPanel } from '../panels/plugins/DftMonitorPanel';
-import { useMoleculeStore } from '../../store/moleculeStore';
+import { useDocumentStore } from '../../store';
 import { toolboxStore } from '../../store/toolboxStore';
-import { syncMenuChecked } from '../../api/chemApi';
+import { syncMenuChecked } from '../../api';
 import { pluginRegistry } from '../../plugin/pluginRegistry';
 
 // Panel Component Wrappers for Dockview
@@ -27,22 +24,6 @@ const CanvasPanelComponent: React.FC<IDockviewPanelProps> = (props) => {
   return (
     <div className="w-full h-full overflow-hidden bg-white">
       <InfiniteCanvas docId={props.api.id} />
-    </div>
-  );
-};
-
-const InspectorPanelComponent: React.FC<IDockviewPanelProps> = () => {
-  return (
-    <div className="w-full h-full overflow-hidden bg-white">
-      <InspectorPanel />
-    </div>
-  );
-};
-
-const NmrPanelComponent: React.FC<IDockviewPanelProps> = () => {
-  return (
-    <div className="w-full h-full overflow-hidden bg-white">
-      <NmrPanel />
     </div>
   );
 };
@@ -63,22 +44,6 @@ const SearchPanelComponent: React.FC<IDockviewPanelProps> = () => {
   );
 };
 
-const ChemScriptPanelComponent: React.FC<IDockviewPanelProps> = () => {
-  return (
-    <div className="w-full h-full overflow-hidden bg-slate-900">
-      <ChemScriptPanel />
-    </div>
-  );
-};
-
-const DftMonitorPanelComponent: React.FC<IDockviewPanelProps> = () => {
-  return (
-    <div className="w-full h-full overflow-hidden bg-slate-900">
-      <DftMonitorPanel />
-    </div>
-  );
-};
-
 const TerminalPanelComponent: React.FC<IDockviewPanelProps> = () => {
   return (
     <div className="w-full h-full overflow-hidden bg-slate-50">
@@ -88,7 +53,7 @@ const TerminalPanelComponent: React.FC<IDockviewPanelProps> = () => {
 };
 
 const EmptyCanvasWatermark: React.FC<IWatermarkPanelProps> = () => {
-  const store = useMoleculeStore();
+  const store = useDocumentStore();
   return (
     <div className="w-full h-full flex flex-col items-center justify-center bg-slate-50 text-slate-400 select-none p-8">
       {/* Chemical Molecular Logo Icon */}
@@ -158,18 +123,25 @@ const EmptyCanvasWatermark: React.FC<IWatermarkPanelProps> = () => {
 
 const COMPONENTS: Record<string, React.FC<IDockviewPanelProps>> = {
   canvas: CanvasPanelComponent,
-  inspector: InspectorPanelComponent,
-  nmr: NmrPanelComponent,
   explorer: ExplorerPanelComponent,
   search: SearchPanelComponent,
   terminal: TerminalPanelComponent,
-  chemscript: ChemScriptPanelComponent,
-  dft_monitor: DftMonitorPanelComponent,
 };
+
+// Auto-register dynamically discovered feature views from plugins
+for (const [featId, FeatComp] of Object.entries(featureRegistry.getAllPanels())) {
+  if (!COMPONENTS[featId]) {
+    COMPONENTS[featId] = (props: IDockviewPanelProps) => (
+      <div className="w-full h-full overflow-hidden bg-white">
+        <FeatComp {...props} />
+      </div>
+    );
+  }
+}
 
 export const DockingHost: React.FC = () => {
   const apiRef = useRef<DockviewApi | null>(null);
-  const store = useMoleculeStore();
+  const store = useDocumentStore();
 
   const initDefaultPanels = useCallback((api: DockviewApi) => {
     api.clear();

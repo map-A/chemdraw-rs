@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useMoleculeStore } from '../../store/moleculeStore';
-import { getAllDocs, getDocCategories, type DocMeta } from '../../docs/docLoader';
+import { useDocumentStore } from '../../store';
+import { getAllDocs, getDocCategories, type DocMeta } from '@/utils/docLoader';
 import { MarkdownViewer } from '../common/MarkdownViewer';
 import {
   BookOpen,
@@ -68,7 +68,7 @@ export const BASE_SHORTCUTS: ShortcutItem[] = [
 ];
 
 export const HelpCenterModal: React.FC = () => {
-  const store = useMoleculeStore();
+  const store = useDocumentStore();
 
   const [activeTab, setActiveTab] = useState<'docs' | 'shortcuts'>('docs');
   const [selectedDocId, setSelectedDocId] = useState<string>('getting-started');

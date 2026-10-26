@@ -1,0 +1,33 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.structure_toolbar",
+  "name": "化学结构工具栏 (Structure Toolbar)",
+  "version": "1.0.0",
+  "description": "提供化学键变体（双键、三键、配位键、芳香键）、手性楔形键及原子电荷快捷设置工具栏。",
+  "author": "ChemDraw-RS",
+  "type": "toolbar",
+  "toolbar": {
+    "id": "structure",
+    "title": "化学结构 (Structure)",
+    "category": "standard",
+    "dock": "floating",
+    "pos": { "x": 220, "y": 140 }
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "工具栏 (Toolbars)"],
+        "command_id": "toggle_toolbar_structure",
+        "label": "化学结构工具栏 (Structure Toolbar)",
+        "type": "checkbox",
+        "order": 14
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_structure",
+        "title": "切换化学结构工具栏显示"
+      }
+    ]
+  }
+}

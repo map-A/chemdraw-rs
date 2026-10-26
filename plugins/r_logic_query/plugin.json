@@ -1,0 +1,18 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.r_logic_query",
+  "name": "马库什 R-基团逻辑设置 (Markush R-Logic Query)",
+  "version": "1.0.0",
+  "description": "支持马库什通用母核的 R-基团发生频次、互斥依赖规则与检索布尔逻辑配置。",
+  "author": "ChemDraw-RS",
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["Structure", "高级查询标记 (Query & Markush)"],
+        "command_id": "r_logic_query",
+        "label": "马库什 R-基团逻辑设置 (R-Logic Query)...",
+        "order": 20
+      }
+    ]
+  }
+}

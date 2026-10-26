@@ -1,3 +1,4 @@
+import { spectroscopyStore } from "@plugins/spectroscopy/ui";
 import type {
   ChemdrawPluginManifest,
   PluginContext,
@@ -8,9 +9,8 @@ import type {
   ViewContribution,
   OverlayContribution,
 } from './pluginTypes';
-import { moleculeStore } from '../store/moleculeStore';
+import { documentStore } from '../store/documentStore';
 import { toolboxStore } from '../store/toolboxStore';
-import { chemCanvasBridge } from './canvasBridge';
 
 export interface MarketplacePluginItem {
   id: string;
@@ -182,6 +182,23 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginItem[] = [
       author: 'ChemDraw-RS Community',
       type: 'toolbar',
       toolbar: { id: 'helm', title: 'HELM 单体 (HELM Monomers)', category: 'standard', dock: 'floating', pos: { x: 160, y: 100 } },
+      contributes: {
+        menus: [
+          {
+            menu_path: ['View', '工具栏 (Toolbars)'],
+            command_id: 'toggle_toolbar_helm',
+            label: 'HELM 单体工具栏 (HELM Monomers)',
+            type: 'checkbox',
+            order: 30,
+          },
+          {
+            menu_path: ['Structure', '生物大分子 (Biopolymers)'],
+            command_id: 'helm.open_sequence_builder',
+            label: 'HELM 序列与多聚体构建器 (HELM Builder)...',
+            order: 20,
+          },
+        ],
+      },
     },
   },
   {
@@ -449,7 +466,7 @@ class PluginRegistry {
         toolboxStore.uninstallPluginSidebarTab(slotId);
       }
     } else if (manifest.toolbar) {
-      toolboxStore.setToolbarVisible(manifest.toolbar.id, false);
+      toolboxStore.unregisterDynamicToolbar(manifest.toolbar.id);
     }
 
     this.notify();
@@ -531,20 +548,20 @@ class PluginRegistry {
         const ctx: PluginContext = {
           pluginId,
           getMolecule: () => {
-            const doc = moleculeStore.activeDoc;
+            const doc = documentStore.activeDoc;
             return doc ? doc.molecule : { atoms: [], bonds: [] };
           },
           applyTransaction: (op) => {
-            moleculeStore.applyTransaction(op);
+            documentStore.applyTransaction(op);
           },
           registerCommand: (commandId, handler) => {
             this.commandHandlers.set(commandId, handler);
           },
-          activeTool: moleculeStore.activeTool,
+          activeTool: documentStore.activeTool,
           setActiveTool: (tool) => {
-            moleculeStore.setActiveTool(tool);
+            documentStore.setActiveTool(tool);
           },
-          canvas: chemCanvasBridge,
+          
         };
         await plugin.activate(ctx);
       }
@@ -641,7 +658,7 @@ class PluginRegistry {
       },
       (ctx) => {
         ctx.registerCommand('chemdraw.properties.refresh', () => {
-          moleculeStore.refreshAnalysis();
+          spectroscopyStore.refreshAnalysis();
         });
       }
     );
@@ -665,10 +682,10 @@ class PluginRegistry {
       },
       (ctx) => {
         ctx.registerCommand('chemdraw.nmr.predict1h', () => {
-          moleculeStore.refreshAnalysis();
+          spectroscopyStore.refreshAnalysis();
         });
         ctx.registerCommand('chemdraw.nmr.predict13c', () => {
-          moleculeStore.refreshAnalysis();
+          spectroscopyStore.refreshAnalysis();
         });
       }
     );
@@ -693,3 +710,7 @@ class PluginRegistry {
 }
 
 export const pluginRegistry = new PluginRegistry();
+
+if (typeof window !== 'undefined') {
+  (window as any).__CHEMDRAW_PLUGIN_REGISTRY__ = pluginRegistry;
+}

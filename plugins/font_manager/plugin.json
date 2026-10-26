@@ -1,0 +1,18 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.font_manager",
+  "name": "化学文本与原子标签字体管理 (Font & Typography Manager)",
+  "version": "1.0.0",
+  "description": "化学公式上下标、原子标签字体族（Arial, Times, Helvetica）及字号规范设置。",
+  "author": "ChemDraw-RS",
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "颜色与样式 (Colors & Styles)"],
+        "command_id": "open_font_manager",
+        "label": "字体与文字排版管理器 (Font Manager)...",
+        "order": 20
+      }
+    ]
+  }
+}

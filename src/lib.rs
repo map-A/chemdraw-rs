@@ -1,3 +1,5 @@
-pub mod chem;
+pub use chemdraw_core as chem;
 pub mod features;
-pub mod storage;
+
+#[cfg(feature = "storage")]
+pub use chemdraw_storage as storage;

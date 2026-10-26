@@ -57,6 +57,7 @@ export interface Atom {
   explicit_hydrogens?: number | null;
   isotope?: number | null;
   enhanced_stereo?: 'AND' | 'OR' | 'Absolute' | null;
+  stereo_group?: number | null;
   stereo?: 'R' | 'S' | 'None' | null;
   color?: string;
   fontFamily?: string;
@@ -65,6 +66,17 @@ export interface Atom {
   partial_charge?: 'delta_plus' | 'delta_minus';
   has_radical?: boolean;
   has_lone_pair?: boolean;
+  // ChemDraw query attributes
+  substituents?: string | null;
+  free_sites?: number | null;
+  implicit_hydrogens?: 'allowed' | 'not_allowed' | null;
+  ring_bond_count?: string | null;
+  unsaturation?: string | null;
+  abnormal_valence?: boolean | null;
+  reaction_change?: string | null;
+  reaction_stereo?: string | null;
+  translation?: string | null;
+  isotopic_abundance?: string | null;
 }
 
 export interface Bond {
@@ -73,7 +85,9 @@ export interface Bond {
   target: number; // Atom id
   bond_type: BondType;
   stereo?: 'None' | 'Cis' | 'Trans' | 'Wedge' | 'Hash' | null;
-  topology?: 'Ring' | 'Chain' | 'Any' | null;
+  topology?: 'Ring' | 'Chain' | 'Any' | 'Unspecified' | null;
+  reaction_center?: 'Center' | 'MakeOrBreak' | 'Change' | 'MakeAndChange' | 'NotCenter' | 'NotModified' | 'Unmapped' | 'Unspecified' | null;
+  position?: 'auto' | 'left' | 'center' | 'right' | null;
   color?: string;
 }
 
@@ -94,6 +108,9 @@ export interface DrawingBracket {
   end_pos: [number, number];
   bracket_type: 'square' | 'curve' | 'polymer';
   subscript?: string;
+  usage?: string;
+  repeat_pattern?: 'HeadToTail' | 'HeadToHead' | 'Either' | null;
+  flip_type?: 'NoFlip' | 'Flip' | 'Unspecified' | null;
 }
 
 export interface TextAnnotation {
@@ -111,13 +128,14 @@ export interface TextAnnotation {
 
 export interface DrawingShape {
   id: number;
-  shape_type: 'rectangle' | 'oval' | 'line';
+  shape_type: 'rectangle' | 'oval' | 'line' | 'path';
   start_pos: [number, number];
   end_pos: [number, number];
   stroke_color?: string;
   fill_color?: string;
   line_width?: number;
   line_style?: 'solid' | 'dashed' | 'dotted';
+  svg_path?: string;
 }
 
 export interface ElementGroup {
@@ -140,27 +158,12 @@ export interface Molecule {
   groups?: ElementGroup[];
 }
 
-export interface NmrPeak {
-  shift_ppm: number;
-  intensity: number;
-  splitting: string;
-  assignment: string;
-}
-
-export interface NmrSpectrumResult {
-  nucleus: string;
-  frequency_mhz: number;
-  peaks: NmrPeak[];
-  summary: string;
-}
-
-export interface ChemicalPropertyReport {
-  formula: string;
-  molecular_weight: number;
-  exact_mass: number;
-  elemental_analysis: [string, number][];
-  valence_warnings: [number, string][];
-}
+// Feature-specific types decoupled to respective plugins
+export type {
+  NmrPeak,
+  NmrSpectrumResult,
+  ChemicalPropertyReport,
+} from '@plugins/spectroscopy/ui/types';
 
 export type ChemTool =
   // Selection
@@ -182,16 +185,25 @@ export type ChemTool =
   | 'bond_wavy'
   | 'bond_hollow_wedge'
   | 'bond_dative'
-  // Rings
   | 'ring_cyclopropane'
   | 'ring_cyclobutane'
   | 'ring_cyclopentane'
   | 'ring_cyclohexane'
   | 'ring_chair'
+  | 'ring_chair2'
   | 'ring_cycloheptane'
   | 'ring_cyclooctane'
   | 'ring_benzene'
   | 'ring_cyclopentadiene'
+  // Chains
+  | 'chain_acyclic'
+  | 'chain_snaking'
+  // Special ChemDraw Tools
+  | 'table'
+  | 'pen_curve'
+  | 'query_atom'
+  | 'tlc_plate'
+  | 'template'
   // Arrows (ChemDraw rich arrow palette)
   | 'arrow_reaction'
   | 'arrow_equilibrium'
@@ -229,3 +241,187 @@ export type ChemTool =
   | 'atom_cl'
   | 'atom_br'
   | 'atom_i';
+
+// ==========================================
+// 3D, Analysis & CAD Domain Types
+// ==========================================
+
+export interface Atom3D {
+  id: number;
+  element: string;
+  pos: [number, number, number];
+  vdw_radius: number;
+  color: string;
+  is_hydrogen: boolean;
+}
+
+export interface Bond3D {
+  id: number;
+  source: number;
+  target: number;
+  bond_type: string;
+  order: number;
+}
+
+export interface Molecule3D {
+  atoms: Atom3D[];
+  bonds: Bond3D[];
+  center: [number, number, number];
+  radius: number;
+  formula: string;
+  mw: number;
+}
+
+export interface ChemicalComponent {
+  id: number;
+  role: 'reactant' | 'reagent' | 'product';
+  formula: string;
+  molecular_weight: number;
+  exact_mass: number;
+  mass_mg: number;
+  mmol: number;
+  equivalents: number;
+  is_limiting: boolean;
+  atom_count: number;
+  bond_count: number;
+  atom_ids: number[];
+}
+
+export interface StoichiometryReport {
+  components: ChemicalComponent[];
+  limiting_reactant_id: number | null;
+  theoretical_yield_mg: number;
+  theoretical_yield_mmol: number;
+  isolated_yield_percent: number;
+  atom_economy_percent: number;
+  is_balanced: boolean;
+  reaction_equation_str: string;
+}
+
+export interface ChemicalWarningDetail {
+  atom_id: number | null;
+  bond_id: number | null;
+  severity: 'error' | 'warning' | 'info';
+  code: string;
+  message: string;
+  suggestion: string | null;
+  pos: [number, number] | null;
+}
+
+export interface CadGeometryMetrics {
+  bbox: [number, number, number, number];
+  width: number;
+  height: number;
+  center_of_mass: [number, number];
+  centroid: [number, number];
+  radius_of_gyration: number;
+  principal_angle_deg: number;
+  avg_bond_length: number;
+  total_atoms: number;
+  total_bonds: number;
+}
+
+export interface ViewportFitResult {
+  pan: [number, number];
+  zoom: number;
+  content_center: [number, number];
+}
+
+export interface SnapResult {
+  snapped_pos: [number, number];
+  is_angle_snapped: boolean;
+  snapped_angle_deg: number | null;
+  is_length_snapped: boolean;
+}
+
+// ==========================================
+// Document Settings, Styling & Page Setup Models
+// ==========================================
+
+export type JournalPreset =
+  | 'ACS1996'
+  | 'RSC'
+  | 'Wiley'
+  | 'Nature'
+  | 'DarkMode'
+  | 'Slide'
+  | 'Custom';
+
+export interface ChemicalStyle {
+  preset: JournalPreset;
+  atom_font_size: number;
+  bond_length: number;
+  bond_stroke_width: number;
+  bold_width: number;
+  double_bond_spacing: number;
+  hash_spacing: number;
+  atom_label_margin: number;
+  chain_angle_deg: number;
+  show_terminal_carbons: boolean;
+  show_atom_numbers: boolean;
+  show_stereochemistry: boolean;
+  bg_color: string;
+  fg_color: string;
+}
+
+export const DEFAULT_CHEMICAL_STYLE: ChemicalStyle = {
+  preset: 'ACS1996',
+  atom_font_size: 11.5,
+  bond_length: 42.0,
+  bond_stroke_width: 1.8,
+  bold_width: 5.5,
+  double_bond_spacing: 4.8,
+  hash_spacing: 3.0,
+  atom_label_margin: 9.5,
+  chain_angle_deg: 120.0,
+  show_terminal_carbons: false,
+  show_atom_numbers: false,
+  show_stereochemistry: true,
+  bg_color: '#ffffff',
+  fg_color: '#0f172a',
+};
+
+export interface PageMargins {
+  top_mm: number;
+  bottom_mm: number;
+  left_mm: number;
+  right_mm: number;
+}
+
+export type PaperSize = 'A4' | 'A3' | 'Letter' | 'Legal' | 'B5' | 'Custom';
+export type PageOrientation = 'Portrait' | 'Landscape';
+
+export interface PageSetupConfig {
+  paper_size: PaperSize;
+  orientation: PageOrientation;
+  margins: PageMargins;
+  scale_percent: number;
+  show_page_boundary: boolean;
+  show_tile_grid: boolean;
+  tiles_across: number;
+  tiles_down: number;
+  print_document_title: boolean;
+}
+
+export const DEFAULT_PAGE_SETUP: PageSetupConfig = {
+  paper_size: 'A4',
+  orientation: 'Portrait',
+  margins: { top_mm: 20.0, bottom_mm: 20.0, left_mm: 20.0, right_mm: 20.0 },
+  scale_percent: 100.0,
+  show_page_boundary: false,
+  show_tile_grid: false,
+  tiles_across: 1,
+  tiles_down: 1,
+  print_document_title: true,
+};
+
+export interface DocumentMetadata {
+  title: string;
+  author: string;
+  organization: string;
+  comments: string;
+  keywords: string[];
+  created_at: number;
+  updated_at: number;
+  custom_properties: Record<string, string>;
+}

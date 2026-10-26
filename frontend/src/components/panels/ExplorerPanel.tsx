@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useMoleculeStore } from '../../store/moleculeStore';
+import { useDocumentStore } from '../../store';
+import { loadPreset, loadBenchmark } from '@plugins/template_library/ui';
 import { useToolboxStore } from '../../store/toolboxStore';
 import {
   FileCode,
@@ -45,7 +46,7 @@ function convertWorkspaceNodeToFileNode(node: any): FileNode {
 }
 
 export const ExplorerPanel: React.FC = () => {
-  const store = useMoleculeStore();
+  const store = useDocumentStore();
   const toolbox = useToolboxStore();
   const sections = toolbox.explorerSections;
 
@@ -381,9 +382,9 @@ export const ExplorerPanel: React.FC = () => {
     }
     if (item.presetKey) {
       if (item.presetKey === 'graphene' || item.presetKey === 'nanolattice') {
-        await store.loadBenchmark(item.presetKey);
+        await loadBenchmark(item.presetKey);
       } else {
-        await store.loadPreset(item.presetKey);
+        await loadPreset(item.presetKey);
       }
     }
   };

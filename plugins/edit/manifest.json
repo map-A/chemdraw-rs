@@ -1,0 +1,12 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.edit",
+  "name": "编辑与多态剪贴板系统 (Edit & Clipboard System)",
+  "version": "2.0.0",
+  "description": "基于 Rust 原生内核的撤销/重做/重放、反向选择、多态高级复制 (SMILES/CDXML/V2000/V3000/SVG/InChI/InChIKey/PNG) 以及多源定向粘贴 (Name as Struct/MOL/CDXML/Peptide) 与剪贴板监视器",
+  "author": "ChemDraw-RS Official",
+  "entry": {
+    "wasm": "chemdraw_plugin_edit.wasm",
+    "ui": "./ui/index.ts"
+  }
+}

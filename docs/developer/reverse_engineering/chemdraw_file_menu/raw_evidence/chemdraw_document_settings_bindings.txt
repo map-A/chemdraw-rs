@@ -1,0 +1,231 @@
+document.AminoAcidTermini
+document.BoldWidth
+document.BondLength
+document.BondSpacing.inPercent
+document.BondSpacingAbs
+document.BondSpacingType
+document.CaptionFace.Bold
+document.CaptionFace.Italic
+document.CaptionFace.Outline
+document.CaptionFace.Shadow
+document.CaptionFace.Underline
+document.CaptionJustification
+document.CaptionLevelIndex
+document.CaptionLineHeight.Custom
+document.CaptionLineHeight.Enable
+document.CaptionLineHeight.Index
+document.CaptionSize.inPointFromTwip
+document.CaptionSize.indexR
+document.ChainAngle
+document.Comment
+document.DrawingSpace
+document.Footer
+document.FooterPosition
+document.FractionalWidths
+document.HashSpacing
+document.Header
+document.HeaderPosition
+document.HeightPagesR
+document.HeightR
+document.HideImplicitHydrogens
+document.InterpretChemically
+document.LabelFace.Bold
+document.LabelFace.Italic
+document.LabelFace.Outline
+document.LabelFace.Shadow
+document.LabelFace.Underline
+document.LabelLevelIndex
+document.LabelLineHeight.Custom
+document.LabelLineHeight.Enable
+document.LabelLineHeight.Index
+document.LabelSize.inPointFromTwip
+document.LabelSize.indexR
+document.LimitResidueWrapCount
+document.LineWidth
+document.MarginWidth
+document.PageOverlap
+document.PrintMargins.Bottom
+document.PrintMargins.Left
+document.PrintMargins.Right
+document.PrintMargins.Top
+document.PrintTrimMarksR
+document.ResidueWrapCountR
+document.RxnAutonumberConditions
+document.RxnAutonumberFormat
+document.RxnAutonumberStart
+document.RxnAutonumberStyle
+document.ShowAtomEnhancedStereo
+document.ShowAtomNumber
+document.ShowAtomQuery
+document.ShowAtomStereo
+document.ShowBondQuery
+document.ShowBondRxn
+document.ShowBondStereo
+document.ShowSequenceBonds
+document.ShowSequenceTermini
+document.ShowSequenceUnlinkedBranches
+document.ShowTerminalCarbonLabels
+document.WidthPages
+document.WidthR
+document.bgcolor
+document.bgcolor.asImage
+document.bgcolor.indexR
+document.captionFontIndexR
+document.color
+document.color.asImage
+document.color.indexR
+document.colors_0
+document.colors_0.asImageR
+document.colors_0.isEnabled
+document.colors_1
+document.colors_1.asImageR
+document.colors_1.isEnabled
+document.colors_10
+document.colors_10.asImageR
+document.colors_10.isSetR
+document.colors_11
+document.colors_11.asImageR
+document.colors_11.isSetR
+document.colors_12
+document.colors_12.asImageR
+document.colors_12.isSetR
+document.colors_13
+document.colors_13.asImageR
+document.colors_13.isSetR
+document.colors_14
+document.colors_14.asImageR
+document.colors_14.isSetR
+document.colors_15
+document.colors_15.asImageR
+document.colors_15.isSetR
+document.colors_16
+document.colors_16.asImageR
+document.colors_16.isSetR
+document.colors_17
+document.colors_17.asImageR
+document.colors_17.isSetR
+document.colors_18
+document.colors_18.asImageR
+document.colors_18.isSetR
+document.colors_19
+document.colors_19.asImageR
+document.colors_19.isSetR
+document.colors_2
+document.colors_2.asImageR
+document.colors_20
+document.colors_20.asImageR
+document.colors_20.isSetR
+document.colors_21
+document.colors_21.asImageR
+document.colors_21.isSetR
+document.colors_22
+document.colors_22.asImageR
+document.colors_22.isSetR
+document.colors_23
+document.colors_23.asImageR
+document.colors_23.isSetR
+document.colors_3
+document.colors_3.asImageR
+document.colors_4
+document.colors_4.asImageR
+document.colors_4.isSetR
+document.colors_5
+document.colors_5.asImageR
+document.colors_5.isSetR
+document.colors_6
+document.colors_6.asImageR
+document.colors_6.isSetR
+document.colors_7
+document.colors_7.asImageR
+document.colors_7.isSetR
+document.colors_8
+document.colors_8.asImageR
+document.colors_8.isSetR
+document.colors_9
+document.colors_9.asImageR
+document.colors_9.isSetR
+document.customAnalysisLabelX
+document.customChemicalPropertyLabelX
+document.labelFontIndexR
+value: document.BoldWidth
+value: document.BondLength
+value: document.BondSpacing.inPercent
+value: document.BondSpacingAbs
+value: document.CaptionFace.Bold
+value: document.CaptionFace.Italic
+value: document.CaptionFace.Outline
+value: document.CaptionFace.Shadow
+value: document.CaptionFace.Underline
+value: document.CaptionLineHeight.Custom
+value: document.CaptionSize.inPointFromTwip
+value: document.ChainAngle
+value: document.Comment
+value: document.Footer
+value: document.FooterPosition
+value: document.FractionalWidths
+value: document.HashSpacing
+value: document.Header
+value: document.HeaderPosition
+value: document.Height
+value: document.HeightPages
+value: document.HideImplicitHydrogens
+value: document.InterpretChemically
+value: document.LabelFace.Bold
+value: document.LabelFace.Italic
+value: document.LabelFace.Outline
+value: document.LabelFace.Shadow
+value: document.LabelFace.Underline
+value: document.LabelLineHeight.Custom
+value: document.LabelSize.inPointFromTwip
+value: document.LimitResidueWrapCount
+value: document.LineWidth
+value: document.MarginWidth
+value: document.PageOverlap
+value: document.PrintMargins.Bottom
+value: document.PrintMargins.Left
+value: document.PrintMargins.Right
+value: document.PrintMargins.Top
+value: document.PrintTrimMarks
+value: document.ResidueWrapCount
+value: document.RxnAutonumberConditions
+value: document.RxnAutonumberFormat
+value: document.RxnAutonumberStart
+value: document.ShowAtomEnhancedStereo
+value: document.ShowAtomNumber
+value: document.ShowAtomQuery
+value: document.ShowAtomStereo
+value: document.ShowBondQuery
+value: document.ShowBondRxn
+value: document.ShowBondStereo
+value: document.ShowSequenceBonds
+value: document.ShowSequenceTermini
+value: document.ShowSequenceUnlinkedBranches
+value: document.ShowTerminalCarbonLabels
+value: document.Width
+value: document.WidthPages
+value: document.bgcolor
+value: document.color
+value: document.colors_0
+value: document.colors_1
+value: document.colors_10
+value: document.colors_11
+value: document.colors_12
+value: document.colors_13
+value: document.colors_14
+value: document.colors_15
+value: document.colors_16
+value: document.colors_17
+value: document.colors_18
+value: document.colors_19
+value: document.colors_2
+value: document.colors_20
+value: document.colors_21
+value: document.colors_22
+value: document.colors_23
+value: document.colors_3
+value: document.colors_4
+value: document.colors_5
+value: document.colors_6
+value: document.colors_7
+value: document.colors_8
+value: document.colors_9

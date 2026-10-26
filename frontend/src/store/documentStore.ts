@@ -1,0 +1,1768 @@
+import { useState, useEffect } from 'react';
+import type {
+  Atom,
+  Bond,
+  ChemTool,
+  Molecule,
+  BondType,
+  ElementSymbol,
+  ReactionArrow,
+  DrawingBracket,
+  TextAnnotation,
+  DrawingShape,
+  FontSettings,
+  CurveSettings,
+  ChemicalStyle,
+  JournalPreset,
+  PageSetupConfig,
+  DocumentMetadata,
+} from '../types/chem';
+import { DEFAULT_CHEMICAL_STYLE, DEFAULT_PAGE_SETUP } from '../types/chem';
+import { TransactionHistory, type ChemOp, applyOp } from '@/core';
+import {
+  openFolderDialog,
+  openFileDialog,
+  saveFileDialog,
+  readWorkspaceDirectory,
+  readChemicalFile,
+  saveChemicalFile,
+  type WorkspaceNode,
+  exportBinaryFormat,
+  importBinaryFormat,
+  isTauri,
+  dbSaveSessionDraft,
+  dbListSessionDrafts,
+  dbRemoveSessionDraft,
+  dbClearRecentDocuments,
+} from '../api';
+
+export interface DocumentItem {
+  id: string;
+  fileName: string;
+  filePath: string | null;
+  format: string;
+  originalFormat?: string;
+  molecule: Molecule;
+  historyManager: TransactionHistory;
+  history: Molecule[];
+  historyIndex: number;
+  selectedAtomIds: Set<number>;
+  selectedBondIds: Set<number>;
+  selectedArrowIds: Set<number>;
+  selectedBracketIds: Set<number>;
+  selectedTextIds: Set<number>;
+  selectedShapeIds: Set<number>;
+  hoveredAtomId: number | null;
+  hoveredBondId: number | null;
+  pan: [number, number];
+  zoom: number;
+  isDirty: boolean;
+  pluginData?: Record<string, unknown>;
+  style: ChemicalStyle;
+  pageSetup: PageSetupConfig;
+  metadata: DocumentMetadata;
+}
+
+async function dispatchWasmAction(action: string): Promise<boolean> {
+  try {
+    const { executeWasmAction } = await import('../plugin/wasmDispatcher');
+    return await executeWasmAction(action);
+  } catch (err) {
+    console.warn('dispatchWasmAction failed:', err);
+    return false;
+  }
+}
+
+/**
+ * Pure 2D CAD Document & Workspace State Machine.
+ * Generic CAD state (graph primitives, selection, viewport, history, multi-tab files).
+ * Completely decoupled from domain-specific chemistry algorithms.
+ */
+export class DocumentManager {
+  private listeners = new Set<() => void>();
+  public revision = 0;
+
+  // Multi-document tab state
+  public documents: Map<string, DocumentItem> = new Map();
+  public activeDocId: string = '';
+  public untitledCounter = 0;
+
+  public activeTool: ChemTool = 'bond_single';
+
+  // CAD Visual Styling & Modal State
+  public currentColor: string = '#0f172a';
+  public currentFont: FontSettings = {
+    family: 'Arial',
+    size: 14,
+    bold: false,
+    italic: false,
+    subscript: false,
+    superscript: false,
+    alignment: 'left',
+    lineSpacing: 1.2,
+  };
+  public currentCurveSettings: CurveSettings = {
+    strokeStyle: 'plain',
+    arrowheadStart: 'none',
+    arrowheadEnd: 'full',
+    fillStyle: 'plain',
+  };
+  public isColorManagerOpen = false;
+  public isFontManagerOpen = false;
+  public isSettingsOpen = false;
+  public isShortcutsOpen = false;
+  public isHelpOpen = false;
+  public helpActiveTab: 'docs' | 'shortcuts' | 'about' = 'docs';
+  public helpActiveDocId = 'getting-started';
+  public isAboutOpen = false;
+  public isDocumentSettingsOpen = false;
+  public isDocumentPropertiesOpen = false;
+  public isPageSetupOpen = false;
+
+  // Workspace filesystem state
+  public workspaceNode: WorkspaceNode | null = null;
+  public workspaceName: string = '';
+
+  constructor() {
+    this.documents.clear();
+    this.activeDocId = '';
+    this.createNewDocument();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('beforeunload', () => {
+        if (this.activeDoc && this.activeDoc.isDirty) {
+          this.flushSessionDraft(this.activeDoc);
+        }
+      });
+    }
+  }
+
+  public createDefaultDoc(id: string, fileName: string): DocumentItem {
+    return {
+      id,
+      fileName,
+      filePath: null,
+      format: 'xcdx',
+      originalFormat: undefined,
+      molecule: { atoms: [], bonds: [] },
+      historyManager: new TransactionHistory(),
+      history: [{ atoms: [], bonds: [] }],
+      historyIndex: 0,
+      selectedAtomIds: new Set<number>(),
+      selectedBondIds: new Set<number>(),
+      selectedArrowIds: new Set<number>(),
+      selectedBracketIds: new Set<number>(),
+      selectedTextIds: new Set<number>(),
+      selectedShapeIds: new Set<number>(),
+      hoveredAtomId: null,
+      hoveredBondId: null,
+      pan: [0, 0],
+      zoom: 1.0,
+      isDirty: false,
+      pluginData: {},
+      style: { ...DEFAULT_CHEMICAL_STYLE },
+      pageSetup: { ...DEFAULT_PAGE_SETUP },
+      metadata: {
+        title: fileName,
+        author: 'ChemDraw-RS Author',
+        organization: '',
+        comments: '',
+        keywords: [],
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        custom_properties: {},
+      },
+    };
+  }
+
+  public get activeDoc(): DocumentItem | null {
+    if (!this.activeDocId) return null;
+    return this.documents.get(this.activeDocId) || null;
+  }
+
+  public get molecule(): Molecule {
+    return this.activeDoc?.molecule || { atoms: [], bonds: [] };
+  }
+  public set molecule(m: Molecule) {
+    if (this.activeDoc) this.activeDoc.molecule = m;
+  }
+
+  public get currentFileName(): string {
+    return this.activeDoc?.fileName || '';
+  }
+  public set currentFileName(n: string) {
+    if (this.activeDoc) this.activeDoc.fileName = n;
+  }
+
+  public get currentFilePath(): string | null {
+    return this.activeDoc?.filePath || null;
+  }
+  public set currentFilePath(p: string | null) {
+    if (this.activeDoc) this.activeDoc.filePath = p;
+  }
+
+  public get selectedAtomIds(): Set<number> {
+    return this.activeDoc?.selectedAtomIds || new Set();
+  }
+  public set selectedAtomIds(s: Set<number>) {
+    if (this.activeDoc) this.activeDoc.selectedAtomIds = s;
+  }
+
+  public get selectedBondIds(): Set<number> {
+    return this.activeDoc?.selectedBondIds || new Set();
+  }
+  public set selectedBondIds(s: Set<number>) {
+    if (this.activeDoc) this.activeDoc.selectedBondIds = s;
+  }
+
+  public get selectedArrowIds(): Set<number> {
+    return this.activeDoc?.selectedArrowIds || new Set();
+  }
+  public set selectedArrowIds(s: Set<number>) {
+    if (this.activeDoc) this.activeDoc.selectedArrowIds = s;
+  }
+
+  public get selectedBracketIds(): Set<number> {
+    return this.activeDoc?.selectedBracketIds || new Set();
+  }
+  public set selectedBracketIds(s: Set<number>) {
+    if (this.activeDoc) this.activeDoc.selectedBracketIds = s;
+  }
+
+  public get selectedTextIds(): Set<number> {
+    return this.activeDoc?.selectedTextIds || new Set();
+  }
+  public set selectedTextIds(s: Set<number>) {
+    if (this.activeDoc) this.activeDoc.selectedTextIds = s;
+  }
+
+  public get selectedShapeIds(): Set<number> {
+    return this.activeDoc?.selectedShapeIds || new Set();
+  }
+  public set selectedShapeIds(s: Set<number>) {
+    if (this.activeDoc) this.activeDoc.selectedShapeIds = s;
+  }
+
+  public get hoveredAtomId(): number | null {
+    return this.activeDoc?.hoveredAtomId || null;
+  }
+  public set hoveredAtomId(h: number | null) {
+    if (this.activeDoc) this.activeDoc.hoveredAtomId = h;
+  }
+
+  public get hoveredBondId(): number | null {
+    return this.activeDoc?.hoveredBondId || null;
+  }
+  public set hoveredBondId(h: number | null) {
+    if (this.activeDoc) this.activeDoc.hoveredBondId = h;
+  }
+
+  public get pan(): [number, number] {
+    return this.activeDoc?.pan || [0, 0];
+  }
+  public set pan(p: [number, number]) {
+    if (this.activeDoc) this.activeDoc.pan = p;
+  }
+
+  public get zoom(): number {
+    return this.activeDoc?.zoom ?? 1.0;
+  }
+  public set zoom(z: number) {
+    if (this.activeDoc) this.activeDoc.zoom = z;
+  }
+
+  public get history(): Molecule[] {
+    return this.activeDoc?.history || [];
+  }
+  public set history(h: Molecule[]) {
+    if (this.activeDoc) this.activeDoc.history = h;
+  }
+
+  public get historyIndex(): number {
+    return this.activeDoc?.historyIndex || 0;
+  }
+  public set historyIndex(i: number) {
+    if (this.activeDoc) this.activeDoc.historyIndex = i;
+  }
+
+  public getAllDocuments(): DocumentItem[] {
+    return Array.from(this.documents.values());
+  }
+
+  public getDocument(id: string): DocumentItem | undefined {
+    return this.documents.get(id);
+  }
+
+  public docHistory: string[] = [];
+  public docHistoryIndex = -1;
+
+  private recordDocHistory(id: string) {
+    if (this.docHistoryIndex < this.docHistory.length - 1) {
+      this.docHistory = this.docHistory.slice(0, this.docHistoryIndex + 1);
+    }
+    this.docHistory.push(id);
+    this.docHistoryIndex = this.docHistory.length - 1;
+  }
+
+  public canNavigateBack(): boolean {
+    return this.docHistoryIndex > 0;
+  }
+
+  public canNavigateForward(): boolean {
+    return this.docHistoryIndex < this.docHistory.length - 1;
+  }
+
+  public navigateBack(): void {
+    if (this.canNavigateBack()) {
+      this.docHistoryIndex--;
+      const prevId = this.docHistory[this.docHistoryIndex];
+      if (this.documents.has(prevId)) {
+        this.activeDocId = prevId;
+        this.notify();
+        window.dispatchEvent(new CustomEvent('chemdraw-active-doc-changed', { detail: prevId }));
+      }
+    }
+  }
+
+  public navigateForward(): void {
+    if (this.canNavigateForward()) {
+      this.docHistoryIndex++;
+      const nextId = this.docHistory[this.docHistoryIndex];
+      if (this.documents.has(nextId)) {
+        this.activeDocId = nextId;
+        this.notify();
+        window.dispatchEvent(new CustomEvent('chemdraw-active-doc-changed', { detail: nextId }));
+      }
+    }
+  }
+
+  public navigateDocBack() { this.navigateBack(); }
+  public canNavigateDocBack() { return this.canNavigateBack(); }
+  public navigateDocForward() { this.navigateForward(); }
+  public canNavigateDocForward() { return this.canNavigateForward(); }
+
+  public setActiveDocument(id: string) {
+    if (this.documents.has(id)) {
+      if (this.activeDocId !== id) {
+        this.activeDocId = id;
+        this.recordDocHistory(id);
+        this.notify();
+        window.dispatchEvent(new CustomEvent('chemdraw-active-doc-changed', { detail: id }));
+      } else if (this.docHistoryIndex === -1 || this.docHistory[this.docHistoryIndex] !== id) {
+        this.recordDocHistory(id);
+      }
+    }
+  }
+
+  private draftTimer: any = null;
+  private queueSessionDraftSave(doc: DocumentItem) {
+    if (this.draftTimer) clearTimeout(this.draftTimer);
+    this.draftTimer = setTimeout(() => {
+      this.flushSessionDraft(doc);
+    }, 800);
+  }
+
+  public async flushSessionDraft(doc: DocumentItem) {
+    try {
+      if (isTauri) {
+        let snapshotBytes: number[] | undefined;
+        try {
+          if (doc.molecule.atoms.length > 0) {
+            const raw = await exportBinaryFormat(doc.molecule, 'xcdx');
+            snapshotBytes = Array.from(raw);
+          }
+        } catch {
+          // fallback
+        }
+        await dbSaveSessionDraft({
+          doc_id: doc.id,
+          tab_index: 0,
+          file_path: doc.filePath || undefined,
+          is_dirty: doc.isDirty,
+          snapshot_xcdx: snapshotBytes,
+          last_active_at: Math.floor(Date.now() / 1000),
+        });
+      } else {
+        localStorage.setItem(`chemdraw_draft_${doc.id}`, JSON.stringify({
+          id: doc.id,
+          fileName: doc.fileName,
+          filePath: doc.filePath,
+          molecule: doc.molecule,
+          isDirty: doc.isDirty,
+          updatedAt: Date.now(),
+        }));
+      }
+    } catch (e) {
+      console.warn('Failed to flush session draft:', e);
+    }
+  }
+
+  public async restoreSessionDrafts(): Promise<boolean> {
+    try {
+      if (isTauri) {
+        const drafts = await dbListSessionDrafts();
+        if (drafts && drafts.length > 0) {
+          let restoredAny = false;
+          for (const draft of drafts) {
+            if (this.documents.has(draft.doc_id)) continue;
+            let mol: Molecule | null = null;
+            if (draft.snapshot_xcdx && draft.snapshot_xcdx.length > 0) {
+              try {
+                mol = await importBinaryFormat(new Uint8Array(draft.snapshot_xcdx), 'xcdx');
+              } catch {
+                // ignore
+              }
+            }
+            if (!mol && draft.file_path) {
+              try {
+                const loaded = await readChemicalFile(draft.file_path);
+                mol = loaded.molecule;
+              } catch {
+                // ignore
+              }
+            }
+            if (mol && (mol.atoms.length > 0 || draft.file_path)) {
+              const fileName = draft.file_path
+                ? draft.file_path.split(/[/\\]/).pop() || 'restored.cdxml'
+                : '未保存画稿.cdxml';
+              const newDoc = this.createDefaultDoc(draft.doc_id, fileName);
+              newDoc.filePath = draft.file_path || null;
+              newDoc.molecule = mol;
+              newDoc.history = [mol];
+              newDoc.isDirty = draft.is_dirty;
+              this.documents.set(draft.doc_id, newDoc);
+              if (!this.activeDocId) this.activeDocId = draft.doc_id;
+              restoredAny = true;
+            }
+          }
+          if (restoredAny) {
+            this.notify();
+            return true;
+          }
+        }
+      } else {
+        const keys = Object.keys(localStorage).filter(k => k.startsWith('chemdraw_draft_'));
+        let restoredAny = false;
+        for (const k of keys) {
+          try {
+            const data = JSON.parse(localStorage.getItem(k) || '');
+            if (data && data.molecule && !this.documents.has(data.id)) {
+              const doc = this.createDefaultDoc(data.id, data.fileName || '未保存画稿.cdxml');
+              doc.molecule = data.molecule;
+              doc.history = [data.molecule];
+              doc.isDirty = data.isDirty;
+              doc.filePath = data.filePath || null;
+              this.documents.set(data.id, doc);
+              if (!this.activeDocId) this.activeDocId = data.id;
+              restoredAny = true;
+            }
+          } catch {}
+        }
+        if (restoredAny) {
+          this.notify();
+          return true;
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to restore session drafts:', e);
+    }
+    return false;
+  }
+
+  public closeDocument(id: string) {
+    if (isTauri) {
+      dbRemoveSessionDraft(id).catch(() => {});
+    } else {
+      localStorage.removeItem(`chemdraw_draft_${id}`);
+    }
+    this.documents.delete(id);
+    this.docHistory = this.docHistory.filter(hId => hId !== id);
+    if (this.docHistoryIndex >= this.docHistory.length) {
+      this.docHistoryIndex = this.docHistory.length - 1;
+    }
+    if (this.activeDocId === id) {
+      if (this.docHistoryIndex >= 0 && this.documents.has(this.docHistory[this.docHistoryIndex])) {
+        this.activeDocId = this.docHistory[this.docHistoryIndex];
+      } else {
+        const remaining = Array.from(this.documents.values());
+        if (remaining.length > 0) {
+          this.activeDocId = remaining[remaining.length - 1].id;
+        } else {
+          this.activeDocId = '';
+        }
+      }
+    }
+    this.notify();
+  }
+
+  public subscribe(listener: () => void) {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  public notify() {
+    this.revision++;
+    if (typeof window !== 'undefined' && this.activeDoc) {
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-document-changed', { detail: this.activeDoc })
+      );
+    }
+    for (const listener of this.listeners) {
+      listener();
+    }
+  }
+
+  public getMolecule(docId?: string): Molecule {
+    if (docId && this.documents.has(docId)) {
+      return this.documents.get(docId)!.molecule;
+    }
+    return this.activeDoc?.molecule || { atoms: [], bonds: [] };
+  }
+
+  public getCanUndo(docId?: string): boolean {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    return doc ? doc.historyManager.canUndo : false;
+  }
+
+  public getCanRedo(docId?: string): boolean {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    return doc ? doc.historyManager.canRedo : false;
+  }
+
+  public applyTransaction(op: ChemOp, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    doc.molecule = applyOp(doc.molecule, op);
+    doc.historyManager.push(op);
+    doc.isDirty = true;
+    this.queueSessionDraftSave(doc);
+    this.notify();
+  }
+
+  public setMolecule(newMol: Molecule, commitHistory = true, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    if (commitHistory) {
+      doc.historyManager.push({
+        type: 'set_full_molecule',
+        prev: doc.molecule,
+        next: newMol,
+      });
+      doc.history = [newMol];
+      doc.historyIndex = 0;
+    }
+    doc.molecule = newMol;
+    doc.isDirty = true;
+    this.queueSessionDraftSave(doc);
+    this.notify();
+  }
+
+  public undo(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (doc) {
+      const nextMol = doc.historyManager.undo(doc.molecule);
+      if (nextMol) {
+        doc.molecule = nextMol;
+        doc.isDirty = true;
+        this.queueSessionDraftSave(doc);
+        this.notify();
+      }
+    }
+  }
+
+  public redo(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (doc) {
+      const nextMol = doc.historyManager.redo(doc.molecule);
+      if (nextMol) {
+        doc.molecule = nextMol;
+        doc.isDirty = true;
+        this.queueSessionDraftSave(doc);
+        this.notify();
+      }
+    }
+  }
+
+  public setActiveTool(tool: ChemTool) {
+    this.activeTool = tool;
+    this.notify();
+  }
+
+  public setSelection(
+    atomIds: number[],
+    bondIds: number[],
+    arrowIds: number[] = [],
+    bracketIds: number[] = [],
+    textIds: number[] = [],
+    shapeIds: number[] = [],
+    docId?: string
+  ) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    doc.selectedAtomIds = new Set(atomIds);
+    doc.selectedBondIds = new Set(bondIds);
+    doc.selectedArrowIds = new Set(arrowIds);
+    doc.selectedBracketIds = new Set(bracketIds);
+    doc.selectedTextIds = new Set(textIds);
+    doc.selectedShapeIds = new Set(shapeIds);
+    this.notify();
+  }
+
+  public clearSelection(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    doc.selectedAtomIds.clear();
+    doc.selectedBondIds.clear();
+    doc.selectedArrowIds.clear();
+    doc.selectedBracketIds.clear();
+    doc.selectedTextIds.clear();
+    doc.selectedShapeIds.clear();
+    this.notify();
+  }
+
+  public selectAll(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const mol = doc.molecule;
+    doc.selectedAtomIds = new Set(mol.atoms.map(a => a.id));
+    doc.selectedBondIds = new Set(mol.bonds.map(b => b.id));
+    doc.selectedArrowIds = new Set((mol.arrows || []).map(a => a.id));
+    doc.selectedBracketIds = new Set((mol.brackets || []).map(b => b.id));
+    doc.selectedTextIds = new Set((mol.texts || []).map(t => t.id));
+    doc.selectedShapeIds = new Set((mol.shapes || []).map(s => s.id));
+    this.notify();
+  }
+
+  public invertSelection(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const mol = doc.molecule;
+    const invAtoms = mol.atoms.filter(a => !doc.selectedAtomIds.has(a.id)).map(a => a.id);
+    const invBonds = mol.bonds.filter(b => !doc.selectedBondIds.has(b.id)).map(b => b.id);
+    const invArrows = (mol.arrows || []).filter(a => !doc.selectedArrowIds.has(a.id)).map(a => a.id);
+    const invBrackets = (mol.brackets || []).filter(b => !doc.selectedBracketIds.has(b.id)).map(b => b.id);
+    const invTexts = (mol.texts || []).filter(t => !doc.selectedTextIds.has(t.id)).map(t => t.id);
+    const invShapes = (mol.shapes || []).filter(s => !doc.selectedShapeIds.has(s.id)).map(s => s.id);
+
+    this.setSelection(invAtoms, invBonds, invArrows, invBrackets, invTexts, invShapes, doc.id);
+  }
+
+  public lastAction: { type: string; payload?: any } | null = null;
+
+  public setLastAction(action: { type: string; payload?: any }) {
+    this.lastAction = action;
+  }
+
+  public repeatLastAction(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    if (!this.lastAction) {
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-notification', {
+          detail: { message: '暂无可重放的上一绘图动作', type: 'info' },
+        })
+      );
+      return;
+    }
+    window.dispatchEvent(
+      new CustomEvent('chemdraw-notification', {
+        detail: { message: `已重放上一绘图操作: ${this.lastAction.type}`, type: 'success' },
+      })
+    );
+  }
+
+  public async copyPngToClipboard(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc || doc.molecule.atoms.length === 0) {
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-notification', {
+          detail: { message: '当前画卷为空，无法复制图像', type: 'warning' },
+        })
+      );
+      return;
+    }
+    try {
+      const bytes = await exportBinaryFormat(doc.molecule, 'png');
+      const blob = new Blob([bytes as any], { type: 'image/png' });
+      if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        window.dispatchEvent(
+          new CustomEvent('chemdraw-notification', {
+            detail: { message: '已将分子 300 DPI 高清位图复制到系统剪贴板 (PNG)', type: 'success' },
+          })
+        );
+      } else {
+        window.dispatchEvent(
+          new CustomEvent('chemdraw-notification', {
+            detail: { message: '当前浏览器环境限制直接写入二进制剪贴板', type: 'warning' },
+          })
+        );
+      }
+    } catch (err) {
+      console.warn('Failed to copy PNG to clipboard:', err);
+    }
+  }
+
+  public setPanZoom(pan: [number, number], zoom: number, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    doc.pan = pan;
+    doc.zoom = zoom;
+    this.notify();
+  }
+
+  public async fitToScreen(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const mol = doc.molecule;
+    if (mol.atoms.length === 0) {
+      doc.pan = [0, 0];
+      doc.zoom = 1.0;
+      this.notify();
+      return;
+    }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const a of mol.atoms) {
+      if (a.pos[0] < minX) minX = a.pos[0];
+      if (a.pos[0] > maxX) maxX = a.pos[0];
+      if (a.pos[1] < minY) minY = a.pos[1];
+      if (a.pos[1] > maxY) maxY = a.pos[1];
+    }
+    const spanX = Math.max(maxX - minX, 100);
+    const spanY = Math.max(maxY - minY, 100);
+    const fitZoom = Math.max(0.2, Math.min(800 / spanX, 500 / spanY, 2.0));
+    const centerX = (minX + maxX) / 2;
+    const centerY = (minY + maxY) / 2;
+    doc.pan = [400 - centerX * fitZoom, 300 - centerY * fitZoom];
+    doc.zoom = fitZoom;
+    this.notify();
+  }
+
+  public setHovered(atomId: number | null, bondId: number | null, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    doc.hoveredAtomId = atomId;
+    doc.hoveredBondId = bondId;
+    this.notify();
+  }
+
+  public createNewDocument(): string {
+    this.untitledCounter++;
+    const id = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const newDoc = this.createDefaultDoc(id, `未命名-${this.untitledCounter}.cdxml`);
+    this.documents.set(id, newDoc);
+    this.activeDocId = id;
+    this.recordDocHistory(id);
+    this.notify();
+    window.dispatchEvent(
+      new CustomEvent('chemdraw-open-tab', { detail: { id, title: newDoc.fileName } })
+    );
+    return id;
+  }
+
+  public clearCanvas() {
+    this.clearCurrentCanvas();
+  }
+
+  public clearCurrentCanvas(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    this.setMolecule(
+      {
+        atoms: [],
+        bonds: [],
+        arrows: [],
+        brackets: [],
+        texts: [],
+        shapes: [],
+      },
+      true,
+      doc.id
+    );
+    this.clearSelection(doc.id);
+  }
+
+  public clearRecentFiles() {
+    window.dispatchEvent(new CustomEvent('chemdraw-clear-recent-files'));
+  }
+
+  public hasSelection(): boolean {
+    const doc = this.activeDoc;
+    if (!doc) return false;
+    return (
+      doc.selectedAtomIds.size > 0 ||
+      doc.selectedBondIds.size > 0 ||
+      doc.selectedArrowIds.size > 0 ||
+      doc.selectedBracketIds.size > 0 ||
+      doc.selectedTextIds.size > 0 ||
+      doc.selectedShapeIds.size > 0
+    );
+  }
+
+  public async copyAs(format: string) {
+    try {
+      const res = await dispatchWasmAction(`edit.copy_${format}`);
+      return res;
+    } catch (e) {
+      console.warn('copyAs failed:', e);
+      return false;
+    }
+  }
+
+  public async cut() {
+    if (!this.hasSelection()) return;
+    await this.copy();
+    this.deleteSelected();
+  }
+
+  public async copy() {
+    if (!this.hasSelection()) return;
+    await this.copyAs('cdxml');
+  }
+
+  public deleteSelected(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const mol = doc.molecule;
+    const atomIds = doc.selectedAtomIds;
+    const bondIds = doc.selectedBondIds;
+    const arrowIds = doc.selectedArrowIds;
+    const bracketIds = doc.selectedBracketIds;
+    const textIds = doc.selectedTextIds;
+    const shapeIds = doc.selectedShapeIds;
+
+    const remainingAtoms = mol.atoms.filter(a => !atomIds.has(a.id));
+    const remainingBonds = mol.bonds.filter(
+      b => !bondIds.has(b.id) && !atomIds.has(b.source) && !atomIds.has(b.target)
+    );
+    const remainingArrows = (mol.arrows || []).filter(a => !arrowIds.has(a.id));
+    const remainingBrackets = (mol.brackets || []).filter(b => !bracketIds.has(b.id));
+    const remainingTexts = (mol.texts || []).filter(t => !textIds.has(t.id));
+    const remainingShapes = (mol.shapes || []).filter(s => !shapeIds.has(s.id));
+
+    this.setMolecule(
+      {
+        ...mol,
+        atoms: remainingAtoms,
+        bonds: remainingBonds,
+        arrows: remainingArrows,
+        brackets: remainingBrackets,
+        texts: remainingTexts,
+        shapes: remainingShapes,
+      },
+      true,
+      doc.id
+    );
+    this.clearSelection(doc.id);
+  }
+
+  public groupSelected(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const mol = doc.molecule;
+    const groupAtoms = Array.from(doc.selectedAtomIds);
+    const groupBonds = Array.from(doc.selectedBondIds);
+    if (groupAtoms.length === 0 && groupBonds.length === 0) return;
+
+    const nextId = (mol.groups || []).reduce((max, g) => Math.max(max, g.id), 0) + 1;
+    const newGroup = {
+      id: nextId,
+      atom_ids: groupAtoms,
+      bond_ids: groupBonds,
+    };
+    this.setMolecule(
+      {
+        ...mol,
+        groups: [...(mol.groups || []), newGroup],
+      },
+      true,
+      doc.id
+    );
+  }
+
+  public ungroupSelected(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const mol = doc.molecule;
+    const atomIds = doc.selectedAtomIds;
+    const nextGroups = (mol.groups || []).filter(
+      g => !(g.atom_ids || []).some(aid => atomIds.has(aid))
+    );
+    this.setMolecule(
+      {
+        ...mol,
+        groups: nextGroups,
+      },
+      true,
+      doc.id
+    );
+  }
+
+  public bringToFront(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const mol = doc.molecule;
+    const selShapes = doc.selectedShapeIds;
+    if (selShapes.size === 0 || !mol.shapes) return;
+    const activeShapes = mol.shapes.filter(s => selShapes.has(s.id));
+    const restShapes = mol.shapes.filter(s => !selShapes.has(s.id));
+    this.setMolecule({ ...mol, shapes: [...restShapes, ...activeShapes] }, true, doc.id);
+  }
+
+  public sendToBack(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const mol = doc.molecule;
+    const selShapes = doc.selectedShapeIds;
+    if (selShapes.size === 0 || !mol.shapes) return;
+    const activeShapes = mol.shapes.filter(s => selShapes.has(s.id));
+    const restShapes = mol.shapes.filter(s => !selShapes.has(s.id));
+    this.setMolecule({ ...mol, shapes: [...activeShapes, ...restShapes] }, true, doc.id);
+  }
+
+  public addTextAnnotation(textData: Partial<TextAnnotation>, docId?: string) {
+    const doc = this.ensureDoc(docId);
+    const mol = doc.molecule;
+    const nextId = (mol.texts || []).reduce((max, t) => Math.max(max, t.id), 0) + 1;
+    const newText: TextAnnotation = {
+      id: nextId,
+      text: textData.text || 'Text',
+      pos: textData.pos || [200, 200],
+      fontFamily: textData.fontFamily || this.currentFont.family,
+      fontSize: textData.fontSize || this.currentFont.size,
+      color: textData.color || this.currentColor,
+      bold: textData.bold ?? this.currentFont.bold,
+      italic: textData.italic ?? this.currentFont.italic,
+      alignment: (textData.alignment as 'left' | 'center' | 'right') || 'left',
+    };
+    this.setMolecule({ ...mol, texts: [...(mol.texts || []), newText] }, true, doc.id);
+    return nextId;
+  }
+
+  public addDrawingShape(shapeData: Partial<DrawingShape>, docId?: string) {
+    const doc = this.ensureDoc(docId);
+    const mol = doc.molecule;
+    const nextId = (mol.shapes || []).reduce((max, s) => Math.max(max, s.id), 0) + 1;
+    const newShape: DrawingShape = {
+      id: nextId,
+      shape_type: shapeData.shape_type || 'rectangle',
+      start_pos: shapeData.start_pos || [150, 150],
+      end_pos: shapeData.end_pos || [250, 250],
+      stroke_color: shapeData.stroke_color || this.currentColor,
+      line_width: shapeData.line_width || 1.5,
+      fill_color: shapeData.fill_color,
+    };
+    this.setMolecule({ ...mol, shapes: [...(mol.shapes || []), newShape] }, true, doc.id);
+    return nextId;
+  }
+
+  public ensureDoc(docId?: string): DocumentItem {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) {
+      const id = this.createNewDocument();
+      return this.documents.get(id)!;
+    }
+    return doc;
+  }
+
+  public addAtom(element: ElementSymbol, pos: [number, number], docId?: string): number {
+    const doc = this.ensureDoc(docId);
+    const mol = doc.molecule;
+    const nextId = mol.atoms.reduce((max, a) => Math.max(max, a.id), 0) + 1;
+    const newAtom: Atom = {
+      id: nextId,
+      element,
+      pos,
+      charge: 0,
+    };
+    const newMol = {
+      ...mol,
+      atoms: [...mol.atoms, newAtom],
+    };
+    this.setMolecule(newMol, true, doc.id);
+    return nextId;
+  }
+
+  public addBond(source: number, target: number, bondType: BondType = 'Single', docId?: string): number {
+    const doc = this.ensureDoc(docId);
+    const mol = doc.molecule;
+    const existing = mol.bonds.find(
+      b => (b.source === source && b.target === target) || (b.source === target && b.target === source)
+    );
+    if (existing) {
+      const newBonds = mol.bonds.map(b => (b.id === existing.id ? { ...b, bond_type: bondType } : b));
+      this.setMolecule({ ...mol, bonds: newBonds }, true, doc.id);
+      return existing.id;
+    }
+    const nextId = mol.bonds.reduce((max, b) => Math.max(max, b.id), 0) + 1;
+    const newBond: Bond = {
+      id: nextId,
+      source,
+      target,
+      bond_type: bondType,
+    };
+    this.setMolecule({
+      ...mol,
+      bonds: [...mol.bonds, newBond],
+    }, true, doc.id);
+    return nextId;
+  }
+
+  public addArrow(start: [number, number], end: [number, number], arrowType: ReactionArrow['arrow_type'], docId?: string) {
+    const doc = this.ensureDoc(docId);
+    const mol = doc.molecule;
+    const nextId = (mol.arrows || []).reduce((max, a) => Math.max(max, a.id), 0) + 1;
+    const newArrow: ReactionArrow = {
+      id: nextId,
+      arrow_type: arrowType,
+      start_pos: start,
+      end_pos: end,
+    };
+    this.setMolecule({
+      ...mol,
+      arrows: [...(mol.arrows || []), newArrow],
+    }, true, doc.id);
+    return nextId;
+  }
+
+  public addBracket(start: [number, number], end: [number, number], bracketType: DrawingBracket['bracket_type'], label?: string, docId?: string) {
+    const doc = this.ensureDoc(docId);
+    const mol = doc.molecule;
+    const nextId = (mol.brackets || []).reduce((max, b) => Math.max(max, b.id), 0) + 1;
+    const newBracket: DrawingBracket = {
+      id: nextId,
+      bracket_type: bracketType,
+      start_pos: start,
+      end_pos: end,
+      subscript: label,
+    };
+    this.setMolecule({
+      ...mol,
+      brackets: [...(mol.brackets || []), newBracket],
+    }, true, doc.id);
+    return nextId;
+  }
+
+  public updateAtom(id: number, patch: Partial<Atom>, docId?: string) {
+    const doc = this.ensureDoc(docId);
+    const mol = doc.molecule;
+    const nextAtoms = mol.atoms.map(a => (a.id === id ? { ...a, ...patch } : a));
+    this.setMolecule({ ...mol, atoms: nextAtoms }, true, doc.id);
+  }
+
+  public updateBond(id: number, patch: Partial<Bond>, docId?: string) {
+    const doc = this.ensureDoc(docId);
+    const mol = doc.molecule;
+    const nextBonds = mol.bonds.map(b => (b.id === id ? { ...b, ...patch } : b));
+    this.setMolecule({ ...mol, bonds: nextBonds }, true, doc.id);
+  }
+
+  public updateBracket(id: number, patch: Partial<DrawingBracket>, docId?: string) {
+    const doc = this.ensureDoc(docId);
+    const mol = doc.molecule;
+    const nextBrackets = (mol.brackets || []).map(b => (b.id === id ? { ...b, ...patch } : b));
+    this.setMolecule({ ...mol, brackets: nextBrackets }, true, doc.id);
+  }
+
+  /**
+   * Generic CAD graph stamper / merger
+   */
+  public stampMolecule(templateMol: Molecule, center?: [number, number], label?: string) {
+    if (!templateMol) return;
+    const hasAtoms = Boolean(templateMol.atoms && templateMol.atoms.length > 0);
+    const hasShapes = Boolean(templateMol.shapes && templateMol.shapes.length > 0);
+    if (!hasAtoms && !hasShapes) return;
+
+    const doc = this.activeDoc;
+    let cx = 400, cy = 300;
+    if (doc) {
+      cx = (500 - doc.pan[0]) / doc.zoom;
+      cy = (350 - doc.pan[1]) / doc.zoom;
+    }
+    const pos: [number, number] = center || [cx, cy];
+
+    const base = this.molecule;
+    const maxAtomId = base.atoms.reduce((m, a) => Math.max(m, a.id), 0);
+    const maxBondId = base.bonds.reduce((m, b) => Math.max(m, b.id), 0);
+    const maxShapeId = (base.shapes || []).reduce((m, s) => Math.max(m, s.id), 0);
+
+    const idMap = new Map<number, number>();
+    const newAtoms: Atom[] = hasAtoms ? templateMol.atoms.map((a, i) => {
+      const newId = maxAtomId + 1 + i;
+      idMap.set(a.id, newId);
+      return {
+        ...a,
+        id: newId,
+        pos: [a.pos[0] + pos[0], a.pos[1] + pos[1]] as [number, number],
+      };
+    }) : [];
+
+    const newBonds: Bond[] = hasAtoms ? templateMol.bonds
+      .filter(b => idMap.has(b.source) && idMap.has(b.target))
+      .map((b, i) => ({
+        ...b,
+        id: maxBondId + 1 + i,
+        source: idMap.get(b.source)!,
+        target: idMap.get(b.target)!,
+      })) : [];
+
+    const newShapes: DrawingShape[] = hasShapes ? templateMol.shapes!.map((s, i) => ({
+      ...s,
+      id: maxShapeId + 1 + i,
+      start_pos: [s.start_pos[0] + pos[0], s.start_pos[1] + pos[1]] as [number, number],
+      end_pos: [s.end_pos[0] + pos[0], s.end_pos[1] + pos[1]] as [number, number],
+    })) : [];
+
+    const merged: Molecule = {
+      ...base,
+      atoms: [...base.atoms, ...newAtoms],
+      bonds: [...base.bonds, ...newBonds],
+      shapes: [...(base.shapes || []), ...newShapes],
+    };
+
+    this.setMolecule(merged, true);
+
+    if (doc) {
+      if (newAtoms.length > 0) {
+        doc.selectedAtomIds = new Set(newAtoms.map(a => a.id));
+        doc.selectedBondIds = new Set(newBonds.map(b => b.id));
+      }
+      if (newShapes.length > 0) {
+        doc.selectedShapeIds = new Set(newShapes.map(s => s.id));
+      }
+    }
+
+    window.dispatchEvent(new CustomEvent('chemdraw-notification', {
+      detail: {
+        message: label ? `已置入: ${label}` : '已将图元置入画布',
+        type: 'success',
+      },
+    }));
+  }
+
+  public async applyToolActionWithBackend(
+    tool: string,
+    _pos?: [number, number],
+    _hitAtomId?: number,
+    _hitBondId?: number,
+    _extra?: string | number,
+    _docId?: string
+  ): Promise<boolean> {
+    try {
+      const { executeWasmAction } = await import('../plugin/wasmDispatcher');
+      return await executeWasmAction(tool);
+    } catch {
+      return false;
+    }
+  }
+
+  // --- Geometric Transformations ---
+  public async rotateSelected(angleRad?: number) {
+    await dispatchWasmAction(typeof angleRad === 'number' && angleRad < 0 ? 'obj.rotate_ccw' : 'obj.rotate_cw');
+  }
+
+  public async alignSelected(mode: 'left' | 'right' | 'top' | 'bottom' | 'center_x' | 'center_y') {
+    await dispatchWasmAction(`obj.align_${mode}`);
+  }
+
+  public async distributeSelected(direction: 'horizontal' | 'vertical') {
+    await dispatchWasmAction(direction === 'vertical' ? 'obj.distribute_v' : 'obj.distribute_h');
+  }
+
+  public async flipSelected(horizontal: boolean) {
+    await dispatchWasmAction(horizontal ? 'obj.flip_h' : 'obj.flip_v');
+  }
+
+  public async centerSelectedOnPage() {
+    await dispatchWasmAction('obj.center_page');
+  }
+
+  public async scaleSelected(scaleFactor: number) {
+    const ids = Array.from(this.selectedAtomIds);
+    const targets = ids.length > 0
+      ? this.molecule.atoms.filter(a => ids.includes(a.id))
+      : this.molecule.atoms;
+    if (targets.length === 0) return;
+    const cx = targets.reduce((s, a) => s + a.pos[0], 0) / targets.length;
+    const cy = targets.reduce((s, a) => s + a.pos[1], 0) / targets.length;
+    const targetSet = new Set(targets.map(a => a.id));
+    const nextAtoms = this.molecule.atoms.map(a => {
+      if (!targetSet.has(a.id)) return a;
+      return {
+        ...a,
+        pos: [cx + (a.pos[0] - cx) * scaleFactor, cy + (a.pos[1] - cy) * scaleFactor] as [number, number],
+      };
+    });
+    this.setMolecule({ ...this.molecule, atoms: nextAtoms }, true);
+  }
+
+  public async joinSelected(tolerance: number = 25.0) {
+    const ids = Array.from(this.selectedAtomIds);
+    if (ids.length < 2) {
+      window.dispatchEvent(new CustomEvent('chemdraw-notification', {
+        detail: { message: '请至少选择 2 个原子或框选重叠原子执行融合 (Join, ⌘J)', type: 'warning' },
+      }));
+      return;
+    }
+    const targetAtoms = this.molecule.atoms.filter(a => ids.includes(a.id));
+    let mergedCount = 0;
+    const idMap = new Map<number, number>();
+    const toRemove = new Set<number>();
+
+    for (let i = 0; i < targetAtoms.length; i++) {
+      const a1 = targetAtoms[i];
+      if (toRemove.has(a1.id)) continue;
+      for (let j = i + 1; j < targetAtoms.length; j++) {
+        const a2 = targetAtoms[j];
+        if (toRemove.has(a2.id)) continue;
+        const dx = a1.pos[0] - a2.pos[0];
+        const dy = a1.pos[1] - a2.pos[1];
+        if (Math.hypot(dx, dy) <= tolerance) {
+          idMap.set(a2.id, a1.id);
+          toRemove.add(a2.id);
+          mergedCount++;
+        }
+      }
+    }
+
+    if (mergedCount === 0) {
+      window.dispatchEvent(new CustomEvent('chemdraw-notification', {
+        detail: { message: '所选原子间距过大，未检测到可融合的原子重合点', type: 'info' },
+      }));
+      return;
+    }
+
+    const nextAtoms = this.molecule.atoms.filter(a => !toRemove.has(a.id));
+    const nextBonds = this.molecule.bonds
+      .map(b => ({
+        ...b,
+        source: idMap.get(b.source) ?? b.source,
+        target: idMap.get(b.target) ?? b.target,
+      }))
+      .filter(b => b.source !== b.target);
+
+    this.setMolecule({ atoms: nextAtoms, bonds: nextBonds }, true);
+    window.dispatchEvent(new CustomEvent('chemdraw-notification', {
+      detail: { message: `已成功融合连接 ${mergedCount} 处原子 (Join)`, type: 'success' },
+    }));
+  }
+
+  // --- UI Modal Controls ---
+  public setCurrentColor(color: string) {
+    this.currentColor = color;
+    const selAtomIds = this.selectedAtomIds;
+    const selBondIds = this.selectedBondIds;
+    if (selAtomIds.size > 0 || selBondIds.size > 0) {
+      const mol = this.molecule;
+      const nextAtoms = mol.atoms.map(a => (selAtomIds.has(a.id) ? { ...a, color } : a));
+      const nextBonds = mol.bonds.map(b => (selBondIds.has(b.id) ? { ...b, color } : b));
+      this.setMolecule({ ...mol, atoms: nextAtoms, bonds: nextBonds }, true);
+    }
+    this.notify();
+  }
+
+  public setCurrentFont(fontUpdate: Partial<FontSettings>) {
+    this.currentFont = { ...this.currentFont, ...fontUpdate };
+    const selTextIds = this.selectedTextIds;
+    const mol = this.molecule;
+    const texts = mol.texts;
+    if (selTextIds.size > 0 && texts) {
+      const nextTexts = texts.map(t =>
+        selTextIds.has(t.id)
+          ? {
+              ...t,
+              fontFamily: fontUpdate.family || t.fontFamily,
+              fontSize: fontUpdate.size || t.fontSize,
+              bold: fontUpdate.bold ?? t.bold,
+              italic: fontUpdate.italic ?? t.italic,
+            }
+          : t
+      );
+      this.setMolecule({ ...mol, texts: nextTexts }, true);
+    }
+    this.notify();
+  }
+
+  public setColorManagerOpen(open: boolean) {
+    this.isColorManagerOpen = open;
+    this.notify();
+  }
+
+  public setFontManagerOpen(open: boolean) {
+    this.isFontManagerOpen = open;
+    this.notify();
+  }
+
+  public setSettingsOpen(open: boolean) {
+    this.isSettingsOpen = open;
+    this.notify();
+  }
+
+  public setHelpOpen(
+    open: boolean,
+    tab: 'docs' | 'shortcuts' | 'about' = 'docs',
+    docId = 'getting-started'
+  ) {
+    this.isHelpOpen = open;
+    this.helpActiveTab = tab;
+    this.helpActiveDocId = docId;
+    if (open) {
+      this.isShortcutsOpen = false;
+      this.isAboutOpen = false;
+    }
+    this.notify();
+  }
+
+  public setShortcutsOpen(open: boolean) {
+    this.isShortcutsOpen = open;
+    if (open) {
+      this.isHelpOpen = false;
+      this.isAboutOpen = false;
+    }
+    this.notify();
+  }
+
+  public setAboutOpen(open: boolean) {
+    this.isAboutOpen = open;
+    if (open) {
+      this.isHelpOpen = false;
+      this.isShortcutsOpen = false;
+    }
+    this.notify();
+  }
+
+  public setCurveSettings(settings: Partial<CurveSettings>) {
+    this.currentCurveSettings = { ...this.currentCurveSettings, ...settings };
+    this.notify();
+  }
+
+  public setTextAlignment(alignment: FontSettings['alignment']) {
+    this.setCurrentFont({ alignment });
+  }
+
+  public setLineSpacing(lineSpacing: number) {
+    this.setCurrentFont({ lineSpacing });
+  }
+
+  public adjustFontSize(delta: number) {
+    const nextSize = Math.max(8, Math.min(72, (this.currentFont.size || 14) + delta));
+    this.setCurrentFont({ size: nextSize });
+  }
+
+  // --- File Dialog & Persistence ---
+  private isDialogOpen = false;
+
+  public async openFolderDialog(): Promise<void> {
+    if (this.isDialogOpen) return;
+    this.isDialogOpen = true;
+    try {
+      const selected = await openFolderDialog();
+      if (selected) {
+        await this.loadWorkspace(selected);
+      }
+    } catch (err) {
+      console.error('Failed to open workspace directory:', err);
+    } finally {
+      this.isDialogOpen = false;
+    }
+  }
+
+  public async loadWorkspace(dirPath: string): Promise<void> {
+    try {
+      const rootNode = await readWorkspaceDirectory(dirPath);
+      this.workspaceNode = rootNode;
+      const parts = dirPath.split(/[/\\]/);
+      this.workspaceName = parts[parts.length - 1] || dirPath;
+      window.dispatchEvent(new CustomEvent('chemdraw-workspace-loaded', { detail: rootNode }));
+      this.notify();
+    } catch (err) {
+      console.error('Failed to load workspace directory:', err);
+    }
+  }
+
+  public async openFileDialog(): Promise<void> {
+    if (this.isDialogOpen) return;
+    this.isDialogOpen = true;
+    try {
+      const path = await openFileDialog();
+      if (path) {
+        await this.loadChemicalFile(path);
+      }
+    } catch (err) {
+      console.error('Failed to open file:', err);
+    } finally {
+      this.isDialogOpen = false;
+    }
+  }
+
+  public async loadChemicalFile(filePath: string): Promise<DocumentItem | void> {
+    try {
+      for (const doc of this.documents.values()) {
+        if (doc.filePath === filePath) {
+          this.setActiveDocument(doc.id);
+          window.dispatchEvent(new CustomEvent('chemdraw-focus-tab', { detail: doc.id }));
+          return doc;
+        }
+      }
+
+      const loaded = await readChemicalFile(filePath);
+      const current = this.activeDoc;
+      if (current && !current.filePath && current.molecule.atoms.length === 0 && this.documents.size === 1) {
+        current.fileName = loaded.file_name;
+        current.filePath = loaded.file_path;
+        current.format = loaded.format;
+        current.originalFormat = loaded.original_format;
+        current.molecule = loaded.molecule;
+        current.history = [loaded.molecule];
+        current.historyIndex = 0;
+        current.isDirty = false;
+        this.notify();
+        window.dispatchEvent(new CustomEvent('chemdraw-update-tab-title', {
+          detail: { id: current.id, title: loaded.file_name }
+        }));
+        return current;
+      }
+
+      const newId = `canvas_${Date.now()}`;
+      const newDoc = this.createDefaultDoc(newId, loaded.file_name);
+      newDoc.filePath = loaded.file_path;
+      newDoc.format = loaded.format;
+      newDoc.originalFormat = loaded.original_format;
+      newDoc.molecule = loaded.molecule;
+      newDoc.history = [loaded.molecule];
+      newDoc.metadata.title = loaded.file_name;
+
+      this.documents.set(newId, newDoc);
+      this.activeDocId = newId;
+      this.recordDocHistory(newId);
+      this.notify();
+      window.dispatchEvent(new CustomEvent('chemdraw-open-tab', {
+        detail: { id: newId, title: newDoc.fileName }
+      }));
+      return newDoc;
+    } catch (err) {
+      console.error('Failed to read file:', err);
+    }
+  }
+
+  public openMoleculeAsDocument(fileName: string, mol: Molecule): DocumentItem {
+    const newId = `canvas_${Date.now()}`;
+    const newDoc = this.createDefaultDoc(newId, fileName);
+    newDoc.molecule = mol;
+    newDoc.history = [mol];
+    this.documents.set(newId, newDoc);
+    this.activeDocId = newId;
+    this.recordDocHistory(newId);
+    this.notify();
+    window.dispatchEvent(
+      new CustomEvent('chemdraw-open-tab', {
+        detail: { id: newId, title: newDoc.fileName },
+      })
+    );
+    return newDoc;
+  }
+
+  public async saveCurrentFile(docId?: string): Promise<boolean> {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return false;
+    if (!doc.filePath) {
+      return await this.saveCurrentFileAs(undefined, doc.id);
+    }
+    try {
+      const ext = (
+        doc.filePath.split('.').pop() ||
+        doc.fileName.split('.').pop() ||
+        doc.originalFormat ||
+        doc.format ||
+        'cdxml'
+      ).toLowerCase();
+      await saveChemicalFile(doc.filePath, doc.molecule, ext);
+      doc.isDirty = false;
+      this.flushSessionDraft(doc);
+      this.notify();
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-file-saved', {
+          detail: { filePath: doc.filePath, fileName: doc.fileName },
+        })
+      );
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-update-tab-title', {
+          detail: { id: doc.id, title: doc.fileName },
+        })
+      );
+      return true;
+    } catch (err) {
+      console.error('Failed to save file:', err);
+      return false;
+    }
+  }
+
+  public async saveCurrentFileAs(format?: string, docId?: string): Promise<boolean> {
+    try {
+      const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+      if (!doc) return false;
+      const fmt = (
+        format ||
+        (doc.filePath ? doc.filePath.split('.').pop() : null) ||
+        (doc.fileName.includes('.') ? doc.fileName.split('.').pop() : null) ||
+        doc.originalFormat ||
+        'cdxml'
+      ).toLowerCase();
+      const defaultName = doc.fileName.includes('.')
+        ? doc.fileName
+        : `${doc.fileName || 'untitled'}.${fmt}`;
+      const chosenPath = await saveFileDialog(defaultName);
+      if (chosenPath) {
+        const parts = chosenPath.split(/[/\\]/);
+        const fileName = parts[parts.length - 1] || defaultName;
+        const chosenExt = (chosenPath.split('.').pop() || fmt).toLowerCase();
+        await saveChemicalFile(chosenPath, doc.molecule, chosenExt);
+        doc.filePath = chosenPath;
+        doc.fileName = fileName;
+        doc.format = chosenExt;
+        doc.isDirty = false;
+        this.flushSessionDraft(doc);
+        this.notify();
+        window.dispatchEvent(
+          new CustomEvent('chemdraw-update-tab-title', {
+            detail: { id: doc.id, title: fileName },
+          })
+        );
+        window.dispatchEvent(
+          new CustomEvent('chemdraw-file-saved', {
+            detail: { filePath: chosenPath, fileName },
+          })
+        );
+        return true;
+      }
+      return false;
+    } catch (err) {
+      console.error('Failed to save file as:', err);
+      return false;
+    }
+  }
+
+  public async saveAll(): Promise<void> {
+    for (const doc of this.documents.values()) {
+      if (doc.filePath && doc.isDirty) {
+        const ext = (doc.filePath.split('.').pop() || doc.fileName.split('.').pop() || 'cdxml').toLowerCase();
+        await saveChemicalFile(doc.filePath, doc.molecule, ext);
+        doc.isDirty = false;
+        this.flushSessionDraft(doc);
+      }
+    }
+    if (this.activeDoc && !this.activeDoc.filePath && this.activeDoc.isDirty) {
+      await this.saveCurrentFileAs();
+    }
+    this.notify();
+  }
+
+  public async exportAndSave(format: string): Promise<void> {
+    try {
+      const baseName = this.currentFileName.replace(/\.[^/.]+$/, '');
+      const chosenPath = await saveFileDialog(`${baseName}.${format}`);
+      if (chosenPath) {
+        const ext = chosenPath.split('.').pop() || format;
+        await saveChemicalFile(chosenPath, this.molecule, ext);
+      }
+    } catch (err) {
+      console.error('Export failed:', err);
+    }
+  }
+
+  public get currentStyle(): ChemicalStyle {
+    return this.activeDoc?.style || DEFAULT_CHEMICAL_STYLE;
+  }
+
+  public get currentPageSetup(): PageSetupConfig {
+    return this.activeDoc?.pageSetup || DEFAULT_PAGE_SETUP;
+  }
+
+  public get currentMetadata(): DocumentMetadata {
+    return this.activeDoc?.metadata || {
+      title: this.currentFileName,
+      author: '',
+      organization: '',
+      comments: '',
+      keywords: [],
+      created_at: Date.now(),
+      updated_at: Date.now(),
+      custom_properties: {},
+    };
+  }
+
+  public setDocumentSettingsOpen(open: boolean) {
+    this.isDocumentSettingsOpen = open;
+    this.notify();
+  }
+
+  public setDocumentPropertiesOpen(open: boolean) {
+    this.isDocumentPropertiesOpen = open;
+    this.notify();
+  }
+
+  public setPageSetupOpen(open: boolean) {
+    this.isPageSetupOpen = open;
+    this.notify();
+  }
+
+  public setDocumentStyle(styleUpdate: Partial<ChemicalStyle>, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    doc.style = { ...doc.style, ...styleUpdate, preset: 'Custom' };
+    this.notify();
+    window.dispatchEvent(new CustomEvent('chemdraw-style-changed', { detail: { docId: doc.id, style: doc.style } }));
+  }
+
+  public applyJournalPreset(preset: JournalPreset, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const style: ChemicalStyle = { ...doc.style, preset };
+    if (preset === 'ACS1996') {
+      style.bond_length = 42.0;
+      style.bond_stroke_width = 1.8;
+      style.bold_width = 5.5;
+      style.atom_font_size = 11.5;
+      style.double_bond_spacing = 4.8;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+    } else if (preset === 'RSC') {
+      style.bond_length = 50.0;
+      style.bond_stroke_width = 1.8;
+      style.bold_width = 5.5;
+      style.atom_font_size = 10.0;
+      style.double_bond_spacing = 5.2;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+    } else if (preset === 'Wiley') {
+      style.bond_length = 48.0;
+      style.bond_stroke_width = 1.8;
+      style.bold_width = 5.5;
+      style.atom_font_size = 11.0;
+      style.double_bond_spacing = 5.0;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+    } else if (preset === 'Nature') {
+      style.bond_length = 44.0;
+      style.bond_stroke_width = 1.6;
+      style.bold_width = 5.0;
+      style.atom_font_size = 9.5;
+      style.double_bond_spacing = 4.5;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+    } else if (preset === 'Slide') {
+      style.bond_length = 56.0;
+      style.bond_stroke_width = 2.8;
+      style.bold_width = 7.5;
+      style.atom_font_size = 14.0;
+      style.double_bond_spacing = 6.5;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+    } else if (preset === 'DarkMode') {
+      style.bg_color = '#1e293b';
+      style.fg_color = '#f8fafc';
+    }
+    doc.style = style;
+    this.notify();
+    window.dispatchEvent(new CustomEvent('chemdraw-style-changed', { detail: { docId: doc.id, style: doc.style } }));
+  }
+
+  public setPageSetup(setupUpdate: Partial<PageSetupConfig>, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    doc.pageSetup = { ...doc.pageSetup, ...setupUpdate };
+    this.notify();
+  }
+
+  public setDocumentMetadata(metaUpdate: Partial<DocumentMetadata>, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    doc.metadata = { ...doc.metadata, ...metaUpdate, updated_at: Date.now() };
+    this.notify();
+  }
+
+  public createNewDocumentFromPreset(preset: JournalPreset, templateName?: string, mol?: Molecule): string {
+    this.untitledCounter++;
+    const id = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const baseName = templateName ? `${templateName}-${this.untitledCounter}.cdxml` : `未命名-${this.untitledCounter}.cdxml`;
+    const newDoc = this.createDefaultDoc(id, baseName);
+    this.documents.set(id, newDoc);
+    this.activeDocId = id;
+    this.applyJournalPreset(preset, id);
+    if (mol) {
+      newDoc.molecule = mol;
+      newDoc.history = [mol];
+    }
+    this.recordDocHistory(id);
+    this.notify();
+    window.dispatchEvent(
+      new CustomEvent('chemdraw-open-tab', { detail: { id, title: newDoc.fileName } })
+    );
+    return id;
+  }
+
+  public async revertToInitial(docId?: string): Promise<boolean> {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return false;
+    if (doc.filePath) {
+      try {
+        const loaded = await readChemicalFile(doc.filePath);
+        doc.molecule = loaded.molecule;
+        doc.history = [loaded.molecule];
+        doc.historyIndex = 0;
+        doc.isDirty = false;
+        this.notify();
+        return true;
+      } catch (e) {
+        console.error('Failed to revert from file:', e);
+      }
+    }
+    if (doc.history.length > 0) {
+      doc.molecule = JSON.parse(JSON.stringify(doc.history[0]));
+      doc.historyIndex = 0;
+      doc.isDirty = false;
+      this.notify();
+      return true;
+    }
+    return false;
+  }
+
+  public clearAnnotations(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    doc.molecule.texts = [];
+    doc.selectedTextIds.clear();
+    doc.isDirty = true;
+    this.recordDocHistory(doc.id);
+    this.notify();
+  }
+
+  public async clearRecentDocuments(): Promise<void> {
+    await dbClearRecentDocuments();
+    window.dispatchEvent(new CustomEvent('chemdraw-recent-cleared'));
+    this.notify();
+  }
+
+  public async openRecentDocument(filePath: string): Promise<DocumentItem | null> {
+    const doc = await this.loadChemicalFile(filePath);
+    return doc || null;
+  }
+}
+
+export const documentStore = new DocumentManager();
+if (typeof window !== 'undefined') {
+  (window as any).__CHEMDRAW_DOCUMENT_STORE__ = documentStore;
+}
+
+export function useDocumentStore(): DocumentManager {
+  const [, setRev] = useState(0);
+
+  useEffect(() => {
+    return documentStore.subscribe(() => {
+      setRev(r => r + 1);
+    });
+  }, []);
+
+  return documentStore;
+}

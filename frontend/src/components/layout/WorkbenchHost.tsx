@@ -14,14 +14,10 @@ export const WorkbenchHost: React.FC = () => {
   const isDraggingLeft = dragSession?.targetEdge === 'left';
   const isDraggingRight = dragSession?.targetEdge === 'right';
 
-  const hasTopDock =
-    Object.values(toolbox.toolbars).some(t => t.visible && t.dock === 'top') || isDraggingTop;
-  const hasBottomDock =
-    Object.values(toolbox.toolbars).some(t => t.visible && t.dock === 'bottom') || isDraggingBottom;
-  const hasLeftDock =
-    Object.values(toolbox.toolbars).some(t => t.visible && t.dock === 'left') || isDraggingLeft;
-  const hasRightDock =
-    Object.values(toolbox.toolbars).some(t => t.visible && t.dock === 'right') || isDraggingRight;
+  const hasTopDock = Object.values(toolbox.toolbars).some(t => t.visible && t.dock === "top");
+  const hasBottomDock = Object.values(toolbox.toolbars).some(t => t.visible && t.dock === "bottom");
+  const hasLeftDock = Object.values(toolbox.toolbars).some(t => t.visible && t.dock === "left");
+  const hasRightDock = Object.values(toolbox.toolbars).some(t => t.visible && t.dock === "right");
 
   return (
     <div
@@ -153,7 +149,7 @@ export const WorkbenchHost: React.FC = () => {
       )}
 
       {/* 4. Floating Overlay Layer (for all floating toolbars and floating dialogs) */}
-      <div className="absolute inset-0 pointer-events-none z-30 overflow-hidden">
+      <div className="absolute inset-0 pointer-events-none z-30">
         <ToolbarHost dock="floating" />
       </div>
 

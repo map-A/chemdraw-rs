@@ -1,0 +1,12 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.object",
+  "name": "对象排版与几何对齐系统 (Object Alignment & Transforms)",
+  "version": "1.0.0",
+  "description": "基于 Rust 原生内核的图元对齐、等间距分布、镜像翻转与旋转、化学样式应用",
+  "author": "ChemDraw-RS Official",
+  "entry": {
+    "wasm": "chemdraw_plugin_object.wasm",
+    "ui": "./ui/index.ts"
+  }
+}

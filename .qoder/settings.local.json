@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(cd /Users/mm/Desktop && pdftotext -layout chemdraw.pdf chemdraw.txt && head -100 chemdraw.txt)",
-      "Bash(cd /Users/mm/Desktop && pdftotext -layout chemdraw.pdf /tmp/chemdraw_full.txt && wc -l /tmp/chemdraw_full.txt)"
-    ]
-  }
-}

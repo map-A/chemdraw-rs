@@ -1,0 +1,133 @@
+<!-- Common Submenus: OtherToolbarsMenuID, TemplatesMenuID, ZoomMenuID -->
+<ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="OtherToolbarsMenuID">
+        <ns0:TextMenuItem sharedMenuItem="AccessoriesToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ArrowToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="BracketToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ChainToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ChemicalSymbolsToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ChromatographyToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ColorPickerToolbarID" />
+        <ns0:TextMenuItem sharedMenuItem="CurvesToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="DottedDashedToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="DrawingToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="FragmentationToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="MultipleBondsToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="OrbitalsToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="PenToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="QueryToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="WindowsToolBarID" />
+    </ns0:Menu>
+    
+<ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="TemplatesMenuID">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ListOfTemplateWindows" />
+    </ns0:Menu>
+    
+    
+<ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="ZoomMenuID">
+	 <ns0:Command command="setZoomLevel" />
+	 <ns0:TextMenuItem>
+		<ns0:Title localizationName="Zoom12">12%</ns0:Title>
+		<ns0:Command command="setZoomLevel12" />
+	 </ns0:TextMenuItem>
+	 <ns0:TextMenuItem>
+		<ns0:Title localizationName="Zoom25">25%</ns0:Title>
+		<ns0:Command command="setZoomLevel25" />
+	 </ns0:TextMenuItem>
+	 <ns0:TextMenuItem>
+		<ns0:Title localizationName="Zoom50">50%</ns0:Title>
+		<ns0:Command command="setZoomLevel50" />
+	 </ns0:TextMenuItem>
+	 <ns0:TextMenuItem>
+		<ns0:Title localizationName="Zoom75">75%</ns0:Title>
+		<ns0:Command command="setZoomLevel75" />
+	 </ns0:TextMenuItem>
+	 <ns0:TextMenuItem>
+		<ns0:Title localizationName="Zoom100">100%</ns0:Title>
+		<ns0:Command command="setZoomLevel100" />
+	 </ns0:TextMenuItem>
+	 <ns0:TextMenuItem>
+		<ns0:Title localizationName="Zoom150">150%</ns0:Title>
+		<ns0:Command command="setZoomLevel150" />
+	 </ns0:TextMenuItem>
+	 <ns0:TextMenuItem>
+		<ns0:Title localizationName="Zoom200">200%</ns0:Title>
+		<ns0:Command command="setZoomLevel200" />
+	 </ns0:TextMenuItem>
+	 <ns0:TextMenuItem>
+		<ns0:Title localizationName="Zoom400">400%</ns0:Title>
+		<ns0:Command command="setZoomLevel400" />
+	 </ns0:TextMenuItem>
+	 <ns0:TextMenuItem>
+		<ns0:Title localizationName="Zoom600">600%</ns0:Title>
+		<ns0:Command command="setZoomLevel600" />
+	 </ns0:TextMenuItem>
+	 <ns0:TextMenuItem>
+		<ns0:Title localizationName="Zoom800">800%</ns0:Title>
+		<ns0:Command command="setZoomLevel800" />
+	 </ns0:TextMenuItem>
+	 <ns0:TextMenuItem isSeparator="true">
+		<ns0:Title localizationName="Blank1" />
+	 </ns0:TextMenuItem>
+	 <ns0:TextMenuItem>
+		<ns0:Title localizationName="CurrentZoomID" textSource="currentZoom" />
+	 </ns0:TextMenuItem>
+	 <ns0:TextMenuItem>
+		<ns0:Title localizationName="ChooseZoomID">Other...</ns0:Title>
+		<ns0:Command command="chooseZoom" />
+	 </ns0:TextMenuItem>
+	 <ns0:TextMenuItem>
+		<ns0:Title localizationName="ShowDocumentZoomID">Show Document</ns0:Title>
+		<ns0:Command command="zoomToFit" />
+	 </ns0:TextMenuItem>
+  </ns0:Menu>
+    
+    
+    
+    
+<!-- Professional Submenus: ToolbarContextual -->
+<ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="ToolbarContextual" usage="toolbarClick">
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_Help_Mac" platformSpecific="Mac" maximumDepth="1" />
+        <ns0:TextMenuItem isSeparator="true" platformSpecific="Mac" maximumDepth="1" />
+        <ns0:TextMenuItem sharedMenuItem="MainToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="MonomerWindowID" />        
+        <ns0:TextMenuItem sharedMenuItem="GenericShapeToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="BioDrawToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="GeneralToolbarID_Ext" />
+        <ns0:TextMenuItem sharedMenuItem="TextStylesToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ObjectToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="StructureToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="HighlightColorPickerToolbarID" />
+        <ns0:TextMenuItem sharedMenuItem="RingFillColorPickerToolbarID" />
+        <ns0:TextMenuItem sharedMenuItem="DatabaseHotlinkID" />
+        <ns0:TextMenuItem sharedMenuItem="AnalysisWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="ChemicalPropertiesWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="InfoWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="PeriodicTableWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="CharacterMapWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="Chem3DPreviewWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_View_OtherToolbars" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_View_Templates" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_DockToolbar" />
+    </ns0:Menu>
+
+    
+<ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="OtherToolbarsMenuID">
+        <ns0:TextMenuItem sharedMenuItem="AccessoriesToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ArrowToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="BracketToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ChainToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ChemicalSymbolsToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ChromatographyToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ColorPickerToolbarID" />
+        <ns0:TextMenuItem sharedMenuItem="CurvesToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="DottedDashedToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="DrawingToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="FragmentationToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="MultipleBondsToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="OrbitalsToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="PenToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="QueryToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="WindowsToolBarID" />
+    </ns0:Menu>
+    

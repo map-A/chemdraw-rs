@@ -17,17 +17,17 @@ import {
   ExternalLink,
   FileText,
 } from 'lucide-react';
-import { useMoleculeStore } from '../../store/moleculeStore';
+import { useDocumentStore } from '../../store';
 import {
   dbSearchDocuments,
   vectorSearchSimilar,
-  smilesToMolecule,
   type DocumentIndexRecord,
   type VectorHit,
-} from '../../api/chemApi';
+} from '../../api/modules/storage';
+import { dispatchWasmPluginCommand } from '../../api/modules/wasm_plugins';
 
 export const SearchPanel: React.FC = () => {
-  const store = useMoleculeStore();
+  const store = useDocumentStore();
   const mol = store.getMolecule();
 
   const [query, setQuery] = useState('');
@@ -154,8 +154,14 @@ export const SearchPanel: React.FC = () => {
   // Import SMILES from LanceDB vector hit
   const handleImportVectorHit = async (hit: VectorHit) => {
     try {
-      const m = await smilesToMolecule(hit.smiles);
-      store.openMoleculeAsDocument(hit.title || hit.smiles, m);
+      const res = await dispatchWasmPluginCommand('chemdraw.plugin.structure', {
+        command_id: 'struct.name_to_struct',
+        args: hit.smiles,
+      });
+      if (res.success && res.modified_molecule_json) {
+        const m = JSON.parse(res.modified_molecule_json);
+        store.openMoleculeAsDocument(hit.title || hit.smiles, m);
+      }
     } catch (e) {
       console.error('无法解析向量命中结构:', e);
     }

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.clipboard_monitor",
+  "name": "化学多格式剪贴板监视器 (Clipboard Monitor)",
+  "version": "1.0.0",
+  "description": "实时监视系统剪贴板中的 SMILES、Molfile、CDXML、InChI 数据并提供多格式一键转换与历史记录。",
+  "author": "ChemDraw-RS",
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["Edit"],
+        "command_id": "edit.show_clipboard",
+        "label": "显示剪贴板监视器 (Show Clipboard)...",
+        "order": 50
+      }
+    ]
+  }
+}

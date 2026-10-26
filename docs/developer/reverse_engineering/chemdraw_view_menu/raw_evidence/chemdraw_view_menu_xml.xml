@@ -1,0 +1,114 @@
+<!-- ChemDraw Professional ViewMenuID and OleViewMenuID -->
+<ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="ViewMenuID">
+        
+        <ns0:Title localizationName="MenuTitle_View">&amp;View</ns0:Title>
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowCrosshair" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowRulers" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MainToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="MonomerWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="GenericShapeToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="BioDrawToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="GeneralToolbarID_Ext" />
+        <ns0:TextMenuItem sharedMenuItem="TextStylesToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ObjectToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="StructureToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="HighlightColorPickerToolbarID" />
+        <ns0:TextMenuItem sharedMenuItem="RingFillColorPickerToolbarID" />
+        <ns0:TextMenuItem sharedMenuItem="AddinsToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="DatabaseHotlinkID" />
+        <ns0:TextMenuItem sharedMenuItem="AnalysisWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="ChemicalPropertiesWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="InfoWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="PeriodicTableWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="CharacterMapWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="Chem3DPreviewWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_View_OtherToolbars" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_View_Templates" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowChemicalWarnings" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowReactionInterpretations" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ZoomToActualSize" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ZoomToShowDocument" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ZoomToMagnify" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ZoomToReduce" />
+		<ns0:TextMenuItem isSeparator="true" />
+		<ns0:TextMenuItem sharedMenuItem="MenuItem_AddSplitter" />
+    </ns0:Menu>
+    
+<ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="OleViewMenuID" platformSpecific="Windows">
+        
+        <ns0:Title localizationName="MenuTitle_View">&amp;View</ns0:Title>
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowCrosshair" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowRulers" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MainToolBarID" />        
+        <ns0:TextMenuItem sharedMenuItem="MonomerWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="GenericShapeToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="BioDrawToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="GeneralToolbarID_Ext" />
+        <ns0:TextMenuItem sharedMenuItem="TextStylesToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ObjectToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="StructureToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="DatabaseHotlinkID" />
+        <ns0:TextMenuItem sharedMenuItem="AnalysisWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="ChemicalPropertiesWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="InfoWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="PeriodicTableWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="CharacterMapWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="Chem3DPreviewWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_View_OtherToolbars" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_View_Templates" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowChemicalWarnings" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowReactionInterpretations" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ZoomToShowDocument" />
+    </ns0:Menu>
+    
+<!-- Common ViewMenuID and OleViewMenuID -->
+<ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="ViewMenuID">
+        
+        <ns0:Title localizationName="MenuTitle_View">View</ns0:Title>
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowCrosshair" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowRulers" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_View_OtherToolbars" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_View_Templates" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowChemicalWarnings" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowReactionInterpretations" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ZoomToActualSize" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ZoomToShowDocument" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ZoomToMagnify" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ZoomToReduce" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_AddSplitter" />
+    </ns0:Menu>
+    
+<ns0:Menu xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" uniqueID="OleViewMenuID" platformSpecific="Windows">
+        
+        <ns0:Title localizationName="MenuTitle_View">View</ns0:Title>
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowCrosshair" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowRulers" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MainToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="ObjectToolBarID" />
+        <ns0:TextMenuItem sharedMenuItem="DatabaseHotlinkID" />
+        <ns0:TextMenuItem sharedMenuItem="AnalysisWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="ChemicalPropertiesWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="InfoWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="PeriodicTableWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="CharacterMapWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="Chem3DPreviewWindowID" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_View_OtherToolbars" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_View_Templates" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowChemicalWarnings" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowReactionInterpretations" />
+        <ns0:TextMenuItem isSeparator="true" />
+        <ns0:TextMenuItem sharedMenuItem="MenuItem_ZoomToShowDocument" />
+    </ns0:Menu>
+    

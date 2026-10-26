@@ -17,11 +17,11 @@ import {
   ArrowDown,
   Puzzle,
 } from 'lucide-react';
-import { useMoleculeStore } from '../../store/moleculeStore';
+import { useDocumentStore } from '../../store';
 import { useToolboxStore, type LayoutPreset } from '../../store/toolboxStore';
 
 export const TitleBar: React.FC = () => {
-  const store = useMoleculeStore();
+  const store = useDocumentStore();
   const toolbox = useToolboxStore();
 
   const [layoutMenuOpen, setLayoutMenuOpen] = useState(false);

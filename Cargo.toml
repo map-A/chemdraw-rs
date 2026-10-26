@@ -4,33 +4,47 @@ version = "0.1.0"
 edition = "2024"
 
 [features]
-default = []
+default = ["storage"]
+storage = ["dep:chemdraw-storage"]
 
 [[bin]]
 name = "chemdraw-rs"
 path = "src/main.rs"
+required-features = ["storage"]
 
 [[bin]]
 name = "gen_case"
 path = "src/bin/gen_case.rs"
+required-features = ["storage"]
 
 [[bin]]
 name = "test_formats"
 path = "src/bin/test_formats.rs"
+required-features = ["storage"]
 
 [[bin]]
 name = "bench"
 path = "src/bin/bench.rs"
+required-features = ["storage"]
 
 [dependencies]
+chemdraw-core = { path = "crates/chemdraw-core" }
+chemdraw-formats = { path = "crates/chemdraw-formats" }
+chemdraw-structure = { path = "crates/chemdraw-structure" }
+chemdraw-storage = { path = "crates/chemdraw-storage", optional = true }
+chemdraw-plugin-file = { path = "plugins/file", default-features = false }
+chemdraw-plugin-structure = { path = "plugins/structure", default-features = false }
+chemdraw-plugin-spectroscopy = { path = "plugins/spectroscopy", default-features = false }
+chemdraw-plugin-object = { path = "plugins/object", default-features = false }
+chemdraw-plugin-view = { path = "plugins/view", default-features = false }
+chemdraw-plugin-plugins = { path = "plugins/manager", default-features = false }
+chemdraw-plugin-template-library = { path = "plugins/template_library" }
+chemdraw-plugin-helm-monomer = { path = "plugins/helm_monomer", default-features = false }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 bytemuck = { version = "1.25.2", features = ["derive"] }
 zip = { version = "8.6.0", default-features = false, features = ["deflate"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
-rusqlite = { version = "0.32", features = ["bundled"] }
-lancedb = { version = "0.40.0", features = ["remote"] }
-futures = "0.3"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }

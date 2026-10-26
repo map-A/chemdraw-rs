@@ -1,0 +1,136 @@
+import { invoke } from '@tauri-apps/api/core';
+import type { Molecule } from '../../types/chem';
+import { isTauri } from './common';
+
+
+
+export interface WorkspaceNode {
+  id: string;
+  name: string;
+  path: string;
+  type: 'file' | 'folder';
+  parent_id: string | null;
+  format?: string;
+  size?: number;
+  children?: WorkspaceNode[];
+}
+
+export interface LoadedChemicalFile {
+  file_path: string;
+  file_name: string;
+  format: string;
+  original_format?: string;
+  molecule: Molecule;
+  atom_count: number;
+  bond_count: number;
+  is_transmuted_to_xcdx?: boolean;
+}
+
+export async function convertFormatToXcdx(bytes: Uint8Array, fromFormat: string): Promise<Uint8Array> {
+  if (isTauri) {
+    const res = await invoke<number[]>('convert_format_to_xcdx', {
+      bytes: Array.from(bytes),
+      fromFormat,
+    });
+    return new Uint8Array(res);
+  }
+  return bytes;
+}
+
+export async function convertXcdxToFormat(xcdxBytes: Uint8Array, toFormat: string): Promise<Uint8Array> {
+  if (isTauri) {
+    const res = await invoke<number[]>('convert_xcdx_to_format', {
+      xcdxBytes: Array.from(xcdxBytes),
+      toFormat,
+    });
+    return new Uint8Array(res);
+  }
+  return xcdxBytes;
+}
+
+export async function openFolderDialog(): Promise<string | null> {
+  if (isTauri) {
+    return await invoke<string | null>('open_folder_dialog');
+  }
+  return null;
+}
+
+export async function openFileDialog(): Promise<string | null> {
+  if (isTauri) {
+    return await invoke<string | null>('open_file_dialog');
+  }
+  return null;
+}
+
+export async function saveFileDialog(defaultName?: string): Promise<string | null> {
+  if (isTauri) {
+    return await invoke<string | null>('save_file_dialog', { defaultName });
+  }
+  const entered = window.prompt('另存为化学文件 (输入保存文件名):', defaultName || 'untitled.cdxml');
+  return entered && entered.trim().length > 0 ? entered.trim() : null;
+}
+
+export async function readWorkspaceDirectory(dirPath: string, maxDepth?: number): Promise<WorkspaceNode> {
+  if (isTauri) {
+    return await invoke<WorkspaceNode>('read_workspace_directory', { dirPath, maxDepth });
+  }
+  throw new Error('Reading directory requires Tauri backend');
+}
+
+export async function readChemicalFile(filePath: string): Promise<LoadedChemicalFile> {
+  if (isTauri) {
+    return await invoke<LoadedChemicalFile>('read_chemical_file', { filePath });
+  }
+  throw new Error('Reading chemical file requires Tauri backend');
+}
+
+export async function saveChemicalFile(filePath: string, mol: Molecule, format: string): Promise<number> {
+  if (isTauri) {
+    return await invoke<number>('save_chemical_file', { filePath, mol, format });
+  }
+  // Browser mode fallback: export formatted file and trigger browser download
+  const content = JSON.stringify(mol, null, 2);
+  const blob = new Blob([content], { type: 'application/xml;charset=utf-8' });
+  const fileName = filePath.split(/[/\\]/).pop() || `molecule.${format}`;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  return content.length;
+}
+
+export async function createWorkspaceItem(parentPath: string, name: string, isDir: boolean): Promise<WorkspaceNode> {
+  if (isTauri) {
+    return await invoke<WorkspaceNode>('create_workspace_item', { parentPath, name, isDir });
+  }
+  throw new Error('Creating workspace item requires Tauri backend');
+}
+
+export async function deleteWorkspaceItem(path: string): Promise<void> {
+  if (isTauri) {
+    await invoke<void>('delete_workspace_item', { path });
+    return;
+  }
+}
+
+export async function renameWorkspaceItem(oldPath: string, newPath: string): Promise<string> {
+  if (isTauri) {
+    return await invoke<string>('rename_workspace_item', { oldPath, newPath });
+  }
+  return newPath;
+}
+
+export async function syncMenuChecked(id: string, checked: boolean): Promise<void> {
+  if (isTauri) {
+    try {
+      await invoke('sync_menu_item_checked', { id, checked });
+    } catch {
+      // Ignored if menu item is not checkable or not in desktop mode
+    }
+  }
+}
+
