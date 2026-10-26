@@ -823,13 +823,28 @@ pub fn run() {
                 .build(handle)?;
 
             let new_template_sub = SubmenuBuilder::new(handle, "从模板新建 (New from Template)")
-                .text("template_acs", "ACS 1996 规范标准模板 (ACS Document)")
-                .text("template_nature", "Nature / Science 期刊排版模板")
+                .text("template_acs", "ACS 1996 规范标准模板 (JACS)")
+                .text("template_nature", "Nature Chemistry 期刊模板")
                 .text("template_rsc", "RSC 英国皇家化学会模板")
-                .text("template_wiley", "Wiley Angewandte 期刊模板")
+                .text("template_wiley", "Wiley (Angewandte Chemie) 模板")
+                .text("template_science_of_synthesis", "Science of Synthesis 规范模板")
+                .text("template_synlett", "SYNTHESIS / SYNLETT 期刊模板")
                 .text("template_dark", "Dark Mode 深色模板")
                 .text("template_slide", "16:9 演示文稿幻灯片模板")
+                .text("template_a4", "New A4 Document 标准画卷")
+                .text("template_terminal_carbons", "Show Terminal Carbons 教学模板")
                 .text("template_reaction", "标准有机合成路线图 (Synthetic Sheet)")
+                .build()?;
+
+            let open_samples_sub = SubmenuBuilder::new(handle, "打开示例图例 (Open Samples)")
+                .text("sample_aspirin_synthesis", "阿司匹林全合成路线 (Aspirin Total Synthesis)")
+                .text("sample_penicillin_g", "青霉素 G 复杂立体中心 (Penicillin G)")
+                .text("sample_paclitaxel", "紫杉醇立体结构 (Paclitaxel / Taxol)")
+                .text("sample_caffeine", "咖啡因黄嘌呤生物碱 (Caffeine)")
+                .text("sample_cholesterol", "胆固醇类固醇骨架 (Cholesterol)")
+                .text("sample_graphene", "石墨烯六方晶格 (Graphene Sheet)")
+                .text("sample_glucose", "D-吡喃葡萄糖哈沃斯环 (D-Glucopyranose)")
+                .text("sample_quinine", "奎宁抗疟天然产物 (Quinine)")
                 .build()?;
 
             let apply_settings_sub = SubmenuBuilder::new(handle, "应用期刊样式规范 (Apply Settings from)")
@@ -837,8 +852,11 @@ pub fn run() {
                 .text("apply_style_nature", "Nature Chemistry 标准")
                 .text("apply_style_rsc", "RSC 英国皇家化学会标准")
                 .text("apply_style_wiley", "Wiley (Angewandte Chemie) 标准")
+                .text("apply_style_science_of_synthesis", "Science of Synthesis 规范")
+                .text("apply_style_synlett", "SYNTHESIS / SYNLETT 标准")
                 .text("apply_style_dark", "Dark Mode 深色规范")
                 .text("apply_style_slide", "Presentation Slide 演示规范")
+                .text("apply_style_terminal_carbons", "Show Terminal Carbons 显式终端甲基规范")
                 .build()?;
 
             let mut recent_builder = SubmenuBuilder::new(handle, "打开最近 (Open Recent)");
@@ -879,6 +897,7 @@ pub fn run() {
             let file_sub = SubmenuBuilder::new(handle, "File")
                 .item(&new_item)
                 .item(&new_template_sub)
+                .item(&open_samples_sub)
                 .separator()
                 .item(&open_item)
                 .item(&open_folder_item)
@@ -897,6 +916,7 @@ pub fn run() {
                 .separator()
                 .text("doc_settings", "文档设置 (Document Settings)...")
                 .text("doc_properties", "文档属性与元数据 (Document Properties)...")
+                .text("clear_annotations", "清除文档批注 (Clear Annotations)")
                 .item(&apply_settings_sub)
                 .separator()
                 .item(&settings_item)

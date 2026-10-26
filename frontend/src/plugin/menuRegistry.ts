@@ -1,4 +1,5 @@
 import { toolboxStore } from '../store/toolboxStore';
+import { documentStore } from '../store/documentStore';
 import { pluginRegistry } from './pluginRegistry';
 import { executeWasmAction } from './wasmDispatcher';
 import { syncMenuChecked, isTauri } from '../api';
@@ -38,6 +39,7 @@ class MenuRegistry {
     // Re-render menu tree whenever plugins or toolbars change
     pluginRegistry.subscribe(() => this.notify());
     toolboxStore.subscribe(() => this.notify());
+    documentStore.subscribe(() => this.notify());
   }
 
   public subscribe(listener: () => void): () => void {
@@ -139,6 +141,39 @@ class MenuRegistry {
       });
     }
 
+    // 3. Dynamic Open Recent Slot: ["File", "打开最近 (Open Recent)"]
+    const recentBranch = getOrCreateBranch(['File', '打开最近 (Open Recent)']);
+    const recentDocs = documentStore.recentDocuments;
+    if (recentDocs && recentDocs.length > 0) {
+      recentDocs.forEach((doc, idx) => {
+        recentBranch.push({
+          id: `open_file:${doc.file_path}`,
+          commandId: `open_file:${doc.file_path}`,
+          label: `${doc.file_name} (${doc.file_format.toUpperCase()})`,
+          order: 10 + idx,
+        });
+      });
+      recentBranch.push({
+        id: 'recent_separator',
+        label: '',
+        type: 'separator',
+        order: 35,
+      });
+    } else {
+      recentBranch.push({
+        id: 'no_recent_files',
+        label: '无最近打开的画卷 (No Recent Files)',
+        disabled: true,
+        order: 10,
+      });
+    }
+    recentBranch.push({
+      id: 'file.clear_recent',
+      commandId: 'file.clear_recent',
+      label: '清除历史记录 (Clear Recent)',
+      order: 39,
+    });
+
     // 3. Dynamic Installed Plugins Slot: ["Plugins", "已安装插件 (Installed)"]
     const pluginsBranch = getOrCreateBranch(['Plugins', '已安装插件与扩展 (Installed)']);
     const installed = pluginRegistry.getInstalledUserPlugins();
@@ -161,8 +196,11 @@ class MenuRegistry {
         const branch = getOrCreateBranch(path);
         const cmdId = m.command_id || m.command || '';
 
-        // Avoid duplicate toolbar items if already inserted
+        // Avoid duplicate toolbar or recent items if already inserted
         if (cmdId.startsWith('toggle_toolbar_') && branch === toolbarsBranch) {
+          continue;
+        }
+        if ((cmdId === 'file.clear_recent' || cmdId.startsWith('open_file:')) && branch === recentBranch) {
           continue;
         }
 
@@ -214,6 +252,17 @@ class MenuRegistry {
    */
   public async dispatchCommand(commandId: string): Promise<boolean> {
     if (!commandId) return false;
+
+    // 0. Recent files dispatch
+    if (commandId.startsWith('open_file:')) {
+      const filePath = commandId.replace('open_file:', '');
+      await documentStore.loadChemicalFile(filePath);
+      return true;
+    }
+    if (commandId === 'file.clear_recent' || commandId === 'clear_recent') {
+      await documentStore.clearRecentDocuments();
+      return true;
+    }
 
     // 1. Toolbars toggle command
     if (commandId.startsWith('toggle_toolbar_')) {

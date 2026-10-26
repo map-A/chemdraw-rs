@@ -46,6 +46,9 @@ export function renderBackground(
     } else if (pageSetup.paper_size === 'B5') {
       pageWidthPt = 515.9;
       pageHeightPt = 728.5;
+    } else if (pageSetup.paper_size === 'Legal') {
+      pageWidthPt = 612.0;
+      pageHeightPt = 1008.0;
     }
 
     if (pageSetup.orientation === 'Landscape') {
@@ -58,37 +61,73 @@ export function renderBackground(
     const pw = pageWidthPt * scale * zoom;
     const ph = pageHeightPt * scale * zoom;
 
-    // Center page around (400, 300) in world coordinates
-    const pageX = pan[0] + (400 - (pageWidthPt * scale) / 2) * zoom;
-    const pageY = pan[1] + (300 - (pageHeightPt * scale) / 2) * zoom;
+    const cols = Math.max(1, pageSetup.tiles_across || 1);
+    const rows = Math.max(1, pageSetup.tiles_down || 1);
+
+    const startX = pan[0] + (400 - (pageWidthPt * scale * cols) / 2) * zoom;
+    const startY = pan[1] + (300 - (pageHeightPt * scale * rows) / 2) * zoom;
+
+    const mmToPt = 72.0 / 25.4;
+    const ml = (pageSetup.margins?.left_mm ?? 20) * mmToPt * scale * zoom;
+    const mr = (pageSetup.margins?.right_mm ?? 20) * mmToPt * scale * zoom;
+    const mt = (pageSetup.margins?.top_mm ?? 20) * mmToPt * scale * zoom;
+    const mb = (pageSetup.margins?.bottom_mm ?? 20) * mmToPt * scale * zoom;
 
     ctx.save();
-    ctx.strokeStyle = '#38bdf8'; // Sky blue page boundary line
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([6, 4]);
-    ctx.strokeRect(pageX, pageY, pw, ph);
 
-    // Margins boundary
-    const mmToPt = 72.0 / 25.4;
-    const ml = (pageSetup.margins.left_mm || 20) * mmToPt * scale * zoom;
-    const mr = (pageSetup.margins.right_mm || 20) * mmToPt * scale * zoom;
-    const mt = (pageSetup.margins.top_mm || 20) * mmToPt * scale * zoom;
-    const mb = (pageSetup.margins.bottom_mm || 20) * mmToPt * scale * zoom;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const pageX = startX + c * pw;
+        const pageY = startY + r * ph;
+        const pageNum = r * cols + c + 1;
+        const totalPages = rows * cols;
 
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 0.8;
-    ctx.setLineDash([3, 3]);
-    ctx.strokeRect(pageX + ml, pageY + mt, Math.max(0, pw - ml - mr), Math.max(0, ph - mt - mb));
+        // Paper shadow effect
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.04)';
+        ctx.fillRect(pageX + 2, pageY + 2, pw, ph);
 
-    // Page label tag
-    ctx.fillStyle = '#0284c7';
-    ctx.font = '10px monospace';
-    ctx.setLineDash([]);
-    ctx.fillText(
-      `${pageSetup.paper_size} (${pageSetup.orientation}) - 100%`,
-      pageX + 8,
-      pageY - 6
-    );
+        // Page boundary (outer paper edge)
+        ctx.strokeStyle = '#38bdf8'; // Sky blue border
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(pageX, pageY, pw, ph);
+
+        // Printable margin boundary (inner dashed area)
+        ctx.strokeStyle = '#94a3b8'; // Slate dashed margin
+        ctx.lineWidth = 0.8;
+        ctx.setLineDash([3, 3]);
+        ctx.strokeRect(pageX + ml, pageY + mt, Math.max(0, pw - ml - mr), Math.max(0, ph - mt - mb));
+
+        // Corner crop marks (裁切十字线)
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 1.0;
+        ctx.setLineDash([]);
+        const cropLen = 8 * zoom;
+        // Top-left
+        ctx.beginPath();
+        ctx.moveTo(pageX - cropLen, pageY); ctx.lineTo(pageX, pageY);
+        ctx.moveTo(pageX, pageY - cropLen); ctx.lineTo(pageX, pageY);
+        // Top-right
+        ctx.moveTo(pageX + pw, pageY); ctx.lineTo(pageX + pw + cropLen, pageY);
+        ctx.moveTo(pageX + pw, pageY - cropLen); ctx.lineTo(pageX + pw, pageY);
+        // Bottom-left
+        ctx.moveTo(pageX - cropLen, pageY + ph); ctx.lineTo(pageX, pageY + ph);
+        ctx.moveTo(pageX, pageY + ph); ctx.lineTo(pageX, pageY + ph + cropLen);
+        // Bottom-right
+        ctx.moveTo(pageX + pw, pageY + ph); ctx.lineTo(pageX + pw + cropLen, pageY + ph);
+        ctx.moveTo(pageX + pw, pageY + ph); ctx.lineTo(pageX + pw, pageY + ph + cropLen);
+        ctx.stroke();
+
+        // Page label badge
+        ctx.fillStyle = '#0284c7';
+        ctx.font = '10px monospace';
+        const labelText = totalPages > 1
+          ? `Page ${pageNum} of ${totalPages} - ${pageSetup.paper_size} (${pageSetup.orientation})`
+          : `${pageSetup.paper_size} (${pageSetup.orientation}) - ${pageSetup.scale_percent}%`;
+        ctx.fillText(labelText, pageX + ml + 4, pageY + mt - 4);
+      }
+    }
+
     ctx.restore();
   }
 

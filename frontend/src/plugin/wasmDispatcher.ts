@@ -22,8 +22,16 @@ const ACTION_MAPPING: Record<string, string> = {
   new: 'file.new',
   open: 'file.open',
   save: 'file.save',
-  save_as: 'file.save',
+  save_as: 'file.save_as',
   save_all: 'file.save_all',
+  sample_aspirin_synthesis: 'file.sample_aspirin_synthesis',
+  sample_penicillin_g: 'file.sample_penicillin_g',
+  sample_paclitaxel: 'file.sample_paclitaxel',
+  sample_caffeine: 'file.sample_caffeine',
+  sample_cholesterol: 'file.sample_cholesterol',
+  sample_graphene: 'file.sample_graphene',
+  sample_glucose: 'file.sample_glucose',
+  sample_quinine: 'file.sample_quinine',
   page_setup: 'file.page_setup',
   template_acs: 'file.template_acs',
   template_nature: 'file.template_nature',
@@ -32,14 +40,22 @@ const ACTION_MAPPING: Record<string, string> = {
   template_dark: 'file.template_dark',
   template_slide: 'file.template_slide',
   template_reaction: 'file.template_reaction',
+  template_science_of_synthesis: 'file.template_science_of_synthesis',
+  template_synlett: 'file.template_synlett',
+  template_a4: 'file.template_a4',
+  template_terminal_carbons: 'file.template_terminal_carbons',
   apply_style_acs: 'file.apply_style_acs',
   apply_style_nature: 'file.apply_style_nature',
   apply_style_rsc: 'file.apply_style_rsc',
   apply_style_wiley: 'file.apply_style_wiley',
   apply_style_dark: 'file.apply_style_dark',
   apply_style_slide: 'file.apply_style_slide',
+  apply_style_science_of_synthesis: 'file.apply_style_science_of_synthesis',
+  apply_style_synlett: 'file.apply_style_synlett',
+  apply_style_terminal_carbons: 'file.apply_style_terminal_carbons',
   doc_settings: 'file.document_settings',
   doc_properties: 'file.document_properties',
+  clear_annotations: 'file.document_annotations',
   clear_recent: 'file.clear_recent',
   revert: 'file.revert',
   print: 'file.print',
@@ -52,12 +68,12 @@ const ACTION_MAPPING: Record<string, string> = {
   import_mol: 'file.import_mol',
   export_smiles: 'file.export_smiles',
   export_cdxml: 'file.export_cdxml',
-  export_cdx: 'file.export_cdxml',
-  export_xcdx: 'file.export_cdxml',
+  export_cdx: 'file.export_cdx',
+  export_xcdx: 'file.export_xcdx',
   export_mol: 'file.export_mol',
   export_svg: 'file.export_svg',
   export_png: 'file.export_png',
-  export_pdf: 'file.export_svg',
+  export_pdf: 'file.export_pdf',
 
   // Edit
   undo: 'edit.undo',
@@ -499,6 +515,23 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
       window.dispatchEvent(new CustomEvent('chemdraw-open-clipboard-modal'));
     } else if (commandId === 'edit.clear_canvas') {
       documentStore.clearCurrentCanvas();
+    } else if (commandId === 'file.new') {
+      documentStore.createNewDocument();
+    } else if (commandId === 'file.open') {
+      documentStore.openFileDialog();
+    } else if (commandId === 'file.save') {
+      if (documentStore.activeDoc?.filePath) {
+        documentStore.saveCurrentFile();
+      } else {
+        documentStore.saveCurrentFileAs();
+      }
+    } else if (commandId === 'file.save_as') {
+      documentStore.saveCurrentFileAs();
+    } else if (commandId === 'file.save_all') {
+      documentStore.saveAllDocuments();
+    } else if (commandId.startsWith('file.sample_')) {
+      const sampleId = commandId.replace('file.sample_', '');
+      documentStore.openSampleDocument(sampleId);
     } else if (commandId === 'file.page_setup') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-page-setup'));
     } else if (commandId === 'file.document_settings') {
@@ -514,17 +547,23 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     } else if (commandId === 'file.clear_recent') {
       documentStore.clearRecentDocuments();
     } else if (commandId === 'file.apply_style_acs') {
-      documentStore.applyJournalPreset('ACS1996');
+      documentStore.applyJournalPreset('ACS1996', undefined, true);
     } else if (commandId === 'file.apply_style_nature') {
-      documentStore.applyJournalPreset('Nature');
+      documentStore.applyJournalPreset('Nature', undefined, true);
     } else if (commandId === 'file.apply_style_rsc') {
-      documentStore.applyJournalPreset('RSC');
+      documentStore.applyJournalPreset('RSC', undefined, true);
     } else if (commandId === 'file.apply_style_wiley') {
-      documentStore.applyJournalPreset('Wiley');
+      documentStore.applyJournalPreset('Wiley', undefined, true);
+    } else if (commandId === 'file.apply_style_science_of_synthesis') {
+      documentStore.applyJournalPreset('ScienceOfSynthesis', undefined, true);
+    } else if (commandId === 'file.apply_style_synlett') {
+      documentStore.applyJournalPreset('SynthesisSynlett', undefined, true);
     } else if (commandId === 'file.apply_style_dark') {
-      documentStore.applyJournalPreset('DarkMode');
+      documentStore.applyJournalPreset('DarkMode', undefined, false);
     } else if (commandId === 'file.apply_style_slide') {
-      documentStore.applyJournalPreset('Slide');
+      documentStore.applyJournalPreset('Slide', undefined, true);
+    } else if (commandId === 'file.apply_style_terminal_carbons') {
+      documentStore.applyJournalPreset('ShowTerminalCarbons', undefined, false);
     } else if (commandId === 'file.template_acs') {
       documentStore.createNewDocumentFromPreset('ACS1996', 'ACS-Document');
     } else if (commandId === 'file.template_nature') {
@@ -533,10 +572,18 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
       documentStore.createNewDocumentFromPreset('RSC', 'RSC-Document');
     } else if (commandId === 'file.template_wiley') {
       documentStore.createNewDocumentFromPreset('Wiley', 'Wiley-Document');
+    } else if (commandId === 'file.template_science_of_synthesis') {
+      documentStore.createNewDocumentFromPreset('ScienceOfSynthesis', 'Science-Synthesis');
+    } else if (commandId === 'file.template_synlett') {
+      documentStore.createNewDocumentFromPreset('SynthesisSynlett', 'Synlett-Document');
     } else if (commandId === 'file.template_dark') {
       documentStore.createNewDocumentFromPreset('DarkMode', 'Dark-Canvas');
     } else if (commandId === 'file.template_slide') {
       documentStore.createNewDocumentFromPreset('Slide', 'Slide-Presentation');
+    } else if (commandId === 'file.template_a4') {
+      documentStore.createNewDocumentFromPreset('A4', 'A4-Document');
+    } else if (commandId === 'file.template_terminal_carbons') {
+      documentStore.createNewDocumentFromPreset('ShowTerminalCarbons', 'Terminal-Carbons');
     } else if (commandId === 'file.template_reaction') {
       documentStore.createNewDocumentFromPreset('ACS1996', 'Synthetic-Sheet');
     } else if (commandId === 'file.export_cdxml') {
@@ -547,6 +594,12 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
       documentStore.exportAndSave('svg');
     } else if (commandId === 'file.export_png') {
       documentStore.exportAndSave('png');
+    } else if (commandId === 'file.export_pdf') {
+      documentStore.exportAndSave('pdf');
+    } else if (commandId === 'file.export_cdx') {
+      documentStore.exportAndSave('cdx');
+    } else if (commandId === 'file.export_xcdx') {
+      documentStore.exportAndSave('xcdx');
     } else if (commandId === 'struct.atom_properties') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-atom-properties'));
     } else if (commandId === 'struct.bond_properties') {

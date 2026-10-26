@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { X, Printer, Layout, Check } from 'lucide-react';
+import { X, Printer, Layout, Check, Grid } from 'lucide-react';
 import { useDocumentStore } from '@/store';
-import type { PageSetupConfig, PaperSize, PageOrientation } from '@/types/chem';
+import type { PageSetupConfig, PaperSize } from '@/types/chem';
 
 export const PageSetupModal: React.FC = () => {
   const store = useDocumentStore();
@@ -51,7 +51,7 @@ export const PageSetupModal: React.FC = () => {
         </div>
 
         {/* Content Body */}
-        <div className="p-5 space-y-4 text-xs text-slate-700">
+        <div className="p-5 space-y-4 text-xs text-slate-700 max-h-[75vh] overflow-y-auto">
           {/* Paper Size */}
           <div>
             <label className="block font-semibold text-slate-800 mb-1.5">纸张幅面与标准规范 (Paper Size):</label>
@@ -59,7 +59,7 @@ export const PageSetupModal: React.FC = () => {
               {[
                 { id: 'A4' as PaperSize, label: 'ISO A4 标准纸张', desc: '210 × 297 mm (国际通用)' },
                 { id: 'Letter' as PaperSize, label: 'US Letter 标准纸张', desc: '8.5 × 11 in (北美标准)' },
-                { id: 'A3' as PaperSize, label: 'ISO A3 大幅面', desc: '297 × 420 mm (大展板)' },
+                { id: 'A3' as PaperSize, label: 'ISO A3 大幅面', desc: '297 × 420 mm (展板/大图)' },
                 { id: 'B5' as PaperSize, label: 'JIS B5 论文集', desc: '182 × 257 mm' },
               ].map(item => (
                 <button
@@ -109,32 +109,62 @@ export const PageSetupModal: React.FC = () => {
             <div>
               <label className="block font-semibold text-slate-800 mb-1.5">页边距 (Margins, mm):</label>
               <div className="grid grid-cols-2 gap-1.5">
-                <input
-                  type="number"
-                  value={form.margins.top_mm}
-                  onChange={e =>
-                    setForm({
-                      ...form,
-                      margins: { ...form.margins, top_mm: parseFloat(e.target.value) || 20, bottom_mm: parseFloat(e.target.value) || 20 },
-                    })
-                  }
-                  className="px-2 py-1 border rounded text-xs"
-                  placeholder="上下边距"
-                  title="上下边距 (mm)"
-                />
-                <input
-                  type="number"
-                  value={form.margins.left_mm}
-                  onChange={e =>
-                    setForm({
-                      ...form,
-                      margins: { ...form.margins, left_mm: parseFloat(e.target.value) || 20, right_mm: parseFloat(e.target.value) || 20 },
-                    })
-                  }
-                  className="px-2 py-1 border rounded text-xs"
-                  placeholder="左右边距"
-                  title="左右边距 (mm)"
-                />
+                <div className="flex items-center gap-1 border border-slate-200 rounded px-1.5 py-0.5 bg-slate-50/50">
+                  <span className="text-[10px] text-slate-400">上</span>
+                  <input
+                    type="number"
+                    value={form.margins?.top_mm ?? 20}
+                    onChange={e =>
+                      setForm({
+                        ...form,
+                        margins: { ...form.margins, top_mm: parseFloat(e.target.value) || 0 },
+                      })
+                    }
+                    className="w-full bg-transparent text-xs text-slate-700 outline-hidden"
+                  />
+                </div>
+                <div className="flex items-center gap-1 border border-slate-200 rounded px-1.5 py-0.5 bg-slate-50/50">
+                  <span className="text-[10px] text-slate-400">下</span>
+                  <input
+                    type="number"
+                    value={form.margins?.bottom_mm ?? 20}
+                    onChange={e =>
+                      setForm({
+                        ...form,
+                        margins: { ...form.margins, bottom_mm: parseFloat(e.target.value) || 0 },
+                      })
+                    }
+                    className="w-full bg-transparent text-xs text-slate-700 outline-hidden"
+                  />
+                </div>
+                <div className="flex items-center gap-1 border border-slate-200 rounded px-1.5 py-0.5 bg-slate-50/50">
+                  <span className="text-[10px] text-slate-400">左</span>
+                  <input
+                    type="number"
+                    value={form.margins?.left_mm ?? 20}
+                    onChange={e =>
+                      setForm({
+                        ...form,
+                        margins: { ...form.margins, left_mm: parseFloat(e.target.value) || 0 },
+                      })
+                    }
+                    className="w-full bg-transparent text-xs text-slate-700 outline-hidden"
+                  />
+                </div>
+                <div className="flex items-center gap-1 border border-slate-200 rounded px-1.5 py-0.5 bg-slate-50/50">
+                  <span className="text-[10px] text-slate-400">右</span>
+                  <input
+                    type="number"
+                    value={form.margins?.right_mm ?? 20}
+                    onChange={e =>
+                      setForm({
+                        ...form,
+                        margins: { ...form.margins, right_mm: parseFloat(e.target.value) || 0 },
+                      })
+                    }
+                    className="w-full bg-transparent text-xs text-slate-700 outline-hidden"
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -173,6 +203,47 @@ export const PageSetupModal: React.FC = () => {
             </div>
           </div>
 
+          {/* Poster Tiling (海报分块拼印) */}
+          <div className="p-3 bg-slate-50/80 rounded-lg border border-slate-200/80 space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 font-semibold text-slate-800 text-xs">
+                <Grid className="w-3.5 h-3.5 text-sky-600" />
+                <span>海报分块拼印 (Poster Tiling):</span>
+              </div>
+              <span className="text-[10px] text-slate-500">
+                共 {(form.tiles_across || 1) * (form.tiles_down || 1)} 页拼接
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-600">横向页数 (Across):</span>
+                <select
+                  value={form.tiles_across || 1}
+                  onChange={e => setForm({ ...form, tiles_across: parseInt(e.target.value) || 1, show_page_boundary: true })}
+                  className="px-2 py-1 border border-slate-200 rounded text-xs bg-white"
+                >
+                  <option value={1}>1 页宽</option>
+                  <option value={2}>2 页宽 (拼印)</option>
+                  <option value={3}>3 页宽 (海报)</option>
+                  <option value={4}>4 页宽 (展板)</option>
+                </select>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-600">纵向页数 (Down):</span>
+                <select
+                  value={form.tiles_down || 1}
+                  onChange={e => setForm({ ...form, tiles_down: parseInt(e.target.value) || 1, show_page_boundary: true })}
+                  className="px-2 py-1 border border-slate-200 rounded text-xs bg-white"
+                >
+                  <option value={1}>1 页高</option>
+                  <option value={2}>2 页高 (拼印)</option>
+                  <option value={3}>3 页高 (海报)</option>
+                  <option value={4}>4 页高 (展板)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           {/* Toggles */}
           <div className="pt-2 border-t border-slate-100 space-y-2">
             <label className="flex items-center gap-2 cursor-pointer">
@@ -182,7 +253,7 @@ export const PageSetupModal: React.FC = () => {
                 onChange={e => setForm({ ...form, show_page_boundary: e.target.checked })}
                 className="rounded text-sky-600 focus:ring-sky-500 cursor-pointer"
               />
-              <span>在画布中渲染打印安全边框 (Show Page Boundary)</span>
+              <span>在画布中渲染打印安全边框与十字裁切标 (Show Page Boundary)</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer">
               <input

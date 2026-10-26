@@ -34,7 +34,10 @@ import {
   dbListSessionDrafts,
   dbRemoveSessionDraft,
   dbClearRecentDocuments,
+  dbListRecentDocuments,
+  type DocumentIndexRecord,
 } from '../api';
+import { getChemicalSampleById } from '../plugin/samples/chemicalSamples';
 
 export interface DocumentItem {
   id: string;
@@ -119,6 +122,9 @@ export class DocumentManager {
   public isDocumentPropertiesOpen = false;
   public isPageSetupOpen = false;
 
+  // Recent documents
+  public recentDocuments: DocumentIndexRecord[] = [];
+
   // Workspace filesystem state
   public workspaceNode: WorkspaceNode | null = null;
   public workspaceName: string = '';
@@ -127,6 +133,7 @@ export class DocumentManager {
     this.documents.clear();
     this.activeDocId = '';
     this.createNewDocument();
+    this.refreshRecentDocuments();
     if (typeof window !== 'undefined') {
       window.addEventListener('beforeunload', () => {
         if (this.activeDoc && this.activeDoc.isDirty) {
@@ -1417,6 +1424,7 @@ export class DocumentManager {
         current.history = [loaded.molecule];
         current.historyIndex = 0;
         current.isDirty = false;
+        this.addRecentFileRecord(loaded.file_path, loaded.file_name, loaded.format, loaded.molecule);
         this.notify();
         window.dispatchEvent(new CustomEvent('chemdraw-update-tab-title', {
           detail: { id: current.id, title: loaded.file_name }
@@ -1436,6 +1444,7 @@ export class DocumentManager {
       this.documents.set(newId, newDoc);
       this.activeDocId = newId;
       this.recordDocHistory(newId);
+      this.addRecentFileRecord(loaded.file_path, loaded.file_name, loaded.format, loaded.molecule);
       this.notify();
       window.dispatchEvent(new CustomEvent('chemdraw-open-tab', {
         detail: { id: newId, title: newDoc.fileName }
@@ -1480,6 +1489,7 @@ export class DocumentManager {
       await saveChemicalFile(doc.filePath, doc.molecule, ext);
       doc.isDirty = false;
       this.flushSessionDraft(doc);
+      this.addRecentFileRecord(doc.filePath, doc.fileName, ext, doc.molecule);
       this.notify();
       window.dispatchEvent(
         new CustomEvent('chemdraw-file-saved', {
@@ -1523,6 +1533,7 @@ export class DocumentManager {
         doc.format = chosenExt;
         doc.isDirty = false;
         this.flushSessionDraft(doc);
+        this.addRecentFileRecord(chosenPath, fileName, chosenExt, doc.molecule);
         this.notify();
         window.dispatchEvent(
           new CustomEvent('chemdraw-update-tab-title', {
@@ -1615,55 +1626,163 @@ export class DocumentManager {
     window.dispatchEvent(new CustomEvent('chemdraw-style-changed', { detail: { docId: doc.id, style: doc.style } }));
   }
 
-  public applyJournalPreset(preset: JournalPreset, docId?: string) {
+  public applyJournalPreset(preset: JournalPreset, docId?: string, scaleCoordinates: boolean = false) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
+    const oldBondLen = doc.style?.bond_length || 42.0;
     const style: ChemicalStyle = { ...doc.style, preset };
+
     if (preset === 'ACS1996') {
       style.bond_length = 42.0;
       style.bond_stroke_width = 1.8;
       style.bold_width = 5.5;
       style.atom_font_size = 11.5;
       style.double_bond_spacing = 4.8;
+      style.hash_spacing = 3.0;
+      style.atom_label_margin = 9.5;
+      style.chain_angle_deg = 120.0;
+      style.show_terminal_carbons = false;
       style.bg_color = '#ffffff';
       style.fg_color = '#0f172a';
-    } else if (preset === 'RSC') {
-      style.bond_length = 50.0;
-      style.bond_stroke_width = 1.8;
-      style.bold_width = 5.5;
-      style.atom_font_size = 10.0;
-      style.double_bond_spacing = 5.2;
-      style.bg_color = '#ffffff';
-      style.fg_color = '#0f172a';
-    } else if (preset === 'Wiley') {
-      style.bond_length = 48.0;
-      style.bond_stroke_width = 1.8;
-      style.bold_width = 5.5;
-      style.atom_font_size = 11.0;
-      style.double_bond_spacing = 5.0;
-      style.bg_color = '#ffffff';
-      style.fg_color = '#0f172a';
+      style.atom_font_family = 'Arial';
+      style.caption_font_family = 'Times New Roman';
     } else if (preset === 'Nature') {
       style.bond_length = 44.0;
       style.bond_stroke_width = 1.6;
       style.bold_width = 5.0;
       style.atom_font_size = 9.5;
       style.double_bond_spacing = 4.5;
+      style.hash_spacing = 2.8;
+      style.atom_label_margin = 8.0;
+      style.chain_angle_deg = 120.0;
+      style.show_terminal_carbons = false;
       style.bg_color = '#ffffff';
       style.fg_color = '#0f172a';
+      style.atom_font_family = 'Helvetica';
+      style.caption_font_family = 'Helvetica';
+    } else if (preset === 'RSC') {
+      style.bond_length = 50.0;
+      style.bond_stroke_width = 1.8;
+      style.bold_width = 5.5;
+      style.atom_font_size = 10.0;
+      style.double_bond_spacing = 5.2;
+      style.hash_spacing = 3.2;
+      style.atom_label_margin = 8.5;
+      style.chain_angle_deg = 120.0;
+      style.show_terminal_carbons = false;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+      style.atom_font_family = 'Arial';
+      style.caption_font_family = 'Times New Roman';
+    } else if (preset === 'Wiley') {
+      style.bond_length = 48.0;
+      style.bond_stroke_width = 1.8;
+      style.bold_width = 5.5;
+      style.atom_font_size = 11.0;
+      style.double_bond_spacing = 5.0;
+      style.hash_spacing = 3.0;
+      style.atom_label_margin = 9.0;
+      style.chain_angle_deg = 120.0;
+      style.show_terminal_carbons = false;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+      style.atom_font_family = 'Arial';
+      style.caption_font_family = 'Arial';
+    } else if (preset === 'ScienceOfSynthesis') {
+      style.bond_length = 48.0;
+      style.bond_stroke_width = 1.5;
+      style.bold_width = 4.8;
+      style.atom_font_size = 9.5;
+      style.double_bond_spacing = 4.8;
+      style.hash_spacing = 2.8;
+      style.atom_label_margin = 8.5;
+      style.chain_angle_deg = 120.0;
+      style.show_terminal_carbons = false;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+      style.atom_font_family = 'Helvetica';
+      style.caption_font_family = 'Times New Roman';
+    } else if (preset === 'SynthesisSynlett') {
+      style.bond_length = 45.0;
+      style.bond_stroke_width = 1.6;
+      style.bold_width = 5.0;
+      style.atom_font_size = 9.5;
+      style.double_bond_spacing = 4.6;
+      style.hash_spacing = 2.8;
+      style.atom_label_margin = 8.0;
+      style.chain_angle_deg = 120.0;
+      style.show_terminal_carbons = false;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+      style.atom_font_family = 'Arial';
+      style.caption_font_family = 'Arial';
+    } else if (preset === 'DarkMode') {
+      style.bg_color = '#1e293b';
+      style.fg_color = '#f8fafc';
     } else if (preset === 'Slide') {
       style.bond_length = 56.0;
       style.bond_stroke_width = 2.8;
       style.bold_width = 7.5;
       style.atom_font_size = 14.0;
       style.double_bond_spacing = 6.5;
+      style.hash_spacing = 4.0;
+      style.atom_label_margin = 12.0;
+      style.chain_angle_deg = 120.0;
+      style.show_terminal_carbons = false;
       style.bg_color = '#ffffff';
       style.fg_color = '#0f172a';
-    } else if (preset === 'DarkMode') {
-      style.bg_color = '#1e293b';
-      style.fg_color = '#f8fafc';
+      style.atom_font_family = 'Arial';
+      style.caption_font_family = 'Arial';
+    } else if (preset === 'A4') {
+      style.bond_length = 42.0;
+      style.bond_stroke_width = 1.8;
+      style.bold_width = 5.5;
+      style.atom_font_size = 11.5;
+      style.double_bond_spacing = 4.8;
+      style.hash_spacing = 3.0;
+      style.atom_label_margin = 9.5;
+      style.chain_angle_deg = 120.0;
+      style.show_terminal_carbons = false;
+      style.bg_color = '#ffffff';
+      style.fg_color = '#0f172a';
+      doc.pageSetup = { ...doc.pageSetup, paper_size: 'A4', orientation: 'Portrait', show_page_boundary: true };
+    } else if (preset === 'ShowTerminalCarbons') {
+      style.bond_length = 42.0;
+      style.show_terminal_carbons = true;
     }
+
     doc.style = style;
+
+    // Scale coordinates if requested
+    if (scaleCoordinates && doc.molecule.atoms.length > 0 && Math.abs(style.bond_length - oldBondLen) > 0.5) {
+      const ratio = style.bond_length / oldBondLen;
+      let sumX = 0;
+      let sumY = 0;
+      const count = doc.molecule.atoms.length;
+      for (const a of doc.molecule.atoms) {
+        sumX += a.pos[0];
+        sumY += a.pos[1];
+      }
+      const cx = sumX / count;
+      const cy = sumY / count;
+      for (const a of doc.molecule.atoms) {
+        a.pos = [cx + (a.pos[0] - cx) * ratio, cy + (a.pos[1] - cy) * ratio];
+      }
+      if (doc.molecule.arrows) {
+        for (const arr of doc.molecule.arrows) {
+          arr.start_pos = [cx + (arr.start_pos[0] - cx) * ratio, cy + (arr.start_pos[1] - cy) * ratio];
+          arr.end_pos = [cx + (arr.end_pos[0] - cx) * ratio, cy + (arr.end_pos[1] - cy) * ratio];
+        }
+      }
+      if (doc.molecule.texts) {
+        for (const txt of doc.molecule.texts) {
+          txt.pos = [cx + (txt.pos[0] - cx) * ratio, cy + (txt.pos[1] - cy) * ratio];
+        }
+      }
+      doc.isDirty = true;
+      this.recordDocHistory(doc.id);
+    }
+
     this.notify();
     window.dispatchEvent(new CustomEvent('chemdraw-style-changed', { detail: { docId: doc.id, style: doc.style } }));
   }
@@ -1685,14 +1804,14 @@ export class DocumentManager {
   public createNewDocumentFromPreset(preset: JournalPreset, templateName?: string, mol?: Molecule): string {
     this.untitledCounter++;
     const id = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const baseName = templateName ? `${templateName}-${this.untitledCounter}.cdxml` : `未命名-${this.untitledCounter}.cdxml`;
+    const baseName = templateName ? (templateName.endsWith('.cdxml') ? templateName : `${templateName}.cdxml`) : `未命名-${this.untitledCounter}.cdxml`;
     const newDoc = this.createDefaultDoc(id, baseName);
     this.documents.set(id, newDoc);
     this.activeDocId = id;
     this.applyJournalPreset(preset, id);
     if (mol) {
-      newDoc.molecule = mol;
-      newDoc.history = [mol];
+      newDoc.molecule = JSON.parse(JSON.stringify(mol));
+      newDoc.history = [JSON.parse(JSON.stringify(mol))];
     }
     this.recordDocHistory(id);
     this.notify();
@@ -1702,9 +1821,40 @@ export class DocumentManager {
     return id;
   }
 
+  public openSampleDocument(sampleId: string): string | null {
+    const sample = getChemicalSampleById(sampleId);
+    if (!sample) return null;
+    const docId = this.createNewDocumentFromPreset('ACS1996', sample.name, sample.molecule);
+    this.fitToScreen(docId);
+    return docId;
+  }
+
+  public async saveAllDocuments(): Promise<number> {
+    let savedCount = 0;
+    for (const doc of this.documents.values()) {
+      if (doc.isDirty) {
+        if (doc.filePath) {
+          const ok = await this.saveCurrentFile(doc.id);
+          if (ok) savedCount++;
+        } else {
+          this.setActiveDocument(doc.id);
+          const ok = await this.saveCurrentFileAs(undefined, doc.id);
+          if (ok) savedCount++;
+        }
+      }
+    }
+    if (savedCount > 0) {
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-toast', { detail: { message: `已保存全部 ${savedCount} 份画稿` } })
+      );
+    }
+    return savedCount;
+  }
+
   public async revertToInitial(docId?: string): Promise<boolean> {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return false;
+    let reverted = false;
     if (doc.filePath) {
       try {
         const loaded = await readChemicalFile(doc.filePath);
@@ -1712,17 +1862,28 @@ export class DocumentManager {
         doc.history = [loaded.molecule];
         doc.historyIndex = 0;
         doc.isDirty = false;
-        this.notify();
-        return true;
+        reverted = true;
       } catch (e) {
         console.error('Failed to revert from file:', e);
       }
     }
-    if (doc.history.length > 0) {
+    if (!reverted && doc.history.length > 0) {
       doc.molecule = JSON.parse(JSON.stringify(doc.history[0]));
       doc.historyIndex = 0;
       doc.isDirty = false;
+      reverted = true;
+    }
+    if (reverted) {
+      doc.selectedAtomIds.clear();
+      doc.selectedBondIds.clear();
+      doc.selectedArrowIds.clear();
+      doc.selectedBracketIds.clear();
+      doc.selectedTextIds.clear();
+      doc.selectedShapeIds.clear();
       this.notify();
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-toast', { detail: { message: '已恢复至原始版本 (Reverted to Saved)' } })
+      );
       return true;
     }
     return false;
@@ -1736,12 +1897,69 @@ export class DocumentManager {
     doc.isDirty = true;
     this.recordDocHistory(doc.id);
     this.notify();
+    window.dispatchEvent(
+      new CustomEvent('chemdraw-toast', { detail: { message: '已清除文档全部批注与文本标注' } })
+    );
+  }
+
+  public async refreshRecentDocuments(): Promise<DocumentIndexRecord[]> {
+    try {
+      let recs: DocumentIndexRecord[] = [];
+      if (isTauri) {
+        recs = await dbListRecentDocuments(15);
+      }
+      if (!recs || recs.length === 0) {
+        const local = localStorage.getItem('chemdraw_recent_files');
+        if (local) {
+          try {
+            recs = JSON.parse(local);
+          } catch {}
+        }
+      }
+      this.recentDocuments = recs || [];
+      this.notify();
+      window.dispatchEvent(new CustomEvent('chemdraw-recent-updated', { detail: this.recentDocuments }));
+      return this.recentDocuments;
+    } catch (err) {
+      console.warn('Failed to refresh recent documents:', err);
+      return this.recentDocuments;
+    }
+  }
+
+  private addRecentFileRecord(filePath: string, fileName: string, format: string, mol: Molecule) {
+    const rec: DocumentIndexRecord = {
+      id: `doc_${filePath.replace(/[/\\ .]/g, '_')}`,
+      file_path: filePath,
+      file_name: fileName,
+      file_format: format,
+      file_hash: `${Date.now()}`,
+      atom_count: mol.atoms.length,
+      bond_count: mol.bonds.length,
+      updated_at: Math.floor(Date.now() / 1000),
+    };
+    try {
+      const local = localStorage.getItem('chemdraw_recent_files');
+      let list: DocumentIndexRecord[] = local ? JSON.parse(local) : [];
+      list = list.filter(item => item.file_path !== filePath);
+      list.unshift(rec);
+      if (list.length > 20) list = list.slice(0, 20);
+      localStorage.setItem('chemdraw_recent_files', JSON.stringify(list));
+    } catch {}
+    this.refreshRecentDocuments();
   }
 
   public async clearRecentDocuments(): Promise<void> {
-    await dbClearRecentDocuments();
-    window.dispatchEvent(new CustomEvent('chemdraw-recent-cleared'));
+    try {
+      await dbClearRecentDocuments();
+    } catch (e) {
+      console.warn('dbClearRecentDocuments failed:', e);
+    }
+    try {
+      localStorage.removeItem('chemdraw_recent_files');
+    } catch {}
+    this.recentDocuments = [];
     this.notify();
+    window.dispatchEvent(new CustomEvent('chemdraw-recent-cleared'));
   }
 
   public async openRecentDocument(filePath: string): Promise<DocumentItem | null> {

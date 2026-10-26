@@ -340,11 +340,15 @@ export interface SnapResult {
 
 export type JournalPreset =
   | 'ACS1996'
+  | 'Nature'
   | 'RSC'
   | 'Wiley'
-  | 'Nature'
+  | 'ScienceOfSynthesis'
+  | 'SynthesisSynlett'
   | 'DarkMode'
   | 'Slide'
+  | 'A4'
+  | 'ShowTerminalCarbons'
   | 'Custom';
 
 export interface ChemicalStyle {
@@ -362,6 +366,9 @@ export interface ChemicalStyle {
   show_stereochemistry: boolean;
   bg_color: string;
   fg_color: string;
+  atom_font_family?: string;
+  caption_font_family?: string;
+  caption_font_size?: number;
 }
 
 export const DEFAULT_CHEMICAL_STYLE: ChemicalStyle = {

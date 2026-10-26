@@ -7,6 +7,7 @@ export const DocumentSettingsModal: React.FC = () => {
   const store = useDocumentStore();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'geometry' | 'labels' | 'indicators' | 'colors'>('geometry');
+  const [scaleCoordinates, setScaleCoordinates] = useState(true);
 
   const [form, setForm] = useState<ChemicalStyle>(() => ({ ...store.currentStyle }));
 
@@ -78,6 +79,42 @@ export const DocumentSettingsModal: React.FC = () => {
       next.chain_angle_deg = 120.0;
       next.bg_color = '#ffffff';
       next.fg_color = '#0f172a';
+    } else if (preset === 'ScienceOfSynthesis') {
+      next.bond_length = 48.0;
+      next.bond_stroke_width = 1.5;
+      next.bold_width = 4.8;
+      next.atom_font_size = 9.5;
+      next.double_bond_spacing = 4.8;
+      next.hash_spacing = 2.8;
+      next.atom_label_margin = 8.5;
+      next.chain_angle_deg = 120.0;
+      next.bg_color = '#ffffff';
+      next.fg_color = '#0f172a';
+    } else if (preset === 'SynthesisSynlett') {
+      next.bond_length = 45.0;
+      next.bond_stroke_width = 1.6;
+      next.bold_width = 5.0;
+      next.atom_font_size = 9.5;
+      next.double_bond_spacing = 4.6;
+      next.hash_spacing = 2.8;
+      next.atom_label_margin = 8.0;
+      next.chain_angle_deg = 120.0;
+      next.bg_color = '#ffffff';
+      next.fg_color = '#0f172a';
+    } else if (preset === 'A4') {
+      next.bond_length = 42.0;
+      next.bond_stroke_width = 1.8;
+      next.bold_width = 5.5;
+      next.atom_font_size = 11.5;
+      next.double_bond_spacing = 4.8;
+      next.hash_spacing = 3.0;
+      next.atom_label_margin = 9.5;
+      next.chain_angle_deg = 120.0;
+      next.bg_color = '#ffffff';
+      next.fg_color = '#0f172a';
+    } else if (preset === 'ShowTerminalCarbons') {
+      next.bond_length = 42.0;
+      next.show_terminal_carbons = true;
     } else if (preset === 'DarkMode') {
       next.bg_color = '#1e293b';
       next.fg_color = '#f8fafc';
@@ -86,6 +123,7 @@ export const DocumentSettingsModal: React.FC = () => {
   };
 
   const handleApply = () => {
+    store.applyJournalPreset(form.preset, undefined, scaleCoordinates);
     store.setDocumentStyle(form);
     setIsOpen(false);
   };
@@ -314,12 +352,15 @@ export const DocumentSettingsModal: React.FC = () => {
                 <label className="block font-medium text-slate-800 mb-1.5">期刊官方排版规范快速套用:</label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { id: 'ACS1996' as JournalPreset, label: 'ACS 1996 (JACS)', desc: '14.4pt 键长, 0.6pt 线宽' },
-                    { id: 'Nature' as JournalPreset, label: 'Nature Portfolio', desc: '15pt 键长, 紧凑排版' },
-                    { id: 'RSC' as JournalPreset, label: 'RSC Journals', desc: '18pt 键长, 英国皇家化学会' },
-                    { id: 'Wiley' as JournalPreset, label: 'Wiley Angewandte', desc: '17pt 键长, 欧化排版' },
+                    { id: 'ACS1996' as JournalPreset, label: 'ACS 1996 (JACS)', desc: '14.4pt (42px) 键长, 0.6pt 线宽' },
+                    { id: 'Nature' as JournalPreset, label: 'Nature Portfolio', desc: '15pt (44px) 键长, 紧凑排版' },
+                    { id: 'RSC' as JournalPreset, label: 'RSC Journals', desc: '18pt (50px) 键长, 英国皇家学会' },
+                    { id: 'Wiley' as JournalPreset, label: 'Wiley Angewandte', desc: '17pt (48px) 键长, 欧化规范' },
+                    { id: 'ScienceOfSynthesis' as JournalPreset, label: 'Science of Synthesis', desc: 'Thieme 有机大典规范' },
+                    { id: 'SynthesisSynlett' as JournalPreset, label: 'SYNTHESIS / SYNLETT', desc: '16pt (45px) 键长规范' },
                     { id: 'Slide' as JournalPreset, label: 'Presentation Slide', desc: '粗线条、大字体投影专用' },
                     { id: 'DarkMode' as JournalPreset, label: 'Dark Mode 深色', desc: '暗色高对比度排版' },
+                    { id: 'A4' as JournalPreset, label: 'New A4 Document', desc: '国际标准 A4 画卷规范' },
                   ].map(p => (
                     <button
                       key={p.id}
@@ -340,7 +381,16 @@ export const DocumentSettingsModal: React.FC = () => {
               <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-100">
                 <div>
                   <label className="block font-medium text-slate-800 mb-1">笔画与文字颜色 (Stroke Color):</label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3">
+            <label className="flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={scaleCoordinates}
+                onChange={e => setScaleCoordinates(e.target.checked)}
+                className="rounded text-sky-600 focus:ring-sky-500 cursor-pointer"
+              />
+              <span>按新键长等比例缩放当前分子坐标</span>
+            </label>
                     <input
                       type="color"
                       value={form.fg_color}
