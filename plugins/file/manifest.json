@@ -11,58 +11,1067 @@
   },
   "contributes": {
     "menus": [
-      { "menu_path": ["File"], "command_id": "file.new", "label": "新建画卷 (New Drawing)", "shortcut": "CommandOrControl+N", "order": 10 },
-      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_acs", "label": "ACS 1996 规范标准模板 (JACS)", "order": 20 },
-      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_nature", "label": "Nature Chemistry 期刊模板", "order": 21 },
-      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_rsc", "label": "RSC 英国皇家化学会模板", "order": 22 },
-      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_wiley", "label": "Wiley (Angewandte Chemie) 模板", "order": 23 },
-      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_science_of_synthesis", "label": "Science of Synthesis 规范模板", "order": 24 },
-      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_synlett", "label": "SYNTHESIS / SYNLETT 期刊模板", "order": 25 },
-      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_dark", "label": "Dark Mode 深色模板", "order": 26 },
-      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_slide", "label": "16:9 演示文稿幻灯片模板", "order": 27 },
-      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_a4", "label": "New A4 Document 标准画卷", "order": 28 },
-      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_terminal_carbons", "label": "Show Terminal Carbons 教学模板", "order": 29 },
-      { "menu_path": ["File", "从模板新建 (New from Template)"], "command_id": "file.template_reaction", "label": "标准有机合成路线图 (Synthetic Sheet)", "order": 30 },
-      { "menu_path": ["File"], "command_id": "file.open", "label": "打开结构文件... (Open...)", "shortcut": "CommandOrControl+O", "order": 31 },
-      { "menu_path": ["File", "打开示例图例 (Open Samples)"], "command_id": "file.sample_aspirin_synthesis", "label": "阿司匹林全合成路线 (Aspirin Total Synthesis)", "order": 32 },
-      { "menu_path": ["File", "打开示例图例 (Open Samples)"], "command_id": "file.sample_penicillin_g", "label": "青霉素 G 复杂立体中心 (Penicillin G)", "order": 33 },
-      { "menu_path": ["File", "打开示例图例 (Open Samples)"], "command_id": "file.sample_paclitaxel", "label": "紫杉醇立体结构 (Paclitaxel / Taxol)", "order": 34 },
-      { "menu_path": ["File", "打开示例图例 (Open Samples)"], "command_id": "file.sample_caffeine", "label": "咖啡因黄嘌呤生物碱 (Caffeine)", "order": 35 },
-      { "menu_path": ["File", "打开示例图例 (Open Samples)"], "command_id": "file.sample_cholesterol", "label": "胆固醇类固醇骨架 (Cholesterol)", "order": 36 },
-      { "menu_path": ["File", "打开示例图例 (Open Samples)"], "command_id": "file.sample_graphene", "label": "石墨烯六方晶格 (Graphene Sheet)", "order": 37 },
-      { "menu_path": ["File", "打开示例图例 (Open Samples)"], "command_id": "file.sample_glucose", "label": "D-吡喃葡萄糖哈沃斯环 (D-Glucopyranose)", "order": 38 },
-      { "menu_path": ["File", "打开示例图例 (Open Samples)"], "command_id": "file.sample_quinine", "label": "奎宁抗疟天然产物 (Quinine)", "order": 39 },
-      { "menu_path": ["File", "打开最近 (Open Recent)"], "command_id": "file.clear_recent", "label": "清除历史记录 (Clear Recent)", "order": 40 },
-      { "menu_path": ["File"], "command_id": "file.save", "label": "保存画卷 (Save)", "shortcut": "CommandOrControl+S", "order": 41 },
-      { "menu_path": ["File"], "command_id": "file.save_as", "label": "另存为... (Save As...)", "shortcut": "CommandOrControl+Shift+S", "order": 42 },
-      { "menu_path": ["File"], "command_id": "file.save_all", "label": "全部保存 (Save All)", "order": 43 },
-      { "menu_path": ["File"], "command_id": "file.revert", "label": "恢复未保存版本 (Revert to Saved)", "order": 44 },
-      { "menu_path": ["File", "导入化学结构 (Import)"], "command_id": "file.import_smiles", "label": "SMILES 化学字符串...", "order": 50 },
-      { "menu_path": ["File", "导入化学结构 (Import)"], "command_id": "file.import_cdxml", "label": "ChemDraw CDXML (*.cdxml)...", "order": 51 },
-      { "menu_path": ["File", "导入化学结构 (Import)"], "command_id": "file.import_cdx", "label": "ChemDraw 二进制 (*.cdx)...", "order": 52 },
-      { "menu_path": ["File", "导入化学结构 (Import)"], "command_id": "file.import_mol", "label": "MDL Molfile (*.mol)...", "order": 53 },
-      { "menu_path": ["File", "导出为 (Export As)"], "command_id": "file.export_smiles", "label": "导出为 SMILES (Copy SMILES)", "shortcut": "CommandOrControl+Shift+C", "order": 60 },
-      { "menu_path": ["File", "导出为 (Export As)"], "command_id": "file.export_cdxml", "label": "ChemDraw CDXML 交换格式 (*.cdxml)...", "order": 61 },
-      { "menu_path": ["File", "导出为 (Export As)"], "command_id": "file.export_cdx", "label": "ChemDraw 二进制 (*.cdx)...", "order": 62 },
-      { "menu_path": ["File", "导出为 (Export As)"], "command_id": "file.export_xcdx", "label": "ChemDraw-RS 复合包 (*.xcdx)...", "order": 63 },
-      { "menu_path": ["File", "导出为 (Export As)"], "command_id": "file.export_mol", "label": "MDL Molfile 格式 (*.mol)...", "order": 64 },
-      { "menu_path": ["File", "导出为 (Export As)"], "command_id": "file.export_svg", "label": "SVG 矢量图形 (*.svg)...", "order": 65 },
-      { "menu_path": ["File", "导出为 (Export As)"], "command_id": "file.export_png", "label": "高分辨率 PNG 图像 (300 DPI)...", "order": 66 },
-      { "menu_path": ["File", "导出为 (Export As)"], "command_id": "file.export_pdf", "label": "出版级排版 PDF (*.pdf)...", "order": 67 },
-      { "menu_path": ["File"], "command_id": "file.page_setup", "label": "页面排版与打印设置 (Page Setup)...", "shortcut": "CommandOrControl+Shift+P", "order": 70 },
-      { "menu_path": ["File"], "command_id": "file.print", "label": "打印画稿 (Print)...", "shortcut": "CommandOrControl+P", "order": 71 },
-      { "menu_path": ["File"], "command_id": "file.document_settings", "label": "文档绘图与排版设置 (Document Settings)...", "shortcut": "CommandOrControl+Shift+D", "order": 80 },
-      { "menu_path": ["File"], "command_id": "file.document_properties", "label": "文档属性与元数据 (Document Properties)...", "order": 81 },
-      { "menu_path": ["File"], "command_id": "file.document_annotations", "label": "清除文档批注 (Clear Annotations)", "order": 82 },
-      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_acs", "label": "ACS 1996 规范 (JACS)", "order": 90 },
-      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_nature", "label": "Nature Chemistry 标准", "order": 91 },
-      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_rsc", "label": "RSC 英国皇家化学会标准", "order": 92 },
-      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_wiley", "label": "Wiley (Angewandte Chemie) 标准", "order": 93 },
-      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_science_of_synthesis", "label": "Science of Synthesis 规范", "order": 94 },
-      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_synlett", "label": "SYNTHESIS / SYNLETT 标准", "order": 95 },
-      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_dark", "label": "Dark Mode 深色规范", "order": 96 },
-      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_slide", "label": "Presentation Slide 演示规范", "order": 97 },
-      { "menu_path": ["File", "应用期刊样式规范 (Apply Settings from)"], "command_id": "file.apply_style_terminal_carbons", "label": "Show Terminal Carbons 显式终端甲基规范", "order": 98 }
+      {
+        "menu_path": [
+          "File"
+        ],
+        "command_id": "file.new",
+        "label": "新建画卷 (New Drawing)",
+        "shortcut": "CommandOrControl+N",
+        "order": 10
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_acs",
+        "label": "ACS Document 1996 (JACS)",
+        "order": 20
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_adv_synth_catal",
+        "label": "Adv. Synth. Catal. Document",
+        "order": 21
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_dark",
+        "label": "Dark Mode (深色模式)",
+        "order": 22
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_idraw_styles",
+        "label": "I Draw Styles (现代极简)",
+        "order": 23
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_j_chin_chem_soc",
+        "label": "J. Chin. Chem. Soc. Doc (中国化学会志)",
+        "order": 24
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_j_het_chem",
+        "label": "J. Het. Chem (杂环化学)",
+        "order": 25
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_j_mol_mod_1col",
+        "label": "J. Mol. Mod. (1 Column 单栏)",
+        "order": 26
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_j_mol_mod_2col",
+        "label": "J. Mol. Mod. (2 Column 双栏)",
+        "order": 27
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_labeled_monomers",
+        "label": "Labeled Monomers (生物单体标签)",
+        "order": 28
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_nature",
+        "label": "Nature Research Document",
+        "order": 29
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_a4",
+        "label": "New A4 Document (国际标准 A4)",
+        "order": 30
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_new_document",
+        "label": "New Document (标准空白画卷)",
+        "order": 31
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_slide",
+        "label": "New Slide (演示幻灯片 16:9)",
+        "order": 32
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_phytomedicine",
+        "label": "Phytomedicine Document (植物医学)",
+        "order": 33
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_rsc_1col",
+        "label": "RSC (1 Column) Document (英国皇家化学会单栏)",
+        "order": 34
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_rsc",
+        "label": "RSC (2 Column) Document (英国皇家化学会双栏)",
+        "order": 35
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_science_of_synthesis",
+        "label": "Science of Synthesis (Thieme 合成大典)",
+        "order": 36
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_terminal_carbons",
+        "label": "Show Terminal Carbon Labels (显式末端碳)",
+        "order": 37
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_synlett",
+        "label": "SYNTHESIS, SYNLETT Document",
+        "order": 38
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_verlag_helv",
+        "label": "Verlag Helv. Chim. Acta Doc (瑞士化学会志)",
+        "order": 39
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.template_wiley",
+        "label": "Wiley Document (Angewandte Chemie)",
+        "order": 40
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.stationery_browse",
+        "label": "📂 浏览磁盘样式表... (Browse Stationery from Disk...)",
+        "order": 50
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.stationery_open_folder",
+        "label": "📁 打开样式表存储目录... (Open Stationery Folder)",
+        "order": 51
+      },
+      {
+        "menu_path": [
+          "File",
+          "从样式表新建 (New from Stationery)"
+        ],
+        "command_id": "file.stationery_refresh",
+        "label": "🔄 重新扫描磁盘样式表 (Rescan Stationery)",
+        "order": 52
+      },
+      {
+        "menu_path": [
+          "File"
+        ],
+        "command_id": "file.open",
+        "label": "打开结构文件... (Open...)",
+        "shortcut": "CommandOrControl+O",
+        "order": 60
+      },
+      {
+        "menu_path": [
+          "File",
+          "打开示例图例 (Open Samples)"
+        ],
+        "command_id": "file.sample_aspirin_synthesis",
+        "label": "阿司匹林全合成路线 (Aspirin Total Synthesis)",
+        "order": 61
+      },
+      {
+        "menu_path": [
+          "File",
+          "打开示例图例 (Open Samples)"
+        ],
+        "command_id": "file.sample_penicillin_g",
+        "label": "青霉素 G 复杂立体中心 (Penicillin G)",
+        "order": 62
+      },
+      {
+        "menu_path": [
+          "File",
+          "打开示例图例 (Open Samples)"
+        ],
+        "command_id": "file.sample_paclitaxel",
+        "label": "紫杉醇立体结构 (Paclitaxel / Taxol)",
+        "order": 63
+      },
+      {
+        "menu_path": [
+          "File",
+          "打开示例图例 (Open Samples)"
+        ],
+        "command_id": "file.sample_caffeine",
+        "label": "咖啡因黄嘌呤生物碱 (Caffeine)",
+        "order": 64
+      },
+      {
+        "menu_path": [
+          "File",
+          "打开示例图例 (Open Samples)"
+        ],
+        "command_id": "file.sample_cholesterol",
+        "label": "胆固醇类固醇骨架 (Cholesterol)",
+        "order": 65
+      },
+      {
+        "menu_path": [
+          "File",
+          "打开示例图例 (Open Samples)"
+        ],
+        "command_id": "file.sample_graphene",
+        "label": "石墨烯六方晶格 (Graphene Sheet)",
+        "order": 66
+      },
+      {
+        "menu_path": [
+          "File",
+          "打开示例图例 (Open Samples)"
+        ],
+        "command_id": "file.sample_glucose",
+        "label": "D-吡喃葡萄糖哈沃斯环 (D-Glucopyranose)",
+        "order": 67
+      },
+      {
+        "menu_path": [
+          "File",
+          "打开示例图例 (Open Samples)"
+        ],
+        "command_id": "file.sample_quinine",
+        "label": "奎宁抗疟天然产物 (Quinine)",
+        "order": 68
+      },
+      {
+        "menu_path": [
+          "File",
+          "打开最近 (Open Recent)"
+        ],
+        "command_id": "file.clear_recent",
+        "label": "清除历史记录 (Clear Recent)",
+        "order": 70
+      },
+      {
+        "menu_path": [
+          "File"
+        ],
+        "command_id": "file.save",
+        "label": "保存画卷 (Save)",
+        "shortcut": "CommandOrControl+S",
+        "order": 71
+      },
+      {
+        "menu_path": [
+          "File"
+        ],
+        "command_id": "file.save_as",
+        "label": "另存为... (Save As...)",
+        "shortcut": "CommandOrControl+Shift+S",
+        "order": 72
+      },
+      {
+        "menu_path": [
+          "File"
+        ],
+        "command_id": "file.save_all",
+        "label": "全部保存 (Save All)",
+        "order": 73
+      },
+      {
+        "menu_path": [
+          "File"
+        ],
+        "command_id": "file.revert",
+        "label": "恢复未保存版本 (Revert to Saved)",
+        "order": 74
+      },
+      {
+        "menu_path": [
+          "File",
+          "导入化学结构 (Import)"
+        ],
+        "command_id": "file.import_smiles",
+        "label": "SMILES 化学字符串...",
+        "order": 80
+      },
+      {
+        "menu_path": [
+          "File",
+          "导入化学结构 (Import)"
+        ],
+        "command_id": "file.import_cdxml",
+        "label": "ChemDraw CDXML (*.cdxml)...",
+        "order": 81
+      },
+      {
+        "menu_path": [
+          "File",
+          "导入化学结构 (Import)"
+        ],
+        "command_id": "file.import_cdx",
+        "label": "ChemDraw 二进制 (*.cdx)...",
+        "order": 82
+      },
+      {
+        "menu_path": [
+          "File",
+          "导入化学结构 (Import)"
+        ],
+        "command_id": "file.import_mol",
+        "label": "MDL Molfile (*.mol)...",
+        "order": 83
+      },
+      {
+        "menu_path": [
+          "File",
+          "导出为 (Export As)"
+        ],
+        "command_id": "file.export_smiles",
+        "label": "导出为 SMILES (Copy SMILES)",
+        "shortcut": "CommandOrControl+Shift+C",
+        "order": 90
+      },
+      {
+        "menu_path": [
+          "File",
+          "导出为 (Export As)"
+        ],
+        "command_id": "file.export_cdxml",
+        "label": "ChemDraw CDXML 交换格式 (*.cdxml)...",
+        "order": 91
+      },
+      {
+        "menu_path": [
+          "File",
+          "导出为 (Export As)"
+        ],
+        "command_id": "file.export_cdx",
+        "label": "ChemDraw 二进制 (*.cdx)...",
+        "order": 92
+      },
+      {
+        "menu_path": [
+          "File",
+          "导出为 (Export As)"
+        ],
+        "command_id": "file.export_xcdx",
+        "label": "ChemDraw-RS 复合包 (*.xcdx)...",
+        "order": 93
+      },
+      {
+        "menu_path": [
+          "File",
+          "导出为 (Export As)"
+        ],
+        "command_id": "file.export_mol",
+        "label": "MDL Molfile 格式 (*.mol)...",
+        "order": 94
+      },
+      {
+        "menu_path": [
+          "File",
+          "导出为 (Export As)"
+        ],
+        "command_id": "file.export_svg",
+        "label": "SVG 矢量图形 (*.svg)...",
+        "order": 95
+      },
+      {
+        "menu_path": [
+          "File",
+          "导出为 (Export As)"
+        ],
+        "command_id": "file.export_png",
+        "label": "高分辨率 PNG 图像 (300 DPI)...",
+        "order": 96
+      },
+      {
+        "menu_path": [
+          "File",
+          "导出为 (Export As)"
+        ],
+        "command_id": "file.export_pdf",
+        "label": "出版级排版 PDF (*.pdf)...",
+        "order": 97
+      },
+      {
+        "menu_path": [
+          "File"
+        ],
+        "command_id": "file.page_setup",
+        "label": "页面排版与打印设置 (Page Setup)...",
+        "shortcut": "CommandOrControl+Shift+P",
+        "order": 100
+      },
+      {
+        "menu_path": [
+          "File"
+        ],
+        "command_id": "file.print",
+        "label": "打印画稿 (Print)...",
+        "shortcut": "CommandOrControl+P",
+        "order": 101
+      },
+      {
+        "menu_path": [
+          "File"
+        ],
+        "command_id": "file.document_settings",
+        "label": "文档绘图与排版设置 (Document Settings)...",
+        "shortcut": "CommandOrControl+Shift+D",
+        "order": 102
+      },
+      {
+        "menu_path": [
+          "File"
+        ],
+        "command_id": "file.document_properties",
+        "label": "文档属性与元数据 (Document Properties)...",
+        "order": 103
+      },
+      {
+        "menu_path": [
+          "File"
+        ],
+        "command_id": "file.document_annotations",
+        "label": "清除文档批注 (Clear Annotations)",
+        "order": 104
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_acs",
+        "label": "ACS Document 1996 (JACS)",
+        "order": 110
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_adv_synth_catal",
+        "label": "Adv. Synth. Catal. Document",
+        "order": 111
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_dark",
+        "label": "Dark Mode (深色模式)",
+        "order": 112
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_idraw_styles",
+        "label": "I Draw Styles (现代极简)",
+        "order": 113
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_j_chin_chem_soc",
+        "label": "J. Chin. Chem. Soc. Doc (中国化学会志)",
+        "order": 114
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_j_het_chem",
+        "label": "J. Het. Chem (杂环化学)",
+        "order": 115
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_j_mol_mod_1col",
+        "label": "J. Mol. Mod. (1 Column 单栏)",
+        "order": 116
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_j_mol_mod_2col",
+        "label": "J. Mol. Mod. (2 Column 双栏)",
+        "order": 117
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_labeled_monomers",
+        "label": "Labeled Monomers (生物单体标签)",
+        "order": 118
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_nature",
+        "label": "Nature Research Document",
+        "order": 119
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_a4",
+        "label": "New A4 Document (国际标准 A4)",
+        "order": 120
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_new_document",
+        "label": "New Document (标准空白画卷)",
+        "order": 121
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_slide",
+        "label": "New Slide (演示幻灯片 16:9)",
+        "order": 122
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_phytomedicine",
+        "label": "Phytomedicine Document (植物医学)",
+        "order": 123
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_rsc_1col",
+        "label": "RSC (1 Column) Document (英国皇家化学会单栏)",
+        "order": 124
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_rsc",
+        "label": "RSC (2 Column) Document (英国皇家化学会双栏)",
+        "order": 125
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_science_of_synthesis",
+        "label": "Science of Synthesis (Thieme 合成大典)",
+        "order": 126
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_terminal_carbons",
+        "label": "Show Terminal Carbon Labels (显式末端碳)",
+        "order": 127
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_synlett",
+        "label": "SYNTHESIS, SYNLETT Document",
+        "order": 128
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_verlag_helv",
+        "label": "Verlag Helv. Chim. Acta Doc (瑞士化学会志)",
+        "order": 129
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_style_wiley",
+        "label": "Wiley Document (Angewandte Chemie)",
+        "order": 130
+      },
+      {
+        "menu_path": [
+          "File",
+          "应用期刊样式规范 (Apply Settings from)"
+        ],
+        "command_id": "file.apply_stationery_browse",
+        "label": "📂 从磁盘样式表应用规范... (Apply from Disk Stationery...)",
+        "order": 140
+      }
     ]
-  }
+  },
+  "menu_contributions": [
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "有机化学反应机理"
+      ],
+      "command_id": "file.sample_alkenes",
+      "label": "烯烃反应机理全景 (Alkenes Reactions)",
+      "order": 61
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "有机化学反应机理"
+      ],
+      "command_id": "file.sample_alkynes_internal",
+      "label": "内部炔烃反应全集 (Alkynes Internal)",
+      "order": 62
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "有机化学反应机理"
+      ],
+      "command_id": "file.sample_alkynes_terminal",
+      "label": "末端炔烃反应全集 (Alkynes Terminal)",
+      "order": 63
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "有机化学反应机理"
+      ],
+      "command_id": "file.sample_condensation",
+      "label": "缩合反应机理集锦 (Condensation Reactions)",
+      "order": 64
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "有机化学反应机理"
+      ],
+      "command_id": "file.sample_grignard_cc",
+      "label": "格氏试剂 C-C 键构建 (Grignard C-C Couplings)",
+      "order": 65
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "有机化学反应机理"
+      ],
+      "command_id": "file.sample_grignard_cx",
+      "label": "格氏试剂制备与转化 (Grignard C-X)",
+      "order": 66
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "有机化学反应机理"
+      ],
+      "command_id": "file.sample_sn2_substitution",
+      "label": "亲核取代 Sn2 立体反转 (Nucleophilic Substitution Sn2)",
+      "order": 67
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "有机化学反应机理"
+      ],
+      "command_id": "file.sample_spps_peptide",
+      "label": "Merrifield 固相多肽合成 (SPPS)",
+      "order": 68
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "结构与立体化学"
+      ],
+      "command_id": "file.sample_carbon_hybridization",
+      "label": "碳轨道杂化与立体几何 (Carbon Hybridization)",
+      "order": 69
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "结构与立体化学"
+      ],
+      "command_id": "file.sample_constitutional_isomerism",
+      "label": "构造异构体图谱 (Constitutional Isomerism)",
+      "order": 70
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "结构与立体化学"
+      ],
+      "command_id": "file.sample_stereoisomerism",
+      "label": "立体异构全解析 (Stereoisomerism)",
+      "order": 71
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "结构与立体化学"
+      ],
+      "command_id": "file.sample_beta_cypermethrin",
+      "label": "高效氯氰菊酯立体构型 (β-Cypermethrin)",
+      "order": 72
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "生化代谢与多肽"
+      ],
+      "command_id": "file.sample_alcohol_metabolism",
+      "label": "乙醇代谢全通路 (Alcohol Metabolism)",
+      "order": 73
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "生化代谢与多肽"
+      ],
+      "command_id": "file.sample_catecholamines",
+      "label": "儿茶酚胺神经递质合成 (Catecholamines)",
+      "order": 74
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "生化代谢与多肽"
+      ],
+      "command_id": "file.sample_citric_acid_cycle",
+      "label": "柠檬酸循环 / TCA 循环 (Citric Acid Cycle)",
+      "order": 75
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "生化代谢与多肽"
+      ],
+      "command_id": "file.sample_creatine_synthesis",
+      "label": "肌酸生物合成途径 (Creatine Synthesis)",
+      "order": 76
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "生化代谢与多肽"
+      ],
+      "command_id": "file.sample_cyclic_peptide",
+      "label": "环肽立体骨架与侧链 (Cyclic Peptide)",
+      "order": 77
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "生化代谢与多肽"
+      ],
+      "command_id": "file.sample_human_insulin",
+      "label": "人胰岛素二硫键完整结构 (Human Insulin)",
+      "order": 78
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "生化代谢与多肽"
+      ],
+      "command_id": "file.sample_pituitary_hormones",
+      "label": "垂体激素化学结构全图 (Pituitary Hormones)",
+      "order": 79
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "生化代谢与多肽"
+      ],
+      "command_id": "file.sample_vasopressin_peptides",
+      "label": "血管加压素类似物家族 (Vasopressin Peptides)",
+      "order": 80
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "细胞生物与信号通路"
+      ],
+      "command_id": "file.sample_antigen_pathway",
+      "label": "抗原提呈信号通路 (Antigen Pathway)",
+      "order": 81
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "细胞生物与信号通路"
+      ],
+      "command_id": "file.sample_cell_structure",
+      "label": "真核细胞超微结构图 (Cell Structure)",
+      "order": 82
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "细胞生物与信号通路"
+      ],
+      "command_id": "file.sample_codon_triplets",
+      "label": "遗传密码子三联体速查 (Codon Triplets)",
+      "order": 83
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "细胞生物与信号通路"
+      ],
+      "command_id": "file.sample_endocrine_system",
+      "label": "人体内分泌系统与调控 (Endocrine System)",
+      "order": 84
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "细胞生物与信号通路"
+      ],
+      "command_id": "file.sample_gpcr_pathway",
+      "label": "GPCR 信号网络 (GPCR Pathway)",
+      "order": 85
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "细胞生物与信号通路"
+      ],
+      "command_id": "file.sample_hiv_infections",
+      "label": "HIV 病毒侵染生命周期 (HIV Infections)",
+      "order": 86
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "细胞生物与信号通路"
+      ],
+      "command_id": "file.sample_jak_stat_pathway",
+      "label": "JAK-STAT 细胞因子信号传导 (JAK-STAT Pathway)",
+      "order": 87
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "细胞生物与信号通路"
+      ],
+      "command_id": "file.sample_pten_pathway",
+      "label": "PTEN 抑癌通路调控网络 (PTEN Pathway)",
+      "order": 88
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "细胞生物与信号通路"
+      ],
+      "command_id": "file.sample_rtk_ras_pathway",
+      "label": "RTK-Ras-MAPK 信号通路 (RTK-RAS Pathway)",
+      "order": 89
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "细胞生物与信号通路"
+      ],
+      "command_id": "file.sample_mtor_signalling",
+      "label": "mTOR 营养代谢感应通路 (mTOR Signalling)",
+      "order": 90
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "细胞生物与信号通路"
+      ],
+      "command_id": "file.sample_p53_pathway",
+      "label": "p53 DNA损伤修复与凋亡 (p53 Pathway)",
+      "order": 91
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "细胞生物与信号通路"
+      ],
+      "command_id": "file.sample_pbi_plasmid",
+      "label": "pBI 质粒表达载体物理图谱 (pBI Plasmid)",
+      "order": 92
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "官方热键与速查手册"
+      ],
+      "command_id": "file.sample_hotkeys_macos",
+      "label": "ChemDraw macOS 热键全图速查 (Hotkeys macOS)",
+      "order": 93
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "官方热键与速查手册"
+      ],
+      "command_id": "file.sample_hotkeys",
+      "label": "ChemDraw 键盘热键全图速查 (Hotkeys Cheat Sheet)",
+      "order": 94
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "官方热键与速查手册"
+      ],
+      "command_id": "file.sample_shortcuts_macos",
+      "label": "macOS 快捷键速查表 (Shortcuts macOS)",
+      "order": 95
+    },
+    {
+      "menu_path": [
+        "File",
+        "打开示例图例 (Open Samples)",
+        "官方热键与速查手册"
+      ],
+      "command_id": "file.sample_shortcuts",
+      "label": "常用快捷键全图速查表 (Shortcuts Cheat Sheet)",
+      "order": 96
+    }
+  ]
 }

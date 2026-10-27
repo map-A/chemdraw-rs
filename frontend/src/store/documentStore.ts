@@ -36,8 +36,18 @@ import {
   dbClearRecentDocuments,
   dbListRecentDocuments,
   type DocumentIndexRecord,
+  openStationeryDialog,
+  scanStationeryDirectories,
+  loadStationeryFile,
+  openStationeryFolder,
+  type StationerySummary,
+  type StationeryFileResult,
+  scanSampleFiles,
+  openSamplesFolder,
+  type SampleSummary,
 } from '../api';
-import { getChemicalSampleById } from '../plugin/samples/chemicalSamples';
+import { STATIONERY_OFFICIAL_PRESETS } from '../types/chem';
+import { getChemicalSampleById, OFFICIAL_CHEMICAL_SAMPLES } from '../plugin/samples/chemicalSamples';
 
 export interface DocumentItem {
   id: string;
@@ -125,6 +135,10 @@ export class DocumentManager {
   // Recent documents
   public recentDocuments: DocumentIndexRecord[] = [];
 
+  // Scanned stationery presets & custom disk templates
+  public stationeryList: StationerySummary[] = [];
+  public samplesList: SampleSummary[] = [];
+
   // Workspace filesystem state
   public workspaceNode: WorkspaceNode | null = null;
   public workspaceName: string = '';
@@ -134,6 +148,8 @@ export class DocumentManager {
     this.activeDocId = '';
     this.createNewDocument();
     this.refreshRecentDocuments();
+    this.refreshStationery();
+    this.refreshSamples();
     if (typeof window !== 'undefined') {
       window.addEventListener('beforeunload', () => {
         if (this.activeDoc && this.activeDoc.isDirty) {
@@ -723,25 +739,87 @@ export class DocumentManager {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
     const mol = doc.molecule;
-    if (mol.atoms.length === 0) {
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+
+    if (mol.atoms && mol.atoms.length > 0) {
+      for (const a of mol.atoms) {
+        if (a.pos[0] < minX) minX = a.pos[0];
+        if (a.pos[0] > maxX) maxX = a.pos[0];
+        if (a.pos[1] < minY) minY = a.pos[1];
+        if (a.pos[1] > maxY) maxY = a.pos[1];
+      }
+    }
+
+    if (mol.arrows && mol.arrows.length > 0) {
+      for (const arr of mol.arrows) {
+        for (const pt of [arr.start_pos, arr.end_pos]) {
+          if (pt[0] < minX) minX = pt[0];
+          if (pt[0] > maxX) maxX = pt[0];
+          if (pt[1] < minY) minY = pt[1];
+          if (pt[1] > maxY) maxY = pt[1];
+        }
+      }
+    }
+
+    if (mol.shapes && mol.shapes.length > 0) {
+      for (const s of mol.shapes) {
+        for (const pt of [s.start_pos, s.end_pos]) {
+          if (pt[0] < minX) minX = pt[0];
+          if (pt[0] > maxX) maxX = pt[0];
+          if (pt[1] < minY) minY = pt[1];
+          if (pt[1] > maxY) maxY = pt[1];
+        }
+      }
+    }
+
+    if (mol.brackets && mol.brackets.length > 0) {
+      for (const b of mol.brackets) {
+        for (const pt of [b.start_pos, b.end_pos]) {
+          if (pt[0] < minX) minX = pt[0];
+          if (pt[0] > maxX) maxX = pt[0];
+          if (pt[1] < minY) minY = pt[1];
+          if (pt[1] > maxY) maxY = pt[1];
+        }
+      }
+    }
+
+    if (mol.texts && mol.texts.length > 0) {
+      for (const t of mol.texts) {
+        if (t.boundingBox) {
+          const [bx1, by1, bx2, by2] = t.boundingBox;
+          minX = Math.min(minX, Math.min(bx1, bx2));
+          maxX = Math.max(maxX, Math.max(bx1, bx2));
+          minY = Math.min(minY, Math.min(by1, by2));
+          maxY = Math.max(maxY, Math.max(by1, by2));
+        } else {
+          const lines = t.text.split('\n');
+          const maxLine = Math.max(...lines.map(l => l.length), 1);
+          const fs = t.fontSize || 12;
+          const approxW = Math.max(30, maxLine * fs * 0.6);
+          const approxH = lines.length * fs * 1.3;
+          const x1 = t.alignment === 'center' ? t.pos[0] - approxW / 2 : t.alignment === 'right' ? t.pos[0] - approxW : t.pos[0];
+          minX = Math.min(minX, x1);
+          maxX = Math.max(maxX, x1 + approxW);
+          minY = Math.min(minY, t.pos[1]);
+          maxY = Math.max(maxY, t.pos[1] + approxH);
+        }
+      }
+    }
+
+    if (!isFinite(minX) || !isFinite(maxX) || !isFinite(minY) || !isFinite(maxY)) {
       doc.pan = [0, 0];
       doc.zoom = 1.0;
       this.notify();
       return;
     }
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (const a of mol.atoms) {
-      if (a.pos[0] < minX) minX = a.pos[0];
-      if (a.pos[0] > maxX) maxX = a.pos[0];
-      if (a.pos[1] < minY) minY = a.pos[1];
-      if (a.pos[1] > maxY) maxY = a.pos[1];
-    }
+
     const spanX = Math.max(maxX - minX, 100);
     const spanY = Math.max(maxY - minY, 100);
-    const fitZoom = Math.max(0.2, Math.min(800 / spanX, 500 / spanY, 2.0));
+    const fitZoom = Math.max(0.15, Math.min(850 / (spanX + 80), 550 / (spanY + 80), 2.0));
     const centerX = (minX + maxX) / 2;
     const centerY = (minY + maxY) / 2;
-    doc.pan = [400 - centerX * fitZoom, 300 - centerY * fitZoom];
+    doc.pan = [500 - centerX * fitZoom, 350 - centerY * fitZoom];
     doc.zoom = fitZoom;
     this.notify();
   }
@@ -1632,123 +1710,39 @@ export class DocumentManager {
     const oldBondLen = doc.style?.bond_length || 42.0;
     const style: ChemicalStyle = { ...doc.style, preset };
 
-    if (preset === 'ACS1996') {
-      style.bond_length = 42.0;
-      style.bond_stroke_width = 1.8;
-      style.bold_width = 5.5;
-      style.atom_font_size = 11.5;
-      style.double_bond_spacing = 4.8;
-      style.hash_spacing = 3.0;
-      style.atom_label_margin = 9.5;
+    // Standard preset metadata lookup from 21 ChemDraw official specifications
+    const meta = STATIONERY_OFFICIAL_PRESETS.find(p => p.id === preset || (p.id === 'RSC2Col' && preset === 'RSC') || (p.id === 'NatureResearch' && preset === 'Nature') || (p.id === 'NewA4' && preset === 'A4') || (p.id === 'NewSlide' && preset === 'Slide'));
+    if (meta) {
+      style.bond_length = meta.bondLengthPx;
+      style.bond_stroke_width = Math.round(meta.lineWidthPt * 3.0 * 10) / 10;
+      style.bold_width = Math.round(meta.boldWidthPt * 2.7 * 10) / 10;
+      style.atom_font_size = parseFloat(meta.atomFont) || 10.0;
+      style.atom_font_family = meta.atomFont.split(' ')[0] || 'Arial';
+      style.caption_font_family = meta.captionFont.includes('Roman') ? 'Times New Roman' : (meta.captionFont.split(' ')[0] || 'Arial');
+      style.caption_font_size = parseFloat(meta.captionFont) || 10.0;
+      style.show_terminal_carbons = meta.showTerminalCarbons;
       style.chain_angle_deg = 120.0;
-      style.show_terminal_carbons = false;
-      style.bg_color = '#ffffff';
-      style.fg_color = '#0f172a';
-      style.atom_font_family = 'Arial';
-      style.caption_font_family = 'Times New Roman';
-    } else if (preset === 'Nature') {
-      style.bond_length = 44.0;
-      style.bond_stroke_width = 1.6;
-      style.bold_width = 5.0;
-      style.atom_font_size = 9.5;
-      style.double_bond_spacing = 4.5;
-      style.hash_spacing = 2.8;
-      style.atom_label_margin = 8.0;
-      style.chain_angle_deg = 120.0;
-      style.show_terminal_carbons = false;
-      style.bg_color = '#ffffff';
-      style.fg_color = '#0f172a';
-      style.atom_font_family = 'Helvetica';
-      style.caption_font_family = 'Helvetica';
-    } else if (preset === 'RSC') {
-      style.bond_length = 50.0;
-      style.bond_stroke_width = 1.8;
-      style.bold_width = 5.5;
-      style.atom_font_size = 10.0;
-      style.double_bond_spacing = 5.2;
-      style.hash_spacing = 3.2;
-      style.atom_label_margin = 8.5;
-      style.chain_angle_deg = 120.0;
-      style.show_terminal_carbons = false;
-      style.bg_color = '#ffffff';
-      style.fg_color = '#0f172a';
-      style.atom_font_family = 'Arial';
-      style.caption_font_family = 'Times New Roman';
-    } else if (preset === 'Wiley') {
-      style.bond_length = 48.0;
-      style.bond_stroke_width = 1.8;
-      style.bold_width = 5.5;
-      style.atom_font_size = 11.0;
-      style.double_bond_spacing = 5.0;
-      style.hash_spacing = 3.0;
-      style.atom_label_margin = 9.0;
-      style.chain_angle_deg = 120.0;
-      style.show_terminal_carbons = false;
-      style.bg_color = '#ffffff';
-      style.fg_color = '#0f172a';
-      style.atom_font_family = 'Arial';
-      style.caption_font_family = 'Arial';
-    } else if (preset === 'ScienceOfSynthesis') {
-      style.bond_length = 48.0;
-      style.bond_stroke_width = 1.5;
-      style.bold_width = 4.8;
-      style.atom_font_size = 9.5;
-      style.double_bond_spacing = 4.8;
-      style.hash_spacing = 2.8;
-      style.atom_label_margin = 8.5;
-      style.chain_angle_deg = 120.0;
-      style.show_terminal_carbons = false;
-      style.bg_color = '#ffffff';
-      style.fg_color = '#0f172a';
-      style.atom_font_family = 'Helvetica';
-      style.caption_font_family = 'Times New Roman';
-    } else if (preset === 'SynthesisSynlett') {
-      style.bond_length = 45.0;
-      style.bond_stroke_width = 1.6;
-      style.bold_width = 5.0;
-      style.atom_font_size = 9.5;
-      style.double_bond_spacing = 4.6;
-      style.hash_spacing = 2.8;
-      style.atom_label_margin = 8.0;
-      style.chain_angle_deg = 120.0;
-      style.show_terminal_carbons = false;
-      style.bg_color = '#ffffff';
-      style.fg_color = '#0f172a';
-      style.atom_font_family = 'Arial';
-      style.caption_font_family = 'Arial';
-    } else if (preset === 'DarkMode') {
-      style.bg_color = '#1e293b';
-      style.fg_color = '#f8fafc';
-    } else if (preset === 'Slide') {
-      style.bond_length = 56.0;
-      style.bond_stroke_width = 2.8;
-      style.bold_width = 7.5;
-      style.atom_font_size = 14.0;
-      style.double_bond_spacing = 6.5;
-      style.hash_spacing = 4.0;
-      style.atom_label_margin = 12.0;
-      style.chain_angle_deg = 120.0;
-      style.show_terminal_carbons = false;
-      style.bg_color = '#ffffff';
-      style.fg_color = '#0f172a';
-      style.atom_font_family = 'Arial';
-      style.caption_font_family = 'Arial';
-    } else if (preset === 'A4') {
-      style.bond_length = 42.0;
-      style.bond_stroke_width = 1.8;
-      style.bold_width = 5.5;
-      style.atom_font_size = 11.5;
-      style.double_bond_spacing = 4.8;
-      style.hash_spacing = 3.0;
-      style.atom_label_margin = 9.5;
-      style.chain_angle_deg = 120.0;
-      style.show_terminal_carbons = false;
-      style.bg_color = '#ffffff';
-      style.fg_color = '#0f172a';
-      doc.pageSetup = { ...doc.pageSetup, paper_size: 'A4', orientation: 'Portrait', show_page_boundary: true };
-    } else if (preset === 'ShowTerminalCarbons') {
-      style.bond_length = 42.0;
-      style.show_terminal_carbons = true;
+
+      if (preset === 'DarkMode') {
+        style.bg_color = '#1e293b';
+        style.fg_color = '#f8fafc';
+      } else {
+        style.bg_color = '#ffffff';
+        style.fg_color = '#0f172a';
+      }
+
+      // Page layout alignment
+      if (meta.id === 'NewA4' || preset === 'A4') {
+        doc.pageSetup = { ...doc.pageSetup, paper_size: 'A4', orientation: 'Portrait', show_page_boundary: true };
+      } else if (meta.id === 'NewSlide' || preset === 'Slide') {
+        doc.pageSetup = { ...doc.pageSetup, orientation: 'Landscape', show_page_boundary: true };
+      } else if (meta.id === 'AdvSynthCatal') {
+        doc.pageSetup = { ...doc.pageSetup, tiles_across: 1, tiles_down: 2, show_tile_grid: true, show_page_boundary: true };
+      } else if (meta.id === 'RSC1Col' || meta.id === 'JMolMod1Col') {
+        doc.pageSetup = { ...doc.pageSetup, paper_size: 'Custom', show_page_boundary: true };
+      } else if (meta.id === 'VerlagHelvChimActa') {
+        doc.pageSetup = { ...doc.pageSetup, tiles_across: 2, tiles_down: 2, show_tile_grid: true, show_page_boundary: true };
+      }
     }
 
     doc.style = style;
@@ -1821,12 +1815,60 @@ export class DocumentManager {
     return id;
   }
 
-  public openSampleDocument(sampleId: string): string | null {
-    const sample = getChemicalSampleById(sampleId);
-    if (!sample) return null;
-    const docId = this.createNewDocumentFromPreset('ACS1996', sample.name, sample.molecule);
-    this.fitToScreen(docId);
-    return docId;
+  public async openSampleDocument(sampleId: string): Promise<string | null> {
+    if (!sampleId) return null;
+
+    // 1. If it's directly a file path on disk (.cdxml)
+    if (sampleId.endsWith('.cdxml')) {
+      const doc = await this.loadChemicalFile(sampleId);
+      if (doc) {
+        this.fitToScreen(doc.id);
+        return doc.id;
+      }
+      return null;
+    }
+
+    // 2. Normalize ID (strip prefix file.sample_ or sample_)
+    const norm = sampleId.trim().toLowerCase().replace(/^file\.sample_/, '').replace(/^sample_/, '');
+
+    // 3. Search in scanned sample files list
+    const foundScanned = this.samplesList.find(
+      s => s.id === norm ||
+           s.command_id === sampleId ||
+           s.command_id === `file.sample_${norm}` ||
+           s.file_name.toLowerCase() === norm ||
+           s.file_name.toLowerCase() === `${norm}.cdxml`
+    );
+
+    if (foundScanned && foundScanned.file_path) {
+      const doc = await this.loadChemicalFile(foundScanned.file_path);
+      if (doc) {
+        this.fitToScreen(doc.id);
+        return doc.id;
+      }
+    }
+
+    // 4. Fallback: match via official metadata catalog
+    const meta = getChemicalSampleById(sampleId);
+    if (meta) {
+      const candidates = [
+        `samples/${meta.fileName}`,
+        `./samples/${meta.fileName}`,
+        `/Applications/ChemDraw.app/Contents/Resources/SpecialPurpose/Samples/${meta.fileName}`,
+      ];
+      for (const p of candidates) {
+        try {
+          const doc = await this.loadChemicalFile(p);
+          if (doc) {
+            this.fitToScreen(doc.id);
+            return doc.id;
+          }
+        } catch (_) {}
+      }
+    }
+
+    console.warn(`[DocumentStore] Unable to locate official sample for id "${sampleId}"`);
+    return null;
   }
 
   public async saveAllDocuments(): Promise<number> {
@@ -1965,6 +2007,114 @@ export class DocumentManager {
   public async openRecentDocument(filePath: string): Promise<DocumentItem | null> {
     const doc = await this.loadChemicalFile(filePath);
     return doc || null;
+  }
+
+  // ==========================================
+  // Stationery (.cds / .cdxml / .json) Scanning & Loading
+  // ==========================================
+
+  public async refreshStationery(): Promise<StationerySummary[]> {
+    try {
+      const items = await scanStationeryDirectories();
+      this.stationeryList = items || [];
+      this.notify();
+      window.dispatchEvent(new CustomEvent('chemdraw-stationery-updated', { detail: this.stationeryList }));
+      return this.stationeryList;
+    } catch (err) {
+      console.warn('Failed to scan stationery directories:', err);
+      return this.stationeryList;
+    }
+  }
+
+  public async loadCustomStationery(filePath: string, asNewDoc: boolean = true): Promise<string | null> {
+    try {
+      const result = await loadStationeryFile(filePath);
+      if (asNewDoc) {
+        const docId = this.createNewDocumentFromPreset('Custom', result.name);
+        const doc = this.documents.get(docId);
+        if (doc) {
+          doc.style = { ...result.style };
+          if (result.page_setup) {
+            doc.pageSetup = { ...doc.pageSetup, ...result.page_setup };
+          }
+          this.notify();
+          window.dispatchEvent(new CustomEvent('chemdraw-style-changed', { detail: { docId, style: doc.style } }));
+        }
+        return docId;
+      } else {
+        const doc = this.activeDoc;
+        if (!doc) return null;
+        this.setDocumentStyle(result.style, doc.id);
+        if (result.page_setup) {
+          this.setPageSetup(result.page_setup, doc.id);
+        }
+        return doc.id;
+      }
+    } catch (err) {
+      console.error('Failed to load stationery from disk:', err);
+      alert(`无法载入样式表: ${err}`);
+      return null;
+    }
+  }
+
+  public async browseStationeryFile(asNewDoc: boolean = true): Promise<string | null> {
+    try {
+      const path = await openStationeryDialog();
+      if (!path) return null;
+      return await this.loadCustomStationery(path, asNewDoc);
+    } catch (err) {
+      console.error('Failed to browse stationery file:', err);
+      return null;
+    }
+  }
+
+  public async openStationeryDirectory(): Promise<string> {
+    return await openStationeryFolder();
+  }
+
+  // ==========================================
+  // Official ChemDraw Samples (.cdxml) Scanning & Loading
+  // ==========================================
+
+  public async refreshSamples(): Promise<SampleSummary[]> {
+    try {
+      const items = await scanSampleFiles();
+      if (items && items.length > 0) {
+        this.samplesList = items;
+        this.notify();
+        window.dispatchEvent(new CustomEvent('chemdraw-samples-updated', { detail: this.samplesList }));
+        return this.samplesList;
+      }
+    } catch (err) {
+      console.warn('Failed to scan sample files via native IPC, using official fallback:', err);
+    }
+
+    // Fallback: build from OFFICIAL_CHEMICAL_SAMPLES
+    this.samplesList = OFFICIAL_CHEMICAL_SAMPLES.map(meta => ({
+      id: meta.id,
+      command_id: meta.commandId,
+      name: meta.name,
+      en_name: meta.enName,
+      file_name: meta.fileName,
+      file_path: `samples/${meta.fileName}`,
+      category: meta.category,
+      description: meta.description,
+      atom_count: meta.defaultAtoms,
+      bond_count: meta.defaultBonds,
+      file_size: 0,
+    }));
+    this.notify();
+    window.dispatchEvent(new CustomEvent('chemdraw-samples-updated', { detail: this.samplesList }));
+    return this.samplesList;
+  }
+
+  public async openSamplesDirectory(): Promise<string> {
+    try {
+      return await openSamplesFolder();
+    } catch (err) {
+      console.error('Failed to open samples directory:', err);
+      return '';
+    }
   }
 }
 

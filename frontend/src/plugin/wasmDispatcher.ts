@@ -259,7 +259,7 @@ export function resolvePluginId(commandId: string): string {
 }
 
 export async function executeWasmAction(actionOrCommand: string): Promise<boolean> {
-  const commandId = ACTION_MAPPING[actionOrCommand] || actionOrCommand;
+  const commandId = ACTION_MAPPING[actionOrCommand] || (actionOrCommand.startsWith('sample_') ? `file.${actionOrCommand}` : actionOrCommand);
   const pluginId = resolvePluginId(commandId);
 
   // Convert current molecule to simplified topology for plugin sandbox
@@ -323,7 +323,12 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
       if (result.request_file_dialog.dialog_type === 'Open') {
         documentStore.openFileDialog();
       } else if (result.request_file_dialog.dialog_type === 'Save') {
-        documentStore.saveCurrentFileAs();
+        const ext = result.request_file_dialog.filters?.[0]?.extensions?.[0];
+        if (ext && ext !== 'cdxml') {
+          documentStore.exportAndSave(ext);
+        } else {
+          documentStore.saveCurrentFileAs();
+        }
       }
     }
 
@@ -527,11 +532,29 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
       }
     } else if (commandId === 'file.save_as') {
       documentStore.saveCurrentFileAs();
+    } else if (commandId === 'file.export_png') {
+      documentStore.exportAndSave('png');
+    } else if (commandId === 'file.export_svg') {
+      documentStore.exportAndSave('svg');
+    } else if (commandId === 'file.export_pdf') {
+      documentStore.exportAndSave('pdf');
+    } else if (commandId === 'file.export_cdxml') {
+      documentStore.exportAndSave('cdxml');
+    } else if (commandId === 'file.export_cdx') {
+      documentStore.exportAndSave('cdx');
+    } else if (commandId === 'file.export_xcdx') {
+      documentStore.exportAndSave('xcdx');
+    } else if (commandId === 'file.export_mol') {
+      documentStore.exportAndSave('mol');
     } else if (commandId === 'file.save_all') {
       documentStore.saveAllDocuments();
-    } else if (commandId.startsWith('file.sample_')) {
-      const sampleId = commandId.replace('file.sample_', '');
+    } else if (commandId.startsWith('file.sample_') || commandId.startsWith('sample_')) {
+      const sampleId = commandId.replace('file.sample_', '').replace('sample_', '');
       documentStore.openSampleDocument(sampleId);
+    } else if (commandId === 'file.samples_open_folder' || commandId === 'open_samples_folder') {
+      documentStore.openSamplesDirectory();
+    } else if (commandId === 'file.samples_refresh' || commandId === 'rescan_samples') {
+      documentStore.refreshSamples();
     } else if (commandId === 'file.page_setup') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-page-setup'));
     } else if (commandId === 'file.document_settings') {
@@ -546,46 +569,87 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
       window.print();
     } else if (commandId === 'file.clear_recent') {
       documentStore.clearRecentDocuments();
-    } else if (commandId === 'file.apply_style_acs') {
-      documentStore.applyJournalPreset('ACS1996', undefined, true);
-    } else if (commandId === 'file.apply_style_nature') {
-      documentStore.applyJournalPreset('Nature', undefined, true);
-    } else if (commandId === 'file.apply_style_rsc') {
-      documentStore.applyJournalPreset('RSC', undefined, true);
-    } else if (commandId === 'file.apply_style_wiley') {
-      documentStore.applyJournalPreset('Wiley', undefined, true);
-    } else if (commandId === 'file.apply_style_science_of_synthesis') {
-      documentStore.applyJournalPreset('ScienceOfSynthesis', undefined, true);
-    } else if (commandId === 'file.apply_style_synlett') {
-      documentStore.applyJournalPreset('SynthesisSynlett', undefined, true);
-    } else if (commandId === 'file.apply_style_dark') {
-      documentStore.applyJournalPreset('DarkMode', undefined, false);
-    } else if (commandId === 'file.apply_style_slide') {
-      documentStore.applyJournalPreset('Slide', undefined, true);
-    } else if (commandId === 'file.apply_style_terminal_carbons') {
-      documentStore.applyJournalPreset('ShowTerminalCarbons', undefined, false);
-    } else if (commandId === 'file.template_acs') {
-      documentStore.createNewDocumentFromPreset('ACS1996', 'ACS-Document');
-    } else if (commandId === 'file.template_nature') {
-      documentStore.createNewDocumentFromPreset('Nature', 'Nature-Sheet');
-    } else if (commandId === 'file.template_rsc') {
-      documentStore.createNewDocumentFromPreset('RSC', 'RSC-Document');
-    } else if (commandId === 'file.template_wiley') {
-      documentStore.createNewDocumentFromPreset('Wiley', 'Wiley-Document');
-    } else if (commandId === 'file.template_science_of_synthesis') {
-      documentStore.createNewDocumentFromPreset('ScienceOfSynthesis', 'Science-Synthesis');
-    } else if (commandId === 'file.template_synlett') {
-      documentStore.createNewDocumentFromPreset('SynthesisSynlett', 'Synlett-Document');
-    } else if (commandId === 'file.template_dark') {
-      documentStore.createNewDocumentFromPreset('DarkMode', 'Dark-Canvas');
-    } else if (commandId === 'file.template_slide') {
-      documentStore.createNewDocumentFromPreset('Slide', 'Slide-Presentation');
-    } else if (commandId === 'file.template_a4') {
-      documentStore.createNewDocumentFromPreset('A4', 'A4-Document');
-    } else if (commandId === 'file.template_terminal_carbons') {
-      documentStore.createNewDocumentFromPreset('ShowTerminalCarbons', 'Terminal-Carbons');
-    } else if (commandId === 'file.template_reaction') {
-      documentStore.createNewDocumentFromPreset('ACS1996', 'Synthetic-Sheet');
+    } else if (commandId === 'file.stationery_browse' || commandId === 'browse_stationery') {
+      documentStore.browseStationeryFile(true);
+    } else if (commandId === 'file.stationery_open_folder' || commandId === 'open_stationery_folder') {
+      documentStore.openStationeryDirectory();
+    } else if (commandId === 'file.stationery_refresh' || commandId === 'rescan_stationery') {
+      documentStore.refreshStationery();
+    } else if (commandId === 'file.apply_stationery_browse' || commandId === 'apply_stationery_browse') {
+      documentStore.browseStationeryFile(false);
+    } else if (commandId.startsWith('stationery_file:')) {
+      const filePath = commandId.replace('stationery_file:', '');
+      documentStore.loadCustomStationery(filePath, true);
+    } else if (commandId.startsWith('file.stationery_preset_')) {
+      const presetId = commandId.replace('file.stationery_preset_', '');
+      documentStore.createNewDocumentFromPreset(presetId as any);
+    } else if (commandId.startsWith('file.apply_style_') || commandId.startsWith('apply_style_')) {
+      const raw = commandId.replace('file.apply_style_', '').replace('apply_style_', '');
+      const PRESET_MAP: Record<string, string> = {
+        acs: 'ACS1996',
+        acs1996: 'ACS1996',
+        adv_synth_catal: 'AdvSynthCatal',
+        dark: 'DarkMode',
+        dark_mode: 'DarkMode',
+        idraw_styles: 'IDrawStyles',
+        j_chin_chem_soc: 'JChinChemSoc',
+        j_het_chem: 'JHetChem',
+        j_mol_mod_1col: 'JMolMod1Col',
+        j_mol_mod_2col: 'JMolMod2Col',
+        labeled_monomers: 'LabeledMonomers',
+        nature: 'NatureResearch',
+        nature_research: 'NatureResearch',
+        a4: 'NewA4',
+        new_a4: 'NewA4',
+        new_document: 'NewDocument',
+        slide: 'NewSlide',
+        new_slide: 'NewSlide',
+        phytomedicine: 'Phytomedicine',
+        rsc_1col: 'RSC1Col',
+        rsc: 'RSC2Col',
+        rsc_2col: 'RSC2Col',
+        science_of_synthesis: 'ScienceOfSynthesis',
+        terminal_carbons: 'ShowTerminalCarbons',
+        synlett: 'SynthesisSynlett',
+        verlag_helv: 'VerlagHelvChimActa',
+        wiley: 'Wiley',
+      };
+      const target = PRESET_MAP[raw] || raw;
+      documentStore.applyJournalPreset(target as any, undefined, true);
+    } else if (commandId.startsWith('file.template_') || commandId.startsWith('template_')) {
+      const raw = commandId.replace('file.template_', '').replace('template_', '');
+      const PRESET_MAP: Record<string, string> = {
+        acs: 'ACS1996',
+        acs1996: 'ACS1996',
+        adv_synth_catal: 'AdvSynthCatal',
+        dark: 'DarkMode',
+        dark_mode: 'DarkMode',
+        idraw_styles: 'IDrawStyles',
+        j_chin_chem_soc: 'JChinChemSoc',
+        j_het_chem: 'JHetChem',
+        j_mol_mod_1col: 'JMolMod1Col',
+        j_mol_mod_2col: 'JMolMod2Col',
+        labeled_monomers: 'LabeledMonomers',
+        nature: 'NatureResearch',
+        nature_research: 'NatureResearch',
+        a4: 'NewA4',
+        new_a4: 'NewA4',
+        new_document: 'NewDocument',
+        slide: 'NewSlide',
+        new_slide: 'NewSlide',
+        phytomedicine: 'Phytomedicine',
+        rsc_1col: 'RSC1Col',
+        rsc: 'RSC2Col',
+        rsc_2col: 'RSC2Col',
+        science_of_synthesis: 'ScienceOfSynthesis',
+        terminal_carbons: 'ShowTerminalCarbons',
+        synlett: 'SynthesisSynlett',
+        verlag_helv: 'VerlagHelvChimActa',
+        wiley: 'Wiley',
+        reaction: 'ACS1996',
+      };
+      const target = PRESET_MAP[raw] || raw;
+      documentStore.createNewDocumentFromPreset(target as any, `${target}-Doc`);
     } else if (commandId === 'file.export_cdxml') {
       documentStore.exportAndSave('cdxml');
     } else if (commandId === 'file.export_mol') {

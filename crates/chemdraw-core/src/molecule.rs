@@ -2,6 +2,7 @@ use super::atom::Atom;
 use super::bond::{Bond, BondType};
 use super::element::Element;
 use super::gpu_types::{PackedAtomGpu, PackedBondGpu};
+use super::graphics::{DrawingBracket, DrawingShape, ReactionArrow, TextAnnotation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -9,8 +10,22 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 pub struct Molecule {
     pub atoms: Vec<Atom>,
     pub bonds: Vec<Bond>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub arrows: Vec<ReactionArrow>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub brackets: Vec<DrawingBracket>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub texts: Vec<TextAnnotation>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub shapes: Vec<DrawingShape>,
+    #[serde(default = "default_next_id")]
     next_atom_id: usize,
+    #[serde(default = "default_next_id")]
     next_bond_id: usize,
+}
+
+fn default_next_id() -> usize {
+    1
 }
 
 impl Default for Molecule {
@@ -24,6 +39,10 @@ impl Molecule {
         Self {
             atoms: Vec::new(),
             bonds: Vec::new(),
+            arrows: Vec::new(),
+            brackets: Vec::new(),
+            texts: Vec::new(),
+            shapes: Vec::new(),
             next_atom_id: 1,
             next_bond_id: 1,
         }
@@ -32,6 +51,10 @@ impl Molecule {
     pub fn clear(&mut self) {
         self.atoms.clear();
         self.bonds.clear();
+        self.arrows.clear();
+        self.brackets.clear();
+        self.texts.clear();
+        self.shapes.clear();
         self.next_atom_id = 1;
         self.next_bond_id = 1;
     }
@@ -641,6 +664,8 @@ impl Molecule {
                 if let Some(new_atom) = sub.get_atom_mut(new_id) {
                     new_atom.charge = atom.charge;
                     new_atom.explicit_hydrogens = atom.explicit_hydrogens;
+                    new_atom.custom_label = atom.custom_label.clone();
+                    new_atom.color = atom.color.clone();
                 }
                 id_map.insert(orig_id, new_id);
             }

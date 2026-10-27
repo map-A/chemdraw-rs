@@ -11,21 +11,63 @@ pub fn export_to_pdf(
 ) -> Result<Vec<u8>, String> {
     let [page_w, page_h] = page.dimensions_pt();
 
-    // 1. Calculate molecule bounding box
-    let (mol_min_x, mol_max_x, mol_min_y, mol_max_y) = if mol.atoms.is_empty() {
-        (0.0, 100.0, 0.0, 100.0)
-    } else {
-        let mut min_x = f32::INFINITY;
-        let mut max_x = f32::NEG_INFINITY;
-        let mut min_y = f32::INFINITY;
-        let mut max_y = f32::NEG_INFINITY;
-        for a in &mol.atoms {
-            min_x = min_x.min(a.pos[0]);
-            max_x = max_x.max(a.pos[0]);
-            min_y = min_y.min(a.pos[1]);
-            max_y = max_y.max(a.pos[1]);
+    // 1. Calculate molecule bounding box across all primitives
+    let mut min_x = f32::INFINITY;
+    let mut max_x = f32::NEG_INFINITY;
+    let mut min_y = f32::INFINITY;
+    let mut max_y = f32::NEG_INFINITY;
+
+    for a in &mol.atoms {
+        min_x = min_x.min(a.pos[0]);
+        max_x = max_x.max(a.pos[0]);
+        min_y = min_y.min(a.pos[1]);
+        max_y = max_y.max(a.pos[1]);
+    }
+    for arr in &mol.arrows {
+        for pt in &[arr.start_pos, arr.end_pos] {
+            min_x = min_x.min(pt[0]);
+            max_x = max_x.max(pt[0]);
+            min_y = min_y.min(pt[1]);
+            max_y = max_y.max(pt[1]);
         }
+    }
+    for s in &mol.shapes {
+        for pt in &[s.start_pos, s.end_pos] {
+            min_x = min_x.min(pt[0]);
+            max_x = max_x.max(pt[0]);
+            min_y = min_y.min(pt[1]);
+            max_y = max_y.max(pt[1]);
+        }
+    }
+    for b in &mol.brackets {
+        for pt in &[b.start_pos, b.end_pos] {
+            min_x = min_x.min(pt[0]);
+            max_x = max_x.max(pt[0]);
+            min_y = min_y.min(pt[1]);
+            max_y = max_y.max(pt[1]);
+        }
+    }
+    for t in &mol.texts {
+        if let Some(bb) = t.bounding_box {
+            min_x = min_x.min(bb[0].min(bb[2]));
+            max_x = max_x.max(bb[0].max(bb[2]));
+            min_y = min_y.min(bb[1].min(bb[3]));
+            max_y = max_y.max(bb[1].max(bb[3]));
+        } else {
+            let max_line_len = t.text.lines().map(|l| l.len()).max().unwrap_or(0);
+            let approx_w = (max_line_len as f32 * t.font_size.unwrap_or(12.0) * 0.6).max(30.0);
+            let approx_h = (t.text.lines().count().max(1) as f32) * t.font_size.unwrap_or(12.0) * 1.3;
+            min_x = min_x.min(t.pos[0]);
+            max_x = max_x.max(t.pos[0] + approx_w);
+            min_y = min_y.min(t.pos[1]);
+            max_y = max_y.max(t.pos[1] + approx_h);
+        }
+    }
+
+    let (mol_min_x, mol_max_x, mol_min_y, mol_max_y) = if min_x.is_finite() && max_x.is_finite() && min_y.is_finite() && max_y.is_finite() {
         (min_x, max_x, min_y, max_y)
+    } else {
+        (0.0, 100.0, 0.0, 100.0)
     };
 
     let mol_w = (mol_max_x - mol_min_x).max(1.0);

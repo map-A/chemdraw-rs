@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Sliders, Check, RotateCcw, Palette, Type, Compass, Eye } from 'lucide-react';
 import { useDocumentStore } from '@/store';
 import type { ChemicalStyle, JournalPreset } from '@/types/chem';
+import { STATIONERY_OFFICIAL_PRESETS } from '@/types/chem';
 
 export const DocumentSettingsModal: React.FC = () => {
   const store = useDocumentStore();
@@ -24,100 +25,24 @@ export const DocumentSettingsModal: React.FC = () => {
 
   const handlePresetSelect = (preset: JournalPreset) => {
     const next = { ...form, preset };
-    if (preset === 'ACS1996') {
-      next.bond_length = 42.0;
-      next.bond_stroke_width = 1.8;
-      next.bold_width = 5.5;
-      next.atom_font_size = 11.5;
-      next.double_bond_spacing = 4.8;
-      next.hash_spacing = 3.0;
-      next.atom_label_margin = 9.5;
+    const meta = STATIONERY_OFFICIAL_PRESETS.find(p => p.id === preset || (p.id === 'RSC2Col' && preset === 'RSC') || (p.id === 'NatureResearch' && preset === 'Nature') || (p.id === 'NewA4' && preset === 'A4') || (p.id === 'NewSlide' && preset === 'Slide'));
+    if (meta) {
+      next.bond_length = meta.bondLengthPx;
+      next.bond_stroke_width = Math.round(meta.lineWidthPt * 3.0 * 10) / 10;
+      next.bold_width = Math.round(meta.boldWidthPt * 2.7 * 10) / 10;
+      next.atom_font_size = parseFloat(meta.atomFont) || 10.0;
+      next.atom_font_family = meta.atomFont.split(' ')[0] || 'Arial';
+      next.caption_font_family = meta.captionFont.includes('Roman') ? 'Times New Roman' : (meta.captionFont.split(' ')[0] || 'Arial');
+      next.caption_font_size = parseFloat(meta.captionFont) || 10.0;
+      next.show_terminal_carbons = meta.showTerminalCarbons;
       next.chain_angle_deg = 120.0;
-      next.bg_color = '#ffffff';
-      next.fg_color = '#0f172a';
-    } else if (preset === 'RSC') {
-      next.bond_length = 50.0;
-      next.bond_stroke_width = 1.8;
-      next.bold_width = 5.5;
-      next.atom_font_size = 10.0;
-      next.double_bond_spacing = 5.2;
-      next.hash_spacing = 3.2;
-      next.atom_label_margin = 8.5;
-      next.chain_angle_deg = 120.0;
-      next.bg_color = '#ffffff';
-      next.fg_color = '#0f172a';
-    } else if (preset === 'Wiley') {
-      next.bond_length = 48.0;
-      next.bond_stroke_width = 1.8;
-      next.bold_width = 5.5;
-      next.atom_font_size = 11.0;
-      next.double_bond_spacing = 5.0;
-      next.hash_spacing = 3.0;
-      next.atom_label_margin = 9.0;
-      next.chain_angle_deg = 120.0;
-      next.bg_color = '#ffffff';
-      next.fg_color = '#0f172a';
-    } else if (preset === 'Nature') {
-      next.bond_length = 44.0;
-      next.bond_stroke_width = 1.6;
-      next.bold_width = 5.0;
-      next.atom_font_size = 9.5;
-      next.double_bond_spacing = 4.5;
-      next.hash_spacing = 2.8;
-      next.atom_label_margin = 8.0;
-      next.chain_angle_deg = 120.0;
-      next.bg_color = '#ffffff';
-      next.fg_color = '#0f172a';
-    } else if (preset === 'Slide') {
-      next.bond_length = 56.0;
-      next.bond_stroke_width = 2.8;
-      next.bold_width = 7.5;
-      next.atom_font_size = 14.0;
-      next.double_bond_spacing = 6.5;
-      next.hash_spacing = 4.0;
-      next.atom_label_margin = 12.0;
-      next.chain_angle_deg = 120.0;
-      next.bg_color = '#ffffff';
-      next.fg_color = '#0f172a';
-    } else if (preset === 'ScienceOfSynthesis') {
-      next.bond_length = 48.0;
-      next.bond_stroke_width = 1.5;
-      next.bold_width = 4.8;
-      next.atom_font_size = 9.5;
-      next.double_bond_spacing = 4.8;
-      next.hash_spacing = 2.8;
-      next.atom_label_margin = 8.5;
-      next.chain_angle_deg = 120.0;
-      next.bg_color = '#ffffff';
-      next.fg_color = '#0f172a';
-    } else if (preset === 'SynthesisSynlett') {
-      next.bond_length = 45.0;
-      next.bond_stroke_width = 1.6;
-      next.bold_width = 5.0;
-      next.atom_font_size = 9.5;
-      next.double_bond_spacing = 4.6;
-      next.hash_spacing = 2.8;
-      next.atom_label_margin = 8.0;
-      next.chain_angle_deg = 120.0;
-      next.bg_color = '#ffffff';
-      next.fg_color = '#0f172a';
-    } else if (preset === 'A4') {
-      next.bond_length = 42.0;
-      next.bond_stroke_width = 1.8;
-      next.bold_width = 5.5;
-      next.atom_font_size = 11.5;
-      next.double_bond_spacing = 4.8;
-      next.hash_spacing = 3.0;
-      next.atom_label_margin = 9.5;
-      next.chain_angle_deg = 120.0;
-      next.bg_color = '#ffffff';
-      next.fg_color = '#0f172a';
-    } else if (preset === 'ShowTerminalCarbons') {
-      next.bond_length = 42.0;
-      next.show_terminal_carbons = true;
-    } else if (preset === 'DarkMode') {
-      next.bg_color = '#1e293b';
-      next.fg_color = '#f8fafc';
+      if (preset === 'DarkMode') {
+        next.bg_color = '#1e293b';
+        next.fg_color = '#f8fafc';
+      } else {
+        next.bg_color = '#ffffff';
+        next.fg_color = '#0f172a';
+      }
     }
     setForm(next);
   };
@@ -349,30 +274,31 @@ export const DocumentSettingsModal: React.FC = () => {
           {activeTab === 'colors' && (
             <div className="space-y-4">
               <div>
-                <label className="block font-medium text-slate-800 mb-1.5">期刊官方排版规范快速套用:</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'ACS1996' as JournalPreset, label: 'ACS 1996 (JACS)', desc: '14.4pt (42px) 键长, 0.6pt 线宽' },
-                    { id: 'Nature' as JournalPreset, label: 'Nature Portfolio', desc: '15pt (44px) 键长, 紧凑排版' },
-                    { id: 'RSC' as JournalPreset, label: 'RSC Journals', desc: '18pt (50px) 键长, 英国皇家学会' },
-                    { id: 'Wiley' as JournalPreset, label: 'Wiley Angewandte', desc: '17pt (48px) 键长, 欧化规范' },
-                    { id: 'ScienceOfSynthesis' as JournalPreset, label: 'Science of Synthesis', desc: 'Thieme 有机大典规范' },
-                    { id: 'SynthesisSynlett' as JournalPreset, label: 'SYNTHESIS / SYNLETT', desc: '16pt (45px) 键长规范' },
-                    { id: 'Slide' as JournalPreset, label: 'Presentation Slide', desc: '粗线条、大字体投影专用' },
-                    { id: 'DarkMode' as JournalPreset, label: 'Dark Mode 深色', desc: '暗色高对比度排版' },
-                    { id: 'A4' as JournalPreset, label: 'New A4 Document', desc: '国际标准 A4 画卷规范' },
-                  ].map(p => (
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block font-medium text-slate-800">ChemDraw 21 款期刊官方排版规范快速套用:</label>
+                  <button
+                    onClick={() => store.browseStationeryFile(false)}
+                    className="text-xs px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded border border-slate-200 font-medium transition-colors"
+                  >
+                    📂 浏览磁盘样式表 (.cds / .cdxml)...
+                  </button>
+                </div>
+                <div className="max-h-56 overflow-y-auto grid grid-cols-3 gap-2 pr-1 border border-slate-100 rounded-lg p-1.5 bg-slate-50/40">
+                  {STATIONERY_OFFICIAL_PRESETS.map(p => (
                     <button
                       key={p.id}
                       onClick={() => handlePresetSelect(p.id)}
-                      className={`p-2 rounded-lg border text-left transition-all ${
+                      className={`p-2 rounded-lg border text-left transition-all bg-white ${
                         form.preset === p.id
-                          ? 'border-sky-500 bg-sky-50/70 text-sky-900 font-semibold ring-1 ring-sky-500/30'
+                          ? 'border-sky-500 bg-sky-50/80 text-sky-900 font-semibold ring-1 ring-sky-500/30'
                           : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                       }`}
                     >
-                      <div className="text-xs">{p.label}</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">{p.desc}</div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-medium truncate">{p.name.split(' (')[0]}</span>
+                        <span className="text-[9px] px-1 py-0.2 bg-slate-100 text-slate-500 rounded">{p.category}</span>
+                      </div>
+                      <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-1">{p.description}</div>
                     </button>
                   ))}
                 </div>

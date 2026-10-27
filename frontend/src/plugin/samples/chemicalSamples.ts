@@ -1,716 +1,452 @@
-import type { Molecule } from '../../types/chem';
+/**
+ * ChemDraw Official 36 Samples (.cdxml) Metadata Catalog
+ * 
+ * Synchronized 1:1 with ChemDraw desktop distribution assets located in:
+ * /Applications/ChemDraw.app/Contents/Resources/SpecialPurpose/Samples/
+ */
 
-export interface ChemicalSampleItem {
+export interface ChemicalSampleMetadata {
   id: string;
   commandId: string;
   name: string;
+  enName: string;
+  fileName: string;
   category: string;
   description: string;
-  molecule: Molecule;
+  defaultAtoms: number;
+  defaultBonds: number;
 }
 
-/**
- * 1. 阿司匹林全合成路线 (Aspirin Total Synthesis)
- * 水杨酸 (Salicylic Acid) + 乙酸酐 (Acetic Anhydride) -> 阿司匹林 (Acetylsalicylic Acid) + 乙酸 (Acetic Acid)
- */
-export const SAMPLE_ASPIRIN_SYNTHESIS: ChemicalSampleItem = {
-  id: 'aspirin_synthesis',
-  commandId: 'file.sample_aspirin_synthesis',
-  name: '阿司匹林全合成路线 (Aspirin Total Synthesis)',
-  category: '有机合成经典反应',
-  description: '水杨酸与乙酸酐在酸催化下的乙酰化反应方程式，含反应物、试剂箭头、产物与产率条件标注。',
-  molecule: {
-    atoms: [
-      // --- 水杨酸 (Salicylic Acid) ---
-      { id: 1, element: 'C', pos: [120, 320], charge: 0 },
-      { id: 2, element: 'C', pos: [155, 300], charge: 0 },
-      { id: 3, element: 'C', pos: [190, 320], charge: 0 },
-      { id: 4, element: 'C', pos: [190, 360], charge: 0 },
-      { id: 5, element: 'C', pos: [155, 380], charge: 0 },
-      { id: 6, element: 'C', pos: [120, 360], charge: 0 },
-      { id: 7, element: 'O', pos: [85, 300], charge: 0 },  // -OH
-      { id: 8, element: 'C', pos: [155, 260], charge: 0 },  // -COOH
-      { id: 9, element: 'O', pos: [190, 240], charge: 0 },  // =O
-      { id: 10, element: 'O', pos: [120, 240], charge: 0 }, // -OH
+export const OFFICIAL_SAMPLE_CATEGORIES = [
+  '有机化学反应机理',
+  '结构与立体化学',
+  '生化代谢与多肽',
+  '细胞生物与信号通路',
+  '官方热键与速查手册',
+] as const;
 
-      // --- 乙酸酐 (Acetic Anhydride) ---
-      { id: 11, element: 'C', pos: [270, 320], charge: 0 },
-      { id: 12, element: 'C', pos: [305, 300], charge: 0 },
-      { id: 13, element: 'O', pos: [305, 260], charge: 0 }, // =O
-      { id: 14, element: 'O', pos: [340, 320], charge: 0 }, // -O-
-      { id: 15, element: 'C', pos: [375, 300], charge: 0 },
-      { id: 16, element: 'O', pos: [375, 260], charge: 0 }, // =O
-      { id: 17, element: 'C', pos: [410, 320], charge: 0 },
-
-      // --- 阿司匹林 (Acetylsalicylic Acid / Aspirin) ---
-      { id: 21, element: 'C', pos: [590, 320], charge: 0 },
-      { id: 22, element: 'C', pos: [625, 300], charge: 0 },
-      { id: 23, element: 'C', pos: [660, 320], charge: 0 },
-      { id: 24, element: 'C', pos: [660, 360], charge: 0 },
-      { id: 25, element: 'C', pos: [625, 380], charge: 0 },
-      { id: 26, element: 'C', pos: [590, 360], charge: 0 },
-      { id: 27, element: 'O', pos: [555, 300], charge: 0 },  // -O-
-      { id: 28, element: 'C', pos: [530, 320], charge: 0 },  // -C(=O)
-      { id: 29, element: 'O', pos: [530, 360], charge: 0 },  // =O
-      { id: 30, element: 'C', pos: [500, 300], charge: 0 },  // -CH3
-      { id: 31, element: 'C', pos: [625, 260], charge: 0 },  // -COOH
-      { id: 32, element: 'O', pos: [660, 240], charge: 0 },  // =O
-      { id: 33, element: 'O', pos: [590, 240], charge: 0 },  // -OH
-
-      // --- 乙酸 (Acetic Acid) ---
-      { id: 41, element: 'C', pos: [750, 320], charge: 0 },
-      { id: 42, element: 'C', pos: [785, 300], charge: 0 },
-      { id: 43, element: 'O', pos: [785, 260], charge: 0 }, // =O
-      { id: 44, element: 'O', pos: [820, 320], charge: 0 }, // -OH
-    ],
-    bonds: [
-      // 水杨酸苯环与侧链
-      { id: 1, source: 1, target: 2, bond_type: 'Double' },
-      { id: 2, source: 2, target: 3, bond_type: 'Single' },
-      { id: 3, source: 3, target: 4, bond_type: 'Double' },
-      { id: 4, source: 4, target: 5, bond_type: 'Single' },
-      { id: 5, source: 5, target: 6, bond_type: 'Double' },
-      { id: 6, source: 6, target: 1, bond_type: 'Single' },
-      { id: 7, source: 1, target: 7, bond_type: 'Single' },
-      { id: 8, source: 2, target: 8, bond_type: 'Single' },
-      { id: 9, source: 8, target: 9, bond_type: 'Double' },
-      { id: 10, source: 8, target: 10, bond_type: 'Single' },
-
-      // 乙酸酐
-      { id: 11, source: 11, target: 12, bond_type: 'Single' },
-      { id: 12, source: 12, target: 13, bond_type: 'Double' },
-      { id: 13, source: 12, target: 14, bond_type: 'Single' },
-      { id: 14, source: 14, target: 15, bond_type: 'Single' },
-      { id: 15, source: 15, target: 16, bond_type: 'Double' },
-      { id: 16, source: 15, target: 17, bond_type: 'Single' },
-
-      // 阿司匹林
-      { id: 21, source: 21, target: 22, bond_type: 'Double' },
-      { id: 22, source: 22, target: 23, bond_type: 'Single' },
-      { id: 23, source: 23, target: 24, bond_type: 'Double' },
-      { id: 24, source: 24, target: 25, bond_type: 'Single' },
-      { id: 25, source: 25, target: 26, bond_type: 'Double' },
-      { id: 26, source: 26, target: 21, bond_type: 'Single' },
-      { id: 27, source: 21, target: 27, bond_type: 'Single' },
-      { id: 28, source: 27, target: 28, bond_type: 'Single' },
-      { id: 29, source: 28, target: 29, bond_type: 'Double' },
-      { id: 30, source: 28, target: 30, bond_type: 'Single' },
-      { id: 31, source: 22, target: 31, bond_type: 'Single' },
-      { id: 32, source: 31, target: 32, bond_type: 'Double' },
-      { id: 33, source: 31, target: 33, bond_type: 'Single' },
-
-      // 乙酸
-      { id: 41, source: 41, target: 42, bond_type: 'Single' },
-      { id: 42, source: 42, target: 43, bond_type: 'Double' },
-      { id: 43, source: 42, target: 44, bond_type: 'Single' },
-    ],
-    arrows: [
-      { id: 1, arrow_type: 'resonance', start_pos: [435, 305], end_pos: [485, 305] },
-    ],
-    texts: [
-      { id: 1, text: '+', pos: [225, 305], fontSize: 18, bold: true },
-      { id: 2, text: '+', pos: [705, 305], fontSize: 18, bold: true },
-      { id: 3, text: '浓 H₂SO₄, 85 °C', pos: [460, 280], fontSize: 10, bold: true, alignment: 'center' },
-      { id: 4, text: '15 min (产率 92%)', pos: [460, 325], fontSize: 9, alignment: 'center', color: '#64748b' },
-      { id: 5, text: '阿司匹林全合成路线 (Aspirin Total Synthesis)', pos: [460, 175], fontSize: 15, bold: true, alignment: 'center' },
-      { id: 6, text: '水杨酸 (Salicylic Acid)', pos: [155, 410], fontSize: 10, alignment: 'center', color: '#475569' },
-      { id: 7, text: '乙酸酐 (Acetic Anhydride)', pos: [340, 350], fontSize: 10, alignment: 'center', color: '#475569' },
-      { id: 8, text: '乙酰水杨酸 / 阿司匹林', pos: [625, 410], fontSize: 10, alignment: 'center', bold: true, color: '#0369a1' },
-      { id: 9, text: '乙酸副产物', pos: [785, 350], fontSize: 10, alignment: 'center', color: '#475569' },
-    ],
+export const OFFICIAL_CHEMICAL_SAMPLES: ChemicalSampleMetadata[] = [
+  {
+    "id": "alkenes",
+    "commandId": "file.sample_alkenes",
+    "name": "烯烃反应机理全景 (Alkenes Reactions)",
+    "enName": "Alkenes",
+    "fileName": "Alkenes.cdxml",
+    "category": "有机化学反应机理",
+    "description": "亲电加成、卤化、环氧化、硼氢化-氧化与羟汞化-脱汞等经典烯烃官能团转化反应网络。",
+    "defaultAtoms": 298,
+    "defaultBonds": 228
   },
-};
-
-/**
- * 2. 青霉素 G (Penicillin G / Benzylpenicillin)
- * 经典天然抗生素，含稠合 β-内酰胺环与噻唑烷环的双环核心，及手性中心标注。
- */
-export const SAMPLE_PENICILLIN_G: ChemicalSampleItem = {
-  id: 'penicillin_g',
-  commandId: 'file.sample_penicillin_g',
-  name: '青霉素 G 复杂立体中心 (Penicillin G)',
-  category: '医药天然产物',
-  description: '经典抗生素青霉素 G 结构，含 β-内酰胺与噻唑烷稠合双环系统、苄基酰胺侧链及手性楔形键。',
-  molecule: {
-    atoms: [
-      // 苄基 (Benzyl)
-      { id: 1, element: 'C', pos: [160, 300], charge: 0 },
-      { id: 2, element: 'C', pos: [195, 280], charge: 0 },
-      { id: 3, element: 'C', pos: [230, 300], charge: 0 },
-      { id: 4, element: 'C', pos: [230, 340], charge: 0 },
-      { id: 5, element: 'C', pos: [195, 360], charge: 0 },
-      { id: 6, element: 'C', pos: [160, 340], charge: 0 },
-      { id: 7, element: 'C', pos: [265, 280], charge: 0 }, // 苄基亚甲基 -CH2-
-
-      // 酰胺连接键
-      { id: 8, element: 'C', pos: [300, 300], charge: 0 },
-      { id: 9, element: 'O', pos: [300, 340], charge: 0 }, // =O
-      { id: 10, element: 'N', pos: [335, 280], charge: 0 }, // -NH-
-
-      // β-内酰胺环 (4-membered ring: C11-C12-N14-C15)
-      { id: 11, element: 'C', pos: [370, 300], charge: 0 }, // C6 立体中心
-      { id: 12, element: 'C', pos: [390, 335], charge: 0 }, // C7
-      { id: 13, element: 'O', pos: [390, 375], charge: 0 }, // =O 内酰胺羰基
-      { id: 14, element: 'N', pos: [415, 305], charge: 0 }, // N4 桥头氮
-      { id: 15, element: 'C', pos: [395, 270], charge: 0 }, // C5 桥头碳
-
-      // 噻唑烷环 (5-membered ring: C15-S16-C17-C18-N14)
-      { id: 16, element: 'S', pos: [435, 250], charge: 0 }, // S1 硫原子
-      { id: 17, element: 'C', pos: [465, 280], charge: 0 }, // C2 双甲基位
-      { id: 18, element: 'C', pos: [450, 320], charge: 0 }, // C3 羧基位
-
-      // C2 双甲基
-      { id: 19, element: 'C', pos: [505, 265], charge: 0 },
-      { id: 20, element: 'C', pos: [490, 310], charge: 0 },
-
-      // C3 羧酸
-      { id: 21, element: 'C', pos: [470, 360], charge: 0 },
-      { id: 22, element: 'O', pos: [505, 375], charge: 0 }, // =O
-      { id: 23, element: 'O', pos: [445, 390], charge: 0 }, // -OH
-    ],
-    bonds: [
-      // 苄基芳环
-      { id: 1, source: 1, target: 2, bond_type: 'Double' },
-      { id: 2, source: 2, target: 3, bond_type: 'Single' },
-      { id: 3, source: 3, target: 4, bond_type: 'Double' },
-      { id: 4, source: 4, target: 5, bond_type: 'Single' },
-      { id: 5, source: 5, target: 6, bond_type: 'Double' },
-      { id: 6, source: 6, target: 1, bond_type: 'Single' },
-      { id: 7, source: 3, target: 7, bond_type: 'Single' },
-
-      // 侧链酰胺
-      { id: 8, source: 7, target: 8, bond_type: 'Single' },
-      { id: 9, source: 8, target: 9, bond_type: 'Double' },
-      { id: 10, source: 8, target: 10, bond_type: 'Single' },
-      { id: 11, source: 10, target: 11, bond_type: 'Wedge' }, // 手性楔形键
-
-      // β-内酰胺环 (四元环)
-      { id: 12, source: 11, target: 12, bond_type: 'Single' },
-      { id: 13, source: 12, target: 13, bond_type: 'Double' },
-      { id: 14, source: 12, target: 14, bond_type: 'Single' },
-      { id: 15, source: 14, target: 15, bond_type: 'Single' },
-      { id: 16, source: 15, target: 11, bond_type: 'Single' },
-
-      // 噻唑烷环 (五元稠环)
-      { id: 17, source: 15, target: 16, bond_type: 'Wedge' },
-      { id: 18, source: 16, target: 17, bond_type: 'Single' },
-      { id: 19, source: 17, target: 18, bond_type: 'Single' },
-      { id: 20, source: 18, target: 14, bond_type: 'Single' },
-
-      // 双甲基与羧酸侧链
-      { id: 21, source: 17, target: 19, bond_type: 'Single' },
-      { id: 22, source: 17, target: 20, bond_type: 'Single' },
-      { id: 23, source: 18, target: 21, bond_type: 'Hash' }, // 假定下向羧基
-      { id: 24, source: 21, target: 22, bond_type: 'Double' },
-      { id: 25, source: 21, target: 23, bond_type: 'Single' },
-    ],
-    texts: [
-      { id: 1, text: '青霉素 G (Penicillin G / Benzylpenicillin)', pos: [330, 200], fontSize: 14, bold: true, alignment: 'center' },
-      { id: 2, text: 'β-内酰胺稠环核心', pos: [380, 420], fontSize: 10, color: '#0284c7', bold: true },
-    ],
+  {
+    "id": "alkynes_internal",
+    "commandId": "file.sample_alkynes_internal",
+    "name": "内部炔烃反应全集 (Alkynes Internal)",
+    "enName": "Alkynes Internal",
+    "fileName": "Alkynes Internal.cdxml",
+    "category": "有机化学反应机理",
+    "description": "非末端炔烃的部分加氢(Lindlar/Na-NH3)、水化、卤化及立体选择性反式/顺式产物转化图谱。",
+    "defaultAtoms": 238,
+    "defaultBonds": 151
   },
-};
-
-/**
- * 3. 咖啡因 (Caffeine / 1,3,7-Trimethylxanthine)
- * 嘌呤生物碱，含稠合咪唑与二氢嘧啶二酮环。
- */
-export const SAMPLE_CAFFEINE: ChemicalSampleItem = {
-  id: 'caffeine',
-  commandId: 'file.sample_caffeine',
-  name: '咖啡因黄嘌呤生物碱 (Caffeine)',
-  category: '天然生物碱',
-  description: '1,3,7-三甲基黄嘌呤，广泛存在于咖啡豆与茶叶中的中枢神经兴奋剂。',
-  molecule: {
-    atoms: [
-      { id: 1, element: 'N', pos: [360, 280], charge: 0 },  // N1
-      { id: 2, element: 'C', pos: [395, 260], charge: 0 },  // C2
-      { id: 3, element: 'O', pos: [395, 220], charge: 0 },  // =O at C2
-      { id: 4, element: 'N', pos: [430, 280], charge: 0 },  // N3
-      { id: 5, element: 'C', pos: [430, 320], charge: 0 },  // C4
-      { id: 6, element: 'C', pos: [395, 340], charge: 0 },  // C5
-      { id: 7, element: 'C', pos: [360, 320], charge: 0 },  // C6
-      { id: 8, element: 'O', pos: [325, 340], charge: 0 },  // =O at C6
-      { id: 9, element: 'N', pos: [465, 340], charge: 0 },  // N7
-      { id: 10, element: 'C', pos: [450, 375], charge: 0 }, // C8
-      { id: 11, element: 'N', pos: [410, 375], charge: 0 }, // N9
-
-      // N-甲基
-      { id: 12, element: 'C', pos: [325, 260], charge: 0 }, // 1-Me
-      { id: 13, element: 'C', pos: [465, 260], charge: 0 }, // 3-Me
-      { id: 14, element: 'C', pos: [505, 335], charge: 0 }, // 7-Me
-    ],
-    bonds: [
-      // 六元嘧啶环
-      { id: 1, source: 1, target: 2, bond_type: 'Single' },
-      { id: 2, source: 2, target: 3, bond_type: 'Double' },
-      { id: 3, source: 2, target: 4, bond_type: 'Single' },
-      { id: 4, source: 4, target: 5, bond_type: 'Single' },
-      { id: 5, source: 5, target: 6, bond_type: 'Double' },
-      { id: 6, source: 6, target: 7, bond_type: 'Single' },
-      { id: 7, source: 7, target: 8, bond_type: 'Double' },
-      { id: 8, source: 7, target: 1, bond_type: 'Single' },
-
-      // 五元咪唑稠环
-      { id: 9, source: 5, target: 9, bond_type: 'Single' },
-      { id: 10, source: 9, target: 10, bond_type: 'Single' },
-      { id: 11, source: 10, target: 11, bond_type: 'Double' },
-      { id: 12, source: 11, target: 6, bond_type: 'Single' },
-
-      // 甲基
-      { id: 13, source: 1, target: 12, bond_type: 'Single' },
-      { id: 14, source: 4, target: 13, bond_type: 'Single' },
-      { id: 15, source: 9, target: 14, bond_type: 'Single' },
-    ],
-    texts: [
-      { id: 1, text: '咖啡因 (Caffeine / 1,3,7-Trimethylxanthine)', pos: [415, 180], fontSize: 13, bold: true, alignment: 'center' },
-      { id: 2, text: '分子式: C₈H₁₀N₄O₂  |  MW: 194.19 g/mol', pos: [415, 420], fontSize: 10, color: '#64748b', alignment: 'center' },
-    ],
+  {
+    "id": "alkynes_terminal",
+    "commandId": "file.sample_alkynes_terminal",
+    "name": "末端炔烃反应全集 (Alkynes Terminal)",
+    "enName": "Alkynes Terminal",
+    "fileName": "Alkynes Terminal.cdxml",
+    "category": "有机化学反应机理",
+    "description": "乙炔基碳负离子形成、Sonogashira 偶联、点击化学环加成及末端炔烃亲电反应。",
+    "defaultAtoms": 335,
+    "defaultBonds": 271
   },
-};
-
-/**
- * 4. 胆固醇 (Cholesterol)
- * 经典四环环戊烷多氢菲母核 (A/B/C/D 环)，3-位羟基与 17-位异辛基侧链。
- */
-export const SAMPLE_CHOLESTEROL: ChemicalSampleItem = {
-  id: 'cholesterol',
-  commandId: 'file.sample_cholesterol',
-  name: '胆固醇类固醇骨架 (Cholesterol)',
-  category: '甾体与生物脂质',
-  description: '环戊烷多氢菲类固醇标准骨架，含 C5=C6 双键、3β-羟基与 C17 脂肪烃侧链。',
-  molecule: {
-    atoms: [
-      // A 环 (六元环)
-      { id: 1, element: 'C', pos: [220, 310], charge: 0 },
-      { id: 2, element: 'C', pos: [185, 330], charge: 0 },
-      { id: 3, element: 'C', pos: [185, 370], charge: 0 }, // 3-OH
-      { id: 4, element: 'O', pos: [150, 390], charge: 0 }, // 3β-OH
-      { id: 5, element: 'C', pos: [220, 390], charge: 0 },
-      { id: 6, element: 'C', pos: [255, 370], charge: 0 }, // C5
-      { id: 7, element: 'C', pos: [255, 330], charge: 0 }, // C10 角甲基位
-
-      // B 环 (六元环，C5=C6)
-      { id: 8, element: 'C', pos: [290, 390], charge: 0 }, // C6
-      { id: 9, element: 'C', pos: [325, 370], charge: 0 }, // C7
-      { id: 10, element: 'C', pos: [325, 330], charge: 0 }, // C8
-      { id: 11, element: 'C', pos: [290, 310], charge: 0 }, // C9
-
-      // C 环 (六元环)
-      { id: 12, element: 'C', pos: [325, 270], charge: 0 }, // C11
-      { id: 13, element: 'C', pos: [360, 250], charge: 0 }, // C12
-      { id: 14, element: 'C', pos: [395, 270], charge: 0 }, // C13 角甲基位
-      { id: 15, element: 'C', pos: [395, 310], charge: 0 }, // C14
-
-      // D 环 (五元环)
-      { id: 16, element: 'C', pos: [435, 300], charge: 0 }, // C15
-      { id: 17, element: 'C', pos: [435, 260], charge: 0 }, // C16
-      { id: 18, element: 'C', pos: [405, 235], charge: 0 }, // C17 侧链连接位
-
-      // 角甲基 (C19 & C18)
-      { id: 19, element: 'C', pos: [255, 290], charge: 0 }, // 10-Me
-      { id: 20, element: 'C', pos: [395, 230], charge: 0 }, // 13-Me
-
-      // C17 异辛基侧链
-      { id: 21, element: 'C', pos: [435, 205], charge: 0 },
-      { id: 22, element: 'C', pos: [415, 175], charge: 0 }, // 甲基
-      { id: 23, element: 'C', pos: [475, 205], charge: 0 },
-      { id: 24, element: 'C', pos: [505, 180], charge: 0 },
-      { id: 25, element: 'C', pos: [545, 180], charge: 0 },
-      { id: 26, element: 'C', pos: [575, 155], charge: 0 }, // 末端双甲基之一
-      { id: 27, element: 'C', pos: [575, 205], charge: 0 }, // 末端双甲基之二
-    ],
-    bonds: [
-      // A 环
-      { id: 1, source: 1, target: 2, bond_type: 'Single' },
-      { id: 2, source: 2, target: 3, bond_type: 'Single' },
-      { id: 3, source: 3, target: 4, bond_type: 'Wedge' },
-      { id: 4, source: 3, target: 5, bond_type: 'Single' },
-      { id: 5, source: 5, target: 6, bond_type: 'Single' },
-      { id: 6, source: 6, target: 7, bond_type: 'Single' },
-      { id: 7, source: 7, target: 1, bond_type: 'Single' },
-
-      // B 环
-      { id: 8, source: 6, target: 8, bond_type: 'Double' }, // C5=C6
-      { id: 9, source: 8, target: 9, bond_type: 'Single' },
-      { id: 10, source: 9, target: 10, bond_type: 'Single' },
-      { id: 11, source: 10, target: 11, bond_type: 'Single' },
-      { id: 12, source: 11, target: 7, bond_type: 'Single' },
-
-      // C 环
-      { id: 13, source: 11, target: 12, bond_type: 'Single' },
-      { id: 14, source: 12, target: 13, bond_type: 'Single' },
-      { id: 15, source: 13, target: 14, bond_type: 'Single' },
-      { id: 16, source: 14, target: 15, bond_type: 'Single' },
-      { id: 17, source: 15, target: 10, bond_type: 'Single' },
-
-      // D 环
-      { id: 18, source: 15, target: 16, bond_type: 'Single' },
-      { id: 19, source: 16, target: 17, bond_type: 'Single' },
-      { id: 20, source: 17, target: 18, bond_type: 'Single' },
-      { id: 21, source: 18, target: 14, bond_type: 'Single' },
-
-      // 角甲基 (Wedge)
-      { id: 22, source: 7, target: 19, bond_type: 'Wedge' },
-      { id: 23, source: 14, target: 20, bond_type: 'Wedge' },
-
-      // 侧链
-      { id: 24, source: 18, target: 21, bond_type: 'Wedge' },
-      { id: 25, source: 21, target: 22, bond_type: 'Single' },
-      { id: 26, source: 21, target: 23, bond_type: 'Single' },
-      { id: 27, source: 23, target: 24, bond_type: 'Single' },
-      { id: 28, source: 24, target: 25, bond_type: 'Single' },
-      { id: 29, source: 25, target: 26, bond_type: 'Single' },
-      { id: 30, source: 25, target: 27, bond_type: 'Single' },
-    ],
-    texts: [
-      { id: 1, text: '胆固醇 (Cholesterol / Cholest-5-en-3β-ol)', pos: [380, 120], fontSize: 13, bold: true, alignment: 'center' },
-      { id: 2, text: '类固醇 ABCD 四环核心', pos: [300, 420], fontSize: 10, color: '#64748b' },
-    ],
+  {
+    "id": "condensation",
+    "commandId": "file.sample_condensation",
+    "name": "缩合反应机理集锦 (Condensation Reactions)",
+    "enName": "Condensation",
+    "fileName": "Condensation.cdxml",
+    "category": "有机化学反应机理",
+    "description": "Aldol 羟醛缩合、Claisen 酯缩合、Dieckmann 环化与 Michael 加成反应分步电子转移机理。",
+    "defaultAtoms": 346,
+    "defaultBonds": 282
   },
-};
-
-/**
- * 5. 石墨烯晶格 (Graphene Hexagonal Sheet)
- * 二维蜂窝状芳香共轭晶格。
- */
-export const SAMPLE_GRAPHENE: ChemicalSampleItem = {
-  id: 'graphene_sheet',
-  commandId: 'file.sample_graphene',
-  name: '石墨烯六方晶格 (Graphene Sheet)',
-  category: '材料与纳米结构',
-  description: '单层 sp² 杂化碳原子六方蜂窝状晶格网络，高对称性芳香共轭大π键体系。',
-  molecule: {
-    atoms: [
-      // Row 1
-      { id: 1, element: 'C', pos: [250, 240], charge: 0 },
-      { id: 2, element: 'C', pos: [285, 220], charge: 0 },
-      { id: 3, element: 'C', pos: [320, 240], charge: 0 },
-      { id: 4, element: 'C', pos: [355, 220], charge: 0 },
-      { id: 5, element: 'C', pos: [390, 240], charge: 0 },
-      { id: 6, element: 'C', pos: [425, 220], charge: 0 },
-
-      // Row 2
-      { id: 7, element: 'C', pos: [250, 280], charge: 0 },
-      { id: 8, element: 'C', pos: [285, 300], charge: 0 },
-      { id: 9, element: 'C', pos: [320, 280], charge: 0 },
-      { id: 10, element: 'C', pos: [355, 300], charge: 0 },
-      { id: 11, element: 'C', pos: [390, 280], charge: 0 },
-      { id: 12, element: 'C', pos: [425, 300], charge: 0 },
-
-      // Row 3
-      { id: 13, element: 'C', pos: [250, 340], charge: 0 },
-      { id: 14, element: 'C', pos: [285, 360], charge: 0 },
-      { id: 15, element: 'C', pos: [320, 340], charge: 0 },
-      { id: 16, element: 'C', pos: [355, 360], charge: 0 },
-      { id: 17, element: 'C', pos: [390, 340], charge: 0 },
-      { id: 18, element: 'C', pos: [425, 360], charge: 0 },
-
-      // Row 4
-      { id: 19, element: 'C', pos: [285, 400], charge: 0 },
-      { id: 20, element: 'C', pos: [320, 420], charge: 0 },
-      { id: 21, element: 'C', pos: [355, 400], charge: 0 },
-      { id: 22, element: 'C', pos: [390, 420], charge: 0 },
-    ],
-    bonds: [
-      // Ring 1 (Top left)
-      { id: 1, source: 1, target: 2, bond_type: 'Double' },
-      { id: 2, source: 2, target: 3, bond_type: 'Single' },
-      { id: 3, source: 3, target: 9, bond_type: 'Double' },
-      { id: 4, source: 9, target: 8, bond_type: 'Single' },
-      { id: 5, source: 8, target: 7, bond_type: 'Double' },
-      { id: 6, source: 7, target: 1, bond_type: 'Single' },
-
-      // Ring 2 (Top middle)
-      { id: 7, source: 3, target: 4, bond_type: 'Single' },
-      { id: 8, source: 4, target: 5, bond_type: 'Double' },
-      { id: 9, source: 5, target: 11, bond_type: 'Single' },
-      { id: 10, source: 11, target: 10, bond_type: 'Double' },
-      { id: 11, source: 10, target: 9, bond_type: 'Single' },
-
-      // Ring 3 (Top right)
-      { id: 12, source: 5, target: 6, bond_type: 'Single' },
-      { id: 13, source: 6, target: 12, bond_type: 'Double' },
-      { id: 14, source: 12, target: 11, bond_type: 'Single' },
-
-      // Ring 4 (Bottom left)
-      { id: 15, source: 7, target: 13, bond_type: 'Single' },
-      { id: 16, source: 13, target: 14, bond_type: 'Double' },
-      { id: 17, source: 14, target: 15, bond_type: 'Single' },
-      { id: 18, source: 15, target: 9, bond_type: 'Single' },
-      { id: 19, source: 8, target: 14, bond_type: 'Single' },
-
-      // Ring 5 (Bottom middle)
-      { id: 20, source: 10, target: 16, bond_type: 'Single' },
-      { id: 21, source: 16, target: 17, bond_type: 'Double' },
-      { id: 22, source: 17, target: 11, bond_type: 'Single' },
-      { id: 23, source: 15, target: 16, bond_type: 'Double' },
-
-      // Ring 6 (Bottom right)
-      { id: 24, source: 12, target: 18, bond_type: 'Single' },
-      { id: 25, source: 18, target: 17, bond_type: 'Single' },
-
-      // Extended lower hexagonal row
-      { id: 26, source: 14, target: 19, bond_type: 'Single' },
-      { id: 27, source: 19, target: 20, bond_type: 'Double' },
-      { id: 28, source: 20, target: 21, bond_type: 'Single' },
-      { id: 29, source: 21, target: 16, bond_type: 'Single' },
-      { id: 30, source: 21, target: 22, bond_type: 'Double' },
-      { id: 31, source: 22, target: 18, bond_type: 'Single' },
-    ],
-    texts: [
-      { id: 1, text: '石墨烯二维六方蜂窝晶格 (Graphene Honeycomb Lattice)', pos: [340, 180], fontSize: 13, bold: true, alignment: 'center' },
-    ],
+  {
+    "id": "grignard_cc",
+    "commandId": "file.sample_grignard_cc",
+    "name": "格氏试剂 C-C 键构建 (Grignard C-C Couplings)",
+    "enName": "Grignard C-C",
+    "fileName": "Grignard C-C.cdxml",
+    "category": "有机化学反应机理",
+    "description": "烃基溴化镁对醛、酮、酯、酸酐及二氧化碳的亲核加成反应与立体选择性产物。",
+    "defaultAtoms": 239,
+    "defaultBonds": 169
   },
-};
-
-/**
- * 6. D-吡喃葡萄糖 (α-D-Glucopyranose Haworth & Chair)
- * 经典糖化学哈沃斯环与椅式构象。
- */
-export const SAMPLE_GLUCOSE: ChemicalSampleItem = {
-  id: 'glucose_haworth',
-  commandId: 'file.sample_glucose',
-  name: 'D-吡喃葡萄糖哈沃斯环 (D-Glucopyranose)',
-  category: '生物化学与糖化学',
-  description: 'α-D-吡喃葡萄糖哈沃斯透视式，展现轴向与赤道向羟基取向与异头碳 C1 构型。',
-  molecule: {
-    atoms: [
-      // 六元吡喃糖环
-      { id: 1, element: 'C', pos: [350, 310], charge: 0 }, // C1
-      { id: 2, element: 'C', pos: [315, 330], charge: 0 }, // C2
-      { id: 3, element: 'C', pos: [280, 310], charge: 0 }, // C3
-      { id: 4, element: 'C', pos: [280, 270], charge: 0 }, // C4
-      { id: 5, element: 'C', pos: [315, 250], charge: 0 }, // C5
-      { id: 6, element: 'O', pos: [350, 270], charge: 0 }, // O5 (环氧)
-
-      // C1 异头碳 α-OH (向下)
-      { id: 7, element: 'O', pos: [385, 330], charge: 0 },
-
-      // C2 OH (向下)
-      { id: 8, element: 'O', pos: [315, 370], charge: 0 },
-
-      // C3 OH (向上)
-      { id: 9, element: 'O', pos: [245, 330], charge: 0 },
-
-      // C4 OH (向下)
-      { id: 10, element: 'O', pos: [245, 250], charge: 0 },
-
-      // C5 羟甲基 -CH2OH (向上)
-      { id: 11, element: 'C', pos: [315, 210], charge: 0 },
-      { id: 12, element: 'O', pos: [350, 190], charge: 0 },
-    ],
-    bonds: [
-      // 吡喃糖环
-      { id: 1, source: 1, target: 2, bond_type: 'Wedge' }, // 前缘加粗
-      { id: 2, source: 2, target: 3, bond_type: 'Wedge' },
-      { id: 3, source: 3, target: 4, bond_type: 'Single' },
-      { id: 4, source: 4, target: 5, bond_type: 'Single' },
-      { id: 5, source: 5, target: 6, bond_type: 'Single' },
-      { id: 6, source: 6, target: 1, bond_type: 'Single' },
-
-      // 各碳位羟基
-      { id: 7, source: 1, target: 7, bond_type: 'Single' },  // C1 α-OH
-      { id: 8, source: 2, target: 8, bond_type: 'Single' },  // C2 OH
-      { id: 9, source: 3, target: 9, bond_type: 'Single' },  // C3 OH
-      { id: 10, source: 4, target: 10, bond_type: 'Single' },// C4 OH
-      { id: 11, source: 5, target: 11, bond_type: 'Single' },// C5 -CH2-
-      { id: 12, source: 11, target: 12, bond_type: 'Single' },// -OH
-    ],
-    texts: [
-      { id: 1, text: 'α-D-吡喃葡萄糖哈沃斯透视式 (Haworth Projection)', pos: [315, 150], fontSize: 13, bold: true, alignment: 'center' },
-    ],
+  {
+    "id": "grignard_cx",
+    "commandId": "file.sample_grignard_cx",
+    "name": "格氏试剂制备与官能团转化 (Grignard C-X)",
+    "enName": "Grignard C-X",
+    "fileName": "Grignard C-X.cdxml",
+    "category": "有机化学反应机理",
+    "description": "卤代烃与金属镁在无水乙醚中的自由基氧化加成机理及活性淬灭保护途径。",
+    "defaultAtoms": 229,
+    "defaultBonds": 111
   },
-};
-
-/**
- * 7. 奎宁 (Quinine Alkaloid)
- * 经典抗疟天然生物碱，含 6-甲氧基喹啉与奎宁环桥环胺。
- */
-export const SAMPLE_QUININE: ChemicalSampleItem = {
-  id: 'quinine',
-  commandId: 'file.sample_quinine',
-  name: '奎宁抗疟天然产物 (Quinine)',
-  category: '天然产物全合成',
-  description: '著名抗疟疾天然生物碱，含甲氧基喹啉环、桥头双环奎宁环体系及手性仲醇桥。',
-  molecule: {
-    atoms: [
-      // 喹啉 (Quinoline)
-      { id: 1, element: 'C', pos: [220, 260], charge: 0 },
-      { id: 2, element: 'C', pos: [255, 240], charge: 0 },
-      { id: 3, element: 'N', pos: [290, 260], charge: 0 }, // 吡啶环 N
-      { id: 4, element: 'C', pos: [290, 300], charge: 0 }, // 4-位 (连接手性桥)
-      { id: 5, element: 'C', pos: [255, 320], charge: 0 },
-      { id: 6, element: 'C', pos: [220, 300], charge: 0 },
-
-      // 苯环稠环部分
-      { id: 7, element: 'C', pos: [185, 320], charge: 0 },
-      { id: 8, element: 'C', pos: [150, 300], charge: 0 }, // 6-位 (甲氧基)
-      { id: 9, element: 'C', pos: [150, 260], charge: 0 },
-      { id: 10, element: 'C', pos: [185, 240], charge: 0 },
-
-      // 6-甲氧基
-      { id: 11, element: 'O', pos: [115, 320], charge: 0 },
-      { id: 12, element: 'C', pos: [80, 300], charge: 0 }, // -CH3
-
-      // 4-位手性羟基桥 -CH(OH)-
-      { id: 13, element: 'C', pos: [330, 320], charge: 0 }, // 手性碳
-      { id: 14, element: 'O', pos: [330, 360], charge: 0 }, // -OH
-
-      // 奎宁环体系 (Quinuclidine)
-      { id: 15, element: 'C', pos: [370, 300], charge: 0 },
-      { id: 16, element: 'N', pos: [410, 320], charge: 0 }, // 桥头叔胺
-      { id: 17, element: 'C', pos: [410, 280], charge: 0 },
-      { id: 18, element: 'C', pos: [370, 260], charge: 0 },
-      { id: 19, element: 'C', pos: [445, 300], charge: 0 }, // 乙烯基位
-      { id: 20, element: 'C', pos: [480, 280], charge: 0 }, // -CH=
-      { id: 21, element: 'C', pos: [515, 300], charge: 0 }, // =CH2
-    ],
-    bonds: [
-      // 喹啉吡啶环
-      { id: 1, source: 1, target: 2, bond_type: 'Single' },
-      { id: 2, source: 2, target: 3, bond_type: 'Double' },
-      { id: 3, source: 3, target: 4, bond_type: 'Single' },
-      { id: 4, source: 4, target: 5, bond_type: 'Double' },
-      { id: 5, source: 5, target: 6, bond_type: 'Single' },
-      { id: 6, source: 6, target: 1, bond_type: 'Double' },
-
-      // 稠合苯环
-      { id: 7, source: 6, target: 7, bond_type: 'Single' },
-      { id: 8, source: 7, target: 8, bond_type: 'Double' },
-      { id: 9, source: 8, target: 9, bond_type: 'Single' },
-      { id: 10, source: 9, target: 10, bond_type: 'Double' },
-      { id: 11, source: 10, target: 1, bond_type: 'Single' },
-
-      // 甲氧基
-      { id: 12, source: 8, target: 11, bond_type: 'Single' },
-      { id: 13, source: 11, target: 12, bond_type: 'Single' },
-
-      // 手性醇桥
-      { id: 14, source: 4, target: 13, bond_type: 'Single' },
-      { id: 15, source: 13, target: 14, bond_type: 'Hash' },
-      { id: 16, source: 13, target: 15, bond_type: 'Single' },
-
-      // 奎宁双环
-      { id: 17, source: 15, target: 16, bond_type: 'Single' },
-      { id: 18, source: 16, target: 17, bond_type: 'Single' },
-      { id: 19, source: 17, target: 18, bond_type: 'Single' },
-      { id: 20, source: 18, target: 15, bond_type: 'Single' },
-
-      // 乙烯基侧链
-      { id: 21, source: 16, target: 19, bond_type: 'Single' },
-      { id: 22, source: 19, target: 20, bond_type: 'Single' },
-      { id: 23, source: 20, target: 21, bond_type: 'Double' },
-    ],
-    texts: [
-      { id: 1, text: '奎宁 (Quinine Alkaloid)', pos: [300, 190], fontSize: 13, bold: true, alignment: 'center' },
-    ],
+  {
+    "id": "sn2_substitution",
+    "commandId": "file.sample_sn2_substitution",
+    "name": "亲核取代反应 Sn2 立体反转 (Nucleophilic Substitution Sn2)",
+    "enName": "Nucleophilic Substitution Sn2",
+    "fileName": "Nucleophilic Substitution Sn2.cdxml",
+    "category": "有机化学反应机理",
+    "description": "背面亲核进攻五配位双锥过渡态、Walden 构型反转机理及离去基团效应对比。",
+    "defaultAtoms": 336,
+    "defaultBonds": 208
   },
-};
-
-/**
- * 8. 紫杉醇 (Paclitaxel / Taxol)
- * 复杂多环多手性中心抗癌天然产物。
- */
-export const SAMPLE_PACLITAXEL: ChemicalSampleItem = {
-  id: 'paclitaxel',
-  commandId: 'file.sample_paclitaxel',
-  name: '紫杉醇立体结构 (Paclitaxel / Taxol)',
-  category: '抗癌天然产物',
-  description: '红豆杉提取抗癌明星药物，含稠合紫杉烷三环核心、氧杂四元环与手性异丝氨酸苯甲酰基侧链。',
-  molecule: {
-    atoms: [
-      // 侧链苯甲酰胺苯基异丝氨酸酯
-      { id: 1, element: 'C', pos: [140, 260], charge: 0 },
-      { id: 2, element: 'C', pos: [175, 240], charge: 0 },
-      { id: 3, element: 'C', pos: [210, 260], charge: 0 },
-      { id: 4, element: 'C', pos: [210, 300], charge: 0 },
-      { id: 5, element: 'C', pos: [175, 320], charge: 0 },
-      { id: 6, element: 'C', pos: [140, 300], charge: 0 },
-      { id: 7, element: 'C', pos: [245, 240], charge: 0 }, // C3'
-      { id: 8, element: 'N', pos: [245, 200], charge: 0 }, // -NH-
-      { id: 9, element: 'C', pos: [215, 180], charge: 0 }, // -C(=O)Ph
-      { id: 10, element: 'O', pos: [180, 180], charge: 0 },// =O
-      { id: 11, element: 'C', pos: [280, 260], charge: 0 },// C2'
-      { id: 12, element: 'O', pos: [280, 300], charge: 0 },// 2'-OH
-      { id: 13, element: 'C', pos: [315, 240], charge: 0 },// C1' (C=O)
-      { id: 14, element: 'O', pos: [315, 200], charge: 0 },// =O
-      { id: 15, element: 'O', pos: [350, 260], charge: 0 },// 酯键氧连接位 C13
-
-      // 紫杉烷核 (A/B/C 环简化展开)
-      { id: 16, element: 'C', pos: [385, 240], charge: 0 }, // C13
-      { id: 17, element: 'C', pos: [420, 260], charge: 0 },
-      { id: 18, element: 'C', pos: [455, 240], charge: 0 },
-      { id: 19, element: 'C', pos: [490, 260], charge: 0 },
-      { id: 20, element: 'C', pos: [490, 300], charge: 0 },
-      { id: 21, element: 'C', pos: [455, 320], charge: 0 },
-      { id: 22, element: 'C', pos: [420, 300], charge: 0 }, // C1
-      { id: 23, element: 'O', pos: [420, 340], charge: 0 }, // 1-OH
-      { id: 24, element: 'C', pos: [385, 280], charge: 0 }, // C2-OBz
-      { id: 25, element: 'O', pos: [350, 300], charge: 0 },
-
-      // 氧杂丁烷四元环 (Oxetane)
-      { id: 26, element: 'C', pos: [455, 360], charge: 0 },
-      { id: 27, element: 'O', pos: [485, 340], charge: 0 },
-    ],
-    bonds: [
-      // 侧链苯环
-      { id: 1, source: 1, target: 2, bond_type: 'Double' },
-      { id: 2, source: 2, target: 3, bond_type: 'Single' },
-      { id: 3, source: 3, target: 4, bond_type: 'Double' },
-      { id: 4, source: 4, target: 5, bond_type: 'Single' },
-      { id: 5, source: 5, target: 6, bond_type: 'Double' },
-      { id: 6, source: 6, target: 1, bond_type: 'Single' },
-      { id: 7, source: 3, target: 7, bond_type: 'Single' },
-
-      // 侧链酰胺与手性醇
-      { id: 8, source: 7, target: 8, bond_type: 'Wedge' },
-      { id: 9, source: 8, target: 9, bond_type: 'Single' },
-      { id: 10, source: 9, target: 10, bond_type: 'Double' },
-      { id: 11, source: 7, target: 11, bond_type: 'Single' },
-      { id: 12, source: 11, target: 12, bond_type: 'Wedge' },
-      { id: 13, source: 11, target: 13, bond_type: 'Single' },
-      { id: 14, source: 13, target: 14, bond_type: 'Double' },
-      { id: 15, source: 13, target: 15, bond_type: 'Single' },
-
-      // 连接紫杉烷母核
-      { id: 16, source: 15, target: 16, bond_type: 'Wedge' },
-      { id: 17, source: 16, target: 17, bond_type: 'Single' },
-      { id: 18, source: 17, target: 18, bond_type: 'Double' },
-      { id: 19, source: 18, target: 19, bond_type: 'Single' },
-      { id: 20, source: 19, target: 20, bond_type: 'Single' },
-      { id: 21, source: 20, target: 21, bond_type: 'Single' },
-      { id: 22, source: 21, target: 22, bond_type: 'Single' },
-      { id: 23, source: 22, target: 23, bond_type: 'Wedge' },
-      { id: 24, source: 22, target: 24, bond_type: 'Single' },
-      { id: 25, source: 24, target: 25, bond_type: 'Single' },
-      { id: 26, source: 24, target: 16, bond_type: 'Single' },
-
-      // 四元氧杂环
-      { id: 27, source: 21, target: 26, bond_type: 'Single' },
-      { id: 28, source: 26, target: 27, bond_type: 'Single' },
-      { id: 29, source: 27, target: 20, bond_type: 'Single' },
-    ],
-    texts: [
-      { id: 1, text: '紫杉醇 (Paclitaxel / Taxol)', pos: [330, 130], fontSize: 13, bold: true, alignment: 'center' },
-      { id: 2, text: '分子式: C₄₇H₅₁NO₁₄  |  MW: 853.91 g/mol', pos: [330, 410], fontSize: 10, color: '#64748b', alignment: 'center' },
-    ],
+  {
+    "id": "spps_peptide",
+    "commandId": "file.sample_spps_peptide",
+    "name": "Merrifield 固相多肽合成 (SPPS)",
+    "enName": "Solid-phase Peptide Synthesis",
+    "fileName": "Solid-phase Peptide Synthesis.cdxml",
+    "category": "有机化学反应机理",
+    "description": "Fmoc/Boc 保护基策略、树脂偶联、脱保护、缩合剂(HBTU/DCC)活化循环及最终树脂裂解机理。",
+    "defaultAtoms": 124,
+    "defaultBonds": 134
   },
-};
-
-export const ALL_CHEMICAL_SAMPLES: ChemicalSampleItem[] = [
-  SAMPLE_ASPIRIN_SYNTHESIS,
-  SAMPLE_PENICILLIN_G,
-  SAMPLE_PACLITAXEL,
-  SAMPLE_CAFFEINE,
-  SAMPLE_CHOLESTEROL,
-  SAMPLE_GRAPHENE,
-  SAMPLE_GLUCOSE,
-  SAMPLE_QUININE,
+  {
+    "id": "carbon_hybridization",
+    "commandId": "file.sample_carbon_hybridization",
+    "name": "碳轨道杂化与立体几何 (Carbon Hybridization)",
+    "enName": "Carbon Hybridization",
+    "fileName": "Carbon Hybridization.cdxml",
+    "category": "结构与立体化学",
+    "description": "sp/sp2/sp3 杂化轨道空间构型、σ键与π键电子云重叠及成键夹角对比图解。",
+    "defaultAtoms": 267,
+    "defaultBonds": 205
+  },
+  {
+    "id": "constitutional_isomerism",
+    "commandId": "file.sample_constitutional_isomerism",
+    "name": "构造异构体图谱 (Constitutional Isomerism)",
+    "enName": "Constitutional Isomerism",
+    "fileName": "Constitutional Isomerism.cdxml",
+    "category": "结构与立体化学",
+    "description": "碳链异构、位置异构、官能团异构及互变异构(酮-烯醇)的典型化学结构对比体系。",
+    "defaultAtoms": 280,
+    "defaultBonds": 261
+  },
+  {
+    "id": "stereoisomerism",
+    "commandId": "file.sample_stereoisomerism",
+    "name": "立体异构全解析 (Stereoisomerism)",
+    "enName": "Stereoisomerism",
+    "fileName": "Stereoisomerism.cdxml",
+    "category": "结构与立体化学",
+    "description": "手性碳、手性轴、对映异构体(R/S)、非对映异构体、内消旋体与费歇尔投影式对比。",
+    "defaultAtoms": 501,
+    "defaultBonds": 430
+  },
+  {
+    "id": "beta_cypermethrin",
+    "commandId": "file.sample_beta_cypermethrin",
+    "name": "高效氯氰菊酯立体构型 (β-Cypermethrin)",
+    "enName": "b-Cypermethrin (stereochemistry)",
+    "fileName": "b-Cypermethrin (stereochemistry).cdxml",
+    "category": "结构与立体化学",
+    "description": "拟除虫菊酯杀虫剂中环丙烷二氯乙烯基、手性氰醇酯八对对映异构体立体手性解析。",
+    "defaultAtoms": 140,
+    "defaultBonds": 150
+  },
+  {
+    "id": "alcohol_metabolism",
+    "commandId": "file.sample_alcohol_metabolism",
+    "name": "乙醇代谢全通路 (Alcohol Metabolism)",
+    "enName": "Alcohol Metabolism",
+    "fileName": "Alcohol Metabolism.cdxml",
+    "category": "生化代谢与多肽",
+    "description": "乙醇经乙醇脱氢酶(ADH)与乙醛脱氢酶(ALDH)催化氧化为乙酸与乙酰辅酶A的完整生化通路及能量代谢级联。",
+    "defaultAtoms": 80,
+    "defaultBonds": 69
+  },
+  {
+    "id": "catecholamines",
+    "commandId": "file.sample_catecholamines",
+    "name": "儿茶酚胺神经递质合成 (Catecholamines)",
+    "enName": "Catecholamines",
+    "fileName": "Catecholamines.cdxml",
+    "category": "生化代谢与多肽",
+    "description": "L-酪氨酸生成左旋多巴(L-DOPA)、多巴胺、去甲肾上腺素与肾上腺素的神经生化级联通路。",
+    "defaultAtoms": 67,
+    "defaultBonds": 65
+  },
+  {
+    "id": "citric_acid_cycle",
+    "commandId": "file.sample_citric_acid_cycle",
+    "name": "柠檬酸循环 / 三羧酸循环 (Citric Acid Cycle)",
+    "enName": "Citric Acid Cycle",
+    "fileName": "Citric Acid Cycle.cdxml",
+    "category": "生化代谢与多肽",
+    "description": "草酰乙酸与乙酰辅酶A缩合启动 TCA 循环的八步酶促反应方程式、NADH/FADH2 能量生成标注。",
+    "defaultAtoms": 315,
+    "defaultBonds": 300
+  },
+  {
+    "id": "creatine_synthesis",
+    "commandId": "file.sample_creatine_synthesis",
+    "name": "肌酸生物合成途径 (Creatine Synthesis)",
+    "enName": "Creatine Synthesis",
+    "fileName": "Creatine Synthesis.cdxml",
+    "category": "生化代谢与多肽",
+    "description": "精氨酸与甘氨酸转脒基生成胍乙酸，经 SAM 甲基化合成磷酸肌酸的能量储存途径。",
+    "defaultAtoms": 55,
+    "defaultBonds": 50
+  },
+  {
+    "id": "cyclic_peptide",
+    "commandId": "file.sample_cyclic_peptide",
+    "name": "环肽立体骨架与侧链 (Cyclic Peptide)",
+    "enName": "Cyclic Peptide",
+    "fileName": "Cyclic Peptide.cdxml",
+    "category": "生化代谢与多肽",
+    "description": "大环环肽拓扑结构、D/L-构型交替残基与非天然氨基酸侧链氢键立体排列。",
+    "defaultAtoms": 208,
+    "defaultBonds": 224
+  },
+  {
+    "id": "human_insulin",
+    "commandId": "file.sample_human_insulin",
+    "name": "人胰岛素二硫键完整结构 (Human Insulin)",
+    "enName": "Human Insulin",
+    "fileName": "Human Insulin.cdxml",
+    "category": "生化代谢与多肽",
+    "description": "A链(21残基)与B链(30残基)精确氨基酸序列、分子内/分子间三对共价二硫键网络。",
+    "defaultAtoms": 614,
+    "defaultBonds": 569
+  },
+  {
+    "id": "pituitary_hormones",
+    "commandId": "file.sample_pituitary_hormones",
+    "name": "垂体激素化学结构全图 (Pituitary Hormones)",
+    "enName": "Pituitary Hormones",
+    "fileName": "Pituitary Hormones.cdxml",
+    "category": "生化代谢与多肽",
+    "description": "催产素(Oxytocin)、加压素、生长抑素等垂体分泌神经肽一级序列与环状骨架结构。",
+    "defaultAtoms": 354,
+    "defaultBonds": 338
+  },
+  {
+    "id": "vasopressin_peptides",
+    "commandId": "file.sample_vasopressin_peptides",
+    "name": "血管加压素类似物家族 (Vasopressin Peptides)",
+    "enName": "Vasopressin Peptides",
+    "fileName": "Vasopressin Peptides.cdxml",
+    "category": "生化代谢与多肽",
+    "description": "精氨酸加压素(AVP)、赖氨酸加压素、特利加压素等同源九肽系列三维侧链排布对比。",
+    "defaultAtoms": 1720,
+    "defaultBonds": 1606
+  },
+  {
+    "id": "antigen_pathway",
+    "commandId": "file.sample_antigen_pathway",
+    "name": "抗原提呈信号通路 (Antigen Pathway)",
+    "enName": "Antigen Pathway",
+    "fileName": "Antigen Pathway.cdxml",
+    "category": "细胞生物与信号通路",
+    "description": "MHC-I/II 分子抗原加工、转运蛋白 TAP 介导递呈及 T 细胞受体识别免疫级联。",
+    "defaultAtoms": 9,
+    "defaultBonds": 5
+  },
+  {
+    "id": "cell_structure",
+    "commandId": "file.sample_cell_structure",
+    "name": "真核细胞超微结构图 (Cell Structure)",
+    "enName": "Cell Structure",
+    "fileName": "Cell Structure.cdxml",
+    "category": "细胞生物与信号通路",
+    "description": "细胞核、线粒体、内质网、高尔基体、溶酶体与细胞骨架的高精度生物示意图元。",
+    "defaultAtoms": 0,
+    "defaultBonds": 0
+  },
+  {
+    "id": "codon_triplets",
+    "commandId": "file.sample_codon_triplets",
+    "name": "遗传密码子三联体速查 (Codon Triplets)",
+    "enName": "Codon Triplets",
+    "fileName": "Codon Triplets.cdxml",
+    "category": "细胞生物与信号通路",
+    "description": "64 个标准 mRNA 密码子三联体与 20 种天然氨基酸及起始/终止密码子全对照图表。",
+    "defaultAtoms": 0,
+    "defaultBonds": 0
+  },
+  {
+    "id": "endocrine_system",
+    "commandId": "file.sample_endocrine_system",
+    "name": "人体内分泌系统与激素调控 (Endocrine System)",
+    "enName": "Endocrine System",
+    "fileName": "Endocrine System.cdxml",
+    "category": "细胞生物与信号通路",
+    "description": "下丘脑-垂体-靶腺轴、甲状腺、胰岛、肾上腺等主要内分泌器官及激素反馈调节全景。",
+    "defaultAtoms": 0,
+    "defaultBonds": 0
+  },
+  {
+    "id": "gpcr_pathway",
+    "commandId": "file.sample_gpcr_pathway",
+    "name": "G蛋白偶联受体信号网络 (GPCR Pathway)",
+    "enName": "GPCR Pathway",
+    "fileName": "GPCR Pathway.cdxml",
+    "category": "细胞生物与信号通路",
+    "description": "七次跨膜受体活化、异三聚体 G 蛋白解离、cAMP/PKA 及 PLC/IP3-DAG 第二信使信号放大通路。",
+    "defaultAtoms": 0,
+    "defaultBonds": 0
+  },
+  {
+    "id": "hiv_infections",
+    "commandId": "file.sample_hiv_infections",
+    "name": "HIV 病毒侵染与生命周期 (HIV Infection Cycle)",
+    "enName": "HIV Infections",
+    "fileName": "HIV Infections.cdxml",
+    "category": "细胞生物与信号通路",
+    "description": "病毒包膜 gp120/CD4 结合、膜融合逆转录、整合酶整合入宿主基因组及出芽成熟机理全图。",
+    "defaultAtoms": 0,
+    "defaultBonds": 0
+  },
+  {
+    "id": "jak_stat_pathway",
+    "commandId": "file.sample_jak_stat_pathway",
+    "name": "JAK-STAT 细胞因子信号传导 (JAK-STAT Pathway)",
+    "enName": "JAK STAT Pathway",
+    "fileName": "JAK STAT Pathway.cdxml",
+    "category": "细胞生物与信号通路",
+    "description": "细胞因子结合受体诱导二聚化、Janus 激酶自磷酸化及 STAT 蛋白转录激活通路。",
+    "defaultAtoms": 0,
+    "defaultBonds": 0
+  },
+  {
+    "id": "pten_pathway",
+    "commandId": "file.sample_pten_pathway",
+    "name": "PTEN 抑癌通路调控网络 (PTEN Pathway)",
+    "enName": "PTEN Pathway",
+    "fileName": "PTEN Pathway.cdxml",
+    "category": "细胞生物与信号通路",
+    "description": "磷酸酶 PTEN 去磷酸化 PIP3 为 PIP2，拮抗 PI3K-Akt 生存信号及细胞周期阻滞调控。",
+    "defaultAtoms": 0,
+    "defaultBonds": 0
+  },
+  {
+    "id": "rtk_ras_pathway",
+    "commandId": "file.sample_rtk_ras_pathway",
+    "name": "RTK-Ras-MAPK 信号传导通路 (RTK-RAS Pathway)",
+    "enName": "RTKRAS Pathway",
+    "fileName": "RTKRAS Pathway.cdxml",
+    "category": "细胞生物与信号通路",
+    "description": "受体酪氨酸激酶自身磷酸化结合 Grb2-SOS、激活原癌基因 Ras 及三级 Raf-MEK-ERK 级联。",
+    "defaultAtoms": 0,
+    "defaultBonds": 0
+  },
+  {
+    "id": "mtor_signalling",
+    "commandId": "file.sample_mtor_signalling",
+    "name": "mTOR 营养代谢感应通路 (mTOR Signalling)",
+    "enName": "mTor Signalling",
+    "fileName": "mTor Signalling.cdxml",
+    "category": "细胞生物与信号通路",
+    "description": "mTORC1 与 mTORC2 复合体对氨基酸、生长因子及能量状态(AMPK)响应调控网络。",
+    "defaultAtoms": 0,
+    "defaultBonds": 0
+  },
+  {
+    "id": "p53_pathway",
+    "commandId": "file.sample_p53_pathway",
+    "name": "p53 DNA 损伤修复与凋亡通路 (p53 Pathway)",
+    "enName": "p53 Pathway",
+    "fileName": "p53 Pathway.cdxml",
+    "category": "细胞生物与信号通路",
+    "description": "ATM/ATR 激酶活化 p53、p21 细胞周期阻滞及促凋亡基因 Bax/PUMA 转录诱导网络。",
+    "defaultAtoms": 0,
+    "defaultBonds": 0
+  },
+  {
+    "id": "pbi_plasmid",
+    "commandId": "file.sample_pbi_plasmid",
+    "name": "pBI 质粒表达载体物理图谱 (pBI Plasmid)",
+    "enName": "pBI Plasmid",
+    "fileName": "pBI Plasmid.cdxml",
+    "category": "细胞生物与信号通路",
+    "description": "GUS 报告基因、CaMV 35S 启动子、NOS 终止子及卡那霉素抗性基因环状质粒限制性酶切图谱。",
+    "defaultAtoms": 0,
+    "defaultBonds": 0
+  },
+  {
+    "id": "hotkeys_macos",
+    "commandId": "file.sample_hotkeys_macos",
+    "name": "ChemDraw macOS 热键全图速查 (Hotkeys macOS)",
+    "enName": "Hotkeys Cheat Sheet for macOS",
+    "fileName": "Hotkeys Cheat Sheet for macOS.cdxml",
+    "category": "官方热键与速查手册",
+    "description": "针对苹果键盘 Command/Option/Control 优化的单键原子标记与快捷键键位全景速查大图。",
+    "defaultAtoms": 473,
+    "defaultBonds": 397
+  },
+  {
+    "id": "hotkeys",
+    "commandId": "file.sample_hotkeys",
+    "name": "ChemDraw 键盘热键全图速查 (Hotkeys Cheat Sheet)",
+    "enName": "Hotkeys Cheat Sheet",
+    "fileName": "Hotkeys Cheat Sheet.cdxml",
+    "category": "官方热键与速查手册",
+    "description": "元素周期表快捷键、杂化形式、常用保护基与反应箭头单键触发映射表。",
+    "defaultAtoms": 473,
+    "defaultBonds": 397
+  },
+  {
+    "id": "shortcuts_macos",
+    "commandId": "file.sample_shortcuts_macos",
+    "name": "macOS 快捷键速查表 (Shortcuts macOS)",
+    "enName": "Shortcuts Cheat Sheet for macOS",
+    "fileName": "Shortcuts Cheat Sheet for macOS.cdxml",
+    "category": "官方热键与速查手册",
+    "description": "绘图工具切换、格式排版、手性标注与多文档视图管理的苹果平台快捷键大卡。",
+    "defaultAtoms": 481,
+    "defaultBonds": 479
+  },
+  {
+    "id": "shortcuts",
+    "commandId": "file.sample_shortcuts",
+    "name": "常用快捷键全图速查表 (Shortcuts Cheat Sheet)",
+    "enName": "Shortcuts Cheat Sheet",
+    "fileName": "Shortcuts Cheat Sheet.cdxml",
+    "category": "官方热键与速查手册",
+    "description": "绘图效率工具快捷键、结构清理 Clean Up、手性计算与三维构象查看全量键位表。",
+    "defaultAtoms": 481,
+    "defaultBonds": 479
+  }
 ];
 
-export function getChemicalSampleById(id: string): ChemicalSampleItem | undefined {
-  return ALL_CHEMICAL_SAMPLES.find(
-    s => s.id === id || s.commandId === id || s.commandId === `file.${id}`
+export function getChemicalSampleById(id: string): ChemicalSampleMetadata | undefined {
+  if (!id) return undefined;
+  const norm = id.trim().toLowerCase().replace(/^file\.sample_/, '').replace(/^sample_/, '');
+  // Backward compatibility alias map for legacy demo ids
+  const ALIAS_MAP: Record<string, string> = {
+    aspirin_synthesis: 'condensation',
+    penicillin_g: 'cyclic_peptide',
+    paclitaxel: 'stereoisomerism',
+    caffeine: 'catecholamines',
+    cholesterol: 'carbon_hybridization',
+    graphene: 'constitutional_isomerism',
+    glucose: 'citric_acid_cycle',
+    quinine: 'sn2_substitution',
+  };
+  const targetId = ALIAS_MAP[norm] || norm;
+  return OFFICIAL_CHEMICAL_SAMPLES.find(
+    s => s.id === targetId ||
+         s.commandId === id ||
+         s.fileName.toLowerCase() === norm ||
+         s.enName.toLowerCase() === norm
   );
+}
+
+export function getSampleFileNameById(id: string): string | undefined {
+  return getChemicalSampleById(id)?.fileName;
 }

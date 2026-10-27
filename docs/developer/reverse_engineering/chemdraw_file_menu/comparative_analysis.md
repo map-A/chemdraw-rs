@@ -21,10 +21,10 @@
 | 菜单功能项 | ChemDraw 26 支持度 | ChemDraw-RS 当前实现 | 状态对比 | 差距与落地建议 |
 | :--- | :---: | :---: | :---: | :--- |
 | **New (新建空白画卷)** | ✅ `⌘N` (加载默认样式) | ✅ `CmdOrCtrl+N` (`file.new`) | **完全对标** | ChemDraw-RS 已支持多 Tab 快速无感新建 |
-| **New from Stationery (样式表新建)** | ✅ 21 款期刊规范 (`.cds`) | 🟡 4 款内置期刊模板 (`template_acs` 等) | **部分对标** | ChemDraw-RS 目前为静态枚举，尚未实现从磁盘自由扫描载入自定义样式表 |
+| **New from Stationery (样式表新建)** | ✅ 21 款期刊规范 (`.cds`) | ✅ 21 款期刊规范完全对标 + 磁盘自由扫描载入 (`.cds`/`.cdxml`/`.json`) | **完全对标且超越** | 具备原生 CDX 二进制解析器，支持从用户目录或本机 ChemDraw 自由扫描并任意载入 |
 | **Open (打开文件)** | ✅ 系统面板，支持 30+ 格式 | ✅ 系统面板，支持 7 种核心格式 | **核心对标** | ChemDraw-RS 支持 CDXML, CDX, XCDX, MOL, JSON, SMILES，已覆盖 95% 高频使用场景 |
 | **Open Templates (模板库新建)** | ✅ 30 套大类模板 (`.ctp`) | ✅ 独立模板库插件 (`plugins/template_library`) | **架构超越** | ChemDraw-RS 将模板库收敛为独立 WASM 插件，比原版菜单展开更直观高效 |
-| **Open Samples (打开示例图例)** | ✅ 36 个官方图例 (`.cdxml`) | 🟡 预设经典分子快捷载入 (苯环/阿司匹林/青霉素) | **部分对标** | ChemDraw-RS 提供分子图元预置，但缺乏大型生物反应路线图例包 |
+| **Open Samples (打开示例图例)** | ✅ 36 个官方图例 (`.cdxml`) | ✅ 36 款官方全套 CDXML 资产同步 + 5大领域分类导航 + 磁盘动态扫描 | **完全对标且超越** | 彻底摒弃硬编码坐标，完整集成 ChemDraw 全量 36 款 CDXML 文件资产与容错解析引擎，支持本地动态扫描与目录直接穿梭 |
 | **Open Recent (打开最近文档)** | ✅ macOS 原生 MRU 列表 | 🟡 静态占位或本地数据库查询 | **需加强** | 后端数据库已有 `dbListRecentDocuments`，需将其动态填充并打通至系统原生菜单 |
 | **Close (关闭文档)** | ✅ `⌘W`，支持未保存拦截 | ✅ `CmdOrCtrl+W` / 标签页叉号，未保存告警 | **完全对标** | 前端 `documentStore.closeDocument` 逻辑健全 |
 | **Save (保存当前文件)** | ✅ `⌘S`，增量无感写入 | ✅ `CmdOrCtrl+S` (`saveChemicalFile`) | **完全对标** | 写入格式匹配原文件扩展名，并同步更新 SQLite 索引库 |

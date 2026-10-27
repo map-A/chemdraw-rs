@@ -1,0 +1,235 @@
+use ab_glyph::{Font, FontArc, FontVec, PxScale, ScaleFont};
+use fontdb::{Database, Family, Query, Style, Weight};
+use std::collections::HashMap;
+use std::sync::{OnceLock, RwLock};
+
+pub struct FontRegistry {
+    db: Database,
+    cache: HashMap<String, Option<FontArc>>,
+}
+
+impl FontRegistry {
+    pub fn new() -> Self {
+        let mut db = Database::new();
+        db.load_system_fonts();
+        Self {
+            db,
+            cache: HashMap::new(),
+        }
+    }
+
+    pub fn global() -> &'static RwLock<FontRegistry> {
+        static INSTANCE: OnceLock<RwLock<FontRegistry>> = OnceLock::new();
+        INSTANCE.get_or_init(|| RwLock::new(FontRegistry::new()))
+    }
+
+    pub fn load_font_data(&mut self, data: Vec<u8>) {
+        self.db.load_font_data(data);
+        self.cache.clear();
+    }
+
+    pub fn get_font(&mut self, family: &str, bold: bool, italic: bool) -> Option<FontArc> {
+        let key = format!("{}:{}:{}", family, bold, italic);
+        if let Some(cached) = self.cache.get(&key) {
+            return cached.clone();
+        }
+
+        // Build fallback list based on family
+        let families: Vec<Family> = match family.to_lowercase().as_str() {
+            "arial" => vec![
+                Family::Name("Arial"),
+                Family::Name("Helvetica"),
+                Family::Name("Liberation Sans"),
+                Family::SansSerif,
+            ],
+            "times" | "times new roman" => vec![
+                Family::Name("Times New Roman"),
+                Family::Name("Times"),
+                Family::Name("Liberation Serif"),
+                Family::Serif,
+            ],
+            "symbol" => vec![
+                Family::Name("Symbol"),
+                Family::Name("Apple Symbols"),
+                Family::Name("Segoe UI Symbol"),
+                Family::SansSerif,
+            ],
+            _ => vec![
+                Family::Name(family),
+                Family::Name("Arial"),
+                Family::Name("Helvetica"),
+                Family::SansSerif,
+            ],
+        };
+
+        let query = Query {
+            families: &families,
+            weight: if bold { Weight::BOLD } else { Weight::NORMAL },
+            style: if italic { Style::Italic } else { Style::Normal },
+            stretch: fontdb::Stretch::Normal,
+        };
+
+        let face_id = self.db.query(&query).or_else(|| {
+            // Fallback to sans-serif or first available face
+            self.db.query(&Query {
+                families: &[Family::SansSerif],
+                weight: Weight::NORMAL,
+                style: Style::Normal,
+                stretch: fontdb::Stretch::Normal,
+            }).or_else(|| self.db.faces().next().map(|f| f.id))
+        });
+
+        let font_arc = face_id.and_then(|id| {
+            self.db.with_face_data(id, |font_data, face_index| {
+                FontVec::try_from_vec_and_index(font_data.to_vec(), face_index).ok().map(FontArc::new)
+            }).flatten()
+        });
+
+        self.cache.insert(key, font_arc.clone());
+        font_arc
+    }
+}
+
+impl FontRegistry {
+    pub fn draw_text(
+        &mut self,
+        img: &mut image::RgbaImage,
+        text: &str,
+        family: &str,
+        bold: bool,
+        italic: bool,
+        x: f32,
+        baseline_y: f32,
+        font_size_px: f32,
+        color: image::Rgba<u8>,
+        alignment: &str,
+        mask_padding: Option<f32>,
+        mask_color: Option<image::Rgba<u8>>,
+    ) -> (f32, f32) {
+        let font = match self.get_font(family, bold, italic) {
+            Some(f) => f,
+            None => return (0.0, 0.0),
+        };
+
+        let scale = PxScale::from(font_size_px);
+        let scaled_font = font.as_scaled(scale);
+
+        let mut total_width = 0.0f32;
+        let mut prev_glyph_id = None;
+        for ch in text.chars() {
+            let glyph_id = scaled_font.glyph_id(ch);
+            if let Some(prev) = prev_glyph_id {
+                total_width += scaled_font.kern(prev, glyph_id);
+            }
+            total_width += scaled_font.h_advance(glyph_id);
+            prev_glyph_id = Some(glyph_id);
+        }
+
+        let start_x = match alignment {
+            "center" | "middle" => x - total_width * 0.5,
+            "right" | "end" => x - total_width,
+            _ => x,
+        };
+
+        if let Some(pad) = mask_padding {
+            let m_col = mask_color.unwrap_or(image::Rgba([255, 255, 255, 255]));
+            let ascent = scaled_font.ascent();
+            let descent = scaled_font.descent();
+            let top = (baseline_y - ascent.abs() - pad).round() as i32;
+            let bottom = (baseline_y + descent.abs() + pad).round() as i32;
+            let left = (start_x - pad).round() as i32;
+            let right = (start_x + total_width + pad).round() as i32;
+            let (img_w, img_h) = img.dimensions();
+            for py in top..=bottom {
+                if py < 0 || py >= img_h as i32 {
+                    continue;
+                }
+                for px in left..=right {
+                    if px < 0 || px >= img_w as i32 {
+                        continue;
+                    }
+                    img.put_pixel(px as u32, py as u32, m_col);
+                }
+            }
+        }
+
+        let mut cur_x = start_x;
+        prev_glyph_id = None;
+        for ch in text.chars() {
+            let glyph_id = scaled_font.glyph_id(ch);
+            if let Some(prev) = prev_glyph_id {
+                cur_x += scaled_font.kern(prev, glyph_id);
+            }
+            let glyph = glyph_id.with_scale_and_position(scale, ab_glyph::point(cur_x, baseline_y));
+            if let Some(outlined) = font.outline_glyph(glyph) {
+                let bounds = outlined.px_bounds();
+                outlined.draw(|gx, gy, c| {
+                    let px = bounds.min.x as i32 + gx as i32;
+                    let py = bounds.min.y as i32 + gy as i32;
+                    let (w, h) = img.dimensions();
+                    if px >= 0 && px < w as i32 && py >= 0 && py < h as i32 {
+                        if c > 0.005 {
+                            let bg = img.get_pixel(px as u32, py as u32);
+                            let alpha_cov = (c * (color.0[3] as f32 / 255.0)).clamp(0.0, 1.0);
+                            if bg.0[3] == 0 {
+                                let a = (alpha_cov * 255.0).round().min(255.0) as u8;
+                                img.put_pixel(px as u32, py as u32, image::Rgba([color.0[0], color.0[1], color.0[2], a]));
+                            } else {
+                                let bg_a = bg.0[3] as f32 / 255.0;
+                                let out_a = alpha_cov + bg_a * (1.0 - alpha_cov);
+                                if out_a > 0.0 {
+                                    let r = ((color.0[0] as f32 * alpha_cov + bg.0[0] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
+                                    let g = ((color.0[1] as f32 * alpha_cov + bg.0[1] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
+                                    let b = ((color.0[2] as f32 * alpha_cov + bg.0[2] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
+                                    let a = (out_a * 255.0).round().min(255.0) as u8;
+                                    img.put_pixel(px as u32, py as u32, image::Rgba([r, g, b, a]));
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            cur_x += scaled_font.h_advance(glyph_id);
+            prev_glyph_id = Some(glyph_id);
+        }
+
+        let height = scaled_font.ascent() - scaled_font.descent();
+        (total_width, height)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_font_registry_load_and_query() {
+        let mut reg = FontRegistry::new();
+        let font = reg.get_font("Arial", false, false);
+        assert!(font.is_some(), "Should find Arial or Helvetica system font");
+    }
+
+    #[test]
+    fn test_font_registry_draw_text() {
+        let mut reg = FontRegistry::new();
+        let mut img = image::RgbaImage::from_pixel(200, 100, image::Rgba([255, 255, 255, 255]));
+        let (w, h) = reg.draw_text(
+            &mut img,
+            "H2O",
+            "Arial",
+            true,
+            false,
+            20.0,
+            50.0,
+            24.0,
+            image::Rgba([0, 0, 0, 255]),
+            "left",
+            Some(4.0),
+            None,
+        );
+        assert!(w > 0.0);
+        assert!(h > 0.0);
+        let non_white = img.pixels().filter(|p| p.0 != [255, 255, 255, 255]).count();
+        assert!(non_white > 0, "Some text pixels should be drawn");
+    }
+}

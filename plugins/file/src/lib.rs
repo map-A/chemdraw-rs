@@ -44,14 +44,51 @@ mod wasm_interface {
             MenuContribution::separator(&["File"], 31),
             MenuContribution::new(&["File"], "file.open", "打开结构文件... (Open...)", 32)
                 .with_shortcut("CmdOrCtrl+O"),
-            MenuContribution::new(&["File", "打开示例图例 (Open Samples)"], "file.sample_aspirin_synthesis", "阿司匹林全合成路线 (Aspirin Total Synthesis)", 33),
-            MenuContribution::new(&["File", "打开示例图例 (Open Samples)"], "file.sample_penicillin_g", "青霉素 G 复杂立体中心 (Penicillin G)", 34),
-            MenuContribution::new(&["File", "打开示例图例 (Open Samples)"], "file.sample_paclitaxel", "紫杉醇立体结构 (Paclitaxel / Taxol)", 35),
-            MenuContribution::new(&["File", "打开示例图例 (Open Samples)"], "file.sample_caffeine", "咖啡因黄嘌呤生物碱 (Caffeine)", 36),
-            MenuContribution::new(&["File", "打开示例图例 (Open Samples)"], "file.sample_cholesterol", "胆固醇类固醇骨架 (Cholesterol)", 37),
-            MenuContribution::new(&["File", "打开示例图例 (Open Samples)"], "file.sample_graphene", "石墨烯六方晶格 (Graphene Sheet)", 38),
-            MenuContribution::new(&["File", "打开示例图例 (Open Samples)"], "file.sample_glucose", "D-吡喃葡萄糖哈沃斯环 (D-Glucopyranose)", 39),
-            MenuContribution::new(&["File", "打开示例图例 (Open Samples)"], "file.sample_quinine", "奎宁抗疟天然产物 (Quinine)", 40),
+            // 有机化学反应机理
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "有机化学反应机理"], "file.sample_alkenes", "烯烃反应机理全景 (Alkenes Reactions)", 33),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "有机化学反应机理"], "file.sample_alkynes_internal", "内部炔烃反应全集 (Alkynes Internal)", 34),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "有机化学反应机理"], "file.sample_alkynes_terminal", "末端炔烃反应全集 (Alkynes Terminal)", 35),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "有机化学反应机理"], "file.sample_condensation", "缩合反应机理集锦 (Condensation Reactions)", 36),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "有机化学反应机理"], "file.sample_grignard_cc", "格氏试剂 C-C 键构建 (Grignard C-C Couplings)", 37),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "有机化学反应机理"], "file.sample_grignard_cx", "格氏试剂制备与转化 (Grignard C-X)", 38),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "有机化学反应机理"], "file.sample_sn2_substitution", "亲核取代 Sn2 立体反转 (Nucleophilic Substitution Sn2)", 39),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "有机化学反应机理"], "file.sample_spps_peptide", "Merrifield 固相多肽合成 (SPPS)", 40),
+
+            // 结构与立体化学
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "结构与立体化学"], "file.sample_carbon_hybridization", "碳轨道杂化与立体几何 (Carbon Hybridization)", 41),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "结构与立体化学"], "file.sample_constitutional_isomerism", "构造异构体图谱 (Constitutional Isomerism)", 42),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "结构与立体化学"], "file.sample_stereoisomerism", "立体异构全解析 (Stereoisomerism)", 43),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "结构与立体化学"], "file.sample_beta_cypermethrin", "高效氯氰菊酯立体构型 (β-Cypermethrin)", 44),
+
+            // 生化代谢与多肽
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "生化代谢与多肽"], "file.sample_alcohol_metabolism", "乙醇代谢全通路 (Alcohol Metabolism)", 45),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "生化代谢与多肽"], "file.sample_catecholamines", "儿茶酚胺神经递质合成 (Catecholamines)", 46),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "生化代谢与多肽"], "file.sample_citric_acid_cycle", "柠檬酸循环 / TCA 循环 (Citric Acid Cycle)", 47),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "生化代谢与多肽"], "file.sample_creatine_synthesis", "肌酸生物合成途径 (Creatine Synthesis)", 48),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "生化代谢与多肽"], "file.sample_cyclic_peptide", "环肽立体骨架与侧链 (Cyclic Peptide)", 49),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "生化代谢与多肽"], "file.sample_human_insulin", "人胰岛素二硫键完整结构 (Human Insulin)", 50),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "生化代谢与多肽"], "file.sample_pituitary_hormones", "垂体激素化学结构全图 (Pituitary Hormones)", 51),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "生化代谢与多肽"], "file.sample_vasopressin_peptides", "血管加压素类似物家族 (Vasopressin Peptides)", 52),
+
+            // 细胞生物与信号通路
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "细胞生物与信号通路"], "file.sample_antigen_pathway", "抗原提呈信号通路 (Antigen Pathway)", 53),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "细胞生物与信号通路"], "file.sample_cell_structure", "真核细胞超微结构图 (Cell Structure)", 54),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "细胞生物与信号通路"], "file.sample_codon_triplets", "遗传密码子三联体速查 (Codon Triplets)", 55),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "细胞生物与信号通路"], "file.sample_endocrine_system", "人体内分泌系统与调控 (Endocrine System)", 56),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "细胞生物与信号通路"], "file.sample_gpcr_pathway", "GPCR 信号网络 (GPCR Pathway)", 57),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "细胞生物与信号通路"], "file.sample_hiv_infections", "HIV 病毒侵染生命周期 (HIV Infections)", 58),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "细胞生物与信号通路"], "file.sample_jak_stat_pathway", "JAK-STAT 细胞因子信号传导 (JAK-STAT Pathway)", 59),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "细胞生物与信号通路"], "file.sample_pten_pathway", "PTEN 抑癌通路调控网络 (PTEN Pathway)", 60),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "细胞生物与信号通路"], "file.sample_rtk_ras_pathway", "RTK-Ras-MAPK 信号通路 (RTK-RAS Pathway)", 61),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "细胞生物与信号通路"], "file.sample_mtor_signalling", "mTOR 营养代谢感应通路 (mTOR Signalling)", 62),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "细胞生物与信号通路"], "file.sample_p53_pathway", "p53 DNA损伤修复与凋亡 (p53 Pathway)", 63),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "细胞生物与信号通路"], "file.sample_pbi_plasmid", "pBI 质粒表达载体物理图谱 (pBI Plasmid)", 64),
+
+            // 官方热键与速查手册
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "官方热键与速查手册"], "file.sample_hotkeys_macos", "ChemDraw macOS 热键全图速查 (Hotkeys macOS)", 65),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "官方热键与速查手册"], "file.sample_hotkeys", "ChemDraw 键盘热键全图速查 (Hotkeys Cheat Sheet)", 66),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "官方热键与速查手册"], "file.sample_shortcuts_macos", "macOS 快捷键速查表 (Shortcuts macOS)", 67),
+            MenuContribution::new(&["File", "打开示例图例 (Open Samples)", "官方热键与速查手册"], "file.sample_shortcuts", "常用快捷键全图速查表 (Shortcuts Cheat Sheet)", 68),
             MenuContribution::new(&["File", "打开最近 (Open Recent)"], "file.clear_recent", "清除历史记录 (Clear Recent)", 41),
             MenuContribution::separator(&["File"], 42),
             MenuContribution::new(&["File"], "file.save", "保存画卷 (Save)", 43)
@@ -350,39 +387,94 @@ mod wasm_interface {
             }
 
             "file.export_cdxml" => {
-                if let Some(json_str) = &ctx.active_molecule_json {
-                    if let Ok(mol) = parse_molecule(json_str) {
-                        let cdxml = molecule_to_cdxml(&mol);
-                        return Ok(Json(CommandResult::ok()
-                            .with_toast("已导出 ChemDraw CDXML 交换代码至剪贴板")
-                            .with_clipboard(cdxml)));
-                    }
-                }
-                Ok(Json(CommandResult::err("当前画布为空")))
+                let req = FileDialogRequest {
+                    dialog_type: FileDialogType::Save,
+                    title: "导出为 ChemDraw CDXML 交换格式".to_string(),
+                    filters: vec![FileFilter {
+                        name: "ChemDraw CDXML (*.cdxml)".to_string(),
+                        extensions: vec!["cdxml".to_string()],
+                    }],
+                    default_name: Some("drawing.cdxml".to_string()),
+                };
+                Ok(Json(CommandResult::ok().with_file_dialog(req)))
+            }
+
+            "file.export_cdx" => {
+                let req = FileDialogRequest {
+                    dialog_type: FileDialogType::Save,
+                    title: "导出为 ChemDraw 二进制格式".to_string(),
+                    filters: vec![FileFilter {
+                        name: "ChemDraw CDX (*.cdx)".to_string(),
+                        extensions: vec!["cdx".to_string()],
+                    }],
+                    default_name: Some("drawing.cdx".to_string()),
+                };
+                Ok(Json(CommandResult::ok().with_file_dialog(req)))
+            }
+
+            "file.export_xcdx" => {
+                let req = FileDialogRequest {
+                    dialog_type: FileDialogType::Save,
+                    title: "导出为 ChemDraw-RS 复合包".to_string(),
+                    filters: vec![FileFilter {
+                        name: "ChemDraw-RS (*.xcdx)".to_string(),
+                        extensions: vec!["xcdx".to_string()],
+                    }],
+                    default_name: Some("drawing.xcdx".to_string()),
+                };
+                Ok(Json(CommandResult::ok().with_file_dialog(req)))
             }
 
             "file.export_mol" => {
-                if let Some(json_str) = &ctx.active_molecule_json {
-                    if let Ok(mol) = parse_molecule(json_str) {
-                        let mol_str = export_molfile_v2000(&mol, "Molecule");
-                        return Ok(Json(CommandResult::ok()
-                            .with_toast("已导出 MDL Molfile V2000 格式至剪贴板")
-                            .with_clipboard(mol_str)));
-                    }
-                }
-                Ok(Json(CommandResult::err("当前画布为空")))
+                let req = FileDialogRequest {
+                    dialog_type: FileDialogType::Save,
+                    title: "导出为 MDL Molfile".to_string(),
+                    filters: vec![FileFilter {
+                        name: "MDL Molfile (*.mol)".to_string(),
+                        extensions: vec!["mol".to_string()],
+                    }],
+                    default_name: Some("drawing.mol".to_string()),
+                };
+                Ok(Json(CommandResult::ok().with_file_dialog(req)))
             }
 
             "file.export_svg" => {
-                if let Some(json_str) = &ctx.active_molecule_json {
-                    if let Ok(mol) = parse_molecule(json_str) {
-                        let svg = export_to_svg(&mol, &ChemicalStyle::default());
-                        return Ok(Json(CommandResult::ok()
-                            .with_toast("已导出 SVG 矢量图形代码至剪贴板")
-                            .with_clipboard(svg)));
-                    }
-                }
-                Ok(Json(CommandResult::err("当前画布为空")))
+                let req = FileDialogRequest {
+                    dialog_type: FileDialogType::Save,
+                    title: "导出为 SVG 矢量图形".to_string(),
+                    filters: vec![FileFilter {
+                        name: "SVG 矢量图形 (*.svg)".to_string(),
+                        extensions: vec!["svg".to_string()],
+                    }],
+                    default_name: Some("drawing.svg".to_string()),
+                };
+                Ok(Json(CommandResult::ok().with_file_dialog(req)))
+            }
+
+            "file.export_png" => {
+                let req = FileDialogRequest {
+                    dialog_type: FileDialogType::Save,
+                    title: "导出为高分辨率 PNG 图像 (300 DPI)".to_string(),
+                    filters: vec![FileFilter {
+                        name: "PNG 图像 (*.png)".to_string(),
+                        extensions: vec!["png".to_string()],
+                    }],
+                    default_name: Some("drawing.png".to_string()),
+                };
+                Ok(Json(CommandResult::ok().with_file_dialog(req)))
+            }
+
+            "file.export_pdf" => {
+                let req = FileDialogRequest {
+                    dialog_type: FileDialogType::Save,
+                    title: "导出为出版级排版 PDF".to_string(),
+                    filters: vec![FileFilter {
+                        name: "PDF 文档 (*.pdf)".to_string(),
+                        extensions: vec!["pdf".to_string()],
+                    }],
+                    default_name: Some("drawing.pdf".to_string()),
+                };
+                Ok(Json(CommandResult::ok().with_file_dialog(req)))
             }
 
             "file.load_content" => {

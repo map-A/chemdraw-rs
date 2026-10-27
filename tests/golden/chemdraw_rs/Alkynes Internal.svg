@@ -1,0 +1,455 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 505.6 520.8" width="505.6" height="520.8">
+  <defs>
+    <style>
+      .chem-bond { stroke-linecap: round; stroke-linejoin: round; }
+      .chem-label { font-family: Arial, Helvetica, sans-serif; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+      .chem-annot { font-family: Arial, Helvetica, sans-serif; dominant-baseline: text-before-edge; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <ellipse cx="253.7" cy="241.7" rx="55.1" ry="55.1" fill="none" stroke="#ff0000" stroke-width="1.5"/>
+  <rect x="254.8" y="453.0" width="1.0" height="7.5" rx="6" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="330.5" y="439.8" width="7.5" height="1.0" rx="6" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="2.0" y="2.0" width="501.6" height="516.8" rx="6" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="238.8" y1="130.3" x2="269.1" y2="130.3" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="7.1" y1="490.7" x2="498.4" y2="490.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="223.1" y1="242.2" x2="243.0" y2="242.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="243.0" y1="242.2" x2="262.9" y2="242.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="243.0" y1="246.0" x2="262.9" y2="246.0" class="chem-bond" stroke="#1a1a1a" stroke-width="1.6"/>
+  <line x1="243.0" y1="238.4" x2="262.9" y2="238.4" class="chem-bond" stroke="#1a1a1a" stroke-width="1.6"/>
+  <line x1="262.9" y1="242.2" x2="282.8" y2="242.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="246.5" y1="41.4" x2="260.9" y2="41.4" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="246.5" y1="36.5" x2="260.9" y2="36.5" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="246.5" y1="39.0" x2="239.3" y2="51.4" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="246.5" y1="39.0" x2="239.3" y2="26.5" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="260.9" y1="39.0" x2="268.1" y2="26.5" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="260.9" y1="39.0" x2="268.1" y2="51.4" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="311.8" y1="49.6" x2="326.2" y2="49.6" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="311.8" y1="44.8" x2="326.2" y2="44.8" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="311.8" y1="47.2" x2="304.6" y2="59.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="311.8" y1="47.2" x2="304.6" y2="34.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="326.2" y1="47.2" x2="333.4" y2="34.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="326.2" y1="47.2" x2="333.4" y2="59.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="449.0" y1="184.6" x2="463.4" y2="184.6" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="449.0" y1="179.8" x2="463.4" y2="179.8" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="449.0" y1="182.2" x2="441.8" y2="194.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="449.0" y1="182.2" x2="441.8" y2="169.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="463.4" y1="182.2" x2="470.6" y2="169.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="463.4" y1="182.2" x2="470.6" y2="194.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="460.3" y1="241.6" x2="474.7" y2="241.6" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="460.3" y1="236.8" x2="474.7" y2="236.8" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="460.3" y1="239.2" x2="453.1" y2="251.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="460.3" y1="239.2" x2="453.1" y2="226.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="474.7" y1="239.2" x2="481.9" y2="226.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="474.7" y1="239.2" x2="481.9" y2="251.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="450.5" y1="303.1" x2="464.9" y2="303.1" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="450.5" y1="298.3" x2="464.9" y2="298.3" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="450.5" y1="300.7" x2="443.3" y2="313.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="450.5" y1="300.7" x2="443.3" y2="288.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="464.9" y1="300.7" x2="472.1" y2="288.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="464.9" y1="300.7" x2="472.1" y2="313.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="394.9" y1="402.7" x2="394.9" y2="417.1" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="399.7" y1="402.7" x2="399.7" y2="417.1" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="397.3" y1="402.7" x2="409.8" y2="395.5" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="397.3" y1="402.7" x2="384.8" y2="395.5" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="384.8" y1="395.5" x2="372.3" y2="402.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="430.3" y1="360.1" x2="444.7" y2="360.1" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="430.3" y1="355.3" x2="444.7" y2="355.3" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="430.3" y1="357.7" x2="423.1" y2="370.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="430.3" y1="357.7" x2="423.1" y2="345.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="444.7" y1="357.7" x2="451.9" y2="345.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="444.7" y1="357.7" x2="451.9" y2="370.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="107.6" y1="75.2" x2="107.6" y2="89.6" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="106.9" y1="91.9" x2="120.6" y2="96.4" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="108.4" y1="87.4" x2="122.1" y2="91.8" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="121.3" y1="94.1" x2="129.8" y2="82.4" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="129.8" y1="82.4" x2="121.3" y2="70.8" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="120.6" y1="68.5" x2="106.9" y2="73.0" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="122.1" y1="73.1" x2="108.4" y2="77.5" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="107.6" y1="75.2" x2="96.0" y2="66.8" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="129.8" y1="82.4" x2="144.2" y2="82.4" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="121.3" y1="70.8" x2="125.8" y2="57.1" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="182.6" y1="440.2" x2="182.6" y2="454.6" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="187.4" y1="440.2" x2="187.4" y2="454.6" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="185.0" y1="440.2" x2="197.5" y2="433.0" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="185.0" y1="440.2" x2="172.6" y2="433.0" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="172.6" y1="433.0" x2="160.1" y2="440.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="175.0" y1="433.0" x2="175.0" y2="418.6" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="170.2" y1="433.0" x2="170.2" y2="418.6" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="338.0" y1="435.7" x2="325.6" y2="428.5" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="325.6" y1="428.5" x2="313.1" y2="435.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="328.0" y1="428.5" x2="328.0" y2="414.1" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="323.2" y1="428.5" x2="323.2" y2="414.1" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="338.0" y1="435.7" x2="350.5" y2="428.5" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="114.5" y1="409.6" x2="128.9" y2="409.6" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="114.5" y1="404.8" x2="128.9" y2="404.8" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="114.5" y1="407.2" x2="107.3" y2="419.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="114.5" y1="407.2" x2="107.3" y2="394.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="128.9" y1="407.2" x2="136.1" y2="394.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="128.9" y1="407.2" x2="136.1" y2="419.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="46.7" y1="248.8" x2="34.2" y2="241.6" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="34.2" y1="241.6" x2="21.8" y2="248.8" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <polygon points="34.2,241.6 30.8,226.9 23.2,231.3" fill="#ff0000"/>
+  <line x1="34.2" y1="241.6" x2="41.4" y2="229.1" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="46.7" y1="248.8" x2="59.2" y2="241.6" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="273.0" y1="136.5" x2="301.8" y2="145.8" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="340.1" y1="459.7" x2="340.1" y2="474.1" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="344.9" y1="459.7" x2="344.9" y2="474.1" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="342.5" y1="459.7" x2="355.0" y2="452.5" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="342.5" y1="459.7" x2="330.1" y2="452.5" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="330.1" y1="452.5" x2="317.6" y2="459.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="188.0" y1="50.2" x2="200.5" y2="43.0" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="188.0" y1="50.2" x2="175.6" y2="43.0" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="175.6" y1="43.0" x2="163.1" y2="50.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="374.8" y1="76.6" x2="389.2" y2="76.6" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="374.8" y1="71.8" x2="389.2" y2="71.8" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="374.8" y1="74.2" x2="367.6" y2="86.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="374.8" y1="74.2" x2="367.6" y2="61.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="389.2" y1="74.2" x2="396.4" y2="61.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="389.2" y1="74.2" x2="396.4" y2="86.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="421.3" y1="127.6" x2="435.7" y2="127.6" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="421.3" y1="122.8" x2="435.7" y2="122.8" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="421.3" y1="125.2" x2="414.1" y2="137.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="421.3" y1="125.2" x2="414.1" y2="112.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="435.7" y1="125.2" x2="442.9" y2="112.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="435.7" y1="125.2" x2="442.9" y2="137.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="238.7" y1="435.7" x2="253.1" y2="435.7" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="81.2" y1="363.5" x2="68.7" y2="356.3" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="68.7" y1="356.3" x2="56.2" y2="363.5" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <polygon points="68.7,356.3 65.3,341.6 57.7,346.1" fill="#ff0000"/>
+  <line x1="68.7" y1="356.3" x2="75.9" y2="343.9" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="81.2" y1="363.5" x2="93.7" y2="356.3" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <polygon points="81.2,363.5 70.2,373.8 77.8,378.2" fill="#ff0000"/>
+  <line x1="81.2" y1="363.5" x2="88.4" y2="376.0" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="38.4" y1="183.8" x2="52.8" y2="183.8" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="38.4" y1="179.1" x2="52.8" y2="179.1" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="52.8" y1="181.4" x2="45.6" y2="169.0" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="45.6" y1="169.0" x2="38.4" y2="181.4" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="48.0" y1="169.0" x2="48.0" y2="154.6" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="43.2" y1="169.0" x2="43.2" y2="154.6" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="38.4" y1="181.4" x2="25.9" y2="188.6" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="52.8" y1="181.4" x2="65.3" y2="188.6" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="75.5" y1="118.4" x2="88.0" y2="125.6" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="73.6" y1="121.8" x2="86.1" y2="129.0" class="chem-bond" stroke="#ff0000" stroke-width="1.6"/>
+  <line x1="77.5" y1="115.1" x2="89.9" y2="122.3" class="chem-bond" stroke="#ff0000" stroke-width="1.6"/>
+  <line x1="75.5" y1="118.4" x2="63.1" y2="111.2" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="63.1" y1="111.2" x2="50.6" y2="118.4" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="88.0" y1="125.6" x2="100.5" y2="132.8" class="chem-bond" stroke="#ff0000" stroke-width="1.8"/>
+  <line x1="44.0" y1="305.4" x2="58.4" y2="305.4" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="44.0" y1="300.6" x2="58.4" y2="300.6" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="44.0" y1="303.0" x2="36.8" y2="315.4" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="44.0" y1="303.0" x2="36.8" y2="290.5" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="58.4" y1="303.0" x2="65.6" y2="290.5" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <line x1="58.4" y1="303.0" x2="65.6" y2="315.4" class="chem-bond" stroke="#1a1a1a" stroke-width="1.8"/>
+  <circle cx="283.8" cy="174.6" r="10.0" fill="#ffffff"/>
+  <text x="283.8" y="174.6" class="chem-label" font-size="10.0" fill="#000000">NH3 (l)</text>
+  <circle cx="271.7" cy="162.3" r="10.0" fill="#ffffff"/>
+  <text x="271.7" y="162.3" class="chem-label" font-size="10.0" fill="#000000">Na</text>
+  <circle cx="306.8" cy="155.6" r="10.0" fill="#ffffff"/>
+  <text x="306.8" y="155.6" class="chem-label" font-size="10.0" fill="#000000">Sia2BH</text>
+  <circle cx="346.4" cy="234.2" r="10.0" fill="#ffffff"/>
+  <text x="346.4" y="234.2" class="chem-label" font-size="10.0" fill="#000000">1. R2B-D</text>
+  <circle cx="167.6" cy="343.3" r="10.0" fill="#ffffff"/>
+  <text x="167.6" y="343.3" class="chem-label" font-size="10.0" fill="#000000">Br2 (1 eq)</text>
+  <circle cx="346.1" cy="262.3" r="10.0" fill="#ffffff"/>
+  <text x="346.1" y="262.3" class="chem-label" font-size="10.0" fill="#000000">1. R2B-D</text>
+  <circle cx="340.8" cy="276.5" r="10.0" fill="#ffffff"/>
+  <text x="340.8" y="276.5" class="chem-label" font-size="10.0" fill="#000000">2. MeCO2D</text>
+  <circle cx="223.1" cy="242.2" r="10.0" fill="#ffffff"/>
+  <text x="223.1" y="242.2" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="282.8" cy="242.2" r="10.0" fill="#ffffff"/>
+  <text x="282.8" y="242.2" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="239.3" cy="51.4" r="10.0" fill="#ffffff"/>
+  <text x="239.3" y="51.4" class="chem-label" font-size="10.0" fill="#ff0000">H</text>
+  <circle cx="239.3" cy="26.5" r="10.0" fill="#ffffff"/>
+  <text x="239.3" y="26.5" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="268.1" cy="26.5" r="10.0" fill="#ffffff"/>
+  <text x="268.1" y="26.5" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="268.1" cy="51.4" r="10.0" fill="#ffffff"/>
+  <text x="268.1" y="51.4" class="chem-label" font-size="10.0" fill="#ff0000">H</text>
+  <circle cx="304.6" cy="59.7" r="10.0" fill="#ffffff"/>
+  <text x="304.6" y="59.7" class="chem-label" font-size="10.0" fill="#ff0000">H</text>
+  <circle cx="304.6" cy="34.7" r="10.0" fill="#ffffff"/>
+  <text x="304.6" y="34.7" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="333.4" cy="34.7" r="10.0" fill="#ffffff"/>
+  <text x="333.4" y="34.7" class="chem-label" font-size="10.0" fill="#ff0000">H</text>
+  <circle cx="333.4" cy="59.7" r="10.0" fill="#ffffff"/>
+  <text x="333.4" y="59.7" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="441.8" cy="194.7" r="10.0" fill="#ffffff"/>
+  <text x="441.8" y="194.7" class="chem-label" font-size="10.0" fill="#ff0000">H</text>
+  <circle cx="441.8" cy="169.7" r="10.0" fill="#ffffff"/>
+  <text x="441.8" y="169.7" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="470.6" cy="169.7" r="10.0" fill="#ffffff"/>
+  <text x="470.6" y="169.7" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="470.6" cy="194.7" r="10.0" fill="#ffffff"/>
+  <text x="470.6" y="194.7" class="chem-label" font-size="10.0" fill="#ff00ff">D</text>
+  <circle cx="453.1" cy="251.7" r="10.0" fill="#ffffff"/>
+  <text x="453.1" y="251.7" class="chem-label" font-size="10.0" fill="#ff00ff">D</text>
+  <circle cx="453.1" cy="226.7" r="10.0" fill="#ffffff"/>
+  <text x="453.1" y="226.7" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="481.9" cy="226.7" r="10.0" fill="#ffffff"/>
+  <text x="481.9" y="226.7" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="481.9" cy="251.7" r="10.0" fill="#ffffff"/>
+  <text x="481.9" y="251.7" class="chem-label" font-size="10.0" fill="#ff0000">H</text>
+  <circle cx="443.3" cy="313.2" r="10.0" fill="#ffffff"/>
+  <text x="443.3" y="313.2" class="chem-label" font-size="10.0" fill="#ff00ff">D</text>
+  <circle cx="443.3" cy="288.2" r="10.0" fill="#ffffff"/>
+  <text x="443.3" y="288.2" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="472.1" cy="288.2" r="10.0" fill="#ffffff"/>
+  <text x="472.1" y="288.2" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="472.1" cy="313.2" r="10.0" fill="#ffffff"/>
+  <text x="472.1" y="313.2" class="chem-label" font-size="10.0" fill="#ff00ff">D</text>
+  <circle cx="397.3" cy="417.1" r="10.0" fill="#ffffff"/>
+  <text x="397.3" y="417.1" class="chem-label" font-size="10.0" fill="#ff0000">O</text>
+  <circle cx="409.8" cy="395.5" r="10.0" fill="#ffffff"/>
+  <text x="409.8" y="395.5" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="372.3" cy="402.7" r="10.0" fill="#ffffff"/>
+  <text x="372.3" y="402.7" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="423.1" cy="370.2" r="10.0" fill="#ffffff"/>
+  <text x="423.1" y="370.2" class="chem-label" font-size="10.0" fill="#ff0000">H</text>
+  <circle cx="423.1" cy="345.2" r="10.0" fill="#ffffff"/>
+  <text x="423.1" y="345.2" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="451.9" cy="345.2" r="10.0" fill="#ffffff"/>
+  <text x="451.9" y="345.2" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="451.9" cy="370.2" r="10.0" fill="#ffffff"/>
+  <text x="451.9" y="370.2" class="chem-label" font-size="10.0" fill="#ff0000">I</text>
+  <circle cx="107.6" cy="89.6" r="10.0" fill="#ffffff"/>
+  <text x="107.6" y="89.6" class="chem-label" font-size="10.0" fill="#ff0000">N</text>
+  <circle cx="121.3" cy="94.1" r="10.0" fill="#ffffff"/>
+  <text x="121.3" y="94.1" class="chem-label" font-size="10.0" fill="#ff0000">N</text>
+  <circle cx="129.8" cy="82.4" r="10.0" fill="#ffffff"/>
+  <text x="129.8" y="82.4" class="chem-label" font-size="10.0" fill="#ff0000">N</text>
+  <circle cx="96.0" cy="66.8" r="10.0" fill="#ffffff"/>
+  <text x="96.0" y="66.8" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="144.2" cy="82.4" r="10.0" fill="#ffffff"/>
+  <text x="144.2" y="82.4" class="chem-label" font-size="10.0" fill="#ff0000">R'</text>
+  <circle cx="125.8" cy="57.1" r="10.0" fill="#ffffff"/>
+  <text x="125.8" y="57.1" class="chem-label" font-size="10.0" fill="#0000ff">H</text>
+  <circle cx="185.0" cy="454.6" r="10.0" fill="#ffffff"/>
+  <text x="185.0" y="454.6" class="chem-label" font-size="10.0" fill="#ff0000">O</text>
+  <circle cx="197.5" cy="433.0" r="10.0" fill="#ffffff"/>
+  <text x="197.5" y="433.0" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="160.1" cy="440.2" r="10.0" fill="#ffffff"/>
+  <text x="160.1" y="440.2" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="172.6" cy="418.6" r="10.0" fill="#ffffff"/>
+  <text x="172.6" y="418.6" class="chem-label" font-size="10.0" fill="#ff0000">O</text>
+  <circle cx="338.0" cy="435.7" r="10.0" fill="#ffffff"/>
+  <text x="338.0" y="435.7" class="chem-label" font-size="10.0" fill="#282828">C<tspan dy="3" font-size="8.0">H2</tspan>+</text>
+  <circle cx="313.1" cy="435.7" r="10.0" fill="#ffffff"/>
+  <text x="313.1" y="435.7" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="325.6" cy="414.1" r="10.0" fill="#ffffff"/>
+  <text x="325.6" y="414.1" class="chem-label" font-size="10.0" fill="#ff0000">O</text>
+  <circle cx="350.5" cy="428.5" r="10.0" fill="#ffffff"/>
+  <text x="350.5" y="428.5" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="107.3" cy="419.7" r="10.0" fill="#ffffff"/>
+  <text x="107.3" y="419.7" class="chem-label" font-size="10.0" fill="#ff0000">Br</text>
+  <circle cx="107.3" cy="394.7" r="10.0" fill="#ffffff"/>
+  <text x="107.3" y="394.7" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="136.1" cy="394.7" r="10.0" fill="#ffffff"/>
+  <text x="136.1" y="394.7" class="chem-label" font-size="10.0" fill="#ff0000">Br</text>
+  <circle cx="136.1" cy="419.7" r="10.0" fill="#ffffff"/>
+  <text x="136.1" y="419.7" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="21.8" cy="248.8" r="10.0" fill="#ffffff"/>
+  <text x="21.8" y="248.8" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="27.0" cy="229.1" r="10.0" fill="#ffffff"/>
+  <text x="27.0" y="229.1" class="chem-label" font-size="10.0" fill="#ff0000">Br</text>
+  <circle cx="41.4" cy="229.1" r="10.0" fill="#ffffff"/>
+  <text x="41.4" y="229.1" class="chem-label" font-size="10.0" fill="#ff0000">Br</text>
+  <circle cx="59.2" cy="241.6" r="10.0" fill="#ffffff"/>
+  <text x="59.2" y="241.6" class="chem-label" font-size="10.0" fill="#0000ff">H</text>
+  <circle cx="324.3" cy="179.4" r="10.0" fill="#ffffff"/>
+  <text x="324.3" y="179.4" class="chem-label" font-size="10.0" fill="#000000">1. R2B-H</text>
+  <circle cx="338.5" cy="206.3" r="10.0" fill="#ffffff"/>
+  <text x="338.5" y="206.3" class="chem-label" font-size="10.0" fill="#000000">1. R2B-H</text>
+  <circle cx="263.2" cy="342.9" r="10.0" fill="#ffffff"/>
+  <text x="263.2" y="342.9" class="chem-label" font-size="10.0" fill="#000000">KMnO4</text>
+  <circle cx="246.7" cy="343.6" r="10.0" fill="#ffffff"/>
+  <text x="246.7" y="343.6" class="chem-label" font-size="10.0" fill="#000000">H2O, D</text>
+  <circle cx="205.8" cy="361.5" r="10.0" fill="#ffffff"/>
+  <text x="205.8" y="361.5" class="chem-label" font-size="10.0" fill="#000000">KMnO4</text>
+  <circle cx="299.6" cy="342.7" r="10.0" fill="#ffffff"/>
+  <text x="299.6" y="342.7" class="chem-label" font-size="10.0" fill="#000000">H2O</text>
+  <circle cx="246.2" cy="159.9" r="10.0" fill="#ffffff"/>
+  <text x="246.2" y="159.9" class="chem-label" font-size="10.0" fill="#000000">H2</text>
+  <circle cx="299.6" cy="122.8" r="10.0" fill="#ffffff"/>
+  <text x="299.6" y="122.8" class="chem-label" font-size="10.0" fill="#000000">D</text>
+  <circle cx="282.9" cy="128.5" r="10.0" fill="#ffffff"/>
+  <text x="282.9" y="128.5" class="chem-label" font-size="10.0" fill="#000000">LiAlH4</text>
+  <circle cx="226.2" cy="125.6" r="10.0" fill="#ffffff"/>
+  <text x="226.2" y="125.6" class="chem-label" font-size="10.0" fill="#000000">H2</text>
+  <circle cx="342.5" cy="474.1" r="10.0" fill="#ffffff"/>
+  <text x="342.5" y="474.1" class="chem-label" font-size="10.0" fill="#ff0000">O</text>
+  <circle cx="355.0" cy="452.5" r="10.0" fill="#ffffff"/>
+  <text x="355.0" y="452.5" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="317.6" cy="459.7" r="10.0" fill="#ffffff"/>
+  <text x="317.6" y="459.7" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="200.5" cy="43.0" r="10.0" fill="#ffffff"/>
+  <text x="200.5" y="43.0" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="163.1" cy="50.2" r="10.0" fill="#ffffff"/>
+  <text x="163.1" y="50.2" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="367.6" cy="86.7" r="10.0" fill="#ffffff"/>
+  <text x="367.6" y="86.7" class="chem-label" font-size="10.0" fill="#ff0000">H</text>
+  <circle cx="367.6" cy="61.7" r="10.0" fill="#ffffff"/>
+  <text x="367.6" y="61.7" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="396.4" cy="61.7" r="10.0" fill="#ffffff"/>
+  <text x="396.4" y="61.7" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="396.4" cy="86.7" r="10.0" fill="#ffffff"/>
+  <text x="396.4" y="86.7" class="chem-label" font-size="10.0" fill="#ff0000">BSia2</text>
+  <circle cx="414.1" cy="137.7" r="10.0" fill="#ffffff"/>
+  <text x="414.1" y="137.7" class="chem-label" font-size="10.0" fill="#ff0000">H</text>
+  <circle cx="414.1" cy="112.7" r="10.0" fill="#ffffff"/>
+  <text x="414.1" y="112.7" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="442.9" cy="112.7" r="10.0" fill="#ffffff"/>
+  <text x="442.9" y="112.7" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="442.9" cy="137.7" r="10.0" fill="#ffffff"/>
+  <text x="442.9" y="137.7" class="chem-label" font-size="10.0" fill="#ff0000">H</text>
+  <circle cx="334.1" cy="192.9" r="10.0" fill="#ffffff"/>
+  <text x="334.1" y="192.9" class="chem-label" font-size="10.0" fill="#000000">2. MeCO2H</text>
+  <circle cx="207.7" cy="124.4" r="10.0" fill="#ffffff"/>
+  <text x="207.7" y="124.4" class="chem-label" font-size="10.0" fill="#000000">Pt (Ni)</text>
+  <circle cx="238.7" cy="435.7" r="10.0" fill="#ffffff"/>
+  <text x="238.7" y="435.7" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="253.1" cy="435.7" r="10.0" fill="#ffffff"/>
+  <text x="253.1" y="435.7" class="chem-label" font-size="10.0" fill="#ff0000">CO2H</text>
+  <circle cx="239.6" cy="469.5" r="10.0" fill="#ffffff"/>
+  <text x="239.6" y="469.5" class="chem-label" font-size="10.0" fill="#0000ff">MeCO2H</text>
+  <circle cx="56.2" cy="363.5" r="10.0" fill="#ffffff"/>
+  <text x="56.2" y="363.5" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="61.5" cy="343.9" r="10.0" fill="#ffffff"/>
+  <text x="61.5" y="343.9" class="chem-label" font-size="10.0" fill="#ff0000">Br</text>
+  <circle cx="75.9" cy="343.9" r="10.0" fill="#ffffff"/>
+  <text x="75.9" y="343.9" class="chem-label" font-size="10.0" fill="#ff0000">Br</text>
+  <circle cx="93.7" cy="356.3" r="10.0" fill="#ffffff"/>
+  <text x="93.7" y="356.3" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="74.0" cy="376.0" r="10.0" fill="#ffffff"/>
+  <text x="74.0" y="376.0" class="chem-label" font-size="10.0" fill="#ff0000">Br</text>
+  <circle cx="88.4" cy="376.0" r="10.0" fill="#ffffff"/>
+  <text x="88.4" y="376.0" class="chem-label" font-size="10.0" fill="#ff0000">Br</text>
+  <circle cx="45.6" cy="154.6" r="10.0" fill="#ffffff"/>
+  <text x="45.6" y="154.6" class="chem-label" font-size="10.0" fill="#ff0000">O</text>
+  <circle cx="25.9" cy="188.6" r="10.0" fill="#ffffff"/>
+  <text x="25.9" y="188.6" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="65.3" cy="188.6" r="10.0" fill="#ffffff"/>
+  <text x="65.3" y="188.6" class="chem-label" font-size="10.0" fill="#0000ff">Me</text>
+  <circle cx="50.6" cy="118.4" r="10.0" fill="#ffffff"/>
+  <text x="50.6" y="118.4" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="100.5" cy="132.8" r="10.0" fill="#ffffff"/>
+  <text x="100.5" y="132.8" class="chem-label" font-size="10.0" fill="#ff0000">H</text>
+  <circle cx="173.2" cy="143.9" r="10.0" fill="#ffffff"/>
+  <text x="173.2" y="143.9" class="chem-label" font-size="10.0" fill="#000000">Cu(I)</text>
+  <circle cx="142.8" cy="310.6" r="10.0" fill="#ffffff"/>
+  <text x="142.8" y="310.6" class="chem-label" font-size="10.0" fill="#000000">Br2 (2 eq)</text>
+  <circle cx="149.0" cy="156.2" r="10.0" fill="#ffffff"/>
+  <text x="149.0" y="156.2" class="chem-label" font-size="10.0" fill="#000000">KH (KAPA)</text>
+  <circle cx="135.1" cy="163.4" r="10.0" fill="#ffffff"/>
+  <text x="135.1" y="163.4" class="chem-label" font-size="10.0" fill="#000000">H2N(CH2)3NH2</text>
+  <circle cx="122.9" cy="234.9" r="10.0" fill="#ffffff"/>
+  <text x="122.9" y="234.9" class="chem-label" font-size="10.0" fill="#000000">HBr (2 eq)</text>
+  <circle cx="124.0" cy="276.8" r="10.0" fill="#ffffff"/>
+  <text x="124.0" y="276.8" class="chem-label" font-size="10.0" fill="#000000">DCl (AdE3)</text>
+  <circle cx="132.2" cy="290.3" r="10.0" fill="#ffffff"/>
+  <text x="132.2" y="290.3" class="chem-label" font-size="10.0" fill="#000000">Me4N+Cl-</text>
+  <circle cx="36.8" cy="315.4" r="10.0" fill="#ffffff"/>
+  <text x="36.8" y="315.4" class="chem-label" font-size="10.0" fill="#ff0000">Cl</text>
+  <circle cx="36.8" cy="290.5" r="10.0" fill="#ffffff"/>
+  <text x="36.8" y="290.5" class="chem-label" font-size="10.0" fill="#000000">R</text>
+  <circle cx="65.6" cy="290.5" r="10.0" fill="#ffffff"/>
+  <text x="65.6" y="290.5" class="chem-label" font-size="10.0" fill="#ff0000">D</text>
+  <circle cx="65.6" cy="315.4" r="10.0" fill="#ffffff"/>
+  <text x="65.6" y="315.4" class="chem-label" font-size="10.0" fill="#0000ff">H</text>
+  <circle cx="121.1" cy="191.8" r="10.0" fill="#ffffff"/>
+  <text x="121.1" y="191.8" class="chem-label" font-size="10.0" fill="#000000">1. CHBr3, tBuOK</text>
+  <circle cx="116.6" cy="206.0" r="10.0" fill="#ffffff"/>
+  <text x="116.6" y="206.0" class="chem-label" font-size="10.0" fill="#000000">2. H2O</text>
+  <circle cx="11.6" cy="491.8" r="10.0" fill="#ffffff"/>
+  <text x="11.6" y="491.8" class="chem-label" font-size="10.0" fill="#282828">C<tspan dy="3" font-size="8.0">H4</tspan></text>
+  <line x1="303.0" y1="274.6" x2="400.3" y2="345.3" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="400.3,345.3 388.4,344.1 395.4,334.3" fill="#000000"/>
+  <line x1="290.6" y1="286.9" x2="361.3" y2="384.2" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="361.3,384.2 350.4,379.3 360.1,372.3" fill="#000000"/>
+  <line x1="275.2" y1="297.0" x2="312.4" y2="411.3" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="312.4,411.3 303.5,403.3 314.9,399.6" fill="#000000"/>
+  <line x1="254.2" y1="300.9" x2="254.2" y2="421.2" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="254.2,421.2 248.2,410.8 260.2,410.8" fill="#000000"/>
+  <line x1="217.9" y1="287.1" x2="147.2" y2="384.4" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="147.2,384.4 148.4,372.5 158.2,379.5" fill="#000000"/>
+  <line x1="254.2" y1="182.8" x2="254.2" y2="62.5" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="254.2,62.5 260.2,72.9 248.2,72.9" fill="#000000"/>
+  <line x1="272.4" y1="185.6" x2="309.6" y2="71.2" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="309.6,71.2 312.1,82.9 300.7,79.2" fill="#000000"/>
+  <line x1="288.1" y1="193.8" x2="358.8" y2="96.6" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="358.8,96.6 357.6,108.5 347.9,101.4" fill="#000000"/>
+  <line x1="301.4" y1="206.6" x2="398.7" y2="135.9" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="398.7,135.9 393.8,146.9 386.7,137.1" fill="#000000"/>
+  <line x1="310.2" y1="223.4" x2="424.6" y2="186.2" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="424.6,186.2 416.5,195.1 412.8,183.7" fill="#000000"/>
+  <line x1="313.0" y1="242.0" x2="433.3" y2="242.0" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="433.3,242.0 422.9,248.0 422.9,236.0" fill="#000000"/>
+  <line x1="310.6" y1="258.8" x2="424.9" y2="295.9" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="424.9,295.9 413.2,298.4 416.9,287.0" fill="#000000"/>
+  <line x1="235.2" y1="297.0" x2="198.1" y2="411.4" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="198.1,411.4 195.6,399.6 207.0,403.4" fill="#000000"/>
+  <line x1="205.5" y1="274.8" x2="108.2" y2="345.5" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="108.2,345.5 113.1,334.5 120.1,344.3" fill="#000000"/>
+  <line x1="198.0" y1="260.5" x2="83.6" y2="297.6" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="83.6,297.6 91.6,288.7 95.3,300.1" fill="#000000"/>
+  <line x1="195.5" y1="242.9" x2="75.2" y2="242.9" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="75.2,242.9 85.6,236.9 85.6,248.9" fill="#000000"/>
+  <line x1="198.3" y1="225.1" x2="83.9" y2="187.9" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="83.9,187.9 95.7,185.4 92.0,196.8" fill="#000000"/>
+  <line x1="206.4" y1="207.5" x2="109.1" y2="136.8" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="109.1,136.8 121.0,138.1 114.0,147.8" fill="#000000"/>
+  <line x1="219.6" y1="194.8" x2="148.9" y2="97.5" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="148.9,97.5 159.9,102.4 150.2,109.4" fill="#000000"/>
+  <line x1="236.1" y1="185.8" x2="198.9" y2="71.4" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="198.9,71.4 207.8,79.4 196.4,83.1" fill="#000000"/>
+  <text x="308.7" y="303.8" class="chem-annot" font-size="10.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="308.7" dy="0">1. Sia2BH</tspan>
+  </text>
+  <text x="295.8" y="313.4" class="chem-annot" font-size="10.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="295.8" dy="0">2. H2O2, NaOH</tspan>
+  </text>
+  <text x="265.1" y="180.8" class="chem-annot" font-size="10.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="265.1" dy="0">Lindlar cat.</tspan>
+  </text>
+  <text x="250.9" y="127.5" class="chem-annot" font-size="10.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="250.9" dy="0">DIBAL-H</tspan>
+  </text>
+  <text x="222.6" y="375.7" class="chem-annot" font-size="10.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="222.6" dy="0">H2O, 0°C</tspan>
+  </text>
+  <text x="273.9" y="333.6" class="chem-annot" font-size="10.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="273.9" dy="0">H3O+, Hg2+</tspan>
+  </text>
+  <text x="180.4" y="133.4" class="chem-annot" font-size="10.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="180.4" dy="0">R&apos;-N3</tspan>
+  </text>
+  <text x="343.7" y="254.2" class="chem-annot" font-size="10.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="343.7" dy="0">2. MeCO2H</tspan>
+  </text>
+  <text x="342.9" y="225.0" class="chem-annot" font-size="10.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="342.9" dy="0">2. MeCO2D</tspan>
+  </text>
+  <text x="329.4" y="286.7" class="chem-annot" font-size="9.9" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="329.4" dy="0">1. Sia2BH</tspan>
+  </text>
+  <text x="319.6" y="300.2" class="chem-annot" font-size="9.9" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="319.6" dy="0">2. I2, MeONa</tspan>
+  </text>
+  <text x="237.9" y="269.2" class="chem-annot" font-size="10.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="237.9" dy="0">R &gt; Me</tspan>
+  </text>
+  <text x="369.5" y="507.6" class="chem-annot" font-size="10.2" font-weight="bold" font-style="normal" text-anchor="start" fill="#400000">
+    <tspan x="369.5" dy="0">© 2016 Roman A. Valiulin</tspan>
+  </text>
+  <text x="278.1" y="505.5" class="chem-annot" font-size="9.4" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="278.1" dy="0">www.romanv.us</tspan>
+  </text>
+  <text x="164.1" y="505.5" class="chem-annot" font-size="9.4" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="164.1" dy="0">@RomanValiulin</tspan>
+  </text>
+  <text x="13.7" y="502.5" class="chem-annot" font-size="10.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#000000">
+    <tspan x="13.7" dy="0">Reproduced with permission</tspan>
+    <tspan x="13.7" dy="1.3em">from Roman A. Valiulin.</tspan>
+  </text>
+</svg>

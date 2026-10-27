@@ -23,6 +23,11 @@ path = "src/bin/test_formats.rs"
 required-features = ["storage"]
 
 [[bin]]
+name = "export_samples"
+path = "src/bin/export_samples.rs"
+required-features = ["storage"]
+
+[[bin]]
 name = "bench"
 path = "src/bin/bench.rs"
 required-features = ["storage"]

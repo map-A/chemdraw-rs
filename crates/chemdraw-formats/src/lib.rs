@@ -1,3 +1,4 @@
+pub mod fonts;
 pub mod formats;
 pub mod image_export;
 pub mod page_setup;
@@ -11,3 +12,5 @@ pub use page_setup::{PageMargins, PageOrientation, PageSetup, PaperSize};
 pub use pdf_export::export_to_pdf;
 pub use print_service::PrintService;
 pub use svg_export::export_to_svg;
+
+pub use fonts::FontRegistry;

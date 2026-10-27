@@ -32,12 +32,16 @@ impl BondType {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Bond {
     pub id: usize,
     pub source: usize, // Atom id
     pub target: usize, // Atom id
     pub bond_type: BondType,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    #[serde(rename = "doublePosition", default, skip_serializing_if = "Option::is_none")]
+    pub double_position: Option<String>,
 }
 
 impl Bond {
@@ -47,6 +51,8 @@ impl Bond {
             source,
             target,
             bond_type,
+            color: None,
+            double_position: None,
         }
     }
 

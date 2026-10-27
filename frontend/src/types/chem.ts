@@ -124,6 +124,7 @@ export interface TextAnnotation {
   italic?: boolean;
   color?: string;
   alignment?: 'left' | 'center' | 'right';
+  boundingBox?: [number, number, number, number];
 }
 
 export interface DrawingShape {
@@ -340,16 +341,343 @@ export interface SnapResult {
 
 export type JournalPreset =
   | 'ACS1996'
-  | 'Nature'
-  | 'RSC'
-  | 'Wiley'
-  | 'ScienceOfSynthesis'
-  | 'SynthesisSynlett'
+  | 'AdvSynthCatal'
   | 'DarkMode'
-  | 'Slide'
+  | 'IDrawStyles'
+  | 'JChinChemSoc'
+  | 'JHetChem'
+  | 'JMolMod1Col'
+  | 'JMolMod2Col'
+  | 'LabeledMonomers'
+  | 'NatureResearch'
+  | 'Nature'
+  | 'NewA4'
   | 'A4'
+  | 'NewDocument'
+  | 'NewSlide'
+  | 'Slide'
+  | 'Phytomedicine'
+  | 'RSC1Col'
+  | 'RSC2Col'
+  | 'RSC'
+  | 'ScienceOfSynthesis'
   | 'ShowTerminalCarbons'
+  | 'SynthesisSynlett'
+  | 'VerlagHelvChimActa'
+  | 'Wiley'
   | 'Custom';
+
+export interface StationeryPresetMeta {
+  id: JournalPreset;
+  name: string;
+  category: 'ACS/JACS' | 'Nature' | 'RSC' | 'Wiley' | 'Thieme' | 'Specialist' | 'General';
+  description: string;
+  bondLengthPt: number;
+  bondLengthPx: number;
+  lineWidthPt: number;
+  boldWidthPt: number;
+  showTerminalCarbons: boolean;
+  atomFont: string;
+  captionFont: string;
+  cdsFileName: string;
+}
+
+export const STATIONERY_OFFICIAL_PRESETS: StationeryPresetMeta[] = [
+  {
+    id: 'ACS1996',
+    name: 'ACS Document 1996 (JACS)',
+    category: 'ACS/JACS',
+    description: '14.4 pt (42.0 px) 键长, 0.60 pt 线宽, 2.0 pt 粗键, JACS/JOC 出版标准',
+    bondLengthPt: 14.4,
+    bondLengthPx: 42.0,
+    lineWidthPt: 0.60,
+    boldWidthPt: 2.01,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 10 pt',
+    captionFont: 'Times New Roman 10 pt',
+    cdsFileName: 'ACS Document 1996.cds',
+  },
+  {
+    id: 'AdvSynthCatal',
+    name: 'Adv. Synth. Catal. Document',
+    category: 'Wiley',
+    description: '17.0 pt (49.6 px) 键长, 0.99 pt 线宽, 先进催化与合成期刊标准',
+    bondLengthPt: 17.01,
+    bondLengthPx: 49.6,
+    lineWidthPt: 0.99,
+    boldWidthPt: 2.01,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 10 pt',
+    captionFont: 'Times New Roman 12 pt',
+    cdsFileName: 'Adv. Synth. Catal. Document.cds',
+  },
+  {
+    id: 'DarkMode',
+    name: 'Dark Mode (深色模式)',
+    category: 'General',
+    description: '14.4 pt (42.0 px) 键长, 深色反色高对比度排版画卷',
+    bondLengthPt: 14.4,
+    bondLengthPx: 42.0,
+    lineWidthPt: 1.62,
+    boldWidthPt: 2.72,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 10 pt',
+    captionFont: 'Arial 10 pt',
+    cdsFileName: 'Dark Mode.cds',
+  },
+  {
+    id: 'IDrawStyles',
+    name: 'I Draw Styles (现代极简)',
+    category: 'General',
+    description: '30.0 pt (87.5 px) 键长, 0.99 pt 线宽, 显式末端甲基与现代极简线条',
+    bondLengthPt: 29.99,
+    bondLengthPx: 87.5,
+    lineWidthPt: 0.99,
+    boldWidthPt: 4.00,
+    showTerminalCarbons: true,
+    atomFont: 'Arial 10 pt',
+    captionFont: 'Times New Roman 12 pt',
+    cdsFileName: 'I Draw Styles.cds',
+  },
+  {
+    id: 'JChinChemSoc',
+    name: 'J. Chin. Chem. Soc. Doc (中国化学会志)',
+    category: 'Specialist',
+    description: '18.0 pt (52.5 px) 键长, 0.99 pt 线宽, 20% 双键间距, 中国化学会期刊规范',
+    bondLengthPt: 18.0,
+    bondLengthPx: 52.5,
+    lineWidthPt: 0.99,
+    boldWidthPt: 2.49,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 12 pt',
+    captionFont: 'Arial 12 pt',
+    cdsFileName: 'J. Chin. Chem. Soc. Doc.cds',
+  },
+  {
+    id: 'JHetChem',
+    name: 'J. Het. Chem (杂环化学)',
+    category: 'Specialist',
+    description: '10.8 pt (31.5 px) 紧凑键长, 0.60 pt 线宽, 杂环化学紧凑小分子出版规范',
+    bondLengthPt: 10.8,
+    bondLengthPx: 31.5,
+    lineWidthPt: 0.60,
+    boldWidthPt: 2.07,
+    showTerminalCarbons: false,
+    atomFont: 'Times New Roman 7 pt',
+    captionFont: 'Times New Roman 7 pt',
+    cdsFileName: 'J. Het. Chem.cds',
+  },
+  {
+    id: 'JMolMod1Col',
+    name: 'J. Mol. Mod. (1 Column 单栏)',
+    category: 'Specialist',
+    description: '14.4 pt (42.0 px) 键长, 8.2 cm 单栏宽度, 分子建模期刊单栏排版',
+    bondLengthPt: 14.4,
+    bondLengthPx: 42.0,
+    lineWidthPt: 0.60,
+    boldWidthPt: 2.01,
+    showTerminalCarbons: false,
+    atomFont: 'Times New Roman 10 pt',
+    captionFont: 'Times New Roman 10 pt',
+    cdsFileName: 'J. Mol. Mod. (1 Column).cds',
+  },
+  {
+    id: 'JMolMod2Col',
+    name: 'J. Mol. Mod. (2 Column 双栏)',
+    category: 'Specialist',
+    description: '14.4 pt (42.0 px) 键长, 17.0 cm 双栏全宽, 分子建模期刊双栏排版',
+    bondLengthPt: 14.4,
+    bondLengthPx: 42.0,
+    lineWidthPt: 0.60,
+    boldWidthPt: 2.01,
+    showTerminalCarbons: false,
+    atomFont: 'Times New Roman 10 pt',
+    captionFont: 'Times New Roman 10 pt',
+    cdsFileName: 'J. Mol. Mod. (2 Column).cds',
+  },
+  {
+    id: 'LabeledMonomers',
+    name: 'Labeled Monomers (生物单体标签)',
+    category: 'General',
+    description: '14.4 pt (42.0 px) 键长, 适用于多肽/核酸单体及带有标签的大分子结构',
+    bondLengthPt: 14.4,
+    bondLengthPx: 42.0,
+    lineWidthPt: 0.60,
+    boldWidthPt: 2.01,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 10 pt',
+    captionFont: 'Arial 10 pt',
+    cdsFileName: 'Labeled Monomers.cds',
+  },
+  {
+    id: 'NatureResearch',
+    name: 'Nature Research Document',
+    category: 'Nature',
+    description: '10.8 pt (31.5 px) / 15 pt 紧凑键长, 0.60 pt 线宽, Nature 集团出版标准',
+    bondLengthPt: 10.8,
+    bondLengthPx: 44.0,
+    lineWidthPt: 0.60,
+    boldWidthPt: 1.56,
+    showTerminalCarbons: false,
+    atomFont: 'Helvetica 8 pt',
+    captionFont: 'Helvetica 8 pt',
+    cdsFileName: 'Nature Research Document.cds',
+  },
+  {
+    id: 'NewA4',
+    name: 'New A4 Document (国际标准 A4)',
+    category: 'General',
+    description: '30.0 pt (87.5 px) 键长, 国际标准 A4 (210 × 297 mm) 纵向排版画卷',
+    bondLengthPt: 29.99,
+    bondLengthPx: 87.5,
+    lineWidthPt: 0.99,
+    boldWidthPt: 4.00,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 10 pt',
+    captionFont: 'Times New Roman 12 pt',
+    cdsFileName: 'New A4 Document.cds',
+  },
+  {
+    id: 'NewDocument',
+    name: 'New Document (标准空白画卷)',
+    category: 'General',
+    description: '30.0 pt (87.5 px) 键长, ChemDraw 经典通用空白画卷',
+    bondLengthPt: 29.99,
+    bondLengthPx: 87.5,
+    lineWidthPt: 0.99,
+    boldWidthPt: 4.00,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 10 pt',
+    captionFont: 'Times New Roman 12 pt',
+    cdsFileName: 'New Document.cds',
+  },
+  {
+    id: 'NewSlide',
+    name: 'New Slide (演示幻灯片 16:9)',
+    category: 'General',
+    description: '30.0 pt (87.5 px) 键长, 1.59 pt 粗线条, 12/16 pt 大字号, 投影报告规范',
+    bondLengthPt: 29.99,
+    bondLengthPx: 87.5,
+    lineWidthPt: 1.59,
+    boldWidthPt: 4.00,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 12 pt',
+    captionFont: 'Times New Roman 16 pt',
+    cdsFileName: 'New Slide.cds',
+  },
+  {
+    id: 'Phytomedicine',
+    name: 'Phytomedicine Document (植物医学)',
+    category: 'Specialist',
+    description: '20.0 pt (58.3 px) 键长, 0.99 pt 线宽, 8% 紧凑双键, 天然产物与植物药标准',
+    bondLengthPt: 20.01,
+    bondLengthPx: 58.3,
+    lineWidthPt: 0.99,
+    boldWidthPt: 1.33,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 12 pt',
+    captionFont: 'Arial 12 pt',
+    cdsFileName: 'Phytomedicine Document.cds',
+  },
+  {
+    id: 'RSC1Col',
+    name: 'RSC (1 Column) Document (英国皇家化学会单栏)',
+    category: 'RSC',
+    description: '12.2 pt (35.5 px) 键长, 0.45 pt 极细线, 8.3 cm 单栏, Chem. Commun. 规范',
+    bondLengthPt: 12.19,
+    bondLengthPx: 35.5,
+    lineWidthPt: 0.45,
+    boldWidthPt: 1.59,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 7 pt',
+    captionFont: 'Arial 7 pt',
+    cdsFileName: 'RSC (1 Column) Document.cds',
+  },
+  {
+    id: 'RSC2Col',
+    name: 'RSC (2 Column) Document (英国皇家化学会双栏)',
+    category: 'RSC',
+    description: '12.2 pt (35.5 px) 键长, 0.45 pt 细线, 17.1 cm 双栏, Chem. Sci. 规范',
+    bondLengthPt: 12.19,
+    bondLengthPx: 35.5,
+    lineWidthPt: 0.45,
+    boldWidthPt: 1.59,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 7 pt',
+    captionFont: 'Arial 7 pt',
+    cdsFileName: 'RSC (2 Column) Document.cds',
+  },
+  {
+    id: 'ScienceOfSynthesis',
+    name: 'Science of Synthesis (Thieme 合成大典)',
+    category: 'Thieme',
+    description: '17.0 pt (49.6 px) 键长, 0.79 pt 线宽, 2.24 pt 标签边距, Thieme 合成大典标准',
+    bondLengthPt: 17.01,
+    bondLengthPx: 49.6,
+    lineWidthPt: 0.79,
+    boldWidthPt: 2.01,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 10 pt',
+    captionFont: 'Arial 10 pt',
+    cdsFileName: 'Science of Synthesis.cds',
+  },
+  {
+    id: 'ShowTerminalCarbons',
+    name: 'Show Terminal Carbon Labels (显式末端碳)',
+    category: 'General',
+    description: '30.0 pt (87.5 px) 键长, 强制显式标注所有末端甲基 -CH3',
+    bondLengthPt: 29.99,
+    bondLengthPx: 87.5,
+    lineWidthPt: 0.99,
+    boldWidthPt: 4.00,
+    showTerminalCarbons: true,
+    atomFont: 'Arial 10 pt',
+    captionFont: 'Times New Roman 12 pt',
+    cdsFileName: 'Show Terminal Carbon Labels.cds',
+  },
+  {
+    id: 'SynthesisSynlett',
+    name: 'SYNTHESIS, SYNLETT Document',
+    category: 'Thieme',
+    description: '17.0 pt (49.6 px) 键长, 0.79 pt 线宽, Thieme 旗舰期刊标准',
+    bondLengthPt: 17.01,
+    bondLengthPx: 49.6,
+    lineWidthPt: 0.79,
+    boldWidthPt: 2.01,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 10 pt',
+    captionFont: 'Arial 10 pt',
+    cdsFileName: 'SYNTHESIS, SYNLETT Document.cds',
+  },
+  {
+    id: 'VerlagHelvChimActa',
+    name: 'Verlag Helv. Chim. Acta Doc (瑞士化学会志)',
+    category: 'Specialist',
+    description: '17.0 pt (49.6 px) 键长, 0.60 pt 线宽, 15% 双键间距, 瑞士化学会志规范',
+    bondLengthPt: 17.01,
+    bondLengthPx: 49.6,
+    lineWidthPt: 0.60,
+    boldWidthPt: 2.01,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 10 pt',
+    captionFont: 'Arial 12 pt',
+    cdsFileName: 'Verlag Helv. Chim. Acta Doc.cds',
+  },
+  {
+    id: 'Wiley',
+    name: 'Wiley Document (Angewandte Chemie)',
+    category: 'Wiley',
+    description: '17.0 pt (49.6 px) 键长, 0.74 pt 线宽, 2.61 pt 粗键, 德国应化 / 欧化标准',
+    bondLengthPt: 17.01,
+    bondLengthPx: 49.6,
+    lineWidthPt: 0.74,
+    boldWidthPt: 2.61,
+    showTerminalCarbons: false,
+    atomFont: 'Arial 12 pt',
+    captionFont: 'Arial 12 pt',
+    cdsFileName: 'Wiley Document.cds',
+  },
+];
 
 export interface ChemicalStyle {
   preset: JournalPreset;

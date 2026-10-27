@@ -1,8 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
-import type { Molecule } from '../../types/chem';
+import type { Molecule, ChemicalStyle, PageSetupConfig } from '../../types/chem';
 import { isTauri } from './common';
-
-
 
 export interface WorkspaceNode {
   id: string;
@@ -24,6 +22,38 @@ export interface LoadedChemicalFile {
   atom_count: number;
   bond_count: number;
   is_transmuted_to_xcdx?: boolean;
+}
+
+export interface SampleSummary {
+  id: string;
+  command_id: string;
+  name: string;
+  en_name: string;
+  file_name: string;
+  file_path: string;
+  category: string;
+  description: string;
+  atom_count: number;
+  bond_count: number;
+  file_size: number;
+}
+
+export interface StationerySummary {
+  id: string;
+  name: string;
+  file_path: string;
+  format: 'cds' | 'cdxml' | 'json';
+  is_builtin: boolean;
+  description: string;
+}
+
+export interface StationeryFileResult {
+  name: string;
+  file_path?: string;
+  format: string;
+  is_builtin: boolean;
+  style: ChemicalStyle;
+  page_setup?: PageSetupConfig;
 }
 
 export async function convertFormatToXcdx(bytes: Uint8Array, fromFormat: string): Promise<Uint8Array> {
@@ -58,6 +88,13 @@ export async function openFolderDialog(): Promise<string | null> {
 export async function openFileDialog(): Promise<string | null> {
   if (isTauri) {
     return await invoke<string | null>('open_file_dialog');
+  }
+  return null;
+}
+
+export async function openStationeryDialog(): Promise<string | null> {
+  if (isTauri) {
+    return await invoke<string | null>('open_stationery_dialog');
   }
   return null;
 }
@@ -103,6 +140,62 @@ export async function saveChemicalFile(filePath: string, mol: Molecule, format: 
   return content.length;
 }
 
+export async function scanStationeryDirectories(customPaths?: string[]): Promise<StationerySummary[]> {
+  if (isTauri) {
+    try {
+      return await invoke<StationerySummary[]>('scan_stationery_directories', { customPaths });
+    } catch (err) {
+      console.error('Failed to scan stationery directories:', err);
+      return [];
+    }
+  }
+  return [];
+}
+
+export async function loadStationeryFile(filePath: string): Promise<StationeryFileResult> {
+  if (isTauri) {
+    return await invoke<StationeryFileResult>('load_stationery_file', { filePath });
+  }
+  throw new Error('Loading stationery file requires Tauri backend');
+}
+
+export async function openStationeryFolder(): Promise<string> {
+  if (isTauri) {
+    try {
+      return await invoke<string>('open_stationery_folder');
+    } catch (err) {
+      console.error('Failed to open stationery folder:', err);
+      return '';
+    }
+  }
+  return '';
+}
+
+export async function scanSampleFiles(customPaths?: string[]): Promise<SampleSummary[]> {
+  if (isTauri) {
+    try {
+      return await invoke<SampleSummary[]>('scan_sample_files', { customPaths });
+    } catch (err) {
+      console.error('Failed to scan sample files:', err);
+      return [];
+    }
+  }
+  return [];
+}
+
+export async function openSamplesFolder(): Promise<string> {
+  if (isTauri) {
+    try {
+      return await invoke<string>('open_samples_folder');
+    } catch (err) {
+      console.error('Failed to open samples folder:', err);
+      return '';
+    }
+  }
+  return '';
+}
+
+
 export async function createWorkspaceItem(parentPath: string, name: string, isDir: boolean): Promise<WorkspaceNode> {
   if (isTauri) {
     return await invoke<WorkspaceNode>('create_workspace_item', { parentPath, name, isDir });
@@ -133,4 +226,3 @@ export async function syncMenuChecked(id: string, checked: boolean): Promise<voi
     }
   }
 }
-

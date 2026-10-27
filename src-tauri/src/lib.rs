@@ -212,6 +212,188 @@ fn open_file_dialog() -> Result<Option<String>, String> {
 }
 
 #[tauri::command]
+fn open_stationery_dialog() -> Result<Option<String>, String> {
+    let file = rfd::FileDialog::new()
+        .set_title("选择期刊规范样式表 (Stationery)")
+        .add_filter("样式表文件 (*.cds, *.cdxml, *.json)", &["cds", "cdxml", "json"])
+        .add_filter("ChemDraw 样式表 (*.cds)", &["cds"])
+        .add_filter("ChemDraw XML (*.cdxml)", &["cdxml"])
+        .add_filter("JSON 规范 (*.json)", &["json"])
+        .add_filter("所有文件 (*.*)", &["*"])
+        .pick_file();
+    Ok(file.map(|p| p.to_string_lossy().to_string()))
+}
+
+#[tauri::command]
+fn scan_stationery_directories(
+    custom_paths: Option<Vec<String>>,
+) -> Result<Vec<chemdraw_rs::formats::StationerySummary>, String> {
+    let mut scan_dirs = Vec::new();
+
+    if let Some(paths) = custom_paths {
+        for p in paths {
+            scan_dirs.push(std::path::PathBuf::from(p));
+        }
+    }
+
+    let home_dir = std::env::var("HOME")
+        .or_else(|_| std::env::var("USERPROFILE"))
+        .unwrap_or_else(|_| ".".to_string());
+    let home = std::path::PathBuf::from(home_dir);
+
+    // 1. User document directory: ~/Documents/chemdraw-rs/stationery/
+    let user_stationery = home.join("Documents").join("chemdraw-rs").join("stationery");
+    let _ = std::fs::create_dir_all(&user_stationery);
+    scan_dirs.push(user_stationery);
+
+    let dot_stationery = home.join(".chemdraw").join("stationery");
+    if dot_stationery.exists() {
+        scan_dirs.push(dot_stationery);
+    }
+
+    // 2. Project local stationery directory
+    let local_stationery = std::path::PathBuf::from("stationery");
+    if local_stationery.exists() {
+        scan_dirs.push(local_stationery);
+    }
+
+    // 3. Official ChemDraw installation directories on macOS
+    #[cfg(target_os = "macos")]
+    {
+        let mac_paths = [
+            "/Applications/ChemDraw.app/Contents/Resources/SpecialPurpose/Stationery/",
+            "/Applications/ChemDraw 26.app/Contents/Resources/SpecialPurpose/Stationery/",
+            "/Applications/ChemDraw 25.app/Contents/Resources/SpecialPurpose/Stationery/",
+            "/Applications/ChemDraw 23.app/Contents/Resources/SpecialPurpose/Stationery/",
+            "/Applications/ChemDraw 22.app/Contents/Resources/SpecialPurpose/Stationery/",
+            "/Applications/ChemDraw 21.app/Contents/Resources/SpecialPurpose/Stationery/",
+            "/Applications/ChemDraw 20.app/Contents/Resources/SpecialPurpose/Stationery/",
+        ];
+        for mp in mac_paths {
+            let pb = std::path::PathBuf::from(mp);
+            if pb.exists() {
+                scan_dirs.push(pb);
+            }
+        }
+    }
+
+    Ok(chemdraw_rs::formats::scan_stationery_in_dirs(&scan_dirs))
+}
+
+#[tauri::command]
+fn load_stationery_file(
+    file_path: String,
+) -> Result<chemdraw_rs::formats::StationeryFileResult, String> {
+    chemdraw_rs::formats::load_stationery_from_disk(std::path::Path::new(&file_path))
+}
+
+#[tauri::command]
+fn open_stationery_folder() -> Result<String, String> {
+    let home_dir = std::env::var("HOME")
+        .or_else(|_| std::env::var("USERPROFILE"))
+        .unwrap_or_else(|_| ".".to_string());
+    let folder = std::path::PathBuf::from(home_dir).join("Documents").join("chemdraw-rs").join("stationery");
+    let _ = std::fs::create_dir_all(&folder);
+    let folder_str = folder.to_string_lossy().to_string();
+
+    #[cfg(target_os = "macos")]
+    {
+        let _ = std::process::Command::new("open").arg(&folder_str).spawn();
+    }
+    #[cfg(target_os = "windows")]
+    {
+        let _ = std::process::Command::new("explorer").arg(&folder_str).spawn();
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let _ = std::process::Command::new("xdg-open").arg(&folder_str).spawn();
+    }
+
+    Ok(folder_str)
+}
+
+#[tauri::command]
+fn scan_sample_files(
+    custom_paths: Option<Vec<String>>,
+) -> Result<Vec<chemdraw_rs::formats::SampleSummary>, String> {
+    let mut scan_dirs = Vec::new();
+
+    if let Some(paths) = custom_paths {
+        for p in paths {
+            scan_dirs.push(std::path::PathBuf::from(p));
+        }
+    }
+
+    let home_dir = std::env::var("HOME")
+        .or_else(|_| std::env::var("USERPROFILE"))
+        .unwrap_or_else(|_| ".".to_string());
+    let home = std::path::PathBuf::from(home_dir);
+
+    // 1. User document directory: ~/Documents/chemdraw-rs/samples/
+    let user_samples = home.join("Documents").join("chemdraw-rs").join("samples");
+    let _ = std::fs::create_dir_all(&user_samples);
+    scan_dirs.push(user_samples);
+
+    let dot_samples = home.join(".chemdraw").join("samples");
+    if dot_samples.exists() {
+        scan_dirs.push(dot_samples);
+    }
+
+    // 2. Project local samples directory
+    let local_samples = std::path::PathBuf::from("samples");
+    if local_samples.exists() {
+        scan_dirs.push(local_samples);
+    }
+
+    // 3. Official ChemDraw installation directories on macOS
+    #[cfg(target_os = "macos")]
+    {
+        let mac_paths = [
+            "/Applications/ChemDraw.app/Contents/Resources/SpecialPurpose/Samples/",
+            "/Applications/ChemDraw 26.app/Contents/Resources/SpecialPurpose/Samples/",
+            "/Applications/ChemDraw 25.app/Contents/Resources/SpecialPurpose/Samples/",
+            "/Applications/ChemDraw 23.app/Contents/Resources/SpecialPurpose/Samples/",
+            "/Applications/ChemDraw 22.app/Contents/Resources/SpecialPurpose/Samples/",
+            "/Applications/ChemDraw 21.app/Contents/Resources/SpecialPurpose/Samples/",
+            "/Applications/ChemDraw 20.app/Contents/Resources/SpecialPurpose/Samples/",
+        ];
+        for mp in mac_paths {
+            let pb = std::path::PathBuf::from(mp);
+            if pb.exists() {
+                scan_dirs.push(pb);
+            }
+        }
+    }
+
+    Ok(chemdraw_rs::formats::scan_samples_in_dirs(&scan_dirs))
+}
+
+#[tauri::command]
+fn open_samples_folder() -> Result<String, String> {
+    let home_dir = std::env::var("HOME")
+        .or_else(|_| std::env::var("USERPROFILE"))
+        .unwrap_or_else(|_| ".".to_string());
+    let folder = std::path::PathBuf::from(home_dir).join("Documents").join("chemdraw-rs").join("samples");
+    let _ = std::fs::create_dir_all(&folder);
+    let folder_str = folder.to_string_lossy().to_string();
+
+    #[cfg(target_os = "macos")]
+    {
+        let _ = std::process::Command::new("open").arg(&folder_str).spawn();
+    }
+    #[cfg(target_os = "windows")]
+    {
+        let _ = std::process::Command::new("explorer").arg(&folder_str).spawn();
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let _ = std::process::Command::new("xdg-open").arg(&folder_str).spawn();
+    }
+
+    Ok(folder_str)
+}
+
+#[tauri::command]
 fn save_file_dialog(default_name: Option<String>) -> Result<Option<String>, String> {
     let def_name = default_name.unwrap_or_else(|| "untitled.cdxml".to_string());
     let mut dialog = rfd::FileDialog::new()
@@ -822,41 +1004,118 @@ pub fn run() {
                 .accelerator("CmdOrCtrl+P")
                 .build(handle)?;
 
-            let new_template_sub = SubmenuBuilder::new(handle, "从模板新建 (New from Template)")
-                .text("template_acs", "ACS 1996 规范标准模板 (JACS)")
-                .text("template_nature", "Nature Chemistry 期刊模板")
-                .text("template_rsc", "RSC 英国皇家化学会模板")
-                .text("template_wiley", "Wiley (Angewandte Chemie) 模板")
-                .text("template_science_of_synthesis", "Science of Synthesis 规范模板")
-                .text("template_synlett", "SYNTHESIS / SYNLETT 期刊模板")
-                .text("template_dark", "Dark Mode 深色模板")
-                .text("template_slide", "16:9 演示文稿幻灯片模板")
-                .text("template_a4", "New A4 Document 标准画卷")
-                .text("template_terminal_carbons", "Show Terminal Carbons 教学模板")
-                .text("template_reaction", "标准有机合成路线图 (Synthetic Sheet)")
+            let new_stationery_sub = SubmenuBuilder::new(handle, "从样式表新建 (New from Stationery)")
+                .text("template_acs", "ACS Document 1996 (JACS)")
+                .text("template_adv_synth_catal", "Adv. Synth. Catal. Document")
+                .text("template_dark", "Dark Mode (深色模式)")
+                .text("template_idraw_styles", "I Draw Styles (现代极简)")
+                .text("template_j_chin_chem_soc", "J. Chin. Chem. Soc. Doc (中国化学会志)")
+                .text("template_j_het_chem", "J. Het. Chem (杂环化学)")
+                .text("template_j_mol_mod_1col", "J. Mol. Mod. (1 Column 单栏)")
+                .text("template_j_mol_mod_2col", "J. Mol. Mod. (2 Column 双栏)")
+                .text("template_labeled_monomers", "Labeled Monomers (生物单体标签)")
+                .text("template_nature", "Nature Research Document")
+                .text("template_a4", "New A4 Document (国际标准 A4)")
+                .text("template_new_document", "New Document (标准空白画卷)")
+                .text("template_slide", "New Slide (演示幻灯片 16:9)")
+                .text("template_phytomedicine", "Phytomedicine Document (植物医学)")
+                .text("template_rsc_1col", "RSC (1 Column) Document (英国皇家化学会单栏)")
+                .text("template_rsc", "RSC (2 Column) Document (英国皇家化学会双栏)")
+                .text("template_science_of_synthesis", "Science of Synthesis (Thieme 合成大典)")
+                .text("template_terminal_carbons", "Show Terminal Carbon Labels (显式末端碳)")
+                .text("template_synlett", "SYNTHESIS, SYNLETT Document")
+                .text("template_verlag_helv", "Verlag Helv. Chim. Acta Doc (瑞士化学会志)")
+                .text("template_wiley", "Wiley Document (Angewandte Chemie)")
+                .separator()
+                .text("browse_stationery", "📂 浏览磁盘样式表... (Browse Stationery from Disk...)")
+                .text("open_stationery_folder", "📁 打开样式表存储目录... (Open Stationery Folder)")
+                .build()?;
+
+            let organic_rxn_sub = SubmenuBuilder::new(handle, "有机化学反应机理 (Organic Reactions)")
+                .text("sample_alkenes", "烯烃反应机理全景 (Alkenes Reactions)")
+                .text("sample_alkynes_internal", "内部炔烃反应全集 (Alkynes Internal)")
+                .text("sample_alkynes_terminal", "末端炔烃反应全集 (Alkynes Terminal)")
+                .text("sample_condensation", "缩合反应机理集锦 (Condensation Reactions)")
+                .text("sample_grignard_cc", "格氏试剂 C-C 键构建 (Grignard C-C Couplings)")
+                .text("sample_grignard_cx", "格氏试剂制备与转化 (Grignard C-X)")
+                .text("sample_sn2_substitution", "亲核取代 Sn2 立体反转 (Nucleophilic Substitution Sn2)")
+                .text("sample_spps_peptide", "Merrifield 固相多肽合成 (SPPS)")
+                .build()?;
+
+            let structure_stereo_sub = SubmenuBuilder::new(handle, "结构与立体化学 (Structure & Stereochemistry)")
+                .text("sample_carbon_hybridization", "碳轨道杂化与立体几何 (Carbon Hybridization)")
+                .text("sample_constitutional_isomerism", "构造异构体图谱 (Constitutional Isomerism)")
+                .text("sample_stereoisomerism", "立体异构全解析 (Stereoisomerism)")
+                .text("sample_beta_cypermethrin", "高效氯氰菊酯立体构型 (β-Cypermethrin)")
+                .build()?;
+
+            let biochem_peptides_sub = SubmenuBuilder::new(handle, "生化代谢与多肽 (Biochemical & Peptides)")
+                .text("sample_alcohol_metabolism", "乙醇代谢全通路 (Alcohol Metabolism)")
+                .text("sample_catecholamines", "儿茶酚胺神经递质合成 (Catecholamines)")
+                .text("sample_citric_acid_cycle", "柠檬酸循环 / TCA 循环 (Citric Acid Cycle)")
+                .text("sample_creatine_synthesis", "肌酸生物合成途径 (Creatine Synthesis)")
+                .text("sample_cyclic_peptide", "环肽立体骨架与侧链 (Cyclic Peptide)")
+                .text("sample_human_insulin", "人胰岛素二硫键完整结构 (Human Insulin)")
+                .text("sample_pituitary_hormones", "垂体激素化学结构全图 (Pituitary Hormones)")
+                .text("sample_vasopressin_peptides", "血管加压素类似物家族 (Vasopressin Peptides)")
+                .build()?;
+
+            let cellular_pathways_sub = SubmenuBuilder::new(handle, "细胞生物与信号通路 (Cellular & Pathways)")
+                .text("sample_antigen_pathway", "抗原提呈信号通路 (Antigen Pathway)")
+                .text("sample_cell_structure", "真核细胞超微结构图 (Cell Structure)")
+                .text("sample_codon_triplets", "遗传密码子三联体速查 (Codon Triplets)")
+                .text("sample_endocrine_system", "人体内分泌系统与调控 (Endocrine System)")
+                .text("sample_gpcr_pathway", "GPCR 信号网络 (GPCR Pathway)")
+                .text("sample_hiv_infections", "HIV 病毒侵染生命周期 (HIV Infections)")
+                .text("sample_jak_stat_pathway", "JAK-STAT 细胞因子信号传导 (JAK-STAT Pathway)")
+                .text("sample_pten_pathway", "PTEN 抑癌通路调控网络 (PTEN Pathway)")
+                .text("sample_rtk_ras_pathway", "RTK-Ras-MAPK 信号通路 (RTK-RAS Pathway)")
+                .text("sample_mtor_signalling", "mTOR 营养代谢感应通路 (mTOR Signalling)")
+                .text("sample_p53_pathway", "p53 DNA损伤修复与凋亡 (p53 Pathway)")
+                .text("sample_pbi_plasmid", "pBI 质粒表达载体物理图谱 (pBI Plasmid)")
+                .build()?;
+
+            let hotkeys_guides_sub = SubmenuBuilder::new(handle, "官方热键与速查手册 (ChemDraw Hotkeys & Guides)")
+                .text("sample_hotkeys_macos", "ChemDraw macOS 热键全图速查 (Hotkeys macOS)")
+                .text("sample_hotkeys", "ChemDraw 键盘热键全图速查 (Hotkeys Cheat Sheet)")
+                .text("sample_shortcuts_macos", "macOS 快捷键速查表 (Shortcuts macOS)")
+                .text("sample_shortcuts", "常用快捷键全图速查表 (Shortcuts Cheat Sheet)")
                 .build()?;
 
             let open_samples_sub = SubmenuBuilder::new(handle, "打开示例图例 (Open Samples)")
-                .text("sample_aspirin_synthesis", "阿司匹林全合成路线 (Aspirin Total Synthesis)")
-                .text("sample_penicillin_g", "青霉素 G 复杂立体中心 (Penicillin G)")
-                .text("sample_paclitaxel", "紫杉醇立体结构 (Paclitaxel / Taxol)")
-                .text("sample_caffeine", "咖啡因黄嘌呤生物碱 (Caffeine)")
-                .text("sample_cholesterol", "胆固醇类固醇骨架 (Cholesterol)")
-                .text("sample_graphene", "石墨烯六方晶格 (Graphene Sheet)")
-                .text("sample_glucose", "D-吡喃葡萄糖哈沃斯环 (D-Glucopyranose)")
-                .text("sample_quinine", "奎宁抗疟天然产物 (Quinine)")
+                .item(&organic_rxn_sub)
+                .item(&structure_stereo_sub)
+                .item(&biochem_peptides_sub)
+                .item(&cellular_pathways_sub)
+                .item(&hotkeys_guides_sub)
+                .separator()
+                .text("open_samples_folder", "📁 打开示例文件存储目录... (Open Samples Folder)")
                 .build()?;
 
             let apply_settings_sub = SubmenuBuilder::new(handle, "应用期刊样式规范 (Apply Settings from)")
-                .text("apply_style_acs", "ACS 1996 规范 (JACS)")
-                .text("apply_style_nature", "Nature Chemistry 标准")
-                .text("apply_style_rsc", "RSC 英国皇家化学会标准")
-                .text("apply_style_wiley", "Wiley (Angewandte Chemie) 标准")
-                .text("apply_style_science_of_synthesis", "Science of Synthesis 规范")
-                .text("apply_style_synlett", "SYNTHESIS / SYNLETT 标准")
-                .text("apply_style_dark", "Dark Mode 深色规范")
-                .text("apply_style_slide", "Presentation Slide 演示规范")
-                .text("apply_style_terminal_carbons", "Show Terminal Carbons 显式终端甲基规范")
+                .text("apply_style_acs", "ACS Document 1996 (JACS)")
+                .text("apply_style_adv_synth_catal", "Adv. Synth. Catal. Document")
+                .text("apply_style_dark", "Dark Mode (深色模式)")
+                .text("apply_style_idraw_styles", "I Draw Styles (现代极简)")
+                .text("apply_style_j_chin_chem_soc", "J. Chin. Chem. Soc. Doc (中国化学会志)")
+                .text("apply_style_j_het_chem", "J. Het. Chem (杂环化学)")
+                .text("apply_style_j_mol_mod_1col", "J. Mol. Mod. (1 Column 单栏)")
+                .text("apply_style_j_mol_mod_2col", "J. Mol. Mod. (2 Column 双栏)")
+                .text("apply_style_labeled_monomers", "Labeled Monomers (生物单体标签)")
+                .text("apply_style_nature", "Nature Research Document")
+                .text("apply_style_a4", "New A4 Document (国际标准 A4)")
+                .text("apply_style_new_document", "New Document (标准空白画卷)")
+                .text("apply_style_slide", "New Slide (演示幻灯片 16:9)")
+                .text("apply_style_phytomedicine", "Phytomedicine Document (植物医学)")
+                .text("apply_style_rsc_1col", "RSC (1 Column) Document (英国皇家化学会单栏)")
+                .text("apply_style_rsc", "RSC (2 Column) Document (英国皇家化学会双栏)")
+                .text("apply_style_science_of_synthesis", "Science of Synthesis (Thieme 合成大典)")
+                .text("apply_style_terminal_carbons", "Show Terminal Carbon Labels (显式末端碳)")
+                .text("apply_style_synlett", "SYNTHESIS, SYNLETT Document")
+                .text("apply_style_verlag_helv", "Verlag Helv. Chim. Acta Doc (瑞士化学会志)")
+                .text("apply_style_wiley", "Wiley Document (Angewandte Chemie)")
+                .separator()
+                .text("apply_stationery_browse", "📂 从磁盘样式表应用规范... (Apply from Disk Stationery...)")
                 .build()?;
 
             let mut recent_builder = SubmenuBuilder::new(handle, "打开最近 (Open Recent)");
@@ -896,7 +1155,7 @@ pub fn run() {
 
             let file_sub = SubmenuBuilder::new(handle, "File")
                 .item(&new_item)
-                .item(&new_template_sub)
+                .item(&new_stationery_sub)
                 .item(&open_samples_sub)
                 .separator()
                 .item(&open_item)
@@ -1280,6 +1539,12 @@ pub fn run() {
             // Workspace & Native File System
             open_folder_dialog,
             open_file_dialog,
+            open_stationery_dialog,
+            scan_stationery_directories,
+            load_stationery_file,
+            open_stationery_folder,
+            scan_sample_files,
+            open_samples_folder,
             save_file_dialog,
             read_workspace_directory,
             read_chemical_file,

@@ -1,0 +1,410 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456.2 590.3" width="456.2" height="590.3">
+  <defs>
+    <style>
+      .chem-bond { stroke-linecap: round; stroke-linejoin: round; }
+      .chem-label { font-family: Arial, Helvetica, sans-serif; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+      .chem-annot { font-family: Arial, Helvetica, sans-serif; dominant-baseline: text-before-edge; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <ellipse cx="225.5" cy="227.8" rx="60.0" ry="60.0" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+  <ellipse cx="225.5" cy="227.0" rx="30.8" ry="30.8" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+  <ellipse cx="443.8" cy="194.0" rx="6.9" ry="6.9" fill="#ff0000" stroke="#ff0000" stroke-width="1.5"/>
+  <ellipse cx="424.2" cy="134.0" rx="6.9" ry="6.9" fill="#ff0000" stroke="#ff0000" stroke-width="1.5"/>
+  <ellipse cx="414.5" cy="113.0" rx="6.9" ry="6.9" fill="#ff0000" stroke="#ff0000" stroke-width="1.5"/>
+  <ellipse cx="149.8" cy="440.8" rx="6.9" ry="6.9" fill="#00ff00" stroke="#00ff00" stroke-width="1.5"/>
+  <ellipse cx="18.5" cy="156.5" rx="8.0" ry="8.0" fill="none" stroke="#00ff00" stroke-width="1.5"/>
+  <ellipse cx="53.0" cy="534.1" rx="6.9" ry="6.9" fill="#00ff00" stroke="#00ff00" stroke-width="1.5"/>
+  <ellipse cx="53.8" cy="579.9" rx="6.9" ry="6.9" fill="#ff0000" stroke="#ff0000" stroke-width="1.5"/>
+  <ellipse cx="53.8" cy="556.6" rx="6.9" ry="6.9" fill="none" stroke="#00ff00" stroke-width="1.5"/>
+  <line x1="224.8" y1="197.0" x2="224.8" y2="2.0" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="224.8,2.0 230.8,12.4 218.8,12.4" fill="#000000"/>
+  <line x1="234.5" y1="197.0" x2="268.2" y2="5.0" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="268.2,5.0 272.4,16.3 260.5,14.2" fill="#000000"/>
+  <line x1="312.5" y1="14.0" x2="239.0" y2="200.0" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="239.0,200.0 237.2,188.1 248.4,192.5" fill="#000000"/>
+  <line x1="247.2" y1="203.0" x2="387.5" y2="66.5" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="387.5,66.5 384.2,78.0 375.9,69.4" fill="#000000"/>
+  <line x1="250.2" y1="209.0" x2="416.0" y2="101.8" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="416.0,101.8 410.5,112.4 404.0,102.4" fill="#000000"/>
+  <line x1="255.5" y1="214.2" x2="436.2" y2="140.0" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="436.2,140.0 428.9,149.5 424.4,138.4" fill="#000000"/>
+  <line x1="426.5" y1="119.8" x2="257.0" y2="209.0" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="257.0,209.0 263.4,198.8 269.0,209.5" fill="#000000"/>
+  <line x1="256.2" y1="219.5" x2="449.8" y2="182.0" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="449.8,182.0 440.7,189.9 438.4,178.1" fill="#000000"/>
+  <line x1="256.2" y1="225.5" x2="454.2" y2="225.5" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="454.2,225.5 443.9,231.5 443.9,219.5" fill="#000000"/>
+  <line x1="452.0" y1="203.8" x2="266.8" y2="221.0" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="266.8,221.0 276.5,214.1 277.7,226.0" fill="#000000"/>
+  <line x1="254.8" y1="238.2" x2="437.8" y2="316.2" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="437.8,316.2 425.8,317.7 430.5,306.7" fill="#000000"/>
+  <line x1="248.0" y1="250.2" x2="386.8" y2="385.2" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="386.8,385.2 375.1,382.3 383.5,373.7" fill="#000000"/>
+  <line x1="239.8" y1="254.8" x2="353.0" y2="416.8" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="353.0,416.8 342.1,411.7 352.0,404.8" fill="#000000"/>
+  <line x1="235.2" y1="257.8" x2="315.5" y2="435.5" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="315.5,435.5 305.8,428.5 316.7,423.6" fill="#000000"/>
+  <line x1="225.5" y1="257.0" x2="225.5" y2="453.5" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="225.5,453.5 219.5,443.1 231.5,443.1" fill="#000000"/>
+  <line x1="218.8" y1="257.8" x2="158.0" y2="443.8" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="158.0,443.8 155.5,432.0 166.9,435.7" fill="#000000"/>
+  <line x1="213.5" y1="255.5" x2="141.5" y2="437.8" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="141.5,437.8 139.7,425.9 150.9,430.3" fill="#000000"/>
+  <line x1="204.5" y1="249.5" x2="66.5" y2="385.2" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="66.5,385.2 69.7,373.7 78.1,382.2" fill="#000000"/>
+  <line x1="198.5" y1="244.2" x2="42.5" y2="352.2" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="42.5,352.2 47.6,341.4 54.5,351.3" fill="#000000"/>
+  <line x1="197.0" y1="239.0" x2="20.0" y2="313.2" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="20.0,313.2 27.3,303.7 31.9,314.8" fill="#000000"/>
+  <line x1="194.0" y1="233.0" x2="8.0" y2="273.5" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="8.0,273.5 16.9,265.4 19.4,277.2" fill="#000000"/>
+  <line x1="194.0" y1="227.0" x2="2.0" y2="227.0" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="2.0,227.0 12.4,221.0 12.4,233.0" fill="#000000"/>
+  <line x1="194.8" y1="218.0" x2="30.9" y2="168.9" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="30.9,168.9 42.5,166.1 39.1,177.6" fill="#000000"/>
+  <line x1="196.2" y1="213.5" x2="14.0" y2="145.2" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="14.0,145.2 25.8,143.3 21.6,154.5" fill="#000000"/>
+  <line x1="202.2" y1="204.5" x2="63.5" y2="69.5" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="63.5,69.5 75.1,72.4 66.8,81.0" fill="#000000"/>
+  <line x1="209.0" y1="197.8" x2="99.5" y2="41.8" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="99.5,41.8 110.4,46.8 100.6,53.7" fill="#000000"/>
+  <line x1="214.2" y1="196.2" x2="137.0" y2="20.0" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="137.0,20.0 146.7,27.1 135.7,31.9" fill="#000000"/>
+  <text x="224.0" y="231.5" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="224.0" dy="0">5&apos;</tspan>
+  </text>
+  <text x="253.9" y="198.6" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="253.9" dy="0">U</tspan>
+  </text>
+  <text x="238.9" y="125.1" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="238.9" dy="0">U</tspan>
+  </text>
+  <text x="330.4" y="260.1" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="330.4" dy="0">U</tspan>
+  </text>
+  <text x="195.4" y="354.6" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="195.4" dy="0">U</tspan>
+  </text>
+  <text x="100.2" y="216.6" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="100.2" dy="0">U</tspan>
+  </text>
+  <text x="279.4" y="143.1" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="279.4" dy="0">C</tspan>
+  </text>
+  <text x="254.7" y="274.3" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="254.7" dy="0">C</tspan>
+  </text>
+  <text x="314.7" y="303.6" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="314.7" dy="0">C</tspan>
+  </text>
+  <text x="152.7" y="334.3" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="152.7" dy="0">C</tspan>
+  </text>
+  <text x="117.4" y="173.1" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="117.4" dy="0">C</tspan>
+  </text>
+  <text x="147.4" y="140.8" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="147.4" dy="0">A</tspan>
+  </text>
+  <text x="313.2" y="173.1" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="313.2" dy="0">A</tspan>
+  </text>
+  <text x="283.9" y="335.1" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="283.9" dy="0">A</tspan>
+  </text>
+  <text x="121.2" y="299.1" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="121.2" dy="0">A</tspan>
+  </text>
+  <text x="178.2" y="278.8" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="178.2" dy="0">A</tspan>
+  </text>
+  <text x="101.8" y="260.1" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="101.8" dy="0">G</tspan>
+  </text>
+  <text x="193.3" y="125.1" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="193.3" dy="0">G</tspan>
+  </text>
+  <text x="177.5" y="200.8" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="177.5" dy="0">G</tspan>
+  </text>
+  <text x="328.3" y="215.1" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="328.3" dy="0">G</tspan>
+  </text>
+  <text x="236.0" y="351.6" class="chem-annot" font-size="24.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="236.0" dy="0">G</tspan>
+  </text>
+  <text x="230.0" y="72.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="230.0" dy="0">U</tspan>
+  </text>
+  <text x="289.2" y="89.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="289.2" dy="0">U</tspan>
+  </text>
+  <text x="340.2" y="125.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="340.2" dy="0">U</tspan>
+  </text>
+  <text x="374.0" y="179.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="374.0" dy="0">U</tspan>
+  </text>
+  <text x="381.5" y="240.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="381.5" dy="0">U</tspan>
+  </text>
+  <text x="368.7" y="302.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="368.7" dy="0">U</tspan>
+  </text>
+  <text x="330.5" y="351.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="330.5" dy="0">U</tspan>
+  </text>
+  <text x="275.0" y="385.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="275.0" dy="0">U</tspan>
+  </text>
+  <text x="215.0" y="393.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="215.0" dy="0">U</tspan>
+  </text>
+  <text x="153.5" y="378.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="153.5" dy="0">U</tspan>
+  </text>
+  <text x="102.5" y="342.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="102.5" dy="0">U</tspan>
+  </text>
+  <text x="71.0" y="288.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="71.0" dy="0">U</tspan>
+  </text>
+  <text x="60.5" y="225.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="60.5" dy="0">U</tspan>
+  </text>
+  <text x="76.2" y="165.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="76.2" dy="0">U</tspan>
+  </text>
+  <text x="114.5" y="114.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="114.5" dy="0">U</tspan>
+  </text>
+  <text x="167.0" y="83.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="167.0" dy="0">U</tspan>
+  </text>
+  <text x="182.0" y="78.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="182.0" dy="0">C</tspan>
+  </text>
+  <text x="245.0" y="73.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="245.0" dy="0">C</tspan>
+  </text>
+  <text x="302.7" y="95.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="302.7" dy="0">C</tspan>
+  </text>
+  <text x="351.5" y="137.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="351.5" dy="0">C</tspan>
+  </text>
+  <text x="379.2" y="193.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="379.2" dy="0">C</tspan>
+  </text>
+  <text x="381.5" y="256.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="381.5" dy="0">C</tspan>
+  </text>
+  <text x="360.5" y="316.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="360.5" dy="0">C</tspan>
+  </text>
+  <text x="317.7" y="360.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="317.7" dy="0">C</tspan>
+  </text>
+  <text x="259.2" y="390.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="259.2" dy="0">C</tspan>
+  </text>
+  <text x="198.5" y="391.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="198.5" dy="0">C</tspan>
+  </text>
+  <text x="139.2" y="371.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="139.2" dy="0">C</tspan>
+  </text>
+  <text x="92.7" y="328.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="92.7" dy="0">C</tspan>
+  </text>
+  <text x="67.2" y="273.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="67.2" dy="0">C</tspan>
+  </text>
+  <text x="62.7" y="210.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="62.7" dy="0">C</tspan>
+  </text>
+  <text x="84.5" y="149.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="84.5" dy="0">C</tspan>
+  </text>
+  <text x="125.0" y="103.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="125.0" dy="0">C</tspan>
+  </text>
+  <text x="138.5" y="95.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="138.5" dy="0">A</tspan>
+  </text>
+  <text x="197.0" y="75.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="197.0" dy="0">A</tspan>
+  </text>
+  <text x="260.0" y="76.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="260.0" dy="0">A</tspan>
+  </text>
+  <text x="316.2" y="104.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="316.2" dy="0">A</tspan>
+  </text>
+  <text x="360.5" y="150.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="360.5" dy="0">A</tspan>
+  </text>
+  <text x="380.7" y="209.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="380.7" dy="0">A</tspan>
+  </text>
+  <text x="378.5" y="273.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="378.5" dy="0">A</tspan>
+  </text>
+  <text x="351.5" y="330.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="351.5" dy="0">A</tspan>
+  </text>
+  <text x="304.2" y="369.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="304.2" dy="0">A</tspan>
+  </text>
+  <text x="245.7" y="393.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="245.7" dy="0">A</tspan>
+  </text>
+  <text x="182.7" y="388.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="182.7" dy="0">A</tspan>
+  </text>
+  <text x="125.7" y="363.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="125.7" dy="0">A</tspan>
+  </text>
+  <text x="83.7" y="315.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="83.7" dy="0">A</tspan>
+  </text>
+  <text x="62.7" y="257.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="62.7" dy="0">A</tspan>
+  </text>
+  <text x="65.7" y="192.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="65.7" dy="0">A</tspan>
+  </text>
+  <text x="91.2" y="136.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="91.2" dy="0">A</tspan>
+  </text>
+  <text x="102.1" y="124.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="102.1" dy="0">G</tspan>
+  </text>
+  <text x="152.4" y="87.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="152.4" dy="0">G</tspan>
+  </text>
+  <text x="212.4" y="72.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="212.4" dy="0">G</tspan>
+  </text>
+  <text x="274.6" y="81.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="274.6" dy="0">G</tspan>
+  </text>
+  <text x="329.4" y="114.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="329.4" dy="0">G</tspan>
+  </text>
+  <text x="367.6" y="165.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="367.6" dy="0">G</tspan>
+  </text>
+  <text x="381.1" y="224.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="381.1" dy="0">G</tspan>
+  </text>
+  <text x="372.9" y="287.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="372.9" dy="0">G</tspan>
+  </text>
+  <text x="341.4" y="340.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="341.4" dy="0">G</tspan>
+  </text>
+  <text x="290.4" y="377.4" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="290.4" dy="0">G</tspan>
+  </text>
+  <text x="229.6" y="393.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="229.6" dy="0">G</tspan>
+  </text>
+  <text x="167.4" y="384.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="167.4" dy="0">G</tspan>
+  </text>
+  <text x="113.4" y="352.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="113.4" dy="0">G</tspan>
+  </text>
+  <text x="75.9" y="300.9" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="75.9" dy="0">G</tspan>
+  </text>
+  <text x="60.1" y="240.2" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="60.1" dy="0">G</tspan>
+  </text>
+  <text x="69.9" y="178.7" class="chem-annot" font-size="12.0" font-weight="bold" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="69.9" dy="0">G</tspan>
+  </text>
+  <text x="225.5" y="227.8" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="middle" fill="#0f172a">
+    <tspan x="225.5" dy="0">64000bp</tspan>
+  </text>
+  <text x="76.2" y="537.1" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="76.2" dy="0">Start/Initiation Codon</tspan>
+  </text>
+  <text x="77.0" y="585.1" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="77.0" dy="0">Stop/Termination Codon</tspan>
+  </text>
+  <text x="76.2" y="561.9" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="76.2" dy="0">Start/Initiation Codon (Rarely)</tspan>
+  </text>
+  <text x="56.0" y="366.5" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="56.0" dy="0">Asn</tspan>
+  </text>
+  <text x="236.0" y="23.8" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="236.0" dy="0">Phe</tspan>
+  </text>
+  <text x="12.5" y="251.8" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="12.5" dy="0">Arg</tspan>
+  </text>
+  <text x="39.5" y="333.5" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="39.5" dy="0">Lys</tspan>
+  </text>
+  <text x="427.2" y="168.5" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="427.2" dy="0">Cys</tspan>
+  </text>
+  <text x="116.8" y="49.2" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="116.8" dy="0">Glu</tspan>
+  </text>
+  <text x="429.5" y="278.0" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="429.5" dy="0">Leu</tspan>
+  </text>
+  <text x="398.0" y="350.8" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="398.0" dy="0">Pro</tspan>
+  </text>
+  <text x="185.8" y="439.2" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="185.8" dy="0">Ile</tspan>
+  </text>
+  <text x="22.3" y="291.5" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="22.3" dy="0">Ser</tspan>
+  </text>
+  <text x="350.8" y="395.8" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="350.8" dy="0">His</tspan>
+  </text>
+  <text x="261.5" y="434.0" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="261.5" dy="0">Arg</tspan>
+  </text>
+  <text x="435.5" y="218.8" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="435.5" dy="0">Trp</tspan>
+  </text>
+  <text x="383.0" y="95.8" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="383.0" dy="0">Tyr</tspan>
+  </text>
+  <text x="157.7" y="430.8" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="157.7" dy="0">Met</tspan>
+  </text>
+  <text x="317.0" y="415.2" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="317.0" dy="0">Gln</tspan>
+  </text>
+  <text x="98.8" y="408.5" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="98.8" dy="0">Thr</tspan>
+  </text>
+  <text x="278.0" y="31.2" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="278.0" dy="0">Leu</tspan>
+  </text>
+  <text x="15.5" y="200.0" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="15.5" dy="0">Val</tspan>
+  </text>
+  <text x="177.5" y="26.8" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="177.5" dy="0">Gly</tspan>
+  </text>
+  <text x="338.8" y="55.2" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="338.8" dy="0">Ser</tspan>
+  </text>
+  <text x="77.0" y="71.8" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="77.0" dy="0">Asp</tspan>
+  </text>
+  <text x="44.0" y="115.3" class="chem-annot" font-size="12.0" font-weight="normal" font-style="normal" text-anchor="start" fill="#0f172a">
+    <tspan x="44.0" dy="0">Ala</tspan>
+  </text>
+</svg>

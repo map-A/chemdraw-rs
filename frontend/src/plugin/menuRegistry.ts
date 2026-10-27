@@ -4,6 +4,8 @@ import { pluginRegistry } from './pluginRegistry';
 import { executeWasmAction } from './wasmDispatcher';
 import { syncMenuChecked, isTauri } from '../api';
 import type { MenuContribution } from './pluginTypes';
+import { STATIONERY_OFFICIAL_PRESETS } from '../types/chem';
+import { OFFICIAL_CHEMICAL_SAMPLES } from './samples/chemicalSamples';
 
 export interface MenuItemNode {
   id: string;
@@ -174,6 +176,158 @@ class MenuRegistry {
       order: 39,
     });
 
+    // 4. Dynamic New from Stationery Slot: ["File", "从样式表新建 (New from Stationery)"]
+    const stationeryBranch = getOrCreateBranch(['File', '从样式表新建 (New from Stationery)']);
+    
+    // 4.1 All 21 Official ChemDraw Journal Specifications
+    STATIONERY_OFFICIAL_PRESETS.forEach((p, idx) => {
+      stationeryBranch.push({
+        id: `file.stationery_preset_${p.id}`,
+        commandId: `file.stationery_preset_${p.id}`,
+        label: p.name,
+        order: 10 + idx,
+      });
+    });
+
+    stationeryBranch.push({
+      id: 'stationery_sep_scanned',
+      label: '',
+      type: 'separator',
+      order: 35,
+    });
+
+    // 4.2 Local Scanned Custom Disk Stationery (.cds, .cdxml, .json)
+    const scanned = documentStore.stationeryList || [];
+    const customScanned = scanned.filter(s => !s.is_builtin);
+    if (customScanned.length > 0) {
+      customScanned.forEach((s, idx) => {
+        stationeryBranch.push({
+          id: `stationery_file:${s.file_path}`,
+          commandId: `stationery_file:${s.file_path}`,
+          label: `📄 ${s.name} (${s.format.toUpperCase()})`,
+          order: 36 + idx,
+        });
+      });
+    } else {
+      stationeryBranch.push({
+        id: 'no_custom_stationery',
+        label: '（无额外外部自定义样式表）',
+        disabled: true,
+        order: 36,
+      });
+    }
+
+    stationeryBranch.push({
+      id: 'stationery_sep_actions',
+      label: '',
+      type: 'separator',
+      order: 70,
+    });
+
+    // 4.3 Action commands
+    stationeryBranch.push({
+      id: 'file.stationery_browse',
+      commandId: 'file.stationery_browse',
+      label: '📂 浏览磁盘样式表... (Browse Stationery from Disk...)',
+      order: 71,
+    });
+    stationeryBranch.push({
+      id: 'file.stationery_open_folder',
+      commandId: 'file.stationery_open_folder',
+      label: '📁 打开样式表存储目录... (Open Stationery Folder)',
+      order: 72,
+    });
+    stationeryBranch.push({
+      id: 'file.stationery_refresh',
+      commandId: 'file.stationery_refresh',
+      label: '🔄 重新扫描磁盘样式表 (Rescan Stationery)',
+      order: 73,
+    });
+
+    // 4.4 Dynamic Apply Settings from Slot: ["File", "应用期刊样式规范 (Apply Settings from)"]
+    const applyBranch = getOrCreateBranch(['File', '应用期刊样式规范 (Apply Settings from)']);
+    STATIONERY_OFFICIAL_PRESETS.forEach((p, idx) => {
+      applyBranch.push({
+        id: `file.apply_style_${p.id}`,
+        commandId: `file.apply_style_${p.id}`,
+        label: p.name,
+        order: 10 + idx,
+      });
+    });
+    applyBranch.push({
+      id: 'apply_style_sep',
+      label: '',
+      type: 'separator',
+      order: 40,
+    });
+    applyBranch.push({
+      id: 'file.apply_stationery_browse',
+      commandId: 'file.apply_stationery_browse',
+      label: '📂 从磁盘样式表应用规范... (Apply from Disk Stationery...)',
+      order: 41,
+    });
+
+    // 5. Dynamic Open Samples Slot: ["File", "打开示例图例 (Open Samples)"]
+    const samplesBranch = getOrCreateBranch(['File', '打开示例图例 (Open Samples)']);
+    const effectiveSamples = (documentStore.samplesList && documentStore.samplesList.length > 0)
+      ? documentStore.samplesList
+      : OFFICIAL_CHEMICAL_SAMPLES.map(meta => ({
+          id: meta.id,
+          command_id: meta.commandId,
+          name: meta.name,
+          en_name: meta.enName,
+          file_name: meta.fileName,
+          file_path: `samples/${meta.fileName}`,
+          category: meta.category,
+          description: meta.description,
+          atom_count: meta.defaultAtoms,
+          bond_count: meta.defaultBonds,
+          file_size: 0,
+        }));
+
+    const CATEGORY_NAMES = [
+      { key: '有机化学反应机理', label: '有机化学反应机理 (Organic Reactions)', order: 10 },
+      { key: '结构与立体化学', label: '结构与立体化学 (Structure & Stereochemistry)', order: 20 },
+      { key: '生化代谢与多肽', label: '生化代谢与多肽 (Biochemical & Peptides)', order: 30 },
+      { key: '细胞生物与信号通路', label: '细胞生物与信号通路 (Cellular & Pathways)', order: 40 },
+      { key: '官方热键与速查手册', label: '官方热键与速查手册 (ChemDraw Hotkeys & Guides)', order: 50 },
+      { key: '用户自定义图例 (Custom Samples)', label: '用户自定义图例 (Custom Samples)', order: 60 },
+    ];
+
+    for (const cat of CATEGORY_NAMES) {
+      const itemsInCat = effectiveSamples.filter(s => s.category === cat.key);
+      if (itemsInCat.length > 0) {
+        const catBranch = getOrCreateBranch(['File', '打开示例图例 (Open Samples)', cat.label]);
+        itemsInCat.forEach((s, idx) => {
+          catBranch.push({
+            id: s.command_id || `file.sample_${s.id}`,
+            commandId: s.command_id || `file.sample_${s.id}`,
+            label: s.name,
+            order: 10 + idx,
+          });
+        });
+      }
+    }
+
+    samplesBranch.push({
+      id: 'samples_sep_actions',
+      label: '',
+      type: 'separator',
+      order: 70,
+    });
+    samplesBranch.push({
+      id: 'file.samples_open_folder',
+      commandId: 'file.samples_open_folder',
+      label: '📁 打开示例文件存储目录... (Open Samples Folder)',
+      order: 71,
+    });
+    samplesBranch.push({
+      id: 'file.samples_refresh',
+      commandId: 'file.samples_refresh',
+      label: '🔄 重新扫描示例图例 (Rescan Samples)',
+      order: 72,
+    });
+
     // 3. Dynamic Installed Plugins Slot: ["Plugins", "已安装插件 (Installed)"]
     const pluginsBranch = getOrCreateBranch(['Plugins', '已安装插件与扩展 (Installed)']);
     const installed = pluginRegistry.getInstalledUserPlugins();
@@ -196,11 +350,17 @@ class MenuRegistry {
         const branch = getOrCreateBranch(path);
         const cmdId = m.command_id || m.command || '';
 
-        // Avoid duplicate toolbar or recent items if already inserted
+        // Avoid duplicate toolbar, recent, or stationery items if already inserted
         if (cmdId.startsWith('toggle_toolbar_') && branch === toolbarsBranch) {
           continue;
         }
         if ((cmdId === 'file.clear_recent' || cmdId.startsWith('open_file:')) && branch === recentBranch) {
+          continue;
+        }
+        if ((cmdId.startsWith('file.template_') || cmdId.startsWith('file.stationery_')) && branch === stationeryBranch) {
+          continue;
+        }
+        if (cmdId.startsWith('file.apply_style_') && branch === applyBranch) {
           continue;
         }
 
@@ -262,6 +422,125 @@ class MenuRegistry {
     if (commandId === 'file.clear_recent' || commandId === 'clear_recent') {
       await documentStore.clearRecentDocuments();
       return true;
+    }
+
+    // 0.1 Stationery from Disk & Presets dispatch
+    if (commandId.startsWith('stationery_file:')) {
+      const filePath = commandId.replace('stationery_file:', '');
+      await documentStore.loadCustomStationery(filePath, true);
+      return true;
+    }
+    if (commandId === 'file.stationery_browse' || commandId === 'browse_stationery') {
+      await documentStore.browseStationeryFile(true);
+      return true;
+    }
+    if (commandId === 'file.stationery_open_folder' || commandId === 'open_stationery_folder') {
+      await documentStore.openStationeryDirectory();
+      return true;
+    }
+    if (commandId === 'file.stationery_refresh' || commandId === 'rescan_stationery') {
+      await documentStore.refreshStationery();
+      return true;
+    }
+    if (commandId === 'file.apply_stationery_browse' || commandId === 'apply_stationery_browse') {
+      await documentStore.browseStationeryFile(false);
+      return true;
+    }
+
+    // 0.2 Official Samples dispatch
+    if (commandId.startsWith('sample_file:')) {
+      const filePath = commandId.replace('sample_file:', '');
+      await documentStore.loadChemicalFile(filePath);
+      return true;
+    }
+    if (commandId.startsWith('file.sample_') || commandId.startsWith('sample_')) {
+      const sampleId = commandId.replace('file.sample_', '').replace('sample_', '');
+      await documentStore.openSampleDocument(sampleId);
+      return true;
+    }
+    if (commandId === 'file.samples_open_folder' || commandId === 'open_samples_folder') {
+      await documentStore.openSamplesDirectory();
+      return true;
+    }
+    if (commandId === 'file.samples_refresh' || commandId === 'rescan_samples') {
+      await documentStore.refreshSamples();
+      return true;
+    }
+    if (commandId.startsWith('file.stationery_preset_')) {
+      const presetId = commandId.replace('file.stationery_preset_', '');
+      documentStore.createNewDocumentFromPreset(presetId as any);
+      return true;
+    }
+    if (commandId.startsWith('file.apply_style_') || commandId.startsWith('apply_style_')) {
+      const raw = commandId.replace('file.apply_style_', '').replace('apply_style_', '');
+      const presetMap: Record<string, string> = {
+        acs: 'ACS1996',
+        acs1996: 'ACS1996',
+        adv_synth_catal: 'AdvSynthCatal',
+        dark: 'DarkMode',
+        dark_mode: 'DarkMode',
+        idraw_styles: 'IDrawStyles',
+        j_chin_chem_soc: 'JChinChemSoc',
+        j_het_chem: 'JHetChem',
+        j_mol_mod_1col: 'JMolMod1Col',
+        j_mol_mod_2col: 'JMolMod2Col',
+        labeled_monomers: 'LabeledMonomers',
+        nature: 'NatureResearch',
+        nature_research: 'NatureResearch',
+        a4: 'NewA4',
+        new_a4: 'NewA4',
+        new_document: 'NewDocument',
+        slide: 'NewSlide',
+        new_slide: 'NewSlide',
+        phytomedicine: 'Phytomedicine',
+        rsc_1col: 'RSC1Col',
+        rsc: 'RSC2Col',
+        rsc_2col: 'RSC2Col',
+        science_of_synthesis: 'ScienceOfSynthesis',
+        terminal_carbons: 'ShowTerminalCarbons',
+        synlett: 'SynthesisSynlett',
+        verlag_helv: 'VerlagHelvChimActa',
+        wiley: 'Wiley',
+      };
+      const targetPreset = presetMap[raw] || raw;
+      documentStore.applyJournalPreset(targetPreset as any, undefined, true);
+      return true;
+    }
+    if (commandId.startsWith('template_') || commandId.startsWith('file.template_')) {
+      const raw = commandId.replace('file.template_', '').replace('template_', '');
+      const presetMap: Record<string, string> = {
+        acs: 'ACS1996',
+        acs1996: 'ACS1996',
+        adv_synth_catal: 'AdvSynthCatal',
+        dark: 'DarkMode',
+        dark_mode: 'DarkMode',
+        idraw_styles: 'IDrawStyles',
+        j_chin_chem_soc: 'JChinChemSoc',
+        j_het_chem: 'JHetChem',
+        j_mol_mod_1col: 'JMolMod1Col',
+        j_mol_mod_2col: 'JMolMod2Col',
+        labeled_monomers: 'LabeledMonomers',
+        nature: 'NatureResearch',
+        nature_research: 'NatureResearch',
+        a4: 'NewA4',
+        new_a4: 'NewA4',
+        new_document: 'NewDocument',
+        slide: 'NewSlide',
+        new_slide: 'NewSlide',
+        phytomedicine: 'Phytomedicine',
+        rsc_1col: 'RSC1Col',
+        rsc: 'RSC2Col',
+        rsc_2col: 'RSC2Col',
+        science_of_synthesis: 'ScienceOfSynthesis',
+        terminal_carbons: 'ShowTerminalCarbons',
+        synlett: 'SynthesisSynlett',
+        verlag_helv: 'VerlagHelvChimActa',
+        wiley: 'Wiley',
+      };
+      if (raw in presetMap) {
+        documentStore.createNewDocumentFromPreset(presetMap[raw] as any);
+        return true;
+      }
     }
 
     // 1. Toolbars toggle command
