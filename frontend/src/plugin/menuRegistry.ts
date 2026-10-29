@@ -2,7 +2,8 @@ import { toolboxStore } from '../store/toolboxStore';
 import { documentStore } from '../store/documentStore';
 import { pluginRegistry } from './pluginRegistry';
 import { executeWasmAction } from './wasmDispatcher';
-import { syncMenuChecked, isTauri } from '../api';
+import { syncMenuChecked, syncNativeMenu, isTauri } from '../api';
+import { ALL_CONVERGED_SLOT_ITEMS, executeMenuSlotAction } from '../menus';
 import type { MenuContribution } from './pluginTypes';
 import { STATIONERY_OFFICIAL_PRESETS } from '../types/chem';
 import { OFFICIAL_CHEMICAL_SAMPLES } from './samples/chemicalSamples';
@@ -49,6 +50,8 @@ class MenuRegistry {
     return () => this.listeners.delete(listener);
   }
 
+  private syncTimeout: any = null;
+
   private notify() {
     this.listeners.forEach((cb) => {
       try {
@@ -57,6 +60,23 @@ class MenuRegistry {
         console.error('MenuRegistry listener error:', err);
       }
     });
+    if (isTauri) {
+      if (this.syncTimeout) clearTimeout(this.syncTimeout);
+      this.syncTimeout = setTimeout(() => {
+        this.syncNativeMenuTree();
+      }, 100);
+    }
+  }
+
+  public async syncNativeMenuTree(): Promise<void> {
+    if (isTauri) {
+      try {
+        const tree = this.getMenuTree();
+        await syncNativeMenu(tree);
+      } catch (err) {
+        console.warn('[MenuRegistry] Failed to sync native menu tree:', err);
+      }
+    }
   }
 
   /**
@@ -128,6 +148,22 @@ class MenuRegistry {
 
       return currentList;
     };
+
+    // 1.1 Populate converged core slot contributions (File, Edit, View, Object, Structure)
+    for (const item of ALL_CONVERGED_SLOT_ITEMS) {
+      const branch = getOrCreateBranch([item.slot, ...(item.path || [])]);
+      branch.push({
+        id: item.id,
+        commandId: item.commandId || item.id,
+        label: item.label,
+        shortcut: item.shortcut,
+        order: item.order ?? 50,
+        type: item.type || (item.checked !== undefined ? 'checkbox' : 'normal'),
+        checked: item.checked,
+        disabled: item.disabled,
+        icon: item.icon,
+      });
+    }
 
     // 2. Dynamic Toolbars Slot: ["View", "Toolbars"] & ["View", "工具栏 (Toolbars)"]
     const toolbarsBranch = getOrCreateBranch(['View', '工具栏 (Toolbars)']);
@@ -412,6 +448,11 @@ class MenuRegistry {
    */
   public async dispatchCommand(commandId: string): Promise<boolean> {
     if (!commandId) return false;
+
+    // 0. Converged core slot actions (File, Edit, View, Object, Structure)
+    if (await executeMenuSlotAction(commandId)) {
+      return true;
+    }
 
     // 0. Recent files dispatch
     if (commandId.startsWith('open_file:')) {

@@ -6,7 +6,7 @@ use super::graphics::{DrawingBracket, DrawingShape, ReactionArrow, TextAnnotatio
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Molecule {
     pub atoms: Vec<Atom>,
     pub bonds: Vec<Bond>,
@@ -18,6 +18,8 @@ pub struct Molecule {
     pub texts: Vec<TextAnnotation>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub shapes: Vec<DrawingShape>,
+    #[serde(rename = "boundingBox", default, skip_serializing_if = "Option::is_none")]
+    pub bounding_box: Option<[f32; 4]>,
     #[serde(default = "default_next_id")]
     next_atom_id: usize,
     #[serde(default = "default_next_id")]
@@ -43,6 +45,7 @@ impl Molecule {
             brackets: Vec::new(),
             texts: Vec::new(),
             shapes: Vec::new(),
+            bounding_box: None,
             next_atom_id: 1,
             next_bond_id: 1,
         }

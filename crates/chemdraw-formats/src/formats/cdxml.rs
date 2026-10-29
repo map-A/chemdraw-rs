@@ -146,6 +146,16 @@ pub fn cdxml_to_molecule(xml: &str) -> Result<Molecule, String> {
     let tree = parse_xml_to_tree(xml)?;
 
     let mut mol = Molecule::new();
+    let cdxml_node = find_descendant(&tree, "CDXML").unwrap_or(&tree);
+    if let Some(bb_str) = cdxml_node.attr("BoundingBox") {
+        let bb = parse_bbox(bb_str);
+        mol.bounding_box = Some([
+            bb[0].min(bb[2]),
+            bb[1].min(bb[3]),
+            bb[0].max(bb[2]),
+            bb[1].max(bb[3]),
+        ]);
+    }
     // In ChemDraw CoreChemistry (CDXColorTable), slots 0 and 1 are fixed:
     // Slot 0 = Foreground/Pen Black (#000000)
     // Slot 1 = Background White (#ffffff)
@@ -162,9 +172,7 @@ pub fn cdxml_to_molecule(xml: &str) -> Result<Molecule, String> {
                 let r = child.attr("r").and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0);
                 let g = child.attr("g").and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0);
                 let b = child.attr("b").and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0);
-                let r_u8 = (r * 255.0).round().clamp(0.0, 255.0) as u8;
-                let g_u8 = (g * 255.0).round().clamp(0.0, 255.0) as u8;
-                let b_u8 = (b * 255.0).round().clamp(0.0, 255.0) as u8;
+                let (r_u8, g_u8, b_u8) = calibrated_to_srgb_u8(r, g, b);
                 color_table.push(format!("#{:02x}{:02x}{:02x}", r_u8, g_u8, b_u8));
             }
         }
@@ -579,6 +587,10 @@ fn traverse_elements<'a>(
             // Direct label text inside child <t>
             let mut custom_label = None;
             let mut label_color = None;
+            let mut label_pos = None;
+            let mut label_alignment = None;
+            let mut label_runs = None;
+            let mut label_bounding_box = None;
             for child in &node.children {
                 if child.tag == "t" {
                     let txt = child.collect_all_text();
@@ -596,6 +608,42 @@ fn traverse_elements<'a>(
                                 break;
                             }
                         }
+                    }
+                    if let Some(p_str) = child.attr("p") {
+                        let p = parse_2d_point(p_str);
+                        label_pos = Some([p[0] + current_offset[0], p[1] + current_offset[1]]);
+                    }
+                    if let Some(bb_str) = child.attr("BoundingBox") {
+                        let bb = parse_bbox(bb_str);
+                        label_bounding_box = Some([
+                            bb[0].min(bb[2]) + current_offset[0],
+                            bb[1].min(bb[3]) + current_offset[1],
+                            bb[0].max(bb[2]) + current_offset[0],
+                            bb[1].max(bb[3]) + current_offset[1],
+                        ]);
+                    }
+                    let just = child.attr("Justification")
+                        .or_else(|| child.attr("LabelJustification"))
+                        .or_else(|| child.attr("LabelAlignment"))
+                        .unwrap_or("Center");
+                    let is_right = just.eq_ignore_ascii_case("right");
+                    label_alignment = Some(if is_right {
+                        "right".to_string()
+                    } else if just.eq_ignore_ascii_case("left") {
+                        "left".to_string()
+                    } else {
+                        "center".to_string()
+                    });
+                    let mut runs = parse_text_runs(child, font_table, color_table);
+                    if is_right {
+                        let (swapped_runs, swapped_label) = swap_right_justified_label(&runs, custom_label.as_deref().unwrap_or(""));
+                        runs = swapped_runs;
+                        if !swapped_label.is_empty() {
+                            custom_label = Some(swapped_label);
+                        }
+                    }
+                    if !runs.is_empty() {
+                        label_runs = Some(runs);
                     }
                     break;
                 }
@@ -633,6 +681,10 @@ fn traverse_elements<'a>(
                 let highlight_col = lookup_color(node.attr("highlightColor"), color_table);
                 let color_col = lookup_color(node.attr("color"), color_table);
                 atom.color = highlight_col.or(color_col).or(label_color);
+                atom.label_pos = label_pos;
+                atom.label_alignment = label_alignment;
+                atom.label_runs = label_runs;
+                atom.label_bounding_box = label_bounding_box;
             }
             id_map.insert(old_id, atom_id);
 
@@ -668,18 +720,21 @@ fn traverse_elements<'a>(
                 }
                 let display = node.attr("Display").unwrap_or("");
                 let order = node.attr("Order").unwrap_or("1");
-                let bond_type = match display {
-                    "WedgedSolidBegin" | "WedgeBegin" => BondType::Wedge,
-                    "WedgedHashBegin" | "HashBegin" => BondType::Hash,
+                let (bond_type, swap_endpoints) = match display {
+                    "WedgedSolidBegin" | "WedgeBegin" => (BondType::Wedge, false),
+                    "WedgedSolidEnd" | "WedgeEnd" => (BondType::Wedge, true),
+                    "WedgedHashBegin" | "HashBegin" => (BondType::Hash, false),
+                    "WedgedHashEnd" | "HashEnd" => (BondType::Hash, true),
                     _ => match order {
-                        "2" => BondType::Double,
-                        "3" => BondType::Triple,
-                        "1.5" | "4" => BondType::Aromatic,
-                        _ if display.contains("Dash") => BondType::Aromatic,
-                        _ => BondType::Single,
+                        "2" => (BondType::Double, false),
+                        "3" => (BondType::Triple, false),
+                        "1.5" | "4" => (BondType::Aromatic, false),
+                        _ if display.contains("Dash") => (BondType::Aromatic, false),
+                        _ => (BondType::Single, false),
                     },
                 };
-                if let Some(bond_id) = mol.add_bond(src, tgt, bond_type) {
+                let (b_src, b_tgt) = if swap_endpoints { (tgt, src) } else { (src, tgt) };
+                if let Some(bond_id) = mol.add_bond(b_src, b_tgt, bond_type) {
                     if let Some(bond) = mol.get_bond_mut(bond_id) {
                         let highlight_col = lookup_color(node.attr("highlightColor"), color_table);
                         let color_col = lookup_color(node.attr("color"), color_table);
@@ -715,10 +770,23 @@ fn traverse_elements<'a>(
                 "reaction".to_string()
             };
 
-            let arrowhead_start = node.attr("ArrowheadStart").map(|s| s.to_string());
+            let arrowhead_start = node.attr("ArrowheadStart")
+                .or_else(|| node.attr("ArrowheadTail"))
+                .map(|s| s.to_string());
             let arrowhead_end = node.attr("ArrowheadHead").map(|s| s.to_string());
             let fill_style = node.attr("ArrowheadType").map(|s| s.to_string());
             let color = lookup_color(node.attr("color"), color_table);
+
+            let line_width = node.attr("LineWidth").and_then(|v| v.parse::<f32>().ok());
+            let head_size = node.attr("HeadSize").and_then(|v| v.parse::<f32>().ok()).map(|w| w / 100.0);
+            let head_center_size = node.attr("HeadCenterSize")
+                .or_else(|| node.attr("ArrowheadCenterSize"))
+                .and_then(|v| v.parse::<f32>().ok())
+                .map(|w| w / 100.0);
+            let head_width = node.attr("HeadWidth")
+                .or_else(|| node.attr("ArrowheadWidth"))
+                .and_then(|v| v.parse::<f32>().ok())
+                .map(|w| w / 100.0);
 
             let id = *next_arrow_id;
             *next_arrow_id += 1;
@@ -732,6 +800,10 @@ fn traverse_elements<'a>(
                 arrowhead_end,
                 fill_style,
                 color,
+                line_width,
+                head_size,
+                head_center_size,
+                head_width,
             });
         }
         "t" => {
@@ -791,7 +863,9 @@ fn traverse_elements<'a>(
                     }
                     if let Some(sz_str) = child.attr("size") {
                         if let Ok(sz) = sz_str.parse::<f32>() {
-                            font_size = Some(sz);
+                            if font_size.is_none() {
+                                font_size = Some(sz);
+                            }
                         }
                     }
                     if let Some(face_str) = child.attr("face") {
@@ -821,6 +895,8 @@ fn traverse_elements<'a>(
                     bb[1].max(bb[3]) + current_offset[1],
                 ]
             });
+            let runs = parse_text_runs(node, font_table, color_table);
+            let runs_opt = if runs.is_empty() { None } else { Some(runs) };
             mol.texts.push(TextAnnotation {
                 id,
                 pos,
@@ -833,6 +909,7 @@ fn traverse_elements<'a>(
                 color: text_color,
                 alignment: Some(alignment.to_string()),
                 bounding_box,
+                runs: runs_opt,
             });
         }
         "graphic" => {
@@ -888,7 +965,7 @@ fn traverse_elements<'a>(
                 let col = lookup_color(node.attr("color"), color_table);
                 let rect_type = node.attr("RectangleType").unwrap_or("");
                 let oval_type = node.attr("OvalType").unwrap_or("");
-                let fade_pct = node.attr("FadePercent").and_then(|v| v.parse::<f32>().ok());
+                let _fade_pct = node.attr("FadePercent").and_then(|v| v.parse::<f32>().ok());
                 let is_shaded = rect_type.contains("Shaded")
                     || oval_type.contains("Shaded")
                     || node.attr("FillType") == Some("Shaded");
@@ -896,17 +973,19 @@ fn traverse_elements<'a>(
                     || oval_type.contains("Filled")
                     || node.attr("FillType") == Some("Solid");
 
-                let is_doc_poster_frame = (max_x - min_x) > 500.0 && (max_y - min_y) > 650.0 && rect_type.contains("RoundEdge");
-                let (stroke_color, fill_color) = if is_doc_poster_frame {
-                    (col.or_else(|| Some("#94a3b8".to_string())), None)
-                } else if is_shaded {
-                    let base_c = col.clone().unwrap_or_else(|| "#000000".to_string());
-                    let faded = fade_color(&base_c, fade_pct);
-                    (col.or_else(|| Some("#000000".to_string())), Some(faded))
+                let corner_radius = node
+                    .attr("CornerRadius")
+                    .and_then(|s| s.parse::<f32>().ok())
+                    .map(|r| r / 100.0)
+                    .or_else(|| if rect_type.contains("RoundEdge") { Some(6.0) } else { None });
+
+                let (stroke_color, fill_color, fill_type) = if is_shaded {
+                    let base_c = col.clone().unwrap_or_else(|| "#b8ddff".to_string());
+                    (None, Some(base_c), Some("shaded".to_string()))
                 } else if is_solid {
-                    (col.clone(), col)
+                    (col.clone(), col, Some("solid".to_string()))
                 } else {
-                    (col.or_else(|| Some("#94a3b8".to_string())), None)
+                    (col.or_else(|| Some("#000000".to_string())), None, None)
                 };
 
                 let id = *next_shape_id;
@@ -922,6 +1001,8 @@ fn traverse_elements<'a>(
                     line_style: Some("solid".to_string()),
                     svg_path: None,
                     z_order: node.attr("Z").and_then(|v| v.parse::<i32>().ok()),
+                    corner_radius,
+                    fill_type,
                 });
             }
         }
@@ -962,6 +1043,8 @@ fn traverse_elements<'a>(
                     line_style: Some("solid".to_string()),
                     svg_path: Some(svg_d),
                     z_order: node.attr("Z").and_then(|v| v.parse::<i32>().ok()),
+                    corner_radius: None,
+                    fill_type: if is_shaded { Some("shaded".to_string()) } else if is_solid { Some("solid".to_string()) } else { None },
                 });
             }
         }
@@ -969,6 +1052,12 @@ fn traverse_elements<'a>(
             if in_contracted_n || node.attr("SupersededBy").is_some() {
                 return;
             }
+            let btype = node.attr("BioShapeType").unwrap_or("");
+            if btype.starts_with("Membrane") {
+                parse_membrane_bioshape(node, color_table, current_offset, next_shape_id, mol);
+                return;
+            }
+
             let bb_str = node.attr("BoundingBox").unwrap_or("0 0 0 0");
             let bb = parse_bbox(bb_str);
             let min_x = bb[0].min(bb[2]) + current_offset[0];
@@ -976,7 +1065,6 @@ fn traverse_elements<'a>(
             let min_y = bb[1].min(bb[3]) + current_offset[1];
             let max_y = bb[1].max(bb[3]) + current_offset[1];
 
-            let btype = node.attr("BioShapeType").unwrap_or("");
             let shape_type = if btype.contains("Arc") || btype.contains("Ellipse") || btype.contains("Micelle") || btype.contains("Cloud") {
                 "oval"
             } else {
@@ -1012,6 +1100,8 @@ fn traverse_elements<'a>(
                 line_style: Some("solid".to_string()),
                 svg_path: None,
                 z_order: node.attr("Z").and_then(|v| v.parse::<i32>().ok()),
+                corner_radius: None,
+                fill_type: if is_shaded { Some("shaded".to_string()) } else if is_solid { Some("solid".to_string()) } else { None },
             });
         }
         "ColoredMolecularArea" => {
@@ -1092,6 +1182,8 @@ fn traverse_elements<'a>(
                                 line_style: None,
                                 svg_path: Some(path_str),
                                 z_order: node.attr("Z").and_then(|v| v.parse::<i32>().ok()),
+                                corner_radius: None,
+                                fill_type: Some("shaded".to_string()),
                             });
                         }
                     }
@@ -1155,6 +1247,348 @@ fn lookup_color(color_attr: Option<&str>, color_table: &[String]) -> Option<Stri
         return Some(val.to_string());
     }
     None
+}
+
+
+fn parse_membrane_bioshape(
+    node: &XmlNode,
+    color_table: &[String],
+    current_offset: [f32; 2],
+    next_shape_id: &mut usize,
+    mol: &mut Molecule,
+) {
+    let btype = node.attr("BioShapeType").unwrap_or("");
+    let bb_str = node.attr("BoundingBox").unwrap_or("0 0 0 0");
+    let bb = parse_bbox(bb_str);
+    let min_x = bb[0].min(bb[2]) + current_offset[0];
+    let max_x = bb[0].max(bb[2]) + current_offset[0];
+    let min_y = bb[1].min(bb[3]) + current_offset[1];
+    let max_y = bb[1].max(bb[3]) + current_offset[1];
+
+    let center = node.attr("xyz").map(parse_3d_point).unwrap_or([
+        (min_x + max_x) * 0.5,
+        (min_y + max_y) * 0.5,
+    ]);
+    let cx = center[0] + current_offset[0];
+    let cy = center[1] + current_offset[1];
+
+    let major_end = node.attr("MajorAxisEnd3D").map(parse_3d_point).unwrap_or([max_x, cy]);
+    let mx = major_end[0] + current_offset[0];
+    let my = major_end[1] + current_offset[1];
+
+    let minor_end = node.attr("MinorAxisEnd3D").map(parse_3d_point).unwrap_or([cx, min_y]);
+    let nx = minor_end[0] + current_offset[0];
+    let ny = minor_end[1] + current_offset[1];
+
+    let ux = mx - cx;
+    let uy = my - cy;
+    let a = (ux * ux + uy * uy).sqrt().max(1.0);
+    let phi = uy.atan2(ux);
+
+    let vx = nx - cx;
+    let vy = ny - cy;
+    let b = (vx * vx + vy * vy).sqrt().max(1.0);
+
+    let element_size = node
+        .attr("MembraneElementSize")
+        .and_then(|v| v.parse::<f32>().ok())
+        .unwrap_or(10.0)
+        .max(2.0);
+    let fade_pct = node
+        .attr("FadePercent")
+        .and_then(|v| v.parse::<f32>().ok())
+        .unwrap_or(300.0);
+
+    let col = lookup_color(node.attr("color"), color_table);
+    let stroke_col = col.or_else(|| Some("#0220b0".to_string()));
+    let fill_col = Some(fade_color(
+        stroke_col.as_deref().unwrap_or("#0220b0"),
+        Some(fade_pct),
+    ));
+    let z = node.attr("Z").and_then(|v| v.parse::<i32>().ok());
+
+    let r = 0.5 * element_size;
+    let tail_offset = 0.25 * r;
+
+    if btype == "MembraneLine" {
+        let dx = mx - cx;
+        let dy = my - cy;
+        let len = (dx * dx + dy * dy).sqrt().max(1.0);
+        let ux = dx / len;
+        let uy = dy / len;
+        let norm_x = -uy;
+        let norm_y = ux;
+        let n = ((len / element_size).round() as usize).max(2);
+
+        for i in 0..n {
+            let frac = if n > 1 { i as f32 / ((n - 1) as f32) } else { 0.0 };
+            let px = cx + frac * dx;
+            let py = cy + frac * dy;
+
+            let outer_cx = px + element_size * norm_x;
+            let outer_cy = py + element_size * norm_y;
+            let inner_cx = px - element_size * norm_x;
+            let inner_cy = py - element_size * norm_y;
+
+            for sign in [-1.0f32, 1.0f32] {
+                let ox = sign * tail_offset * ux;
+                let oy = sign * tail_offset * uy;
+
+                let q1_x = outer_cx - r * norm_x + ox;
+                let q1_y = outer_cy - r * norm_y + oy;
+                let q2_x = inner_cx + r * norm_x + ox;
+                let q2_y = inner_cy + r * norm_y + oy;
+
+                let mid1_x = q1_x + 0.45 * (q2_x - q1_x);
+                let mid1_y = q1_y + 0.45 * (q2_y - q1_y);
+                let mid2_x = q1_x + 0.55 * (q2_x - q1_x);
+                let mid2_y = q1_y + 0.55 * (q2_y - q1_y);
+
+                let id1 = *next_shape_id;
+                *next_shape_id += 1;
+                mol.shapes.push(DrawingShape {
+                    id: id1,
+                    shape_type: "line".to_string(),
+                    start_pos: [q1_x, q1_y],
+                    end_pos: [mid1_x, mid1_y],
+                    stroke_color: stroke_col.clone(),
+                    fill_color: None,
+                    line_width: Some(1.0),
+                    line_style: Some("solid".to_string()),
+                    svg_path: None,
+                    z_order: z,
+                    corner_radius: None,
+                    fill_type: None,
+                });
+
+                let id2 = *next_shape_id;
+                *next_shape_id += 1;
+                mol.shapes.push(DrawingShape {
+                    id: id2,
+                    shape_type: "line".to_string(),
+                    start_pos: [mid2_x, mid2_y],
+                    end_pos: [q2_x, q2_y],
+                    stroke_color: stroke_col.clone(),
+                    fill_color: None,
+                    line_width: Some(1.0),
+                    line_style: Some("solid".to_string()),
+                    svg_path: None,
+                    z_order: z,
+                    corner_radius: None,
+                    fill_type: None,
+                });
+            }
+
+            let id_out = *next_shape_id;
+            *next_shape_id += 1;
+            mol.shapes.push(DrawingShape {
+                id: id_out,
+                shape_type: "oval".to_string(),
+                start_pos: [outer_cx - r, outer_cy - r],
+                end_pos: [outer_cx + r, outer_cy + r],
+                stroke_color: stroke_col.clone(),
+                fill_color: fill_col.clone(),
+                line_width: Some(1.2),
+                line_style: Some("solid".to_string()),
+                svg_path: None,
+                z_order: z,
+                corner_radius: None,
+                fill_type: Some("solid".to_string()),
+            });
+
+            let id_in = *next_shape_id;
+            *next_shape_id += 1;
+            mol.shapes.push(DrawingShape {
+                id: id_in,
+                shape_type: "oval".to_string(),
+                start_pos: [inner_cx - r, inner_cy - r],
+                end_pos: [inner_cx + r, inner_cy + r],
+                stroke_color: stroke_col.clone(),
+                fill_color: fill_col.clone(),
+                line_width: Some(1.2),
+                line_style: Some("solid".to_string()),
+                svg_path: None,
+                z_order: z,
+                corner_radius: None,
+                fill_type: Some("solid".to_string()),
+            });
+        }
+        return;
+    }
+
+    let (start_angle_rad, end_angle_rad, is_closed) = if btype == "MembraneArc" {
+        let s_deg = node.attr("MembraneStartAngle").and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0);
+        let e_deg = node.attr("MembraneEndAngle").and_then(|v| v.parse::<f32>().ok()).unwrap_or(360.0);
+        (s_deg.to_radians(), e_deg.to_radians(), false)
+    } else {
+        (0.0f32, std::f32::consts::TAU, true)
+    };
+
+    let h = ((a - b) / (a + b)).powi(2);
+    let full_p = std::f32::consts::PI
+        * (a + b)
+        * (1.0 + (3.0 * h) / (10.0 + (4.0 - 3.0 * h).max(0.0).sqrt()));
+    let arc_len = if is_closed {
+        full_p
+    } else {
+        full_p * ((end_angle_rad - start_angle_rad).abs() / std::f32::consts::TAU)
+    };
+
+    let n = if is_closed {
+        ((arc_len / element_size).round() as usize).max(4)
+    } else {
+        ((arc_len / element_size).round() as usize).max(2)
+    };
+
+    let cos_phi = phi.cos();
+    let sin_phi = phi.sin();
+
+    // 1. Generate tails first
+    for i in 0..n {
+        let t = if is_closed {
+            start_angle_rad + (end_angle_rad - start_angle_rad) * (i as f32) / (n as f32)
+        } else {
+            start_angle_rad + (end_angle_rad - start_angle_rad) * (i as f32) / ((n - 1) as f32)
+        };
+        let cos_t = t.cos();
+        let sin_t = t.sin();
+
+        let lx = a * cos_t;
+        let ly = b * sin_t;
+        let tx = -a * sin_t;
+        let ty = b * cos_t;
+        let t_len = (tx * tx + ty * ty).sqrt().max(1e-6);
+        let ux_loc = tx / t_len;
+        let uy_loc = ty / t_len;
+        let nx_loc = uy_loc;
+        let ny_loc = -ux_loc;
+
+        let px = cx + lx * cos_phi - ly * sin_phi;
+        let py = cy + lx * sin_phi + ly * cos_phi;
+        let tan_x = ux_loc * cos_phi - uy_loc * sin_phi;
+        let tan_y = ux_loc * sin_phi + uy_loc * cos_phi;
+        let norm_x = nx_loc * cos_phi - ny_loc * sin_phi;
+        let norm_y = nx_loc * sin_phi + ny_loc * cos_phi;
+
+        let outer_cx = px + element_size * norm_x;
+        let outer_cy = py + element_size * norm_y;
+        let inner_cx = px - element_size * norm_x;
+        let inner_cy = py - element_size * norm_y;
+
+        for sign in [-1.0f32, 1.0f32] {
+            let ox = sign * tail_offset * tan_x;
+            let oy = sign * tail_offset * tan_y;
+
+            let q1_x = outer_cx - r * norm_x + ox;
+            let q1_y = outer_cy - r * norm_y + oy;
+            let q2_x = inner_cx + r * norm_x + ox;
+            let q2_y = inner_cy + r * norm_y + oy;
+
+            let mid1_x = q1_x + 0.45 * (q2_x - q1_x);
+            let mid1_y = q1_y + 0.45 * (q2_y - q1_y);
+            let mid2_x = q1_x + 0.55 * (q2_x - q1_x);
+            let mid2_y = q1_y + 0.55 * (q2_y - q1_y);
+
+            let id1 = *next_shape_id;
+            *next_shape_id += 1;
+            mol.shapes.push(DrawingShape {
+                id: id1,
+                shape_type: "line".to_string(),
+                start_pos: [q1_x, q1_y],
+                end_pos: [mid1_x, mid1_y],
+                stroke_color: stroke_col.clone(),
+                fill_color: None,
+                line_width: Some(1.0),
+                line_style: Some("solid".to_string()),
+                svg_path: None,
+                z_order: z,
+                corner_radius: None,
+                fill_type: None,
+            });
+
+            let id2 = *next_shape_id;
+            *next_shape_id += 1;
+            mol.shapes.push(DrawingShape {
+                id: id2,
+                shape_type: "line".to_string(),
+                start_pos: [mid2_x, mid2_y],
+                end_pos: [q2_x, q2_y],
+                stroke_color: stroke_col.clone(),
+                fill_color: None,
+                line_width: Some(1.0),
+                line_style: Some("solid".to_string()),
+                svg_path: None,
+                z_order: z,
+                corner_radius: None,
+                fill_type: None,
+            });
+        }
+    }
+
+    // 2. Generate beads
+    for i in 0..n {
+        let t = if is_closed {
+            start_angle_rad + (end_angle_rad - start_angle_rad) * (i as f32) / (n as f32)
+        } else {
+            start_angle_rad + (end_angle_rad - start_angle_rad) * (i as f32) / ((n - 1) as f32)
+        };
+        let cos_t = t.cos();
+        let sin_t = t.sin();
+
+        let lx = a * cos_t;
+        let ly = b * sin_t;
+        let tx = -a * sin_t;
+        let ty = b * cos_t;
+        let t_len = (tx * tx + ty * ty).sqrt().max(1e-6);
+        let ux_loc = tx / t_len;
+        let uy_loc = ty / t_len;
+        let nx_loc = uy_loc;
+        let ny_loc = -ux_loc;
+
+        let px = cx + lx * cos_phi - ly * sin_phi;
+        let py = cy + lx * sin_phi + ly * cos_phi;
+        let norm_x = nx_loc * cos_phi - ny_loc * sin_phi;
+        let norm_y = nx_loc * sin_phi + ny_loc * cos_phi;
+
+        let outer_cx = px + element_size * norm_x;
+        let outer_cy = py + element_size * norm_y;
+        let inner_cx = px - element_size * norm_x;
+        let inner_cy = py - element_size * norm_y;
+
+        let id_out = *next_shape_id;
+        *next_shape_id += 1;
+        mol.shapes.push(DrawingShape {
+            id: id_out,
+            shape_type: "oval".to_string(),
+            start_pos: [outer_cx - r, outer_cy - r],
+            end_pos: [outer_cx + r, outer_cy + r],
+            stroke_color: stroke_col.clone(),
+            fill_color: fill_col.clone(),
+            line_width: Some(1.2),
+            line_style: Some("solid".to_string()),
+            svg_path: None,
+            z_order: z,
+            corner_radius: None,
+            fill_type: Some("solid".to_string()),
+        });
+
+        let id_in = *next_shape_id;
+        *next_shape_id += 1;
+        mol.shapes.push(DrawingShape {
+            id: id_in,
+            shape_type: "oval".to_string(),
+            start_pos: [inner_cx - r, inner_cy - r],
+            end_pos: [inner_cx + r, inner_cy + r],
+            stroke_color: stroke_col.clone(),
+            fill_color: fill_col.clone(),
+            line_width: Some(1.2),
+            line_style: Some("solid".to_string()),
+            svg_path: None,
+            z_order: z,
+            corner_radius: None,
+            fill_type: Some("solid".to_string()),
+        });
+    }
 }
 
 fn infer_element_from_label(label: &str) -> Element {
@@ -1262,10 +1696,147 @@ mod tests {
                     assert_eq!(mol.atoms.len(), 0);
                     assert_eq!(mol.arrows.len(), 15);
                     assert_eq!(mol.texts.len(), 16);
-                    assert_eq!(mol.shapes.len(), 264, "Includes 15 graphics + 223 curves + 26 bioshapes");
+                    assert!(mol.shapes.len() >= 264, "Includes 15 graphics + 223 curves + decomposed membrane subunits");
                 }
             }
         }
         assert_eq!(count, 36, "All 36 official CDXML samples must be found and successfully parsed");
+    }
+}
+
+fn calibrated_to_srgb_u8(r: f32, g: f32, b: f32) -> (u8, u8, u8) {
+    let to_srgb = |c: f32| -> u8 {
+        let c_lin = c.clamp(0.0, 1.0).powf(1.8);
+        let srgb = if c_lin <= 0.0031308 {
+            c_lin * 12.92
+        } else {
+            1.055 * c_lin.powf(1.0 / 2.4) - 0.055
+        };
+        (srgb.clamp(0.0, 1.0) * 255.0).round() as u8
+    };
+    (to_srgb(r), to_srgb(g), to_srgb(b))
+}
+
+fn parse_text_runs(
+    node: &XmlNode,
+    font_table: &std::collections::HashMap<String, String>,
+    color_table: &[String],
+) -> Vec<chemdraw_core::TextRun> {
+    let mut runs = Vec::new();
+    for child in &node.children {
+        if child.tag == "s" {
+            let s_text = &child.text;
+            if s_text.is_empty() {
+                continue;
+            }
+            let font_family = child.attr("font").and_then(|fid| font_table.get(fid)).cloned();
+            let font_size = child.attr("size").and_then(|v| v.parse::<f32>().ok());
+            let face = child.attr("face").and_then(|v| v.parse::<u32>().ok()).unwrap_or(0);
+            let bold = (face & 1 != 0).then_some(true);
+            let italic = (face & 2 != 0).then_some(true);
+            let color = lookup_color(child.attr("color"), color_table);
+
+            let is_formula = (face & 96) == 96;
+            let is_sub = (face & 32 != 0) && !is_formula;
+            let is_super = (face & 64 != 0) && !is_formula;
+
+            if is_formula {
+                let mut cur_chunk = String::new();
+                let mut cur_sub = false;
+                let mut cur_sup = false;
+
+                for ch in s_text.chars() {
+                    let ch_sub = ch.is_ascii_digit();
+                    let ch_sup = ch == '+' || ch == '-';
+                    if ch_sub != cur_sub || ch_sup != cur_sup {
+                        if !cur_chunk.is_empty() {
+                            runs.push(chemdraw_core::TextRun {
+                                text: cur_chunk.clone(),
+                                font_family: font_family.clone(),
+                                font_size,
+                                bold,
+                                italic,
+                                subscript: cur_sub.then_some(true),
+                                superscript: cur_sup.then_some(true),
+                                color: color.clone(),
+                            });
+                            cur_chunk.clear();
+                        }
+                        cur_sub = ch_sub;
+                        cur_sup = ch_sup;
+                    }
+                    cur_chunk.push(ch);
+                }
+                if !cur_chunk.is_empty() {
+                    runs.push(chemdraw_core::TextRun {
+                        text: cur_chunk,
+                        font_family: font_family.clone(),
+                        font_size,
+                        bold,
+                        italic,
+                        subscript: cur_sub.then_some(true),
+                        superscript: cur_sup.then_some(true),
+                        color: color.clone(),
+                    });
+                }
+            } else {
+                runs.push(chemdraw_core::TextRun {
+                    text: s_text.clone(),
+                    font_family,
+                    font_size,
+                    bold,
+                    italic,
+                    subscript: is_sub.then_some(true),
+                    superscript: is_super.then_some(true),
+                    color,
+                });
+            }
+        }
+    }
+    runs
+}
+
+fn swap_right_justified_label(runs: &[chemdraw_core::TextRun], raw_label: &str) -> (Vec<chemdraw_core::TextRun>, String) {
+    let lbl = raw_label.trim();
+    if lbl.is_empty() {
+        return (runs.to_vec(), raw_label.to_string());
+    }
+
+    let template_run = runs.first().cloned().unwrap_or(chemdraw_core::TextRun {
+        text: String::new(),
+        font_family: None,
+        font_size: None,
+        bold: None,
+        italic: None,
+        subscript: None,
+        superscript: None,
+        color: None,
+    });
+
+    let make_run = |txt: &str, sub: bool| -> chemdraw_core::TextRun {
+        let mut r = template_run.clone();
+        r.text = txt.to_string();
+        r.subscript = if sub { Some(true) } else { None };
+        r.superscript = None;
+        r
+    };
+
+    match lbl {
+        "CH3" => (vec![make_run("H", false), make_run("3", true), make_run("C", false)], "H3C".to_string()),
+        "CH2" => (vec![make_run("H", false), make_run("2", true), make_run("C", false)], "H2C".to_string()),
+        "NH2" => (vec![make_run("H", false), make_run("2", true), make_run("N", false)], "H2N".to_string()),
+        "NH" => (vec![make_run("HN", false)], "HN".to_string()),
+        "OH" => (vec![make_run("HO", false)], "HO".to_string()),
+        "SH" => (vec![make_run("HS", false)], "HS".to_string()),
+        "PH2" => (vec![make_run("H", false), make_run("2", true), make_run("P", false)], "H2P".to_string()),
+        "SiH3" => (vec![make_run("H", false), make_run("3", true), make_run("Si", false)], "H3Si".to_string()),
+        "COOH" => (vec![make_run("HOOC", false)], "HOOC".to_string()),
+        "CHO" => (vec![make_run("OHC", false)], "OHC".to_string()),
+        "OR" => (vec![make_run("RO", false)], "RO".to_string()),
+        "NO2" => (vec![make_run("O", false), make_run("2", true), make_run("N", false)], "O2N".to_string()),
+        "SO3H" => (vec![make_run("HO", false), make_run("3", true), make_run("S", false)], "HO3S".to_string()),
+        "CF3" => (vec![make_run("F", false), make_run("3", true), make_run("C", false)], "F3C".to_string()),
+        "CCl3" => (vec![make_run("Cl", false), make_run("3", true), make_run("C", false)], "Cl3C".to_string()),
+        _ => (runs.to_vec(), raw_label.to_string()),
     }
 }

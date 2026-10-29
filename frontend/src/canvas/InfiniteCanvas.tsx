@@ -83,6 +83,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     selectionDragStart: [0, 0],
     dragArrow: null,
     dragBracket: null,
+    selectionInitialMolecule: null,
   });
 
   // Overlays State
@@ -482,14 +483,15 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (store.activeDocId !== targetDocId) return;
 
-      if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
+      const key = e.key.toLowerCase();
+      if ((e.metaKey || e.ctrlKey) && key === 'z') {
         e.preventDefault();
         if (e.shiftKey) {
           store.redo(targetDocId);
         } else {
           store.undo(targetDocId);
         }
-      } else if ((e.metaKey || e.ctrlKey) && e.key === 'y') {
+      } else if ((e.metaKey || e.ctrlKey) && key === 'y') {
         e.preventDefault();
         store.redo(targetDocId);
       } else if (e.key === 'Backspace' || e.key === 'Delete') {

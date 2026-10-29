@@ -18,6 +18,7 @@ export function useNativeMenuBridge() {
 
     // Sync initial checkmarks with native top menu bar
     const syncInitial = () => {
+      menuRegistry.syncNativeMenuTree();
       syncMenuChecked('toggle_activity_bar', toolboxStore.activityBarVisible);
       syncMenuChecked('toggle_status_bar', toolboxStore.statusBarVisible);
       syncMenuChecked('toggle_sidebar', true);

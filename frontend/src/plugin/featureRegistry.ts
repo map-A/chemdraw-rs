@@ -1,4 +1,12 @@
 import type { ComponentType } from 'react';
+import { ObjectToolbar } from '../components/toolbars/ObjectToolbar';
+import {
+  CustomZoomModal,
+  AnalysisWindowModal,
+  ChemicalPropertiesModal,
+  InfoWindowModal,
+} from '../components/modals';
+
 
 export interface FeatureModule {
   views?: Record<string, ComponentType<any>>;
@@ -26,6 +34,12 @@ class FeatureRegistry {
   }
 
   private scanAndRegister() {
+    this.toolbarComponents.set('object', ObjectToolbar);
+    this.modalComponents.set('custom_zoom', CustomZoomModal);
+    this.modalComponents.set('analysis_window', AnalysisWindowModal);
+    this.modalComponents.set('chemical_properties_window', ChemicalPropertiesModal);
+    this.modalComponents.set('info_window', InfoWindowModal);
+
     for (const [, mod] of Object.entries(pluginUiModules)) {
       // 提取 views (Dockview 面板)
       const views = mod.views || mod.default?.views;

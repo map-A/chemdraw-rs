@@ -959,6 +959,156 @@ fn reload_wasm_plugins() -> Result<usize, String> {
 }
 
 
+#[tauri::command]
+fn doc_commit_snapshot(doc_id: String, prev_json: String, next_json: String) -> Result<bool, String> {
+    let prev: chemdraw_core::Molecule = serde_json::from_str(&prev_json).map_err(|e| e.to_string())?;
+    let next: chemdraw_core::Molecule = serde_json::from_str(&next_json).map_err(|e| e.to_string())?;
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    Ok(history.commit_snapshot(&doc_id, &prev, &next))
+}
+
+#[tauri::command]
+fn doc_undo(doc_id: String, current_json: String) -> Result<Option<String>, String> {
+    let mut mol: chemdraw_core::Molecule = serde_json::from_str(&current_json).map_err(|e| e.to_string())?;
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    if history.undo(&doc_id, &mut mol) {
+        let json = serde_json::to_string(&mol).map_err(|e| e.to_string())?;
+        Ok(Some(json))
+    } else {
+        Ok(None)
+    }
+}
+
+#[tauri::command]
+fn doc_redo(doc_id: String, current_json: String) -> Result<Option<String>, String> {
+    let mut mol: chemdraw_core::Molecule = serde_json::from_str(&current_json).map_err(|e| e.to_string())?;
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    if history.redo(&doc_id, &mut mol) {
+        let json = serde_json::to_string(&mol).map_err(|e| e.to_string())?;
+        Ok(Some(json))
+    } else {
+        Ok(None)
+    }
+}
+
+#[tauri::command]
+fn doc_can_undo_redo(doc_id: String) -> Result<(bool, bool), String> {
+    let history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    Ok((history.can_undo(&doc_id), history.can_redo(&doc_id)))
+}
+
+
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+pub struct FrontendMenuItemNode {
+    pub id: String,
+    pub label: String,
+    #[serde(rename = "commandId", default)]
+    pub command_id: Option<String>,
+    pub shortcut: Option<String>,
+    pub order: Option<i32>,
+    #[serde(rename = "type", default)]
+    pub item_type: Option<String>,
+    pub checked: Option<bool>,
+    pub disabled: Option<bool>,
+    pub children: Option<Vec<FrontendMenuItemNode>>,
+}
+
+fn build_submenu_recursive<R: tauri::Runtime>(
+    handle: &tauri::AppHandle<R>,
+    node: &FrontendMenuItemNode,
+) -> Result<tauri::menu::Submenu<R>, tauri::Error> {
+    use tauri::menu::{CheckMenuItemBuilder, MenuItemBuilder, SubmenuBuilder};
+    let mut builder = SubmenuBuilder::new(handle, &node.label);
+    if let Some(children) = &node.children {
+        for child in children {
+            if child.item_type.as_deref() == Some("separator") || child.label.trim().is_empty() {
+                builder = builder.separator();
+            } else if let Some(sub_children) = &child.children {
+                if !sub_children.is_empty() {
+                    let sub = build_submenu_recursive(handle, child)?;
+                    builder = builder.item(&sub);
+                    continue;
+                }
+                let mut b = MenuItemBuilder::with_id(&child.id, &child.label);
+                if let Some(sc) = &child.shortcut {
+                    b = b.accelerator(sc);
+                }
+                if child.disabled == Some(true) {
+                    b = b.enabled(false);
+                }
+                let item = b.build(handle)?;
+                builder = builder.item(&item);
+            } else if child.item_type.as_deref() == Some("checkbox") {
+                let mut b = CheckMenuItemBuilder::with_id(&child.id, &child.label);
+                if let Some(sc) = &child.shortcut {
+                    b = b.accelerator(sc);
+                }
+                b = b.checked(child.checked.unwrap_or(false));
+                if child.disabled == Some(true) {
+                    b = b.enabled(false);
+                }
+                let item = b.build(handle)?;
+                builder = builder.item(&item);
+            } else {
+                let mut b = MenuItemBuilder::with_id(&child.id, &child.label);
+                if let Some(sc) = &child.shortcut {
+                    b = b.accelerator(sc);
+                }
+                if child.disabled == Some(true) {
+                    b = b.enabled(false);
+                }
+                let item = b.build(handle)?;
+                builder = builder.item(&item);
+            }
+        }
+    }
+    builder.build()
+}
+
+#[tauri::command]
+fn sync_native_menu(app: tauri::AppHandle, menu_nodes: Vec<FrontendMenuItemNode>) -> Result<(), String> {
+    use tauri::menu::{MenuBuilder, MenuItemBuilder, SubmenuBuilder};
+    let mut menu_builder = MenuBuilder::new(&app);
+
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(app_sub) = SubmenuBuilder::new(&app, "ChemDraw-RS")
+            .item(&MenuItemBuilder::with_id("about", "关于 ChemDraw-RS (About)...").build(&app).map_err(|e| e.to_string())?)
+            .separator()
+            .item(&MenuItemBuilder::with_id("settings", "首选项与设置 (Settings)...").accelerator("CmdOrCtrl+,").build(&app).map_err(|e| e.to_string())?)
+            .separator()
+            .services()
+            .separator()
+            .hide()
+            .hide_others()
+            .show_all()
+            .separator()
+            .quit()
+            .build()
+        {
+            menu_builder = menu_builder.item(&app_sub);
+        }
+    }
+
+    for slot_node in &menu_nodes {
+        if let Ok(sub) = build_submenu_recursive(&app, slot_node) {
+            menu_builder = menu_builder.item(&sub);
+        }
+    }
+
+    let menu = menu_builder.build().map_err(|e| e.to_string())?;
+    app.set_menu(menu).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 
 pub fn run() {
@@ -972,562 +1122,58 @@ pub fn run() {
                 )?;
             }
 
-            // macOS Native Top Menu Bar (Clean CAD / VSCode Hierarchy with native accelerators)
-            use tauri::menu::{CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
+            // Menu Slot Architecture: Top-level slots (File, Edit, View, Object, Structure, Plugins, Help)
+            // Initialized cleanly with base slots; dynamic contributions are pushed reactively from frontend via sync_native_menu.
+            use tauri::menu::{MenuBuilder, MenuItemBuilder, SubmenuBuilder};
             let handle = app.handle();
 
-            let settings_item = MenuItemBuilder::with_id("settings", "首选项与设置 (Settings)...")
-                .accelerator("CmdOrCtrl+,")
-                .build(handle)?;
-
-            let new_item = MenuItemBuilder::with_id("new", "新建画稿 (New Document)")
-                .accelerator("CmdOrCtrl+N")
-                .build(handle)?;
-
-            let open_item = MenuItemBuilder::with_id("open", "打开文件 (Open File)...")
-                .accelerator("CmdOrCtrl+O")
-                .build(handle)?;
-
-            let open_folder_item = MenuItemBuilder::with_id("open_folder", "打开文件夹 (Open Folder)...")
-                .accelerator("CmdOrCtrl+Shift+O")
-                .build(handle)?;
-
-            let save_item = MenuItemBuilder::with_id("save", "保存画稿 (Save)")
-                .accelerator("CmdOrCtrl+S")
-                .build(handle)?;
-
-            let save_as_item = MenuItemBuilder::with_id("save_as", "另存为 (Save As)...")
-                .accelerator("CmdOrCtrl+Shift+S")
-                .build(handle)?;
-
-            let print_item = MenuItemBuilder::with_id("print", "打印画稿 (Print)...")
-                .accelerator("CmdOrCtrl+P")
-                .build(handle)?;
-
-            let new_stationery_sub = SubmenuBuilder::new(handle, "从样式表新建 (New from Stationery)")
-                .text("template_acs", "ACS Document 1996 (JACS)")
-                .text("template_adv_synth_catal", "Adv. Synth. Catal. Document")
-                .text("template_dark", "Dark Mode (深色模式)")
-                .text("template_idraw_styles", "I Draw Styles (现代极简)")
-                .text("template_j_chin_chem_soc", "J. Chin. Chem. Soc. Doc (中国化学会志)")
-                .text("template_j_het_chem", "J. Het. Chem (杂环化学)")
-                .text("template_j_mol_mod_1col", "J. Mol. Mod. (1 Column 单栏)")
-                .text("template_j_mol_mod_2col", "J. Mol. Mod. (2 Column 双栏)")
-                .text("template_labeled_monomers", "Labeled Monomers (生物单体标签)")
-                .text("template_nature", "Nature Research Document")
-                .text("template_a4", "New A4 Document (国际标准 A4)")
-                .text("template_new_document", "New Document (标准空白画卷)")
-                .text("template_slide", "New Slide (演示幻灯片 16:9)")
-                .text("template_phytomedicine", "Phytomedicine Document (植物医学)")
-                .text("template_rsc_1col", "RSC (1 Column) Document (英国皇家化学会单栏)")
-                .text("template_rsc", "RSC (2 Column) Document (英国皇家化学会双栏)")
-                .text("template_science_of_synthesis", "Science of Synthesis (Thieme 合成大典)")
-                .text("template_terminal_carbons", "Show Terminal Carbon Labels (显式末端碳)")
-                .text("template_synlett", "SYNTHESIS, SYNLETT Document")
-                .text("template_verlag_helv", "Verlag Helv. Chim. Acta Doc (瑞士化学会志)")
-                .text("template_wiley", "Wiley Document (Angewandte Chemie)")
+            #[cfg(target_os = "macos")]
+            let app_sub = SubmenuBuilder::new(handle, "ChemDraw-RS")
+                .item(&MenuItemBuilder::with_id("about", "关于 ChemDraw-RS (About)...").build(handle)?)
                 .separator()
-                .text("browse_stationery", "📂 浏览磁盘样式表... (Browse Stationery from Disk...)")
-                .text("open_stationery_folder", "📁 打开样式表存储目录... (Open Stationery Folder)")
+                .item(&MenuItemBuilder::with_id("settings", "首选项与设置 (Settings)...").accelerator("CmdOrCtrl+,").build(handle)?)
+                .separator()
+                .services()
+                .separator()
+                .hide()
+                .hide_others()
+                .show_all()
+                .separator()
+                .quit()
                 .build()?;
 
-            let organic_rxn_sub = SubmenuBuilder::new(handle, "有机化学反应机理 (Organic Reactions)")
-                .text("sample_alkenes", "烯烃反应机理全景 (Alkenes Reactions)")
-                .text("sample_alkynes_internal", "内部炔烃反应全集 (Alkynes Internal)")
-                .text("sample_alkynes_terminal", "末端炔烃反应全集 (Alkynes Terminal)")
-                .text("sample_condensation", "缩合反应机理集锦 (Condensation Reactions)")
-                .text("sample_grignard_cc", "格氏试剂 C-C 键构建 (Grignard C-C Couplings)")
-                .text("sample_grignard_cx", "格氏试剂制备与转化 (Grignard C-X)")
-                .text("sample_sn2_substitution", "亲核取代 Sn2 立体反转 (Nucleophilic Substitution Sn2)")
-                .text("sample_spps_peptide", "Merrifield 固相多肽合成 (SPPS)")
+            let file_sub = SubmenuBuilder::new(handle, "文件 (File)")
+                .item(&MenuItemBuilder::with_id("file.new", "新建画卷 (New Document)").accelerator("CmdOrCtrl+N").build(handle)?)
+                .item(&MenuItemBuilder::with_id("file.open", "打开文件 (Open File)...").accelerator("CmdOrCtrl+O").build(handle)?)
+                .item(&MenuItemBuilder::with_id("file.save", "保存画卷 (Save)").accelerator("CmdOrCtrl+S").build(handle)?)
                 .build()?;
 
-            let structure_stereo_sub = SubmenuBuilder::new(handle, "结构与立体化学 (Structure & Stereochemistry)")
-                .text("sample_carbon_hybridization", "碳轨道杂化与立体几何 (Carbon Hybridization)")
-                .text("sample_constitutional_isomerism", "构造异构体图谱 (Constitutional Isomerism)")
-                .text("sample_stereoisomerism", "立体异构全解析 (Stereoisomerism)")
-                .text("sample_beta_cypermethrin", "高效氯氰菊酯立体构型 (β-Cypermethrin)")
+            let edit_sub = SubmenuBuilder::new(handle, "编辑 (Edit)")
+                .item(&MenuItemBuilder::with_id("edit.undo", "撤销 (Undo)").accelerator("CmdOrCtrl+Z").build(handle)?)
+                .item(&MenuItemBuilder::with_id("edit.redo", "重做 (Redo)").accelerator("CmdOrCtrl+Shift+Z").build(handle)?)
                 .build()?;
 
-            let biochem_peptides_sub = SubmenuBuilder::new(handle, "生化代谢与多肽 (Biochemical & Peptides)")
-                .text("sample_alcohol_metabolism", "乙醇代谢全通路 (Alcohol Metabolism)")
-                .text("sample_catecholamines", "儿茶酚胺神经递质合成 (Catecholamines)")
-                .text("sample_citric_acid_cycle", "柠檬酸循环 / TCA 循环 (Citric Acid Cycle)")
-                .text("sample_creatine_synthesis", "肌酸生物合成途径 (Creatine Synthesis)")
-                .text("sample_cyclic_peptide", "环肽立体骨架与侧链 (Cyclic Peptide)")
-                .text("sample_human_insulin", "人胰岛素二硫键完整结构 (Human Insulin)")
-                .text("sample_pituitary_hormones", "垂体激素化学结构全图 (Pituitary Hormones)")
-                .text("sample_vasopressin_peptides", "血管加压素类似物家族 (Vasopressin Peptides)")
+            let view_sub = SubmenuBuilder::new(handle, "视图 (View)").build()?;
+            let object_sub = SubmenuBuilder::new(handle, "对象 (Object)").build()?;
+            let struct_sub = SubmenuBuilder::new(handle, "结构 (Structure)").build()?;
+            let plugins_sub = SubmenuBuilder::new(handle, "插件 (Plugins)")
+                .item(&MenuItemBuilder::with_id("open_plugin_manager", "🧩 插件管理中心 (Plugin Manager)...").accelerator("CmdOrCtrl+Shift+X").build(handle)?)
+                .build()?;
+            let help_sub = SubmenuBuilder::new(handle, "帮助 (Help)")
+                .item(&MenuItemBuilder::with_id("open_help_center", "📖 知识与帮助中心 (Help Center)...").accelerator("CmdOrCtrl+/").build(handle)?)
                 .build()?;
 
-            let cellular_pathways_sub = SubmenuBuilder::new(handle, "细胞生物与信号通路 (Cellular & Pathways)")
-                .text("sample_antigen_pathway", "抗原提呈信号通路 (Antigen Pathway)")
-                .text("sample_cell_structure", "真核细胞超微结构图 (Cell Structure)")
-                .text("sample_codon_triplets", "遗传密码子三联体速查 (Codon Triplets)")
-                .text("sample_endocrine_system", "人体内分泌系统与调控 (Endocrine System)")
-                .text("sample_gpcr_pathway", "GPCR 信号网络 (GPCR Pathway)")
-                .text("sample_hiv_infections", "HIV 病毒侵染生命周期 (HIV Infections)")
-                .text("sample_jak_stat_pathway", "JAK-STAT 细胞因子信号传导 (JAK-STAT Pathway)")
-                .text("sample_pten_pathway", "PTEN 抑癌通路调控网络 (PTEN Pathway)")
-                .text("sample_rtk_ras_pathway", "RTK-Ras-MAPK 信号通路 (RTK-RAS Pathway)")
-                .text("sample_mtor_signalling", "mTOR 营养代谢感应通路 (mTOR Signalling)")
-                .text("sample_p53_pathway", "p53 DNA损伤修复与凋亡 (p53 Pathway)")
-                .text("sample_pbi_plasmid", "pBI 质粒表达载体物理图谱 (pBI Plasmid)")
+            #[cfg(target_os = "macos")]
+            let initial_menu = MenuBuilder::new(handle)
+                .items(&[&app_sub, &file_sub, &edit_sub, &view_sub, &object_sub, &struct_sub, &plugins_sub, &help_sub])
                 .build()?;
 
-            let hotkeys_guides_sub = SubmenuBuilder::new(handle, "官方热键与速查手册 (ChemDraw Hotkeys & Guides)")
-                .text("sample_hotkeys_macos", "ChemDraw macOS 热键全图速查 (Hotkeys macOS)")
-                .text("sample_hotkeys", "ChemDraw 键盘热键全图速查 (Hotkeys Cheat Sheet)")
-                .text("sample_shortcuts_macos", "macOS 快捷键速查表 (Shortcuts macOS)")
-                .text("sample_shortcuts", "常用快捷键全图速查表 (Shortcuts Cheat Sheet)")
+            #[cfg(not(target_os = "macos"))]
+            let initial_menu = MenuBuilder::new(handle)
+                .items(&[&file_sub, &edit_sub, &view_sub, &object_sub, &struct_sub, &plugins_sub, &help_sub])
                 .build()?;
 
-            let open_samples_sub = SubmenuBuilder::new(handle, "打开示例图例 (Open Samples)")
-                .item(&organic_rxn_sub)
-                .item(&structure_stereo_sub)
-                .item(&biochem_peptides_sub)
-                .item(&cellular_pathways_sub)
-                .item(&hotkeys_guides_sub)
-                .separator()
-                .text("open_samples_folder", "📁 打开示例文件存储目录... (Open Samples Folder)")
-                .build()?;
-
-            let apply_settings_sub = SubmenuBuilder::new(handle, "应用期刊样式规范 (Apply Settings from)")
-                .text("apply_style_acs", "ACS Document 1996 (JACS)")
-                .text("apply_style_adv_synth_catal", "Adv. Synth. Catal. Document")
-                .text("apply_style_dark", "Dark Mode (深色模式)")
-                .text("apply_style_idraw_styles", "I Draw Styles (现代极简)")
-                .text("apply_style_j_chin_chem_soc", "J. Chin. Chem. Soc. Doc (中国化学会志)")
-                .text("apply_style_j_het_chem", "J. Het. Chem (杂环化学)")
-                .text("apply_style_j_mol_mod_1col", "J. Mol. Mod. (1 Column 单栏)")
-                .text("apply_style_j_mol_mod_2col", "J. Mol. Mod. (2 Column 双栏)")
-                .text("apply_style_labeled_monomers", "Labeled Monomers (生物单体标签)")
-                .text("apply_style_nature", "Nature Research Document")
-                .text("apply_style_a4", "New A4 Document (国际标准 A4)")
-                .text("apply_style_new_document", "New Document (标准空白画卷)")
-                .text("apply_style_slide", "New Slide (演示幻灯片 16:9)")
-                .text("apply_style_phytomedicine", "Phytomedicine Document (植物医学)")
-                .text("apply_style_rsc_1col", "RSC (1 Column) Document (英国皇家化学会单栏)")
-                .text("apply_style_rsc", "RSC (2 Column) Document (英国皇家化学会双栏)")
-                .text("apply_style_science_of_synthesis", "Science of Synthesis (Thieme 合成大典)")
-                .text("apply_style_terminal_carbons", "Show Terminal Carbon Labels (显式末端碳)")
-                .text("apply_style_synlett", "SYNTHESIS, SYNLETT Document")
-                .text("apply_style_verlag_helv", "Verlag Helv. Chim. Acta Doc (瑞士化学会志)")
-                .text("apply_style_wiley", "Wiley Document (Angewandte Chemie)")
-                .separator()
-                .text("apply_stationery_browse", "📂 从磁盘样式表应用规范... (Apply from Disk Stationery...)")
-                .build()?;
-
-            let mut recent_builder = SubmenuBuilder::new(handle, "打开最近 (Open Recent)");
-            if let Ok(db) = get_db() {
-                if let Ok(recent_docs) = db.list_recent_documents(10) {
-                    if !recent_docs.is_empty() {
-                        for doc in recent_docs {
-                            let label = format!("{} ({})", doc.file_name, doc.file_format.to_uppercase());
-                            let id = format!("open_file:{}", doc.file_path);
-                            recent_builder = recent_builder.text(&id, &label);
-                        }
-                        recent_builder = recent_builder.separator();
-                    }
-                }
-            }
-            let recent_sub = recent_builder
-                .text("clear_recent", "清除记录 (Clear Recent)")
-                .build()?;
-
-            let import_sub = SubmenuBuilder::new(handle, "导入化学结构 (Import)")
-                .text("import_smiles", "SMILES 化学字符串 (SMILES)...")
-                .text("import_cdxml", "ChemDraw CDXML (*.cdxml)...")
-                .text("import_cdx", "ChemDraw 二进制 (*.cdx)...")
-                .text("import_mol", "MDL Molfile (*.mol)...")
-                .build()?;
-
-            let export_sub = SubmenuBuilder::new(handle, "导出为 (Export As)")
-                .text("export_cdxml", "ChemDraw CDXML 交换格式 (*.cdxml)...")
-                .text("export_cdx", "ChemDraw 二进制 (*.cdx)...")
-                .text("export_xcdx", "ChemDraw Office 复合包 (*.xcdx)...")
-                .text("export_mol", "MDL Molfile (*.mol)...")
-                .separator()
-                .text("export_svg", "SVG 矢量图形 (*.svg)...")
-                .text("export_png", "高分辨率 PNG 图像 (300 DPI)...")
-                .text("export_pdf", "出版级排版 PDF (*.pdf)...")
-                .build()?;
-
-            let file_sub = SubmenuBuilder::new(handle, "File")
-                .item(&new_item)
-                .item(&new_stationery_sub)
-                .item(&open_samples_sub)
-                .separator()
-                .item(&open_item)
-                .item(&open_folder_item)
-                .item(&recent_sub)
-                .separator()
-                .item(&save_item)
-                .item(&save_as_item)
-                .text("save_all", "全部保存 (Save All)")
-                .text("revert", "恢复未修改状态 (Revert to Saved)")
-                .separator()
-                .item(&import_sub)
-                .item(&export_sub)
-                .separator()
-                .text("page_setup", "页面排版与打印设置 (Page Setup)...")
-                .item(&print_item)
-                .separator()
-                .text("doc_settings", "文档设置 (Document Settings)...")
-                .text("doc_properties", "文档属性与元数据 (Document Properties)...")
-                .text("clear_annotations", "清除文档批注 (Clear Annotations)")
-                .item(&apply_settings_sub)
-                .separator()
-                .item(&settings_item)
-                .separator()
-                .close_window()
-                .build()?;
-
-            let copy_as_sub = SubmenuBuilder::new(handle, "高级复制 (Copy As)")
-                .item(&MenuItemBuilder::with_id("copy_smiles", "复制为 SMILES 字符串").accelerator("Alt+CmdOrCtrl+C").build(handle)?)
-                .item(&MenuItemBuilder::with_id("copy_cdxml", "复制为 CDXML 交换文本").accelerator("CmdOrCtrl+D").build(handle)?)
-                .item(&MenuItemBuilder::with_id("copy_mol", "复制为 MDL Molfile (V2000)").accelerator("Alt+Shift+CmdOrCtrl+O").build(handle)?)
-                .item(&MenuItemBuilder::with_id("copy_mol_v3000", "复制为 MDL Molfile (V3000)").accelerator("Alt+CmdOrCtrl+O").build(handle)?)
-                .text("copy_svg", "复制为 SVG 矢量代码")
-                .text("copy_inchi", "复制为 InChI 标识符")
-                .text("copy_inchikey", "复制为 InChIKey 标准哈希")
-                .text("copy_png", "复制为高清 PNG 图像到剪贴板")
-                .build()?;
-
-            let paste_special_sub = SubmenuBuilder::new(handle, "特殊粘贴 (Paste Special)")
-                .item(&MenuItemBuilder::with_id("paste_smiles", "粘贴 SMILES 结构...").accelerator("Alt+CmdOrCtrl+P").build(handle)?)
-                .text("paste_name", "粘贴品名转结构 (Name as Structure)...")
-                .text("paste_inchi", "粘贴 InChI 结构...")
-                .item(&MenuItemBuilder::with_id("paste_mol", "粘贴 MDL Molfile (V2000/V3000)...").accelerator("Alt+Shift+CmdOrCtrl+P").build(handle)?)
-                .text("paste_cdxml", "粘贴 CDXML 文本...")
-                .text("paste_sequence", "粘贴生物多肽/核酸序列 (Sequence)...")
-                .build()?;
-
-            let edit_sub = SubmenuBuilder::new(handle, "Edit")
-                .undo()
-                .redo()
-                .item(&MenuItemBuilder::with_id("repeat_last_action", "重复上一步操作 (Repeat Last Action)").accelerator("CmdOrCtrl+Y").build(handle)?)
-                .separator()
-                .cut()
-                .copy()
-                .paste()
-                .item(&MenuItemBuilder::with_id("clear", "清除所选图元 (Clear Selection)").accelerator("Delete").build(handle)?)
-                .select_all()
-                .item(&MenuItemBuilder::with_id("invert_selection", "反向选择 (Invert Selection)").accelerator("CmdOrCtrl+Shift+I").build(handle)?)
-                .separator()
-                .item(&copy_as_sub)
-                .item(&paste_special_sub)
-                .separator()
-                .item(&MenuItemBuilder::with_id("show_clipboard", "显示剪贴板监视器 (Show Clipboard)...").build(handle)?)
-                .text("clear_canvas", "清空整张画布 (Clear Entire Canvas)")
-                .build()?;
-
-            let toggle_sidebar_item = CheckMenuItemBuilder::with_id("toggle_sidebar", "主侧边栏 (Primary Side Bar)")
-                .accelerator("CmdOrCtrl+B")
-                .checked(true)
-                .build(handle)?;
-
-            let toggle_inspector_item = CheckMenuItemBuilder::with_id("toggle_inspector", "辅助侧边栏 (Secondary Side Bar)")
-                .accelerator("CmdOrCtrl+Alt+B")
-                .checked(false)
-                .build(handle)?;
-
-            let toggle_panel_item = CheckMenuItemBuilder::with_id("toggle_panel", "底部面板 (Panel)")
-                .accelerator("CmdOrCtrl+J")
-                .checked(false)
-                .build(handle)?;
-
-            let toggle_activity_bar_item = CheckMenuItemBuilder::with_id("toggle_activity_bar", "活动栏 (Activity Bar)")
-                .checked(true)
-                .build(handle)?;
-
-            let toggle_status_bar_item = CheckMenuItemBuilder::with_id("toggle_status_bar", "状态栏 (Status Bar)")
-                .checked(true)
-                .build(handle)?;
-
-            let other_toolbars_sub = SubmenuBuilder::new(handle, "常用化学图元工具箱 (Chemical Graphic Toolbars)")
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_accessories", "实验仪器与配件 (Accessories)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_arrows", "反应与机理箭头 (Arrows)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_brackets", "括号与聚合物标记 (Brackets)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_chains", "碳链与侧链生成工具 (Chains)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_chemical_symbols", "化学符号与孤对电子 (Chemical Symbols)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_chromatography", "薄层色谱板图元 (Chromatography Tools)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_colors", "标准化学调色板 (Colors)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_curves", "自由曲线与样条 (Curves)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_dotted_bonds", "虚线与配位键 (Dotted/Dashed Bonds)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_drawing_elements", "图形绘图基元 (Drawing Elements)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_fragments", "常用化学基团 (Fragments)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_multiple_bonds", "多重重键工具 (Multiple Bonds)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_orbitals", "原子与杂化分子轨道 (Orbitals)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_pen_tools", "贝塞尔矢量钢笔 (Pen Tools)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_query_tools", "数据库检索标记 (Query Tools)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_helm", "HELM 单体工具栏 (HELM Monomers)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_biodraw", "BioDraw 生物绘制工具栏 (BioDraw)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_polymorph_monomers", "多肽/多态单体库 (Polymorph Monomers)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_markush_query", "Markush 专利检索工具 (Markush Query)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_ai_copilot", "AI 智能绘图助手 (Copilot)").checked(false).build(handle)?)
-                .build()?;
-
-            let templates_sub = SubmenuBuilder::new(handle, "模板库调色板 (Templates)")
-                .item(&CheckMenuItemBuilder::with_id("template_aromatics", "Aromatics (芳香多环烃)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("template_amino_acids", "Amino Acids (天然氨基酸)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("template_anatomy", "Anatomy & BioArt (生物结构与器官)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("template_bicyclics", "Bicyclics (桥环体系)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("template_bio_instruments", "Bio Instruments (实验室仪器)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("template_conformers", "Conformers (椅式/纽曼投影构象)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("template_cycloalkanes", "Cycloalkanes (标准环烷烃)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("template_dna_rna", "DNA & RNA (核酸与碱基对)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("template_functional_groups", "Functional Groups (常用官能团与保护基)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("template_hexoses", "Hexoses (己糖吡喃糖椅式)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("template_nanotubes", "Nanotubes & Fullerenes (碳纳米管与富勒烯)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("template_polyhedra", "Polyhedra & Metallocenes (多面体与茂金属)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("template_supramolecules", "Supramolecules (冠醚与超分子)").checked(false).build(handle)?)
-                .separator()
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_templates_plugin", "打开完整模板库浏览器 (All Templates)...").checked(false).build(handle)?)
-                .build()?;
-
-            let toolbars_sub = SubmenuBuilder::new(handle, "工具栏 (Toolbars)")
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_main", "主化学工具箱 (Main ChemTools)").checked(true).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_quick", "CAD 快捷工具栏 (Quick Toolbar)").checked(true).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_text", "文本排版工具箱 (Text Toolbar)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_object", "对象排版工具箱 (Object Toolbar)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_structure", "化学结构工具栏 (Structure Toolbar)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_style", "样式与字体工具栏 (Style Toolbar)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_highlight_color", "高亮颜色工具栏 (Highlight Color)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_ring_fill", "环填充颜色工具栏 (Ring Fill Colors)").checked(false).build(handle)?)
-                .separator()
-                .item(&other_toolbars_sub)
-                .build()?;
-
-            let windows_sub = SubmenuBuilder::new(handle, "辅助分析视窗 (Windows)")
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_analysis_window", "化学分析窗口 (Analysis Window)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_properties_window", "理化属性窗口 (Chemical Properties Window)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_stoichiometry_window", "化学计量分析窗口 (Stoichiometry Window)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_info_window", "几何坐标与尺寸窗口 (Info Window)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_periodic_table_window", "元素周期表浮动窗口 (Periodic Table Window)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_character_map_window", "特殊字符映射表窗口 (Character Map Window)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_chem3d_window", "Chem3D 实时联动视窗 (Chem3D HotLink Window)").checked(false).build(handle)?)
-                .build()?;
-
-            let appearance_sub = SubmenuBuilder::new(handle, "外观 (Appearance)")
-                .item(&toggle_sidebar_item)
-                .item(&toggle_inspector_item)
-                .item(&toggle_panel_item)
-                .separator()
-                .item(&toggle_activity_bar_item)
-                .item(&toggle_status_bar_item)
-                .separator()
-                .text("reset_layout", "重置窗口布局为出厂默认 (Reset Layout)")
-                .build()?;
-
-            let zoom_sub = SubmenuBuilder::new(handle, "缩放 (Zoom)")
-                .item(&MenuItemBuilder::with_id("actual_size", "实际物理尺寸 100% (Actual Size)").accelerator("CmdOrCtrl+0").build(handle)?)
-                .item(&MenuItemBuilder::with_id("fit_screen", "适应屏幕大小 (Show Document)").accelerator("CmdOrCtrl+9").build(handle)?)
-                .item(&MenuItemBuilder::with_id("zoom_in", "放大视口 (Magnify)").accelerator("CmdOrCtrl+=").build(handle)?)
-                .item(&MenuItemBuilder::with_id("zoom_out", "缩小视口 (Reduce)").accelerator("CmdOrCtrl+-").build(handle)?)
-                .separator()
-                .text("zoom_12", "12%")
-                .text("zoom_25", "25%")
-                .text("zoom_50", "50%")
-                .text("zoom_75", "75%")
-                .text("zoom_100", "100%")
-                .text("zoom_150", "150%")
-                .text("zoom_200", "200%")
-                .text("zoom_400", "400%")
-                .text("zoom_600", "600%")
-                .text("zoom_800", "800%")
-                .separator()
-                .text("custom_zoom", "自定义缩放比例 (Other...)... ")
-                .build()?;
-
-            let view_sub = SubmenuBuilder::new(handle, "View")
-                .item(&MenuItemBuilder::with_id("toggle_crosshair", "十字准星 (Show Crosshair)").accelerator("Alt+CmdOrCtrl+X").build(handle)?)
-                .item(&MenuItemBuilder::with_id("toggle_ruler", "CAD 尺寸标尺 (Show Rulers)").accelerator("Alt+CmdOrCtrl+R").build(handle)?)
-                .item(&MenuItemBuilder::with_id("toggle_grid", "显示 CAD 背景网格 (Grid)").accelerator("CmdOrCtrl+'").build(handle)?)
-                .separator()
-                .item(&appearance_sub)
-                .item(&toolbars_sub)
-                .item(&templates_sub)
-                .item(&windows_sub)
-                .separator()
-                .text("toggle_warnings", "化学价态检查与警告 (Chemical Warnings)")
-                .text("reaction_interpretation", "反应机理解析分色 (Reaction Interpretation)")
-                .separator()
-                .item(&zoom_sub)
-                .separator()
-                .item(&MenuItemBuilder::with_id("add_splitter", "添加/切换双联视口分割 (Add Splitter)").accelerator("Shift+Alt+CmdOrCtrl+S").build(handle)?)
-                .text("toggle_3d", "🌐 切换 3D 立体球棍模型视角")
-                .text("toggle_snapping", "开启 / 关闭角度吸附捕捉 (Snapping)")
-                .build()?;
-
-            let apply_settings_sub = SubmenuBuilder::new(handle, "应用对象样式规范 (Apply Object Settings from)")
-                .text("apply_settings_other", "Other...")
-                .text("apply_settings_current", "Current Document")
-                .separator()
-                .text("apply_settings_acs", "ACS Document 1996")
-                .text("apply_settings_adv_synth", "Adv. Synth. Catal. Document")
-                .text("apply_settings_dark", "Dark Mode")
-                .text("apply_settings_idraw", "I Draw Styles")
-                .text("apply_settings_j_chin_chem", "J. Chin. Chem. Soc. Document")
-                .text("apply_settings_j_het_chem", "J. Het. Chem")
-                .text("apply_settings_j_mol_mod_1", "J. Mol. Mod. (1 Column)")
-                .text("apply_settings_j_mol_mod_2", "J. Mol. Mod. (2 Column)")
-                .text("apply_settings_labeled_monomers", "Labeled Monomers")
-                .text("apply_settings_nature", "Nature Research Document")
-                .text("apply_settings_new_a4", "New A4 Document")
-                .text("apply_settings_new_doc", "New Document")
-                .text("apply_settings_new_slide", "New Slide")
-                .text("apply_settings_phytomedicine", "Phytomedicine Document")
-                .text("apply_settings_rsc_1", "RSC (1 Column) Document")
-                .text("apply_settings_rsc_2", "RSC (2 Column) Document")
-                .text("apply_settings_science_synthesis", "Science of Synthesis")
-                .text("apply_settings_terminal_carbon", "Show Terminal Carbon Labels")
-                .text("apply_settings_synthesis_synlett", "SYNTHESIS, SYNLETT Document")
-                .text("apply_settings_verlag", "Verlag Helv. Chim. Acta Doc")
-                .text("apply_settings_wiley", "Wiley Document")
-                .build()?;
-
-            let add_frame_sub = SubmenuBuilder::new(handle, "添加边框 (Add Frame)")
-                .text("frame_brackets", "中括号 (Brackets [ ])")
-                .text("frame_parentheses", "圆括号 (Parentheses ( ))")
-                .text("frame_braces", "大括号 (Braces { })")
-                .separator()
-                .text("frame_rect", "矩形边框 (Rectangle)")
-                .text("frame_round_rect", "圆角矩形 (Rounded Rectangle)")
-                .build()?;
-
-            let obj_sub = SubmenuBuilder::new(handle, "Object")
-                .text("obj_settings", "对象属性设置 (Object Settings)...")
-                .item(&apply_settings_sub)
-                .separator()
-                .item(&CheckMenuItemBuilder::with_id("fixed_lengths", "固定键长约束 (Fixed Lengths)").checked(true).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("fixed_angles", "固定键角约束 (Fixed Angles)").checked(true).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("show_stereochemistry", "显示手性立体化学 (Show Stereochemistry)").checked(true).build(handle)?)
-                .separator()
-                .item(&add_frame_sub)
-                .text("attach_data", "附加化学数据 (Attach Data)...")
-                .text("annotate", "对象文本注释 (Annotate)...")
-                .separator()
-                .text("bring_to_front", "置于顶层 (Bring to Front, F2)")
-                .text("send_to_back", "置于底层 (Send to Back, F3)")
-                .text("flatten_objects", "拼合图元 (Flatten)")
-                .build()?;
-
-            let add_3d_property_sub = SubmenuBuilder::new(handle, "添加三维几何属性 (Add 3D Property)")
-                .text("3d_prop_angle", "键角量测约束 (Angle, 3点)")
-                .text("3d_prop_dihedral", "二面角量测约束 (Dihedral, 4点)")
-                .text("3d_prop_distance", "空间距离约束 (Distance, 2点)")
-                .text("3d_prop_line", "空间参考轴线 (Line)")
-                .text("3d_prop_plane", "空间拟合参考平面 (Plane, 3点)")
-                .text("3d_prop_exclusion_sphere", "空间位阻排斥球 (Exclusion Sphere)")
-                .text("3d_prop_normal", "平面法向量 (Normal Vector)")
-                .text("3d_prop_point", "三维自由参考点 (Feature Point)")
-                .text("3d_prop_centroid", "多原子环几何质心 (Centroid)")
-                .build()?;
-
-            let enhanced_stereo_sub = SubmenuBuilder::new(handle, "扩展手性立体化学 (Enhanced Stereochemistry)")
-                .text("stereo_clear_all", "清除全部手性标记 (Clear All)")
-                .text("stereo_mark_absolute", "标记为单一已知绝对构型 (Mark as Absolute, ABS)")
-                .text("stereo_create_or", "创建相对手性组 (Create Or Group, or1, or2...)")
-                .text("stereo_create_and", "创建外消旋/等比混合组 (Create And Group, &1, &2...)")
-                .build()?;
-
-            let struct_sub = SubmenuBuilder::new(handle, "Structure")
-                .item(&MenuItemBuilder::with_id("atom_properties", "原子微观属性与查询设置 (Atom Properties)...").accelerator("/").build(handle)?)
-                .item(&MenuItemBuilder::with_id("bond_properties", "化学键变体与拓扑属性 (Bond Properties)...").build(handle)?)
-                .item(&MenuItemBuilder::with_id("bracket_properties", "聚合物与括号属性 (Bracket Properties)...").build(handle)?)
-                .separator()
-                .item(&MenuItemBuilder::with_id("check_structure", "🔍 化学校验与价态检查 (Check Structure)").accelerator("Shift+CmdOrCtrl+K").build(handle)?)
-                .item(&MenuItemBuilder::with_id("clean_up", "✨ 结构力导向 2D 美化 (Clean Up 2D)").accelerator("CmdOrCtrl+K").build(handle)?)
-                .item(&MenuItemBuilder::with_id("clean_up_reaction", "反应路线基准线规范化 (Clean Up Reaction)").accelerator("Shift+CmdOrCtrl+X").build(handle)?)
-                .item(&MenuItemBuilder::with_id("augmented_clean_up_reaction", "高级智能反应排版 (Augmented Clean Up Reaction)").build(handle)?)
-                .item(&MenuItemBuilder::with_id("clean_up_biopolymer", "生物大分子折叠排版 (Clean Up Biopolymer)").build(handle)?)
-                .item(&MenuItemBuilder::with_id("helm.open_sequence_builder", "🧬 HELM 序列与多聚体构建器 (HELM Builder)...").build(handle)?)
-                .item(&MenuItemBuilder::with_id("conformer_3d", "🧊 3D 构象空间坐标生成 (3D Clean Up)").accelerator("Shift+CmdOrCtrl+J").build(handle)?)
-                .item(&MenuItemBuilder::with_id("expand_label", "展开官能团缩写 (Expand Label)").build(handle)?)
-                .item(&MenuItemBuilder::with_id("contract_label", "收缩为缩写基团 (Contract Label)").build(handle)?)
-                .item(&MenuItemBuilder::with_id("expand_generic_structure", "展开马库什通用结构 (Expand Generic Structure)").build(handle)?)
-                .item(&MenuItemBuilder::with_id("expand_generic_to_sd", "批量导出马库什 SD 文件 (Expand Generic to SDF)...").build(handle)?)
-                .item(&MenuItemBuilder::with_id("toggle_aromatic", "切换芳香环显示 (Toggle Aromatic Display)").accelerator("Alt+CmdOrCtrl+K").build(handle)?)
-                .item(&MenuItemBuilder::with_id("toggle_hydrogens", "切换显式氢显示 (Toggle Hydrogen Display)").build(handle)?)
-                .item(&MenuItemBuilder::with_id("toggle_structure_perspective", "3D 透视深度投影 (Structure Perspective)").accelerator("Alt+CmdOrCtrl+S").build(handle)?)
-                .separator()
-                .item(&MenuItemBuilder::with_id("add_multicenter_attachment", "添加多中心配位质心节点 (Add Multi-Center Attachment)").build(handle)?)
-                .item(&MenuItemBuilder::with_id("add_variable_attachment", "添加可变异构体连接点 (Add Variable Attachment)").build(handle)?)
-                .item(&MenuItemBuilder::with_id("r_logic_query", "马库什 R-基团逻辑设置 (R-Logic Query)...").build(handle)?)
-                .item(&add_3d_property_sub)
-                .item(&enhanced_stereo_sub)
-                .separator()
-                .item(&MenuItemBuilder::with_id("map_reaction_atoms", "反应原子示踪映射 (Map Reaction Atoms)").build(handle)?)
-                .item(&MenuItemBuilder::with_id("clear_reaction_map", "清除原子示踪映射 (Clear Reaction Map)").build(handle)?)
-                .item(&MenuItemBuilder::with_id("toggle_toolbar_stoichiometry_window", "📊 化学计量分析与物料平衡 (Analyze Stoichiometry)...").build(handle)?)
-                .item(&MenuItemBuilder::with_id("autonumber_reaction", "反应路线组分自动编号 (Autonumber Reaction)").build(handle)?)
-                .item(&MenuItemBuilder::with_id("clear_reaction_numbers", "清除反应路线编号 (Clear Reaction Numbers)").build(handle)?)
-                .separator()
-                .item(&MenuItemBuilder::with_id("predict_1h_nmr", "📈 预测 ¹H-NMR 核磁共振氢谱").build(handle)?)
-                .item(&MenuItemBuilder::with_id("predict_13c_nmr", "📈 预测 ¹³C-NMR 核磁共振碳谱").build(handle)?)
-                .item(&MenuItemBuilder::with_id("make_spectrum_assignment", "谱峰与结构原子交联绑定 (Make Assignment)").build(handle)?)
-                .item(&MenuItemBuilder::with_id("clear_spectrum_assignment", "解除谱峰与原子交联 (Clear Assignment)").build(handle)?)
-                .separator()
-                .item(&MenuItemBuilder::with_id("add_to_dictionary", "添加当前结构至常用字典 (Add Structure to Dictionary)...").build(handle)?)
-                .item(&MenuItemBuilder::with_id("define_nickname", "定义片段新缩写代码 (Define Nickname)...").build(handle)?)
-                .item(&MenuItemBuilder::with_id("name_to_struct", "🔤 化学品名称转结构 (Name to Structure)...").accelerator("Shift+CmdOrCtrl+N").build(handle)?)
-                .item(&MenuItemBuilder::with_id("struct_to_name", "🧬 结构生成规范 IUPAC / SMILES (Structure to Name)").accelerator("Alt+CmdOrCtrl+N").build(handle)?)
-                .build()?;
-
-            let other_sub = SubmenuBuilder::new(handle, "Other")
-                .text("load_graphene", "⚡ 压测用例: 加载 10,000+ 原子石墨烯纳米片")
-                .text("load_nanolattice", "🚀 极限压测: 加载 50,000+ 原子纳米网格")
-                .separator()
-                .text("journal_presets", "🎨 出版社期刊预设模板 (ACS, Nature, Wiley, RSC)...")
-                .build()?;
-
-            let help_sub = SubmenuBuilder::new(handle, "Help")
-                .item(
-                    &MenuItemBuilder::with_id("open_help_center", "📖 知识与帮助中心 (Knowledge & Help Center)...")
-                        .accelerator("CmdOrCtrl+/")
-                        .build(handle)?,
-                )
-                .separator()
-                .item(
-                    &MenuItemBuilder::with_id("open_about_dialog", "关于 ChemDraw-RS (About ChemDraw-RS)...")
-                        .build(handle)?,
-                )
-                .build()?;
-
-            let plugins_sub = SubmenuBuilder::new(handle, "Plugins")
-                .item(
-                    &MenuItemBuilder::with_id("open_plugin_manager", "🧩 插件管理中心 (Plugin Manager)...")
-                        .accelerator("CmdOrCtrl+Shift+X")
-                        .build(handle)?,
-                )
-                .separator()
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_helm", "HELM 单体工具栏 (HELM Monomers)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_biodraw", "BioDraw 生物绘制工具栏 (BioDraw)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_polymorph_monomers", "多肽/多态单体库 (Polymorph Monomers)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_templates_plugin", "ChemDraw 经典模板库 (Templates)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_markush_query", "Markush 专利检索工具 (Markush Query)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_chromatography", "薄层色谱板图元 (Chromatography)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_orbitals", "原子轨道基元 (Orbitals)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_query_tools", "数据库检索标记 (Query Tools)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_accessories", "实验仪器与配件 (Accessories)").checked(false).build(handle)?)
-                .item(&CheckMenuItemBuilder::with_id("toggle_toolbar_ai_copilot", "AI 智能绘图助手 (Copilot)").checked(false).build(handle)?)
-                .build()?;
-
-            let menu = MenuBuilder::new(handle)
-                .items(&[
-                    &file_sub,
-                    &edit_sub,
-                    &view_sub,
-                    &obj_sub,
-                    &struct_sub,
-                    &plugins_sub,
-                    &other_sub,
-                    &help_sub,
-                ])
-                .build()?;
-
-            app.set_menu(menu)?;
+            app.set_menu(initial_menu)?;
 
             Ok(())
         })
@@ -1584,6 +1230,13 @@ pub fn run() {
             get_wasm_plugin_menus,
             dispatch_wasm_plugin_command,
             reload_wasm_plugins,
+
+            // Core Transaction Engine
+            doc_commit_snapshot,
+            doc_undo,
+            doc_redo,
+            doc_can_undo_redo,
+            sync_native_menu,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

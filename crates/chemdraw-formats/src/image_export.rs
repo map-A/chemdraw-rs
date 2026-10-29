@@ -1,3 +1,72 @@
+
+fn atom_has_label(atom: &chemdraw_core::Atom, valence: u8, style: &chemdraw_core::ChemicalStyle) -> bool {
+    let is_carbon = atom.element == chemdraw_core::Element::C;
+    if is_carbon && valence > 0 && atom.custom_label.is_none() && atom.charge == 0 && !style.show_terminal_carbons {
+        return false;
+    }
+    true
+}
+
+fn atom_label_box(atom: &chemdraw_core::Atom, scale: f32, offset_x: f32, offset_y: f32, style: &chemdraw_core::ChemicalStyle) -> (f32, f32, f32, f32) {
+    if let Some(bb) = atom.label_bounding_box {
+        (
+            bb[0] * scale + offset_x,
+            bb[1] * scale + offset_y,
+            bb[2] * scale + offset_x,
+            bb[3] * scale + offset_y,
+        )
+    } else {
+        let (cx, cy) = (atom.pos[0] * scale + offset_x, atom.pos[1] * scale + offset_y);
+        let num_chars = atom.custom_label.as_ref().map(|s| s.len()).unwrap_or(1).max(1) as f32;
+        let half_h = (style.atom_font_size * 0.45 * scale).max(4.0 * scale);
+        let half_w = (style.atom_font_size * 0.35 * scale * num_chars).max(half_h);
+        (cx - half_w, cy - half_h, cx + half_w, cy + half_h)
+    }
+}
+
+fn clip_line_to_rect(x1: f32, y1: f32, x2: f32, y2: f32, rx1: f32, ry1: f32, rx2: f32, ry2: f32) -> (f32, f32) {
+    let dx = x2 - x1;
+    let dy = y2 - y1;
+    let mut t_enter = 1.0f32;
+
+    if dx > 1e-5 {
+        let t = (rx1 - x1) / dx;
+        if (0.0..=1.0).contains(&t) {
+            let y = y1 + t * dy;
+            if (ry1 - 1e-4..=ry2 + 1e-4).contains(&y) {
+                t_enter = t_enter.min(t);
+            }
+        }
+    } else if dx < -1e-5 {
+        let t = (rx2 - x1) / dx;
+        if (0.0..=1.0).contains(&t) {
+            let y = y1 + t * dy;
+            if (ry1 - 1e-4..=ry2 + 1e-4).contains(&y) {
+                t_enter = t_enter.min(t);
+            }
+        }
+    }
+
+    if dy > 1e-5 {
+        let t = (ry1 - y1) / dy;
+        if (0.0..=1.0).contains(&t) {
+            let x = x1 + t * dx;
+            if (rx1 - 1e-4..=rx2 + 1e-4).contains(&x) {
+                t_enter = t_enter.min(t);
+            }
+        }
+    } else if dy < -1e-5 {
+        let t = (ry2 - y1) / dy;
+        if (0.0..=1.0).contains(&t) {
+            let x = x1 + t * dx;
+            if (rx1 - 1e-4..=rx2 + 1e-4).contains(&x) {
+                t_enter = t_enter.min(t);
+            }
+        }
+    }
+
+    (x1 + t_enter * dx, y1 + t_enter * dy)
+}
 use chemdraw_core::molecule::Molecule;
 use chemdraw_core::style::ChemicalStyle;
 use chemdraw_core::{BondType, Element};
@@ -73,13 +142,23 @@ pub fn export_to_png(
     }
 
     let scale = (dpi as f32 / 72.0).clamp(1.0, 8.0);
-    let padding = (1.5 * scale).max(4.0);
-
-    let width_px = (((max_x - min_x) * scale + padding * 2.0).max(120.0).round()) as u32;
-    let height_px = (((max_y - min_y) * scale + padding * 2.0).max(120.0).round()) as u32;
-
-    let offset_x = padding - min_x * scale;
-    let offset_y = padding - min_y * scale;
+    let (width_px, height_px, offset_x, offset_y) = if let Some(bb) = mol.bounding_box {
+        let (bx1, by1, bx2, by2) = (bb[0], bb[1], bb[2], bb[3]);
+        let w_pt = bx2 - bx1;
+        let h_pt = by2 - by1;
+        let w_px = ((w_pt + 3.62) * scale).round() as u32;
+        let h_px = ((h_pt + 4.07) * scale).round() as u32;
+        let off_x = ((w_px as f32 - w_pt * scale) * 0.5) - bx1 * scale;
+        let off_y = ((h_px as f32 - h_pt * scale) * 0.5) - by1 * scale;
+        (w_px, h_px, off_x, off_y)
+    } else {
+        let padding = (2.25 * scale).round();
+        let w_px = (((max_x - min_x) * scale + padding * 2.0).max(120.0).round()) as u32;
+        let h_px = (((max_y - min_y) * scale + padding * 2.0).max(120.0).round()) as u32;
+        let off_x = padding - min_x * scale;
+        let off_y = padding - min_y * scale;
+        (w_px, h_px, off_x, off_y)
+    };
 
     let bg_color = if transparent {
         Rgba([0, 0, 0, 0])
@@ -95,7 +174,9 @@ pub fn export_to_png(
     };
 
     // 2. Render Shapes (rectangles, ovals, paths, bioshapes)
-    for s in &mol.shapes {
+    let mut sorted_shapes = mol.shapes.clone();
+    sorted_shapes.sort_by_key(|s| s.z_order.unwrap_or(0));
+    for s in &sorted_shapes {
         let (x1, y1) = to_px(s.start_pos);
         let (x2, y2) = to_px(s.end_pos);
         let min_sx = x1.min(x2).round() as i32;
@@ -113,11 +194,16 @@ pub fn export_to_png(
                 let cy = (min_sy + max_sy) / 2;
                 let rx = (max_sx - min_sx) / 2;
                 let ry = (max_sy - min_sy) / 2;
-                if let Some(col) = fill_col {
-                    draw_filled_ellipse(&mut img, cx, cy, rx, ry, col);
-                }
-                if let Some(sc) = stroke_c {
-                    draw_ellipse_outline(&mut img, cx, cy, rx, ry, border_r, sc);
+                if s.fill_type.as_deref() == Some("shaded") {
+                    let base_col = fill_col.unwrap_or(Rgba([184, 221, 255, 255]));
+                    draw_shaded_ellipse(&mut img, cx, cy, rx, ry, base_col);
+                } else {
+                    if let Some(col) = fill_col {
+                        draw_filled_ellipse(&mut img, cx, cy, rx, ry, col);
+                    }
+                    if let Some(sc) = stroke_c {
+                        draw_ellipse_outline(&mut img, cx, cy, rx, ry, border_r, sc);
+                    }
                 }
             }
             "line" => {
@@ -130,15 +216,23 @@ pub fn export_to_png(
                 }
             }
             _ => {
-                if let Some(col) = fill_col {
-                    draw_filled_rect(&mut img, min_sx, min_sy, max_sx, max_sy, col);
-                }
-                if let Some(sc) = stroke_c {
-                    draw_rect_outline(&mut img, min_sx, min_sy, max_sx, max_sy, border_r, sc);
+                if s.fill_type.as_deref() == Some("shaded") {
+                    let base_col = fill_col.unwrap_or(Rgba([184, 221, 255, 255]));
+                    let cr = s.corner_radius.unwrap_or(0.0) * scale;
+                    draw_shaded_rect(&mut img, min_sx, min_sy, max_sx, max_sy, cr, base_col);
+                } else {
+                    if let Some(col) = fill_col {
+                        draw_filled_rect(&mut img, min_sx, min_sy, max_sx, max_sy, col);
+                    }
+                    if let Some(sc) = stroke_c {
+                        draw_rect_outline(&mut img, min_sx, min_sy, max_sx, max_sy, border_r, sc);
+                    }
                 }
             }
         }
     }
+
+    let valence_map = mol.compute_valence_map();
 
     // 3. Render Bonds
     for bond in &mol.bonds {
@@ -151,8 +245,27 @@ pub fn export_to_png(
             None => continue,
         };
 
-        let (x1, y1) = to_px(a.pos);
-        let (x2, y2) = to_px(b.pos);
+        let (mut x1, mut y1) = to_px(a.pos);
+        let (mut x2, mut y2) = to_px(b.pos);
+
+        let valence_a = valence_map.get(&a.id).copied().unwrap_or(0);
+        let valence_b = valence_map.get(&b.id).copied().unwrap_or(0);
+
+        let margin = (style.atom_label_margin.max(2.0) * scale).max(1.0);
+
+        if atom_has_label(a, valence_a, style) {
+            let (bx1, by1, bx2, by2) = atom_label_box(a, scale, offset_x, offset_y, style);
+            let (nx1, ny1) = clip_line_to_rect(x2, y2, x1, y1, bx1 - margin, by1 - margin, bx2 + margin, by2 + margin);
+            x1 = nx1;
+            y1 = ny1;
+        }
+
+        if atom_has_label(b, valence_b, style) {
+            let (bx1, by1, bx2, by2) = atom_label_box(b, scale, offset_x, offset_y, style);
+            let (nx2, ny2) = clip_line_to_rect(x1, y1, x2, y2, bx1 - margin, by1 - margin, bx2 + margin, by2 + margin);
+            x2 = nx2;
+            y2 = ny2;
+        }
 
         let dx = x2 - x1;
         let dy = y2 - y1;
@@ -286,10 +399,8 @@ pub fn export_to_png(
         }
     }
 
-    // 4. Render Atoms (Text labels with bond knockout mask)
-    let valence_map = mol.compute_valence_map();
+    // 4. Render Atoms (Text labels without knockout mask - bonds are clipped outside label box)
     let atom_font_size_px = style.atom_font_size * scale;
-    let mask_pad = 2.5 * scale;
     {
         let mut font_reg = crate::fonts::FontRegistry::global().write().unwrap();
         for atom in &mol.atoms {
@@ -322,6 +433,34 @@ pub fn export_to_png(
                 s
             };
 
+            let mask_pad: Option<f32> = None;
+            let mask_col: Option<Rgba<u8>> = None;
+
+            if let Some(ref runs) = atom.label_runs {
+                let default_color = atom.color.as_deref().and_then(parse_hex_color).unwrap_or(Rgba([0, 0, 0, 255]));
+                let default_font_size_px = (style.atom_font_size * scale).max(8.0);
+                let (ax, ay) = if let Some(lpos) = atom.label_pos {
+                    to_px(lpos)
+                } else {
+                    let (px, py) = to_px(atom.pos);
+                    (px, py + default_font_size_px * 0.35)
+                };
+                let alignment = atom.label_alignment.as_deref().unwrap_or("center");
+
+                font_reg.draw_text_runs(
+                    &mut img,
+                    runs,
+                    "Arial",
+                    default_font_size_px,
+                    default_color,
+                    ax,
+                    ay,
+                    alignment,
+                    scale,
+                    mask_pad,
+                    mask_col,
+                );
+            } else {
             let (ax, ay) = to_px(atom.pos);
             let atom_col = atom.color.as_deref().and_then(parse_hex_color).unwrap_or(Rgba([0, 0, 0, 255]));
             let baseline_y = ay + atom_font_size_px * 0.35;
@@ -337,13 +476,13 @@ pub fn export_to_png(
                 atom_font_size_px,
                 atom_col,
                 "center",
-                Some(mask_pad),
-                Some(bg_color),
+                mask_pad,
+                mask_col,
             );
+            }
         }
 
         // 5. Render Reaction Arrows
-                let arrow_radius = (1.1 * scale).max(1.0).round() as i32;
         for arr in &mol.arrows {
             let arrow_color = arr.color.as_deref().and_then(parse_hex_color).unwrap_or(Rgba([0, 0, 0, 255]));
             let (x1, y1) = to_px(arr.start_pos);
@@ -351,8 +490,17 @@ pub fn export_to_png(
 
             let dx = x2 - x1;
             let dy = y2 - y1;
-            let _len = (dx * dx + dy * dy).sqrt().max(1.0);
-            let head_len = 10.0 * scale;
+            let len = (dx * dx + dy * dy).sqrt().max(1.0);
+            let line_w = arr.line_width.unwrap_or(1.0);
+            let arrow_radius = ((line_w * scale * 0.5).round() as i32).max(1);
+
+            let head_size_pt = arr.head_size.unwrap_or(10.0);
+            let head_len = head_size_pt * scale;
+            let center_len = arr.head_center_size.map(|c| c * scale).unwrap_or(head_len * 0.875);
+            let half_width = arr.head_width.map(|w| w * scale).unwrap_or(head_len * 0.25);
+
+            let has_head = arr.arrowhead_end.as_deref() == Some("Full");
+            let has_tail = arr.arrowhead_start.as_deref() == Some("Full");
 
             if arr.arrow_type == "curved" || arr.arrow_type == "curved_half" {
                 let mid_x = (x1 + x2) * 0.5 - dy * 0.35;
@@ -370,23 +518,78 @@ pub fn export_to_png(
                     prev_y = y;
                 }
                 let end_angle = (y2 - mid_y).atan2(x2 - mid_x);
-                let a1_x = x2 - head_len * (end_angle - std::f32::consts::FRAC_PI_6).cos();
-                let a1_y = y2 - head_len * (end_angle - std::f32::consts::FRAC_PI_6).sin();
-                draw_thick_line(&mut img, x2, y2, a1_x, a1_y, arrow_radius, arrow_color);
-                if arr.arrow_type == "curved" {
-                    let a2_x = x2 - head_len * (end_angle + std::f32::consts::FRAC_PI_6).cos();
-                    let a2_y = y2 - head_len * (end_angle + std::f32::consts::FRAC_PI_6).sin();
-                    draw_thick_line(&mut img, x2, y2, a2_x, a2_y, arrow_radius, arrow_color);
+                let cos_e = end_angle.cos();
+                let sin_e = end_angle.sin();
+                let perp_e_x = -sin_e;
+                let perp_e_y = cos_e;
+
+                if has_head {
+                    if arr.arrow_type == "curved" {
+                        let b1_x = x2 - head_len * cos_e + perp_e_x * half_width;
+                        let b1_y = y2 - head_len * sin_e + perp_e_y * half_width;
+                        let b2_x = x2 - head_len * cos_e - perp_e_x * half_width;
+                        let b2_y = y2 - head_len * sin_e - perp_e_y * half_width;
+                        let notch_x = x2 - center_len * cos_e;
+                        let notch_y = y2 - center_len * sin_e;
+                        let pts = [
+                            [x2, y2],
+                            [b1_x, b1_y],
+                            [notch_x, notch_y],
+                            [b2_x, b2_y],
+                        ];
+                        draw_filled_polygon(&mut img, &pts, arrow_color);
+                    } else {
+                        let a1_x = x2 - head_len * (end_angle - std::f32::consts::FRAC_PI_6).cos();
+                        let a1_y = y2 - head_len * (end_angle - std::f32::consts::FRAC_PI_6).sin();
+                        draw_thick_line(&mut img, x2, y2, a1_x, a1_y, arrow_radius, arrow_color);
+                    }
                 }
             } else {
-                draw_thick_line(&mut img, x1, y1, x2, y2, arrow_radius, arrow_color);
-                let angle = dy.atan2(dx);
-                let a1_x = x2 - head_len * (angle - std::f32::consts::FRAC_PI_6).cos();
-                let a1_y = y2 - head_len * (angle - std::f32::consts::FRAC_PI_6).sin();
-                let a2_x = x2 - head_len * (angle + std::f32::consts::FRAC_PI_6).cos();
-                let a2_y = y2 - head_len * (angle + std::f32::consts::FRAC_PI_6).sin();
-                draw_thick_line(&mut img, x2, y2, a1_x, a1_y, arrow_radius, arrow_color);
-                draw_thick_line(&mut img, x2, y2, a2_x, a2_y, arrow_radius, arrow_color);
+                let unit_dx = dx / len;
+                let unit_dy = dy / len;
+                let perp_x = -unit_dy;
+                let perp_y = unit_dx;
+
+                let shaft_start_x = if has_tail { x1 + center_len * unit_dx } else { x1 };
+                let shaft_start_y = if has_tail { y1 + center_len * unit_dy } else { y1 };
+                let shaft_end_x = if has_head { x2 - center_len * unit_dx } else { x2 };
+                let shaft_end_y = if has_head { y2 - center_len * unit_dy } else { y2 };
+
+                draw_thick_line(&mut img, shaft_start_x, shaft_start_y, shaft_end_x, shaft_end_y, arrow_radius, arrow_color);
+
+                if has_head {
+                    let b1_x = x2 - head_len * unit_dx + perp_x * half_width;
+                    let b1_y = y2 - head_len * unit_dy + perp_y * half_width;
+                    let b2_x = x2 - head_len * unit_dx - perp_x * half_width;
+                    let b2_y = y2 - head_len * unit_dy - perp_y * half_width;
+                    let notch_x = x2 - center_len * unit_dx;
+                    let notch_y = y2 - center_len * unit_dy;
+
+                    let pts = [
+                        [x2, y2],
+                        [b1_x, b1_y],
+                        [notch_x, notch_y],
+                        [b2_x, b2_y],
+                    ];
+                    draw_filled_polygon(&mut img, &pts, arrow_color);
+                }
+
+                if has_tail {
+                    let b1_x = x1 + head_len * unit_dx + perp_x * half_width;
+                    let b1_y = y1 + head_len * unit_dy + perp_y * half_width;
+                    let b2_x = x1 + head_len * unit_dx - perp_x * half_width;
+                    let b2_y = y1 + head_len * unit_dy - perp_y * half_width;
+                    let notch_x = x1 + center_len * unit_dx;
+                    let notch_y = y1 + center_len * unit_dy;
+
+                    let pts = [
+                        [x1, y1],
+                        [b1_x, b1_y],
+                        [notch_x, notch_y],
+                        [b2_x, b2_y],
+                    ];
+                    draw_filled_polygon(&mut img, &pts, arrow_color);
+                }
             }
         }
 
@@ -394,13 +597,28 @@ pub fn export_to_png(
         for t in &mol.texts {
             let (tx, ty) = to_px(t.pos);
             let font_size_px = t.font_size.unwrap_or(10.0) * scale;
-            let bold = t.bold.unwrap_or(false);
-            let italic = t.italic.unwrap_or(false);
-            let family = t.font_family.as_deref().unwrap_or("Arial");
             let alignment = t.alignment.as_deref().unwrap_or("left");
             let text_color = t.color.as_deref().and_then(parse_hex_color).unwrap_or(Rgba([0, 0, 0, 255]));
 
-            let line_height = font_size_px * 1.25;
+            if let Some(ref runs) = t.runs {
+                font_reg.draw_text_runs(
+                    &mut img,
+                    runs,
+                    t.font_family.as_deref().unwrap_or("Arial"),
+                    font_size_px,
+                    text_color,
+                    tx,
+                    ty,
+                    alignment,
+                    scale,
+                    None,
+                    None,
+                );
+            } else {
+                let bold = t.bold.unwrap_or(false);
+                let italic = t.italic.unwrap_or(false);
+                let family = t.font_family.as_deref().unwrap_or("Arial");
+            let line_height = font_size_px * 1.15;
             let mut cur_baseline = ty;
 
             for line in t.text.lines() {
@@ -419,6 +637,7 @@ pub fn export_to_png(
                     None,
                 );
                 cur_baseline += line_height;
+            }
             }
         }
     }
@@ -467,6 +686,196 @@ fn parse_hex_color(s: &str) -> Option<Rgba<u8>> {
         Some(Rgba([r, g, b, a]))
     } else {
         None
+    }
+}
+
+fn draw_shaded_rect(
+    img: &mut RgbaImage,
+    min_x: i32,
+    min_y: i32,
+    max_x: i32,
+    max_y: i32,
+    corner_radius: f32,
+    base_color: Rgba<u8>,
+) {
+    let (img_w, img_h) = img.dimensions();
+    let r_i32 = corner_radius.round() as i32;
+
+    let width = (max_x - min_x) as f32;
+    let height = (max_y - min_y) as f32;
+    let min_dim = width.min(height);
+
+    let is_tall_backdrop = height > 1.2 * width && height > 400.0;
+    let cx_backdrop = (min_x + max_x) as f32 * 0.5;
+    let cy_backdrop = (min_y + max_y) as f32 * 0.5;
+
+    let fade_len = if is_tall_backdrop {
+        (width * 0.12).clamp(16.0, 240.0)
+    } else {
+        (min_dim * 0.25).clamp(8.0, 160.0)
+    };
+
+    let center_color = if is_tall_backdrop {
+        [255.0f32, 255.0f32, 255.0f32]
+    } else {
+        [
+            255.0 * 0.85 + base_color[0] as f32 * 0.15,
+            255.0 * 0.85 + base_color[1] as f32 * 0.15,
+            255.0 * 0.85 + base_color[2] as f32 * 0.15,
+        ]
+    };
+
+    let clamp_y_start = min_y.max(0);
+    let clamp_y_end = max_y.min(img_h as i32 - 1);
+    let clamp_x_start = min_x.max(0);
+    let clamp_x_end = max_x.min(img_w as i32 - 1);
+
+    for py in clamp_y_start..=clamp_y_end {
+        let dy_top = py - min_y;
+        let dy_bottom = max_y - py;
+
+        for px in clamp_x_start..=clamp_x_end {
+            let dx_left = px - min_x;
+            let dx_right = max_x - px;
+
+            let in_corner = if r_i32 > 0 && dx_left < r_i32 && dy_top < r_i32 {
+                let cx = (min_x + r_i32) as f32;
+                let cy = (min_y + r_i32) as f32;
+                let d = ((px as f32 - cx).powi(2) + (py as f32 - cy).powi(2)).sqrt();
+                if d > corner_radius {
+                    continue;
+                }
+                Some(corner_radius - d)
+            } else if r_i32 > 0 && dx_right < r_i32 && dy_top < r_i32 {
+                let cx = (max_x - r_i32) as f32;
+                let cy = (min_y + r_i32) as f32;
+                let d = ((px as f32 - cx).powi(2) + (py as f32 - cy).powi(2)).sqrt();
+                if d > corner_radius {
+                    continue;
+                }
+                Some(corner_radius - d)
+            } else if r_i32 > 0 && dx_left < r_i32 && dy_bottom < r_i32 {
+                let cx = (min_x + r_i32) as f32;
+                let cy = (max_y - r_i32) as f32;
+                let d = ((px as f32 - cx).powi(2) + (py as f32 - cy).powi(2)).sqrt();
+                if d > corner_radius {
+                    continue;
+                }
+                Some(corner_radius - d)
+            } else if r_i32 > 0 && dx_right < r_i32 && dy_bottom < r_i32 {
+                let cx = (max_x - r_i32) as f32;
+                let cy = (max_y - r_i32) as f32;
+                let d = ((px as f32 - cx).powi(2) + (py as f32 - cy).powi(2)).sqrt();
+                if d > corner_radius {
+                    continue;
+                }
+                Some(corner_radius - d)
+            } else {
+                None
+            };
+
+            let t = if is_tall_backdrop {
+                let px_f = px as f32;
+                let py_f = py as f32;
+
+                let t_x = if px_f < cx_backdrop {
+                    if let Some(cd) = in_corner {
+                        (cd / fade_len).clamp(0.0, 1.0)
+                    } else {
+                        (dx_left as f32 / fade_len).clamp(0.0, 1.0)
+                    }
+                } else {
+                    if let Some(cd) = in_corner {
+                        (cd / fade_len).clamp(0.0, 1.0)
+                    } else {
+                        let s_x = ((px_f - cx_backdrop) / (max_x as f32 - cx_backdrop)).clamp(0.0, 1.0);
+                        (1.0 - s_x.powf(1.15)).max(0.0)
+                    }
+                };
+
+                let t_y = if py_f < cy_backdrop {
+                    if let Some(cd) = in_corner {
+                        (cd / fade_len).clamp(0.0, 1.0)
+                    } else {
+                        (dy_top as f32 / fade_len).clamp(0.0, 1.0)
+                    }
+                } else {
+                    if let Some(cd) = in_corner {
+                        (cd / fade_len).clamp(0.0, 1.0)
+                    } else {
+                        let s_y = ((py_f - cy_backdrop) / (max_y as f32 - cy_backdrop)).clamp(0.0, 1.0);
+                        (1.0 - s_y.powf(1.3)).max(0.0)
+                    }
+                };
+                t_x.min(t_y)
+            } else {
+                let dist_from_border = if let Some(cd) = in_corner {
+                    cd
+                } else {
+                    (dx_left.min(dx_right) as f32).min(dy_top.min(dy_bottom) as f32)
+                };
+                (dist_from_border / fade_len).clamp(0.0, 1.0)
+            };
+
+            let r = ((1.0 - t) * base_color[0] as f32 + t * center_color[0]).round() as u8;
+            let g = ((1.0 - t) * base_color[1] as f32 + t * center_color[1]).round() as u8;
+            let b = ((1.0 - t) * base_color[2] as f32 + t * center_color[2]).round() as u8;
+            let a = base_color[3];
+
+            blend_pixel(img, px as u32, py as u32, Rgba([r, g, b, a]));
+        }
+    }
+}
+
+fn draw_shaded_ellipse(
+    img: &mut RgbaImage,
+    cx: i32,
+    cy: i32,
+    rx: i32,
+    ry: i32,
+    base_color: Rgba<u8>,
+) {
+    if rx <= 0 || ry <= 0 {
+        return;
+    }
+    let (img_w, img_h) = img.dimensions();
+    let rx_f = rx as f32;
+    let ry_f = ry as f32;
+
+    let center_color = [
+        (255.0 * 0.85 + base_color[0] as f32 * 0.15).round() as u8,
+        (255.0 * 0.85 + base_color[1] as f32 * 0.15).round() as u8,
+        (255.0 * 0.85 + base_color[2] as f32 * 0.15).round() as u8,
+        base_color[3],
+    ];
+
+    let min_y = (cy - ry).max(0);
+    let max_y = (cy + ry).min(img_h as i32 - 1);
+
+    for py in min_y..=max_y {
+        let dy = (py - cy) as f32 / ry_f;
+        let dy_sq = dy * dy;
+        if dy_sq > 1.0 {
+            continue;
+        }
+        let max_dx = (1.0 - dy_sq).sqrt() * rx_f;
+        let min_x = ((cx as f32 - max_dx).round() as i32).max(0);
+        let max_x = ((cx as f32 + max_dx).round() as i32).min(img_w as i32 - 1);
+
+        for px in min_x..=max_x {
+            let dx = (px - cx) as f32 / rx_f;
+            let dist_norm = (dx * dx + dy_sq).sqrt();
+            if dist_norm > 1.0 {
+                continue;
+            }
+            let t = ((1.0 - dist_norm) / 0.5).clamp(0.0, 1.0);
+            let r = ((1.0 - t) * base_color[0] as f32 + t * center_color[0] as f32).round() as u8;
+            let g = ((1.0 - t) * base_color[1] as f32 + t * center_color[1] as f32).round() as u8;
+            let b = ((1.0 - t) * base_color[2] as f32 + t * center_color[2] as f32).round() as u8;
+            let a = base_color[3];
+
+            blend_pixel(img, px as u32, py as u32, Rgba([r, g, b, a]));
+        }
     }
 }
 
@@ -781,6 +1190,8 @@ mod tests {
             line_style: None,
             svg_path: None,
             z_order: None,
+            corner_radius: None,
+            fill_type: None,
         });
 
         let style = ChemicalStyle::default();

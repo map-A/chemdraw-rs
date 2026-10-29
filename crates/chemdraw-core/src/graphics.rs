@@ -1,6 +1,25 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct TextRun {
+    pub text: String,
+    #[serde(rename = "fontFamily", default, skip_serializing_if = "Option::is_none")]
+    pub font_family: Option<String>,
+    #[serde(rename = "fontSize", default, skip_serializing_if = "Option::is_none")]
+    pub font_size: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bold: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub italic: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subscript: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub superscript: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ReactionArrow {
     pub id: usize,
     pub start_pos: [f32; 2],
@@ -16,6 +35,14 @@ pub struct ReactionArrow {
     pub fill_style: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
+    #[serde(rename = "lineWidth", default, skip_serializing_if = "Option::is_none")]
+    pub line_width: Option<f32>,
+    #[serde(rename = "headSize", default, skip_serializing_if = "Option::is_none")]
+    pub head_size: Option<f32>,
+    #[serde(rename = "headCenterSize", default, skip_serializing_if = "Option::is_none")]
+    pub head_center_size: Option<f32>,
+    #[serde(rename = "headWidth", default, skip_serializing_if = "Option::is_none")]
+    pub head_width: Option<f32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -57,6 +84,8 @@ pub struct TextAnnotation {
     pub alignment: Option<String>,
     #[serde(rename = "boundingBox", default, skip_serializing_if = "Option::is_none")]
     pub bounding_box: Option<[f32; 4]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub runs: Option<Vec<TextRun>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -77,4 +106,8 @@ pub struct DrawingShape {
     pub svg_path: Option<String>,
     #[serde(rename = "zOrder", default, skip_serializing_if = "Option::is_none")]
     pub z_order: Option<i32>,
+    #[serde(rename = "cornerRadius", default, skip_serializing_if = "Option::is_none")]
+    pub corner_radius: Option<f32>,
+    #[serde(rename = "fillType", default, skip_serializing_if = "Option::is_none")]
+    pub fill_type: Option<String>,
 }

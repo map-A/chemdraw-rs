@@ -11,7 +11,7 @@ import type {
 
 export type ChemOp =
   | { type: 'add_atom'; atom: Atom }
-  | { type: 'remove_atom'; id: number; prevAtom: Atom }
+  | { type: 'remove_atom'; id: number; prevAtom: Atom; removedBonds?: Bond[] }
   | { type: 'move_atoms'; deltas: Array<{ id: number; dx: number; dy: number }> }
   | { type: 'set_atom_prop'; id: number; field: keyof Atom; prev: any; next: any }
   | { type: 'add_bond'; bond: Bond }
@@ -43,6 +43,15 @@ export function invertOp(op: ChemOp): ChemOp {
     case 'add_atom':
       return { type: 'remove_atom', id: op.atom.id, prevAtom: op.atom };
     case 'remove_atom':
+      if (op.removedBonds && op.removedBonds.length > 0) {
+        return {
+          type: 'batch',
+          ops: [
+            { type: 'add_atom', atom: op.prevAtom },
+            ...op.removedBonds.map((bond: Bond) => ({ type: 'add_bond' as const, bond })),
+          ],
+        };
+      }
       return { type: 'add_atom', atom: op.prevAtom };
     case 'move_atoms':
       return {
@@ -272,7 +281,7 @@ export function applyOp(mol: Molecule, op: ChemOp): Molecule {
       };
 
     case 'set_full_molecule':
-      return op.next;
+      return structuredClone(op.next);
 
     case 'batch': {
       let current = mol;
@@ -311,7 +320,7 @@ export class TransactionHistory {
   }
 
   public push(op: ChemOp): void {
-    this.undoStack.push(op);
+    this.undoStack.push(structuredClone(op));
     if (this.undoStack.length > MAX_HISTORY_STEPS) {
       this.undoStack.shift();
     }

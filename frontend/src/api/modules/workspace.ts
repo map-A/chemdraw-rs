@@ -226,3 +226,13 @@ export async function syncMenuChecked(id: string, checked: boolean): Promise<voi
     }
   }
 }
+
+export async function syncNativeMenu(menuNodes: any[]): Promise<void> {
+  if (isTauri) {
+    try {
+      await invoke('sync_native_menu', { menuNodes });
+    } catch (e) {
+      console.warn('Failed to sync native menu:', e);
+    }
+  }
+}

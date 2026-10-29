@@ -37,11 +37,7 @@ chemdraw-core = { path = "crates/chemdraw-core" }
 chemdraw-formats = { path = "crates/chemdraw-formats" }
 chemdraw-structure = { path = "crates/chemdraw-structure" }
 chemdraw-storage = { path = "crates/chemdraw-storage", optional = true }
-chemdraw-plugin-file = { path = "plugins/file", default-features = false }
-chemdraw-plugin-structure = { path = "plugins/structure", default-features = false }
 chemdraw-plugin-spectroscopy = { path = "plugins/spectroscopy", default-features = false }
-chemdraw-plugin-object = { path = "plugins/object", default-features = false }
-chemdraw-plugin-view = { path = "plugins/view", default-features = false }
 chemdraw-plugin-plugins = { path = "plugins/manager", default-features = false }
 chemdraw-plugin-template-library = { path = "plugins/template_library" }
 chemdraw-plugin-helm-monomer = { path = "plugins/helm_monomer", default-features = false }

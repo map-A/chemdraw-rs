@@ -1,4 +1,5 @@
 use ab_glyph::{Font, FontArc, FontVec, PxScale, ScaleFont};
+use chemdraw_core::TextRun;
 use fontdb::{Database, Family, Query, Style, Weight};
 use std::collections::HashMap;
 use std::sync::{OnceLock, RwLock};
@@ -195,6 +196,179 @@ impl FontRegistry {
 
         let height = scaled_font.ascent() - scaled_font.descent();
         (total_width, height)
+    }
+
+    pub fn draw_text_runs(
+        &mut self,
+        img: &mut image::RgbaImage,
+        runs: &[TextRun],
+        default_family: &str,
+        default_font_size_px: f32,
+        default_color: image::Rgba<u8>,
+        x: f32,
+        baseline_y: f32,
+        alignment: &str,
+        scale: f32,
+        mask_padding: Option<f32>,
+        mask_color: Option<image::Rgba<u8>>,
+    ) -> (f32, f32) {
+        if runs.is_empty() {
+            return (0.0, 0.0);
+        }
+
+        let mut lines: Vec<Vec<TextRun>> = vec![Vec::new()];
+        for run in runs {
+            if run.text.contains('\n') {
+                let parts: Vec<&str> = run.text.split('\n').collect();
+                for (i, part) in parts.iter().enumerate() {
+                    if i > 0 {
+                        lines.push(Vec::new());
+                    }
+                    if !part.is_empty() {
+                        let mut r = run.clone();
+                        r.text = part.to_string();
+                        lines.last_mut().unwrap().push(r);
+                    }
+                }
+            } else {
+                lines.last_mut().unwrap().push(run.clone());
+            }
+        }
+
+        let mut max_width = 0.0f32;
+        let line_height = default_font_size_px * 1.15;
+        let total_height = lines.len() as f32 * line_height;
+
+        for (line_idx, line_runs) in lines.iter().enumerate() {
+            let cur_baseline = baseline_y + line_idx as f32 * line_height;
+
+            let mut line_total_width = 0.0f32;
+            let mut run_layouts = Vec::new();
+
+            for run in line_runs {
+                let base_size = run.font_size.map(|s| s * scale).unwrap_or(default_font_size_px);
+                let (font_sz, y_offset) = if run.subscript == Some(true) {
+                    (base_size * 0.75, base_size * 0.20)
+                } else if run.superscript == Some(true) {
+                    (base_size * 0.75, -base_size * 0.38)
+                } else {
+                    (base_size, 0.0)
+                };
+
+                let family = run.font_family.as_deref().unwrap_or(default_family);
+                let bold = run.bold.unwrap_or(false);
+                let italic = run.italic.unwrap_or(false);
+                let run_col = run.color.as_deref().and_then(parse_color_str).unwrap_or(default_color);
+
+                let font = match self.get_font(family, bold, italic) {
+                    Some(f) => f,
+                    None => continue,
+                };
+                let px_scale = PxScale::from(font_sz);
+                let scaled_font = font.as_scaled(px_scale);
+
+                let mut run_w = 0.0f32;
+                let mut prev_glyph_id = None;
+                for ch in run.text.chars() {
+                    let glyph_id = scaled_font.glyph_id(ch);
+                    if let Some(prev) = prev_glyph_id {
+                        run_w += scaled_font.kern(prev, glyph_id);
+                    }
+                    run_w += scaled_font.h_advance(glyph_id);
+                    prev_glyph_id = Some(glyph_id);
+                }
+
+                line_total_width += run_w;
+                run_layouts.push((run, font, px_scale, y_offset, run_col, run_w));
+            }
+
+            max_width = max_width.max(line_total_width);
+
+            let start_x = match alignment {
+                "center" | "middle" => x - line_total_width * 0.5,
+                "right" | "end" => x - line_total_width,
+                _ => x,
+            };
+
+            if let Some(pad) = mask_padding {
+                let m_col = mask_color.unwrap_or(image::Rgba([255, 255, 255, 255]));
+                let top = (cur_baseline - default_font_size_px * 0.8 - pad).round() as i32;
+                let bottom = (cur_baseline + default_font_size_px * 0.3 + pad).round() as i32;
+                let left = (start_x - pad).round() as i32;
+                let right = (start_x + line_total_width + pad).round() as i32;
+                let (img_w, img_h) = img.dimensions();
+                for py in top..=bottom {
+                    if py < 0 || py >= img_h as i32 {
+                        continue;
+                    }
+                    for px in left..=right {
+                        if px < 0 || px >= img_w as i32 {
+                            continue;
+                        }
+                        img.put_pixel(px as u32, py as u32, m_col);
+                    }
+                }
+            }
+
+            let mut cur_x = start_x;
+            for (run, font, px_scale, y_offset, run_col, _run_w) in run_layouts {
+                let scaled_font = font.as_scaled(px_scale);
+                let glyph_baseline = cur_baseline + y_offset;
+                let mut prev_glyph_id = None;
+
+                for ch in run.text.chars() {
+                    let glyph_id = scaled_font.glyph_id(ch);
+                    if let Some(prev) = prev_glyph_id {
+                        cur_x += scaled_font.kern(prev, glyph_id);
+                    }
+                    let glyph = glyph_id.with_scale_and_position(px_scale, ab_glyph::point(cur_x, glyph_baseline));
+                    if let Some(outlined) = font.outline_glyph(glyph) {
+                        let bounds = outlined.px_bounds();
+                        outlined.draw(|gx, gy, c| {
+                            let px = bounds.min.x as i32 + gx as i32;
+                            let py = bounds.min.y as i32 + gy as i32;
+                            let (w, h) = img.dimensions();
+                            if px >= 0 && px < w as i32 && py >= 0 && py < h as i32 {
+                                if c > 0.005 {
+                                    let bg = img.get_pixel(px as u32, py as u32);
+                                    let alpha_cov = (c * (run_col.0[3] as f32 / 255.0)).clamp(0.0, 1.0);
+                                    if bg.0[3] == 0 {
+                                        let a = (alpha_cov * 255.0).round().min(255.0) as u8;
+                                        img.put_pixel(px as u32, py as u32, image::Rgba([run_col.0[0], run_col.0[1], run_col.0[2], a]));
+                                    } else {
+                                        let bg_a = bg.0[3] as f32 / 255.0;
+                                        let out_a = alpha_cov + bg_a * (1.0 - alpha_cov);
+                                        if out_a > 0.0 {
+                                            let r = ((run_col.0[0] as f32 * alpha_cov + bg.0[0] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
+                                            let g = ((run_col.0[1] as f32 * alpha_cov + bg.0[1] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
+                                            let b = ((run_col.0[2] as f32 * alpha_cov + bg.0[2] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
+                                            let a = (out_a * 255.0).round().min(255.0) as u8;
+                                            img.put_pixel(px as u32, py as u32, image::Rgba([r, g, b, a]));
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    }
+                    cur_x += scaled_font.h_advance(glyph_id);
+                    prev_glyph_id = Some(glyph_id);
+                }
+            }
+        }
+
+        (max_width, total_height)
+    }
+}
+
+fn parse_color_str(s: &str) -> Option<image::Rgba<u8>> {
+    let s = s.trim().trim_start_matches('#');
+    if s.len() == 6 {
+        let r = u8::from_str_radix(&s[0..2], 16).ok()?;
+        let g = u8::from_str_radix(&s[2..4], 16).ok()?;
+        let b = u8::from_str_radix(&s[4..6], 16).ok()?;
+        Some(image::Rgba([r, g, b, 255]))
+    } else {
+        None
     }
 }
 

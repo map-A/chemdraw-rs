@@ -1,10 +1,14 @@
 //! Batch exporter for ChemDraw samples to PNG and SVG
 use chemdraw_rs::chem::ChemicalStyle;
 use chemdraw_rs::features::{cdxml_to_molecule, export_to_png, export_to_svg};
+use std::env;
 use std::fs;
 use std::path::Path;
 
 fn main() {
+    let args: Vec<String> = env::args().collect();
+    let filter = args.get(1).map(|s| s.as_str());
+
     let samples_dir = Path::new("samples");
     let out_dir = Path::new("tests/golden/chemdraw_rs");
     fs::create_dir_all(out_dir).expect("Failed to create out_dir");
@@ -21,6 +25,11 @@ fn main() {
         let path = entry.path();
         if path.extension().and_then(|e| e.to_str()) == Some("cdxml") {
             let fname = path.file_stem().unwrap().to_str().unwrap();
+            if let Some(f) = filter {
+                if !fname.contains(f) {
+                    continue;
+                }
+            }
             let xml = fs::read_to_string(&path).expect("Read cdxml");
             let mol = match cdxml_to_molecule(&xml) {
                 Ok(m) => m,
@@ -41,7 +50,7 @@ fn main() {
             fs::write(&png_path, png_bytes).expect("Write PNG");
 
             count += 1;
-            println!("✅ [{:02}/36] Exported: {}", count, fname);
+            println!("✅ Exported: {}", fname);
         }
     }
 

@@ -1,4 +1,4 @@
-import type { ReactionArrow, DrawingBracket } from '../../types/chem';
+import type { ReactionArrow, DrawingBracket, Molecule } from '../../types/chem';
 import type { ToolContext, DragArrowState, DragBracketState, MarqueeBox } from './toolTypes';
 import {
   handleRingToolClick,
@@ -29,6 +29,7 @@ export interface CanvasInteractiveState {
   selectionDragStart: [number, number];
   dragArrow: DragArrowState | null;
   dragBracket: DragBracketState | null;
+  selectionInitialMolecule: Molecule | null;
 }
 
 export interface DispatcherActions {
@@ -112,6 +113,7 @@ export async function dispatchMouseDown(
         ...prev,
         draggingSelection: true,
         selectionDragStart: [wx, wy],
+        selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
       }));
     } else if (hitShape) {
       if (!store.selectedShapeIds.has(hitShape.id)) {
@@ -122,6 +124,7 @@ export async function dispatchMouseDown(
         ...prev,
         draggingSelection: true,
         selectionDragStart: [wx, wy],
+        selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
       }));
     } else {
       if (!e.shiftKey) store.clearSelection();
@@ -320,8 +323,14 @@ export async function dispatchMouseUp(
   }
 
   if (state.draggingSelection) {
-    actions.setState(prev => ({ ...prev, draggingSelection: false }));
-    ctx.store.setMolecule(ctx.store.getMolecule(ctx.targetDocId), true, ctx.targetDocId);
+    const initialMol = state.selectionInitialMolecule;
+    actions.setState(prev => ({ ...prev, draggingSelection: false, selectionInitialMolecule: null }));
+    const currentMol = ctx.store.getMolecule(ctx.targetDocId);
+    if (initialMol) {
+      ctx.store.setMoleculeWithPrev(currentMol, initialMol, ctx.targetDocId);
+    } else {
+      ctx.store.setMolecule(currentMol, true, ctx.targetDocId);
+    }
     ctx.requestRepaint();
     return;
   }
@@ -352,8 +361,7 @@ export async function dispatchMouseUp(
         ctx.targetDocId
       );
       if (!handled) {
-        const newAtomId = ctx.store.addAtom('C', [Math.round(wx), Math.round(wy)], ctx.targetDocId);
-        ctx.store.addBond(state.dragStartAtom, newAtomId, bType, ctx.targetDocId);
+        ctx.store.addAtomAndBond('C', [Math.round(wx), Math.round(wy)], state.dragStartAtom, bType, ctx.targetDocId);
       }
     }
 

@@ -1,6 +1,75 @@
+
+fn atom_has_label(atom: &chemdraw_core::Atom, valence: u8, style: &chemdraw_core::ChemicalStyle) -> bool {
+    let is_carbon = atom.element == chemdraw_core::Element::C;
+    if is_carbon && valence > 0 && atom.custom_label.is_none() && atom.charge == 0 && !style.show_terminal_carbons {
+        return false;
+    }
+    true
+}
+
+fn atom_label_box(atom: &chemdraw_core::Atom, offset_x: f32, offset_y: f32, style: &chemdraw_core::ChemicalStyle) -> (f32, f32, f32, f32) {
+    if let Some(bb) = atom.label_bounding_box {
+        (
+            bb[0] + offset_x,
+            bb[1] + offset_y,
+            bb[2] + offset_x,
+            bb[3] + offset_y,
+        )
+    } else {
+        let (cx, cy) = (atom.pos[0] + offset_x, atom.pos[1] + offset_y);
+        let num_chars = atom.custom_label.as_ref().map(|s| s.len()).unwrap_or(1).max(1) as f32;
+        let half_h = (style.atom_font_size * 0.45).max(4.0);
+        let half_w = (style.atom_font_size * 0.35 * num_chars).max(half_h);
+        (cx - half_w, cy - half_h, cx + half_w, cy + half_h)
+    }
+}
+
+fn clip_line_to_rect(x1: f32, y1: f32, x2: f32, y2: f32, rx1: f32, ry1: f32, rx2: f32, ry2: f32) -> (f32, f32) {
+    let dx = x2 - x1;
+    let dy = y2 - y1;
+    let mut t_enter = 1.0f32;
+
+    if dx > 1e-5 {
+        let t = (rx1 - x1) / dx;
+        if (0.0..=1.0).contains(&t) {
+            let y = y1 + t * dy;
+            if (ry1 - 1e-4..=ry2 + 1e-4).contains(&y) {
+                t_enter = t_enter.min(t);
+            }
+        }
+    } else if dx < -1e-5 {
+        let t = (rx2 - x1) / dx;
+        if (0.0..=1.0).contains(&t) {
+            let y = y1 + t * dy;
+            if (ry1 - 1e-4..=ry2 + 1e-4).contains(&y) {
+                t_enter = t_enter.min(t);
+            }
+        }
+    }
+
+    if dy > 1e-5 {
+        let t = (ry1 - y1) / dy;
+        if (0.0..=1.0).contains(&t) {
+            let x = x1 + t * dx;
+            if (rx1 - 1e-4..=rx2 + 1e-4).contains(&x) {
+                t_enter = t_enter.min(t);
+            }
+        }
+    } else if dy < -1e-5 {
+        let t = (ry2 - y1) / dy;
+        if (0.0..=1.0).contains(&t) {
+            let x = x1 + t * dx;
+            if (rx1 - 1e-4..=rx2 + 1e-4).contains(&x) {
+                t_enter = t_enter.min(t);
+            }
+        }
+    }
+
+    (x1 + t_enter * dx, y1 + t_enter * dy)
+}
 use chemdraw_core::molecule::Molecule;
 use chemdraw_core::style::ChemicalStyle;
-use chemdraw_core::{BondType, Element};
+use chemdraw_core::{BondType, Element, TextRun};
 
 /// Export Molecule to high-resolution publication-quality SVG string (ACS 1996 compliant)
 /// Supports full graphics hierarchy: atoms, bonds, reaction arrows, text annotations,
@@ -63,11 +132,23 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
         return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\"></svg>".to_string();
     }
 
-    let padding = 2.0;
-    let width = (max_x - min_x + padding * 2.0).max(120.0);
-    let height = (max_y - min_y + padding * 2.0).max(120.0);
-    let offset_x = padding - min_x;
-    let offset_y = padding - min_y;
+    let (width, height, offset_x, offset_y) = if let Some(bb) = mol.bounding_box {
+        let (bx1, by1, bx2, by2) = (bb[0], bb[1], bb[2], bb[3]);
+        let w_pt = bx2 - bx1;
+        let h_pt = by2 - by1;
+        let w = w_pt + 3.62;
+        let h = h_pt + 4.07;
+        let off_x = ((w - w_pt) * 0.5) - bx1;
+        let off_y = ((h - h_pt) * 0.5) - by1;
+        (w, h, off_x, off_y)
+    } else {
+        let padding = 2.0;
+        let width = (max_x - min_x + padding * 2.0).max(120.0);
+        let height = (max_y - min_y + padding * 2.0).max(120.0);
+        let offset_x = padding - min_x;
+        let offset_y = padding - min_y;
+        (width, height, offset_x, offset_y)
+    };
 
     let mut svg = format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {:.1} {:.1}\" width=\"{:.1}\" height=\"{:.1}\">\n",
@@ -76,7 +157,7 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
     svg.push_str("  <defs>\n    <style>\n");
     svg.push_str("      .chem-bond { stroke-linecap: round; stroke-linejoin: round; }\n");
     svg.push_str("      .chem-label { font-family: Arial, Helvetica, sans-serif; font-weight: 600; text-anchor: middle; dominant-baseline: central; }\n");
-    svg.push_str("      .chem-annot { font-family: Arial, Helvetica, sans-serif; dominant-baseline: text-before-edge; }\n");
+    svg.push_str("      .chem-annot { font-family: Arial, Helvetica, sans-serif; dominant-baseline: alphabetic; }\n");
     svg.push_str("    </style>\n  </defs>\n");
     svg.push_str("  <rect width=\"100%\" height=\"100%\" fill=\"#ffffff\"/>\n");
 
@@ -123,9 +204,10 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
                 }
             }
             _ => {
+                let rx_val = s.corner_radius.unwrap_or(0.0);
                 svg.push_str(&format!(
-                    "  <rect x=\"{:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{:.1}\" rx=\"6\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
-                    min_sx, min_sy, sw, sh, fill_c, stroke_c, lw
+                    "  <rect x=\"{:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{:.1}\" rx=\"{:.1}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
+                    min_sx, min_sy, sw, sh, rx_val, fill_c, stroke_c, lw
                 ));
             }
         }
@@ -152,6 +234,8 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
         ));
     }
 
+    let valence_map = mol.compute_valence_map();
+
     // 4. Render Bonds
     for bond in &mol.bonds {
         let a = match mol.get_atom(bond.source) {
@@ -163,10 +247,28 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
             None => continue,
         };
 
-        let x1 = a.pos[0] + offset_x;
-        let y1 = a.pos[1] + offset_y;
-        let x2 = b.pos[0] + offset_x;
-        let y2 = b.pos[1] + offset_y;
+        let mut x1 = a.pos[0] + offset_x;
+        let mut y1 = a.pos[1] + offset_y;
+        let mut x2 = b.pos[0] + offset_x;
+        let mut y2 = b.pos[1] + offset_y;
+
+        let valence_a = valence_map.get(&a.id).copied().unwrap_or(0);
+        let valence_b = valence_map.get(&b.id).copied().unwrap_or(0);
+        let margin = style.atom_label_margin.max(2.0);
+
+        if atom_has_label(a, valence_a, style) {
+            let (bx1, by1, bx2, by2) = atom_label_box(a, offset_x, offset_y, style);
+            let (nx1, ny1) = clip_line_to_rect(x2, y2, x1, y1, bx1 - margin, by1 - margin, bx2 + margin, by2 + margin);
+            x1 = nx1;
+            y1 = ny1;
+        }
+
+        if atom_has_label(b, valence_b, style) {
+            let (bx1, by1, bx2, by2) = atom_label_box(b, offset_x, offset_y, style);
+            let (nx2, ny2) = clip_line_to_rect(x1, y1, x2, y2, bx1 - margin, by1 - margin, bx2 + margin, by2 + margin);
+            x2 = nx2;
+            y2 = ny2;
+        }
 
         let dx = x2 - x1;
         let dy = y2 - y1;
@@ -247,7 +349,6 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
     }
 
     // 5. Render Atoms
-    let valence_map = mol.compute_valence_map();
     for atom in &mol.atoms {
         let x = atom.pos[0] + offset_x;
         let y = atom.pos[1] + offset_y;
@@ -257,6 +358,43 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
         if is_carbon && valence_used > 0 && atom.custom_label.is_none() && atom.charge == 0 && !style.show_terminal_carbons {
             continue; // standard line-angle carbon omission
         }
+
+        if let Some(ref runs) = atom.label_runs {
+            let (lx, ly) = if let Some(lpos) = atom.label_pos {
+                (lpos[0] + offset_x, lpos[1] + offset_y)
+            } else {
+                (x, y + style.atom_font_size * 0.35)
+            };
+            let anchor = match atom.label_alignment.as_deref().unwrap_or("center") {
+                "left" => "start",
+                "right" => "end",
+                _ => "middle",
+            };
+            let color_hex = atom.color.clone().unwrap_or_else(|| {
+                let (r, g, b) = atom.element.cpk_color();
+                format!("#{:02x}{:02x}{:02x}", r, g, b)
+            });
+
+            svg.push_str(&format!(
+                "  <text x=\"{:.1}\" y=\"{:.1}\" class=\"chem-annot\" text-anchor=\"{}\" fill=\"{}\">\n",
+                lx, ly, anchor, color_hex
+            ));
+            svg.push_str(&format!("    <tspan x=\"{:.1}\">", lx));
+            for r in runs {
+                let r_weight = if r.bold.unwrap_or(false) { " font-weight=\"bold\"" } else { "" };
+                let r_style = if r.italic.unwrap_or(false) { " font-style=\"italic\"" } else { "" };
+                let r_color = if let Some(ref c) = r.color { format!(" fill=\"{}\"", c) } else { String::new() };
+                let r_size = if let Some(sz) = r.font_size { format!(" font-size=\"{:.1}\"", sz) } else { format!(" font-size=\"{:.1}\"", style.atom_font_size) };
+                if r.subscript == Some(true) {
+                    svg.push_str(&format!("<tspan baseline-shift=\"sub\" font-size=\"65%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                } else if r.superscript == Some(true) {
+                    svg.push_str(&format!("<tspan baseline-shift=\"super\" font-size=\"65%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                } else {
+                    svg.push_str(&format!("<tspan{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                }
+            }
+            svg.push_str("</tspan>\n  </text>\n");
+        } else {
 
         let label = if let Some(ref clbl) = atom.custom_label {
             clbl.clone()
@@ -280,13 +418,6 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
             s
         };
 
-        // White cutout disc / rect behind atom text
-        let margin = style.atom_label_margin.max(10.0);
-        svg.push_str(&format!(
-            "  <circle cx=\"{:.1}\" cy=\"{:.1}\" r=\"{:.1}\" fill=\"#ffffff\"/>\n",
-            x, y, margin
-        ));
-
         let color_hex = atom.color.clone().unwrap_or_else(|| {
             let (r, g, b) = atom.element.cpk_color();
             format!("#{:02x}{:02x}{:02x}", r, g, b)
@@ -296,6 +427,7 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
             "  <text x=\"{:.1}\" y=\"{:.1}\" class=\"chem-label\" font-size=\"{:.1}\" fill=\"{}\">{}</text>\n",
             x, y, style.atom_font_size, color_hex, label
         ));
+        }
     }
 
     // 6. Render Reaction & Mechanism Arrows
@@ -309,49 +441,92 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
         let dx = x2 - x1;
         let dy = y2 - y1;
         let _len = (dx * dx + dy * dy).sqrt().max(1.0);
-        let angle = dy.atan2(dx);
-        let head_len = 12.0f32;
+        let line_w = arr.line_width.unwrap_or(1.0);
+        let head_size = arr.head_size.unwrap_or(10.0);
+        let center_size = arr.head_center_size.unwrap_or(head_size * 0.875);
+        let half_w = arr.head_width.unwrap_or(head_size * 0.25);
+
+        let has_head = arr.arrowhead_end.as_deref() == Some("Full");
+        let has_tail = arr.arrowhead_start.as_deref() == Some("Full");
 
         if arr.arrow_type == "curved" || arr.arrow_type == "curved_half" {
             // Mechanism curved arrow (quadratic bezier)
             let mid_x = (x1 + x2) * 0.5 - dy * 0.35;
             let mid_y = (y1 + y2) * 0.5 + dx * 0.35;
             let end_angle = (y2 - mid_y).atan2(x2 - mid_x);
+            let cos_e = end_angle.cos();
+            let sin_e = end_angle.sin();
+            let perp_e_x = -sin_e;
+            let perp_e_y = cos_e;
 
             svg.push_str(&format!(
-                "  <path d=\"M {:.1} {:.1} Q {:.1} {:.1} {:.1} {:.1}\" fill=\"none\" stroke=\"{arr_color}\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n",
-                x1, y1, mid_x, mid_y, x2, y2
+                "  <path d=\"M {:.1} {:.1} Q {:.1} {:.1} {:.1} {:.1}\" fill=\"none\" stroke=\"{arr_color}\" stroke-width=\"{:.1}\" stroke-linecap=\"round\"/>\n",
+                x1, y1, mid_x, mid_y, x2, y2, line_w
             ));
 
-            let a1_x = x2 - head_len * (end_angle - std::f32::consts::FRAC_PI_6).cos();
-            let a1_y = y2 - head_len * (end_angle - std::f32::consts::FRAC_PI_6).sin();
-            if arr.arrow_type == "curved" {
-                let a2_x = x2 - head_len * (end_angle + std::f32::consts::FRAC_PI_6).cos();
-                let a2_y = y2 - head_len * (end_angle + std::f32::consts::FRAC_PI_6).sin();
-                svg.push_str(&format!(
-                    "  <polygon points=\"{:.1},{:.1} {:.1},{:.1} {:.1},{:.1}\" fill=\"{arr_color}\"/>\n",
-                    x2, y2, a1_x, a1_y, a2_x, a2_y
-                ));
-            } else {
-                svg.push_str(&format!(
-                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{arr_color}\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n",
-                    x2, y2, a1_x, a1_y
-                ));
+            if has_head {
+                if arr.arrow_type == "curved" {
+                    let b1_x = x2 - head_size * cos_e + perp_e_x * half_w;
+                    let b1_y = y2 - head_size * sin_e + perp_e_y * half_w;
+                    let b2_x = x2 - head_size * cos_e - perp_e_x * half_w;
+                    let b2_y = y2 - head_size * sin_e - perp_e_y * half_w;
+                    let notch_x = x2 - center_size * cos_e;
+                    let notch_y = y2 - center_size * sin_e;
+                    svg.push_str(&format!(
+                        "  <polygon points=\"{:.1},{:.1} {:.1},{:.1} {:.1},{:.1} {:.1},{:.1}\" fill=\"{arr_color}\"/>\n",
+                        x2, y2, b1_x, b1_y, notch_x, notch_y, b2_x, b2_y
+                    ));
+                } else {
+                    let a1_x = x2 - head_size * (end_angle - std::f32::consts::FRAC_PI_6).cos();
+                    let a1_y = y2 - head_size * (end_angle - std::f32::consts::FRAC_PI_6).sin();
+                    svg.push_str(&format!(
+                        "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{arr_color}\" stroke-width=\"{:.1}\" stroke-linecap=\"round\"/>\n",
+                        x2, y2, a1_x, a1_y, line_w
+                    ));
+                }
             }
         } else {
-            // Standard reaction arrow
+            // Standard reaction arrow or line segment
+            let unit_dx = dx / _len;
+            let unit_dy = dy / _len;
+            let perp_x = -unit_dy;
+            let perp_y = unit_dx;
+
+            let shaft_start_x = if has_tail { x1 + center_size * unit_dx } else { x1 };
+            let shaft_start_y = if has_tail { y1 + center_size * unit_dy } else { y1 };
+            let shaft_end_x = if has_head { x2 - center_size * unit_dx } else { x2 };
+            let shaft_end_y = if has_head { y2 - center_size * unit_dy } else { y2 };
+
             svg.push_str(&format!(
-                "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{arr_color}\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n",
-                x1, y1, x2, y2
+                "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{arr_color}\" stroke-width=\"{:.1}\" stroke-linecap=\"round\"/>\n",
+                shaft_start_x, shaft_start_y, shaft_end_x, shaft_end_y, line_w
             ));
-            let a1_x = x2 - head_len * (angle - std::f32::consts::FRAC_PI_6).cos();
-            let a1_y = y2 - head_len * (angle - std::f32::consts::FRAC_PI_6).sin();
-            let a2_x = x2 - head_len * (angle + std::f32::consts::FRAC_PI_6).cos();
-            let a2_y = y2 - head_len * (angle + std::f32::consts::FRAC_PI_6).sin();
-            svg.push_str(&format!(
-                "  <polygon points=\"{:.1},{:.1} {:.1},{:.1} {:.1},{:.1}\" fill=\"{arr_color}\"/>\n",
-                x2, y2, a1_x, a1_y, a2_x, a2_y
-            ));
+
+            if has_head {
+                let b1_x = x2 - head_size * unit_dx + perp_x * half_w;
+                let b1_y = y2 - head_size * unit_dy + perp_y * half_w;
+                let b2_x = x2 - head_size * unit_dx - perp_x * half_w;
+                let b2_y = y2 - head_size * unit_dy - perp_y * half_w;
+                let notch_x = x2 - center_size * unit_dx;
+                let notch_y = y2 - center_size * unit_dy;
+                svg.push_str(&format!(
+                    "  <polygon points=\"{:.1},{:.1} {:.1},{:.1} {:.1},{:.1} {:.1},{:.1}\" fill=\"{arr_color}\"/>\n",
+                    x2, y2, b1_x, b1_y, notch_x, notch_y, b2_x, b2_y
+                ));
+            }
+
+            if has_tail {
+                let b1_x = x1 + head_size * unit_dx + perp_x * half_w;
+                let b1_y = y1 + head_size * unit_dy + perp_y * half_w;
+                let b2_x = x1 + head_size * unit_dx - perp_x * half_w;
+                let b2_y = y1 + head_size * unit_dy - perp_y * half_w;
+                let notch_x = x1 + center_size * unit_dx;
+                let notch_y = y1 + center_size * unit_dy;
+                svg.push_str(&format!(
+                    "  <polygon points=\"{:.1},{:.1} {:.1},{:.1} {:.1},{:.1} {:.1},{:.1}\" fill=\"{arr_color}\"/>\n",
+                    x1, y1, b1_x, b1_y, notch_x, notch_y, b2_x, b2_y
+                ));
+            }
         }
     }
 
@@ -369,6 +544,50 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
         let font_weight = if t.bold.unwrap_or(false) { "bold" } else { "normal" };
         let font_style = if t.italic.unwrap_or(false) { "italic" } else { "normal" };
 
+        if let Some(ref runs) = t.runs {
+            svg.push_str(&format!(
+                "  <text x=\"{:.1}\" y=\"{:.1}\" class=\"chem-annot\" font-size=\"{:.1}\" font-weight=\"{}\" font-style=\"{}\" text-anchor=\"{}\" fill=\"{}\">\n",
+                x, y, size, font_weight, font_style, anchor, color
+            ));
+            let mut lines: Vec<Vec<TextRun>> = vec![Vec::new()];
+            for run in runs {
+                if run.text.contains('\n') {
+                    let parts: Vec<&str> = run.text.split('\n').collect();
+                    for (i, part) in parts.iter().enumerate() {
+                        if i > 0 {
+                            lines.push(Vec::new());
+                        }
+                        if !part.is_empty() {
+                            let mut r = run.clone();
+                            r.text = part.to_string();
+                            lines.last_mut().unwrap().push(r);
+                        }
+                    }
+                } else {
+                    lines.last_mut().unwrap().push(run.clone());
+                }
+            }
+
+            for (idx, line_runs) in lines.iter().enumerate() {
+                let dy = if idx == 0 { "0" } else { "1.15em" };
+                svg.push_str(&format!("    <tspan x=\"{:.1}\" dy=\"{}\">", x, dy));
+                for r in line_runs {
+                    let r_weight = if r.bold.unwrap_or(false) { " font-weight=\"bold\"" } else { "" };
+                    let r_style = if r.italic.unwrap_or(false) { " font-style=\"italic\"" } else { "" };
+                    let r_color = if let Some(ref c) = r.color { format!(" fill=\"{}\"", c) } else { String::new() };
+                    let r_size = if let Some(sz) = r.font_size { format!(" font-size=\"{:.1}\"", sz) } else { String::new() };
+                    if r.subscript == Some(true) {
+                        svg.push_str(&format!("<tspan baseline-shift=\"sub\" font-size=\"65%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                    } else if r.superscript == Some(true) {
+                        svg.push_str(&format!("<tspan baseline-shift=\"super\" font-size=\"65%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                    } else {
+                        svg.push_str(&format!("<tspan{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                    }
+                }
+                svg.push_str("</tspan>\n");
+            }
+            svg.push_str("  </text>\n");
+        } else {
         let lines: Vec<&str> = t.text.split('\n').collect();
         svg.push_str(&format!(
             "  <text x=\"{:.1}\" y=\"{:.1}\" class=\"chem-annot\" font-size=\"{:.1}\" font-weight=\"{}\" font-style=\"{}\" text-anchor=\"{}\" fill=\"{}\">\n",
@@ -382,6 +601,7 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
             ));
         }
         svg.push_str("  </text>\n");
+        }
     }
 
     svg.push_str("</svg>\n");
@@ -428,6 +648,8 @@ mod tests {
             line_style: None,
             svg_path: None,
             z_order: None,
+            corner_radius: None,
+            fill_type: None,
         });
         mol.texts.push(chemdraw_core::TextAnnotation {
             id: 2,
@@ -441,6 +663,7 @@ mod tests {
             color: None,
             alignment: Some("left".to_string()),
             bounding_box: None,
+            runs: None,
         });
 
         let svg = export_to_svg(&mol, &ChemicalStyle::default());

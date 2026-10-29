@@ -18,3 +18,10 @@ plugins_wasm/*.wasm
 # Environment / local settings
 .env.local
 .qoder/settings.local.json
+
+**/__pycache__/
+
+# Golden regression outputs
+tests/golden/chemdraw_rs/
+tests/golden/diff/
+tests/golden/golden_diff_report.html

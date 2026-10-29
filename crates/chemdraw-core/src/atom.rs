@@ -1,4 +1,5 @@
 use super::element::Element;
+use super::graphics::TextRun;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -13,6 +14,14 @@ pub struct Atom {
     pub custom_label: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
+    #[serde(rename = "labelPos", default, skip_serializing_if = "Option::is_none")]
+    pub label_pos: Option<[f32; 2]>,
+    #[serde(rename = "labelAlignment", default, skip_serializing_if = "Option::is_none")]
+    pub label_alignment: Option<String>,
+    #[serde(rename = "labelRuns", default, skip_serializing_if = "Option::is_none")]
+    pub label_runs: Option<Vec<TextRun>>,
+    #[serde(rename = "labelBoundingBox", default, skip_serializing_if = "Option::is_none")]
+    pub label_bounding_box: Option<[f32; 4]>,
 }
 
 impl Atom {
@@ -25,6 +34,10 @@ impl Atom {
             explicit_hydrogens: None,
             custom_label: None,
             color: None,
+            label_pos: None,
+            label_alignment: None,
+            label_runs: None,
+            label_bounding_box: None,
         }
     }
 }

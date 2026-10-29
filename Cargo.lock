@@ -710,26 +710,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "chemdraw-plugin-file"
-version = "0.1.0"
-dependencies = [
- "chemdraw-core",
- "chemdraw-formats",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "chemdraw-plugin-helm-monomer"
-version = "0.1.0"
-dependencies = [
- "chemdraw-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "chemdraw-plugin-object"
 version = "0.1.0"
 dependencies = [
  "chemdraw-core",
@@ -757,26 +738,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "chemdraw-plugin-structure"
-version = "0.1.0"
-dependencies = [
- "chemdraw-core",
- "chemdraw-structure",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "chemdraw-plugin-template-library"
-version = "0.1.0"
-dependencies = [
- "chemdraw-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "chemdraw-plugin-view"
 version = "0.1.0"
 dependencies = [
  "chemdraw-core",
@@ -791,14 +753,10 @@ dependencies = [
  "bytemuck",
  "chemdraw-core",
  "chemdraw-formats",
- "chemdraw-plugin-file",
  "chemdraw-plugin-helm-monomer",
- "chemdraw-plugin-object",
  "chemdraw-plugin-plugins",
  "chemdraw-plugin-spectroscopy",
- "chemdraw-plugin-structure",
  "chemdraw-plugin-template-library",
- "chemdraw-plugin-view",
  "chemdraw-storage",
  "chemdraw-structure",
  "image",

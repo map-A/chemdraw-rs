@@ -567,12 +567,23 @@ export class DocumentManager {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
     if (commitHistory) {
+      const prevClone = structuredClone(doc.molecule);
+      const nextClone = structuredClone(newMol);
       doc.historyManager.push({
         type: 'set_full_molecule',
-        prev: doc.molecule,
-        next: newMol,
+        prev: prevClone,
+        next: nextClone,
       });
-      doc.history = [newMol];
+      if (isTauri) {
+        import('@tauri-apps/api/core').then(({ invoke }) => {
+          invoke('doc_commit_snapshot', {
+            docId: doc.id,
+            prevJson: JSON.stringify(prevClone),
+            nextJson: JSON.stringify(nextClone),
+          }).catch(() => {});
+        }).catch(() => {});
+      }
+      doc.history = [nextClone];
       doc.historyIndex = 0;
     }
     doc.molecule = newMol;
@@ -581,29 +592,94 @@ export class DocumentManager {
     this.notify();
   }
 
-  public undo(docId?: string) {
+  public setMoleculeWithPrev(newMol: Molecule, prevMol: Molecule, docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
-    if (doc) {
-      const nextMol = doc.historyManager.undo(doc.molecule);
-      if (nextMol) {
-        doc.molecule = nextMol;
-        doc.isDirty = true;
-        this.queueSessionDraftSave(doc);
-        this.notify();
+    if (!doc) return;
+    const prevClone = structuredClone(prevMol);
+    const nextClone = structuredClone(newMol);
+    doc.historyManager.push({
+      type: 'set_full_molecule',
+      prev: prevClone,
+      next: nextClone,
+    });
+    if (isTauri) {
+      import('@tauri-apps/api/core').then(({ invoke }) => {
+        invoke('doc_commit_snapshot', {
+          docId: doc.id,
+          prevJson: JSON.stringify(prevClone),
+          nextJson: JSON.stringify(nextClone),
+        }).catch(() => {});
+      }).catch(() => {});
+    }
+    doc.molecule = newMol;
+    doc.isDirty = true;
+    this.queueSessionDraftSave(doc);
+    this.notify();
+  }
+
+  public async undo(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+
+    if (isTauri) {
+      try {
+        const { invoke } = await import('@tauri-apps/api/core');
+        const res = await invoke<string | null>('doc_undo', {
+          docId: doc.id,
+          currentJson: JSON.stringify(doc.molecule),
+        });
+        if (res) {
+          const nextMol = JSON.parse(res);
+          doc.molecule = nextMol;
+          doc.isDirty = true;
+          this.queueSessionDraftSave(doc);
+          this.notify();
+          return;
+        }
+      } catch (e) {
+        console.warn('Backend doc_undo failed, using local history engine:', e);
       }
+    }
+
+    const nextMol = doc.historyManager.undo(doc.molecule);
+    if (nextMol) {
+      doc.molecule = nextMol;
+      doc.isDirty = true;
+      this.queueSessionDraftSave(doc);
+      this.notify();
     }
   }
 
-  public redo(docId?: string) {
+  public async redo(docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
-    if (doc) {
-      const nextMol = doc.historyManager.redo(doc.molecule);
-      if (nextMol) {
-        doc.molecule = nextMol;
-        doc.isDirty = true;
-        this.queueSessionDraftSave(doc);
-        this.notify();
+    if (!doc) return;
+
+    if (isTauri) {
+      try {
+        const { invoke } = await import('@tauri-apps/api/core');
+        const res = await invoke<string | null>('doc_redo', {
+          docId: doc.id,
+          currentJson: JSON.stringify(doc.molecule),
+        });
+        if (res) {
+          const nextMol = JSON.parse(res);
+          doc.molecule = nextMol;
+          doc.isDirty = true;
+          this.queueSessionDraftSave(doc);
+          this.notify();
+          return;
+        }
+      } catch (e) {
+        console.warn('Backend doc_redo failed, using local history engine:', e);
       }
+    }
+
+    const nextMol = doc.historyManager.redo(doc.molecule);
+    if (nextMol) {
+      doc.molecule = nextMol;
+      doc.isDirty = true;
+      this.queueSessionDraftSave(doc);
+      this.notify();
     }
   }
 
@@ -1049,6 +1125,41 @@ export class DocumentManager {
       return this.documents.get(id)!;
     }
     return doc;
+  }
+
+  public addAtomAndBond(
+    element: ElementSymbol,
+    pos: [number, number],
+    sourceAtomId: number,
+    bondType: BondType = 'Single',
+    docId?: string
+  ): { atomId: number; bondId: number } {
+    const doc = this.ensureDoc(docId);
+    const mol = doc.molecule;
+    const nextAtomId = mol.atoms.reduce((max, a) => Math.max(max, a.id), 0) + 1;
+    const nextBondId = mol.bonds.reduce((max, b) => Math.max(max, b.id), 0) + 1;
+
+    const newAtom: Atom = {
+      id: nextAtomId,
+      element,
+      pos,
+      charge: 0,
+    };
+    const newBond: Bond = {
+      id: nextBondId,
+      source: sourceAtomId,
+      target: nextAtomId,
+      bond_type: bondType,
+    };
+
+    const newMol: Molecule = {
+      ...mol,
+      atoms: [...mol.atoms, newAtom],
+      bonds: [...mol.bonds, newBond],
+    };
+
+    this.setMolecule(newMol, true, doc.id);
+    return { atomId: nextAtomId, bondId: nextBondId };
   }
 
   public addAtom(element: ElementSymbol, pos: [number, number], docId?: string): number {

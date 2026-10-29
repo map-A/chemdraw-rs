@@ -156,8 +156,7 @@ export function createChemContext(store: any): ChemContext {
       if (typeof exec === 'function') {
         await exec('struct.cleanup');
       } else {
-        const { cleanUpStructure } = await import('@plugins/structure/ui');
-        await cleanUpStructure();
+        window.dispatchEvent(new CustomEvent('chemdraw-clean-up-2d'));
       }
     },
     undo() {
@@ -282,8 +281,7 @@ export function createChemContext(store: any): ChemContext {
       if (typeof stampFn === 'function') {
         await stampFn(smiles, pos, label);
       } else {
-        const { stampSmiles } = await import('@plugins/structure/ui');
-        await stampSmiles(smiles, pos, label);
+        window.dispatchEvent(new CustomEvent('chemdraw-stamp-smiles', { detail: { smiles, pos, label } }));
       }
     },
 
