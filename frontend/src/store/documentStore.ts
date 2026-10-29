@@ -86,6 +86,12 @@ async function dispatchWasmAction(action: string): Promise<boolean> {
   }
 }
 
+export interface ActiveTemplateState {
+  molecule: Molecule;
+  name: string;
+  category?: string;
+}
+
 /**
  * Pure 2D CAD Document & Workspace State Machine.
  * Generic CAD state (graph primitives, selection, viewport, history, multi-tab files).
@@ -101,6 +107,7 @@ export class DocumentManager {
   public untitledCounter = 0;
 
   public activeTool: ChemTool = 'bond_single';
+  public activeTemplate: ActiveTemplateState | null = null;
 
   // CAD Visual Styling & Modal State
   public currentColor: string = '#0f172a';
@@ -685,6 +692,31 @@ export class DocumentManager {
 
   public setActiveTool(tool: ChemTool) {
     this.activeTool = tool;
+    if (tool !== 'template') {
+      this.activeTemplate = null;
+    }
+    this.notify();
+  }
+
+  public setActiveTemplate(molecule: Molecule | null, name?: string, category?: string) {
+    if (!molecule) {
+      this.activeTemplate = null;
+    } else {
+      this.activeTemplate = {
+        molecule,
+        name: name || '自定义图元',
+        category,
+      };
+      this.activeTool = 'template';
+    }
+    this.notify();
+  }
+
+  public clearActiveTemplate() {
+    this.activeTemplate = null;
+    if (this.activeTool === 'template') {
+      this.activeTool = 'marquee';
+    }
     this.notify();
   }
 

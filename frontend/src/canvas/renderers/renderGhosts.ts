@@ -56,7 +56,8 @@ export function renderGhosts(
   ctx: CanvasRenderingContext2D,
   cursorPos: [number, number] | null,
   activeTool: string,
-  isInteracting: boolean
+  isInteracting: boolean,
+  activeTemplate?: { molecule: any; name: string; category?: string } | null
 ): void {
   if (!cursorPos || isInteracting) return;
 
@@ -95,6 +96,86 @@ export function renderGhosts(
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#0284c7';
     ctx.fillText(activeTool === 'delta_plus' ? 'δ+' : 'δ−', cursorPos[0], cursorPos[1]);
+    ctx.restore();
+  } else if (activeTool === 'template' && activeTemplate?.molecule) {
+    const mol = activeTemplate.molecule;
+    const [cx, cy] = cursorPos;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(2, 132, 199, 0.65)';
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.12)';
+    ctx.lineWidth = 1.3;
+    ctx.setLineDash([3, 2]);
+
+    let hasDrawn = false;
+    // Ghost shapes
+    if (mol.shapes && mol.shapes.length > 0) {
+      for (const shape of mol.shapes) {
+        if (shape.svg_path) {
+          ctx.save();
+          const minX = Math.min(shape.start_pos[0], shape.end_pos[0]) + cx;
+          const minY = Math.min(shape.start_pos[1], shape.end_pos[1]) + cy;
+          ctx.translate(minX, minY);
+          const p = new Path2D(shape.svg_path);
+          ctx.stroke(p);
+          ctx.restore();
+          hasDrawn = true;
+        }
+      }
+    }
+
+    // Ghost atoms & bonds
+    if (mol.atoms && mol.atoms.length > 0) {
+      const atomMap = new Map<number, [number, number]>();
+      for (const a of mol.atoms) {
+        atomMap.set(a.id, [a.pos[0] + cx, a.pos[1] + cy]);
+      }
+      for (const b of mol.bonds || []) {
+        const p1 = atomMap.get(b.source);
+        const p2 = atomMap.get(b.target);
+        if (p1 && p2) {
+          ctx.beginPath();
+          ctx.moveTo(p1[0], p1[1]);
+          ctx.lineTo(p2[0], p2[1]);
+          ctx.stroke();
+          hasDrawn = true;
+        }
+      }
+      for (const a of mol.atoms) {
+        const p = atomMap.get(a.id);
+        if (p) {
+          if (a.element !== 'C') {
+            ctx.font = 'bold 11px -apple-system, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#0284c7';
+            ctx.fillText(a.element, p[0], p[1]);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p[0], p[1], 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          hasDrawn = true;
+        }
+      }
+    }
+
+    if (!hasDrawn) {
+      ctx.strokeRect(cx - 20, cy - 20, 40, 40);
+    }
+
+    // Target crosshair
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#0284c7';
+    ctx.fill();
+
+    // Badge label
+    const shortLabel = activeTemplate.name ? activeTemplate.name.split(' (')[0] : '图元';
+    ctx.font = 'bold 10px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0284c7';
+    ctx.fillText(`+ 点击置入: ${shortLabel}`, cx, cy + 34);
+
     ctx.restore();
   }
 }

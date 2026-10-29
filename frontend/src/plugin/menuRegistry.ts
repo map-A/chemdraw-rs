@@ -21,7 +21,7 @@ export interface MenuItemNode {
   children?: MenuItemNode[];
 }
 
-export type RootMenuSlot = 'File' | 'Edit' | 'View' | 'Object' | 'Structure' | 'Analysis' | 'Plugins' | 'Help';
+export type RootMenuSlot = 'File' | 'Edit' | 'View' | 'Object' | 'Structure' | 'Analysis' | 'Help';
 
 export const ROOT_MENU_SLOTS: { id: RootMenuSlot; label: string; order: number }[] = [
   { id: 'File', label: '文件 (File)', order: 10 },
@@ -30,8 +30,7 @@ export const ROOT_MENU_SLOTS: { id: RootMenuSlot; label: string; order: number }
   { id: 'Object', label: '对象 (Object)', order: 40 },
   { id: 'Structure', label: '结构 (Structure)', order: 50 },
   { id: 'Analysis', label: '分析与波谱 (Analysis)', order: 60 },
-  { id: 'Plugins', label: '插件 (Plugins)', order: 70 },
-  { id: 'Help', label: '帮助 (Help)', order: 80 },
+  { id: 'Help', label: '帮助 (Help)', order: 70 },
 ];
 
 class MenuRegistry {
@@ -116,10 +115,11 @@ class MenuRegistry {
     const getOrCreateBranch = (path: string[]): MenuItemNode[] => {
       if (path.length === 0) return [];
       const rootKey = path[0];
+      if (rootKey === 'Plugins') return []; // Never recreate redundant top-level Plugins menu
       let currentRoot = rootNodes[rootKey];
       if (!currentRoot) {
         currentRoot = {
-          id: rootKey,
+          id: rootKey as any,
           label: rootKey,
           order: 90,
           type: 'normal',
@@ -169,6 +169,7 @@ class MenuRegistry {
     const toolbarsBranch = getOrCreateBranch(['View', '工具栏 (Toolbars)']);
     const allToolbars = toolboxStore.toolbars;
     for (const [tbId, tbConfig] of Object.entries(allToolbars)) {
+      if (tbId === 'ai_copilot' || tbId === 'chemdraw.plugin.ai_copilot') continue;
       toolbarsBranch.push({
         id: `toggle_toolbar_${tbId}`,
         commandId: `toggle_toolbar_${tbId}`,
@@ -364,18 +365,7 @@ class MenuRegistry {
       order: 72,
     });
 
-    // 3. Dynamic Installed Plugins Slot: ["Plugins", "已安装插件 (Installed)"]
-    const pluginsBranch = getOrCreateBranch(['Plugins', '已安装插件与扩展 (Installed)']);
-    const installed = pluginRegistry.getInstalledUserPlugins();
-    for (const p of installed) {
-      pluginsBranch.push({
-        id: `plugin_info_${p.id}`,
-        commandId: `plugins.open_manager`,
-        label: `🧩 ${p.name} (v${p.version})`,
-        type: 'normal',
-        order: 10,
-      });
-    }
+    // 3. Top-level Plugins menu removed per UX design (marketplace accessible via top-right titlebar button)
 
     // 4. Collect declarative contributions from all installed/registered plugins
     const allPlugins = pluginRegistry.getAllPlugins();
@@ -438,6 +428,8 @@ class MenuRegistry {
       }
     };
 
+    delete rootNodes['Plugins'];
+    delete (rootNodes as any)['n'];
     const result = Object.values(rootNodes);
     sortNodes(result);
     return result;
@@ -600,9 +592,22 @@ class MenuRegistry {
       window.dispatchEvent(new CustomEvent('chemdraw-open-plugin-manager'));
       return true;
     }
-    if (commandId === 'ai_copilot.toggle') {
-      toolboxStore.toggleToolbar('ai_copilot');
-      return true;
+    // Generic toggle command handler for dynamic toolbars and sidebar tabs
+    if (commandId.endsWith('.toggle')) {
+      const baseId = commandId.slice(0, -7);
+      if (toolboxStore.toolbars[baseId]) {
+        toolboxStore.toggleToolbar(baseId);
+        return true;
+      }
+      if (pluginRegistry.isSidebarTabInstalled(baseId)) {
+        if (toolboxStore.activeActivityTab === baseId && toolboxStore.sidebarVisible) {
+          toolboxStore.toggleSidebar();
+        } else {
+          toolboxStore.setSidebarVisible(true);
+          toolboxStore.setActiveActivityTab(baseId as any);
+        }
+        return true;
+      }
     }
     if (commandId === 'analysis_window' || commandId === 'view.analysis_window') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-analysis-window'));

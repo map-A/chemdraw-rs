@@ -341,7 +341,8 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       ctx,
       interactiveState.cursorPos,
       store.activeTool,
-      interactiveState.dragStartAtom !== null || interactiveState.isPanning || interactiveState.isMarquee
+      interactiveState.dragStartAtom !== null || interactiveState.isPanning || interactiveState.isMarquee,
+      store.activeTemplate
     );
 
     // 7. Marquee Selection Box
@@ -497,7 +498,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       } else if (e.key === 'Backspace' || e.key === 'Delete') {
         e.preventDefault();
         store.deleteSelected(targetDocId);
-      } else if ((e.metaKey || e.ctrlKey) && e.key === 'a') {
+      } else if ((e.metaKey || e.ctrlKey) && (e.key === 'a' || e.key === 'A')) {
         e.preventDefault();
         store.selectAll(targetDocId);
       } else if ((e.metaKey || e.ctrlKey) && (e.key === 's' || e.key === 'S')) {

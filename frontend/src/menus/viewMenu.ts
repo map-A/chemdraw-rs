@@ -283,5 +283,5 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-color-manager'));
     },
-  },
+  }
 ];

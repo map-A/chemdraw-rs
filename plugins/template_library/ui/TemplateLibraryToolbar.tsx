@@ -153,9 +153,17 @@ export const TemplateLibraryToolbar: React.FC = () => {
     return loaded.filter(item => item.name.toLowerCase().includes(q));
   }, [filterText, selectedCat, customTemplates, categoryData]);
 
-  // Handle clicking template: stamp molecule onto canvas
+  // Handle clicking template: arm stamping tool on single click, stamp at center on double click
   const handleInsertTemplate = (item: ExtractedTemplateItem) => {
-    store.stampMolecule(item.molecule, undefined, item.name);
+    if (item.molecule) {
+      store.setActiveTemplate(item.molecule, item.name, selectedCat);
+    }
+  };
+
+  const handleDoubleClickTemplate = (item: ExtractedTemplateItem) => {
+    if (item.molecule) {
+      store.stampMolecule(item.molecule, undefined, item.name);
+    }
   };
 
   // Create New Template from current canvas selection or entire canvas
@@ -314,8 +322,13 @@ export const TemplateLibraryToolbar: React.FC = () => {
               <button
                 key={`${item.category}-${item.name}-${idx}`}
                 onClick={() => handleInsertTemplate(item)}
-                className="relative flex flex-col items-center justify-between p-1 bg-white hover:bg-sky-50/80 hover:border-sky-300 border border-slate-200 rounded-lg transition-all hover:scale-[1.03] active:scale-[0.97] shadow-2xs group aspect-square overflow-hidden"
-                title={`${item.name} (${item.category})\n包含 ${item.atomCount} 个原子, ${item.bondCount} 根化学键\n点击以图像/拓扑形式置入画布中心`}
+                onDoubleClick={() => handleDoubleClickTemplate(item)}
+                className={`relative flex flex-col items-center justify-between p-1 rounded-lg transition-all shadow-2xs group aspect-square overflow-hidden ${
+                  store.activeTool === 'template' && store.activeTemplate?.name === item.name
+                    ? 'ring-2 ring-sky-500 bg-sky-100/90 border-sky-400 font-semibold shadow-xs scale-102'
+                    : 'bg-white hover:bg-sky-50/80 hover:border-sky-300 border border-slate-200 hover:scale-[1.02] active:scale-[0.98]'
+                }`}
+                title={`${item.name} (${item.category})\n包含 ${item.atomCount} 个原子, ${item.bondCount} 根化学键\n• 单击选择图元，在画布上点击任意位置置入\n• 双击直接置入画布中央`}
               >
                 <div
                   className="w-full flex-1 flex items-center justify-center pointer-events-none p-1"

@@ -14,12 +14,10 @@ export const SideBarBox: React.FC = () => {
   useEffect(() => {
     return pluginRegistry.subscribe(() => {
       const tab = toolbox.activeActivityTab;
-      if (
-        (tab === 'retrosynthesis' && !pluginRegistry.isPluginInstalled('chemdraw.plugin.retrosynthesis')) ||
-        (tab === 'eln' && !pluginRegistry.isPluginInstalled('chemdraw.plugin.eln')) ||
-        (tab === 'library' && !pluginRegistry.isPluginInstalled('chemdraw.plugin.chem_library'))
-      ) {
-        toolbox.setActiveActivityTab('explorer');
+      if (tab !== 'explorer' && tab !== 'search') {
+        if (!pluginRegistry.isSidebarTabInstalled(tab)) {
+          toolbox.setActiveActivityTab('explorer');
+        }
       }
     });
   }, [toolbox]);

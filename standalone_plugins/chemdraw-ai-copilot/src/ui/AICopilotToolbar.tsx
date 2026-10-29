@@ -26,11 +26,12 @@ import { getStoredConfig, sendChatMessage } from '../api/llmClient';
 import { QuickActionChips } from './QuickActionChips';
 import { CopilotSettingsModal } from './CopilotSettingsModal';
 
-interface AICopilotToolbarProps {
+export interface AICopilotToolbarProps {
   onClose?: () => void;
+  mode?: 'floating' | 'panel';
 }
 
-export const AICopilotToolbar: React.FC<AICopilotToolbarProps> = ({ onClose }) => {
+export const AICopilotToolbar: React.FC<AICopilotToolbarProps> = ({ onClose, mode = 'floating' }) => {
   const [config, setConfig] = useState<LLMConfig>(getStoredConfig());
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -205,13 +206,17 @@ export const AICopilotToolbar: React.FC<AICopilotToolbarProps> = ({ onClose }) =
   return (
     <>
       <div
-        style={{ left: `${pos.x}px`, top: `${pos.y}px` }}
-        className="fixed z-40 w-96 max-w-[95vw] bg-white rounded-xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden text-slate-800 transition-shadow duration-200"
+        style={mode === 'panel' ? undefined : { left: `${pos.x}px`, top: `${pos.y}px` }}
+        className={
+          mode === 'panel'
+            ? 'w-full h-full flex flex-col bg-white overflow-hidden text-slate-800 select-none'
+            : 'fixed z-40 w-96 max-w-[95vw] bg-white rounded-xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden text-slate-800 transition-shadow duration-200'
+        }
       >
         {/* 1. Header Toolbar */}
         <div
-          onMouseDown={handleMouseDown}
-          className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-slate-900 via-sky-950 to-indigo-950 text-white cursor-move select-none border-b border-sky-800/40"
+          onMouseDown={mode === 'panel' ? undefined : handleMouseDown}
+          className={`flex items-center justify-between px-3 py-2 bg-gradient-to-r from-slate-900 via-sky-950 to-indigo-950 text-white select-none border-b border-sky-800/40 shrink-0 ${mode === "panel" ? "cursor-default" : "cursor-move"}`}
         >
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300">
@@ -233,13 +238,6 @@ export const AICopilotToolbar: React.FC<AICopilotToolbarProps> = ({ onClose }) =
 
           <div className="flex items-center gap-0.5">
             <button
-              onClick={() => setIsSettingsOpen(true)}
-              className="p-1 rounded text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
-              title="配置 API 密钥与模型"
-            >
-              <Settings className="w-3.5 h-3.5" />
-            </button>
-            <button
               onClick={handleClearHistory}
               className="p-1 rounded text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
               title="清空当前会话"
@@ -247,20 +245,31 @@ export const AICopilotToolbar: React.FC<AICopilotToolbarProps> = ({ onClose }) =
               <Trash2 className="w-3.5 h-3.5" />
             </button>
             <button
-              onClick={() => setIsCollapsed(!isCollapsed)}
+              onClick={() => setIsSettingsOpen(true)}
               className="p-1 rounded text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
-              title={isCollapsed ? '展开窗口' : '收起窗口'}
+              title="配置 API 密钥与模型"
             >
-              {isCollapsed ? <Maximize2 className="w-3.5 h-3.5" /> : <Minimize2 className="w-3.5 h-3.5" />}
+              <Settings className="w-3.5 h-3.5" />
             </button>
-            {onClose && (
-              <button
-                onClick={onClose}
-                className="p-1 rounded text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
-                title="关闭"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+            {mode !== 'panel' && (
+              <>
+                <button
+                  onClick={() => setIsCollapsed(!isCollapsed)}
+                  className="p-1 rounded text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+                  title={isCollapsed ? '展开窗口' : '收起窗口'}
+                >
+                  {isCollapsed ? <Maximize2 className="w-3.5 h-3.5" /> : <Minimize2 className="w-3.5 h-3.5" />}
+                </button>
+                {onClose && (
+                  <button
+                    onClick={onClose}
+                    className="p-1 rounded text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+                    title="关闭"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -292,7 +301,7 @@ export const AICopilotToolbar: React.FC<AICopilotToolbarProps> = ({ onClose }) =
             </div>
 
             {/* 3. Messages Stream */}
-            <div className="p-3 overflow-y-auto space-y-3 max-h-[340px] min-h-[160px] bg-slate-50/40 text-xs">
+            <div className={`p-3 overflow-y-auto space-y-3 bg-slate-50/40 text-xs min-h-[160px] ${mode === "panel" ? "flex-1 min-h-0" : "max-h-[340px]"}`}>
               {messages.map((m) => {
                 const isUser = m.role === 'user';
                 return (
@@ -418,4 +427,9 @@ export const AICopilotToolbar: React.FC<AICopilotToolbarProps> = ({ onClose }) =
       />
     </>
   );
+};
+
+
+export const AICopilotPanel: React.FC = () => {
+  return <AICopilotToolbar mode="panel" />;
 };

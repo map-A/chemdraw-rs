@@ -1,4 +1,4 @@
-export type RootMenuSlot = 'File' | 'Edit' | 'View' | 'Object' | 'Structure' | 'Analysis' | 'Plugins' | 'Help';
+export type RootMenuSlot = 'File' | 'Edit' | 'View' | 'Object' | 'Structure' | 'Analysis' | 'Help';
 
 export interface MenuSlotContribution {
   slot: RootMenuSlot;

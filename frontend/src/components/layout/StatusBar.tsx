@@ -92,8 +92,18 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
             Selected: {selectedCount}
           </div>
         )}
-        <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
-          Tool: {store.activeTool.replace('_', ' ')}
+        <div
+          className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer"
+          title={
+            store.activeTool === 'template' && store.activeTemplate
+              ? `当前正处于图元置入模式：${store.activeTemplate.name}，请在画布上点击要放置的位置`
+              : `当前激活工具：${store.activeTool}`
+          }
+        >
+          Tool:{' '}
+          {store.activeTool === 'template' && store.activeTemplate
+            ? `图元: ${store.activeTemplate.name.split(' (')[0]} (点击画布置入)`
+            : store.activeTool.replace('_', ' ')}
         </div>
         <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
           Zoom: {(store.zoom * 100).toFixed(0)}%

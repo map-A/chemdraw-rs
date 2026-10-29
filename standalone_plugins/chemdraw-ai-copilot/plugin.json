@@ -6,16 +6,16 @@
   "description": "通过自然语言对话交互式操作 ChemDraw-RS：接入 Claude / OpenAI / DeepSeek API，实时感知画布选区结构、解释分子骨架、执行选区旋转/缩放/平移，以及智能结构修饰与理化计算。",
   "author": "ChemDraw-RS Community",
   "homepage": "https://github.com/chemdraw-rs/chemdraw-ai-copilot",
-  "type": "toolbar",
-  "entry": {
-    "ui": "./src/index.ts"
-  },
-  "toolbar": {
+  "type": "sidebar",
+  "slot": "sidebar",
+  "slotConfig": {
+    "slot": "sidebar",
     "id": "ai_copilot",
     "title": "AI 智能绘图助手 (Copilot)",
-    "category": "plugin",
-    "dock": "floating",
-    "pos": { "x": 360, "y": 100 }
+    "icon": "Bot"
+  },
+  "entry": {
+    "ui": "./src/index.ts"
   },
   "contributes": {
     "menus": [
@@ -31,12 +31,12 @@
       {
         "id": "ai_copilot.toggle",
         "title": "开启 AI 智能对话助手",
-        "description": "呼出 AI 辅助绘图悬浮会话窗口"
+        "description": "呼出 AI 辅助绘图会话面板/窗口"
       }
     ],
     "slots": [
       {
-        "slot": "floating-toolbar",
+        "slot": "sidebar",
         "id": "ai_copilot",
         "title": "AI 智能绘图助手 (Copilot)",
         "icon": "Bot"

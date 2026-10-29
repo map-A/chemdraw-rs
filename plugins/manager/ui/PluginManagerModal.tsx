@@ -27,6 +27,7 @@ import {
   Eye,
   EyeOff,
   SlidersHorizontal,
+  Bot,
 } from 'lucide-react';
 
 export const PluginManagerModal: React.FC = () => {
@@ -101,7 +102,14 @@ export const PluginManagerModal: React.FC = () => {
       const manifest = unpacked.manifest;
       pluginRegistry.installPlugin(manifest);
 
-      const slot = manifest.slot || manifest.slotConfig?.slot || 'floating-toolbar';
+      const slot = manifest.slot || manifest.slotConfig?.slot || (manifest.toolbar ? 'floating-toolbar' : 'extension');
+      const targetTab = manifest.slotConfig?.id;
+      if (slot === 'sidebar' && targetTab) {
+        toolbox.setSidebarVisible(true);
+        toolbox.setActiveActivityTab(targetTab as any);
+      } else if (manifest.toolbar) {
+        toolbox.toggleToolbar(manifest.toolbar.id);
+      }
       setStatusMessage({
         text: `🎉 成功导入并安装插件 [${manifest.name}]！已就绪 (${getSlotDisplayName(slot)})。`,
         type: 'success',
@@ -210,6 +218,8 @@ export const PluginManagerModal: React.FC = () => {
         return <Terminal className="w-5 h-5 text-sky-600" />;
       case 'Activity':
         return <Activity className="w-5 h-5 text-rose-600" />;
+      case 'Bot':
+        return <Bot className="w-5 h-5 text-sky-600" />;
       case 'Boxes':
         return <Boxes className="w-5 h-5 text-purple-600" />;
       case 'Dna':
@@ -583,6 +593,18 @@ export const PluginManagerModal: React.FC = () => {
 
                         {/* Action buttons */}
                         <div className="flex items-center gap-1.5 shrink-0">
+                          {slot === 'sidebar' && plugin.slotConfig?.id && (
+                            <button
+                              onClick={() => {
+                                toolbox.setSidebarVisible(true);
+                                toolbox.setActiveActivityTab(plugin.slotConfig!.id as any);
+                                setIsOpen(false);
+                              }}
+                              className="px-2.5 py-1 text-xs font-semibold rounded-lg border bg-sky-50 text-sky-700 border-sky-300 hover:bg-sky-100 transition-all"
+                            >
+                              打开侧边栏面板
+                            </button>
+                          )}
                           {hasToolbar && (
                             <button
                               onClick={() => {

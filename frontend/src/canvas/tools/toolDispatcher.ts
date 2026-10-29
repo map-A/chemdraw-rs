@@ -215,6 +215,16 @@ export async function dispatchMouseDown(
     }
     return;
   }
+
+  // 10. Template Stamp Tool (Accessories, BioDraw, and Chemistry Templates)
+  if (tool === 'template') {
+    const tmpl = store.activeTemplate;
+    if (tmpl && tmpl.molecule) {
+      store.stampMolecule(tmpl.molecule, [Math.round(wx), Math.round(wy)], tmpl.name);
+      ctx.requestRepaint();
+    }
+    return;
+  }
 }
 
 /**

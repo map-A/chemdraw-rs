@@ -2,24 +2,65 @@
   "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
   "id": "chemdraw.plugin.accessories",
   "name": "实验仪器配件与常用溶剂 (Accessories Toolbar)",
-  "version": "1.0.0",
-  "description": "提供化学实验室常用溶剂 (水, 乙醇, DMSO, 氯仿, 甲醇, 乙腈) 真实化学结构置入，以及烧杯、烧瓶、冷凝管等实验图元。",
+  "version": "1.2.0",
+  "description": "提供化学与生物实验室常用仪器图元、冷凝装配配件、标准玻璃器皿、科学图表符号，以及35种常用有机/无机溶剂的2D精确分子结构与物性参数的快速检索与一键置入。",
   "author": "ChemDraw-RS Community",
   "homepage": "https://github.com/chemdraw-rs",
   "type": "toolbar",
   "toolbar": {
     "id": "accessories",
     "title": "实验仪器与溶剂 (Accessories)",
-    "category": "other",
+    "category": "plugin",
     "dock": "floating",
-    "pos": { "x": 300, "y": 220 }
+    "pos": { "x": 300, "y": 220 },
+    "defaultWidth": 240,
+    "minWidth": 200
   },
+  "categories": [
+    { "id": "solvents", "name": "常用溶剂 (Solvents)", "count": 35 },
+    { "id": "clipware_part_1", "name": "标准玻璃仪器 (Glassware 1)", "count": 45 },
+    { "id": "clipware_part_2", "name": "冷凝配件 (Glassware 2)", "count": 48 },
+    { "id": "bio_instruments", "name": "生物实验仪器 (Instruments)", "count": 48 },
+    { "id": "shapes", "name": "科学图表符号 (Shapes)", "count": 35 }
+  ],
+  "keywords": [
+    "accessories",
+    "glassware",
+    "instruments",
+    "solvents",
+    "clipware",
+    "shapes",
+    "bio",
+    "flask",
+    "beaker",
+    "condenser",
+    "pipette",
+    "lab",
+    "实验仪器",
+    "常用溶剂",
+    "玻璃仪器",
+    "冷凝管",
+    "烧杯",
+    "移液枪"
+  ],
   "commands": [
     {
       "id": "stamp_solvent",
-      "title": "置入溶剂结构",
-      "handler": "builtin:stampSmiles",
-      "description": "置入常用溶剂分子"
+      "title": "置入溶剂分子结构",
+      "handler": "builtin:stampMolecule",
+      "description": "将选中的常用溶剂2D精确化学结构置入画布"
+    },
+    {
+      "id": "stamp_accessory_template",
+      "title": "置入实验仪器或图符图元",
+      "handler": "builtin:stampMolecule",
+      "description": "将选中的仪器、玻璃器皿或符号矢量图元置入画布"
+    },
+    {
+      "id": "toggle_toolbar_accessories",
+      "title": "显示/隐藏实验仪器与溶剂工具条",
+      "handler": "builtin:toggleToolbar",
+      "description": "切换实验仪器与常用溶剂浮动面板的可视状态"
     }
   ]
 }

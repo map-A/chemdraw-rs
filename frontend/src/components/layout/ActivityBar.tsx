@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   Files,
   Search,
@@ -14,6 +14,7 @@ import {
   ArrowUp,
   ArrowDown,
   Puzzle,
+  Bot,
 } from 'lucide-react';
 import { useDocumentStore } from '../../store';
 import {
@@ -23,6 +24,24 @@ import {
 } from '../../store/toolboxStore';
 import { pluginRegistry } from '../../plugin/pluginRegistry';
 
+const PLUGIN_ICON_MAP: Record<string, React.ComponentType<any>> = {
+  Files,
+  Search,
+  GitFork,
+  BookMarked,
+  Layers,
+  Settings,
+  Puzzle,
+  Bot,
+};
+
+function resolvePluginIcon(iconName?: string): React.ComponentType<any> {
+  if (iconName && PLUGIN_ICON_MAP[iconName]) {
+    return PLUGIN_ICON_MAP[iconName];
+  }
+  return Puzzle;
+}
+
 interface ActivityBarProps {
   layoutMode?: 'vertical' | 'horizontal';
 }
@@ -31,7 +50,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
   const store = useDocumentStore();
   const toolbox = useToolboxStore();
 
-  const [, setPluginVersion] = useState(0);
+  const [pluginVersion, setPluginVersion] = useState(0);
   useEffect(() => {
     return pluginRegistry.subscribe(() => {
       setPluginVersion((v) => v + 1);
@@ -157,7 +176,27 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
       icon: Layers,
       pluginId: 'chemdraw.plugin.chem_library',
     },
+
   ];
+
+  // Dynamically resolve any installed external/standalone plugins configured for sidebar
+  const dynamicTabs = useMemo(() => {
+    return pluginRegistry.getInstalledPlugins()
+      .filter(p => (p.slot === 'sidebar' || p.slotConfig?.slot === 'sidebar') && p.slotConfig?.id)
+      .filter(p => !tabsConfig.some(tc => tc.id === p.slotConfig?.id || tc.pluginId === p.id))
+      .map(p => {
+        const cfg = p.slotConfig!;
+        return {
+          id: cfg.id as ActivityTab,
+          key: cfg.id as keyof ActivityBarTabsVisibility,
+          title: cfg.title || p.name,
+          icon: resolvePluginIcon(cfg.icon),
+          pluginId: p.id,
+        };
+      });
+  }, [pluginVersion]);
+
+  const allTabs = useMemo(() => [...tabsConfig, ...dynamicTabs], [tabsConfig, dynamicTabs]);
 
   // Sizing
   const barClass = isHorizontal
@@ -188,7 +227,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
           isHorizontal ? 'flex-row gap-1' : 'flex-col gap-1.5'
         } items-center`}
       >
-        {[...tabsConfig]
+        {[...allTabs]
           .filter((tab) => !tab.pluginId || pluginRegistry.isPluginInstalled(tab.pluginId))
           .sort((a, b) => {
             const orderA = toolbox.activityBarTabOrder.indexOf(a.id);
@@ -469,6 +508,11 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
               if (pluginRegistry.isPluginInstalled('chemdraw.plugin.retrosynthesis')) order.push('retrosynthesis');
               if (pluginRegistry.isPluginInstalled('chemdraw.plugin.eln')) order.push('eln');
               if (pluginRegistry.isPluginInstalled('chemdraw.plugin.chem_library')) order.push('library');
+              for (const p of pluginRegistry.getInstalledPlugins()) {
+                if ((p.slot === 'sidebar' || p.slotConfig?.slot === 'sidebar') && p.slotConfig?.id) {
+                  if (!order.includes(p.slotConfig.id as ActivityTab)) order.push(p.slotConfig.id as ActivityTab);
+                }
+              }
               toolbox.setActivityBarTabOrder(order);
               setContextMenu(null);
             }}

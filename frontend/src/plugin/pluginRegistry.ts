@@ -279,8 +279,8 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginItem[] = [
   },
   {
     id: 'chemdraw.plugin.accessories',
-    name: '实验装置与配件工具栏 (Accessories)',
-    version: '1.0.0',
+    name: '实验仪器配件与常用溶剂 (Accessories)',
+    version: '1.2.0',
     category: '实验装置',
     slotType: 'floating-toolbar',
     description: '烧瓶、分液漏斗、冷凝管、磁力搅拌器等有机实验装置与常用溶剂置入。',
@@ -429,17 +429,16 @@ class PluginRegistry {
     const slotId = manifest.slotConfig?.id;
 
     if (slot === 'sidebar' && slotId) {
-      if (slotId === 'retrosynthesis' || slotId === 'eln' || slotId === 'library') {
-        toolboxStore.installPluginSidebarTab(slotId);
-      }
-    } else if (manifest.toolbar) {
+      toolboxStore.installPluginSidebarTab(slotId);
+    }
+    if (manifest.toolbar) {
       toolboxStore.registerDynamicToolbar({
         id: manifest.toolbar.id,
         title: manifest.toolbar.title || manifest.name,
-        category: 'plugin',
+        category: manifest.toolbar.category || 'plugin',
         visible: false,
         dock: manifest.toolbar.dock || 'floating',
-        pos: manifest.toolbar.pos || { x: 260, y: 140 },
+        pos: manifest.toolbar.pos || { x: 300, y: 150 },
       });
     }
 
@@ -462,10 +461,9 @@ class PluginRegistry {
     const slotId = manifest.slotConfig?.id;
 
     if (slot === 'sidebar' && slotId) {
-      if (slotId === 'retrosynthesis' || slotId === 'eln' || slotId === 'library') {
-        toolboxStore.uninstallPluginSidebarTab(slotId);
-      }
-    } else if (manifest.toolbar) {
+      toolboxStore.uninstallPluginSidebarTab(slotId);
+    }
+    if (manifest.toolbar) {
       toolboxStore.unregisterDynamicToolbar(manifest.toolbar.id);
     }
 
@@ -507,6 +505,10 @@ class PluginRegistry {
 
   public getMarketplacePlugins(): MarketplacePluginItem[] {
     return MARKETPLACE_PLUGINS;
+  }
+
+  public getInstalledPlugins(): ChemdrawPluginManifest[] {
+    return Array.from(this.installedUserPlugins.values());
   }
 
   public getInstalledUserPlugins(): ChemdrawPluginManifest[] {

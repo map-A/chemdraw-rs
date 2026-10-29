@@ -7,7 +7,6 @@ import {
   InfoWindowModal,
 } from '../components/modals';
 
-
 export interface FeatureModule {
   views?: Record<string, ComponentType<any>>;
   toolbars?: Record<string, ComponentType<any>>;
@@ -19,7 +18,7 @@ export interface FeatureModule {
   };
 }
 
-// Vite dynamic glob: scans all plugins under @plugins/*/ui/index.ts at build time
+// Vite dynamic glob: scans all internal plugins under @plugins/*/ui/index.ts at build time
 const pluginUiModules = import.meta.glob<FeatureModule>('@plugins/*/ui/index.ts', {
   eager: true,
 });
@@ -41,28 +40,32 @@ class FeatureRegistry {
     this.modalComponents.set('info_window', InfoWindowModal);
 
     for (const [, mod] of Object.entries(pluginUiModules)) {
-      // 提取 views (Dockview 面板)
-      const views = mod.views || mod.default?.views;
-      if (views) {
-        for (const [id, comp] of Object.entries(views)) {
-          this.panelComponents.set(id, comp);
-        }
-      }
+      this.registerPluginModule(mod);
+    }
+  }
 
-      // 提取 toolbars (浮动工具箱)
-      const toolbars = mod.toolbars || mod.default?.toolbars;
-      if (toolbars) {
-        for (const [id, comp] of Object.entries(toolbars)) {
-          this.toolbarComponents.set(id, comp);
-        }
+  public registerPluginModule(mod: FeatureModule) {
+    // 提取 views (Dockview / Sidebar 面板)
+    const views = mod.views || mod.default?.views;
+    if (views) {
+      for (const [id, comp] of Object.entries(views)) {
+        this.panelComponents.set(id, comp);
       }
+    }
 
-      // 提取 modals (业务弹窗)
-      const modals = mod.modals || mod.default?.modals;
-      if (modals) {
-        for (const [id, comp] of Object.entries(modals)) {
-          this.modalComponents.set(id, comp);
-        }
+    // 提取 toolbars (浮动工具箱)
+    const toolbars = mod.toolbars || mod.default?.toolbars;
+    if (toolbars) {
+      for (const [id, comp] of Object.entries(toolbars)) {
+        this.toolbarComponents.set(id, comp);
+      }
+    }
+
+    // 提取 modals (业务弹窗)
+    const modals = mod.modals || mod.default?.modals;
+    if (modals) {
+      for (const [id, comp] of Object.entries(modals)) {
+        this.modalComponents.set(id, comp);
       }
     }
   }
