@@ -25,3 +25,4 @@ plugins_wasm/*.wasm
 tests/golden/chemdraw_rs/
 tests/golden/diff/
 tests/golden/golden_diff_report.html
+dist-dmg/

@@ -47,23 +47,20 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
 
-      - name: Install Frontend Dependencies
-        run: pnpm --prefix frontend install
-
-      - name: Build Frontend
-        run: pnpm --prefix frontend build
+      - name: Install Dependencies
+        run: pnpm install && pnpm --prefix frontend install
 
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "^2.0.0" --locked
 
-      - name: Build Tauri macOS Bundle
-        run: cargo tauri build --target universal-apple-darwin || cargo tauri build
+      - name: Build Optimized App & DMG Bundle
+        run: pnpm build:dmg
 
       - name: Upload macOS Artifacts (.dmg, .app)
         uses: actions/upload-artifact@v4
         with:
           name: ChemDraw-RS-macOS
           path: |
-            src-tauri/target/**/bundle/dmg/*.dmg
-            src-tauri/target/**/bundle/macos/*.app
+            dist-dmg/*.dmg
+            src-tauri/target/release/bundle/macos/*.app
           if-no-files-found: warn

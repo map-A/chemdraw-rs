@@ -29,3 +29,10 @@ rfd = "0.17.2"
 extism = "1.41"
 chemdraw-plugin-api = { path = "../crates/chemdraw-plugin-api" }
 chemdraw-core = { path = "../crates/chemdraw-core" }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

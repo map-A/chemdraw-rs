@@ -60,11 +60,8 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
 
-      - name: Install Frontend Dependencies
-        run: pnpm --prefix frontend install
-
-      - name: Build Frontend
-        run: pnpm --prefix frontend build
+      - name: Install Dependencies
+        run: pnpm install && pnpm --prefix frontend install
 
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "^2.0.0" --locked
@@ -79,5 +76,5 @@ jobs:
           path: |
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/appimage/*.AppImage
-            src-tauri/target/release/chemdraw-rs
+            src-tauri/target/release/app
           if-no-files-found: warn
