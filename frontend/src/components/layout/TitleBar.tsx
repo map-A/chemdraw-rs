@@ -84,6 +84,7 @@ export const TitleBar: React.FC = () => {
     <header
       aria-label="Window TitleBar"
       className="h-10 bg-slate-100 border-b border-slate-200 flex items-center justify-between px-3 select-none text-xs text-slate-700 shadow-xs shrink-0 z-30"
+      data-tauri-drag-region
       style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
     >
       {/* Left side: Window Traffic Lights spacing + Golden Logo */}
@@ -98,11 +99,11 @@ export const TitleBar: React.FC = () => {
 
       {/* Middle: History Navigation (Back / Forward) + VS Code Command Center */}
       <div
-        className="flex items-center gap-1.5 flex-1 max-w-xl mx-4 justify-center"
-        style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+        className="flex items-center gap-1.5 flex-1 max-w-xl mx-4 justify-center h-full"
+        data-tauri-drag-region
       >
         {/* Navigation Arrows: Back & Forward for Document History */}
-        <div className="flex items-center gap-0.5 shrink-0">
+        <div className="flex items-center gap-0.5 shrink-0" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
           <button
             onClick={() => store.navigateDocBack()}
             disabled={!store.canNavigateDocBack()}
@@ -134,6 +135,7 @@ export const TitleBar: React.FC = () => {
           onClick={() => {
             toolbox.setActiveActivityTab('search');
           }}
+          style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
           className="flex-1 max-w-md h-7 px-2.5 bg-slate-200/60 hover:bg-slate-200/90 border border-slate-300/70 hover:border-slate-400/80 rounded-md flex items-center justify-between gap-2 text-xs text-slate-600 cursor-pointer transition-all shadow-2xs group"
           title={t('titlebar.search_title', 'Search documents, structures or commands (⌘P)')}
         >
