@@ -94,8 +94,15 @@ export function useNativeMenuBridge() {
       });
     }
 
+    // Listen for language switch to re-sync native menu tree
+    const handleLocaleChanged = () => {
+      syncInitial();
+    };
+    window.addEventListener('chemdraw-locale-changed', handleLocaleChanged);
+
     return () => {
       clearTimeout(t);
+      window.removeEventListener('chemdraw-locale-changed', handleLocaleChanged);
     };
   }, []);
 }

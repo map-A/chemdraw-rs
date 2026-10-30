@@ -19,10 +19,13 @@ import {
 } from 'lucide-react';
 import { useDocumentStore } from '../../store';
 import { useToolboxStore, type LayoutPreset } from '../../store/toolboxStore';
+import { useTranslation } from '../../i18n';
+import { Globe } from 'lucide-react';
 
 export const TitleBar: React.FC = () => {
   const store = useDocumentStore();
   const toolbox = useToolboxStore();
+  const { locale, setLocale, t } = useTranslation();
 
   const [layoutMenuOpen, setLayoutMenuOpen] = useState(false);
   const layoutMenuRef = useRef<HTMLDivElement>(null);
@@ -162,6 +165,16 @@ export const TitleBar: React.FC = () => {
 
         {/* VS Code Top-Right Layout Control Buttons */}
         <div className="flex items-center gap-0.5">
+          {/* Quick Language Toggle Button (🇨🇳 / 🇺🇸) */}
+          <button
+            onClick={() => setLocale(locale === 'zh-CN' ? 'en-US' : 'zh-CN')}
+            className="px-2 py-0.5 rounded text-[11px] font-medium text-slate-500 hover:text-sky-700 hover:bg-slate-200/60 transition-colors flex items-center gap-1 cursor-pointer border border-transparent hover:border-slate-300/60"
+            title={locale === 'zh-CN' ? 'Switch to English (US)' : '切换为简体中文'}
+          >
+            <Globe className="w-3.5 h-3.5 text-slate-400" />
+            <span className="font-semibold">{locale === 'zh-CN' ? '中' : 'EN'}</span>
+          </button>
+
           {/* 1. Toggle Primary Side Bar (⌘B) */}
           <button
             onClick={() => toolbox.toggleSidebar()}

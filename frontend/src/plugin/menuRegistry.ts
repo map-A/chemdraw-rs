@@ -7,6 +7,7 @@ import { ALL_CONVERGED_SLOT_ITEMS, executeMenuSlotAction } from '../menus';
 import type { MenuContribution } from './pluginTypes';
 import { STATIONERY_OFFICIAL_PRESETS } from '../types/chem';
 import { OFFICIAL_CHEMICAL_SAMPLES } from './samples/chemicalSamples';
+import { t, i18nManager } from '../i18n';
 
 export interface MenuItemNode {
   id: string;
@@ -42,6 +43,7 @@ class MenuRegistry {
     pluginRegistry.subscribe(() => this.notify());
     toolboxStore.subscribe(() => this.notify());
     documentStore.subscribe(() => this.notify());
+    i18nManager.subscribe(() => this.notify());
   }
 
   public subscribe(listener: () => void): () => void {
@@ -102,9 +104,18 @@ class MenuRegistry {
 
     // 1. Initialize root menu slots
     for (const slot of ROOT_MENU_SLOTS) {
+      let localizedLabel = slot.label;
+      if (slot.id === 'File') localizedLabel = `${t('menu.file', '文件')} (File)`;
+      else if (slot.id === 'Edit') localizedLabel = `${t('menu.edit', '编辑')} (Edit)`;
+      else if (slot.id === 'View') localizedLabel = `${t('menu.view', '视图')} (View)`;
+      else if (slot.id === 'Object') localizedLabel = `${t('menu.object', '对象')} (Object)`;
+      else if (slot.id === 'Structure') localizedLabel = `${t('menu.structure', '结构')} (Structure)`;
+      else if (slot.id === 'Analysis') localizedLabel = `${t('menu.spectroscopy', '分析与波谱')} (Analysis)`;
+      else if (slot.id === 'Help') localizedLabel = `${t('menu.help', '帮助')} (Help)`;
+
       rootNodes[slot.id] = {
         id: slot.id,
-        label: slot.label,
+        label: localizedLabel,
         order: slot.order,
         type: 'normal',
         children: [],

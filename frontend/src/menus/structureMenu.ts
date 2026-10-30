@@ -23,7 +23,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.atom_properties',
     commandId: 'struct.atom_properties',
-    label: '原子微观属性与查询设置 (Atom Properties)...',
+    label: 'Atom Properties (原子微观属性)...',
     shortcut: '/',
     order: 1,
     action: () => {
@@ -34,7 +34,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.bond_properties',
     commandId: 'struct.bond_properties',
-    label: '化学键变体与拓扑属性 (Bond Properties)...',
+    label: 'Bond Properties (化学键属性)...',
     order: 2,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-bond-properties'));
@@ -44,7 +44,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.bracket_properties',
     commandId: 'struct.bracket_properties',
-    label: '聚合物与括号属性 (Bracket Properties)...',
+    label: 'Bracket Properties (括号属性)...',
     order: 3,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-bracket-properties'));
@@ -61,7 +61,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.cleanup',
     commandId: 'struct.cleanup',
-    label: '✨ 结构力导向 2D 美化 (Clean Up 2D)',
+    label: '✨ Clean Up Structure (2D 美化)',
     shortcut: 'CmdOrCtrl+K',
     order: 10,
     action: () => {

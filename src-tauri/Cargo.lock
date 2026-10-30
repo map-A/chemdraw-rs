@@ -1000,6 +1000,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
+ "zip",
 ]
 
 [[package]]
@@ -1012,17 +1013,27 @@ dependencies = [
 ]
 
 [[package]]
-name = "chemdraw-plugin-plugins"
+name = "chemdraw-plugin-spectroscopy"
+version = "0.1.0"
+dependencies = [
+ "chemdraw-core",
+ "chemdraw-plugin-stoichiometry",
+ "chemdraw-plugin-structure-analysis",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "chemdraw-plugin-stoichiometry"
 version = "0.1.0"
 dependencies = [
  "chemdraw-core",
  "serde",
  "serde_json",
- "zip",
 ]
 
 [[package]]
-name = "chemdraw-plugin-spectroscopy"
+name = "chemdraw-plugin-structure-analysis"
 version = "0.1.0"
 dependencies = [
  "chemdraw-core",
@@ -1046,9 +1057,11 @@ dependencies = [
  "bytemuck",
  "chemdraw-core",
  "chemdraw-formats",
+ "chemdraw-plugin-api",
  "chemdraw-plugin-helm-monomer",
- "chemdraw-plugin-plugins",
  "chemdraw-plugin-spectroscopy",
+ "chemdraw-plugin-stoichiometry",
+ "chemdraw-plugin-structure-analysis",
  "chemdraw-plugin-template-library",
  "chemdraw-storage",
  "chemdraw-structure",

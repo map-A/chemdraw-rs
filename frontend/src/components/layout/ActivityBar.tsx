@@ -142,7 +142,15 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
     return <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-sky-600 rounded-r" />;
   };
 
-  const tabsConfig = [
+  interface TabItem {
+    id: ActivityTab;
+    key: keyof ActivityBarTabsVisibility;
+    title: string;
+    icon: any;
+    pluginId?: string;
+  }
+
+  const tabsConfig: TabItem[] = [
     {
       id: 'explorer' as ActivityTab,
       key: 'explorer' as keyof ActivityBarTabsVisibility,
@@ -155,35 +163,13 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
       title: '全局搜索 (Search)',
       icon: Search,
     },
-    {
-      id: 'retrosynthesis' as ActivityTab,
-      key: 'retrosynthesis' as keyof ActivityBarTabsVisibility,
-      title: '逆合成路线树 (Retrosynthesis)',
-      icon: GitFork,
-      pluginId: 'chemdraw.plugin.retrosynthesis',
-    },
-    {
-      id: 'eln' as ActivityTab,
-      key: 'eln' as keyof ActivityBarTabsVisibility,
-      title: 'ELN 实验记录本 (Lab Notebook)',
-      icon: BookMarked,
-      pluginId: 'chemdraw.plugin.eln',
-    },
-    {
-      id: 'library' as ActivityTab,
-      key: 'library' as keyof ActivityBarTabsVisibility,
-      title: '分子库筛选抽屉 (Screening Drawer)',
-      icon: Layers,
-      pluginId: 'chemdraw.plugin.chem_library',
-    },
-
   ];
 
   // Dynamically resolve any installed external/standalone plugins configured for sidebar
   const dynamicTabs = useMemo(() => {
     return pluginRegistry.getInstalledPlugins()
       .filter(p => (p.slot === 'sidebar' || p.slotConfig?.slot === 'sidebar') && p.slotConfig?.id)
-      .filter(p => !tabsConfig.some(tc => tc.id === p.slotConfig?.id || tc.pluginId === p.id))
+      .filter(p => !tabsConfig.some(tc => tc.id === p.slotConfig?.id || (tc.pluginId && tc.pluginId === p.id)))
       .map(p => {
         const cfg = p.slotConfig!;
         return {
@@ -361,44 +347,20 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
             {toolbox.activityBarTabs.search && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
           </button>
 
-          {pluginRegistry.isPluginInstalled('chemdraw.plugin.retrosynthesis') && (
+          {/* Dynamically list all installed sidebar plugin tabs */}
+          {dynamicTabs.map(tab => (
             <button
-              onClick={() => toolbox.toggleActivityBarTab('retrosynthesis')}
+              key={tab.id}
+              onClick={() => toolbox.toggleActivityBarTab(tab.id)}
               className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
             >
               <span className="flex items-center gap-2">
-                <GitFork className="w-3.5 h-3.5 text-slate-500" />
-                逆合成路线树 (Retrosynthesis)
+                <tab.icon className="w-3.5 h-3.5 text-slate-500" />
+                {tab.title}
               </span>
-              {toolbox.activityBarTabs.retrosynthesis && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
+              {(toolbox.activityBarTabs as any)[tab.id] !== false && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
             </button>
-          )}
-
-          {pluginRegistry.isPluginInstalled('chemdraw.plugin.eln') && (
-            <button
-              onClick={() => toolbox.toggleActivityBarTab('eln')}
-              className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
-            >
-              <span className="flex items-center gap-2">
-                <BookMarked className="w-3.5 h-3.5 text-slate-500" />
-                ELN 实验记录本 (Notebook)
-              </span>
-              {toolbox.activityBarTabs.eln && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
-            </button>
-          )}
-
-          {pluginRegistry.isPluginInstalled('chemdraw.plugin.chem_library') && (
-            <button
-              onClick={() => toolbox.toggleActivityBarTab('library')}
-              className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
-            >
-              <span className="flex items-center gap-2">
-                <Layers className="w-3.5 h-3.5 text-slate-500" />
-                分子库筛选抽屉 (Library)
-              </span>
-              {toolbox.activityBarTabs.library && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
-            </button>
-          )}
+          ))}
 
           <button
             onClick={() => {
@@ -505,9 +467,6 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
           <button
             onClick={() => {
               const order: ActivityTab[] = ['explorer', 'search'];
-              if (pluginRegistry.isPluginInstalled('chemdraw.plugin.retrosynthesis')) order.push('retrosynthesis');
-              if (pluginRegistry.isPluginInstalled('chemdraw.plugin.eln')) order.push('eln');
-              if (pluginRegistry.isPluginInstalled('chemdraw.plugin.chem_library')) order.push('library');
               for (const p of pluginRegistry.getInstalledPlugins()) {
                 if ((p.slot === 'sidebar' || p.slotConfig?.slot === 'sidebar') && p.slotConfig?.id) {
                   if (!order.includes(p.slotConfig.id as ActivityTab)) order.push(p.slotConfig.id as ActivityTab);

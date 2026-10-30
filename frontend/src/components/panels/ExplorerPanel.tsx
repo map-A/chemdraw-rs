@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useDocumentStore } from '../../store';
 import { loadPreset, loadBenchmark } from '@plugins/template_library/ui';
 import { useToolboxStore } from '../../store/toolboxStore';
+import { useTranslation } from '../../i18n';
 import {
   FileCode,
   Folder,
@@ -48,6 +49,7 @@ function convertWorkspaceNodeToFileNode(node: any): FileNode {
 export const ExplorerPanel: React.FC = () => {
   const store = useDocumentStore();
   const toolbox = useToolboxStore();
+  const { t } = useTranslation();
   const sections = toolbox.explorerSections;
 
   // Root folder path name (like VS Code workspace root, empty by default)
@@ -590,7 +592,7 @@ export const ExplorerPanel: React.FC = () => {
               ) : (
                 <ChevronDown className="w-3.5 h-3.5" />
               )}
-              已打开文档 (Open Editors)
+              {t('explorer.open_editors', '已打开文档 (Open Editors)')}
             </span>
             <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-mono font-semibold">
               {store.getAllDocuments().length}
@@ -677,7 +679,7 @@ export const ExplorerPanel: React.FC = () => {
               ) : (
                 <ChevronDown className="w-3.5 h-3.5" />
               )}
-              {workspaceName ? workspaceName : '未打开文件夹 (NO FOLDER OPENED)'}
+              {workspaceName ? workspaceName : t('explorer.no_folder', '未打开文件夹 (NO FOLDER OPENED)')}
             </span>
             {workspaceName ? (
               <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>

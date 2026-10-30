@@ -18,6 +18,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { useDocumentStore } from '../../store';
+import { useTranslation } from '../../i18n';
 import {
   dbSearchDocuments,
   vectorSearchSimilar,
@@ -27,6 +28,7 @@ import {
 import { dispatchWasmPluginCommand } from '../../api/modules/wasm_plugins';
 
 export const SearchPanel: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const mol = store.getMolecule();
 
@@ -147,7 +149,7 @@ export const SearchPanel: React.FC = () => {
     try {
       await store.loadChemicalFile(item.file_path);
     } catch (e) {
-      console.error('无法打开索引文档:', e);
+      console.error('Failed to open indexed document:', e);
     }
   };
 
@@ -163,7 +165,7 @@ export const SearchPanel: React.FC = () => {
         store.openMoleculeAsDocument(hit.title || hit.smiles, m);
       }
     } catch (e) {
-      console.error('无法解析向量命中结构:', e);
+      console.error('Failed to parse vector hit structure:', e);
     }
   };
 
@@ -197,7 +199,7 @@ export const SearchPanel: React.FC = () => {
           <button
             onClick={() => setShowReplace(!showReplace)}
             className="p-1 -ml-1 text-slate-400 hover:text-slate-700 transition-colors"
-            title={showReplace ? '隐藏替换 (Hide Replace)' : '展开替换 (Show Replace)'}
+            title={t('search.toggle_replace', showReplace ? 'Hide Replace' : 'Show Replace')}
           >
             {showReplace ? (
               <ChevronDown className="w-3.5 h-3.5" />
@@ -209,7 +211,7 @@ export const SearchPanel: React.FC = () => {
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 pointer-events-none" />
             <input
               type="text"
-              placeholder="搜索原子、键、知识库文档、SMILES..."
+              placeholder={t('search.placeholder', 'Search atoms, bonds, documents, SMILES...')}
               value={query}
               onChange={e => setQuery(e.target.value)}
               className="w-full pl-7 pr-20 py-1 bg-white border border-slate-200 rounded text-xs focus:outline-sky-500 focus:border-sky-500 placeholder:text-slate-400"
@@ -223,7 +225,7 @@ export const SearchPanel: React.FC = () => {
                     ? 'bg-sky-100 text-sky-700 font-bold border border-sky-300'
                     : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
                 }`}
-                title="区分大小写 (Match Case)"
+                title={t('search.match_case', 'Match Case')}
               >
                 <CaseSensitive className="w-3 h-3" />
               </button>
@@ -234,7 +236,7 @@ export const SearchPanel: React.FC = () => {
                     ? 'bg-sky-100 text-sky-700 font-bold border border-sky-300'
                     : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
                 }`}
-                title="全字匹配 (Match Whole Word)"
+                title={t('search.match_whole', 'Match Whole Word')}
               >
                 <WholeWord className="w-3 h-3" />
               </button>
@@ -245,7 +247,7 @@ export const SearchPanel: React.FC = () => {
                     ? 'bg-sky-100 text-sky-700 font-bold border border-sky-300'
                     : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
                 }`}
-                title="使用正则表达式 (Use Regular Expression)"
+                title={t('search.use_regex', 'Use Regular Expression')}
               >
                 <Regex className="w-3 h-3" />
               </button>
@@ -256,7 +258,7 @@ export const SearchPanel: React.FC = () => {
                     setReplaceText('');
                   }}
                   className="p-1 rounded text-[10px] text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-                  title="清空搜索 (Clear Search)"
+                  title={t('search.clear', 'Clear Search')}
                 >
                   <RefreshCw className="w-3 h-3" />
                 </button>
@@ -272,7 +274,7 @@ export const SearchPanel: React.FC = () => {
               <Replace className="w-3.5 h-3.5 text-slate-400 absolute left-2 pointer-events-none" />
               <input
                 type="text"
-                placeholder="替换为新原子元素 (如 N, O)..."
+                placeholder={t('search.replace_placeholder', 'Replace with new element (e.g. N, O)...')}
                 value={replaceText}
                 onChange={e => setReplaceText(e.target.value)}
                 className="w-full pl-7 pr-16 py-1 bg-white border border-slate-200 rounded text-xs focus:outline-sky-500 focus:border-sky-500 placeholder:text-slate-400"
@@ -281,9 +283,9 @@ export const SearchPanel: React.FC = () => {
                 onClick={handleReplaceAllAtoms}
                 disabled={!replaceText.trim() || matchedAtoms.length === 0}
                 className="absolute right-1 px-1.5 py-0.5 rounded text-[10px] bg-sky-50 hover:bg-sky-100 text-sky-700 font-medium border border-sky-200 disabled:opacity-40 disabled:pointer-events-none transition-colors"
-                title="全部替换匹配的原子 (Replace All Atoms)"
+                title={t('search.replace_all', 'Replace All')}
               >
-                全部替换
+                {t('search.replace_all', 'Replace All')}
               </button>
             </div>
           </div>
@@ -299,7 +301,7 @@ export const SearchPanel: React.FC = () => {
                 : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
             }`}
           >
-            全部 ({totalMatches})
+            {t('search.tab_all', 'All')} ({totalMatches})
           </button>
           <button
             onClick={() => setActiveTab('editor')}
@@ -309,7 +311,7 @@ export const SearchPanel: React.FC = () => {
                 : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
             }`}
           >
-            画布 ({totalEditorMatches})
+            {t('search.tab_editor', 'Editor')} ({totalEditorMatches})
           </button>
           <button
             onClick={() => setActiveTab('db')}
@@ -341,14 +343,14 @@ export const SearchPanel: React.FC = () => {
         {!queryTrimmed ? (
           <div className="h-44 flex flex-col items-center justify-center text-slate-400 text-center px-4">
             <Search className="w-8 h-8 text-slate-300 mb-2" />
-            <p className="text-xs font-medium text-slate-500">多模态化学检索中心</p>
+            <p className="text-xs font-medium text-slate-500">{t('search.title', 'Chemical Multi-Modal Search')}</p>
             <p className="text-[11px] text-slate-400 mt-1">
-              支持原子/键图元、SQLite 知识库索引与 LanceDB 向量相似度查询
+              {t('search.subtitle', 'Search elements, bonds, SQLite indexed documents, and LanceDB vectors')}
             </p>
           </div>
         ) : totalMatches === 0 && !isSearchingDb && !isSearchingVector ? (
           <div className="h-40 flex flex-col items-center justify-center text-slate-400 text-center px-4">
-            <p className="text-xs">未找到与 "{query}" 匹配的结果</p>
+            <p className="text-xs">{t('search.no_matches', 'No matching results found')} {query ? `"${query}"` : ''}</p>
           </div>
         ) : (
           <div className="space-y-1">
@@ -366,7 +368,7 @@ export const SearchPanel: React.FC = () => {
                       <ChevronDown className="w-3.5 h-3.5" />
                     )}
                     <Circle className="w-3 h-3 text-sky-600 fill-sky-200" />
-                    匹配原子 (Atoms)
+                    {t('search.matched_atoms', 'Matched Atoms')}
                   </span>
                   <span className="text-[10px] bg-sky-100 text-sky-700 px-1.5 py-0.2 rounded font-mono font-semibold">
                     {matchedAtoms.length}
@@ -397,7 +399,7 @@ export const SearchPanel: React.FC = () => {
                           <button
                             onClick={() => handleReplaceAtom(atom.id)}
                             className="opacity-0 group-hover:opacity-100 px-1.5 py-0.5 rounded text-[10px] bg-white border border-slate-200 hover:bg-sky-50 text-sky-600 transition-all"
-                            title="替换此原子"
+                            title={t('search.replace_this', 'Replace this atom')}
                           >
                             <Check className="w-3 h-3" />
                           </button>
@@ -406,7 +408,7 @@ export const SearchPanel: React.FC = () => {
                     ))}
                     {matchedAtoms.length > 100 && (
                       <div className="text-[10px] text-slate-400 pl-2 py-1 italic">
-                        仅展示前 100 条匹配原子（共 {matchedAtoms.length} 条），以确保超大分子流畅响应
+                        Showing first 100 matched atoms ({matchedAtoms.length} total)
                       </div>
                     )}
                   </div>
@@ -428,7 +430,7 @@ export const SearchPanel: React.FC = () => {
                       <ChevronDown className="w-3.5 h-3.5" />
                     )}
                     <Link className="w-3 h-3 text-emerald-600" />
-                    匹配化学键 (Bonds)
+                    {t('search.matched_bonds', 'Matched Bonds')}
                   </span>
                   <span className="text-[10px] bg-emerald-100 text-emerald-700 px-1.5 py-0.2 rounded font-mono font-semibold">
                     {matchedBonds.length}
@@ -448,14 +450,14 @@ export const SearchPanel: React.FC = () => {
                           </span>
                           <span className="text-[10px] text-slate-400 font-mono">#{bond.id}</span>
                           <span className="text-[10px] text-slate-500">
-                            (原子 #{bond.source} → #{bond.target})
+                            (Atom #{bond.source} → #{bond.target})
                           </span>
                         </div>
                       </div>
                     ))}
                     {matchedBonds.length > 100 && (
                       <div className="text-[10px] text-slate-400 pl-2 py-1 italic">
-                        仅展示前 100 条匹配化学键（共 {matchedBonds.length} 条），以确保超大分子流畅响应
+                        Showing first 100 matched bonds ({matchedBonds.length} total)
                       </div>
                     )}
                   </div>
@@ -477,7 +479,7 @@ export const SearchPanel: React.FC = () => {
                       <ChevronDown className="w-3.5 h-3.5" />
                     )}
                     <FileCode className="w-3 h-3 text-sky-600" />
-                    当前打开标签 (Active Tabs)
+                    {t('search.active_tabs', 'Active Tabs')}
                   </span>
                   <span className="text-[10px] bg-slate-100 text-slate-700 px-1.5 py-0.2 rounded font-mono font-semibold">
                     {matchedDocs.length}
@@ -524,7 +526,7 @@ export const SearchPanel: React.FC = () => {
                       <ChevronDown className="w-3.5 h-3.5" />
                     )}
                     <Database className="w-3 h-3 text-amber-600" />
-                    SQLite 知识库索引 (Indexed Documents)
+                    {t('search.sqlite_index', 'SQLite Indexed Documents')}
                   </span>
                   <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded font-mono font-semibold">
                     {dbResults.length}
@@ -559,7 +561,7 @@ export const SearchPanel: React.FC = () => {
                           {item.molecular_weight && (
                             <span>{item.molecular_weight.toFixed(2)} g/mol</span>
                           )}
-                          <span>({item.atom_count} 原 / {item.bond_count} 键)</span>
+                          <span>({item.atom_count} atoms / {item.bond_count} bonds)</span>
                         </div>
 
                         {item.smiles && (
@@ -588,7 +590,7 @@ export const SearchPanel: React.FC = () => {
                       <ChevronDown className="w-3.5 h-3.5" />
                     )}
                     <Sparkles className="w-3 h-3 text-purple-600" />
-                    LanceDB 向量相似度检索 (Vector AI)
+                    {t('search.vector_ai', 'LanceDB Vector Similarity (Vector AI)')}
                   </span>
                   <span className="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.2 rounded font-mono font-semibold">
                     {vectorHits.length}
@@ -607,11 +609,11 @@ export const SearchPanel: React.FC = () => {
                           <div className="flex items-center gap-1.5 truncate">
                             <Sparkles className="w-3.5 h-3.5 text-purple-600 shrink-0" />
                             <span className="font-semibold text-slate-800 truncate">
-                              {hit.title || hit.formula || '结构命中'}
+                              {hit.title || hit.formula || 'Structure Hit'}
                             </span>
                           </div>
                           <span className="text-[9px] font-mono text-purple-600 bg-purple-50 px-1 py-0.2 rounded border border-purple-200">
-                            距离: {hit.distance.toFixed(3)}
+                            {t('search.distance', 'Distance: {dist}', { dist: hit.distance.toFixed(3) })}
                           </span>
                         </div>
 

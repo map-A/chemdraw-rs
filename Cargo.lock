@@ -710,22 +710,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "chemdraw-plugin-api"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
 name = "chemdraw-plugin-helm-monomer"
 version = "0.1.0"
 dependencies = [
  "chemdraw-core",
  "serde",
  "serde_json",
-]
-
-[[package]]
-name = "chemdraw-plugin-plugins"
-version = "0.1.0"
-dependencies = [
- "chemdraw-core",
- "serde",
- "serde_json",
- "zip",
 ]
 
 [[package]]
@@ -773,8 +772,8 @@ dependencies = [
  "bytemuck",
  "chemdraw-core",
  "chemdraw-formats",
+ "chemdraw-plugin-api",
  "chemdraw-plugin-helm-monomer",
- "chemdraw-plugin-plugins",
  "chemdraw-plugin-spectroscopy",
  "chemdraw-plugin-stoichiometry",
  "chemdraw-plugin-structure-analysis",

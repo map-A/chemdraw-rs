@@ -129,15 +129,18 @@ const COMPONENTS: Record<string, React.FC<IDockviewPanelProps>> = {
 };
 
 // Auto-register dynamically discovered feature views from plugins
-for (const [featId, FeatComp] of Object.entries(featureRegistry.getAllPanels())) {
-  if (!COMPONENTS[featId]) {
-    COMPONENTS[featId] = (props: IDockviewPanelProps) => (
-      <div className="w-full h-full overflow-hidden bg-white">
-        <FeatComp {...props} />
-      </div>
-    );
+const registerDynamicComponents = () => {
+  for (const [featId, FeatComp] of Object.entries(featureRegistry.getAllPanels())) {
+    if (!COMPONENTS[featId]) {
+      COMPONENTS[featId] = (props: IDockviewPanelProps) => (
+        <div className="w-full h-full overflow-hidden bg-white">
+          <FeatComp {...props} />
+        </div>
+      );
+    }
   }
-}
+};
+registerDynamicComponents();
 
 export const DockingHost: React.FC = () => {
   const apiRef = useRef<DockviewApi | null>(null);
@@ -201,24 +204,19 @@ export const DockingHost: React.FC = () => {
       });
     }
 
-    // ChemScript Bottom Panel - Only available if plugin is installed from Plugin Center
-    if (pluginRegistry.isPluginInstalled('chemdraw.plugin.chemscript') && !api.getPanel('chemscript_1')) {
-      api.addPanel({
-        id: 'chemscript_1',
-        component: 'chemscript',
-        title: '🐍 Python ChemScript',
-        position: { referencePanel: base, direction: 'within' },
-      });
-    }
-
-    // DFT Monitor Bottom Panel - Only available if plugin is installed from Plugin Center
-    if (pluginRegistry.isPluginInstalled('chemdraw.plugin.dft_monitor') && !api.getPanel('dft_1')) {
-      api.addPanel({
-        id: 'dft_1',
-        component: 'dft_monitor',
-        title: '⚛ DFT 计算监控 (DFT Monitor)',
-        position: { referencePanel: base, direction: 'within' },
-      });
+    // Dynamically query installed bottom-panel plugins and ensure they have tabs
+    registerDynamicComponents();
+    for (const plugin of pluginRegistry.getInstalledPlugins()) {
+      const slot = plugin.slot || plugin.slotConfig?.slot;
+      const compId = plugin.slotConfig?.id;
+      if (slot === 'bottom-panel' && compId && !api.getPanel(`${compId}_1`)) {
+        api.addPanel({
+          id: `${compId}_1`,
+          component: compId,
+          title: plugin.slotConfig?.title || plugin.name,
+          position: { referencePanel: base, direction: 'within' },
+        });
+      }
     }
 
     if (activeTabId) {
@@ -457,20 +455,25 @@ export const DockingHost: React.FC = () => {
         case 'terminal':
           openBottomGroup('terminal_1');
           break;
-        case 'chemscript':
-          if (pluginRegistry.isPluginInstalled('chemdraw.plugin.chemscript')) {
-            openBottomGroup('chemscript_1');
+        default: {
+          // Dynamic bottom-panel / drawer handler
+          const matchPlugin = pluginRegistry.getInstalledPlugins().find(
+            p => p.slotConfig?.id === target || p.id === target || p.id === `chemdraw.plugin.${target}`
+          );
+          if (matchPlugin) {
+            const compId = matchPlugin.slotConfig?.id || target;
+            openBottomGroup(`${compId}_1`);
           } else {
-            window.dispatchEvent(new CustomEvent('chemdraw-open-plugin-manager', { detail: 'chemdraw.plugin.chemscript' }));
+            // Check if available in marketplace
+            const inMarket = pluginRegistry.getMarketplacePlugins().find(
+              p => p.manifest?.slotConfig?.id === target || p.id === target || p.id === `chemdraw.plugin.${target}`
+            );
+            if (inMarket) {
+              window.dispatchEvent(new CustomEvent('chemdraw-open-plugin-manager', { detail: inMarket.id }));
+            }
           }
           break;
-        case 'dft':
-          if (pluginRegistry.isPluginInstalled('chemdraw.plugin.dft_monitor')) {
-            openBottomGroup('dft_1');
-          } else {
-            window.dispatchEvent(new CustomEvent('chemdraw-open-plugin-manager', { detail: 'chemdraw.plugin.dft_monitor' }));
-          }
-          break;
+        }
       }
     };
 
@@ -489,11 +492,16 @@ export const DockingHost: React.FC = () => {
     const handlePluginChanged = () => {
       const api = apiRef.current;
       if (!api) return;
-      if (!pluginRegistry.isPluginInstalled('chemdraw.plugin.chemscript')) {
-        api.getPanel('chemscript_1')?.api.close();
-      }
-      if (!pluginRegistry.isPluginInstalled('chemdraw.plugin.dft_monitor')) {
-        api.getPanel('dft_1')?.api.close();
+      const installedPanelIds = new Set(
+        pluginRegistry
+          .getInstalledPlugins()
+          .filter(p => (p.slot || p.slotConfig?.slot) === 'bottom-panel')
+          .map(p => `${p.slotConfig?.id}_1`)
+      );
+      for (const p of api.panels) {
+        if (p.id.endsWith('_1') && p.id !== 'terminal_1' && p.id !== 'nmr_1' && !installedPanelIds.has(p.id)) {
+          p.api.close();
+        }
       }
     };
 

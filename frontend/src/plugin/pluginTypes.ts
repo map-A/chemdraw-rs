@@ -15,6 +15,13 @@ export interface PluginSlotContribution {
   entry?: string;
 }
 
+export interface LocalizationContribution {
+  locale: string;
+  name: string;
+  translations?: Record<string, string>;
+  path?: string;
+}
+
 export interface ChemdrawPluginManifest {
   id: string;
   name: string;
@@ -42,6 +49,7 @@ export interface ChemdrawPluginManifest {
     overlays?: OverlayContribution[];
     templates?: TemplateContribution[];
     menus?: MenuContribution[];
+    localizations?: LocalizationContribution[];
   };
 }
 

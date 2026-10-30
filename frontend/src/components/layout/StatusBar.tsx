@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useDocumentStore } from '../../store';
 import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
+import { useTranslation } from '../../i18n';
 import { AlertCircle, Check } from 'lucide-react';
 
 interface StatusBarProps {
@@ -10,6 +11,7 @@ interface StatusBarProps {
 export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
   const store = useDocumentStore();
   const spec = useStructureAnalysisStore();
+  const { t } = useTranslation();
   const warnings = spec.report?.valence_warnings ?? [];
   const selectedCount = store.selectedAtomIds.size + store.selectedBondIds.size;
   const stats = spec.chemStats;
@@ -19,8 +21,8 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
     let timer: any = null;
     const handleSaved = (e: Event) => {
       const custom = e as CustomEvent<{ fileName?: string }>;
-      const name = custom.detail?.fileName || '画稿';
-      setSavedMessage(`已保存: ${name}`);
+      const name = custom.detail?.fileName || t('app.name', '画稿');
+      setSavedMessage(`${t('action.save', '已保存')}: ${name}`);
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => setSavedMessage(null), 3000);
     };
@@ -29,7 +31,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
       window.removeEventListener('chemdraw-file-saved', handleSaved);
       if (timer) clearTimeout(timer);
     };
-  }, []);
+  }, [t]);
 
   return (
     <div className="h-6 bg-sky-700 text-zinc-100 flex items-center justify-between px-3 select-none text-[11px] font-sans font-medium z-20">
@@ -73,7 +75,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
           )}
           {stats.is_selection && (
             <span className="text-[10px] bg-sky-600/80 text-white px-1 rounded font-sans">
-              选区
+              {t('action.selection', '选区')}
             </span>
           )}
         </div>
@@ -97,20 +99,20 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
           onClick={() => store.resetToSelectTool()}
           title={
             store.activeTool === 'template' && store.activeTemplate
-              ? `当前正处于图元置入模式：${store.activeTemplate.name}，请在画布上点击要放置的位置 (按 Esc 或点击回到选择)`
+              ? `${t('tool.template_active', '当前正处于图元置入模式')}：${store.activeTemplate.name}`
               : store.activeTool === 'marquee' || store.activeTool === 'lasso'
-              ? '当前处于默认选择模式'
-              : `当前激活工具：${store.activeTool} (按 Esc 或点击回到选择)`
+              ? t('tool.default_selection', '当前处于默认选择模式')
+              : `${t('tool.active', '当前激活工具')}：${store.activeTool}`
           }
         >
           Tool:{' '}
           {store.activeTool === 'template' && store.activeTemplate
-            ? `图元: ${store.activeTemplate.name.split(' (')[0]} (点击画布置入 · Esc退出)`
+            ? `Template: ${store.activeTemplate.name.split(' (')[0]}`
             : store.activeTool === 'marquee'
-            ? '选择 (Marquee)'
+            ? 'Marquee'
             : store.activeTool === 'lasso'
-            ? '套索选择 (Lasso)'
-            : `${store.activeTool.replace('_', ' ')} (Esc退出)`}
+            ? 'Lasso'
+            : `${store.activeTool.replace('_', ' ')}`}
         </div>
         <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
           Zoom: {(store.zoom * 100).toFixed(0)}%

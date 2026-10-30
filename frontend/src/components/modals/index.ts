@@ -6,3 +6,4 @@ export * from './CustomZoomModal';
 export * from './AnalysisWindowModal';
 export * from './ChemicalPropertiesModal';
 export * from './InfoWindowModal';
+export * from './PluginManagerModal';

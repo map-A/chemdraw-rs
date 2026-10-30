@@ -1,0 +1,32 @@
+{
+  "name": "chemdraw-chemscript",
+  "version": "1.0.0",
+  "description": "ChemDraw-RS Standalone Python ChemScript Plugin with Pyodide / JS Chemical REPL Runtime",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "scripts": {
+    "build": "bash ./build.sh",
+    "pack": "bash ./build.sh"
+  },
+  "keywords": [
+    "chemdraw",
+    "plugin",
+    "chemscript",
+    "python",
+    "pyodide",
+    "chemistry",
+    "scripting"
+  ],
+  "author": "ChemDraw-RS Official",
+  "license": "MIT",
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0",
+    "lucide-react": "^0.344.0 || ^1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3"
+  }
+}

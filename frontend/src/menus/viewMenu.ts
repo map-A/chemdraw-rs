@@ -5,10 +5,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   // Guides & Rulers Submenu
   {
     slot: 'View',
-    path: ['辅助线与标尺 (Guides & Rulers)'],
+    path: ['Guides & Rulers (辅助线与标尺)'],
     id: 'view.toggle_crosshair',
     commandId: 'view.toggle_crosshair',
-    label: '十 显示/隐藏精准绘图十字线 (Crosshair)',
+    label: '十 Crosshair (十字线)',
     shortcut: 'Alt+CmdOrCtrl+X',
     order: 1,
     action: () => {
@@ -17,10 +17,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['辅助线与标尺 (Guides & Rulers)'],
+    path: ['Guides & Rulers (辅助线与标尺)'],
     id: 'view.toggle_rulers',
     commandId: 'view.toggle_rulers',
-    label: '📏 显示/隐藏物理尺寸标尺 (Rulers)',
+    label: '📏 Rulers (标尺)',
     shortcut: 'Alt+CmdOrCtrl+R',
     order: 2,
     action: () => {
@@ -29,7 +29,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['辅助线与标尺 (Guides & Rulers)'],
+    path: ['Guides & Rulers (辅助线与标尺)'],
     id: 'view.toggle_grid',
     commandId: 'view.toggle_grid',
     label: '📐 显示/隐藏 CAD 背景网格 (Grid)',
@@ -41,7 +41,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['辅助线与标尺 (Guides & Rulers)'],
+    path: ['Guides & Rulers (辅助线与标尺)'],
     id: 'view_sep_guides',
     label: '',
     type: 'separator',
@@ -49,7 +49,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['辅助线与标尺 (Guides & Rulers)'],
+    path: ['Guides & Rulers (辅助线与标尺)'],
     id: 'view.snap_to_grid',
     commandId: 'view.snap_to_grid',
     label: '🧲 吸附到背景网格 (Snap to Grid)',
@@ -60,7 +60,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['辅助线与标尺 (Guides & Rulers)'],
+    path: ['Guides & Rulers (辅助线与标尺)'],
     id: 'view.snap_to_guide',
     commandId: 'view.snap_to_guide',
     label: '🧲 吸附到化学辅助参考线',
@@ -70,7 +70,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   // Zoom Submenu
   {
     slot: 'View',
-    path: ['缩放 (Zoom)'],
+    path: ['Zoom (缩放)'],
     id: 'view.actual_size',
     commandId: 'view.actual_size',
     label: '1:1 实际物理尺寸 100% (Actual Size)',
@@ -82,7 +82,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['缩放 (Zoom)'],
+    path: ['Zoom (缩放)'],
     id: 'view.fit_screen',
     commandId: 'view.fit_screen',
     label: '🖼️ 适应屏幕大小 (Show Document)',
@@ -94,7 +94,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['缩放 (Zoom)'],
+    path: ['Zoom (缩放)'],
     id: 'view.zoom_in',
     commandId: 'view.zoom_in',
     label: '🔍 放大视口 (Magnify)',
@@ -110,7 +110,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['缩放 (Zoom)'],
+    path: ['Zoom (缩放)'],
     id: 'view.zoom_out',
     commandId: 'view.zoom_out',
     label: '🔍 缩小视口 (Reduce)',
@@ -126,7 +126,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['缩放 (Zoom)'],
+    path: ['Zoom (缩放)'],
     id: 'view_sep_zoom',
     label: '',
     type: 'separator',
@@ -134,7 +134,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['缩放 (Zoom)'],
+    path: ['Zoom (缩放)'],
     id: 'view.zoom_25',
     commandId: 'view.zoom_25',
     label: '25%',
@@ -145,7 +145,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['缩放 (Zoom)'],
+    path: ['Zoom (缩放)'],
     id: 'view.zoom_50',
     commandId: 'view.zoom_50',
     label: '50%',
@@ -156,7 +156,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['缩放 (Zoom)'],
+    path: ['Zoom (缩放)'],
     id: 'view.zoom_100',
     commandId: 'view.zoom_100',
     label: '100%',
@@ -167,7 +167,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['缩放 (Zoom)'],
+    path: ['Zoom (缩放)'],
     id: 'view.zoom_200',
     commandId: 'view.zoom_200',
     label: '200%',
@@ -178,7 +178,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['缩放 (Zoom)'],
+    path: ['Zoom (缩放)'],
     id: 'view.custom_zoom',
     commandId: 'view.custom_zoom',
     label: '自定义缩放比例 (Other...)...',

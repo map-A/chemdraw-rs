@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useDocumentStore } from '../../store';
+import { useTranslation } from '../../i18n';
 import {
   X,
   Settings,
@@ -11,12 +12,14 @@ import {
   Check,
   RotateCcw,
   Search,
+  Globe,
 } from 'lucide-react';
 
 type SettingsTab = 'general' | 'rendering' | 'chemistry' | 'typography' | 'shortcuts';
 
 export const SettingsModal: React.FC = () => {
   const store = useDocumentStore();
+  const { locale, setLocale, availableLocales, t } = useTranslation();
   const [activeTab, setActiveTab] = useState<SettingsTab>('general');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -222,6 +225,38 @@ export const SettingsModal: React.FC = () => {
             {/* 1. General Tab */}
             {activeTab === 'general' && (
               <div className="space-y-4">
+                {/* Language Switcher */}
+                <div>
+                  <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5 text-sky-600" />
+                    <span>{t('settings.language', '界面显示语言 (Display Language)')}</span>
+                  </h3>
+                  <p className="text-[11px] text-slate-500 mb-2">
+                    {t('settings.language_desc', '选择 ChemDraw-RS 界面呈现的语言。更改将实时生效于界面与菜单。')}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {availableLocales.map((loc) => (
+                      <button
+                        key={loc.locale}
+                        onClick={() => setLocale(loc.locale)}
+                        className={`p-2.5 rounded-lg border text-left flex items-center justify-between transition-all cursor-pointer ${
+                          locale === loc.locale
+                            ? 'border-sky-500 bg-sky-50/60 text-sky-900 ring-1 ring-sky-500 font-semibold'
+                            : 'border-slate-200 hover:border-slate-300 text-slate-700 bg-white'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-base">{loc.locale === 'zh-CN' ? '🇨🇳' : '🇺🇸'}</span>
+                          <span className="text-xs">{loc.name}</span>
+                        </div>
+                        {locale === loc.locale && <Check className="w-4 h-4 text-sky-600" />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <hr className="border-slate-100" />
+
                 <div>
                   <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
                     工作区外观与界面主题

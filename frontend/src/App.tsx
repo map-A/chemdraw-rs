@@ -10,6 +10,7 @@ import { SettingsModal } from './components/modals/SettingsModal';
 import { HelpCenterModal } from './components/modals/HelpCenterModal';
 import { AboutModal } from './components/modals/AboutModal';
 import { ShortcutsModal } from './components/modals/ShortcutsModal';
+import { PluginManagerModal } from './components/modals/PluginManagerModal';
 import { useNativeMenuBridge } from './plugin/nativeMenuBridge';
 import { useToolboxStore, type ActivityTab } from './store/toolboxStore';
 import { documentStore } from './store';
@@ -160,6 +161,7 @@ export function App() {
       <HelpCenterModal />
       <AboutModal />
       <ShortcutsModal />
+      <PluginManagerModal />
 
       {/* Dynamically Loaded Feature Plugin Modals */}
       {Object.entries(featureRegistry.getAllModals()).map(([key, ModalComp]) => (

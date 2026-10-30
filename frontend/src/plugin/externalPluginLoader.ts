@@ -1,6 +1,7 @@
 import type { FeatureModule } from './featureRegistry';
 import { featureRegistry } from './featureRegistry';
 import type { ChemdrawPluginManifest } from './pluginTypes';
+import { i18nManager } from '../i18n';
 
 // Vite lazy module loaders (code-split chunks, only fetched and evaluated on demand when plugin is installed or activated)
 const standaloneLoaders = import.meta.glob<FeatureModule>(
@@ -31,6 +32,13 @@ class ExternalPluginLoader {
 
       // Register views, modals, and toolbars into featureRegistry
       featureRegistry.registerPluginModule(module);
+
+      // Register localizations if plugin contributes language packs
+      if (manifest.contributes?.localizations) {
+        for (const loc of manifest.contributes.localizations) {
+          i18nManager.registerLanguagePack(loc);
+        }
+      }
 
       return true;
     } catch (err) {

@@ -5,10 +5,10 @@ export const OBJECT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   // Alignment Submenu
   {
     slot: 'Object',
-    path: ['对齐 (Align)'],
+    path: ['Align (对齐)'],
     id: 'object.align_left',
     commandId: 'object.align_left',
-    label: '⬅️ 左对齐 (Align Left)',
+    label: '⬅️ Align Left (左对齐)',
     order: 10,
     action: () => {
       documentStore.alignSelected('left');
@@ -16,10 +16,10 @@ export const OBJECT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Object',
-    path: ['对齐 (Align)'],
+    path: ['Align (对齐)'],
     id: 'object.align_right',
     commandId: 'object.align_right',
-    label: '➡️ 右对齐 (Align Right)',
+    label: '➡️ Align Right (右对齐)',
     order: 11,
     action: () => {
       documentStore.alignSelected('right');
@@ -27,10 +27,10 @@ export const OBJECT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Object',
-    path: ['对齐 (Align)'],
+    path: ['Align (对齐)'],
     id: 'object.align_top',
     commandId: 'object.align_top',
-    label: '⬆️ 顶端对齐 (Align Top)',
+    label: '⬆️ Align Top (顶端对齐)',
     order: 12,
     action: () => {
       documentStore.alignSelected('top');
@@ -38,10 +38,10 @@ export const OBJECT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Object',
-    path: ['对齐 (Align)'],
+    path: ['Align (对齐)'],
     id: 'object.align_bottom',
     commandId: 'object.align_bottom',
-    label: '⬇️ 底端对齐 (Align Bottom)',
+    label: '⬇️ Align Bottom (底端对齐)',
     order: 13,
     action: () => {
       documentStore.alignSelected('bottom');
@@ -49,7 +49,7 @@ export const OBJECT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Object',
-    path: ['对齐 (Align)'],
+    path: ['Align (对齐)'],
     id: 'object.align_center_x',
     commandId: 'object.align_center_x',
     label: '↔️ 水平居中 (Center X)',
@@ -60,7 +60,7 @@ export const OBJECT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Object',
-    path: ['对齐 (Align)'],
+    path: ['Align (对齐)'],
     id: 'object.align_center_y',
     commandId: 'object.align_center_y',
     label: '↕️ 垂直居中 (Center Y)',
@@ -73,7 +73,7 @@ export const OBJECT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   // Distribution Submenu
   {
     slot: 'Object',
-    path: ['分布 (Distribute)'],
+    path: ['Distribute (分布)'],
     id: 'object.distribute_h',
     commandId: 'object.distribute_h',
     label: '⬌ 水平等距分布 (Distribute Horizontally)',
@@ -84,7 +84,7 @@ export const OBJECT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Object',
-    path: ['分布 (Distribute)'],
+    path: ['Distribute (分布)'],
     id: 'object.distribute_v',
     commandId: 'object.distribute_v',
     label: '⬍ 垂直等距分布 (Distribute Vertically)',
@@ -140,7 +140,7 @@ export const OBJECT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     path: ['几何变换 (Transform)'],
     id: 'object.flip_h',
     commandId: 'object.flip_h',
-    label: '🪞 水平镜像翻转 (Flip Horizontal)',
+    label: '🪞 Flip Horizontally (水平翻转)',
     order: 40,
     action: () => {
       documentStore.flipSelected(true);
@@ -151,7 +151,7 @@ export const OBJECT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     path: ['几何变换 (Transform)'],
     id: 'object.flip_v',
     commandId: 'object.flip_v',
-    label: '🪞 垂直镜像翻转 (Flip Vertical)',
+    label: '🪞 Flip Vertically (垂直翻转)',
     order: 41,
     action: () => {
       documentStore.flipSelected(false);

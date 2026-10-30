@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { t } from '../../i18n';
 import type { ElementSymbol, BondType, Atom, Bond } from '../../types/chem';
 import type { DocumentManager } from '../../store/documentStore';
 
@@ -59,8 +60,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
       {targetAtomId && (
         <>
           <div className="px-3 py-1 font-bold text-slate-400 border-b border-slate-100 text-[10px] flex items-center justify-between">
-            <span>Atom #{targetAtomId} ({targetAtom?.element || 'C'})</span>
-            <span className="text-slate-400 font-mono text-[9px]">/ 属性</span>
+            <span>{t('context.atom_header', 'Atom #{id} ({element})', { id: targetAtomId, element: targetAtom?.element || 'C' })}</span>
           </div>
 
           <button
@@ -72,7 +72,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
               onClose();
             }}
           >
-            <span>Atom Properties... (原子微观属性)</span>
+            <span>{t('context.atom_properties', 'Atom Properties...')}</span>
             <span className="text-slate-400 text-[10px]">/</span>
           </button>
 
@@ -84,7 +84,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
             onMouseEnter={() => setActiveSubmenu('substituents')}
           >
             <div className="px-3 py-1.5 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-between cursor-pointer">
-              <span>Substituents (取代基位点)</span>
+              <span>{t('context.substituents', 'Substituents')}</span>
               <span className="text-slate-400 text-[10px]">▶</span>
             </div>
             {activeSubmenu === 'substituents' && (
@@ -93,7 +93,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateAtom({ substituents: null, free_sites: null })}
                 >
-                  Unspecified (未指定)
+                  {t('context.unspecified', 'Unspecified')}
                 </button>
                 <div className="border-t border-slate-100 my-0.5" />
                 {[0, 1, 2, 3, 4].map((n) => (
@@ -102,7 +102,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
                     className="w-full px-3 py-1 text-left hover:bg-slate-100 flex justify-between"
                     onClick={() => handleUpdateAtom({ substituents: 'FreeSites', free_sites: n })}
                   >
-                    <span>Free Sites: {n}</span>
+                    <span>{t('context.free_sites', 'Free Sites: {n}', { n })}</span>
                     <span className="text-slate-400 font-mono text-[10px]">s{n}</span>
                   </button>
                 ))}
@@ -113,7 +113,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
                     className="w-full px-3 py-1 text-left hover:bg-slate-100"
                     onClick={() => handleUpdateAtom({ substituents: 'UpTo', free_sites: n })}
                   >
-                    Up To: {n}
+                    {t('context.up_to', 'Up To: {n}', { n })}
                   </button>
                 ))}
                 <div className="border-t border-slate-100 my-0.5" />
@@ -123,7 +123,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
                     className="w-full px-3 py-1 text-left hover:bg-slate-100"
                     onClick={() => handleUpdateAtom({ substituents: 'Exactly', free_sites: n })}
                   >
-                    Exactly: {n}
+                    {t('context.exactly', 'Exactly: {n}', { n })}
                   </button>
                 ))}
               </div>
@@ -136,7 +136,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
             onMouseEnter={() => setActiveSubmenu('ring_bond')}
           >
             <div className="px-3 py-1.5 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-between cursor-pointer">
-              <span>Ring Bond Count (环键数量)</span>
+              <span>{t('context.ring_bond_count', 'Ring Bond Count')}</span>
               <span className="text-slate-400 text-[10px]">▶</span>
             </div>
             {activeSubmenu === 'ring_bond' && (
@@ -145,37 +145,37 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateAtom({ ring_bond_count: 'Any' })}
                 >
-                  Any (任意)
+                  {t('context.any', 'Any')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateAtom({ ring_bond_count: 'NoRingBonds' })}
                 >
-                  No Ring Bonds (开链脂肪)
+                  {t('context.no_ring_bonds', 'No Ring Bonds')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateAtom({ ring_bond_count: 'AsDrawn' })}
                 >
-                  As Drawn (如所绘制)
+                  {t('context.as_drawn', 'As Drawn')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateAtom({ ring_bond_count: 'SimpleRing' })}
                 >
-                  Simple Ring (独立单环)
+                  {t('context.simple_ring', 'Simple Ring')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateAtom({ ring_bond_count: 'Fusion' })}
                 >
-                  Fusion (稠环接合点)
+                  {t('context.fusion', 'Fusion')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateAtom({ ring_bond_count: 'Spiro' })}
                 >
-                  Spiro or Higher (螺环点)
+                  {t('context.spiro', 'Spiro or Higher')}
                 </button>
               </div>
             )}
@@ -187,7 +187,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
             onMouseEnter={() => setActiveSubmenu('implicit_h')}
           >
             <div className="px-3 py-1.5 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-between cursor-pointer">
-              <span>Implicit Hydrogens (隐式氢)</span>
+              <span>{t('context.implicit_hydrogens', 'Implicit Hydrogens')}</span>
               <span className="text-slate-400 text-[10px]">▶</span>
             </div>
             {activeSubmenu === 'implicit_h' && (
@@ -196,13 +196,13 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateAtom({ implicit_hydrogens: 'allowed' })}
                 >
-                  Allowed (允许填氢)
+                  {t('context.allowed', 'Allowed')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateAtom({ implicit_hydrogens: 'not_allowed' })}
                 >
-                  Not Allowed (禁止隐式氢)
+                  {t('context.not_allowed', 'Not Allowed')}
                 </button>
               </div>
             )}
@@ -214,7 +214,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
             onMouseEnter={() => setActiveSubmenu('enhanced_stereo')}
           >
             <div className="px-3 py-1.5 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-between cursor-pointer">
-              <span>Enhanced Stereo (扩展手性)</span>
+              <span>{t('context.enhanced_stereo', 'Enhanced Stereo')}</span>
               <span className="text-slate-400 text-[10px]">▶</span>
             </div>
             {activeSubmenu === 'enhanced_stereo' && (
@@ -223,27 +223,27 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateAtom({ enhanced_stereo: null, stereo_group: null })}
                 >
-                  Clear All (清除手性标记)
+                  {t('context.clear_stereo', 'Clear All')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100 flex justify-between"
                   onClick={() => handleUpdateAtom({ enhanced_stereo: 'Absolute', stereo_group: null })}
                 >
-                  <span>Mark as Absolute</span>
+                  <span>{t('context.mark_absolute', 'Mark as Absolute')}</span>
                   <span className="font-mono text-slate-400 text-[10px]">(abs)</span>
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100 flex justify-between"
                   onClick={() => handleUpdateAtom({ enhanced_stereo: 'OR', stereo_group: 1 })}
                 >
-                  <span>Create Or Group</span>
+                  <span>{t('context.create_or_group', 'Create Or Group')}</span>
                   <span className="font-mono text-slate-400 text-[10px]">or1</span>
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100 flex justify-between"
                   onClick={() => handleUpdateAtom({ enhanced_stereo: 'AND', stereo_group: 1 })}
                 >
-                  <span>Create And Group</span>
+                  <span>{t('context.create_and_group', 'Create And Group')}</span>
                   <span className="font-mono text-slate-400 text-[10px]">&1</span>
                 </button>
               </div>
@@ -256,21 +256,21 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
             onMouseEnter={() => setActiveSubmenu('generic_label')}
           >
             <div className="px-3 py-1.5 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-between cursor-pointer">
-              <span>Generic Query (通配符基团)</span>
+              <span>{t('context.generic_query', 'Generic Query')}</span>
               <span className="text-slate-400 text-[10px]">▶</span>
             </div>
             {activeSubmenu === 'generic_label' && (
               <div className="absolute left-full top-0 ml-0.5 bg-white border border-slate-200 rounded-md shadow-xl py-1 min-w-[160px] z-50">
                 {[
-                  { sym: 'A', desc: 'Any non-hydrogen (非氢原子)' },
-                  { sym: 'Q', desc: 'Any heteroatom (杂原子)' },
-                  { sym: 'M', desc: 'Any metal (金属元素)' },
-                  { sym: 'X', desc: 'Any halogen (卤素 F/Cl/Br/I)' },
-                  { sym: 'Ar', desc: 'Aryl group (芳基)' },
-                  { sym: 'Cy', desc: 'Cycloalkyl (环烷基)' },
-                  { sym: 'Hal', desc: 'Halogen (卤素)' },
-                  { sym: 'Het', desc: 'Heteroaryl (杂芳基)' },
-                  { sym: 'Alk', desc: 'Alkyl (烷基)' },
+                  { sym: 'A', desc: 'Any non-hydrogen' },
+                  { sym: 'Q', desc: 'Any heteroatom' },
+                  { sym: 'M', desc: 'Any metal' },
+                  { sym: 'X', desc: 'Any halogen' },
+                  { sym: 'Ar', desc: 'Aryl group' },
+                  { sym: 'Cy', desc: 'Cycloalkyl' },
+                  { sym: 'Hal', desc: 'Halogen' },
+                  { sym: 'Het', desc: 'Heteroaryl' },
+                  { sym: 'Alk', desc: 'Alkyl' },
                 ].map(({ sym, desc }) => (
                   <button
                     key={sym}
@@ -291,7 +291,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
             onMouseEnter={() => setActiveSubmenu('change_elem')}
           >
             <div className="px-3 py-1.5 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-between cursor-pointer">
-              <span>Change Element (更改元素)</span>
+              <span>{t('context.change_element', 'Change Element')}</span>
               <span className="text-slate-400 text-[10px]">▶</span>
             </div>
             {activeSubmenu === 'change_elem' && (
@@ -314,14 +314,14 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
             className="w-full px-3 py-1 text-left hover:bg-slate-100 flex items-center justify-between"
             onClick={() => handleUpdateAtom({ charge: (targetAtom?.charge || 0) + 1 })}
           >
-            <span>Add Positive Charge (+)</span>
+            <span>{t('context.add_pos_charge', 'Add Positive Charge (+)')}</span>
             <span className="text-sky-600 font-bold">⊕</span>
           </button>
           <button
             className="w-full px-3 py-1 text-left hover:bg-slate-100 flex items-center justify-between"
             onClick={() => handleUpdateAtom({ charge: (targetAtom?.charge || 0) - 1 })}
           >
-            <span>Add Negative Charge (−)</span>
+            <span>{t('context.add_neg_charge', 'Add Negative Charge (−)')}</span>
             <span className="text-sky-600 font-bold">⊖</span>
           </button>
         </>
@@ -331,7 +331,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
       {targetBondId && (
         <>
           <div className="px-3 py-1 font-bold text-slate-400 border-b border-slate-100 text-[10px] flex items-center justify-between">
-            <span>Bond #{targetBondId} ({targetBond?.bond_type || 'Single'})</span>
+            <span>{t('context.bond_header', 'Bond #{id} ({type})', { id: targetBondId, type: targetBond?.bond_type || 'Single' })}</span>
           </div>
 
           <button
@@ -343,7 +343,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
               onClose();
             }}
           >
-            <span>Bond Properties... (化学键属性)</span>
+            <span>{t('context.bond_properties', 'Bond Properties...')}</span>
           </button>
 
           <div className="border-t border-slate-100 my-0.5" />
@@ -354,20 +354,20 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
             onMouseEnter={() => setActiveSubmenu('single_var')}
           >
             <div className="px-3 py-1.5 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-between cursor-pointer">
-              <span>Single Variations (单键变体)</span>
+              <span>{t('context.single_variations', 'Single Variations')}</span>
               <span className="text-slate-400 text-[10px]">▶</span>
             </div>
             {activeSubmenu === 'single_var' && (
               <div className="absolute left-full top-0 ml-0.5 bg-white border border-slate-200 rounded-md shadow-xl py-1 min-w-[150px] z-50">
                 {[
-                  { type: 'Single', label: 'Plain (标准实线单键)' },
-                  { type: 'HashedLine', label: 'Dashed (虚线单键)' },
-                  { type: 'Hash', label: 'Hashed Wedged (虚楔形键)' },
-                  { type: 'Bold', label: 'Bold (加粗实线键)' },
-                  { type: 'Wedge', label: 'Bold Wedged (实楔形键)' },
-                  { type: 'HollowWedge', label: 'Hollow Wedged (空心楔形)' },
-                  { type: 'Dative', label: 'Dative (配位键箭头)' },
-                  { type: 'Wavy', label: 'Wavy (波浪键 / 未知构型)' },
+                  { type: 'Single', label: 'Plain' },
+                  { type: 'HashedLine', label: 'Dashed' },
+                  { type: 'Hash', label: 'Hashed Wedged' },
+                  { type: 'Bold', label: 'Bold' },
+                  { type: 'Wedge', label: 'Bold Wedged' },
+                  { type: 'HollowWedge', label: 'Hollow Wedged' },
+                  { type: 'Dative', label: 'Dative' },
+                  { type: 'Wavy', label: 'Wavy' },
                 ].map(({ type, label }) => (
                   <button
                     key={type}
@@ -387,7 +387,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
             onMouseEnter={() => setActiveSubmenu('double_var')}
           >
             <div className="px-3 py-1.5 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-between cursor-pointer">
-              <span>Double Variations (双键变体)</span>
+              <span>{t('context.double_variations', 'Double Variations')}</span>
               <span className="text-slate-400 text-[10px]">▶</span>
             </div>
             {activeSubmenu === 'double_var' && (
@@ -396,13 +396,13 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ bond_type: 'Double' })}
                 >
-                  Plain Double (标准双键)
+                  Plain Double
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ bond_type: 'Aromatic' })}
                 >
-                  Aromatic (芳香共轭虚实双键)
+                  Aromatic
                 </button>
               </div>
             )}
@@ -414,7 +414,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
             onMouseEnter={() => setActiveSubmenu('multi_bond')}
           >
             <div className="px-3 py-1.5 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-between cursor-pointer">
-              <span>Multi-Bonds (多重键)</span>
+              <span>{t('context.multi_bonds', 'Multi-Bonds')}</span>
               <span className="text-slate-400 text-[10px]">▶</span>
             </div>
             {activeSubmenu === 'multi_bond' && (
@@ -423,13 +423,13 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ bond_type: 'Triple' })}
                 >
-                  Triple (标准三键)
+                  Triple
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ bond_type: 'Quadruple' })}
                 >
-                  Quadruple (金属四重键)
+                  Quadruple
                 </button>
               </div>
             )}
@@ -441,7 +441,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
             onMouseEnter={() => setActiveSubmenu('topology')}
           >
             <div className="px-3 py-1.5 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-between cursor-pointer">
-              <span>Topology (拓扑环境)</span>
+              <span>{t('context.topology', 'Topology')}</span>
               <span className="text-slate-400 text-[10px]">▶</span>
             </div>
             {activeSubmenu === 'topology' && (
@@ -450,25 +450,25 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ topology: 'Ring' })}
                 >
-                  In a Ring (必须在环内)
+                  {t('context.in_ring', 'In a Ring')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ topology: 'Chain' })}
                 >
-                  In a Chain (必须在开链)
+                  {t('context.in_chain', 'In a Chain')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ topology: 'Any' })}
                 >
-                  Ring or Chain (环或链均可)
+                  {t('context.ring_or_chain', 'Ring or Chain')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ topology: null })}
                 >
-                  Unspecified (未指定)
+                  {t('context.unspecified', 'Unspecified')}
                 </button>
               </div>
             )}
@@ -480,7 +480,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
             onMouseEnter={() => setActiveSubmenu('reaction_center')}
           >
             <div className="px-3 py-1.5 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-between cursor-pointer">
-              <span>Reaction Center (反应中心)</span>
+              <span>{t('context.reaction_center', 'Reaction Center')}</span>
               <span className="text-slate-400 text-[10px]">▶</span>
             </div>
             {activeSubmenu === 'reaction_center' && (
@@ -489,43 +489,43 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ reaction_center: 'Center' })}
                 >
-                  Center (属于反应中心)
+                  {t('context.center', 'Center')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ reaction_center: 'MakeOrBreak' })}
                 >
-                  Make/Break (断键或成键)
+                  {t('context.make_or_break', 'Make/Break')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ reaction_center: 'Change' })}
                 >
-                  Change (键级改变)
+                  {t('context.change', 'Change')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ reaction_center: 'MakeAndChange' })}
                 >
-                  Make & Change (成键且变级)
+                  {t('context.make_and_change', 'Make & Change')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ reaction_center: 'NotCenter' })}
                 >
-                  Not Center (非反应中心)
+                  {t('context.not_center', 'Not Center')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ reaction_center: 'NotModified' })}
                 >
-                  Not Modified (未修饰保持)
+                  {t('context.not_modified', 'Not Modified')}
                 </button>
                 <button
                   className="w-full px-3 py-1 text-left hover:bg-slate-100"
                   onClick={() => handleUpdateBond({ reaction_center: null })}
                 >
-                  Unspecified (未指定)
+                  {t('context.unspecified', 'Unspecified')}
                 </button>
               </div>
             )}
@@ -537,7 +537,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
       {!targetAtomId && !targetBondId && (
         <>
           <div className="px-3 py-1 font-bold text-slate-400 border-b border-slate-100 text-[10px]">
-            Canvas Actions (画卷结构操作)
+            {t('context.canvas_actions', 'Canvas Actions')}
           </div>
           <button
             className="w-full px-3 py-1.5 text-left hover:bg-slate-100 flex items-center justify-between"
@@ -547,7 +547,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
               onClose();
             }}
           >
-            <span>Clean Up Structure (2D 美化)</span>
+            <span>{t('context.cleanup', 'Clean Up Structure')}</span>
             <span className="text-slate-400 font-mono text-[10px]">⌘K</span>
           </button>
           <button
@@ -558,7 +558,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
               onClose();
             }}
           >
-            <span>Check Structure (化学校验)</span>
+            <span>{t('context.check_structure', 'Check Structure')}</span>
             <span className="text-slate-400 font-mono text-[10px]">⇧⌘K</span>
           </button>
           <button
@@ -568,7 +568,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
               onClose();
             }}
           >
-            <span>Name to Structure... (品名转结构)</span>
+            <span>{t('context.name_to_structure', 'Name to Structure...')}</span>
             <span className="text-slate-400 font-mono text-[10px]">⇧⌘N</span>
           </button>
           <button
@@ -578,7 +578,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
               onClose();
             }}
           >
-            <span>Select All (全选)</span>
+            <span>{t('context.select_all', 'Select All')}</span>
             <span className="text-slate-400 font-mono text-[10px]">⌘A</span>
           </button>
         </>
@@ -601,7 +601,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
               onClose();
             }}
           >
-            <span>Delete (删除)</span>
+            <span>{t('context.delete', 'Delete')}</span>
             <span className="font-mono text-[10px]">Del</span>
           </button>
         </>

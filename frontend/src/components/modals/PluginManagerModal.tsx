@@ -5,7 +5,7 @@ import {
   MARKETPLACE_PLUGINS,
   type MarketplacePluginItem,
 } from '@/plugin/pluginRegistry';
-import { unpackPluginFile, type UnpackedPlugin } from './zipPluginReader';
+import { unpackPluginFile, type UnpackedPlugin } from '@/plugin/zipPluginReader';
 import { generateSamplePeptidePluginZip, isTauri, syncMenuChecked } from '@/api';
 import {
   Puzzle,

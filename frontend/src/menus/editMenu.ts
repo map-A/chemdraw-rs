@@ -6,7 +6,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.undo',
     commandId: 'edit.undo',
-    label: '撤销 (Undo)',
+    label: 'Undo (撤销)',
     shortcut: 'CmdOrCtrl+Z',
     order: 10,
     action: () => {
@@ -17,7 +17,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.redo',
     commandId: 'edit.redo',
-    label: '重做 (Redo)',
+    label: 'Redo (重做)',
     shortcut: 'CmdOrCtrl+Shift+Z',
     order: 11,
     action: () => {
@@ -28,7 +28,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.repeat',
     commandId: 'edit.repeat',
-    label: '重复上一步操作 (Repeat Last Action)',
+    label: 'Repeat (重复上一步)',
     shortcut: 'CmdOrCtrl+Y',
     order: 12,
     action: () => {
@@ -46,7 +46,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.cut',
     commandId: 'edit.cut',
-    label: '剪切选区 (Cut)',
+    label: 'Cut (剪切)',
     shortcut: 'CmdOrCtrl+X',
     order: 20,
     action: () => {
@@ -57,7 +57,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.copy',
     commandId: 'edit.copy',
-    label: '复制选区 (Copy)',
+    label: 'Copy (复制)',
     shortcut: 'CmdOrCtrl+C',
     order: 21,
     action: () => {
@@ -68,7 +68,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.paste',
     commandId: 'edit.paste',
-    label: '粘贴 (Paste)',
+    label: 'Paste (粘贴)',
     shortcut: 'CmdOrCtrl+V',
     order: 22,
     action: () => {
@@ -213,7 +213,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   // Paste Special Submenu
   {
     slot: 'Edit',
-    path: ['特殊粘贴 (Paste Special)'],
+    path: ['Paste Special (特殊粘贴)'],
     id: 'edit.paste_smiles',
     commandId: 'edit.paste_smiles',
     label: '粘贴 SMILES 结构...',
@@ -233,7 +233,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Edit',
-    path: ['特殊粘贴 (Paste Special)'],
+    path: ['Paste Special (特殊粘贴)'],
     id: 'edit.paste_name',
     commandId: 'edit.paste_name',
     label: '粘贴品名转结构 (Name as Structure)...',
@@ -244,7 +244,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Edit',
-    path: ['特殊粘贴 (Paste Special)'],
+    path: ['Paste Special (特殊粘贴)'],
     id: 'edit.paste_inchi',
     commandId: 'edit.paste_inchi',
     label: '粘贴 InChI 结构...',
@@ -252,7 +252,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Edit',
-    path: ['特殊粘贴 (Paste Special)'],
+    path: ['Paste Special (特殊粘贴)'],
     id: 'edit.paste_mol',
     commandId: 'edit.paste_mol',
     label: '粘贴 MDL Molfile (V2000/V3000)...',
@@ -261,7 +261,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Edit',
-    path: ['特殊粘贴 (Paste Special)'],
+    path: ['Paste Special (特殊粘贴)'],
     id: 'edit.paste_cdxml',
     commandId: 'edit.paste_cdxml',
     label: '粘贴 CDXML 文本...',
@@ -269,7 +269,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Edit',
-    path: ['特殊粘贴 (Paste Special)'],
+    path: ['Paste Special (特殊粘贴)'],
     id: 'edit.paste_sequence',
     commandId: 'edit.paste_sequence',
     label: '粘贴生物多肽/核酸序列 (Sequence)...',

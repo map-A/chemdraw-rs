@@ -6,7 +6,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.new',
     commandId: 'file.new',
-    label: '新建画稿 (New Document)',
+    label: 'New Document (新建画稿)',
     shortcut: 'CmdOrCtrl+N',
     order: 10,
     action: () => {
@@ -17,7 +17,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.open',
     commandId: 'file.open',
-    label: '打开文件 (Open File)...',
+    label: 'Open File (打开文件)...',
     shortcut: 'CmdOrCtrl+O',
     order: 11,
     action: () => {
@@ -28,7 +28,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.open_folder',
     commandId: 'file.open_folder',
-    label: '打开文件夹 (Open Folder)...',
+    label: 'Open Folder (打开文件夹)...',
     shortcut: 'CmdOrCtrl+Shift+O',
     order: 12,
     action: () => {
@@ -46,7 +46,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.save',
     commandId: 'file.save',
-    label: '保存画稿 (Save)',
+    label: 'Save (保存画稿)',
     shortcut: 'CmdOrCtrl+S',
     order: 20,
     action: () => {
@@ -61,7 +61,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.save_as',
     commandId: 'file.save_as',
-    label: '另存为 (Save As)...',
+    label: 'Save As (另存为)...',
     shortcut: 'CmdOrCtrl+Shift+S',
     order: 21,
     action: () => {

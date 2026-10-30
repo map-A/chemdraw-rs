@@ -1,0 +1,51 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.chemscript",
+  "name": "Python ChemScript 交互终端 (ChemScript REPL)",
+  "version": "1.0.0",
+  "description": "Python / JavaScript 双引擎化学脚本控制台，支持分子描述符批量计算、结构拓扑操作、MMFF94 构象模拟与画卷自动化批处理。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs/chemdraw-chemscript",
+  "type": "bottom-panel",
+  "slot": "bottom-panel",
+  "slotConfig": {
+    "slot": "bottom-panel",
+    "id": "chemscript",
+    "title": "🐍 Python ChemScript",
+    "icon": "Terminal"
+  },
+  "entry": {
+    "ui": "./src/index.ts"
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["Tools", "脚本与终端"],
+        "command_id": "chemscript.toggle",
+        "label": "🐍 开启 Python ChemScript 终端...",
+        "shortcut": "CommandOrControl+Shift+P",
+        "order": 2
+      }
+    ],
+    "commands": [
+      {
+        "id": "chemscript.toggle",
+        "title": "呼出 ChemScript 脚本终端",
+        "description": "在底部抽屉或视窗打开 Python / JS 化学脚本交互终端"
+      }
+    ],
+    "slots": [
+      {
+        "slot": "bottom-panel",
+        "id": "chemscript",
+        "title": "🐍 Python ChemScript",
+        "icon": "Terminal"
+      }
+    ]
+  },
+  "permissions": [
+    "canvas:read",
+    "canvas:write",
+    "script:eval"
+  ]
+}
