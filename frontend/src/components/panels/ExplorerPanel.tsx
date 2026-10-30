@@ -262,7 +262,7 @@ export const ExplorerPanel: React.FC = () => {
   // 2. New File
   const handleNewFile = (parentFolderId?: string) => {
     const targetFolder = parentFolderId || 'folder_workspace';
-    const fileName = window.prompt('新建化学文件名称 (.cdxml / .mol):', 'new_molecule.cdxml');
+    const fileName = window.prompt(t('explorer.prompt_new_file', 'New chemical file name (.cdxml / .mol):'), 'new_molecule.cdxml');
     if (!fileName || !fileName.trim()) return;
 
     const trimmed = fileName.trim();
@@ -284,7 +284,7 @@ export const ExplorerPanel: React.FC = () => {
   // 3. New Folder
   const handleNewFolder = (parentFolderId?: string) => {
     const targetFolder = parentFolderId || null;
-    const folderName = window.prompt('新建文件夹名称:', 'new_folder');
+    const folderName = window.prompt(t('explorer.prompt_new_folder', 'New folder name:'), 'new_folder');
     if (!folderName || !folderName.trim()) return;
 
     const newId = `folder_${Date.now()}`;
@@ -327,7 +327,7 @@ export const ExplorerPanel: React.FC = () => {
   // 5. Delete Node
   const handleDeleteNode = (node: FileNode) => {
     setContextMenu(null);
-    const confirmed = window.confirm(`确定要永久删除 "${node.name}" 吗？此操作无法撤销。`);
+    const confirmed = window.confirm(t('explorer.confirm_delete', `Permanently delete this file? This action cannot be undone.`));
     if (!confirmed) return;
 
     const [updated] = removeNodeFromTree(fileTree, node.id);
@@ -470,7 +470,7 @@ export const ExplorerPanel: React.FC = () => {
                     handleNewFile(item.id);
                   }}
                   className="p-0.5 hover:bg-slate-200 rounded text-slate-400 hover:text-slate-800"
-                  title="在此新建文件"
+          title={t('explorer.new_file_here', 'New File Here')}
                 >
                   <FilePlus className="w-3 h-3" />
                 </button>
@@ -480,7 +480,7 @@ export const ExplorerPanel: React.FC = () => {
                     handleNewFolder(item.id);
                   }}
                   className="p-0.5 hover:bg-slate-200 rounded text-slate-400 hover:text-slate-800"
-                  title="在此新建文件夹"
+          title={t('explorer.new_folder_here', 'New Folder Here')}
                 >
                   <FolderPlus className="w-3 h-3" />
                 </button>
@@ -515,7 +515,7 @@ export const ExplorerPanel: React.FC = () => {
               : 'hover:bg-slate-100/80 text-slate-600'
           }`}
           style={{ paddingLeft: `${depth * 12 + 18}px` }}
-          title={`${item.name} (单击载入 / 右键菜单管理)`}
+                title={t('explorer.item_hint', 'Click to load / right click for menu')}
         >
           <div className="flex items-center gap-1.5 min-w-0 flex-1">
             <FileCode className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-sky-600' : 'text-slate-400'}`} />
@@ -547,7 +547,7 @@ export const ExplorerPanel: React.FC = () => {
                 handleStartRename(item);
               }}
               className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-slate-200 rounded text-slate-400 hover:text-slate-800"
-              title="重命名 (F2)"
+          title={t('explorer.rename_f2', 'Rename (F2)')}
             >
               <Edit3 className="w-3 h-3" />
             </button>
@@ -557,7 +557,7 @@ export const ExplorerPanel: React.FC = () => {
                 handleDeleteNode(item);
               }}
               className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-red-100 rounded text-slate-400 hover:text-red-600"
-              title="删除文件"
+          title={t('action.delete', 'Delete')}
             >
               <Trash2 className="w-3 h-3" />
             </button>
@@ -592,7 +592,7 @@ export const ExplorerPanel: React.FC = () => {
               ) : (
                 <ChevronDown className="w-3.5 h-3.5" />
               )}
-              {t('explorer.open_editors', '已打开文档 (Open Editors)')}
+                  {t('explorer.open_editors', 'Open Editors')}
             </span>
             <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-mono font-semibold">
               {store.getAllDocuments().length}
@@ -625,7 +625,7 @@ export const ExplorerPanel: React.FC = () => {
                         )}
                       </div>
                       <div className="text-[10px] text-slate-400 font-normal truncate">
-                        {doc.filePath || '未保存画稿 (Unsaved)'}
+                  {doc.filePath || t('explorer.unsaved', 'Unsaved Document')}
                       </div>
                     </div>
                     {/* Save dirty document button */}
@@ -637,7 +637,7 @@ export const ExplorerPanel: React.FC = () => {
                           store.saveCurrentFile(doc.id);
                         }}
                         className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-slate-200 text-sky-600 hover:text-sky-800 transition-opacity"
-                        title="保存此文档 (Save, ⌘S)"
+                      title={t('menu.file.save', 'Save (⌘S)')}
                       >
                         <Save className="w-3.5 h-3.5" />
                       </button>
@@ -649,7 +649,7 @@ export const ExplorerPanel: React.FC = () => {
                         window.dispatchEvent(new CustomEvent('chemdraw-close-tab', { detail: doc.id }));
                       }}
                       className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition-opacity"
-                      title="关闭文档 (Close)"
+                      title={t('action.close', 'Close')}
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -679,28 +679,28 @@ export const ExplorerPanel: React.FC = () => {
               ) : (
                 <ChevronDown className="w-3.5 h-3.5" />
               )}
-              {workspaceName ? workspaceName : t('explorer.no_folder', '未打开文件夹 (NO FOLDER OPENED)')}
+                  {workspaceName ? workspaceName : t('explorer.no_folder', 'NO FOLDER OPENED')}
             </span>
             {workspaceName ? (
               <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
                 <button
                   onClick={() => handleNewFile()}
                   className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors"
-                  title="新建文件 (New File)"
+                title={t('explorer.new_file', 'New File')}
                 >
                   <FilePlus className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => handleNewFolder()}
                   className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors"
-                  title="新建文件夹 (New Folder)"
+                title={t('explorer.new_folder', 'New Folder')}
                 >
                   <FolderPlus className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={handleOpenFolder}
                   className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors"
-                  title="切换工作区文件夹 (Open Folder...)"
+                title={t('menu.file.open_folder', 'Open Folder...')}
                 >
                   <Folder className="w-3.5 h-3.5" />
                 </button>
@@ -713,13 +713,13 @@ export const ExplorerPanel: React.FC = () => {
                     setExpandedFolders({});
                   }}
                   className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors"
-                  title="折叠所有板块 (Collapse All)"
+                title={t('explorer.collapse_all', 'Collapse All')}
                 >
                   <ChevronsDownUp className="w-3.5 h-3.5" />
                 </button>
               </div>
             ) : (
-              <span className="text-[10px] text-amber-600 bg-amber-50 px-1 rounded font-normal">未选择</span>
+                    <span className="text-[10px] text-amber-600 bg-amber-50 px-1 rounded font-normal">{t('explorer.none_selected', 'None')}</span>
             )}
           </button>
 
@@ -732,14 +732,14 @@ export const ExplorerPanel: React.FC = () => {
               ) : (
                 <div className="p-3 mx-2 my-1.5 flex flex-col items-start gap-2 bg-slate-50 rounded border border-dashed border-slate-200">
                   <p className="text-[11px] text-slate-500 leading-relaxed">
-                    尚未打开任何工作区文件夹。打开本地文件夹后即可在此浏览与管理化学图纸、反应机理及分子库。
+            <p className="text-xs text-slate-500 mb-3 leading-relaxed">{t('explorer.empty_desc', 'No folder opened yet. Open a local folder to browse and manage chemical structures, reactions and libraries.')}</p>
                   </p>
                   <button
                     onClick={handleOpenFolder}
                     className="w-full py-1.5 px-3 bg-sky-600 hover:bg-sky-700 text-white font-medium rounded shadow-xs text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <FolderOpen className="w-3.5 h-3.5" />
-                    <span>打开文件夹 (Open Folder)</span>
+              <span>{t('menu.file.open_folder', 'Open Folder')}</span>
                   </button>
                 </div>
               )}
@@ -758,7 +758,7 @@ export const ExplorerPanel: React.FC = () => {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="px-3 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-            资源管理面板板块
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1">{t('explorer.sections_title', 'Explorer Sections')}</div>
           </div>
           <button
             onClick={() => {
@@ -767,7 +767,7 @@ export const ExplorerPanel: React.FC = () => {
             }}
             className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
           >
-            <span>已打开文档 (Open Editors)</span>
+              <span>{t('explorer.open_editors', 'Open Editors')}</span>
             {sections.openEditors && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
           </button>
           <button
@@ -777,7 +777,7 @@ export const ExplorerPanel: React.FC = () => {
             }}
             className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
           >
-            <span>工程文件与工作区 (Project Files)</span>
+              <span>{t('explorer.project_files', 'Project Files')}</span>
             {sections.projectFiles && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
           </button>
           <div className="my-1 border-t border-slate-100" />
@@ -789,7 +789,7 @@ export const ExplorerPanel: React.FC = () => {
             className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left text-slate-600"
           >
             <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-            重置所有板块 (Reset Sections)
+              {t('explorer.reset_sections', 'Reset All Sections')}
           </button>
         </div>
       )}
@@ -810,7 +810,7 @@ export const ExplorerPanel: React.FC = () => {
               className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left"
             >
               <FileCode className="w-3.5 h-3.5 text-sky-600" />
-              打开文件 (Open)
+            {t('action.open', 'Open')}
             </button>
           ) : (
             <>
@@ -822,7 +822,7 @@ export const ExplorerPanel: React.FC = () => {
                 className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left"
               >
                 <FilePlus className="w-3.5 h-3.5 text-slate-500" />
-                新建文件 (New File)
+            {t('explorer.new_file', 'New File')}
               </button>
               <button
                 onClick={() => {
@@ -832,7 +832,7 @@ export const ExplorerPanel: React.FC = () => {
                 className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left"
               >
                 <FolderPlus className="w-3.5 h-3.5 text-slate-500" />
-                新建文件夹 (New Folder)
+            {t('explorer.new_folder', 'New Folder')}
               </button>
             </>
           )}
@@ -844,7 +844,7 @@ export const ExplorerPanel: React.FC = () => {
             className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left"
           >
             <Edit3 className="w-3.5 h-3.5 text-slate-500" />
-            重命名 (Rename, F2)
+            {t('explorer.rename_f2', 'Rename (F2)')}
           </button>
 
           <button
@@ -852,7 +852,7 @@ export const ExplorerPanel: React.FC = () => {
             className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-red-50 text-red-600 text-left"
           >
             <Trash2 className="w-3.5 h-3.5 text-red-500" />
-            删除 (Delete)
+            {t('action.delete', 'Delete')}
           </button>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { isTauri, unpackPluginZip, importPluginZipDialog } from '@/api';
 
 export interface UnpackedPlugin {
@@ -20,7 +21,7 @@ export async function unpackPluginFile(
         files: res.files,
       };
     } else {
-      throw new Error('未提供文件对象');
+      throw new Error(t('zip.no_file', 'No file provided'));
     }
   }
 
@@ -99,7 +100,7 @@ export async function unpackPluginFile(
       }
     }
     if (!manifestStr) {
-      throw new Error('未在 ZIP 压缩包内找到 plugin.json 清单文件');
+      throw new Error(t('zip.no_manifest', 'plugin.json not found in zip archive'));
     }
 
     return {
@@ -107,6 +108,6 @@ export async function unpackPluginFile(
       files,
     };
   } catch (err: any) {
-    throw new Error(`解析 ZIP 插件包失败: ${err.message || err}`);
+    throw new Error(t('zip.failed_parse', 'Failed to parse zip plugin: {err}', { err: err.message || err }));
   }
 }

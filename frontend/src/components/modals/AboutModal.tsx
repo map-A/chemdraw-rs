@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useDocumentStore } from '../../store';
+import { useTranslation } from '../../i18n';
 import {
   X,
   Sparkles,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 
 export const AboutModal: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateMsg, setUpdateMsg] = useState<string | null>(null);
@@ -23,7 +25,7 @@ export const AboutModal: React.FC = () => {
     setUpdateMsg(null);
     setTimeout(() => {
       setCheckingUpdate(false);
-      setUpdateMsg('当前已是最新稳定版本 (v0.1.0 Native)');
+      setUpdateMsg(t('about.latest_version', 'Currently the latest stable version (v0.1.0 Native)'));
     }, 800);
   };
 
@@ -60,7 +62,7 @@ export const AboutModal: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-slate-300 mt-0.5">
-                高性能原生化学 CAD 绘图与计算化学工作站
+                {t('about.subtitle', 'High-Performance Native Chemical CAD & Computational Workbench')}
               </p>
             </div>
           </div>
@@ -72,11 +74,10 @@ export const AboutModal: React.FC = () => {
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 leading-relaxed space-y-1.5">
             <div className="font-semibold text-slate-800 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-sky-600" />
-              <span>架构哲学：高频进菜单、属性入右栏、分析进视窗、专精做插件</span>
+              <span>{t('about.philosophy', 'Architecture: Menus for core commands, Inspectors for properties, Windows for analysis, Plugins for extensions')}</span>
             </div>
             <p className="text-[11px] text-slate-500 leading-normal">
-              面向现代高通量化学与学术期刊出版需求，彻底重构底层计算引擎。
-              摆脱传统慢速解释型框架，提供 60 FPS 丝滑微观排版体验。
+              {t('about.description', 'Re-architected core calculation engine for modern high-throughput chemistry and academic publishing. Delivering a smooth 60 FPS molecular CAD experience.')}
             </p>
           </div>
 
@@ -102,7 +103,7 @@ export const AboutModal: React.FC = () => {
               <ShieldCheck className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
               <div>
                 <span className="text-[10px] text-slate-400 font-mono block">PRIVACY & SPEED</span>
-                <span className="font-semibold text-slate-800">100% 本地运算 / 零遥测</span>
+                <span className="font-semibold text-slate-800">{t('about.feature_local', '100% Local / Zero Telemetry')}</span>
               </div>
             </div>
 
@@ -110,7 +111,7 @@ export const AboutModal: React.FC = () => {
               <Sparkles className="w-4 h-4 text-purple-600 mt-0.5 shrink-0" />
               <div>
                 <span className="text-[10px] text-slate-400 font-mono block">PLUGIN PROTOCOL</span>
-                <span className="font-semibold text-slate-800">Multi-Slot Layout 插槽</span>
+                <span className="font-semibold text-slate-800">{t('about.feature_slots', 'Multi-Slot Modular Layout')}</span>
               </div>
             </div>
           </div>
@@ -123,7 +124,7 @@ export const AboutModal: React.FC = () => {
               className="text-xs text-sky-600 hover:text-sky-800 flex items-center gap-1 font-medium transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${checkingUpdate ? 'animate-spin' : ''}`} />
-              <span>{checkingUpdate ? '正在检查...' : '检查最新版本'}</span>
+              <span>{checkingUpdate ? t('about.checking', 'Checking...') : t('about.check_update', 'Check for Updates')}</span>
             </button>
             {updateMsg && (
               <span className="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
@@ -136,12 +137,12 @@ export const AboutModal: React.FC = () => {
 
         {/* Footer */}
         <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-          <span>开源许可：MIT / Apache 2.0 License</span>
+          <span>{t('about.license', 'License: MIT / Apache 2.0 License')}</span>
           <button
             onClick={() => window.open('https://github.com', '_blank')}
             className="flex items-center gap-1 text-sky-600 hover:text-sky-800 font-semibold transition-colors"
           >
-            <span>GitHub 仓库</span>
+            <span>{t('about.github', 'GitHub Repository')}</span>
             <ExternalLink className="w-3 h-3" />
           </button>
         </div>

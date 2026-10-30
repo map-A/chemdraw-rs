@@ -22,7 +22,7 @@ class I18nManager {
   private currentLocale: SupportedLocale | string;
   private translations: Record<string, Record<string, string>> = { ...BUILTIN_TRANSLATIONS };
   private availableLocales: LanguagePackMeta[] = [
-    { locale: 'zh-CN', name: '简体中文 (Simplified Chinese)' },
+    { locale: 'zh-CN', name: 'Simplified Chinese' },
     { locale: 'en-US', name: 'English (US)' },
   ];
   private listeners = new Set<() => void>();

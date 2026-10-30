@@ -5,7 +5,7 @@ import { executeWasmAction } from './wasmDispatcher';
 import { syncMenuChecked, syncNativeMenu, isTauri } from '../api';
 import { ALL_CONVERGED_SLOT_ITEMS, executeMenuSlotAction } from '../menus';
 import type { MenuContribution } from './pluginTypes';
-import { STATIONERY_OFFICIAL_PRESETS } from '../types/chem';
+import { STATIONERY_OFFICIAL_PRESETS, getStationeryDisplayName } from '../types/chem';
 import { OFFICIAL_CHEMICAL_SAMPLES } from './samples/chemicalSamples';
 import { t, i18nManager } from '../i18n';
 
@@ -25,13 +25,13 @@ export interface MenuItemNode {
 export type RootMenuSlot = 'File' | 'Edit' | 'View' | 'Object' | 'Structure' | 'Analysis' | 'Help';
 
 export const ROOT_MENU_SLOTS: { id: RootMenuSlot; label: string; order: number }[] = [
-  { id: 'File', label: '文件 (File)', order: 10 },
-  { id: 'Edit', label: '编辑 (Edit)', order: 20 },
-  { id: 'View', label: '视图 (View)', order: 30 },
-  { id: 'Object', label: '对象 (Object)', order: 40 },
-  { id: 'Structure', label: '结构 (Structure)', order: 50 },
-  { id: 'Analysis', label: '分析与波谱 (Analysis)', order: 60 },
-  { id: 'Help', label: '帮助 (Help)', order: 70 },
+  { id: 'File', label: 'File', order: 10 },
+  { id: 'Edit', label: 'Edit', order: 20 },
+  { id: 'View', label: 'View', order: 30 },
+  { id: 'Object', label: 'Object', order: 40 },
+  { id: 'Structure', label: 'Structure', order: 50 },
+  { id: 'Analysis', label: 'Analysis', order: 60 },
+  { id: 'Help', label: 'Help', order: 70 },
 ];
 
 class MenuRegistry {
@@ -105,13 +105,13 @@ class MenuRegistry {
     // 1. Initialize root menu slots
     for (const slot of ROOT_MENU_SLOTS) {
       let localizedLabel = slot.label;
-      if (slot.id === 'File') localizedLabel = `${t('menu.file', '文件')} (File)`;
-      else if (slot.id === 'Edit') localizedLabel = `${t('menu.edit', '编辑')} (Edit)`;
-      else if (slot.id === 'View') localizedLabel = `${t('menu.view', '视图')} (View)`;
-      else if (slot.id === 'Object') localizedLabel = `${t('menu.object', '对象')} (Object)`;
-      else if (slot.id === 'Structure') localizedLabel = `${t('menu.structure', '结构')} (Structure)`;
-      else if (slot.id === 'Analysis') localizedLabel = `${t('menu.spectroscopy', '分析与波谱')} (Analysis)`;
-      else if (slot.id === 'Help') localizedLabel = `${t('menu.help', '帮助')} (Help)`;
+      if (slot.id === 'File') localizedLabel = t('menu.file', 'File');
+      else if (slot.id === 'Edit') localizedLabel = t('menu.edit', 'Edit');
+      else if (slot.id === 'View') localizedLabel = t('menu.view', 'View');
+      else if (slot.id === 'Object') localizedLabel = t('menu.object', 'Object');
+      else if (slot.id === 'Structure') localizedLabel = t('menu.structure', 'Structure');
+      else if (slot.id === 'Analysis') localizedLabel = t('menu.spectroscopy', 'Analysis');
+      else if (slot.id === 'Help') localizedLabel = t('menu.help', 'Help');
 
       rootNodes[slot.id] = {
         id: slot.id,
@@ -121,6 +121,12 @@ class MenuRegistry {
         children: [],
       };
     }
+
+    // Dynamic translation for submenu path segment names
+    const localizeSubmenuSegment = (seg: string): string => {
+      const segKey = `menu.submenu.${seg.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+      return t(segKey, seg);
+    };
 
     // Helper to find or create a branch along a menu path
     const getOrCreateBranch = (path: string[]): MenuItemNode[] => {
@@ -141,12 +147,13 @@ class MenuRegistry {
 
       let currentList = currentRoot.children!;
       for (let i = 1; i < path.length; i++) {
-        const seg = path[i];
-        let sub = currentList.find((item) => item.label === seg || item.id === seg);
+        const rawSeg = path[i];
+        const segId = `${path.slice(0, i + 1).join('.')}`;
+        let sub = currentList.find((item) => item.id === segId);
         if (!sub) {
           sub = {
-            id: `${path.slice(0, i + 1).join('.')}`,
-            label: seg,
+            id: segId,
+            label: localizeSubmenuSegment(rawSeg),
             order: 50,
             type: 'normal',
             children: [],
@@ -163,10 +170,11 @@ class MenuRegistry {
     // 1.1 Populate converged core slot contributions (File, Edit, View, Object, Structure)
     for (const item of ALL_CONVERGED_SLOT_ITEMS) {
       const branch = getOrCreateBranch([item.slot, ...(item.path || [])]);
+      const itemKey = `menu.${item.id}`;
       branch.push({
         id: item.id,
         commandId: item.commandId || item.id,
-        label: item.label,
+        label: t(itemKey, item.label),
         shortcut: item.shortcut,
         order: item.order ?? 50,
         type: item.type || (item.checked !== undefined ? 'checkbox' : 'normal'),
@@ -177,13 +185,13 @@ class MenuRegistry {
     }
 
     // 2. Dynamic Toolbars Slot: ["View", "Toolbars"] & ["View", "工具栏 (Toolbars)"]
-    const toolbarsBranch = getOrCreateBranch(['View', '工具栏 (Toolbars)']);
+    const toolbarsBranch = getOrCreateBranch(['View', 'Toolbars']);
     const allToolbars = toolboxStore.toolbars;
     for (const [tbId, tbConfig] of Object.entries(allToolbars)) {
       toolbarsBranch.push({
         id: `toggle_toolbar_${tbId}`,
         commandId: `toggle_toolbar_${tbId}`,
-        label: tbConfig.title || tbId,
+        label: toolboxStore.getToolbarTitle(tbId),
         type: 'checkbox',
         checked: Boolean(tbConfig.visible),
         order: tbId === 'main' ? 1 : tbId === 'quick' ? 2 : 10,
@@ -191,7 +199,7 @@ class MenuRegistry {
     }
 
     // 3. Dynamic Open Recent Slot: ["File", "打开最近 (Open Recent)"]
-    const recentBranch = getOrCreateBranch(['File', '打开最近 (Open Recent)']);
+    const recentBranch = getOrCreateBranch(['File', 'Open Recent']);
     const recentDocs = documentStore.recentDocuments;
     if (recentDocs && recentDocs.length > 0) {
       recentDocs.forEach((doc, idx) => {
@@ -211,7 +219,7 @@ class MenuRegistry {
     } else {
       recentBranch.push({
         id: 'no_recent_files',
-        label: '无最近打开的画卷 (No Recent Files)',
+        label: t('menu.recent.none', 'No Recent Files'),
         disabled: true,
         order: 10,
       });
@@ -219,19 +227,19 @@ class MenuRegistry {
     recentBranch.push({
       id: 'file.clear_recent',
       commandId: 'file.clear_recent',
-      label: '清除历史记录 (Clear Recent)',
+      label: t('menu.recent.clear', 'Clear Recent'),
       order: 39,
     });
 
     // 4. Dynamic New from Stationery Slot: ["File", "从样式表新建 (New from Stationery)"]
-    const stationeryBranch = getOrCreateBranch(['File', '从样式表新建 (New from Stationery)']);
+    const stationeryBranch = getOrCreateBranch(['File', 'New from Stationery']);
     
     // 4.1 All 21 Official ChemDraw Journal Specifications
     STATIONERY_OFFICIAL_PRESETS.forEach((p, idx) => {
       stationeryBranch.push({
         id: `file.stationery_preset_${p.id}`,
         commandId: `file.stationery_preset_${p.id}`,
-        label: p.name,
+        label: getStationeryDisplayName(p),
         order: 10 + idx,
       });
     });
@@ -258,7 +266,7 @@ class MenuRegistry {
     } else {
       stationeryBranch.push({
         id: 'no_custom_stationery',
-        label: '（无额外外部自定义样式表）',
+          label: t('menu.stationery.none', '(No custom stationery files)'),
         disabled: true,
         order: 36,
       });
@@ -275,29 +283,29 @@ class MenuRegistry {
     stationeryBranch.push({
       id: 'file.stationery_browse',
       commandId: 'file.stationery_browse',
-      label: '📂 浏览磁盘样式表... (Browse Stationery from Disk...)',
+        label: t('menu.stationery.browse', '📂 Browse Stationery from Disk...'),
       order: 71,
     });
     stationeryBranch.push({
       id: 'file.stationery_open_folder',
       commandId: 'file.stationery_open_folder',
-      label: '📁 打开样式表存储目录... (Open Stationery Folder)',
+        label: t('menu.stationery.folder', '📁 Open Stationery Folder'),
       order: 72,
     });
     stationeryBranch.push({
       id: 'file.stationery_refresh',
       commandId: 'file.stationery_refresh',
-      label: '🔄 重新扫描磁盘样式表 (Rescan Stationery)',
+        label: t('menu.stationery.refresh', '🔄 Rescan Stationery'),
       order: 73,
     });
 
     // 4.4 Dynamic Apply Settings from Slot: ["File", "应用期刊样式规范 (Apply Settings from)"]
-    const applyBranch = getOrCreateBranch(['File', '应用期刊样式规范 (Apply Settings from)']);
+    const applyBranch = getOrCreateBranch(['File', 'Apply Settings from']);
     STATIONERY_OFFICIAL_PRESETS.forEach((p, idx) => {
       applyBranch.push({
         id: `file.apply_style_${p.id}`,
         commandId: `file.apply_style_${p.id}`,
-        label: p.name,
+        label: getStationeryDisplayName(p),
         order: 10 + idx,
       });
     });
@@ -310,12 +318,12 @@ class MenuRegistry {
     applyBranch.push({
       id: 'file.apply_stationery_browse',
       commandId: 'file.apply_stationery_browse',
-      label: '📂 从磁盘样式表应用规范... (Apply from Disk Stationery...)',
+      label: t('menu.apply.browse', '📂 Apply from Disk Stationery...'),
       order: 41,
     });
 
     // 5. Dynamic Open Samples Slot: ["File", "打开示例图例 (Open Samples)"]
-    const samplesBranch = getOrCreateBranch(['File', '打开示例图例 (Open Samples)']);
+    const samplesBranch = getOrCreateBranch(['File', 'Open Samples']);
     const effectiveSamples = (documentStore.samplesList && documentStore.samplesList.length > 0)
       ? documentStore.samplesList
       : OFFICIAL_CHEMICAL_SAMPLES.map(meta => ({
@@ -333,23 +341,23 @@ class MenuRegistry {
         }));
 
     const CATEGORY_NAMES = [
-      { key: '有机化学反应机理', label: '有机化学反应机理 (Organic Reactions)', order: 10 },
-      { key: '结构与立体化学', label: '结构与立体化学 (Structure & Stereochemistry)', order: 20 },
-      { key: '生化代谢与多肽', label: '生化代谢与多肽 (Biochemical & Peptides)', order: 30 },
-      { key: '细胞生物与信号通路', label: '细胞生物与信号通路 (Cellular & Pathways)', order: 40 },
-      { key: '官方热键与速查手册', label: '官方热键与速查手册 (ChemDraw Hotkeys & Guides)', order: 50 },
-      { key: '用户自定义图例 (Custom Samples)', label: '用户自定义图例 (Custom Samples)', order: 60 },
+      { key: 'Organic Reactions', label: 'Organic Reactions', order: 10 },
+      { key: 'Structure & Stereochemistry', label: 'Structure & Stereochemistry', order: 20 },
+      { key: 'Biochemical & Peptides', label: 'Biochemical & Peptides', order: 30 },
+      { key: 'Cellular & Pathways', label: 'Cellular & Pathways', order: 40 },
+      { key: 'ChemDraw Hotkeys & Guides', label: 'ChemDraw Hotkeys & Guides', order: 50 },
+      { key: 'Custom Samples', label: 'Custom Samples', order: 60 },
     ];
 
     for (const cat of CATEGORY_NAMES) {
       const itemsInCat = effectiveSamples.filter(s => s.category === cat.key);
       if (itemsInCat.length > 0) {
-        const catBranch = getOrCreateBranch(['File', '打开示例图例 (Open Samples)', cat.label]);
+      const catBranch = getOrCreateBranch(['File', 'Open Samples', cat.label]);
         itemsInCat.forEach((s, idx) => {
           catBranch.push({
             id: s.command_id || `file.sample_${s.id}`,
             commandId: s.command_id || `file.sample_${s.id}`,
-            label: s.name,
+            label: (i18nManager.getLocale() === 'zh-CN' ? s.name : (s.en_name ? `${s.en_name} (${s.name})` : s.name)),
             order: 10 + idx,
           });
         });
@@ -365,13 +373,13 @@ class MenuRegistry {
     samplesBranch.push({
       id: 'file.samples_open_folder',
       commandId: 'file.samples_open_folder',
-      label: '📁 打开示例文件存储目录... (Open Samples Folder)',
+      label: t('menu.samples.folder', '📁 Open Samples Folder'),
       order: 71,
     });
     samplesBranch.push({
       id: 'file.samples_refresh',
       commandId: 'file.samples_refresh',
-      label: '🔄 重新扫描示例图例 (Rescan Samples)',
+      label: t('menu.samples.refresh', '🔄 Rescan Samples'),
       order: 72,
     });
 

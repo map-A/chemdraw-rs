@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useDocumentStore } from '../../store';
+import { useTranslation } from '../../i18n';
 import { getAllDocs, getDocCategories, type DocMeta } from '@/utils/docLoader';
 import { MarkdownViewer } from '../common/MarkdownViewer';
 import {
@@ -27,47 +28,48 @@ export interface ShortcutItem {
 
 export const BASE_SHORTCUTS: ShortcutItem[] = [
   // ChemDraw Hotkeys (Atomic & Bond hover hotkeys)
-  { id: 'atom_c', defaultKeys: ['C'], action: '碳原子 (Carbon)', category: 'hotkeys', description: '鼠标悬停在原子上时按键，快速将其转为碳 (C)' },
-  { id: 'atom_n', defaultKeys: ['N'], action: '氮原子 (Nitrogen)', category: 'hotkeys', description: '鼠标悬停在原子上时按键，将其转为氮 (N)' },
-  { id: 'atom_o', defaultKeys: ['O'], action: '氧原子 (Oxygen)', category: 'hotkeys', description: '鼠标悬停在原子上时按键，将其转为氧 (O)' },
-  { id: 'atom_s', defaultKeys: ['S'], action: '硫原子 (Sulfur)', category: 'hotkeys', description: '鼠标悬停在原子上时按键，将其转为硫 (S)' },
-  { id: 'atom_p', defaultKeys: ['P'], action: '磷原子 (Phosphorus)', category: 'hotkeys', description: '鼠标悬停在原子上时按键，将其转为磷 (P)' },
-  { id: 'atom_f', defaultKeys: ['F'], action: '氟原子 (Fluorine)', category: 'hotkeys', description: '鼠标悬停在原子上时按键，将其转为氟 (F)' },
-  { id: 'atom_cl', defaultKeys: ['Cl'], action: '氯原子 (Chlorine)', category: 'hotkeys', description: '鼠标悬停在原子上时按键，将其转为氯 (Cl)' },
-  { id: 'atom_br', defaultKeys: ['Br'], action: '溴原子 (Bromine)', category: 'hotkeys', description: '鼠标悬停在原子上时按键，将其转为溴 (Br)' },
-  { id: 'atom_i', defaultKeys: ['I'], action: '碘原子 (Iodine)', category: 'hotkeys', description: '鼠标悬停在原子上时按键，将其转为碘 (I)' },
-  { id: 'atom_h', defaultKeys: ['H'], action: '氢原子 / 隐式氢', category: 'hotkeys', description: '切换显式或隐式氢原子' },
-  { id: 'bond_single', defaultKeys: ['1'], action: '单键 (Single Bond)', category: 'hotkeys', description: '悬停在化学键上时切换为单键' },
-  { id: 'bond_double', defaultKeys: ['2'], action: '双键 (Double Bond)', category: 'hotkeys', description: '悬停在化学键上时切换为双键' },
-  { id: 'bond_triple', defaultKeys: ['3'], action: '三键 (Triple Bond)', category: 'hotkeys', description: '悬停在化学键上时切换为三键' },
-  { id: 'bond_wedge', defaultKeys: ['W'], action: '楔形键 (Wedge Bond)', category: 'hotkeys', description: '立体化学前向实心楔形键' },
-  { id: 'bond_hash', defaultKeys: ['H'], action: '虚线键 (Hash Bond)', category: 'hotkeys', description: '立体化学后向虚线楔形键' },
-  { id: 'charge_pos', defaultKeys: ['+'], action: '正电荷 (+)', category: 'hotkeys', description: '在悬停原子上增加一个形式正电荷' },
-  { id: 'charge_neg', defaultKeys: ['-'], action: '负电荷 (-)', category: 'hotkeys', description: '在悬停原子上增加一个形式负电荷' },
+  { id: 'atom_c', defaultKeys: ['C'], action: 'Carbon (C)', category: 'hotkeys', description: 'Quickly set hovered atom to Carbon (C)' },
+  { id: 'atom_n', defaultKeys: ['N'], action: 'Nitrogen (N)', category: 'hotkeys', description: 'Quickly set hovered atom to Nitrogen (N)' },
+  { id: 'atom_o', defaultKeys: ['O'], action: 'Oxygen (O)', category: 'hotkeys', description: 'Quickly set hovered atom to Oxygen (O)' },
+  { id: 'atom_s', defaultKeys: ['S'], action: 'Sulfur (S)', category: 'hotkeys', description: 'Quickly set hovered atom to Sulfur (S)' },
+  { id: 'atom_p', defaultKeys: ['P'], action: 'Phosphorus (P)', category: 'hotkeys', description: 'Quickly set hovered atom to Phosphorus (P)' },
+  { id: 'atom_f', defaultKeys: ['F'], action: 'Fluorine (F)', category: 'hotkeys', description: 'Quickly set hovered atom to Fluorine (F)' },
+  { id: 'atom_cl', defaultKeys: ['Cl'], action: 'Chlorine (Cl)', category: 'hotkeys', description: 'Quickly set hovered atom to Chlorine (Cl)' },
+  { id: 'atom_br', defaultKeys: ['Br'], action: 'Bromine (Br)', category: 'hotkeys', description: 'Quickly set hovered atom to Bromine (Br)' },
+  { id: 'atom_i', defaultKeys: ['I'], action: 'Iodine (I)', category: 'hotkeys', description: 'Quickly set hovered atom to Iodine (I)' },
+  { id: 'atom_h', defaultKeys: ['H'], action: 'Hydrogen / Implicit H', category: 'hotkeys', description: 'Toggle explicit or implicit hydrogen atoms' },
+  { id: 'bond_single', defaultKeys: ['1'], action: 'Single Bond', category: 'hotkeys', description: 'Switch hovered bond to single bond' },
+  { id: 'bond_double', defaultKeys: ['2'], action: 'Double Bond', category: 'hotkeys', description: 'Switch hovered bond to double bond' },
+  { id: 'bond_triple', defaultKeys: ['3'], action: 'Triple Bond', category: 'hotkeys', description: 'Switch hovered bond to triple bond' },
+  { id: 'bond_wedge', defaultKeys: ['W'], action: 'Wedge Bond', category: 'hotkeys', description: 'Stereochemical solid wedge bond pointing forward' },
+  { id: 'bond_hash', defaultKeys: ['H'], action: 'Hash Bond', category: 'hotkeys', description: 'Stereochemical hashed wedge bond pointing backward' },
+  { id: 'charge_pos', defaultKeys: ['+'], action: 'Positive Charge (+)', category: 'hotkeys', description: 'Add formal positive charge on hovered atom' },
+  { id: 'charge_neg', defaultKeys: ['-'], action: 'Negative Charge (-)', category: 'hotkeys', description: 'Add formal negative charge on hovered atom' },
 
   // System & Application Shortcuts
-  { id: 'file_new', defaultKeys: ['⌘', 'N'], action: '新建画稿 (New Document)', category: 'shortcuts', description: '创建全新的空白化学画稿' },
-  { id: 'file_open', defaultKeys: ['⌘', 'O'], action: '打开文件 (Open File)', category: 'shortcuts', description: '打开 CDXML, CDX, MOL 或 SMILES' },
-  { id: 'file_save', defaultKeys: ['⌘', 'S'], action: '保存画稿 (Save)', category: 'shortcuts', description: '快速保存当前文档' },
-  { id: 'file_save_as', defaultKeys: ['⇧', '⌘', 'S'], action: '另存为 (Save As)', category: 'shortcuts', description: '另存为不同文件路径或格式' },
-  { id: 'edit_undo', defaultKeys: ['⌘', 'Z'], action: '撤销 (Undo)', category: 'shortcuts', description: '回退一步编辑操作' },
-  { id: 'edit_redo', defaultKeys: ['⇧', '⌘', 'Z'], action: '重做 (Redo)', category: 'shortcuts', description: '重做一步编辑操作' },
-  { id: 'chem_cleanup', defaultKeys: ['⌘', 'K'], action: '美化结构 (Clean Up 2D)', category: 'shortcuts', description: '力导向 2D 坐标标准化与几何键角美化' },
-  { id: 'chem_join', defaultKeys: ['⌘', 'J'], action: 'Join 原子熔合', category: 'shortcuts', description: '将选区中两个重叠/接近的原子熔合成一个' },
-  { id: 'view_sidebar', defaultKeys: ['⌘', 'B'], action: '主侧边栏显隐 (Primary Sidebar)', category: 'shortcuts', description: '快速切换左侧工作区侧边栏显示状态' },
-  { id: 'view_sec_sidebar', defaultKeys: ['⌥', '⌘', 'B'], action: '辅助侧边栏显隐 (Secondary)', category: 'shortcuts', description: '快速切换右侧属性检查器显示状态' },
-  { id: 'format_formula', defaultKeys: ['⇧', '⌘', 'F'], action: '分子式智能格式化', category: 'shortcuts', description: '智能将文本中的化学化学计量数转为下标' },
-  { id: 'plugin_manager', defaultKeys: ['⇧', '⌘', 'X'], action: '插件管理中心 (Plugin Manager)', category: 'shortcuts', description: '呼出插件扩展管理中心' },
-  { id: 'help_cheat_sheet', defaultKeys: ['⌘', '/'], action: '帮助中心速查 (Cheat Sheet)', category: 'shortcuts', description: '呼出帮助中心与热键速查窗口' },
+  { id: 'file_new', defaultKeys: ['⌘', 'N'], action: 'New Document', category: 'shortcuts', description: 'Create a new blank document' },
+  { id: 'file_open', defaultKeys: ['⌘', 'O'], action: 'Open File', category: 'shortcuts', description: 'Open chemical document or structure file' },
+  { id: 'file_save', defaultKeys: ['⌘', 'S'], action: 'Save Document', category: 'shortcuts', description: 'Save current active document' },
+  { id: 'file_save_as', defaultKeys: ['⇧', '⌘', 'S'], action: 'Save As', category: 'shortcuts', description: 'Save document with a new name or format' },
+  { id: 'edit_undo', defaultKeys: ['⌘', 'Z'], action: 'Undo', category: 'shortcuts', description: 'Undo last editing step' },
+  { id: 'edit_redo', defaultKeys: ['⇧', '⌘', 'Z'], action: 'Redo', category: 'shortcuts', description: 'Redo last editing step' },
+  { id: 'chem_cleanup', defaultKeys: ['⌘', 'K'], action: 'Clean Up Structure', category: 'shortcuts', description: 'Force-directed 2D layout normalization and angle beautification' },
+  { id: 'chem_join', defaultKeys: ['⌘', 'J'], action: 'Join Atoms', category: 'shortcuts', description: 'Join overlapping atoms and rebuild topology' },
+  { id: 'view_sidebar', defaultKeys: ['⌘', 'B'], action: 'Toggle SideBar', category: 'shortcuts', description: 'Toggle visibility of left primary sidebar' },
+  { id: 'view_sec_sidebar', defaultKeys: ['⌥', '⌘', 'B'], action: 'Toggle Secondary SideBar', category: 'shortcuts', description: 'Toggle visibility of right inspector sidebar' },
+  { id: 'format_formula', defaultKeys: ['⇧', '⌘', 'F'], action: 'Format Formula', category: 'shortcuts', description: 'Convert formula stoichiometric numbers to subscripts' },
+  { id: 'plugin_manager', defaultKeys: ['⇧', '⌘', 'X'], action: 'Plugin Manager', category: 'shortcuts', description: 'Open Plugin Manager modal' },
+  { id: 'help_cheat_sheet', defaultKeys: ['⌘', '/'], action: 'Help Cheat Sheet', category: 'shortcuts', description: 'Open Help Center and cheat sheet' },
 
   // Mouse & Canvas Tricks
-  { id: 'mouse_pan', defaultKeys: ['Space', '+', '拖拽'], action: '平移画布 (Pan)', category: 'mouse', description: '按住空格键拖动鼠标平移观察整个分子体系' },
-  { id: 'mouse_zoom', defaultKeys: ['滚轮'], action: '画布缩放 (Zoom)', category: 'mouse', description: '平滑缩放视口比例 (25% ~ 800%)' },
-  { id: 'mouse_atom_label', defaultKeys: ['双击原子'], action: '编辑原子标签 (Edit Label)', category: 'mouse', description: '打开文本输入框直接键入原子或缩写基团' },
-  { id: 'mouse_bond_cycle', defaultKeys: ['双击化学键'], action: '轮换键型 (Cycle Bond Type)', category: 'mouse', description: '在单键、双键、三键之间快速循环切换' },
+  { id: 'mouse_pan', defaultKeys: ['Space', '+', 'Drag'], action: 'Pan Canvas', category: 'mouse', description: 'Hold Space and drag to pan viewport' },
+  { id: 'mouse_zoom', defaultKeys: ['Wheel'], action: 'Zoom Canvas', category: 'mouse', description: 'Scroll wheel to zoom (25% ~ 800%)' },
+  { id: 'mouse_atom_label', defaultKeys: ['Dbl-Click Atom'], action: 'Edit Atom Label', category: 'mouse', description: 'Double click atom to edit chemical label' },
+  { id: 'mouse_bond_cycle', defaultKeys: ['Dbl-Click Bond'], action: 'Cycle Bond Type', category: 'mouse', description: 'Double click bond to cycle single/double/triple' },
 ];
 
 export const HelpCenterModal: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
 
   const [activeTab, setActiveTab] = useState<'docs' | 'shortcuts'>('docs');
@@ -193,7 +195,7 @@ export const HelpCenterModal: React.FC = () => {
     });
 
     if (conflict) {
-      setConflictWarning(`与「${conflict.action}」存在键位冲突！`);
+        setConflictWarning(t('help.conflict_warning', 'Key conflict with: ') + conflict.action);
     } else {
       setConflictWarning(null);
     }
@@ -224,7 +226,7 @@ export const HelpCenterModal: React.FC = () => {
   };
 
   const handleResetAll = () => {
-    if (window.confirm('确定要恢复所有全局快捷键与化学热键为默认设置吗？')) {
+    if (window.confirm(t('help.confirm_reset', 'Reset all shortcuts and hotkeys to defaults?'))) {
       setCustomKeybindings({});
       localStorage.removeItem('chemdraw_custom_keybindings');
       setEditingId(null);
@@ -248,12 +250,12 @@ export const HelpCenterModal: React.FC = () => {
   const selectedDoc: DocMeta =
     allDocs.find(d => d.id === selectedDocId) || allDocs[0] || {
       id: 'empty',
-      title: '暂无文档',
-      category: '通用',
+      title: t('help.no_docs_title', 'No Documents'),
+      category: 'General',
       order: 0,
-      readTime: '0 分钟',
+      readTime: '0 min',
       summary: '',
-      rawMarkdown: '# 暂无文档',
+      rawMarkdown: '# No Documents',
     };
 
   // Filter shortcuts
@@ -280,12 +282,12 @@ export const HelpCenterModal: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-bold text-slate-800">ChemDraw-RS 知识与帮助中心 (Knowledge & Help Center)</h2>
+              <h2 className="text-sm font-bold text-slate-800">{t('help.title', 'ChemDraw-RS Knowledge & Help Center')}</h2>
                 <span className="text-[10px] font-mono bg-sky-50 text-sky-600 px-1.5 py-0.2 rounded border border-sky-200">
-                  Markdown 驱动
+                  {t('help.markdown_badge', 'Markdown Powered')}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">官方使用与出版规范指南、围绕 Layout 的插件开发手册及全局热键自定义</p>
+              <p className="text-[11px] text-slate-400">{t('help.subtitle', 'Official guides, journal specifications, plugin architecture & hotkeys')}</p>
             </div>
           </div>
           <button
@@ -308,7 +310,7 @@ export const HelpCenterModal: React.FC = () => {
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              帮助手册与运维文档 ({allDocs.length})
+              {t('help.tab_manual', 'Help Manuals')} ({allDocs.length})
             </button>
             <button
               onClick={() => setActiveTab('shortcuts')}
@@ -319,7 +321,7 @@ export const HelpCenterModal: React.FC = () => {
               }`}
             >
               <Keyboard className="w-3.5 h-3.5" />
-              全局快捷键 & 自定义键位 ({BASE_SHORTCUTS.length})
+              {t('help.tab_shortcuts', 'Shortcuts & Hotkeys')} ({BASE_SHORTCUTS.length})
             </button>
           </div>
         </div>
@@ -336,7 +338,7 @@ export const HelpCenterModal: React.FC = () => {
                   <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                   <input
                     type="text"
-                    placeholder="搜索 Markdown 运维手册..."
+                    placeholder={t('help.search_docs', 'Search manuals...')}
                     value={docSearch}
                     onChange={e => setDocSearch(e.target.value)}
                     className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-white rounded-lg border border-slate-200 text-slate-700 focus:outline-none focus:ring-1 focus:ring-sky-500"
@@ -353,7 +355,7 @@ export const HelpCenterModal: React.FC = () => {
                         : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-100'
                     }`}
                   >
-                    全部
+                  {t('help.cat_all', 'All')}
                   </button>
                   {categories.map(cat => (
                     <button
@@ -409,7 +411,7 @@ export const HelpCenterModal: React.FC = () => {
                   })}
                   {filteredDocs.length === 0 && (
                     <div className="py-8 text-center text-xs text-slate-400">
-                      未找到匹配的手册文档
+                      {t('help.no_docs_found', 'No matching manuals found')}
                     </div>
                   )}
                 </div>
@@ -451,7 +453,7 @@ export const HelpCenterModal: React.FC = () => {
                         : 'text-slate-500 hover:bg-slate-200/60'
                     }`}
                   >
-                    全部 ({BASE_SHORTCUTS.length})
+              {t('help.cat_all', 'All')} ({BASE_SHORTCUTS.length})
                   </button>
                   <button
                     onClick={() => setShortcutCategory('hotkeys')}
@@ -461,7 +463,7 @@ export const HelpCenterModal: React.FC = () => {
                         : 'text-slate-500 hover:bg-slate-200/60'
                     }`}
                   >
-                    化学单键热键
+                    {t('help.cat_hotkeys', 'Chemical Hotkeys')}
                   </button>
                   <button
                     onClick={() => setShortcutCategory('shortcuts')}
@@ -471,7 +473,7 @@ export const HelpCenterModal: React.FC = () => {
                         : 'text-slate-500 hover:bg-slate-200/60'
                     }`}
                   >
-                    系统全局快捷键
+                    {t('help.cat_system', 'System Shortcuts')}
                   </button>
                   <button
                     onClick={() => setShortcutCategory('mouse')}
@@ -481,7 +483,7 @@ export const HelpCenterModal: React.FC = () => {
                         : 'text-slate-500 hover:bg-slate-200/60'
                     }`}
                   >
-                    鼠标与画布交互
+                    {t('help.cat_mouse', 'Mouse & Canvas')}
                   </button>
                 </div>
 
@@ -490,7 +492,7 @@ export const HelpCenterModal: React.FC = () => {
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 top-2" />
                     <input
                       type="text"
-                      placeholder="查找按键或功能..."
+                      placeholder={t('help.search_keys', 'Search keys or actions...')}
                       value={shortcutSearch}
                       onChange={e => setShortcutSearch(e.target.value)}
                       className="pl-7 pr-2.5 py-1 text-xs bg-white rounded-md border border-slate-200 text-slate-700 focus:outline-none focus:ring-1 focus:ring-sky-500 w-44"
@@ -501,10 +503,10 @@ export const HelpCenterModal: React.FC = () => {
                     <button
                       onClick={handleResetAll}
                       className="px-2 py-1 text-xs text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-md transition-colors flex items-center gap-1"
-                      title="重置所有已自定义的快捷键为出厂默认"
+                      title={t('help.reset_all_title', 'Reset all custom shortcuts to defaults')}
                     >
                       <RotateCcw className="w-3 h-3" />
-                      恢复全部默认
+                      {t('help.reset_all', 'Reset All Defaults')}
                     </button>
                   )}
                 </div>
@@ -516,10 +518,10 @@ export const HelpCenterModal: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <Command className="w-4 h-4 text-sky-600 animate-pulse" />
                     <span className="font-semibold text-sky-900">
-                      请直接按下您希望绑定的按键组合：
+                      {t('help.press_keys', 'Press the key combination you wish to bind:')}
                     </span>
                     <span className="px-2 py-0.5 bg-white border border-sky-300 rounded text-sky-700 font-mono font-bold">
-                      {recordedKeys.length > 0 ? recordedKeys.join(' + ') : '等待键盘输入...'}
+                      {recordedKeys.length > 0 ? recordedKeys.join(' + ') : t('help.waiting_key', 'Waiting for key press...')}
                     </span>
                     {conflictWarning && (
                       <span className="text-amber-700 font-medium flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
@@ -541,7 +543,7 @@ export const HelpCenterModal: React.FC = () => {
                       className="px-2.5 py-0.5 bg-sky-600 hover:bg-sky-700 text-white rounded text-xs font-semibold flex items-center gap-1 transition-colors"
                     >
                       <Check className="w-3 h-3" />
-                      确认保存 (Enter)
+                      {t('help.confirm_save', 'Confirm (Enter)')}
                     </button>
                     <button
                       onClick={() => {
@@ -550,7 +552,7 @@ export const HelpCenterModal: React.FC = () => {
                       }}
                       className="px-2 py-0.5 text-slate-500 hover:bg-slate-200/60 rounded text-xs"
                     >
-                      取消 (Esc)
+                      {t('help.cancel_esc', 'Cancel (Esc)')}
                     </button>
                   </div>
                 </div>
@@ -575,7 +577,7 @@ export const HelpCenterModal: React.FC = () => {
                           <span className="font-semibold text-xs text-slate-800">{item.action}</span>
                           {isCustom && (
                             <span className="text-[9px] bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.2 rounded font-medium">
-                              已自定义
+                          {t('help.customized', 'Customized')}
                             </span>
                           )}
                         </div>
@@ -604,7 +606,7 @@ export const HelpCenterModal: React.FC = () => {
                           <button
                             onClick={() => handleStartEdit(item)}
                             className="p-1 rounded text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition-colors"
-                            title="自定义此快捷键"
+                            title={t('help.customize_key', 'Customize shortcut')}
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
@@ -612,7 +614,7 @@ export const HelpCenterModal: React.FC = () => {
                             <button
                               onClick={() => handleResetSingle(item.id)}
                               className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                              title="恢复出厂默认键位"
+                              title={t('help.restore_default', 'Restore default key')}
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
                             </button>
@@ -625,7 +627,7 @@ export const HelpCenterModal: React.FC = () => {
 
                 {filteredShortcuts.length === 0 && (
                   <div className="py-12 text-center text-xs text-slate-400">
-                    未找到匹配的快捷键或操作
+                    {t('help.no_keys_found', 'No matching shortcuts found')}
                   </div>
                 )}
               </div>

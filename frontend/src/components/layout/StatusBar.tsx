@@ -21,8 +21,8 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
     let timer: any = null;
     const handleSaved = (e: Event) => {
       const custom = e as CustomEvent<{ fileName?: string }>;
-      const name = custom.detail?.fileName || t('app.name', '画稿');
-      setSavedMessage(`${t('action.save', '已保存')}: ${name}`);
+      const name = custom.detail?.fileName || t('app.name', 'Document');
+      setSavedMessage(`${t('action.save', 'Saved')}: ${name}`);
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => setSavedMessage(null), 3000);
     };
@@ -41,7 +41,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
         <button
           className="flex items-center gap-1 hover:bg-sky-800/80 px-1.5 py-0.5 rounded transition-colors"
           onClick={onToggleDrawer}
-          title="化学校验与价态警告"
+          title={t("status.valence_warning", "Valence & Chemistry Diagnostics")}
         >
           {warnings.length > 0 ? (
             <>
@@ -75,7 +75,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
           )}
           {stats.is_selection && (
             <span className="text-[10px] bg-sky-600/80 text-white px-1 rounded font-sans">
-              {t('action.selection', '选区')}
+              {t('action.selection', 'Selection')}
             </span>
           )}
         </div>
@@ -99,10 +99,10 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
           onClick={() => store.resetToSelectTool()}
           title={
             store.activeTool === 'template' && store.activeTemplate
-              ? `${t('tool.template_active', '当前正处于图元置入模式')}：${store.activeTemplate.name}`
+              ? `${t('tool.template_active', 'Stamp Mode')}：${store.activeTemplate.name}`
               : store.activeTool === 'marquee' || store.activeTool === 'lasso'
-              ? t('tool.default_selection', '当前处于默认选择模式')
-              : `${t('tool.active', '当前激活工具')}：${store.activeTool}`
+              ? t('tool.default_selection', 'Select Mode')
+              : `${t('tool.active', 'Active Tool')}：${store.activeTool}`
           }
         >
           Tool:{' '}

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { getElement } from '@/constants';
 
 export function drawGhostRing(
@@ -170,11 +171,11 @@ export function renderGhosts(
     ctx.fill();
 
     // Badge label
-    const shortLabel = activeTemplate.name ? activeTemplate.name.split(' (')[0] : '图元';
+    const shortLabel = activeTemplate.name ? activeTemplate.name.split(' (')[0] : t('canvas.entity', 'Entity');
     ctx.font = 'bold 10px -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#0284c7';
-    ctx.fillText(`+ 点击置入: ${shortLabel}`, cx, cy + 34);
+    ctx.fillText(`+ ${t('canvas.click_to_place', 'Click to place')}: ${shortLabel}`, cx, cy + 34);
 
     ctx.restore();
   }

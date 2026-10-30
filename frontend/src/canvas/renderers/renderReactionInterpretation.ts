@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { Molecule } from '../../types/chem';
 
 export function renderReactionInterpretation(
@@ -44,7 +45,7 @@ export function renderReactionInterpretation(
       ctx.setLineDash([]);
       ctx.fillStyle = '#4f46e5';
       ctx.font = 'bold 9px sans-serif';
-      ctx.fillText('Reactant(s) 反应物', minX - pad + 6, minY - pad + 12);
+      ctx.fillText(t('chem.reactants', 'Reactants'), minX - pad + 6, minY - pad + 12);
       ctx.restore();
     }
 
@@ -72,7 +73,7 @@ export function renderReactionInterpretation(
       ctx.setLineDash([]);
       ctx.fillStyle = '#059669';
       ctx.font = 'bold 9px sans-serif';
-      ctx.fillText('Product(s) 反应产物', minX - pad + 6, minY - pad + 12);
+      ctx.fillText(t('chem.products', 'Products'), minX - pad + 6, minY - pad + 12);
       ctx.restore();
     }
 
@@ -93,7 +94,7 @@ export function renderReactionInterpretation(
     ctx.fillStyle = '#d97706';
     ctx.font = '8px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Conditions 试剂/条件', arrowMidX, arrowMidY - 17);
+    ctx.fillText(t('chem.conditions', 'Reagents & Conditions'), arrowMidX, arrowMidY - 17);
     ctx.restore();
   }
 }

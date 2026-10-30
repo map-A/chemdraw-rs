@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "lint:i18n": "python3 scripts/lint-i18n.py",
     "preview": "vite preview"
   },
   "dependencies": {

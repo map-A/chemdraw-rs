@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from '../../i18n';
 import { useDocumentStore } from '../../store';
 import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
 import { loadPreset } from '@plugins/template_library/ui';
@@ -14,6 +15,7 @@ interface LogEntry {
 }
 
 export const TerminalPanel: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const spec = useStructureAnalysisStore();
   const [inputVal, setInputVal] = useState('');
@@ -126,14 +128,14 @@ export const TerminalPanel: React.FC = () => {
           <button
             onClick={copyAll}
             className="p-1 hover:bg-slate-200 rounded text-slate-500 hover:text-slate-800 transition-colors"
-            title="复制终端输出 (Copy All)"
+            title={t('terminal.copy', 'Copy All')}
           >
             {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
           </button>
           <button
             onClick={() => setLogs([])}
             className="p-1 hover:bg-slate-200 rounded text-slate-500 hover:text-slate-800 transition-colors"
-            title="清空终端 (Clear)"
+            title={t('terminal.clear', 'Clear Terminal')}
           >
             <Trash2 className="w-3 h-3" />
           </button>
@@ -168,13 +170,13 @@ export const TerminalPanel: React.FC = () => {
           type="text"
           value={inputVal}
           onChange={e => setInputVal(e.target.value)}
-          placeholder="输入化学命令或 SMILES... (输入 help 查看命令)"
+          placeholder={t('terminal.placeholder', 'Enter chemical command or SMILES... (type help)')}
           className="flex-1 bg-transparent border-none outline-none text-slate-800 placeholder-slate-400 text-[11px] font-mono"
         />
         <button
           type="submit"
           className="text-slate-400 hover:text-sky-600 p-1"
-          title="执行命令"
+          title={t('terminal.execute', 'Execute Command')}
         >
           <Play className="w-3 h-3" />
         </button>

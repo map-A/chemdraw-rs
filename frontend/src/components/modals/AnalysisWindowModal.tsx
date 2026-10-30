@@ -1,9 +1,11 @@
+import { useTranslation, t } from '../../i18n';
 import React, { useState, useEffect, useMemo } from 'react';
 import { documentStore } from '../../store/documentStore';
 import { computeFallbackChemStats } from '@plugins/structure_analysis/ui';
 import { FlaskConical, FileDown, X, Copy, Check } from 'lucide-react';
 
 export const AnalysisWindowModal: React.FC = () => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [includeFormula, setIncludeFormula] = useState(true);
@@ -86,7 +88,7 @@ export const AnalysisWindowModal: React.FC = () => {
     setTimeout(() => setCopied(false), 1500);
     window.dispatchEvent(
       new CustomEvent('chemdraw-notification', {
-        detail: { message: '分析数据已复制到剪贴板', type: 'success' },
+        detail: { message: t('analysis.copied', 'Analysis data copied to clipboard'), type: 'success' },
       })
     );
   };
@@ -112,7 +114,7 @@ export const AnalysisWindowModal: React.FC = () => {
 
     window.dispatchEvent(
       new CustomEvent('chemdraw-notification', {
-        detail: { message: '已将化学分析文本直接置入画卷', type: 'success' },
+        detail: { message: t('analysis.pasted', 'Analysis text pasted directly onto canvas'), type: 'success' },
       })
     );
     setIsOpen(false);
@@ -125,7 +127,7 @@ export const AnalysisWindowModal: React.FC = () => {
         <div className="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-200">
           <div className="flex items-center gap-2">
             <FlaskConical className="w-4 h-4 text-emerald-600" />
-            <h3 className="font-semibold text-slate-800 text-sm">化学分析窗口 (Analysis Window)</h3>
+            <h3 className="font-semibold text-slate-800 text-sm">{t('analysis.title', 'Chemical Analysis Window')}</h3>
           </div>
           <button
             onClick={() => setIsOpen(false)}
@@ -146,7 +148,7 @@ export const AnalysisWindowModal: React.FC = () => {
                   onChange={(e) => setIncludeFormula(e.target.checked)}
                   className="rounded text-emerald-600 focus:ring-emerald-500"
                 />
-                <span>化学分子式 (Formula):</span>
+                <span>{t('analysis.formula', 'Formula:')}</span>
               </span>
               <span className="font-bold text-slate-900">{analysis.formula}</span>
             </label>
@@ -159,7 +161,7 @@ export const AnalysisWindowModal: React.FC = () => {
                   onChange={(e) => setIncludeMW(e.target.checked)}
                   className="rounded text-emerald-600 focus:ring-emerald-500"
                 />
-                <span>分子量 (Mol Weight):</span>
+                <span>{t('analysis.mol_weight', 'Mol Weight:')}</span>
               </span>
               <span className="font-bold text-slate-900">{analysis.mw} <span className="text-[10px] text-slate-400 font-normal">g/mol</span></span>
             </label>
@@ -172,7 +174,7 @@ export const AnalysisWindowModal: React.FC = () => {
                   onChange={(e) => setIncludeExactMass(e.target.checked)}
                   className="rounded text-emerald-600 focus:ring-emerald-500"
                 />
-                <span>单同位素质量 (Exact Mass):</span>
+                <span>{t('analysis.exact_mass', 'Exact Mass:')}</span>
               </span>
               <span className="font-bold text-slate-900">{analysis.exactMass}</span>
             </label>
@@ -185,7 +187,7 @@ export const AnalysisWindowModal: React.FC = () => {
                   onChange={(e) => setIncludeMz(e.target.checked)}
                   className="rounded text-emerald-600 focus:ring-emerald-500"
                 />
-                <span>质荷比 (m/z [M+H]⁺):</span>
+                <span>{t('analysis.mz', 'm/z [M+H]⁺:')}</span>
               </span>
               <span className="font-bold text-slate-900">{analysis.mzPos}</span>
             </label>
@@ -199,15 +201,15 @@ export const AnalysisWindowModal: React.FC = () => {
                   className="rounded text-emerald-600 focus:ring-emerald-500 mt-0.5"
                 />
                 <div className="flex-1">
-                  <div className="text-slate-600 mb-0.5">元素分析 (Elemental Analysis):</div>
-                  <div className="text-[11px] font-semibold text-slate-800 break-words">{analysis.ea || '无'}</div>
+                  <div className="text-slate-600 mb-0.5">{t('analysis.ea', 'Elemental Analysis:')}</div>
+                  <div className="text-[11px] font-semibold text-slate-800 break-words">{analysis.ea || t('analysis.none', 'None')}</div>
                 </div>
               </label>
             </div>
           </div>
 
           <div className="text-[11px] text-slate-400 italic">
-            * 提示：勾选想要置入的属性，点击下方“置入画稿”可一键将分析框放置于当前分子结构下方。
+            {t('analysis.hint', '* Tip: Check properties and click Paste to insert analysis text box under structure.')}
           </div>
         </div>
 
@@ -218,7 +220,7 @@ export const AnalysisWindowModal: React.FC = () => {
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-md transition shadow-2xs"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
-            <span>{copied ? '已复制' : '复制数据'}</span>
+            <span>{copied ? t('action.copied', 'Copied') : t('analysis.copy_btn', 'Copy Data')}</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -226,14 +228,14 @@ export const AnalysisWindowModal: React.FC = () => {
               onClick={() => setIsOpen(false)}
               className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800 rounded-md transition"
             >
-              关闭
+              {t('action.close', 'Close')}
             </button>
             <button
               onClick={handlePasteToCanvas}
               className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 rounded-md shadow-xs transition"
             >
               <FileDown className="w-3.5 h-3.5" />
-              <span>置入画稿 (Paste)</span>
+              <span>{t('analysis.paste_btn', 'Paste to Document')}</span>
             </button>
           </div>
         </div>

@@ -37,7 +37,7 @@ export const ObjectToolbar: React.FC = () => {
   };
 
   const handleCustomRotate = () => {
-    const deg = prompt('Rotate CW angle (-360 ~ 360):', '45');
+    const deg = prompt(t('object.rotate_prompt', 'Rotate CW angle (-360 ~ 360):'), '45');
     if (deg) {
       const val = parseFloat(deg);
       if (!isNaN(val)) {
@@ -47,7 +47,7 @@ export const ObjectToolbar: React.FC = () => {
   };
 
   const handleCustomScale = () => {
-    const s = prompt('Scale ratio (e.g. 1.2 for +20%, 0.8 for -20%):', '1.2');
+    const s = prompt(t('object.scale_prompt', 'Scale ratio (e.g. 1.2 for +20%, 0.8 for -20%):'), '1.2');
     if (s) {
       const val = parseFloat(s);
       if (!isNaN(val) && val > 0) {
@@ -59,7 +59,7 @@ export const ObjectToolbar: React.FC = () => {
   const handleGroup = () => {
     window.dispatchEvent(
       new CustomEvent('chemdraw-notification', {
-        detail: { message: `Grouped selection (${selectedAtomsCount} atoms, ⌘G)`, type: 'info' },
+        detail: { message: t('msg.grouped_selection', 'Grouped selection ({count} atoms, ⌘G)', { count: selectedAtomsCount }), type: 'info' },
       })
     );
   };
@@ -67,7 +67,7 @@ export const ObjectToolbar: React.FC = () => {
   const handleUngroup = () => {
     window.dispatchEvent(
       new CustomEvent('chemdraw-notification', {
-        detail: { message: 'Ungrouped (⇧⌘G)', type: 'info' },
+        detail: { message: t('msg.ungrouped', 'Ungrouped (⇧⌘G)'), type: 'info' },
       })
     );
   };

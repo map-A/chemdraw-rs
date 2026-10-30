@@ -450,3 +450,13 @@ export function getChemicalSampleById(id: string): ChemicalSampleMetadata | unde
 export function getSampleFileNameById(id: string): string | undefined {
   return getChemicalSampleById(id)?.fileName;
 }
+
+import { i18nManager } from '../../i18n';
+
+export function getSampleDisplayName(sample: ChemicalSampleMetadata): string {
+  const loc = i18nManager.getLocale();
+  if (loc === 'zh-CN') {
+    return sample.name;
+  }
+  return sample.enName ? `${sample.enName} (${sample.name.split(' (')[0]})` : sample.name;
+}

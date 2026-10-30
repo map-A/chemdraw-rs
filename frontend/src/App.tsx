@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { featureRegistry } from './plugin/featureRegistry';
 import { useEffect } from 'react';
 import { TitleBar } from './components/layout/TitleBar';
@@ -165,7 +166,7 @@ export function App() {
 
       {/* Dynamically Loaded Feature Plugin Modals */}
       {Object.entries(featureRegistry.getAllModals()).map(([key, ModalComp]) => (
-        <ErrorBoundary key={key} fallbackTitle={`弹窗插件 [${key}] 运行异常`}>
+        <ErrorBoundary key={key} fallbackTitle={t('app.modal_plugin_error', 'Modal plugin [{key}] runtime error', { key })}>
           <ModalComp />
         </ErrorBoundary>
       ))}

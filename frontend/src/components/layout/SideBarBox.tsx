@@ -67,7 +67,7 @@ export const SideBarBox: React.FC = () => {
 
   return (
     <aside
-      aria-label="主侧边栏"
+      aria-label="Primary SideBar"
       style={{ width: `${toolbox.sidebarWidth}px` }}
       className={`h-full flex flex-col bg-slate-50 ${
         isLeft ? 'border-r' : 'border-l'
@@ -89,7 +89,7 @@ export const SideBarBox: React.FC = () => {
             if (FeatPanel) {
               return (
                 <ErrorBoundary
-                  fallbackTitle={`插件面板 [${tab}] 运行异常`}
+                  fallbackTitle={`Plugin panel [${tab}] runtime error`}
                   onReset={() => toolbox.setActiveActivityTab('explorer')}
                 >
                   <FeatPanel />
@@ -113,7 +113,7 @@ export const SideBarBox: React.FC = () => {
         className={`absolute top-0 bottom-0 ${
           isLeft ? '-right-1' : '-left-1'
         } w-2 cursor-col-resize z-30 group flex items-center justify-center`}
-        title="拖动调整侧边栏宽度 (双击重置)"
+        title="Drag to adjust width (Double click to reset)"
       >
         <div
           className={`w-0.5 h-full group-hover:bg-sky-500 transition-colors ${

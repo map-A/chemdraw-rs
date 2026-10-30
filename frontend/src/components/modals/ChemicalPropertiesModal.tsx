@@ -1,9 +1,11 @@
+import { useTranslation, t } from '../../i18n';
 import React, { useState, useEffect, useMemo } from 'react';
 import { documentStore } from '../../store/documentStore';
 import { computeFallbackChemStats } from '@plugins/structure_analysis/ui';
 import { Activity, Download, FileDown, X, Copy, Check } from 'lucide-react';
 
 export const ChemicalPropertiesModal: React.FC = () => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -119,7 +121,7 @@ Henry's Law Constant (-log KH): ${props.henrysLaw}
 
     window.dispatchEvent(
       new CustomEvent('chemdraw-notification', {
-        detail: { message: '已成功导出 ChemProp Report.txt 报告文件', type: 'success' },
+        detail: { message: t('props.exported', 'ChemProp Report.txt exported successfully'), type: 'success' },
       })
     );
   };
@@ -130,7 +132,7 @@ Henry's Law Constant (-log KH): ${props.henrysLaw}
     setTimeout(() => setCopied(false), 1500);
     window.dispatchEvent(
       new CustomEvent('chemdraw-notification', {
-        detail: { message: '理化性质报告已复制到剪贴板', type: 'success' },
+        detail: { message: t('props.copied', 'Chemical properties report copied to clipboard'), type: 'success' },
       })
     );
   };
@@ -156,7 +158,7 @@ Henry's Law Constant (-log KH): ${props.henrysLaw}
 
     window.dispatchEvent(
       new CustomEvent('chemdraw-notification', {
-        detail: { message: '已将理化性质摘要置入画卷', type: 'success' },
+        detail: { message: t('props.pasted', 'Pasted chemical properties summary to canvas'), type: 'success' },
       })
     );
     setIsOpen(false);
@@ -169,7 +171,7 @@ Henry's Law Constant (-log KH): ${props.henrysLaw}
         <div className="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-200">
           <div className="flex items-center gap-2">
             <Activity className="w-4 h-4 text-sky-600" />
-            <h3 className="font-semibold text-slate-800 text-sm">理化性质预测窗口 (Chemical Properties)</h3>
+            <h3 className="font-semibold text-slate-800 text-sm">{t('props.title', 'Chemical Properties Report')}</h3>
           </div>
           <button
             onClick={() => setIsOpen(false)}
@@ -184,8 +186,8 @@ Henry's Law Constant (-log KH): ${props.henrysLaw}
           {/* Hydrophobic & Partition */}
           <div>
             <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-              <span>疏水常数与极性表面积</span>
-              <span className="font-normal text-slate-400">Crippen / Ghose 模型</span>
+              <span>{t('props.hydrophobic_title', 'Hydrophobic Constants & Polar Surface Area')}</span>
+              <span className="font-normal text-slate-400">{t('props.crippen_model', 'Crippen / Ghose Model')}</span>
             </div>
             <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 font-mono">
               <div className="flex justify-between items-center">
@@ -197,11 +199,11 @@ Henry's Law Constant (-log KH): ${props.henrysLaw}
                 <span className="font-bold text-slate-900">{props.clogP}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-600">MR (折射率):</span>
+                <span className="text-slate-600">{t('props.mr', 'MR (Molar Refractivity):')}</span>
                 <span className="font-bold text-slate-900">{props.mr} <span className="text-[10px] text-slate-400 font-normal">cm³/mol</span></span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-600">TPSA (极性面积):</span>
+                <span className="text-slate-600">{t('props.tpsa', 'TPSA (Polar Surface Area):')}</span>
                 <span className="font-bold text-slate-900">{props.tpsa} <span className="text-[10px] text-slate-400 font-normal">Å²</span></span>
               </div>
             </div>
@@ -210,39 +212,39 @@ Henry's Law Constant (-log KH): ${props.henrysLaw}
           {/* Thermal Properties */}
           <div>
             <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-              <span>热力学与相变常数</span>
-              <span className="font-normal text-slate-400">Joback / Stein-Brown 模型</span>
+              <span>{t('props.thermo_title', 'Thermodynamics & Phase Transition')}</span>
+              <span className="font-normal text-slate-400">{t('props.joback_model', 'Joback / Stein-Brown Model')}</span>
             </div>
             <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 font-mono">
               <div className="flex justify-between items-center">
-                <span className="text-slate-600">沸点 (BP):</span>
+                <span className="text-slate-600">{t('props.bp', 'Boiling Point (BP):')}</span>
                 <span className="font-bold text-slate-900">{props.bpC} °C</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-600">熔点 (MP):</span>
+                <span className="text-slate-600">{t('props.mp', 'Melting Point (MP):')}</span>
                 <span className="font-bold text-slate-900">{props.mpC} °C</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-600">临界温度 (Tc):</span>
+                <span className="text-slate-600">{t('props.tc', 'Critical Temp (Tc):')}</span>
                 <span className="font-bold text-slate-900">{props.critTempK} K</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-600">临界压力 (Pc):</span>
+                <span className="text-slate-600">{t('props.pc', 'Critical Pressure (Pc):')}</span>
                 <span className="font-bold text-slate-900">{props.critPressBar} bar</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-600">生成热 (ΔHf°):</span>
+                <span className="text-slate-600">{t('props.hf', 'Heat of Formation (ΔHf°):')}</span>
                 <span className="font-bold text-slate-900">{props.heatFormationKj} kJ/mol</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-600">吉布斯能 (ΔG°):</span>
+                <span className="text-slate-600">{t('props.gibbs', 'Gibbs Free Energy (ΔG°):')}</span>
                 <span className="font-bold text-slate-900">{props.gibbsEnergyKj} kJ/mol</span>
               </div>
             </div>
           </div>
 
           <div className="text-[10px] text-slate-400">
-            * 基于拓扑基团加和法经验模型预测。支持一键导出 ChemDraw 规范文本报告。
+            {t('props.footnote', '* Group contribution prediction. Supports exporting standard ChemDraw text report.')}
           </div>
         </div>
 
@@ -252,17 +254,17 @@ Henry's Law Constant (-log KH): ${props.henrysLaw}
             <button
               onClick={handleExportReport}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-md transition shadow-2xs"
-              title="导出 ChemProp Report.txt"
+              title={t('props.export_txt', 'Export ChemProp Report.txt')}
             >
               <Download className="w-3.5 h-3.5 text-sky-600" />
-              <span>导出报告 (.txt)</span>
+              <span>{t('props.export_btn', 'Export (.txt)')}</span>
             </button>
             <button
               onClick={handleCopyToClipboard}
               className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-slate-600 hover:text-slate-800 rounded-md transition"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? '已复制' : '复制'}</span>
+              <span>{copied ? t('action.copied', 'Copied') : t('action.copy', 'Copy')}</span>
             </button>
           </div>
 
@@ -271,14 +273,14 @@ Henry's Law Constant (-log KH): ${props.henrysLaw}
               onClick={() => setIsOpen(false)}
               className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800 rounded-md transition"
             >
-              关闭
+              {t('action.close', 'Close')}
             </button>
             <button
               onClick={handlePasteToCanvas}
               className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 active:scale-95 rounded-md shadow-xs transition"
             >
               <FileDown className="w-3.5 h-3.5" />
-              <span>置入画稿 (Paste)</span>
+              <span>{t('props.paste_btn', 'Paste to Document')}</span>
             </button>
           </div>
         </div>

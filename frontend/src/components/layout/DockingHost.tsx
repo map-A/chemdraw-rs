@@ -15,6 +15,7 @@ import { ExplorerPanel } from '../panels/ExplorerPanel';
 import { SearchPanel } from '../panels/SearchPanel';
 import { TerminalPanel } from '../panels/TerminalPanel';
 import { useDocumentStore } from '../../store';
+import { useTranslation, t } from '../../i18n';
 import { toolboxStore } from '../../store/toolboxStore';
 import { syncMenuChecked } from '../../api';
 import { pluginRegistry } from '../../plugin/pluginRegistry';
@@ -69,7 +70,7 @@ const EmptyCanvasWatermark: React.FC<IWatermarkPanelProps> = () => {
       </div>
 
       <div className="text-base font-semibold text-slate-700 mb-1 tracking-tight">ChemDraw-RS</div>
-      <div className="text-xs text-slate-400 mb-6">高性能结构式设计与化学计算工作区</div>
+        <div className="text-xs text-slate-400 mb-6">{t('app.description', 'High-Performance Chemical Design & Computational Workbench')}</div>
 
       {/* VS Code style Command & Action List */}
       <div className="flex flex-col gap-2 w-72 text-xs">
@@ -79,7 +80,7 @@ const EmptyCanvasWatermark: React.FC<IWatermarkPanelProps> = () => {
         >
           <span className="flex items-center gap-2">
             <span className="text-sky-600 font-bold text-sm group-hover:scale-110 transition-transform">+</span>
-            新建画稿 (New Document)
+          <span>{t('menu.file.new', 'New Document')}</span>
           </span>
           <kbd className="px-1.5 py-0.5 text-[10px] bg-slate-100 rounded text-slate-500 font-mono border border-slate-200/60">⌘N</kbd>
         </button>
@@ -88,7 +89,7 @@ const EmptyCanvasWatermark: React.FC<IWatermarkPanelProps> = () => {
           onClick={() => store.openFileDialog()}
           className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 text-slate-700 shadow-2xs transition-all cursor-pointer"
         >
-          <span>打开文件 (Open File...)</span>
+          <span>{t('menu.file.open', 'Open File...')}</span>
           <kbd className="px-1.5 py-0.5 text-[10px] bg-slate-100 rounded text-slate-500 font-mono border border-slate-200/60">⌘O</kbd>
         </button>
 
@@ -96,24 +97,24 @@ const EmptyCanvasWatermark: React.FC<IWatermarkPanelProps> = () => {
           onClick={() => store.openFolderDialog()}
           className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 text-slate-700 shadow-2xs transition-all cursor-pointer"
         >
-          <span>打开文件夹工作区 (Open Folder...)</span>
+          <span>{t('menu.file.open_folder', 'Open Folder...')}</span>
           <kbd className="px-1.5 py-0.5 text-[10px] bg-slate-100 rounded text-slate-500 font-mono border border-slate-200/60">Folder</kbd>
         </button>
 
         <div className="my-2 border-t border-slate-200/70" />
 
         <div className="flex items-center justify-between px-3 py-1 text-[11px] text-slate-400">
-          <span>切换主侧边栏</span>
+          <span>{t('menu.view.primary_sidebar', 'Toggle SideBar')}</span>
           <kbd className="px-1.5 py-0.5 text-[10px] bg-slate-100 rounded text-slate-400 font-mono border border-slate-200/60">⌘B</kbd>
         </div>
 
         <div className="flex items-center justify-between px-3 py-1 text-[11px] text-slate-400">
-          <span>切换底部面板 (NMR/终端)</span>
+          <span>{t('menu.view.bottom_panel', 'Toggle Bottom Panel')}</span>
           <kbd className="px-1.5 py-0.5 text-[10px] bg-slate-100 rounded text-slate-400 font-mono border border-slate-200/60">⌘J</kbd>
         </div>
 
         <div className="flex items-center justify-between px-3 py-1 text-[11px] text-slate-400">
-          <span>切换辅助侧边栏 (属性)</span>
+          <span>{t('menu.view.secondary_sidebar', 'Toggle Secondary SideBar')}</span>
           <kbd className="px-1.5 py-0.5 text-[10px] bg-slate-100 rounded text-slate-400 font-mono border border-slate-200/60">⌥⌘B</kbd>
         </div>
       </div>
@@ -143,6 +144,7 @@ const registerDynamicComponents = () => {
 registerDynamicComponents();
 
 export const DockingHost: React.FC = () => {
+  const { t } = useTranslation();
   const apiRef = useRef<DockviewApi | null>(null);
   const store = useDocumentStore();
 
@@ -189,7 +191,7 @@ export const DockingHost: React.FC = () => {
       base = api.addPanel({
         id: 'terminal_1',
         component: 'terminal',
-        title: '💻 终端 (Terminal)',
+            title: '💻 Terminal',
         initialHeight: 220,
         position,
       });
@@ -199,7 +201,7 @@ export const DockingHost: React.FC = () => {
       api.addPanel({
         id: 'nmr_1',
         component: 'nmr',
-        title: '📈 NMR 谱图 (NMR Spectrum)',
+            title: '📈 NMR Spectrum',
         position: { referencePanel: base, direction: 'within' },
       });
     }
@@ -664,7 +666,7 @@ export const DockingHost: React.FC = () => {
 
         return [
           {
-            label: `${hasProblems ? '✓ ' : '   '}⚠ Problems (问题诊断)`,
+          label: `${hasProblems ? '✓ ' : '   '}⚠ Problems`,
             action: () => {
               if (hasProblems) {
                 api.getPanel('problems_1')?.api.close();
@@ -674,7 +676,7 @@ export const DockingHost: React.FC = () => {
             },
           },
           {
-            label: `${hasNmr ? '✓ ' : '   '}📈 NMR Spectrum (核磁谱图)`,
+          label: `${hasNmr ? '✓ ' : '   '}📈 NMR Spectrum`,
             action: () => {
               if (hasNmr) {
                 api.getPanel('nmr_1')?.api.close();
@@ -684,7 +686,7 @@ export const DockingHost: React.FC = () => {
             },
           },
           {
-            label: `${hasTerminal ? '✓ ' : '   '}💻 Terminal (控制台终端)`,
+          label: `${hasTerminal ? '✓ ' : '   '}💻 Terminal`,
             action: () => {
               if (hasTerminal) {
                 api.getPanel('terminal_1')?.api.close();
@@ -694,7 +696,7 @@ export const DockingHost: React.FC = () => {
             },
           },
           {
-            label: `${hasInspector ? '✓ ' : '   '}📊 Properties (化学属性)`,
+          label: `${hasInspector ? '✓ ' : '   '}📊 Properties`,
             action: () => {
               if (hasInspector) {
                 api.getPanel('inspector_1')?.api.close();
@@ -705,7 +707,7 @@ export const DockingHost: React.FC = () => {
           },
           'separator',
           {
-            label: '隐藏底部面板 (Hide Panel, ⌘J)',
+          label: t('dock.hide_panel', 'Hide Panel (⌘J)'),
             action: () => {
               api.getPanel('problems_1')?.api.close();
               api.getPanel('nmr_1')?.api.close();
@@ -713,7 +715,7 @@ export const DockingHost: React.FC = () => {
             },
           },
           {
-            label: '重置底部面板 (Reset Panel Tabs)',
+          label: t('dock.reset_panel_tabs', 'Reset Panel Tabs'),
             action: () => {
               openBottomGroup('problems_1');
             },
@@ -752,30 +754,30 @@ export const DockingHost: React.FC = () => {
 
         return [
           {
-            label: '向右拆分编辑器 (Split Right)',
+          label: t('dock.split_right', 'Split Right'),
             action: () => splitCanvas('right'),
           },
           {
-            label: '向下拆分编辑器 (Split Down)',
+          label: t('dock.split_down', 'Split Down'),
             action: () => splitCanvas('below'),
           },
           {
-            label: '向左拆分编辑器 (Split Left)',
+          label: t('dock.split_left', 'Split Left'),
             action: () => splitCanvas('left'),
           },
           {
-            label: '向上拆分编辑器 (Split Up)',
+          label: t('dock.split_up', 'Split Up'),
             action: () => splitCanvas('above'),
           },
           'separator',
           {
-            label: '新建画稿 (New Document, ⌘N)',
+          label: t('dock.new_doc', 'New Document (⌘N)'),
             action: () => {
               store.createNewDocument();
             },
           },
           {
-            label: '关闭当前画稿 (Close Document, ⌘W)',
+          label: t('dock.close_doc', 'Close Document (⌘W)'),
             action: () => {
               if (allCanvases.length > 1) {
                 panel.api.close();
@@ -787,7 +789,7 @@ export const DockingHost: React.FC = () => {
           ...(allCanvases.length > 1
             ? [
                 {
-                  label: '关闭其他画稿 (Close Others)',
+          label: t('dock.close_others', 'Close Others'),
                   action: () => {
                     for (const p of allCanvases) {
                       if (p.id !== panel.id) {
@@ -809,30 +811,30 @@ export const DockingHost: React.FC = () => {
           ...(isExplorer
             ? [
                 {
-                  label: `${sections.openEditors ? '✓ ' : '   '}已打开文档 (Open Editors)`,
+          label: `${sections.openEditors ? '✓ ' : '   '}${t('dock.open_editors', 'Open Editors')}`, 
                   action: () => toolboxStore.toggleExplorerSection('openEditors'),
                 },
                 {
-                  label: `${sections.projectFiles ? '✓ ' : '   '}工程文件与工作区 (Project Files)`,
+          label: `${sections.projectFiles ? '✓ ' : '   '}${t('dock.project_files', 'Project Files')}`, 
                   action: () => toolboxStore.toggleExplorerSection('projectFiles'),
                 },
                 {
-                  label: `${sections.primitivesTree ? '✓ ' : '   '}结构图元树 (Primitive Entities)`,
+          label: `${sections.primitivesTree ? '✓ ' : '   '}${t('dock.primitives_tree', 'Primitive Entities')}`, 
                   action: () => toolboxStore.toggleExplorerSection('primitivesTree'),
                 },
                 {
-                  label: `${sections.overview ? '✓ ' : '   '}结构概述 (Structure Overview)`,
+          label: `${sections.overview ? '✓ ' : '   '}${t('dock.structure_overview', 'Structure Overview')}`, 
                   action: () => toolboxStore.toggleExplorerSection('overview'),
                 },
                 'separator' as const,
                 {
-                  label: '全部展开板块 (Expand All)',
+          label: t('dock.expand_all', 'Expand All'),
                   action: () => {
                     window.dispatchEvent(new CustomEvent('chemdraw-explorer-expand-all'));
                   },
                 },
                 {
-                  label: '全部折叠板块 (Collapse All)',
+          label: t('dock.collapse_all', 'Collapse All'),
                   action: () => {
                     window.dispatchEvent(new CustomEvent('chemdraw-explorer-collapse-all'));
                   },
@@ -841,7 +843,7 @@ export const DockingHost: React.FC = () => {
               ]
             : []),
           {
-            label: '关闭主侧边栏 (Hide Side Bar, ⌘B)',
+          label: t('dock.hide_sidebar', 'Hide Side Bar (⌘B)'),
             action: () => toggleSidebar(),
           },
         ];
@@ -850,10 +852,10 @@ export const DockingHost: React.FC = () => {
       // 4. Other Side Panels (Inspector, etc.)
       return [
         {
-          label: '重命名标签 (Rename Tab)...',
+          label: t('dock.rename_tab', 'Rename Tab...'),
           action: () => {
             const currentTitle = panel.title;
-            const newTitle = window.prompt('输入新标签名称 (Tab Name):', currentTitle);
+            const newTitle = window.prompt(t('dock.tab_name_prompt', 'Tab Name:'), currentTitle);
             if (newTitle && newTitle.trim()) {
               panel.setTitle(newTitle.trim());
             }

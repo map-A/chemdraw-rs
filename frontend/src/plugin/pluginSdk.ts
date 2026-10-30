@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Molecule } from '../types/chem';
 import { dispatchWasmPluginCommand } from '../api/modules/wasm_plugins';
 import { documentStore } from '../store/documentStore';
@@ -18,7 +19,7 @@ export async function smilesToMolecule(smiles: string, _startPos?: [number, numb
   if (res.success && res.modified_molecule_json) {
     return JSON.parse(res.modified_molecule_json);
   }
-  throw new Error(res.toast_message || 'SMILES 解析失败');
+  throw new Error(res.toast_message || 'Failed to parse SMILES');
 }
 
 /**
@@ -38,7 +39,7 @@ export async function stampSmiles(
     console.error('stampSmiles failed:', e);
     window.dispatchEvent(
       new CustomEvent('chemdraw-notification', {
-        detail: { message: `SMILES 解析失败: ${smiles}`, type: 'error' },
+        detail: { message: t('msg.failed_parse_smiles', 'Failed to parse SMILES: {smiles}', { smiles }), type: 'error' },
       })
     );
   }

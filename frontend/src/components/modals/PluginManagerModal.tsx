@@ -1,3 +1,4 @@
+import { useTranslation, t } from '../../i18n';
 import React, { useState, useEffect, useRef } from 'react';
 import { useToolboxStore } from '@/store/toolboxStore';
 import {
@@ -71,12 +72,12 @@ export const PluginManagerModal: React.FC = () => {
       }
 
       setStatusMessage({
-        text: `🎉 成功安装 [${item.name}]！已挂载至对应插槽 (${getSlotDisplayName(slot)})。`,
+        text: t('plugin.installed_success', 'Plugin installed successfully!'),
         type: 'success',
       });
     } catch (err: any) {
       setStatusMessage({
-        text: `安装插件失败: ${err.message || err}`,
+        text: t('plugin.install_failed', 'Failed to install plugin: ') + String(err),
         type: 'error',
       });
     }
@@ -86,12 +87,12 @@ export const PluginManagerModal: React.FC = () => {
     try {
       pluginRegistry.uninstallPlugin(pluginId);
       setStatusMessage({
-        text: `已卸载插件 [${pluginName}]，插槽扩展已移除。`,
+        text: t('plugin.uninstalled_success', 'Plugin uninstalled successfully.'),
         type: 'success',
       });
     } catch (err: any) {
       setStatusMessage({
-        text: `卸载插件失败: ${err.message || err}`,
+        text: t('plugin.uninstall_failed', 'Failed to uninstall plugin: ') + String(err),
         type: 'error',
       });
     }
@@ -111,13 +112,13 @@ export const PluginManagerModal: React.FC = () => {
         toolbox.toggleToolbar(manifest.toolbar.id);
       }
       setStatusMessage({
-        text: `🎉 成功导入并安装插件 [${manifest.name}]！已就绪 (${getSlotDisplayName(slot)})。`,
+        text: t('plugin.imported_success', 'Plugin package imported and installed!'),
         type: 'success',
       });
       setActiveTab('installed');
     } catch (err: any) {
       setStatusMessage({
-        text: `安装插件失败: ${err.message || err}`,
+        text: t('plugin.install_failed', 'Failed to install plugin: ') + String(err),
         type: 'error',
       });
     }
@@ -170,25 +171,25 @@ export const PluginManagerModal: React.FC = () => {
       URL.revokeObjectURL(url);
 
       setStatusMessage({
-        text: '已生成并下载「多肽与多态单体库.zip」标准插件包！您可以将此文件拖拽导入测试。',
+        text: t('plugin.sample_pkg_generated', 'Generated sample plugin zip package!'),
         type: 'success',
       });
     } catch (err: any) {
-      setStatusMessage({ text: `生成示例包失败: ${err.message || err}`, type: 'error' });
+      setStatusMessage({ text: t('plugin.sample_pkg_failed', 'Failed to generate sample package: ') + String(err), type: 'error' });
     }
   };
 
   const getSlotDisplayName = (slotType?: string) => {
     switch (slotType) {
       case 'sidebar':
-        return '主侧边栏插槽 (SideBar)';
+        return t('plugin.slot_sidebar', 'Primary SideBar Slot');
       case 'bottom-panel':
-        return '底部面板插槽 (Bottom Panel)';
+        return t('plugin.slot_panel', 'Bottom Panel Slot');
       case 'inspector':
-        return '属性检查器插槽 (Inspector)';
+      return t('plugin.slot_inspector', 'Inspector Slot');
       case 'floating-toolbar':
       default:
-        return '浮动绘图工具栏 (Floating Toolbar)';
+      return t('plugin.slot_toolbar', 'Floating Toolbar Slot');
     }
   };
 
@@ -263,13 +264,13 @@ export const PluginManagerModal: React.FC = () => {
             </div>
             <div>
               <h2 className="font-bold text-sm text-slate-800 flex items-center gap-2">
-                <span>插件生态扩展中心 (Plugin Center)</span>
+              <span>{t('plugin.title', 'Plugin Center & Extensions')}</span>
                 <span className="text-[10px] font-mono bg-sky-50 text-sky-700 px-2 py-0.5 rounded-full border border-sky-200">
-                  插槽化架构 (Slot Architecture)
+                {t('plugin.slot_arch', 'Modular Slot Architecture')}
                 </span>
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                支持主侧边栏、底部面板、属性检查器及浮动工具栏全插槽功能包一键挂载
+                {t('plugin.slot_arch_desc', 'Supports mounting extensions across SideBar, Bottom Panel, Inspector and Toolbars')}
               </p>
             </div>
           </div>
@@ -293,7 +294,7 @@ export const PluginManagerModal: React.FC = () => {
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
-              官方插件市场 (Marketplace)
+              {t('plugin.marketplace', 'Marketplace')}
             </button>
             <button
               onClick={() => setActiveTab('installed')}
@@ -304,7 +305,7 @@ export const PluginManagerModal: React.FC = () => {
               }`}
             >
               <Package className="w-3.5 h-3.5" />
-              已安装插件 ({installedCount})
+              {t('plugin.installed', 'Installed')} ({installedCount})
             </button>
             <button
               onClick={() => setActiveTab('import')}
@@ -315,7 +316,7 @@ export const PluginManagerModal: React.FC = () => {
               }`}
             >
               <Upload className="w-3.5 h-3.5" />
-              导入本地包 (.zip)
+              {t('plugin.import_zip', 'Import Local (.zip)')}
             </button>
           </div>
 
@@ -324,7 +325,7 @@ export const PluginManagerModal: React.FC = () => {
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
               <input
                 type="text"
-                placeholder="搜索插件/功能..."
+            placeholder={t("plugin.search_placeholder", "Search plugins...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-8 pr-3 py-1 text-xs bg-slate-100 rounded-lg border border-slate-200 text-slate-700 focus:outline-none focus:ring-1 focus:ring-sky-500 w-44"
@@ -360,7 +361,7 @@ export const PluginManagerModal: React.FC = () => {
               <div className="flex items-center gap-1.5 pb-1 overflow-x-auto text-xs">
                 <span className="text-slate-400 text-[11px] shrink-0 mr-1 flex items-center gap-1">
                   <SlidersHorizontal className="w-3 h-3" />
-                  插槽分类:
+          <span className="text-slate-400 font-medium shrink-0">{t('plugin.slot_category', 'Category:')}</span>
                 </span>
                 <button
                   onClick={() => setMarketplaceFilter('all')}
@@ -370,7 +371,7 @@ export const PluginManagerModal: React.FC = () => {
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  全部 ({MARKETPLACE_PLUGINS.length})
+            {t('plugin.cat_all', 'All')} ({MARKETPLACE_PLUGINS.length})
                 </button>
                 <button
                   onClick={() => setMarketplaceFilter('sidebar')}
@@ -380,7 +381,7 @@ export const PluginManagerModal: React.FC = () => {
                       : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
                   }`}
                 >
-                  📌 主侧边栏 (3)
+            📌 {t('plugin.cat_sidebar', 'SideBar')} (3)
                 </button>
                 <button
                   onClick={() => setMarketplaceFilter('bottom-panel')}
@@ -390,7 +391,7 @@ export const PluginManagerModal: React.FC = () => {
                       : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
                   }`}
                 >
-                  🖥️ 底部面板 (2)
+            🖥️ {t('plugin.cat_panel', 'Bottom Panel')} (2)
                 </button>
                 <button
                   onClick={() => setMarketplaceFilter('inspector')}
@@ -400,7 +401,7 @@ export const PluginManagerModal: React.FC = () => {
                       : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
                   }`}
                 >
-                  📊 属性检查器 (2)
+            📊 {t('plugin.cat_inspector', 'Inspector')} (2)
                 </button>
                 <button
                   onClick={() => setMarketplaceFilter('toolbar')}
@@ -410,7 +411,7 @@ export const PluginManagerModal: React.FC = () => {
                       : 'bg-sky-50 text-sky-700 hover:bg-sky-100'
                   }`}
                 >
-                  🛠️ 绘图工具栏 (9)
+            🛠️ {t('plugin.cat_toolbar', 'Toolbars')} (9)
                 </button>
               </div>
 
@@ -456,7 +457,7 @@ export const PluginManagerModal: React.FC = () => {
                             {item.description}
                           </p>
                           <div className="text-[10px] text-slate-400 mt-1.5 font-mono flex items-center gap-2">
-                            <span>📦 官方包: plugins/{item.zipFileName}</span>
+                        <span>📦 {t('plugin.official_pkg', 'Official Package:')} plugins/{item.zipFileName}</span>
                           </div>
                         </div>
                       </div>
@@ -467,7 +468,7 @@ export const PluginManagerModal: React.FC = () => {
                           <div className="flex items-center gap-1.5">
                             <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200 flex items-center gap-1">
                               <Check className="w-3 h-3" />
-                              已安装
+                              {t('plugin.installed', 'Installed')}
                             </span>
 
                             {/* Toolbar toggle action */}
@@ -482,17 +483,17 @@ export const PluginManagerModal: React.FC = () => {
                                     ? 'bg-sky-50 text-sky-700 border-sky-300'
                                     : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                                 }`}
-                                title={isToolbarVisible ? '在画布中隐藏此工具栏' : '在画布中显示此工具栏'}
+                        title={isToolbarVisible ? t('plugin.hide_toolbar', 'Hide toolbar') : t('plugin.show_toolbar', 'Show toolbar')}
                               >
                                 {isToolbarVisible ? (
                                   <>
                                     <EyeOff className="w-3 h-3" />
-                                    <span>隐藏</span>
+                            <span>{t('action.hide', 'Hide')}</span>
                                   </>
                                 ) : (
                                   <>
                                     <Eye className="w-3 h-3" />
-                                    <span>显示</span>
+                            <span>{t('action.show', 'Show')}</span>
                                   </>
                                 )}
                               </button>
@@ -508,7 +509,7 @@ export const PluginManagerModal: React.FC = () => {
                                 }}
                                 className="px-2 py-1 text-xs font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                               >
-                                查看侧边栏
+                          {t('plugin.view_sidebar', 'View SideBar')}
                               </button>
                             )}
 
@@ -516,10 +517,10 @@ export const PluginManagerModal: React.FC = () => {
                             <button
                               onClick={() => handleUninstall(item.id, item.name)}
                               className="px-2 py-1 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 rounded-md transition-colors flex items-center gap-1"
-                              title="卸载此插件"
+                        title={t('plugin.uninstall_this', 'Uninstall this plugin')}
                             >
                               <Trash2 className="w-3 h-3" />
-                              <span>卸载</span>
+                              <span>{t('plugin.uninstall', 'Uninstall')}</span>
                             </button>
                           </div>
                         ) : (
@@ -528,7 +529,7 @@ export const PluginManagerModal: React.FC = () => {
                             className="px-3 py-1.5 bg-sky-500 hover:bg-sky-600 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
                           >
                             <Download className="w-3.5 h-3.5" />
-                            一键安装
+                          {t('plugin.install_btn', 'Install')}
                           </button>
                         )}
                       </div>
@@ -546,16 +547,16 @@ export const PluginManagerModal: React.FC = () => {
                   <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
                     <Package className="w-6 h-6" />
                   </div>
-                  <h4 className="text-xs font-semibold text-slate-700">暂无外部安装的扩展插件</h4>
+                  <h4 className="text-xs font-semibold text-slate-700">{t('plugin.no_installed', 'No external plugins installed')}</h4>
                   <p className="text-[11px] text-slate-400 mt-1 max-w-sm">
-                    遵循现代化极简规范，所有插槽扩展（逆合成、ELN、分子库、ChemScript、DFT、晶体学、生物大分子）均作为可选插件。您可以前往「官方插件市场」随需安装。
+                  <p className="text-[11px] text-slate-400 mt-1 max-w-md">{t('plugin.minimal_desc', 'All slot extensions are optional modules. You can install them anytime from the Marketplace.')}</p>
                   </p>
                   <button
                     onClick={() => setActiveTab('marketplace')}
                     className="mt-4 px-3.5 py-1.5 bg-sky-500 hover:bg-sky-600 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
-                    浏览官方插件市场
+                    {t('plugin.browse_market', 'Browse Marketplace')}
                   </button>
                 </div>
               ) : (
@@ -602,7 +603,7 @@ export const PluginManagerModal: React.FC = () => {
                               }}
                               className="px-2.5 py-1 text-xs font-semibold rounded-lg border bg-sky-50 text-sky-700 border-sky-300 hover:bg-sky-100 transition-all"
                             >
-                              打开侧边栏面板
+                          {t('plugin.open_sidebar', 'Open SideBar')}
                             </button>
                           )}
                           {plugin.id === 'chemdraw.plugin.ai_copilot' && (
@@ -611,10 +612,10 @@ export const PluginManagerModal: React.FC = () => {
                                 window.dispatchEvent(new CustomEvent('chemdraw-open-ai-copilot-settings'));
                               }}
                               className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition-all flex items-center gap-1"
-                              title="打开 AI 模型与 API Key 配置"
+                        title={t("plugin.ai_settings", "Open AI Model & API Key Settings")}
                             >
                               <SlidersHorizontal className="w-3 h-3 text-slate-500" />
-                              <span>模型设置</span>
+                          <span>{t('plugin.model_settings', 'Model Settings')}</span>
                             </button>
                           )}
                           {hasToolbar && (
@@ -629,7 +630,7 @@ export const PluginManagerModal: React.FC = () => {
                                   : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                               }`}
                             >
-                              {isToolbarVisible ? '在画布中显示 (Active)' : '打开工具栏'}
+                          {isToolbarVisible ? t('plugin.toolbar_active', 'Active on Canvas') : t('plugin.open_toolbar', 'Open Toolbar')}
                             </button>
                           )}
 
@@ -638,7 +639,7 @@ export const PluginManagerModal: React.FC = () => {
                             className="px-2.5 py-1 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 rounded-lg transition-colors flex items-center gap-1"
                           >
                             <Trash2 className="w-3 h-3" />
-                            <span>卸载</span>
+                            <span>{t('plugin.uninstall', 'Uninstall')}</span>
                           </button>
                         </div>
                       </div>
@@ -675,10 +676,10 @@ export const PluginManagerModal: React.FC = () => {
                   <Package className="w-6 h-6" />
                 </div>
                 <h3 className="font-semibold text-xs text-slate-800">
-                  点击选择或将 .zip / .cdxpkg 插件包拖拽至此处
+                <div className="text-xs font-semibold text-slate-700">{t('plugin.dropzone_text', 'Click to choose or drag .zip / .cdxpkg plugin package here')}</div>
                 </h3>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  压缩包内应包含 plugin.json 清单文件与对应插槽声明（sidebar / bottom-panel / inspector / toolbar）
+                <div className="text-[11px] text-slate-400 mt-0.5">{t('plugin.dropzone_sub', 'Package must include plugin.json manifest declaring supported slots')}</div>
                 </p>
                 <input
                   type="file"
@@ -694,10 +695,10 @@ export const PluginManagerModal: React.FC = () => {
                 <div>
                   <h4 className="font-semibold text-xs text-sky-900 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-sky-600" />
-                    多肽与多态单体库标准示例插件包
+                    <div className="text-xs font-bold text-indigo-950">{t('plugin.sample_peptide_title', 'Polypeptide & Monomer Sample Package')}</div>
                   </h4>
                   <p className="text-[11px] text-sky-700/80 mt-0.5">
-                    包含 20 种天然氨基酸、D-对映多态构型与非天然氨基酸单体标准结构包
+                    <div className="text-[11px] text-indigo-800/80 mt-0.5 leading-relaxed">{t('plugin.sample_peptide_desc', 'Includes 20 natural amino acids, D-enantiomers and non-natural monomers')}</div>
                   </p>
                 </div>
                 <button
@@ -705,7 +706,7 @@ export const PluginManagerModal: React.FC = () => {
                   className="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors shrink-0 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  生成并下载 .zip 插件包
+                      {t('plugin.download_zip_btn', 'Generate & Download .zip Package')}
                 </button>
               </div>
             </div>
@@ -714,12 +715,12 @@ export const PluginManagerModal: React.FC = () => {
 
         {/* Footer */}
         <div className="px-6 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs text-slate-400">
-          <span>生态插槽支持: 主侧边栏 (SideBar) • 底部面板 (Bottom Panel) • 属性检查器 (Inspector) • 浮动工具栏</span>
+            <span>{t('plugin.slots_footer', 'Modular Slots: SideBar • Bottom Panel • Inspector • Floating Toolbars')}</span>
           <button
             onClick={() => setIsOpen(false)}
             className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
           >
-            完成
+            {t('action.done', 'Done')}
           </button>
         </div>
       </div>

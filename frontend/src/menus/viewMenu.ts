@@ -5,10 +5,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   // Guides & Rulers Submenu
   {
     slot: 'View',
-    path: ['Guides & Rulers (辅助线与标尺)'],
+    path: ['Guides & Rulers'],
     id: 'view.toggle_crosshair',
     commandId: 'view.toggle_crosshair',
-    label: '十 Crosshair (十字线)',
+    label: '+ Crosshair',
     shortcut: 'Alt+CmdOrCtrl+X',
     order: 1,
     action: () => {
@@ -17,10 +17,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Guides & Rulers (辅助线与标尺)'],
+    path: ['Guides & Rulers'],
     id: 'view.toggle_rulers',
     commandId: 'view.toggle_rulers',
-    label: '📏 Rulers (标尺)',
+    label: '📏 Rulers',
     shortcut: 'Alt+CmdOrCtrl+R',
     order: 2,
     action: () => {
@@ -29,10 +29,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Guides & Rulers (辅助线与标尺)'],
+    path: ['Guides & Rulers'],
     id: 'view.toggle_grid',
     commandId: 'view.toggle_grid',
-    label: '📐 显示/隐藏 CAD 背景网格 (Grid)',
+    label: '📐 Toggle CAD Grid',
     shortcut: "CmdOrCtrl+'",
     order: 3,
     action: () => {
@@ -41,7 +41,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Guides & Rulers (辅助线与标尺)'],
+    path: ['Guides & Rulers'],
     id: 'view_sep_guides',
     label: '',
     type: 'separator',
@@ -49,10 +49,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Guides & Rulers (辅助线与标尺)'],
+    path: ['Guides & Rulers'],
     id: 'view.snap_to_grid',
     commandId: 'view.snap_to_grid',
-    label: '🧲 吸附到背景网格 (Snap to Grid)',
+    label: '🧲 Snap to Grid',
     order: 6,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-toggle-snapping'));
@@ -60,20 +60,20 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Guides & Rulers (辅助线与标尺)'],
+    path: ['Guides & Rulers'],
     id: 'view.snap_to_guide',
     commandId: 'view.snap_to_guide',
-    label: '🧲 吸附到化学辅助参考线',
+    label: '🧲 Snap to Guides',
     order: 7,
   },
 
   // Zoom Submenu
   {
     slot: 'View',
-    path: ['Zoom (缩放)'],
+    path: ['Zoom'],
     id: 'view.actual_size',
     commandId: 'view.actual_size',
-    label: '1:1 实际物理尺寸 100% (Actual Size)',
+    label: '1:1 Actual Size (100%)',
     shortcut: 'CmdOrCtrl+0',
     order: 10,
     action: () => {
@@ -82,10 +82,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Zoom (缩放)'],
+    path: ['Zoom'],
     id: 'view.fit_screen',
     commandId: 'view.fit_screen',
-    label: '🖼️ 适应屏幕大小 (Show Document)',
+    label: '🖼️ Fit Document to Window',
     shortcut: 'CmdOrCtrl+9',
     order: 11,
     action: () => {
@@ -94,10 +94,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Zoom (缩放)'],
+    path: ['Zoom'],
     id: 'view.zoom_in',
     commandId: 'view.zoom_in',
-    label: '🔍 放大视口 (Magnify)',
+    label: '🔍 Zoom In',
     shortcut: 'CmdOrCtrl+=',
     order: 12,
     action: () => {
@@ -110,10 +110,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Zoom (缩放)'],
+    path: ['Zoom'],
     id: 'view.zoom_out',
     commandId: 'view.zoom_out',
-    label: '🔍 缩小视口 (Reduce)',
+    label: '🔍 Zoom Out',
     shortcut: 'CmdOrCtrl+-',
     order: 13,
     action: () => {
@@ -126,7 +126,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Zoom (缩放)'],
+    path: ['Zoom'],
     id: 'view_sep_zoom',
     label: '',
     type: 'separator',
@@ -134,7 +134,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Zoom (缩放)'],
+    path: ['Zoom'],
     id: 'view.zoom_25',
     commandId: 'view.zoom_25',
     label: '25%',
@@ -145,7 +145,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Zoom (缩放)'],
+    path: ['Zoom'],
     id: 'view.zoom_50',
     commandId: 'view.zoom_50',
     label: '50%',
@@ -156,7 +156,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Zoom (缩放)'],
+    path: ['Zoom'],
     id: 'view.zoom_100',
     commandId: 'view.zoom_100',
     label: '100%',
@@ -167,7 +167,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Zoom (缩放)'],
+    path: ['Zoom'],
     id: 'view.zoom_200',
     commandId: 'view.zoom_200',
     label: '200%',
@@ -178,10 +178,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['Zoom (缩放)'],
+    path: ['Zoom'],
     id: 'view.custom_zoom',
     commandId: 'view.custom_zoom',
-    label: '自定义缩放比例 (Other...)...',
+    label: 'Custom Zoom...',
     order: 27,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-custom-zoom'));
@@ -200,7 +200,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'View',
     id: 'view.toggle_splitter',
     commandId: 'view.toggle_splitter',
-    label: '分屏视图 (Toggle Splitter)',
+    label: 'Toggle Splitter View',
     order: 31,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-toggle-splitter'));
@@ -210,7 +210,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'View',
     id: 'view.toggle_warnings',
     commandId: 'view.toggle_warnings',
-    label: '化学语法校验警示高亮',
+    label: 'Highlight Chemical Valence Warnings',
     order: 32,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-toggle-warnings'));
@@ -220,10 +220,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   // Windows Submenu
   {
     slot: 'View',
-    path: ['分析与视窗 (Windows)'],
+    path: ['Windows'],
     id: 'view.analysis_window',
     commandId: 'view.analysis_window',
-    label: '🔬 化学分析窗口 (Analysis Window)...',
+    label: '🔬 Structure Analysis Window...',
     order: 40,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-analysis-window'));
@@ -231,10 +231,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['分析与视窗 (Windows)'],
+    path: ['Windows'],
     id: 'view.properties_window',
     commandId: 'view.properties_window',
-    label: '📊 理化属性预测窗口 (Chemical Properties)...',
+    label: '📊 Chemical Properties Window...',
     order: 41,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-chemical-properties'));
@@ -242,10 +242,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['分析与视窗 (Windows)'],
+    path: ['Windows'],
     id: 'view.info_window',
     commandId: 'view.info_window',
-    label: '📐 几何测量与坐标 (Info Window)...',
+    label: '📐 Geometry & Info Window...',
     order: 42,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-info-window'));
@@ -253,10 +253,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['分析与视窗 (Windows)'],
+    path: ['Windows'],
     id: 'view.periodic_table',
     commandId: 'view.periodic_table',
-    label: '⚛️ 元素周期表速查...',
+    label: '⚛️ Periodic Table of Elements...',
     order: 43,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-periodic-table'));
@@ -264,10 +264,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['分析与视窗 (Windows)'],
+    path: ['Windows'],
     id: 'view.open_font_manager',
     commandId: 'view.open_font_manager',
-    label: '🔤 字体管理器 (Font Manager)...',
+    label: '🔤 Font Manager...',
     order: 44,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-font-manager'));
@@ -275,10 +275,10 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'View',
-    path: ['分析与视窗 (Windows)'],
+    path: ['Windows'],
     id: 'view.open_color_manager',
     commandId: 'view.open_color_manager',
-    label: '🎨 调色板与配色方案 (Color Palette)...',
+    label: '🎨 Color Palette & Themes...',
     order: 45,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-color-manager'));

@@ -6,7 +6,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.new',
     commandId: 'file.new',
-    label: 'New Document (新建画稿)',
+    label: 'New Document',
     shortcut: 'CmdOrCtrl+N',
     order: 10,
     action: () => {
@@ -17,7 +17,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.open',
     commandId: 'file.open',
-    label: 'Open File (打开文件)...',
+    label: 'Open File...',
     shortcut: 'CmdOrCtrl+O',
     order: 11,
     action: () => {
@@ -28,7 +28,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.open_folder',
     commandId: 'file.open_folder',
-    label: 'Open Folder (打开文件夹)...',
+    label: 'Open Folder...',
     shortcut: 'CmdOrCtrl+Shift+O',
     order: 12,
     action: () => {
@@ -46,7 +46,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.save',
     commandId: 'file.save',
-    label: 'Save (保存画稿)',
+    label: 'Save Document',
     shortcut: 'CmdOrCtrl+S',
     order: 20,
     action: () => {
@@ -61,7 +61,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.save_as',
     commandId: 'file.save_as',
-    label: 'Save As (另存为)...',
+    label: 'Save As...',
     shortcut: 'CmdOrCtrl+Shift+S',
     order: 21,
     action: () => {
@@ -72,7 +72,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.save_all',
     commandId: 'file.save_all',
-    label: '全部保存 (Save All)',
+    label: 'Save All',
     order: 22,
     action: () => {
       documentStore.saveAllDocuments();
@@ -82,7 +82,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.revert',
     commandId: 'file.revert',
-    label: '还原至初始状态 (Revert)',
+    label: 'Revert to Saved',
     order: 23,
     action: () => {
       documentStore.revertToInitial();
@@ -98,10 +98,10 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   // Export Submenu
   {
     slot: 'File',
-    path: ['导出画卷与格式转换 (Export As)'],
+    path: ['Export As'],
     id: 'file.export_png',
     commandId: 'file.export_png',
-    label: '高清位图图像 (PNG)...',
+    label: 'High-Res PNG Image...',
     order: 30,
     action: () => {
       documentStore.exportAndSave('png');
@@ -109,10 +109,10 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'File',
-    path: ['导出画卷与格式转换 (Export As)'],
+    path: ['Export As'],
     id: 'file.export_svg',
     commandId: 'file.export_svg',
-    label: 'SVG 矢量代码 (SVG)...',
+    label: 'Scalable Vector Graphics (SVG)...',
     order: 31,
     action: () => {
       documentStore.exportAndSave('svg');
@@ -120,10 +120,10 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'File',
-    path: ['导出画卷与格式转换 (Export As)'],
+    path: ['Export As'],
     id: 'file.export_pdf',
     commandId: 'file.export_pdf',
-    label: 'PDF 矢量出版物 (PDF)...',
+    label: 'PDF Document...',
     order: 32,
     action: () => {
       documentStore.exportAndSave('pdf');
@@ -131,7 +131,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'File',
-    path: ['导出画卷与格式转换 (Export As)'],
+    path: ['Export As'],
     id: 'file.export_cdxml',
     commandId: 'file.export_cdxml',
     label: 'ChemDraw XML (CDXML)...',
@@ -142,10 +142,10 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'File',
-    path: ['导出画卷与格式转换 (Export As)'],
+    path: ['Export As'],
     id: 'file.export_cdx',
     commandId: 'file.export_cdx',
-    label: 'ChemDraw 二进制 (CDX)...',
+    label: 'ChemDraw Binary (CDX)...',
     order: 34,
     action: () => {
       documentStore.exportAndSave('cdx');
@@ -153,7 +153,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'File',
-    path: ['导出画卷与格式转换 (Export As)'],
+    path: ['Export As'],
     id: 'file.export_mol',
     commandId: 'file.export_mol',
     label: 'MDL Molfile (V2000/V3000)...',
@@ -164,10 +164,10 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'File',
-    path: ['导出画卷与格式转换 (Export As)'],
+    path: ['Export As'],
     id: 'file.export_xcdx',
     commandId: 'file.export_xcdx',
-    label: '现代化学压缩包 (XCDX)...',
+    label: 'Modern Chemical Archive (XCDX)...',
     order: 36,
     action: () => {
       documentStore.exportAndSave('xcdx');
@@ -184,7 +184,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.page_setup',
     commandId: 'file.page_setup',
-    label: '页面排版与打印尺寸 (Page Setup)...',
+    label: 'Page Setup...',
     order: 41,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-page-setup'));
@@ -194,7 +194,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.document_settings',
     commandId: 'file.document_settings',
-    label: '文档显示设置 (Document Settings)...',
+    label: 'Document Settings...',
     order: 42,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-document-settings'));
@@ -204,7 +204,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.document_properties',
     commandId: 'file.document_properties',
-    label: '文档属性与元数据 (Document Properties)...',
+    label: 'Document Properties & Metadata...',
     order: 43,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-document-properties'));
@@ -214,7 +214,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.document_annotations',
     commandId: 'file.document_annotations',
-    label: '清除化学属性标注 (Clear Annotations)',
+    label: 'Clear Chemical Annotations',
     order: 44,
     action: () => {
       documentStore.clearAnnotations();
@@ -224,7 +224,7 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'File',
     id: 'file.print',
     commandId: 'file.print',
-    label: '打印画稿 (Print)...',
+    label: 'Print Document...',
     shortcut: 'CmdOrCtrl+P',
     order: 45,
     action: () => {

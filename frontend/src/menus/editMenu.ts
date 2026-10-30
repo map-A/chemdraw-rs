@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { MenuSlotContribution } from './types';
 import { documentStore } from '../store/documentStore';
 
@@ -6,7 +7,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.undo',
     commandId: 'edit.undo',
-    label: 'Undo (撤销)',
+    label: 'Undo',
     shortcut: 'CmdOrCtrl+Z',
     order: 10,
     action: () => {
@@ -17,7 +18,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.redo',
     commandId: 'edit.redo',
-    label: 'Redo (重做)',
+    label: 'Redo',
     shortcut: 'CmdOrCtrl+Shift+Z',
     order: 11,
     action: () => {
@@ -28,7 +29,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.repeat',
     commandId: 'edit.repeat',
-    label: 'Repeat (重复上一步)',
+    label: 'Repeat Last Action',
     shortcut: 'CmdOrCtrl+Y',
     order: 12,
     action: () => {
@@ -46,7 +47,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.cut',
     commandId: 'edit.cut',
-    label: 'Cut (剪切)',
+    label: 'Cut',
     shortcut: 'CmdOrCtrl+X',
     order: 20,
     action: () => {
@@ -57,7 +58,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.copy',
     commandId: 'edit.copy',
-    label: 'Copy (复制)',
+    label: 'Copy',
     shortcut: 'CmdOrCtrl+C',
     order: 21,
     action: () => {
@@ -68,7 +69,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.paste',
     commandId: 'edit.paste',
-    label: 'Paste (粘贴)',
+    label: 'Paste',
     shortcut: 'CmdOrCtrl+V',
     order: 22,
     action: () => {
@@ -83,7 +84,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.clear',
     commandId: 'edit.clear',
-    label: '清除所选图元 (Clear Selection)',
+    label: 'Clear Selection',
     shortcut: 'Delete',
     order: 23,
     action: () => {
@@ -94,7 +95,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.select_all',
     commandId: 'edit.select_all',
-    label: '全选所有图元 (Select All)',
+    label: 'Select All',
     shortcut: 'CmdOrCtrl+A',
     order: 24,
     action: () => {
@@ -105,7 +106,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.invert_selection',
     commandId: 'edit.invert_selection',
-    label: '反向选择 (Invert Selection)',
+    label: 'Invert Selection',
     shortcut: 'CmdOrCtrl+Shift+I',
     order: 25,
     action: () => {
@@ -122,10 +123,10 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   // Copy As Submenu
   {
     slot: 'Edit',
-    path: ['高级复制 (Copy As)'],
+    path: ['Copy As'],
     id: 'edit.copy_smiles',
     commandId: 'edit.copy_smiles',
-    label: '复制为 SMILES 字符串',
+    label: 'Copy as SMILES String',
     shortcut: 'Alt+CmdOrCtrl+C',
     order: 30,
     action: () => {
@@ -134,7 +135,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
           if (smiles) {
             navigator.clipboard?.writeText(smiles);
             window.dispatchEvent(
-              new CustomEvent('chemdraw-notification', { detail: { message: `已复制 SMILES: ${smiles}`, type: 'success' } })
+              new CustomEvent('chemdraw-notification', { detail: { message: t('msg.copied_smiles', 'Copied SMILES: {smiles}', { smiles }), type: 'success' } })
             );
           }
         });
@@ -143,61 +144,61 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Edit',
-    path: ['高级复制 (Copy As)'],
+    path: ['Copy As'],
     id: 'edit.copy_cdxml',
     commandId: 'edit.copy_cdxml',
-    label: '复制为 CDXML 交换文本',
+    label: 'Copy as CDXML Text',
     shortcut: 'CmdOrCtrl+D',
     order: 31,
   },
   {
     slot: 'Edit',
-    path: ['高级复制 (Copy As)'],
+    path: ['Copy As'],
     id: 'edit.copy_mol',
     commandId: 'edit.copy_mol',
-    label: '复制为 MDL Molfile (V2000)',
+    label: 'Copy as MDL Molfile (V2000)',
     shortcut: 'Alt+Shift+CmdOrCtrl+O',
     order: 32,
   },
   {
     slot: 'Edit',
-    path: ['高级复制 (Copy As)'],
+    path: ['Copy As'],
     id: 'edit.copy_mol_v3000',
     commandId: 'edit.copy_mol_v3000',
-    label: '复制为 MDL Molfile (V3000)',
+    label: 'Copy as MDL Molfile (V3000)',
     shortcut: 'Alt+CmdOrCtrl+O',
     order: 33,
   },
   {
     slot: 'Edit',
-    path: ['高级复制 (Copy As)'],
+    path: ['Copy As'],
     id: 'edit.copy_svg',
     commandId: 'edit.copy_svg',
-    label: '复制为 SVG 矢量代码',
+    label: 'Copy as SVG Code',
     order: 34,
   },
   {
     slot: 'Edit',
-    path: ['高级复制 (Copy As)'],
+    path: ['Copy As'],
     id: 'edit.copy_inchi',
     commandId: 'edit.copy_inchi',
-    label: '复制为 InChI 标识符',
+    label: 'Copy as InChI Identifier',
     order: 35,
   },
   {
     slot: 'Edit',
-    path: ['高级复制 (Copy As)'],
+    path: ['Copy As'],
     id: 'edit.copy_inchikey',
     commandId: 'edit.copy_inchikey',
-    label: '复制为 InChIKey 标准哈希',
+    label: 'Copy as InChIKey Standard Hash',
     order: 36,
   },
   {
     slot: 'Edit',
-    path: ['高级复制 (Copy As)'],
+    path: ['Copy As'],
     id: 'edit.copy_png',
     commandId: 'edit.copy_png',
-    label: '复制为高清 PNG 图像到剪贴板',
+    label: 'Copy High-Res PNG Image to Clipboard',
     order: 37,
     action: () => {
       documentStore.copyPngToClipboard();
@@ -213,10 +214,10 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   // Paste Special Submenu
   {
     slot: 'Edit',
-    path: ['Paste Special (特殊粘贴)'],
+    path: ['Paste Special'],
     id: 'edit.paste_smiles',
     commandId: 'edit.paste_smiles',
-    label: '粘贴 SMILES 结构...',
+    label: 'Paste SMILES Structure...',
     shortcut: 'Alt+CmdOrCtrl+P',
     order: 40,
     action: () => {
@@ -233,10 +234,10 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Edit',
-    path: ['Paste Special (特殊粘贴)'],
+    path: ['Paste Special'],
     id: 'edit.paste_name',
     commandId: 'edit.paste_name',
-    label: '粘贴品名转结构 (Name as Structure)...',
+    label: 'Paste Name as Structure...',
     order: 41,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-name-to-structure'));
@@ -244,35 +245,35 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Edit',
-    path: ['Paste Special (特殊粘贴)'],
+    path: ['Paste Special'],
     id: 'edit.paste_inchi',
     commandId: 'edit.paste_inchi',
-    label: '粘贴 InChI 结构...',
+    label: 'Paste InChI Structure...',
     order: 42,
   },
   {
     slot: 'Edit',
-    path: ['Paste Special (特殊粘贴)'],
+    path: ['Paste Special'],
     id: 'edit.paste_mol',
     commandId: 'edit.paste_mol',
-    label: '粘贴 MDL Molfile (V2000/V3000)...',
+    label: 'Paste MDL Molfile (V2000/V3000)...',
     shortcut: 'Alt+Shift+CmdOrCtrl+P',
     order: 43,
   },
   {
     slot: 'Edit',
-    path: ['Paste Special (特殊粘贴)'],
+    path: ['Paste Special'],
     id: 'edit.paste_cdxml',
     commandId: 'edit.paste_cdxml',
-    label: '粘贴 CDXML 文本...',
+    label: 'Paste CDXML Text...',
     order: 44,
   },
   {
     slot: 'Edit',
-    path: ['Paste Special (特殊粘贴)'],
+    path: ['Paste Special'],
     id: 'edit.paste_sequence',
     commandId: 'edit.paste_sequence',
-    label: '粘贴生物多肽/核酸序列 (Sequence)...',
+    label: 'Paste Biopolymer Sequence...',
     order: 45,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-helm-sequence-builder'));
@@ -289,7 +290,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.show_clipboard',
     commandId: 'edit.show_clipboard',
-    label: '显示剪贴板监视器 (Show Clipboard)...',
+    label: 'Show Clipboard Viewer...',
     order: 50,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-clipboard-modal'));
@@ -299,7 +300,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Edit',
     id: 'edit.clear_canvas',
     commandId: 'edit.clear_canvas',
-    label: '清空整张画布 (Clear Entire Canvas)',
+    label: 'Clear Entire Canvas',
     order: 60,
     action: () => {
       documentStore.clearCurrentCanvas();

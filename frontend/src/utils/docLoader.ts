@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 export interface DocMeta {
   id: string;
   title: string;
@@ -53,9 +54,9 @@ for (const [filePath, content] of Object.entries(markdownModules)) {
   loadedDocs.push({
     id,
     title: meta.title || filename,
-    category: meta.category || '综合指南',
+    category: meta.category || t('doc.general_guide', 'General Guide'),
     order: meta.order ?? 99,
-    readTime: meta.readTime || '3 分钟',
+    readTime: meta.readTime || t('doc.read_time_default', '3 min'),
     summary: meta.summary || '',
     rawMarkdown: body.trim(),
   });

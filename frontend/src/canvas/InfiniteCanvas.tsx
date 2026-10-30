@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { useDocumentStore } from '../store';
 import { cleanUpStructure } from '@/plugin/structureActions';
@@ -611,12 +612,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       {isSplitView && (
         <div className="absolute top-3 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-lg border border-slate-300 flex items-center gap-2.5 text-xs text-slate-700 z-30 select-none animate-in fade-in slide-in-from-top-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-semibold">◫ 双联视口分割模式 (Split View Active)</span>
-          <span className="text-[10px] text-slate-400">已开启同文档独立视口漫游与多区域对照</span>
+          <span className="font-semibold">◫ {t('canvas.split_view_active', 'Split View Active')}</span>
+          <span className="text-[10px] text-slate-400">{t('canvas.split_view_desc', 'Independent roaming viewport enabled')}</span>
           <button
             onClick={() => setIsSplitView(false)}
             className="text-slate-400 hover:text-slate-700 p-0.5 rounded transition font-bold ml-1"
-            title="关闭视口分割"
+            title={t('canvas.close_split_view', 'Close split view')}
           >
             ✕
           </button>

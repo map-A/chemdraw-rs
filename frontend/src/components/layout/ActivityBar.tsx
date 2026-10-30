@@ -17,6 +17,7 @@ import {
   Bot,
 } from 'lucide-react';
 import { useDocumentStore } from '../../store';
+import { useTranslation } from '../../i18n';
 import {
   useToolboxStore,
   type ActivityTab,
@@ -47,6 +48,7 @@ interface ActivityBarProps {
 }
 
 export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const toolbox = useToolboxStore();
 
@@ -154,13 +156,13 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
     {
       id: 'explorer' as ActivityTab,
       key: 'explorer' as keyof ActivityBarTabsVisibility,
-      title: '资源管理器 (Explorer, ⌘B)',
+        title: t('activity.explorer', 'Explorer (⌘B)'),
       icon: Files,
     },
     {
       id: 'search' as ActivityTab,
       key: 'search' as keyof ActivityBarTabsVisibility,
-      title: '全局搜索 (Search)',
+        title: t('activity.search', 'Search'),
       icon: Search,
     },
   ];
@@ -203,7 +205,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
 
   return (
     <nav
-      aria-label="活动栏"
+      aria-label="Activity Bar"
       onContextMenu={handleContextMenu}
       className={`${barClass} select-none z-20 shrink-0 relative`}
     >
@@ -281,7 +283,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
                       ? 'text-sky-600 bg-white shadow-2xs font-semibold'
                       : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/60'
                   }`}
-                  title={`${tab.title} (按住可拖拽调整位置)`}
+                  title={tab.title}
                   onClick={() => handleTabClick(tab.id)}
                   onDoubleClick={() => handleTabDoubleClick(tab.id)}
                 >
@@ -304,7 +306,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
         <button
           type="button"
           className={`${btnClass} text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition-colors`}
-          title="首选项设置 (Preferences, ⌘,)"
+            title={t('settings.title', 'Preferences (⌘,)')}
           onClick={() => store.setSettingsOpen(true)}
         >
           <Settings className={iconClass} />
@@ -321,7 +323,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
         >
           {/* Header */}
           <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            活动栏视图
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1">{t('activity.views', 'Activity Bar Views')}</div>
           </div>
 
           {/* Section 1: Views toggles with checkmarks */}
@@ -331,7 +333,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
           >
             <span className="flex items-center gap-2">
               <Files className="w-3.5 h-3.5 text-slate-500" />
-              文档 (Explorer)
+              <span>{t('activity.explorer', 'Explorer')}</span>
             </span>
             {toolbox.activityBarTabs.explorer && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
           </button>
@@ -342,7 +344,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
           >
             <span className="flex items-center gap-2">
               <Search className="w-3.5 h-3.5 text-slate-500" />
-              搜索 (Search)
+              <span>{t('activity.search', 'Search')}</span>
             </span>
             {toolbox.activityBarTabs.search && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
           </button>
@@ -370,14 +372,14 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
             className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-sky-50 text-sky-700 text-left font-medium mt-0.5 border-t border-slate-100/70"
           >
             <Puzzle className="w-3.5 h-3.5 text-sky-600" />
-            <span>获取侧边栏插件 (插件中心)...</span>
+                <span>{t('activity.get_plugins', 'Get SideBar Plugins...')}</span>
           </button>
 
           <div className="my-1.5 border-t border-slate-100" />
 
           {/* Section 2: ActivityBar Position (左、上、下、右) */}
           <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            活动栏停靠位置 (左、上、下、右)
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1">{t('activity.position', 'Position')}</div>
           </div>
 
           <button
@@ -389,7 +391,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
           >
             <span className="flex items-center gap-2">
               <PanelLeft className="w-3.5 h-3.5 text-slate-500" />
-              靠左侧 (Left)
+              {t('titlebar.dock_left', 'Dock Left')}
             </span>
             {isLeft && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
           </button>
@@ -403,7 +405,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
           >
             <span className="flex items-center gap-2">
               <ArrowUp className="w-3.5 h-3.5 text-slate-500" />
-              靠顶部 (Top)
+              {t('titlebar.dock_top', 'Dock Top')}
             </span>
             {isTop && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
           </button>
@@ -417,7 +419,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
           >
             <span className="flex items-center gap-2">
               <ArrowDown className="w-3.5 h-3.5 text-slate-500" />
-              靠底部 (Bottom)
+              {t('titlebar.dock_bottom', 'Dock Bottom')}
             </span>
             {isBottom && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
           </button>
@@ -431,7 +433,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
           >
             <span className="flex items-center gap-2">
               <PanelRight className="w-3.5 h-3.5 text-slate-500" />
-              靠右侧 (Right)
+              {t('titlebar.dock_right', 'Dock Right')}
             </span>
             {isRight && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
           </button>
@@ -446,7 +448,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
             }}
             className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
           >
-            <span>紧凑模式 (Compact Mode)</span>
+                <span>{t('activity.compact_mode', 'Compact Mode')}</span>
             {toolbox.activityBarCompact && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
           </button>
 
@@ -461,7 +463,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
             className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left text-slate-600"
           >
             <EyeOff className="w-3.5 h-3.5 text-slate-400" />
-            隐藏活动栏 (Hide Activity Bar)
+              {t('activity.hide', 'Hide Activity Bar')}
           </button>
 
           <button
@@ -478,7 +480,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
             className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left text-slate-600"
           >
             <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-            重置图标排序 (Reset Tab Order)
+              {t('activity.reset_order', 'Reset Tab Order')}
           </button>
 
           <button
@@ -489,7 +491,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
             className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left text-slate-600"
           >
             <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-            重置活动栏全部设置 (Reset All)
+              {t('activity.reset_all', 'Reset All Settings')}
           </button>
         </div>
       )}

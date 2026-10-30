@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import React, { useState } from 'react';
 import { Copy, Check, Lightbulb, AlertCircle, Info, AlertTriangle } from 'lucide-react';
 
@@ -197,10 +198,10 @@ const CodeBlock: React.FC<{ code: string; lang?: string }> = ({ code, lang }) =>
         <button
           onClick={handleCopy}
           className="flex items-center gap-1 hover:text-white transition-colors"
-          title="复制全部代码"
+          title={t('markdown.copy_code', 'Copy code')}
         >
           {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-          <span>{copied ? '已复制' : '复制'}</span>
+          <span>{copied ? t('action.copied', 'Copied') : t('action.copy', 'Copy')}</span>
         </button>
       </div>
       <pre className="p-3 text-[11px] font-mono text-slate-200 overflow-x-auto leading-relaxed">

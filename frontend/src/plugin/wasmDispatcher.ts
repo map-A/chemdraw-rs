@@ -372,21 +372,21 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     // 5. Modal window / analysis report
     if (result.modal_window) {
       const { title, content } = result.modal_window;
-      if (title.includes('NMR') || title.includes('核磁')) {
+      if (title.includes('NMR') || title.includes('\u6838\u78c1')) {
         toolboxStore.setToolbarVisible('nmr_spectrum', true);
         window.dispatchEvent(new CustomEvent('chemdraw-nmr-data', { detail: { title, content } }));
-      } else if (title.includes('Stoichiometry') || title.includes('计量')) {
+      } else if (title.includes('Stoichiometry') || title.includes('\u8ba1\u91cf')) {
         toolboxStore.setToolbarVisible('stoichiometry', true);
         window.dispatchEvent(new CustomEvent('chemdraw-stoichiometry-data', { detail: { title, content } }));
-      } else if (title.includes('Periodic') || title.includes('周期表')) {
+      } else if (title.includes('Periodic') || title.includes('\u5468\u671f\u8868')) {
         window.dispatchEvent(new CustomEvent('chemdraw-open-periodic-table'));
-      } else if (title.includes('Page Setup') || title.includes('页面排版')) {
+      } else if (title.includes('Page Setup') || title.includes('\u9875\u9762\u6392\u7248')) {
         window.dispatchEvent(new CustomEvent('chemdraw-open-page-setup'));
-      } else if (title.includes('Document Settings') || title.includes('文档设置')) {
+      } else if (title.includes('Document Settings') || title.includes('\u6587\u6863\u8bbe\u7f6e')) {
         window.dispatchEvent(new CustomEvent('chemdraw-open-document-settings'));
-      } else if (title.includes('Document Properties') || title.includes('文档属性')) {
+      } else if (title.includes('Document Properties') || title.includes('\u6587\u6863\u5c5e\u6027')) {
         window.dispatchEvent(new CustomEvent('chemdraw-open-document-properties'));
-      } else if (title.includes('Clipboard') || title.includes('剪贴板')) {
+      } else if (title.includes('Clipboard') || title.includes('\u526a\u8d34\u677f')) {
         window.dispatchEvent(new CustomEvent('chemdraw-open-clipboard-modal'));
       } else {
         window.dispatchEvent(new CustomEvent('chemdraw-modal-data', { detail: { title, content } }));

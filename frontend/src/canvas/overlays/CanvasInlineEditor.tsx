@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import React, { useEffect } from 'react';
 
 export interface CanvasInlineEditorProps {
@@ -57,7 +58,7 @@ export const CanvasInlineEditor: React.FC<CanvasInlineEditorProps> = ({
           }
         }}
         onBlur={onCommit}
-        placeholder="元素/基团 (如 O, COOH, Ph)"
+        placeholder={t('canvas.inline_atom_placeholder', 'Element / Group (e.g. O, COOH, Ph)')}
         className="px-2 py-0.5 bg-white border-2 border-sky-500 rounded shadow-lg text-xs font-bold text-slate-800 outline-none min-w-[70px] text-center"
       />
     </div>

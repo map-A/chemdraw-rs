@@ -1,3 +1,4 @@
+import { useTranslation, t } from '../../i18n';
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useToolboxStore, type DockPosition } from '../../store/toolboxStore';
@@ -330,7 +331,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
           <button
             onClick={() => toolbox.toggleCollapse(toolbarId)}
             className="p-0.5 hover:bg-slate-200/70 rounded text-slate-400 hover:text-slate-700 transition-colors"
-            title={isCollapsed ? '展开工具栏内容' : '折叠收起工具栏'}
+              title={isCollapsed ? t('frame.expand', 'Expand Toolbar') : t('frame.collapse', 'Collapse Toolbar')}
           >
             {isCollapsed ? (
               <ChevronDown className="w-3 h-3 text-sky-600" />
@@ -342,7 +343,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
           <button
             onClick={() => setIsDockMenuOpen(prev => !prev)}
             className="p-0.5 hover:bg-slate-200/70 rounded text-slate-400 hover:text-slate-700 transition-colors"
-            title="选择磁贴停靠边缘 (Dock Position)"
+              title={t('frame.dock_position', 'Dock Position')}
           >
             {dock === 'top' && <PanelTop className="w-3 h-3 text-sky-600" />}
             {dock === 'bottom' && <PanelBottom className="w-3 h-3 text-sky-600" />}
@@ -354,7 +355,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
           <button
             onClick={() => toolbox.setToolbarVisible(toolbarId, false)}
             className="p-0.5 hover:bg-red-100 hover:text-red-600 rounded text-slate-400 transition-colors"
-            title="关闭工具栏 (可通过 视图 菜单重新打开)"
+              title={t('frame.close_toolbar', 'Close Toolbar')}
           >
             <X className="w-3 h-3" />
           </button>
@@ -375,7 +376,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
                 }`}
               >
                 <PanelTop className="w-3.5 h-3.5 text-slate-500" />
-                顶部磁贴停靠
+                  <span>{t('frame.dock_top', 'Dock Top')}</span>
               </button>
               <button
                 onClick={() => {
@@ -387,7 +388,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
                 }`}
               >
                 <PanelLeft className="w-3.5 h-3.5 text-slate-500" />
-                左侧磁贴停靠
+                  <span>{t('frame.dock_left', 'Dock Left')}</span>
               </button>
               <button
                 onClick={() => {
@@ -399,7 +400,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
                 }`}
               >
                 <PanelRight className="w-3.5 h-3.5 text-slate-500" />
-                右侧磁贴停靠
+                  <span>{t('frame.dock_right', 'Dock Right')}</span>
               </button>
               <button
                 onClick={() => {
@@ -411,7 +412,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
                 }`}
               >
                 <PanelBottom className="w-3.5 h-3.5 text-slate-500" />
-                底部磁贴停靠
+                  <span>{t('frame.dock_bottom', 'Dock Bottom')}</span>
               </button>
               <div className="my-1 border-t border-slate-100" />
               <button
@@ -424,7 +425,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
                 }`}
               >
                 <Move className="w-3.5 h-3.5 text-slate-500" />
-                自由浮动
+                  <span>{t('frame.dock_float', 'Float Window')}</span>
               </button>
             </div>
           )}
@@ -447,7 +448,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
               onMouseDown={e => handleResizeStart(e, 'w')}
               onDoubleClick={handleResetWidth}
               className="absolute top-0 -left-1 w-2.5 h-full cursor-ew-resize group z-20"
-              title="向左拖拽调节宽度 (双击恢复自适应宽度)"
+            title={t('frame.drag_width', 'Drag to adjust width (Double click to reset)')}
             >
               <div className="h-full w-1 mr-auto bg-transparent group-hover:bg-sky-400/60 group-active:bg-sky-500 rounded-l transition-colors" />
             </div>
@@ -456,7 +457,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
               onMouseDown={e => handleResizeStart(e, 'e')}
               onDoubleClick={handleResetWidth}
               className="absolute top-0 -right-1 w-2.5 h-full cursor-ew-resize group z-20"
-              title="向右拖拽调节宽度 / 列数 (双击恢复自适应宽度)"
+            title={t('frame.drag_width', 'Drag to adjust width (Double click to reset)')}
             >
               <div className="h-full w-1 ml-auto bg-transparent group-hover:bg-sky-400/60 group-active:bg-sky-500 rounded-r transition-colors" />
             </div>
@@ -468,7 +469,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
               onMouseDown={e => handleResizeStart(e, 'n')}
               onDoubleClick={handleResetHeight}
               className="absolute -top-1 left-0 right-0 h-2.5 cursor-ns-resize group z-20"
-              title="向上拖拽调节高度 (双击适应内容高度)"
+            title={t('frame.drag_height', 'Drag to adjust height (Double click to reset)')}
             >
               <div className="w-full h-1 mb-auto bg-transparent group-hover:bg-sky-400/60 group-active:bg-sky-500 rounded-t transition-colors" />
             </div>
@@ -477,7 +478,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
               onMouseDown={e => handleResizeStart(e, 's')}
               onDoubleClick={handleResetHeight}
               className="absolute -bottom-1 left-0 right-0 h-2.5 cursor-ns-resize group z-20"
-              title="向下/向上拖拽调节高度 (双击适应内容高度)"
+            title={t('frame.drag_height', 'Drag to adjust height (Double click to reset)')}
             >
               <div className="w-full h-1 mt-auto bg-transparent group-hover:bg-sky-400/60 group-active:bg-sky-500 rounded-b transition-colors" />
             </div>
@@ -492,7 +493,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
                 handleResetHeight();
               }}
               className="absolute -bottom-1 -left-1 w-4 h-4 cursor-nesw-resize flex items-end justify-start p-0.5 text-slate-300 hover:text-sky-600 active:text-sky-700 transition-colors z-30 select-none group"
-              title="自由拖拽工具栏大小 (双击恢复自适应布局)"
+            title="Drag to resize (Double click to reset)"
             >
               <svg className="w-2.5 h-2.5 drop-shadow-xs" viewBox="0 0 6 6" fill="currentColor">
                 <circle cx="1" cy="5" r="0.75" />
@@ -508,7 +509,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
                 handleResetHeight();
               }}
               className="absolute -bottom-1 -right-1 w-4 h-4 cursor-nwse-resize flex items-end justify-end p-0.5 text-slate-300 hover:text-sky-600 active:text-sky-700 transition-colors z-30 select-none group"
-              title="自由拖拽工具栏大小 (双击恢复自适应布局)"
+            title="Drag to resize (Double click to reset)"
             >
               <svg className="w-2.5 h-2.5 drop-shadow-xs" viewBox="0 0 6 6" fill="currentColor">
                 <circle cx="5" cy="5" r="0.75" />

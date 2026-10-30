@@ -1,3 +1,4 @@
+import { useTranslation, t } from '../../i18n';
 import React, { useState, useCallback } from 'react';
 import { X, SlidersHorizontal } from 'lucide-react';
 import { useToolboxStore } from '../../store/toolboxStore';
@@ -39,7 +40,7 @@ export const SecondarySideBar: React.FC = () => {
 
   return (
     <aside
-      aria-label="辅助侧边栏"
+      aria-label="Secondary SideBar"
       style={{ width: `${toolbox.secondarySidebarWidth}px` }}
       className={`h-full flex flex-col bg-slate-50 ${
         isLeft ? 'border-r' : 'border-l'
@@ -50,7 +51,7 @@ export const SecondarySideBar: React.FC = () => {
         <div className="flex items-center gap-1.5 min-w-0">
           <SlidersHorizontal className="w-3.5 h-3.5 text-sky-600 shrink-0" />
           <span className="text-xs font-bold uppercase tracking-wider text-slate-800 truncate">
-            属性检查器 (PROPERTIES)
+            {t('sidebar.properties_inspector', 'PROPERTIES INSPECTOR')}
           </span>
         </div>
 
@@ -59,7 +60,7 @@ export const SecondarySideBar: React.FC = () => {
           <button
             onClick={() => toolbox.setSecondarySidebarVisible(false)}
             className="p-1 rounded hover:bg-slate-200/80 text-slate-400 hover:text-slate-800 transition-colors"
-            title="隐藏辅助侧边栏 (⌥⌘B)"
+            title={t('sidebar.hide_secondary', 'Hide Secondary SideBar (⌥⌘B)')}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -78,7 +79,7 @@ export const SecondarySideBar: React.FC = () => {
         className={`absolute top-0 bottom-0 ${
           isLeft ? '-right-1' : '-left-1'
         } w-2 cursor-col-resize z-30 group flex items-center justify-center`}
-        title="拖动调整辅助侧边栏宽度 (双击重置)"
+        title={t('sidebar.drag_resize', 'Drag to resize inspector width (Double click to reset)')}
       >
         <div
           className={`w-0.5 h-full group-hover:bg-sky-500 transition-colors ${

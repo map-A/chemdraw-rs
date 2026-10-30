@@ -1,8 +1,10 @@
+import { useTranslation, t } from '../../i18n';
 import React, { useState, useEffect } from 'react';
 import { documentStore } from '../../store/documentStore';
 import { ZoomIn, Check, X, Maximize2 } from 'lucide-react';
 
 export const CustomZoomModal: React.FC = () => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [zoomPercent, setZoomPercent] = useState<number>(100);
 
@@ -38,7 +40,7 @@ export const CustomZoomModal: React.FC = () => {
     window.dispatchEvent(
       new CustomEvent('chemdraw-notification', {
         detail: {
-          message: `视口缩放比例已设置为 ${clamped}%`,
+          message: t('zoom.updated', `Viewport zoom set to ${clamped}%`, { zoom: clamped }),
           type: 'success',
         },
       })
@@ -51,7 +53,7 @@ export const CustomZoomModal: React.FC = () => {
     window.dispatchEvent(
       new CustomEvent('chemdraw-notification', {
         detail: {
-          message: `已自动居中自适应当前视窗`,
+          message: t('zoom.fitted', 'Fitted to current window'),
           type: 'info',
         },
       })
@@ -66,7 +68,7 @@ export const CustomZoomModal: React.FC = () => {
         <div className="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-200">
           <div className="flex items-center gap-2">
             <ZoomIn className="w-4 h-4 text-sky-600" />
-            <h3 className="font-semibold text-slate-800 text-sm">自定义缩放比例 (Zoom / Magnification)</h3>
+            <h3 className="font-semibold text-slate-800 text-sm">{t('zoom.title', 'Custom Zoom / Magnification')}</h3>
           </div>
           <button
             onClick={() => setIsOpen(false)}
@@ -80,7 +82,7 @@ export const CustomZoomModal: React.FC = () => {
         <div className="p-4 space-y-4 text-xs">
           <div>
             <label className="block text-slate-600 font-medium mb-1.5">
-              输入缩放百分比 (12% ~ 800%):
+              {t('zoom.input_label', 'Enter zoom percentage (12% ~ 800%):')}
             </label>
             <div className="relative">
               <input
@@ -104,7 +106,7 @@ export const CustomZoomModal: React.FC = () => {
           {/* Quick Presets */}
           <div>
             <div className="text-[11px] font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
-              常用快捷比例
+              {t('zoom.presets', 'Common Zoom Presets')}
             </div>
             <div className="grid grid-cols-5 gap-1.5">
               {presets.map((p) => {
@@ -134,7 +136,7 @@ export const CustomZoomModal: React.FC = () => {
             className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg flex items-center justify-center gap-1.5 transition border border-slate-200"
           >
             <Maximize2 className="w-3.5 h-3.5 text-slate-600" />
-            <span>自适应文档大小 (Fit Document)</span>
+            <span>{t('zoom.fit_doc', 'Fit Document to Window')}</span>
           </button>
         </div>
 
@@ -144,14 +146,14 @@ export const CustomZoomModal: React.FC = () => {
             onClick={() => setIsOpen(false)}
             className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800 hover:bg-slate-200 rounded-md transition"
           >
-            取消
+            {t('action.cancel', 'Cancel')}
           </button>
           <button
             onClick={() => handleApply()}
             className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 active:scale-95 rounded-md shadow-xs transition"
           >
             <Check className="w-3.5 h-3.5" />
-            <span>确认应用</span>
+            <span>{t('action.apply', 'Apply')}</span>
           </button>
         </div>
       </div>

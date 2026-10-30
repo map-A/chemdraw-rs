@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState, useEffect } from 'react';
 import type { DockPosition } from './toolboxStore';
 import { toolboxStore } from './toolboxStore';
@@ -195,7 +196,7 @@ class ToolbarDragManager {
               y1: oy + oh + GAP / 2,
               x2: Math.max(ox + ow, finalMoveX + w),
               y2: oy + oh + GAP / 2,
-              label: `吸附堆叠到下方: ${other.title}`,
+              label: t('snap.stack_below', 'Stack Below: {title}', { title: other.title }),
             };
           }
 
@@ -215,7 +216,7 @@ class ToolbarDragManager {
               y1: oy - GAP / 2,
               x2: Math.max(ox + ow, finalMoveX + w),
               y2: oy - GAP / 2,
-              label: `吸附堆叠到上方: ${other.title}`,
+              label: t('snap.stack_above', 'Stack Above: {title}', { title: other.title }),
             };
           }
 
@@ -234,7 +235,7 @@ class ToolbarDragManager {
               y1: Math.min(oy, finalMoveY),
               x2: ox + ow + GAP / 2,
               y2: Math.max(oy + oh, finalMoveY + h),
-              label: `吸附并排到右侧: ${other.title}`,
+              label: t('snap.align_right', 'Align Right: {title}', { title: other.title }),
             };
           }
 
@@ -252,7 +253,7 @@ class ToolbarDragManager {
               y1: Math.min(oy, finalMoveY),
               x2: ox - GAP / 2,
               y2: Math.max(oy + oh, finalMoveY + h),
-              label: `吸附并排到左侧: ${other.title}`,
+              label: t('snap.align_left', 'Align Left: {title}', { title: other.title }),
             };
           }
 
@@ -266,7 +267,7 @@ class ToolbarDragManager {
                 y1: Math.min(oy, curY),
                 x2: ox,
                 y2: Math.max(oy + oh, curY + h),
-                label: `左边缘对齐: ${other.title}`,
+                label: t('snap.align_left_edge', 'Align Left Edge: {title}', { title: other.title }),
               };
             }
             if (Math.abs(curY - oy) <= 8) {
@@ -277,7 +278,7 @@ class ToolbarDragManager {
                 y1: oy,
                 x2: Math.max(ox + ow, curX + w),
                 y2: oy,
-                label: `顶边缘对齐: ${other.title}`,
+                label: t('snap.align_top_edge', 'Align Top Edge: {title}', { title: other.title }),
               };
             }
           }

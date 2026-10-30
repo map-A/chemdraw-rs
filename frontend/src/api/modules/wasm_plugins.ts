@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { invoke } from '@tauri-apps/api/core';
 import { isTauri } from './common';
 
@@ -111,5 +112,5 @@ export async function smilesToMolecule(smiles: string, _startPos?: [number, numb
   if (res.success && res.modified_molecule_json) {
     return JSON.parse(res.modified_molecule_json);
   }
-  throw new Error(res.toast_message || 'SMILES 解析失败');
+  throw new Error(res.toast_message || t('msg.failed_parse_smiles_short', 'Failed to parse SMILES'));
 }

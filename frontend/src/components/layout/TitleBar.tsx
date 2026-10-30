@@ -56,33 +56,33 @@ export const TitleBar: React.FC = () => {
   const presets = [
     {
       id: 'default' as LayoutPreset,
-      name: '默认工作区布局',
-      desc: '主侧边栏开启，标准CAD工具栏',
+        name: t('layout.preset_default', 'Default Workbench'),
+        desc: t('layout.preset_default_desc', 'Primary SideBar open with standard toolbars'),
       icon: Sparkles,
     },
     {
       id: 'drawing' as LayoutPreset,
-      name: '绘图优先模式',
-      desc: '侧边栏折叠，最大化画布空间',
+        name: t('layout.preset_drawing', 'Drawing Priority'),
+        desc: t('layout.preset_drawing_desc', 'Collapsed SideBar for maximal drawing canvas'),
       icon: Paintbrush,
     },
     {
       id: 'analysis' as LayoutPreset,
-      name: '分析与核磁模式',
-      desc: '展开底部核磁谱图与属性检查器',
+        name: t('layout.preset_analysis', 'Analysis & Spectroscopy'),
+        desc: t('layout.preset_analysis_desc', 'Expand bottom spectrum and secondary inspector'),
       icon: Activity,
     },
     {
       id: 'zen' as LayoutPreset,
-      name: '纯净专注模式',
-      desc: '隐藏所有侧栏与状态栏，全屏画布',
+        name: t('layout.preset_zen', 'Zen Focus Mode'),
+        desc: t('layout.preset_zen_desc', 'Hide all sidebars and toolbars for full canvas'),
       icon: Maximize2,
     },
   ];
 
   return (
     <header
-      aria-label="窗口标题栏"
+      aria-label="Window TitleBar"
       className="h-10 bg-slate-100 border-b border-slate-200 flex items-center justify-between px-3 select-none text-xs text-slate-700 shadow-xs shrink-0 z-30"
       style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
     >
@@ -111,7 +111,7 @@ export const TitleBar: React.FC = () => {
                 ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 active:bg-slate-300/70 cursor-pointer'
                 : 'text-slate-300 cursor-not-allowed opacity-40'
             }`}
-            title="向后定位 (Navigate Back, ⌃-)"
+          title={t('titlebar.back', 'Navigate Back (⌃-)')}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -123,7 +123,7 @@ export const TitleBar: React.FC = () => {
                 ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 active:bg-slate-300/70 cursor-pointer'
                 : 'text-slate-300 cursor-not-allowed opacity-40'
             }`}
-            title="向前定位 (Navigate Forward, ⌃⇧-)"
+          title={t('titlebar.forward', 'Navigate Forward (⌃⇧-)')}
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -135,7 +135,7 @@ export const TitleBar: React.FC = () => {
             toolbox.setActiveActivityTab('search');
           }}
           className="flex-1 max-w-md h-7 px-2.5 bg-slate-200/60 hover:bg-slate-200/90 border border-slate-300/70 hover:border-slate-400/80 rounded-md flex items-center justify-between gap-2 text-xs text-slate-600 cursor-pointer transition-all shadow-2xs group"
-          title="搜索画稿、化学结构或输入命令 (⌘P)"
+          title={t('titlebar.search_title', 'Search documents, structures or commands (⌘P)')}
         >
           <div className="flex items-center gap-1.5 min-w-0 flex-1 truncate">
             <Search className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 shrink-0 transition-colors" />
@@ -143,12 +143,12 @@ export const TitleBar: React.FC = () => {
               <div className="flex items-center gap-1 min-w-0 truncate">
                 <span className="font-medium text-slate-800 truncate">{store.currentFileName}</span>
                 {store.activeDoc?.isDirty && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" title="未保存更改" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" title={t('titlebar.unsaved', 'Unsaved Changes')} />
                 )}
-                <span className="text-slate-400 font-normal truncate hidden sm:inline ml-1">- 搜索或输入命令</span>
+                <span className="text-slate-400 font-normal truncate hidden sm:inline ml-1">- {t('titlebar.search_hint', 'Search or type command')}</span>
               </div>
             ) : (
-              <span className="text-slate-400 truncate">搜索画稿、化学结构或输入命令...</span>
+              <span className="text-slate-400 truncate">{t('titlebar.search_placeholder', 'Search documents, structures or commands...')}</span>
             )}
           </div>
           <kbd className="text-[10px] font-mono text-slate-400 group-hover:text-slate-600 bg-slate-100 px-1 py-0.2 rounded border border-slate-300/50 shrink-0 transition-colors">
@@ -169,10 +169,10 @@ export const TitleBar: React.FC = () => {
           <button
             onClick={() => setLocale(locale === 'zh-CN' ? 'en-US' : 'zh-CN')}
             className="px-2 py-0.5 rounded text-[11px] font-medium text-slate-500 hover:text-sky-700 hover:bg-slate-200/60 transition-colors flex items-center gap-1 cursor-pointer border border-transparent hover:border-slate-300/60"
-            title={locale === 'zh-CN' ? 'Switch to English (US)' : '切换为简体中文'}
+          title={locale === 'zh-CN' ? 'Switch to English (US)' : 'Switch to Simplified Chinese'}
           >
             <Globe className="w-3.5 h-3.5 text-slate-400" />
-            <span className="font-semibold">{locale === 'zh-CN' ? '中' : 'EN'}</span>
+            <span className="font-semibold">{locale === 'zh-CN' ? 'ZH' : 'EN'}</span>
           </button>
 
           {/* 1. Toggle Primary Side Bar (⌘B) */}
@@ -183,7 +183,7 @@ export const TitleBar: React.FC = () => {
                 ? 'text-sky-600 bg-white shadow-2xs'
                 : 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/60'
             }`}
-            title={`切换主侧边栏 (Toggle Primary Side Bar, ⌘B)`}
+            title={t('menu.view.primary_sidebar', 'Toggle Primary Side Bar (⌘B)')}
           >
             {isLeft ? <PanelLeft className="w-4 h-4" /> : <PanelRight className="w-4 h-4" />}
           </button>
@@ -192,7 +192,7 @@ export const TitleBar: React.FC = () => {
           <button
             onClick={() => window.dispatchEvent(new CustomEvent('chemdraw-toggle-panel', { detail: 'panel' }))}
             className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
-            title="切换底部面板 (Toggle Panel, ⌘J)"
+          title={t('menu.view.bottom_panel', 'Toggle Bottom Panel (⌘J)')}
           >
             <PanelBottom className="w-4 h-4" />
           </button>
@@ -201,7 +201,7 @@ export const TitleBar: React.FC = () => {
           <button
             onClick={() => window.dispatchEvent(new CustomEvent('chemdraw-toggle-panel', { detail: 'inspector' }))}
             className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
-            title="切换辅助侧边栏 (Toggle Secondary Side Bar, ⌥⌘B)"
+          title={t('menu.view.secondary_sidebar', 'Toggle Secondary Side Bar (⌥⌘B)')}
           >
             {isLeft ? <PanelRight className="w-4 h-4" /> : <PanelLeft className="w-4 h-4" />}
           </button>
@@ -210,7 +210,7 @@ export const TitleBar: React.FC = () => {
           <button
             onClick={() => window.dispatchEvent(new CustomEvent('chemdraw-open-plugin-manager'))}
             className="p-1.5 rounded text-slate-400 hover:text-sky-600 hover:bg-slate-200/60 transition-colors"
-            title="插件扩展管理中心 (Plugin Manager, ⇧⌘X)"
+          title={t('settings.plugins', 'Plugin Manager (⇧⌘X)')}
           >
             <Puzzle className="w-4 h-4" />
           </button>
@@ -224,7 +224,7 @@ export const TitleBar: React.FC = () => {
                   ? 'text-sky-600 bg-white shadow-2xs'
                   : 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/60'
               }`}
-              title="界面默认布局切换 (Customize Layout)"
+          title={t('titlebar.customize_layout', 'Customize Layout')}
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
@@ -233,7 +233,7 @@ export const TitleBar: React.FC = () => {
             {layoutMenuOpen && (
               <div className="absolute right-0 top-full mt-1.5 w-60 bg-white border border-slate-200 rounded-lg shadow-xl py-1.5 z-50 text-xs text-slate-700 animate-in fade-in zoom-in-95 duration-100">
                 <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                  界面预设布局
+              {t('titlebar.layout_presets', 'Layout Presets')}
                 </div>
 
                 {presets.map((preset) => {
@@ -267,7 +267,7 @@ export const TitleBar: React.FC = () => {
 
                 {/* Activity Bar Position Toggle (左、上、下、右) */}
                 <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                  活动栏位置 (左、上、下、右)
+              {t('titlebar.activity_bar_pos', 'Activity Bar Position')}
                 </div>
                 <button
                   onClick={() => {
@@ -278,7 +278,7 @@ export const TitleBar: React.FC = () => {
                 >
                   <span className="flex items-center gap-2">
                     <PanelLeft className="w-3.5 h-3.5 text-slate-500" />
-                    靠左侧停靠 (Left)
+                  {t('titlebar.dock_left', 'Dock Left')}
                   </span>
                   {toolbox.activityBarPosition === 'left' && (
                     <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />
@@ -293,7 +293,7 @@ export const TitleBar: React.FC = () => {
                 >
                   <span className="flex items-center gap-2">
                     <ArrowUp className="w-3.5 h-3.5 text-slate-500" />
-                    靠顶部停靠 (Top)
+                  {t('titlebar.dock_top', 'Dock Top')}
                   </span>
                   {toolbox.activityBarPosition === 'top' && (
                     <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />
@@ -308,7 +308,7 @@ export const TitleBar: React.FC = () => {
                 >
                   <span className="flex items-center gap-2">
                     <ArrowDown className="w-3.5 h-3.5 text-slate-500" />
-                    靠底部停靠 (Bottom)
+                  {t('titlebar.dock_bottom', 'Dock Bottom')}
                   </span>
                   {toolbox.activityBarPosition === 'bottom' && (
                     <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />
@@ -323,7 +323,7 @@ export const TitleBar: React.FC = () => {
                 >
                   <span className="flex items-center gap-2">
                     <PanelRight className="w-3.5 h-3.5 text-slate-500" />
-                    靠右侧停靠 (Right)
+                  {t('titlebar.dock_right', 'Dock Right')}
                   </span>
                   {toolbox.activityBarPosition === 'right' && (
                     <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />
@@ -334,7 +334,7 @@ export const TitleBar: React.FC = () => {
 
                 {/* Toolbars & Floating Windows */}
                 <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                  工具栏与浮动视窗 (Toolbars & Windows)
+              {t('titlebar.toolbars_windows', 'Toolbars & Windows')}
                 </div>
                 <div className="max-h-44 overflow-y-auto px-1 mb-1">
                   {Object.values(toolbox.toolbars).map((tb) => (
@@ -360,7 +360,7 @@ export const TitleBar: React.FC = () => {
                   className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left text-slate-600"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-                  重置为默认布局 (Reset Layout)
+              {t('titlebar.reset_layout', 'Reset to Default Layout')}
                 </button>
               </div>
             )}

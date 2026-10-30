@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from '../../i18n';
 import { useToolboxStore } from '../../store/toolboxStore';
 import { useToolbarDrag } from '../../store/toolbarDragStore';
 import { DockingHost } from './DockingHost';
@@ -6,6 +7,7 @@ import { ToolbarHost } from '../toolbars/ToolbarHost';
 import { Move } from 'lucide-react';
 
 export const WorkbenchHost: React.FC = () => {
+  const { t } = useTranslation();
   const toolbox = useToolboxStore();
   const dragSession = useToolbarDrag();
 
@@ -46,7 +48,7 @@ export const WorkbenchHost: React.FC = () => {
               <Move className="w-3.5 h-3.5 text-sky-600 animate-spin" />
               <span className="truncate">{dragSession.title}</span>
               <span className="text-[10px] text-sky-600 bg-white/80 px-1 py-0.5 rounded border border-sky-300 font-normal">
-                停靠此处
+                {t('workbench.dock_here', 'Dock Here')}
               </span>
             </div>
           )}
@@ -77,7 +79,7 @@ export const WorkbenchHost: React.FC = () => {
                 <Move className="w-3.5 h-3.5 text-sky-600 animate-spin" />
                 <span className="truncate max-w-[80px] text-[11px]">{dragSession.title}</span>
                 <span className="text-[9px] text-sky-600 bg-white/80 px-1 py-0.5 rounded border border-sky-300 font-normal">
-                  停靠此处
+                  {t('workbench.dock_here', 'Dock Here')}
                 </span>
               </div>
             )}
@@ -111,7 +113,7 @@ export const WorkbenchHost: React.FC = () => {
                 <Move className="w-3.5 h-3.5 text-sky-600 animate-spin" />
                 <span className="truncate max-w-[80px] text-[11px]">{dragSession.title}</span>
                 <span className="text-[9px] text-sky-600 bg-white/80 px-1 py-0.5 rounded border border-sky-300 font-normal">
-                  停靠此处
+                  {t('workbench.dock_here', 'Dock Here')}
                 </span>
               </div>
             )}
@@ -141,7 +143,7 @@ export const WorkbenchHost: React.FC = () => {
               <Move className="w-3.5 h-3.5 text-sky-600 animate-spin" />
               <span className="truncate">{dragSession.title}</span>
               <span className="text-[10px] text-sky-600 bg-white/80 px-1 py-0.5 rounded border border-sky-300 font-normal">
-                停靠此处
+                {t('workbench.dock_here', 'Dock Here')}
               </span>
             </div>
           )}
@@ -190,13 +192,13 @@ export const WorkbenchHost: React.FC = () => {
               : 'right-2 top-4 bottom-4 w-20'
           }`}
         >
-          {dragSession.targetEdge === 'top' && '⚡ 吸附至顶部 (Snap to Top)'}
-          {dragSession.targetEdge === 'bottom' && '⚡ 吸附到底部 (Snap to Bottom)'}
+          {dragSession.targetEdge === 'top' && t('workbench.snap_top', '⚡ Snap to Top')}
+          {dragSession.targetEdge === 'bottom' && t('workbench.snap_bottom', '⚡ Snap to Bottom')}
           {dragSession.targetEdge === 'left' && (
-            <span className="[writing-mode:vertical-lr] tracking-widest">⚡ 吸附至左侧 (Snap to Left)</span>
+            <span className="[writing-mode:vertical-lr] tracking-widest">{t('workbench.snap_left', '⚡ Snap to Left')}</span>
           )}
           {dragSession.targetEdge === 'right' && (
-            <span className="[writing-mode:vertical-lr] tracking-widest">⚡ 吸附至右侧 (Snap to Right)</span>
+            <span className="[writing-mode:vertical-lr] tracking-widest">{t('workbench.snap_right', '⚡ Snap to Right')}</span>
           )}
         </div>
       )}

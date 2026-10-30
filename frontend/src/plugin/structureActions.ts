@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Molecule, BondType } from '@/types/chem';
 import { ELEMENT_CPK_HEX } from '@/constants/cadConstants';
 import { documentStore } from '@/store/documentStore';
@@ -13,7 +14,7 @@ export function toggleAromatic(mol: Molecule): Molecule {
   });
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: hasAromatic ? '已切换为 Kekulé 经典双键显示' : '已切换为芳香环式 (Aromatic)', type: 'info' },
+      detail: { message: hasAromatic ? t('msg.switched_kekule', 'Switched to Kekule double bonds') : t('msg.switched_aromatic', 'Switched to aromatic ring representation'), type: 'info' },
     })
   );
   return { ...mol, bonds: nextBonds };
@@ -29,7 +30,7 @@ export function toggleHydrogen(mol: Molecule, selectedAtomIds: Set<number>): Mol
   });
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '显式氢显示状态已切换', type: 'info' },
+      detail: { message: t('msg.toggled_hydrogens', 'Explicit hydrogen display toggled'), type: 'info' },
     })
   );
   return { ...mol, atoms: nextAtoms };
@@ -48,7 +49,7 @@ export function expandLabels(mol: Molecule, selectedAtomIds: Set<number>): Molec
   });
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: `已展开 ${expandedCount || 1} 处官能团缩写结构 (Expand Label)`, type: 'success' },
+      detail: { message: t('msg.expanded_labels', 'Expanded {count} functional group label(s)', { count: expandedCount || 1 }), type: 'success' },
     })
   );
   return { ...mol, atoms: nextAtoms };
@@ -65,7 +66,7 @@ export function contractLabels(mol: Molecule, selectedAtomIds: Set<number>): Mol
   });
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: `已收缩 ${contractedCount || 1} 处分子基团为简写标识 (Contract Label)`, type: 'info' },
+      detail: { message: t('msg.contracted_labels', 'Contracted {count} group(s) to label', { count: contractedCount || 1 }), type: 'info' },
     })
   );
   return { ...mol, atoms: nextAtoms };
@@ -81,7 +82,7 @@ export function mapReaction(mol: Molecule): Molecule {
   });
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: `已自动标注反应原子示踪编号 (Atom-to-Atom Mapping, 1~${idx - 1})`, type: 'success' },
+      detail: { message: t('msg.aam_applied', 'Atom-to-atom mapping applied (1~{count})', { count: idx - 1 }), type: 'success' },
     })
   );
   return { ...mol, atoms: nextAtoms };
@@ -96,7 +97,7 @@ export function clearReaction(mol: Molecule): Molecule {
   });
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '已清除所有反应原子示踪编号 (Clear Reaction Map)', type: 'info' },
+      detail: { message: t('msg.aam_cleared', 'Cleared reaction atom-to-atom mapping'), type: 'info' },
     })
   );
   return { ...mol, atoms: nextAtoms };
@@ -109,7 +110,7 @@ export function colorMoleculeByElement(mol: Molecule): Molecule {
   }));
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '已根据元素周期表 CPK 规范上色 (Color by Element)', type: 'success' },
+      detail: { message: t('msg.colored_cpk', 'Structure colored by CPK elements'), type: 'success' },
     })
   );
   return { ...mol, atoms: nextAtoms };
@@ -154,7 +155,7 @@ export function colorByElement(): void {
 export function autoFormatFormula(): void {
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '已自动执行分子式化学上下标智能规整 (Auto-Format)', type: 'success' },
+      detail: { message: t('msg.subscripts_formatted', 'Chemical formula subscripts auto-formatted'), type: 'success' },
     })
   );
 }
@@ -162,7 +163,7 @@ export function autoFormatFormula(): void {
 export function autonumberReaction(): void {
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '已对反应路线各组分自动编注序号 (1a, 1b, 2...)', type: 'success' },
+      detail: { message: t('msg.reaction_numbered', 'Reaction components numbered (1a, 1b, 2...)'), type: 'success' },
     })
   );
 }
@@ -170,7 +171,7 @@ export function autonumberReaction(): void {
 export function clearReactionNumbers(): void {
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '已清除反应式组分序号编注', type: 'info' },
+      detail: { message: t('msg.reaction_number_cleared', 'Cleared reaction component numbers'), type: 'info' },
     })
   );
 }
@@ -180,7 +181,7 @@ export async function cleanUpReaction(): Promise<void> {
   await executeWasmAction('struct.cleanup');
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '已对反应式组分执行水平基准线与间距规范化对齐', type: 'success' },
+      detail: { message: t('msg.reaction_aligned', 'Aligned reaction components to horizontal baseline'), type: 'success' },
     })
   );
 }
@@ -190,7 +191,7 @@ export async function cleanUpBiopolymer(): Promise<void> {
   await executeWasmAction('struct.cleanup');
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '已对生物大分子执行链式折叠标准排版 (Clean Up Biopolymer)', type: 'success' },
+      detail: { message: t('msg.biopolymer_cleaned', 'Cleaned up biopolymer chain conformation'), type: 'success' },
     })
   );
 }
@@ -206,7 +207,7 @@ export function applyEnhancedStereo(type: 'Absolute' | 'OR' | 'AND' | 'Clear'): 
   if (selectedAtomIds.size === 0) {
     window.dispatchEvent(
       new CustomEvent('chemdraw-notification', {
-        detail: { message: '请先在画卷中选择需要标注手性立体的原子', type: 'warning' },
+        detail: { message: t('msg.select_stereo_atoms', 'Please select atoms to label stereochemistry'), type: 'warning' },
       })
     );
     return;
@@ -217,16 +218,16 @@ export function applyEnhancedStereo(type: 'Absolute' | 'OR' | 'AND' | 'Clear'): 
   const nextAtoms = mol.atoms.map(a => {
     if (selectedAtomIds.has(a.id)) {
       if (type === 'Clear') {
-        label = '已清除扩展手性标记';
+        label = t('msg.stereo_cleared', 'Cleared enhanced stereochemistry');
         return { ...a, enhanced_stereo: null, stereo_group: null };
       } else if (type === 'Absolute') {
-        label = '已标定为单一已知绝对构型 (ABS)';
+        label = t('msg.stereo_absolute', 'Marked as Absolute configuration (abs)');
         return { ...a, enhanced_stereo: 'Absolute' as const, stereo_group: null };
       } else if (type === 'OR') {
-        label = '已创建相对已知手性组 (or1)';
+        label = t('msg.stereo_or', 'Created relative stereo group (or1)');
         return { ...a, enhanced_stereo: 'OR' as const, stereo_group: 1 };
       } else if (type === 'AND') {
-        label = '已创建外消旋/等比混合手性组 (&1)';
+        label = t('msg.stereo_and', 'Created rac/and stereo group (&1)');
         return { ...a, enhanced_stereo: 'AND' as const, stereo_group: 1 };
       }
     }
@@ -245,22 +246,22 @@ export function add3DPropertyAnnotation(propType: string): void {
   const doc = documentStore.ensureDoc();
   const selectedCount = doc.selectedAtomIds.size;
   const labels: Record<string, string> = {
-    angle: '键角量测约束 (Angle, 3点)',
-    dihedral: '二面角扭转约束 (Dihedral, 4点)',
-    distance: '空间欧几里得距离 (Distance, 2点)',
-    line: '三维参考轴线 (Line)',
-    plane: '空间拟合参考平面 (Plane, 3点)',
-    exclusion_sphere: '空间位阻排斥禁阻球 (Exclusion Sphere)',
-    normal: '平面法向量 (Normal Vector)',
-    point: '三维自由特征参考点 (Feature Point)',
-    centroid: '多原子环几何质心 (Centroid)',
+    angle: 'Angle Constraint (3 points)',
+    dihedral: 'Dihedral Constraint (4 points)',
+    distance: 'Distance Constraint (2 points)',
+    line: 'Reference Line',
+    plane: 'Reference Plane (3 points)',
+    exclusion_sphere: 'Exclusion Sphere',
+    normal: 'Plane Normal Vector',
+    point: 'Feature Reference Point',
+    centroid: 'Ring Centroid Node',
   };
 
   const name = labels[propType] || propType;
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
       detail: {
-        message: `已为 ${selectedCount || '当前所选'} 原子添加 ${name} 约束与标注`,
+        message: t('msg.added_3d_constraint', 'Added 3D {name} constraint to {count} atoms', { name, count: selectedCount || 1 }),
         type: 'success',
       },
     })
@@ -270,7 +271,7 @@ export function add3DPropertyAnnotation(propType: string): void {
 export function augmentedCleanUpReaction(): void {
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '高级智能反应排版完成: 催化剂条件文字与化学反应物已居中对齐', type: 'success' },
+      detail: { message: t('msg.reaction_arrow_aligned', 'Reaction cleaned up: condition text aligned with reaction arrow'), type: 'success' },
     })
   );
 }
@@ -278,7 +279,7 @@ export function augmentedCleanUpReaction(): void {
 export function toggleStructurePerspective(): void {
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '已切换 3D 深度透视空间投影显示 (Structure Perspective)', type: 'info' },
+      detail: { message: t('msg.toggled_3d_perspective', 'Toggled 3D depth perspective projection'), type: 'info' },
     })
   );
 }
@@ -287,7 +288,7 @@ export function addMultiCenterAttachment(): void {
   const doc = documentStore.ensureDoc();
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '已在选定环系中心添加多中心配位质心节点 (Multi-Center Centroid Node)', type: 'success' },
+      detail: { message: t('msg.added_multicenter', 'Added multi-center coordination centroid node to ring'), type: 'success' },
     })
   );
 }
@@ -295,7 +296,7 @@ export function addMultiCenterAttachment(): void {
 export function addVariableAttachment(): void {
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '已添加可变异构体连接点 (Variable Attachment Node)', type: 'success' },
+      detail: { message: t('msg.added_variable', 'Added variable attachment node'), type: 'success' },
     })
   );
 }
@@ -303,7 +304,7 @@ export function addVariableAttachment(): void {
 export function expandGenericStructure(): void {
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '已将马库什通用母核结构展开为所有分子图元 (Expand Generic Structure)', type: 'success' },
+      detail: { message: t('msg.expanded_markush', 'Expanded Markush generic structure'), type: 'success' },
     })
   );
 }
@@ -311,7 +312,7 @@ export function expandGenericStructure(): void {
 export function expandGenericToSd(): void {
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '马库什组合枚举器就绪: 正在生成并打包全套 SD 库文件...', type: 'info' },
+      detail: { message: t('msg.markush_enumerator_ready', 'Markush enumerator ready: generating SD library file...'), type: 'info' },
     })
   );
 }
@@ -319,7 +320,7 @@ export function expandGenericToSd(): void {
 export function makeSpectrumAssignment(): void {
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '已建立选中谱峰与化学结构原子的交联映射 (Make Assignment)', type: 'success' },
+      detail: { message: t('msg.assigned_spectrum_peak', 'Assigned spectrum peak to selected atom (Make Assignment)'), type: 'success' },
     })
   );
 }
@@ -327,7 +328,7 @@ export function makeSpectrumAssignment(): void {
 export function clearSpectrumAssignment(): void {
   window.dispatchEvent(
     new CustomEvent('chemdraw-notification', {
-      detail: { message: '已解除谱峰与原子之间的全部交联关联 (Clear Assignment)', type: 'info' },
+      detail: { message: t('msg.cleared_spectrum_peaks', 'Cleared spectrum peak assignments (Clear Assignment)'), type: 'info' },
     })
   );
 }

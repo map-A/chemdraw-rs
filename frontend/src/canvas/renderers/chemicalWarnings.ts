@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { Molecule, ElementSymbol } from '@/types/chem';
 import { getStandardValence } from '@plugins/periodic_table/ui';
 
@@ -61,7 +62,7 @@ export function analyzeChemicalWarnings(mol: Molecule): ChemicalWarning[] {
       warnings.push({
         atomId: a.id,
         element: a.element,
-        message: `${a.element} 原子价态异常 (${used} > ${maxAllowed})`,
+        message: t('warning.valence_exceeded', 'Valence warning on {element}: ({used} > {max})', { element: a.element, used, max: maxAllowed }),
         actualValence: used,
         maxValence: maxAllowed,
         severity: 'error',
@@ -82,7 +83,7 @@ export function analyzeReaction(mol: Molecule): ReactionInterpretation {
       reactantFormula: '',
       productFormula: '',
       isBalanced: true,
-      message: '当前画卷无反应箭头',
+      message: t('warning.no_reaction_arrow', 'No reaction arrow on canvas'),
     };
   }
 
@@ -118,6 +119,6 @@ export function analyzeReaction(mol: Molecule): ReactionInterpretation {
     reactantFormula: Array.from(reactantCounts.entries()).map(([e, n]) => `${e}${n > 1 ? n : ''}`).join(''),
     productFormula: Array.from(productCounts.entries()).map(([e, n]) => `${e}${n > 1 ? n : ''}`).join(''),
     isBalanced,
-    message: isBalanced ? '反应物与生成物元素质量守恒平衡' : '化学方程式尚未完全配平 (质量不守恒)',
+    message: isBalanced ? t('warning.reaction_balanced', 'Reaction mass balanced') : t('warning.reaction_unbalanced', 'Reaction equation not balanced'),
   };
 }

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { MenuSlotContribution } from './types';
 import { documentStore } from '../store/documentStore';
 import {
@@ -23,7 +24,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.atom_properties',
     commandId: 'struct.atom_properties',
-    label: 'Atom Properties (原子微观属性)...',
+    label: 'Atom Properties & Query...',
     shortcut: '/',
     order: 1,
     action: () => {
@@ -34,7 +35,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.bond_properties',
     commandId: 'struct.bond_properties',
-    label: 'Bond Properties (化学键属性)...',
+    label: 'Bond Properties...',
     order: 2,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-bond-properties'));
@@ -44,7 +45,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.bracket_properties',
     commandId: 'struct.bracket_properties',
-    label: 'Bracket Properties (括号属性)...',
+    label: 'Bracket Properties...',
     order: 3,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-bracket-properties'));
@@ -61,12 +62,12 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.cleanup',
     commandId: 'struct.cleanup',
-    label: '✨ Clean Up Structure (2D 美化)',
+    label: '✨ Clean Up Structure (2D)',
     shortcut: 'CmdOrCtrl+K',
     order: 10,
     action: () => {
       window.dispatchEvent(
-        new CustomEvent('chemdraw-notification', { detail: { message: '已完成 2D 力导向结构美化排版', type: 'success' } })
+        new CustomEvent('chemdraw-notification', { detail: { message: t('msg.cleanup_done', '2D structure layout cleaned up successfully'), type: 'success' } })
       );
     },
   },
@@ -74,7 +75,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.cleanup_reaction',
     commandId: 'struct.cleanup_reaction',
-    label: '规范化反应路线基准线 (Clean Up Reaction)',
+    label: 'Clean Up Reaction Baseline',
     shortcut: 'Shift+CmdOrCtrl+X',
     order: 11,
     action: () => {
@@ -85,7 +86,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.toggle_aromatic',
     commandId: 'struct.toggle_aromatic',
-    label: '切换芳香环 Kekulé / 芳香圈显示',
+    label: 'Toggle Kekulé / Aromatic Ring Display',
     shortcut: 'Alt+CmdOrCtrl+K',
     order: 12,
     action: () => {
@@ -96,7 +97,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.toggle_hydrogens',
     commandId: 'struct.toggle_hydrogens',
-    label: '显式氢 / 隐式氢显隐切换',
+    label: 'Toggle Explicit / Implicit Hydrogens',
     order: 13,
     action: () => {
       documentStore.setMolecule(
@@ -109,7 +110,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.expand_label',
     commandId: 'struct.expand_label',
-    label: '展开官能团缩写 (Expand Label)',
+    label: 'Expand Label',
     order: 14,
     action: () => {
       documentStore.setMolecule(
@@ -122,7 +123,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.contract_label',
     commandId: 'struct.contract_label',
-    label: '收缩为通用缩写基团 (Contract Label)',
+    label: 'Contract Label',
     order: 15,
     action: () => {
       documentStore.setMolecule(
@@ -135,7 +136,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.structure_perspective',
     commandId: 'struct.structure_perspective',
-    label: '3D 透视深度投影 (Structure Perspective)',
+    label: 'Toggle 3D Perspective Projection',
     shortcut: 'Alt+CmdOrCtrl+S',
     order: 16,
     action: () => {
@@ -153,7 +154,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.add_multicenter',
     commandId: 'struct.add_multicenter',
-    label: '添加多中心配位质心节点',
+    label: 'Add Multi-Center Coordination Centroid',
     order: 21,
     action: () => {
       addMultiCenterAttachment();
@@ -163,7 +164,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.add_variable',
     commandId: 'struct.add_variable',
-    label: '添加可变异构体连接点',
+    label: 'Add Variable Attachment Point',
     order: 22,
     action: () => {
       addVariableAttachment();
@@ -173,7 +174,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.r_logic_query',
     commandId: 'struct.r_logic_query',
-    label: '马库什 R-基团逻辑设置 (R-Logic Query)...',
+    label: 'Markush R-Logic Query...',
     order: 23,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-r-logic-query'));
@@ -183,7 +184,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.define_nickname',
     commandId: 'struct.define_nickname',
-    label: '定义片段新缩写代码 (Define Nickname)...',
+    label: 'Define Chemical Nickname...',
     order: 24,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-nicknames-editor'));
@@ -200,10 +201,10 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   // 3D Property Submenu
   {
     slot: 'Structure',
-    path: ['添加三维几何属性 (Add 3D Property)'],
+    path: ['Add 3D Property'],
     id: 'struct.3d_prop_angle',
     commandId: 'struct.3d_prop_angle',
-    label: '键角量测约束 (Angle, 3点)',
+    label: 'Angle Constraint (3 atoms)',
     order: 30,
     action: () => {
       add3DPropertyAnnotation('angle');
@@ -211,10 +212,10 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Structure',
-    path: ['添加三维几何属性 (Add 3D Property)'],
+    path: ['Add 3D Property'],
     id: 'struct.3d_prop_dihedral',
     commandId: 'struct.3d_prop_dihedral',
-    label: '二面角量测约束 (Dihedral, 4点)',
+    label: 'Dihedral Angle Constraint (4 atoms)',
     order: 31,
     action: () => {
       add3DPropertyAnnotation('dihedral');
@@ -222,10 +223,10 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Structure',
-    path: ['添加三维几何属性 (Add 3D Property)'],
+    path: ['Add 3D Property'],
     id: 'struct.3d_prop_distance',
     commandId: 'struct.3d_prop_distance',
-    label: '空间距离约束 (Distance, 2点)',
+    label: 'Distance Constraint (2 atoms)',
     order: 32,
     action: () => {
       add3DPropertyAnnotation('distance');
@@ -233,10 +234,10 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Structure',
-    path: ['添加三维几何属性 (Add 3D Property)'],
+    path: ['Add 3D Property'],
     id: 'struct.3d_prop_line',
     commandId: 'struct.3d_prop_line',
-    label: '空间参考轴线 (Line)',
+    label: 'Reference Line',
     order: 33,
     action: () => {
       add3DPropertyAnnotation('line');
@@ -244,10 +245,10 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Structure',
-    path: ['添加三维几何属性 (Add 3D Property)'],
+    path: ['Add 3D Property'],
     id: 'struct.3d_prop_plane',
     commandId: 'struct.3d_prop_plane',
-    label: '空间拟合参考平面 (Plane, 3点)',
+    label: 'Reference Plane (3 atoms)',
     order: 34,
     action: () => {
       add3DPropertyAnnotation('plane');
@@ -255,10 +256,10 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Structure',
-    path: ['添加三维几何属性 (Add 3D Property)'],
+    path: ['Add 3D Property'],
     id: 'struct.3d_prop_centroid',
     commandId: 'struct.3d_prop_centroid',
-    label: '多原子环几何质心 (Centroid)',
+    label: 'Centroid of Ring',
     order: 35,
     action: () => {
       add3DPropertyAnnotation('centroid');
@@ -268,10 +269,10 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   // Enhanced Stereo Submenu
   {
     slot: 'Structure',
-    path: ['扩展手性立体化学 (Enhanced Stereo)'],
+    path: ['Enhanced Stereo'],
     id: 'struct.stereo_clear_all',
     commandId: 'struct.stereo_clear_all',
-    label: '清除全部手性标记 (Clear All)',
+    label: 'Clear All Stereocenters',
     order: 40,
     action: () => {
       applyEnhancedStereo('Clear');
@@ -279,10 +280,10 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Structure',
-    path: ['扩展手性立体化学 (Enhanced Stereo)'],
+    path: ['Enhanced Stereo'],
     id: 'struct.stereo_mark_absolute',
     commandId: 'struct.stereo_mark_absolute',
-    label: '标记为单一已知绝对构型 (Mark as ABS)',
+    label: 'Mark as Known Absolute (ABS)',
     order: 41,
     action: () => {
       applyEnhancedStereo('Absolute');
@@ -290,10 +291,10 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Structure',
-    path: ['扩展手性立体化学 (Enhanced Stereo)'],
+    path: ['Enhanced Stereo'],
     id: 'struct.stereo_create_or',
     commandId: 'struct.stereo_create_or',
-    label: '创建相对手性组 (Create Or Group, or1...)',
+    label: 'Create Relative Stereogroup (OR)',
     order: 42,
     action: () => {
       applyEnhancedStereo('OR');
@@ -301,10 +302,10 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'Structure',
-    path: ['扩展手性立体化学 (Enhanced Stereo)'],
+    path: ['Enhanced Stereo'],
     id: 'struct.stereo_create_and',
     commandId: 'struct.stereo_create_and',
-    label: '创建外消旋/等比混合组 (Create And Group, &1...)',
+    label: 'Create Racemic Stereogroup (AND)',
     order: 43,
     action: () => {
       applyEnhancedStereo('AND');
@@ -322,7 +323,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.map_reaction_atoms',
     commandId: 'struct.map_reaction_atoms',
-    label: '反应原子示踪映射 (Map Reaction Atoms)',
+    label: 'Map Reaction Atoms (AAM)',
     order: 50,
     action: () => {
       documentStore.setMolecule(mapReaction(documentStore.molecule), true);
@@ -332,7 +333,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.clear_reaction_map',
     commandId: 'struct.clear_reaction_map',
-    label: '清除原子示踪映射 (Clear Reaction Map)',
+    label: 'Clear Reaction Map',
     order: 51,
     action: () => {
       documentStore.setMolecule(clearReaction(documentStore.molecule), true);
@@ -342,7 +343,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.color_by_element',
     commandId: 'struct.color_by_element',
-    label: '按元素周期表标准着色 (Color by Element)',
+    label: 'Color Atoms by Element (CPK)',
     order: 52,
     action: () => {
       documentStore.setMolecule(colorMoleculeByElement(documentStore.molecule), true);
@@ -352,7 +353,7 @@ export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     slot: 'Structure',
     id: 'struct.name_to_struct',
     commandId: 'struct.name_to_struct',
-    label: '🔤 化学品名称转结构 (Name to Structure)...',
+    label: '🔤 Convert Name to Structure...',
     shortcut: 'Shift+CmdOrCtrl+N',
     order: 53,
     action: () => {

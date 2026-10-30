@@ -1,8 +1,10 @@
+import { useTranslation, t } from '../../i18n';
 import React, { useState, useEffect } from 'react';
 import { documentStore } from '../../store/documentStore';
 import { Compass, X, Move, Ruler, RotateCw } from 'lucide-react';
 
 export const InfoWindowModal: React.FC = () => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [position, setPosition] = useState<{ x: number; y: number }>({ x: 80, y: 120 });
   const [isDragging, setIsDragging] = useState(false);
@@ -157,7 +159,7 @@ export const InfoWindowModal: React.FC = () => {
       >
         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
           <Compass className="w-3.5 h-3.5 text-sky-600" />
-          <span>几何度量 (Info Window)</span>
+          <span>{t('info_window.title', 'Geometric Info Window')}</span>
         </div>
         <button
           onClick={() => setIsOpen(false)}
@@ -171,39 +173,41 @@ export const InfoWindowModal: React.FC = () => {
       <div className="p-3 space-y-2 text-xs font-mono">
         <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2 rounded-lg border border-slate-200">
           <div>
-            <div className="text-[10px] text-slate-400 uppercase">中心 X:</div>
+            <div className="text-[10px] text-slate-400 uppercase">{t('info_window.center_x', 'Center X:')}</div>
             <div className="font-bold text-slate-800">{metrics.centerX} pt</div>
           </div>
           <div>
-            <div className="text-[10px] text-slate-400 uppercase">中心 Y:</div>
+            <div className="text-[10px] text-slate-400 uppercase">{t('info_window.center_y', 'Center Y:')}</div>
             <div className="font-bold text-slate-800">{metrics.centerY} pt</div>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2 rounded-lg border border-slate-200">
           <div>
-            <div className="text-[10px] text-slate-400 uppercase">宽度 (W):</div>
+            <div className="text-[10px] text-slate-400 uppercase">{t('info_window.width', 'Width (W):')}</div>
             <div className="font-bold text-slate-800">{metrics.widthPt} pt</div>
           </div>
           <div>
-            <div className="text-[10px] text-slate-400 uppercase">高度 (H):</div>
+            <div className="text-[10px] text-slate-400 uppercase">{t('info_window.height', 'Height (H):')}</div>
             <div className="font-bold text-slate-800">{metrics.heightPt} pt</div>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2 rounded-lg border border-slate-200">
           <div>
-            <div className="text-[10px] text-slate-400 uppercase">夹角 (Angle):</div>
+            <div className="text-[10px] text-slate-400 uppercase">{t('info_window.angle', 'Angle:')}</div>
             <div className="font-bold text-slate-800">{metrics.angleDeg}°</div>
           </div>
           <div>
-            <div className="text-[10px] text-slate-400 uppercase">键长 (Length):</div>
+            <div className="text-[10px] text-slate-400 uppercase">{t('info_window.length', 'Length:')}</div>
             <div className="font-bold text-slate-800">{metrics.avgBondLengthAngstrom} Å</div>
           </div>
         </div>
 
         <div className="text-[10px] text-slate-400 text-center pt-0.5">
-          {metrics.count > 0 ? `当前度量包含 ${metrics.count} 个原子` : '画卷当前为空'}
+          {metrics.count > 0
+            ? t('info_window.atoms_count', `Selection contains ${metrics.count} atoms`, { count: metrics.count })
+            : t('info_window.empty', 'Canvas is currently empty')}
         </div>
       </div>
     </div>

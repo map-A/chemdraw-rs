@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState, useEffect } from 'react';
 import type {
   Atom,
@@ -453,7 +454,7 @@ export class DocumentManager {
             if (mol && (mol.atoms.length > 0 || draft.file_path)) {
               const fileName = draft.file_path
                 ? draft.file_path.split(/[/\\]/).pop() || 'restored.cdxml'
-                : '未保存画稿.cdxml';
+                : 'Untitled.cdxml';
               const newDoc = this.createDefaultDoc(draft.doc_id, fileName);
               newDoc.filePath = draft.file_path || null;
               newDoc.molecule = mol;
@@ -476,7 +477,7 @@ export class DocumentManager {
           try {
             const data = JSON.parse(localStorage.getItem(k) || '');
             if (data && data.molecule && !this.documents.has(data.id)) {
-              const doc = this.createDefaultDoc(data.id, data.fileName || '未保存画稿.cdxml');
+              const doc = this.createDefaultDoc(data.id, data.fileName || t('doc.untitled_doc', 'Untitled.cdxml'));
               doc.molecule = data.molecule;
               doc.history = [data.molecule];
               doc.isDirty = data.isDirty;
@@ -704,7 +705,7 @@ export class DocumentManager {
     } else {
       this.activeTemplate = {
         molecule,
-        name: name || '自定义图元',
+        name: name || 'Custom Primitive',
         category,
       };
       this.activeTool = 'template';
@@ -820,14 +821,14 @@ export class DocumentManager {
     if (!this.lastAction) {
       window.dispatchEvent(
         new CustomEvent('chemdraw-notification', {
-          detail: { message: '暂无可重放的上一绘图动作', type: 'info' },
+          detail: { message: t('msg.no_prior_action', 'No prior action to repeat'), type: 'info' },
         })
       );
       return;
     }
     window.dispatchEvent(
       new CustomEvent('chemdraw-notification', {
-        detail: { message: `已重放上一绘图操作: ${this.lastAction.type}`, type: 'success' },
+        detail: { message: t('msg.repeated_action', 'Repeated last action: {type}', { type: this.lastAction.type }), type: 'success' },
       })
     );
   }
@@ -837,7 +838,7 @@ export class DocumentManager {
     if (!doc || doc.molecule.atoms.length === 0) {
       window.dispatchEvent(
         new CustomEvent('chemdraw-notification', {
-          detail: { message: '当前画卷为空，无法复制图像', type: 'warning' },
+          detail: { message: t('msg.canvas_empty_copy', 'Canvas is empty, cannot copy image'), type: 'warning' },
         })
       );
       return;
@@ -849,13 +850,13 @@ export class DocumentManager {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
         window.dispatchEvent(
           new CustomEvent('chemdraw-notification', {
-            detail: { message: '已将分子 300 DPI 高清位图复制到系统剪贴板 (PNG)', type: 'success' },
+            detail: { message: t('msg.copied_png_300dpi', 'Copied 300 DPI PNG image to clipboard'), type: 'success' },
           })
         );
       } else {
         window.dispatchEvent(
           new CustomEvent('chemdraw-notification', {
-            detail: { message: '当前浏览器环境限制直接写入二进制剪贴板', type: 'warning' },
+            detail: { message: t('msg.clipboard_restricted', 'Binary clipboard access restricted by browser'), type: 'warning' },
           })
         );
       }
@@ -972,7 +973,7 @@ export class DocumentManager {
   public createNewDocument(): string {
     this.untitledCounter++;
     const id = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const newDoc = this.createDefaultDoc(id, `未命名-${this.untitledCounter}.cdxml`);
+    const newDoc = this.createDefaultDoc(id, `${t('doc.untitled_prefix', 'Untitled')}-${this.untitledCounter}.cdxml`);
     this.documents.set(id, newDoc);
     this.activeDocId = id;
     this.recordDocHistory(id);
@@ -1392,7 +1393,7 @@ export class DocumentManager {
 
     window.dispatchEvent(new CustomEvent('chemdraw-notification', {
       detail: {
-        message: label ? `已置入: ${label}` : '已将图元置入画布',
+        message: label ? t('msg.inserted_named', 'Inserted: {label}', { label }) : t('msg.inserted_entity', 'Inserted entity onto canvas'),
         type: 'success',
       },
     }));
@@ -1458,7 +1459,7 @@ export class DocumentManager {
     const ids = Array.from(this.selectedAtomIds);
     if (ids.length < 2) {
       window.dispatchEvent(new CustomEvent('chemdraw-notification', {
-        detail: { message: '请至少选择 2 个原子或框选重叠原子执行融合 (Join, ⌘J)', type: 'warning' },
+        detail: { message: t('msg.select_atoms_to_join', 'Please select at least 2 atoms to join (⌘J)'), type: 'warning' },
       }));
       return;
     }
@@ -1485,7 +1486,7 @@ export class DocumentManager {
 
     if (mergedCount === 0) {
       window.dispatchEvent(new CustomEvent('chemdraw-notification', {
-        detail: { message: '所选原子间距过大，未检测到可融合的原子重合点', type: 'info' },
+        detail: { message: t('msg.atoms_too_far', 'Selected atoms are too far apart to join'), type: 'info' },
       }));
       return;
     }
@@ -1501,7 +1502,7 @@ export class DocumentManager {
 
     this.setMolecule({ atoms: nextAtoms, bonds: nextBonds }, true);
     window.dispatchEvent(new CustomEvent('chemdraw-notification', {
-      detail: { message: `已成功融合连接 ${mergedCount} 处原子 (Join)`, type: 'success' },
+      detail: { message: t('msg.joined_atoms', 'Joined {count} atom(s)', { count: mergedCount }), type: 'success' },
     }));
   }
 
@@ -1970,7 +1971,7 @@ export class DocumentManager {
   public createNewDocumentFromPreset(preset: JournalPreset, templateName?: string, mol?: Molecule): string {
     this.untitledCounter++;
     const id = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const baseName = templateName ? (templateName.endsWith('.cdxml') ? templateName : `${templateName}.cdxml`) : `未命名-${this.untitledCounter}.cdxml`;
+    const baseName = templateName ? (templateName.endsWith('.cdxml') ? templateName : `${templateName}.cdxml`) : `${t('doc.untitled_prefix', 'Untitled')}-${this.untitledCounter}.cdxml`;
     const newDoc = this.createDefaultDoc(id, baseName);
     this.documents.set(id, newDoc);
     this.activeDocId = id;
@@ -2059,7 +2060,7 @@ export class DocumentManager {
     }
     if (savedCount > 0) {
       window.dispatchEvent(
-        new CustomEvent('chemdraw-toast', { detail: { message: `已保存全部 ${savedCount} 份画稿` } })
+        new CustomEvent('chemdraw-toast', { detail: { message: t('msg.saved_all_docs', 'Saved all {count} documents', { count: savedCount }) } })
       );
     }
     return savedCount;
@@ -2096,7 +2097,7 @@ export class DocumentManager {
       doc.selectedShapeIds.clear();
       this.notify();
       window.dispatchEvent(
-        new CustomEvent('chemdraw-toast', { detail: { message: '已恢复至原始版本 (Reverted to Saved)' } })
+        new CustomEvent('chemdraw-toast', { detail: { message: t('msg.reverted_saved', 'Reverted to saved version') } })
       );
       return true;
     }
@@ -2112,7 +2113,7 @@ export class DocumentManager {
     this.recordDocHistory(doc.id);
     this.notify();
     window.dispatchEvent(
-      new CustomEvent('chemdraw-toast', { detail: { message: '已清除文档全部批注与文本标注' } })
+      new CustomEvent('chemdraw-toast', { detail: { message: t('msg.cleared_annotations', 'Cleared all annotations and text') } })
     );
   }
 
@@ -2224,7 +2225,7 @@ export class DocumentManager {
       }
     } catch (err) {
       console.error('Failed to load stationery from disk:', err);
-      alert(`无法载入样式表: ${err}`);
+      alert(t('msg.failed_load_stationery', 'Failed to load stationery: {err}', { err: String(err) }));
       return null;
     }
   }

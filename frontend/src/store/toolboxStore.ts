@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState, useEffect } from 'react';
 import { syncMenuChecked } from '../api';
 import { featureRegistry } from '../plugin/featureRegistry';
@@ -51,8 +52,8 @@ class ToolboxManager {
 
   // Core CAD host toolbars (plugin toolbars are discovered dynamically via featureRegistry)
   public toolbars: Record<string, DockableToolbarConfig> = {
-    main: { id: 'main', title: '主工具箱 (Tools)', category: 'main', visible: true, dock: 'floating', pos: { x: 70, y: 70 }, size: { width: 68 } },
-    quick: { id: 'quick', title: '快速 CAD 工具栏 (Quick Bar)', category: 'main', visible: true, dock: 'top', pos: { x: 140, y: 16 } },
+    main: { id: 'main', title: 'Tools', category: 'main', visible: true, dock: 'floating', pos: { x: 70, y: 70 }, size: { width: 68 } },
+    quick: { id: 'quick', title: 'Quick CAD Bar', category: 'main', visible: true, dock: 'top', pos: { x: 140, y: 16 } },
   };
 
   public quickToolbarDock: DockPosition = 'top';
@@ -322,6 +323,15 @@ class ToolboxManager {
 
   public isToolbarVisible(id: string): boolean {
     return Boolean(this.toolbars[id]?.visible);
+  }
+
+  
+  public getToolbarTitle(id: string): string {
+    const tb = this.toolbars[id];
+    if (!tb) return id;
+    if (id === 'main') return t('toolbar.main_tools', 'Tools');
+    if (id === 'quick') return t('toolbar.quick_bar', 'Quick CAD Bar');
+    return tb.title || id;
   }
 
   public getToolbar(id: string): DockableToolbarConfig | undefined {
