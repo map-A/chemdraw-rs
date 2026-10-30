@@ -10,6 +10,8 @@ export interface SnapGuide {
   x2: number;
   y2: number;
   label?: string;
+  // If previewing a dock insertion slot, provide the exact target rectangle
+  previewSlot?: { x: number; y: number; width: number; height: number };
 }
 
 export interface DragSession {
@@ -27,6 +29,196 @@ export interface DragSession {
   targetEdge: DockPosition | null;
   initialDock: DockPosition;
   snapGuide: SnapGuide | null;
+}
+
+interface ShelfSlotResult {
+  insertIndex: number;
+  relativeToId?: { before?: string; after?: string };
+  previewSlot: { x: number; y: number; width: number; height: number };
+}
+
+/**
+ * Calculates exact insertion index and WYSIWYG preview slot rectangle
+ * for flex-wrap / grid dock shelves (both horizontal top/bottom and vertical left/right).
+ */
+function calculateShelfInsertion(
+  shelfElem: HTMLElement,
+  rootElem: HTMLElement,
+  otherItems: HTMLElement[],
+  edge: DockPosition,
+  clientX: number,
+  clientY: number,
+  dragWidth: number,
+  dragHeight: number
+): ShelfSlotResult {
+  const sRect = shelfElem.getBoundingClientRect();
+  const rRect = rootElem.getBoundingClientRect();
+
+  const isVertical = edge === 'left' || edge === 'right';
+  const defaultSlotW = isVertical
+    ? Math.min(dragWidth, Math.max(36, sRect.width - 12))
+    : Math.max(dragWidth, 110);
+  const defaultSlotH = isVertical
+    ? Math.min(dragHeight, 240)
+    : Math.min(Math.max(dragHeight, 36), 64);
+
+  if (otherItems.length === 0) {
+    return {
+      insertIndex: 0,
+      previewSlot: {
+        x: sRect.left - rRect.left + 6,
+        y: sRect.top - rRect.top + 6,
+        width: defaultSlotW,
+        height: defaultSlotH,
+      },
+    };
+  }
+
+  // 1. Gather bounding boxes with original DOM order
+  const itemBoxes = otherItems.map((el, originalIndex) => {
+    const r = el.getBoundingClientRect();
+    const w = r.width;
+    const h = r.height;
+    return {
+      index: originalIndex,
+      left: r.left,
+      right: r.right,
+      top: r.top,
+      bottom: r.bottom,
+      width: w,
+      height: h,
+      centerX: r.left + w / 2,
+      centerY: r.top + h / 2,
+    };
+  });
+
+  // 2. Group into visual rows based on vertical overlap
+  const sorted = [...itemBoxes].sort((a, b) => {
+    if (Math.abs(a.top - b.top) > 12) return a.top - b.top;
+    return a.left - b.left;
+  });
+
+  const rows: (typeof itemBoxes)[] = [];
+  for (const box of sorted) {
+    let placed = false;
+    for (const row of rows) {
+      const rowTop = Math.min(...row.map(b => b.top));
+      const rowBottom = Math.max(...row.map(b => b.bottom));
+      if (Math.max(box.top, rowTop) < Math.min(box.bottom, rowBottom)) {
+        row.push(box);
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) {
+      rows.push([box]);
+    }
+  }
+
+  // Sort each row left-to-right
+  rows.forEach(r => r.sort((a, b) => a.left - b.left));
+
+  const rowBounds = rows.map(r => ({
+    top: Math.min(...r.map(b => b.top)),
+    bottom: Math.max(...r.map(b => b.bottom)),
+    items: r,
+  }));
+
+  let insertIndex = otherItems.length;
+
+  // Case A: Cursor is strictly above all rows
+  if (clientY < rowBounds[0].top) {
+    for (const item of rowBounds[0].items) {
+      if (clientX <= item.centerX) {
+        insertIndex = item.index;
+        break;
+      }
+    }
+    if (insertIndex > rowBounds[0].items[rowBounds[0].items.length - 1].index) {
+      insertIndex = rowBounds[0].items[0].index;
+    }
+  }
+  // Case B: Cursor is strictly below all rows
+  else if (clientY > rowBounds[rowBounds.length - 1].bottom) {
+    insertIndex = otherItems.length;
+  }
+  // Case C: Cursor falls within or between rows
+  else {
+    let targetRow = rowBounds[0];
+    let minRowDist = Infinity;
+    for (const rb of rowBounds) {
+      if (clientY >= rb.top && clientY <= rb.bottom) {
+        targetRow = rb;
+        break;
+      }
+      const dist = Math.min(Math.abs(clientY - rb.top), Math.abs(clientY - rb.bottom));
+      if (dist < minRowDist) {
+        minRowDist = dist;
+        targetRow = rb;
+      }
+    }
+
+    let foundInRow = false;
+    for (const item of targetRow.items) {
+      if (clientX < item.centerX) {
+        insertIndex = item.index;
+        foundInRow = true;
+        break;
+      }
+    }
+
+    if (!foundInRow) {
+      // Placed after the last item of this target row
+      insertIndex = targetRow.items[targetRow.items.length - 1].index + 1;
+    }
+  }
+
+  // Clamp insertIndex to valid range [0, otherItems.length]
+  insertIndex = Math.max(0, Math.min(insertIndex, otherItems.length));
+
+  // Compute exact preview slot coordinates
+  let slotX = sRect.left - rRect.left + 6;
+  let slotY = sRect.top - rRect.top + 6;
+
+  if (insertIndex < otherItems.length) {
+    // Inserting before otherItems[insertIndex]: take its slot
+    const targetBox = itemBoxes[insertIndex];
+    slotX = targetBox.left - rRect.left;
+    slotY = targetBox.top - rRect.top;
+  } else {
+    // Inserting at the very end of all items
+    const lastBox = itemBoxes[itemBoxes.length - 1];
+    const canFitRight = lastBox.right + 6 + defaultSlotW <= sRect.right - 6;
+    if (canFitRight) {
+      slotX = lastBox.right - rRect.left + 6;
+      slotY = lastBox.top - rRect.top;
+    } else {
+      // Wraps to next row below
+      slotX = sRect.left - rRect.left + 6;
+      const maxBottom = Math.max(...itemBoxes.map(b => b.bottom));
+      slotY = maxBottom - rRect.top + 6;
+    }
+  }
+
+  let relativeToId: { before?: string; after?: string } | undefined = undefined;
+  if (insertIndex < otherItems.length) {
+    const beforeId = otherItems[insertIndex].getAttribute('data-toolbar-id');
+    if (beforeId) relativeToId = { before: beforeId };
+  } else if (otherItems.length > 0) {
+    const afterId = otherItems[otherItems.length - 1].getAttribute('data-toolbar-id');
+    if (afterId) relativeToId = { after: afterId };
+  }
+
+  return {
+    insertIndex,
+    relativeToId,
+    previewSlot: {
+      x: slotX,
+      y: slotY,
+      width: defaultSlotW,
+      height: defaultSlotH,
+    },
+  };
 }
 
 class ToolbarDragManager {
@@ -103,8 +295,9 @@ class ToolbarDragManager {
       const mouseRelY = e.clientY - rRect.top;
 
       let edge: DockPosition | null = null;
-      // Tight, intentional edge snapping threshold (24px) to prevent accidental hijacking
-      const EDGE_SNAP = 24;
+      // Viewport-relative dynamic edge snap threshold (3.5% of workbench width, clamped between 28px and 64px)
+      // Completely resolution-independent across laptops, 2K/4K high-DPI monitors
+      const EDGE_SNAP = Math.max(28, Math.min(Math.round(rRect.width * 0.035), 64));
 
       const distTop = mouseRelY;
       const distBottom = rRect.height - mouseRelY;
@@ -154,6 +347,57 @@ class ToolbarDragManager {
       let finalMoveX = curX;
       let finalMoveY = curY;
       let guide: SnapGuide | null = null;
+
+      // When dragging over a shelf, calculate exact preview position based on insertion index
+      if (edge) {
+        const shelfElem = document.getElementById(`dock-shelf-${edge}`);
+        const rElem = document.getElementById('workbench-root');
+        if (rElem) {
+          if (shelfElem) {
+            const items = Array.from(shelfElem.querySelectorAll('[data-toolbar-id]')) as HTMLElement[];
+            const otherItems = items.filter(el => el.getAttribute('data-toolbar-id') !== toolbarId);
+            
+            const result = calculateShelfInsertion(
+              shelfElem,
+              rElem,
+              otherItems,
+              edge,
+              e.clientX,
+              e.clientY,
+              width,
+              height
+            );
+
+            guide = {
+              type: edge === 'left' || edge === 'right' ? 'stack-v' : 'stack-h',
+              x1: result.previewSlot.x,
+              y1: result.previewSlot.y,
+              x2: result.previewSlot.x + result.previewSlot.width,
+              y2: result.previewSlot.y + result.previewSlot.height,
+              label: t('workbench.dock_here', 'Dock Here'),
+              previewSlot: result.previewSlot,
+            };
+          } else {
+            // Shelf is currently empty (not yet mounted) - show initial docking slot at edge
+            const rRect = rElem.getBoundingClientRect();
+            const isVert = edge === 'left' || edge === 'right';
+            const slotW = isVert ? Math.min(width, 84) : Math.max(width, 110);
+            const slotH = isVert ? Math.min(height, 240) : Math.min(Math.max(height, 36), 64);
+            const slotX = edge === 'right' ? rRect.width - slotW - 6 : 6;
+            const slotY = edge === 'bottom' ? rRect.height - slotH - 6 : 6;
+
+            guide = {
+              type: isVert ? 'stack-v' : 'stack-h',
+              x1: slotX,
+              y1: slotY,
+              x2: slotX + slotW,
+              y2: slotY + slotH,
+              label: t('workbench.dock_here', 'Dock Here'),
+              previewSlot: { x: slotX, y: slotY, width: slotW, height: slotH },
+            };
+          }
+        }
+      }
 
       // If not snapping to a dock edge shelf, check magnetic stacking with other floating toolbars
       if (!edge) {
@@ -306,36 +550,27 @@ class ToolbarDragManager {
         const rHeight = rElem ? rElem.offsetHeight : window.innerHeight;
 
         if (targetEdge) {
-          // Calculate insertion index relative to existing items in target shelf
+          // Calculate insertion index relative to existing items in target shelf using unified 2D algorithm
           let targetIndex: number | undefined = undefined;
+          let relativeToId: { before?: string; after?: string } | undefined = undefined;
           const shelfElem = document.getElementById(`dock-shelf-${targetEdge}`);
-          if (shelfElem) {
+          if (shelfElem && rElem) {
             const items = Array.from(shelfElem.querySelectorAll('[data-toolbar-id]')) as HTMLElement[];
             const otherItems = items.filter(el => el.getAttribute('data-toolbar-id') !== toolbarId);
-            if (otherItems.length > 0) {
-              targetIndex = otherItems.length;
-              if (targetEdge === 'left' || targetEdge === 'right') {
-                for (let i = 0; i < otherItems.length; i++) {
-                  const rect = otherItems[i].getBoundingClientRect();
-                  const middleY = rect.top + rect.height / 2;
-                  if (e.clientY < middleY) {
-                    targetIndex = i;
-                    break;
-                  }
-                }
-              } else {
-                for (let i = 0; i < otherItems.length; i++) {
-                  const rect = otherItems[i].getBoundingClientRect();
-                  const middleX = rect.left + rect.width / 2;
-                  if (e.clientX < middleX) {
-                    targetIndex = i;
-                    break;
-                  }
-                }
-              }
-            }
+            const result = calculateShelfInsertion(
+              shelfElem,
+              rElem,
+              otherItems,
+              targetEdge,
+              e.clientX,
+              e.clientY,
+              width,
+              height
+            );
+            targetIndex = result.insertIndex;
+            relativeToId = result.relativeToId;
           }
-          toolboxStore.setToolbarDock(toolbarId, targetEdge, targetIndex);
+          toolboxStore.setToolbarDock(toolbarId, targetEdge, targetIndex, relativeToId);
         } else {
           // Exact WYSIWYG placement: precisely the snapped/placed x and y the user saw on screen!
           const clampedX = Math.max(10, Math.min(x, rWidth - width - 10));

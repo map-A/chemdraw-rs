@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
   Search,
   ChevronLeft,
@@ -80,12 +81,32 @@ export const TitleBar: React.FC = () => {
     },
   ];
 
+  const handleStartDragging = (e: React.MouseEvent) => {
+    // Only drag on primary left click
+    if (e.button !== 0) return;
+
+    // Do not initiate window drag if user clicked on interactive elements
+    const target = e.target as HTMLElement | null;
+    if (target && target.closest('button, input, select, textarea, [data-no-drag], [role="button"]')) {
+      return;
+    }
+
+    try {
+      if (typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window) {
+        getCurrentWindow().startDragging();
+      }
+    } catch (err) {
+      console.error('Failed to start window dragging:', err);
+    }
+  };
+
   return (
     <header
       aria-label="Window TitleBar"
       className="h-10 bg-slate-100 border-b border-slate-200 flex items-center justify-between px-3 select-none text-xs text-slate-700 shadow-xs shrink-0 z-30"
       data-tauri-drag-region
       style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
+      onMouseDown={handleStartDragging}
     >
       {/* Left side: Window Traffic Lights spacing + Golden Logo */}
       <div className="flex items-center gap-2" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>

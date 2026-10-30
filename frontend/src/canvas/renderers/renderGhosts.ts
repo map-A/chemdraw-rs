@@ -1,10 +1,13 @@
 import { t } from '../../i18n';
 import { getElement } from '@/constants';
+import { primitiveRegistry } from '../tools/primitiveRegistry';
 
 export function drawGhostRing(
   ctx: CanvasRenderingContext2D,
   pos: [number, number],
-  tool: string
+  tool: string,
+  rotationAngle = 0,
+  scale = 1.0
 ): void {
   ctx.save();
   ctx.strokeStyle = 'rgba(2, 132, 199, 0.55)';
@@ -31,13 +34,14 @@ export function drawGhostRing(
     radius = 48;
   }
 
+  const effRadius = radius * Math.max(0.05, scale);
   const angleStep = (2 * Math.PI) / sides;
-  const startAngle = -Math.PI / 2;
+  const startAngle = -Math.PI / 2 + rotationAngle;
   ctx.beginPath();
   for (let i = 0; i < sides; i++) {
     const angle = startAngle + i * angleStep;
-    const x = pos[0] + radius * Math.cos(angle);
-    const y = pos[1] + radius * Math.sin(angle);
+    const x = pos[0] + effRadius * Math.cos(angle);
+    const y = pos[1] + effRadius * Math.sin(angle);
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   }
@@ -47,9 +51,24 @@ export function drawGhostRing(
 
   if (tool === 'ring_benzene') {
     ctx.beginPath();
-    ctx.arc(pos[0], pos[1], radius * 0.55, 0, Math.PI * 2);
+    ctx.arc(pos[0], pos[1], effRadius * 0.55, 0, Math.PI * 2);
     ctx.stroke();
   }
+
+  // Draw rotation & scale indicator line
+  if (rotationAngle !== 0 || scale !== 1.0) {
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(2, 132, 199, 0.85)';
+    ctx.setLineDash([]);
+    ctx.lineWidth = 1.5;
+    ctx.moveTo(pos[0], pos[1]);
+    ctx.lineTo(
+      pos[0] + (effRadius + 14) * Math.cos(-Math.PI / 2 + rotationAngle),
+      pos[1] + (effRadius + 14) * Math.sin(-Math.PI / 2 + rotationAngle)
+    );
+    ctx.stroke();
+  }
+
   ctx.restore();
 }
 
@@ -58,12 +77,21 @@ export function renderGhosts(
   cursorPos: [number, number] | null,
   activeTool: string,
   isInteracting: boolean,
-  activeTemplate?: { molecule: any; name: string; category?: string } | null
+  activeTemplate?: { molecule: any; name: string; category?: string } | null,
+  rotationAngle = 0,
+  scale = 1.0
 ): void {
   if (!cursorPos || isInteracting) return;
 
-  if (activeTool.startsWith('ring_')) {
-    drawGhostRing(ctx, cursorPos, activeTool);
+  if (primitiveRegistry.has(activeTool)) {
+    const prim = primitiveRegistry.get(activeTool);
+    if (prim?.renderGhost) {
+      prim.renderGhost(ctx, cursorPos, rotationAngle, scale);
+    } else if (activeTool.startsWith('ring_')) {
+      drawGhostRing(ctx, cursorPos, activeTool, rotationAngle, scale);
+    }
+  } else if (activeTool.startsWith('ring_')) {
+    drawGhostRing(ctx, cursorPos, activeTool, rotationAngle, scale);
   } else if (activeTool.startsWith('atom_')) {
     const raw = activeTool.replace('atom_', '');
     const elem = getElement(raw)?.symbol || raw.toUpperCase();
@@ -101,11 +129,23 @@ export function renderGhosts(
   } else if (activeTool === 'template' && activeTemplate?.molecule) {
     const mol = activeTemplate.molecule;
     const [cx, cy] = cursorPos;
+    const effScale = Math.max(0.05, scale);
     ctx.save();
     ctx.strokeStyle = 'rgba(2, 132, 199, 0.65)';
     ctx.fillStyle = 'rgba(2, 132, 199, 0.12)';
     ctx.lineWidth = 1.3;
     ctx.setLineDash([3, 2]);
+
+    const cos = Math.cos(rotationAngle);
+    const sin = Math.sin(rotationAngle);
+    const transformPt = (p: [number, number]): [number, number] => {
+      const sx = p[0] * effScale;
+      const sy = p[1] * effScale;
+      if (rotationAngle === 0) return [sx + cx, sy + cy];
+      const rx = sx * cos - sy * sin;
+      const ry = sx * sin + sy * cos;
+      return [rx + cx, ry + cy];
+    };
 
     let hasDrawn = false;
     // Ghost shapes
@@ -113,8 +153,11 @@ export function renderGhosts(
       for (const shape of mol.shapes) {
         if (shape.svg_path) {
           ctx.save();
-          const minX = Math.min(shape.start_pos[0], shape.end_pos[0]) + cx;
-          const minY = Math.min(shape.start_pos[1], shape.end_pos[1]) + cy;
+          ctx.translate(cx, cy);
+          if (rotationAngle !== 0) ctx.rotate(rotationAngle);
+          ctx.scale(effScale, effScale);
+          const minX = Math.min(shape.start_pos[0], shape.end_pos[0]);
+          const minY = Math.min(shape.start_pos[1], shape.end_pos[1]);
           ctx.translate(minX, minY);
           const p = new Path2D(shape.svg_path);
           ctx.stroke(p);
@@ -128,7 +171,7 @@ export function renderGhosts(
     if (mol.atoms && mol.atoms.length > 0) {
       const atomMap = new Map<number, [number, number]>();
       for (const a of mol.atoms) {
-        atomMap.set(a.id, [a.pos[0] + cx, a.pos[1] + cy]);
+        atomMap.set(a.id, transformPt(a.pos));
       }
       for (const b of mol.bonds || []) {
         const p1 = atomMap.get(b.source);

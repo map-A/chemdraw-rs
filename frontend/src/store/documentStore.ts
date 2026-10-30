@@ -1324,9 +1324,15 @@ export class DocumentManager {
   }
 
   /**
-   * Generic CAD graph stamper / merger
+   * Generic CAD graph stamper / merger with optional rotation angle (in radians) and scale factor
    */
-  public stampMolecule(templateMol: Molecule, center?: [number, number], label?: string) {
+  public stampMolecule(
+    templateMol: Molecule,
+    center?: [number, number],
+    label?: string,
+    rotationAngle = 0,
+    scale = 1.0
+  ) {
     if (!templateMol) return;
     const hasAtoms = Boolean(templateMol.atoms && templateMol.atoms.length > 0);
     const hasShapes = Boolean(templateMol.shapes && templateMol.shapes.length > 0);
@@ -1340,6 +1346,21 @@ export class DocumentManager {
     }
     const pos: [number, number] = center || [cx, cy];
 
+    const effScale = Math.max(0.05, scale);
+    const cos = Math.cos(rotationAngle);
+    const sin = Math.sin(rotationAngle);
+    const transformCoord = (p: [number, number]): [number, number] => {
+      // Scale relative to origin of template, then rotate, then translate to center
+      const sx = p[0] * effScale;
+      const sy = p[1] * effScale;
+      if (rotationAngle === 0) {
+        return [sx + pos[0], sy + pos[1]];
+      }
+      const rx = sx * cos - sy * sin;
+      const ry = sx * sin + sy * cos;
+      return [rx + pos[0], ry + pos[1]];
+    };
+
     const base = this.molecule;
     const maxAtomId = base.atoms.reduce((m, a) => Math.max(m, a.id), 0);
     const maxBondId = base.bonds.reduce((m, b) => Math.max(m, b.id), 0);
@@ -1352,7 +1373,7 @@ export class DocumentManager {
       return {
         ...a,
         id: newId,
-        pos: [a.pos[0] + pos[0], a.pos[1] + pos[1]] as [number, number],
+        pos: transformCoord(a.pos),
       };
     }) : [];
 
@@ -1368,8 +1389,8 @@ export class DocumentManager {
     const newShapes: DrawingShape[] = hasShapes ? templateMol.shapes!.map((s, i) => ({
       ...s,
       id: maxShapeId + 1 + i,
-      start_pos: [s.start_pos[0] + pos[0], s.start_pos[1] + pos[1]] as [number, number],
-      end_pos: [s.end_pos[0] + pos[0], s.end_pos[1] + pos[1]] as [number, number],
+      start_pos: transformCoord(s.start_pos),
+      end_pos: transformCoord(s.end_pos),
     })) : [];
 
     const merged: Molecule = {

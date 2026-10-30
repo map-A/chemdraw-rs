@@ -122,25 +122,26 @@ const CHEMDRAW_TEMPLATE_LIBRARIES = [
   { id: 'Clipware, part 2', name: '化学实验剪贴画 2' },
 ];
 
-// Complete 18×2 ChemDraw Professional Main Tools specification
+// Exact ChemDraw Professional 36 Main Tools in Authentic 18x2 Column Order
 const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
-  // --- Col 1 ---
+  // --- Col 1 Row 1 ---
   {
-    col: 1, row: 1, id: 'Lasso_ButtonID', title: 'Lasso (套索框选)',
+    col: 1, row: 1, id: 'Lasso_ButtonID', title: 'Lasso Tool (套索选择)',
     defaultTool: 'lasso', graphic: 'Main_Lasso',
   },
+  // --- Col 1 Row 2 ---
   {
-    col: 1, row: 2, id: 'Marquee_ButtonID', title: 'Marquee (矩形框选)',
+    col: 1, row: 2, id: 'Marquee_ButtonID', title: 'Marquee Tool (矩形框选)',
     defaultTool: 'marquee', graphic: 'Main_Marquee',
   },
-
-  // --- Col 2 ---
+  // --- Col 2 Row 1 ---
   {
-    col: 2, row: 1, id: 'StructurePerspective_ButtonID', title: 'Structure Perspective / 3D Orbit (三维透视)',
+    col: 2, row: 1, id: 'StructurePerspective_ButtonID', title: 'Structure Perspective / 3D Orbit (三维结构透视)',
     defaultTool: 'rotate_3d', graphic: 'Main_Structure_Perspective',
   },
+  // --- Col 2 Row 2 ---
   {
-    col: 2, row: 2, id: 'Fragmentation_ButtonID', title: 'Fragmentation Tools (质谱裂解与断裂)',
+    col: 2, row: 2, id: 'Fragmentation_ButtonID', title: 'Fragmentation Tools (质谱裂解/断裂线)',
     defaultTool: 'eraser', graphic: 'Fragmentation_MassFrag',
     variants: [
       { id: 'eraser', label: 'Mass Fragmentation (质谱断裂线)', graphic: 'Fragmentation_MassFrag' },
@@ -148,18 +149,17 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
       { id: 'eraser', label: 'Retrosynthesis Cut (逆合成切断)', graphic: 'Fragmentation_RetroSynth' },
     ],
   },
-
-  // --- Col 3 ---
+  // --- Col 3 Row 1 ---
   {
     col: 3, row: 1, id: 'SolidBond_ButtonID', title: 'Solid Bond (标准实线单键)',
     defaultTool: 'bond_single', graphic: 'Main_Solid_Bond',
   },
+  // --- Col 3 Row 2 ---
   {
-    col: 3, row: 2, id: 'Eraser_ButtonID', title: 'Eraser (橡皮擦图元删除)',
+    col: 3, row: 2, id: 'Eraser_ButtonID', title: 'Eraser (橡皮擦删除工具)',
     defaultTool: 'eraser', graphic: 'Main_Eraser',
   },
-
-  // --- Col 4 ---
+  // --- Col 4 Row 1 ---
   {
     col: 4, row: 1, id: 'MultipBonds_ButtonID', title: 'Multiple Bonds (双键/三键/多重键)',
     defaultTool: 'bond_double', graphic: 'MB_DoubleBond',
@@ -178,12 +178,12 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
       { id: 'bond_single', label: 'Any Bond (任意查询键)', graphic: 'MB_AnyBond' },
     ],
   },
+  // --- Col 4 Row 2 ---
   {
     col: 4, row: 2, id: 'Text_ButtonID', title: 'Text / Atom Label (文本标注与化学式)',
     defaultTool: 'text', graphic: 'Main_Text',
   },
-
-  // --- Col 5 ---
+  // --- Col 5 Row 1 ---
   {
     col: 5, row: 1, id: 'DottedDashed_ButtonID', title: 'Dotted & Dashed Bonds (虚线键/氢键)',
     defaultTool: 'bond_hashed_line', graphic: 'Main_Dashed_Bond',
@@ -192,33 +192,34 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
       { id: 'bond_hashed_line', label: 'Dotted Hydrogen Bond (氢键点线)', graphic: 'Main_Dotted_Bond' },
     ],
   },
+  // --- Col 5 Row 2 ---
   {
-    col: 5, row: 2, id: 'Pen_ButtonID', title: 'Pen Tools (贝塞尔自由曲线画笔)',
+    col: 5, row: 2, id: 'Pen_ButtonID', title: 'Pen Tools (贝塞尔曲线与钢笔绘制)',
     defaultTool: 'pen_curve', graphic: 'Pen_DrawCurve',
     variants: [
       { id: 'pen_curve', label: 'Draw Freehand Curve (绘制贝塞尔曲线)', graphic: 'Pen_DrawCurve' },
       { id: 'pen_curve', label: 'Edit Curve Nodes (编辑贝塞尔控制点)', graphic: 'Pen_EditCurve' },
     ],
   },
-
-  // --- Col 6 ---
+  // --- Col 6 Row 1 ---
   {
-    col: 6, row: 1, id: 'HashedBond_ButtonID', title: 'Hashed Bond (平行虚线键)',
+    col: 6, row: 1, id: 'HashedBond_ButtonID', title: 'Hashed Bond (平行动力虚线键)',
     defaultTool: 'bond_hashed_line', graphic: 'Main_Hashed_Bond',
   },
+  // --- Col 6 Row 2 ---
   {
-    col: 6, row: 2, id: 'Arrow_ButtonID', title: 'Arrows (56种反应与电子转移箭头)',
+    col: 6, row: 2, id: 'Arrow_ButtonID', title: 'Arrow Tools (反应与电子转移箭头集)',
     defaultTool: 'arrow_reaction', graphic: 'Arrow_Large_Equilibrium',
     variants: CHEMDRAW_ARROWS,
   },
-
-  // --- Col 7 ---
+  // --- Col 7 Row 1 ---
   {
     col: 7, row: 1, id: 'HashedWedgedBond_ButtonID', title: 'Hashed Wedged Bond (背向立体楔形虚键)',
     defaultTool: 'bond_hash', graphic: 'Main_Hashed_Wedged_Bond',
   },
+  // --- Col 7 Row 2 ---
   {
-    col: 7, row: 2, id: 'Orbitals_ButtonID', title: 'Orbitals (s/p/d/sp3 分子轨道图元)',
+    col: 7, row: 2, id: 'Orbitals_ButtonID', title: 'Orbitals (分子与原子轨道图元)',
     defaultTool: 'template', graphic: 'Orbitals_p_Shaded',
     variants: [
       { id: 'template', label: 'p 轨道 (Shaded)', graphic: 'Orbitals_p_Shaded' },
@@ -233,14 +234,14 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
       { id: 'template', label: 'Sigma 轨道 (Shaded)', graphic: 'Orbitals_Sigma_Shaded' },
     ],
   },
-
-  // --- Col 8 ---
+  // --- Col 8 Row 1 ---
   {
     col: 8, row: 1, id: 'BoldBond_ButtonID', title: 'Bold Bond (粗实线加重共价键)',
     defaultTool: 'bond_bold', graphic: 'Main_Bold_Bond',
   },
+  // --- Col 8 Row 2 ---
   {
-    col: 8, row: 2, id: 'Drawing_ButtonID', title: 'Drawing Elements (32种几何与指示图元)',
+    col: 8, row: 2, id: 'Drawing_ButtonID', title: 'Drawing Elements (图形与指示图元)',
     defaultTool: 'shape_rect', graphic: 'Draw_Rectangle_Hollow',
     variants: [
       { id: 'shape_rect', label: 'Hollow Rectangle (空心矩形)', graphic: 'Draw_Rectangle_Hollow' },
@@ -257,12 +258,12 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
       { id: 'shape_rect', label: 'Wavy Line (波浪线)', graphic: 'Draw_Line_Wavy' },
     ],
   },
-
-  // --- Col 9 ---
+  // --- Col 9 Row 1 ---
   {
-    col: 9, row: 1, id: 'WedgedBond_ButtonID', title: 'Wedged Bond (指向立体实线楔形键)',
+    col: 9, row: 1, id: 'WedgedBond_ButtonID', title: 'Wedged Bond (朝向立体楔形键)',
     defaultTool: 'bond_wedge', graphic: 'Main_Wedged_Bond',
   },
+  // --- Col 9 Row 2 ---
   {
     col: 9, row: 2, id: 'Bracket_ButtonID', title: 'Brackets & Polymers (聚合体/离子方圆括号)',
     defaultTool: 'bracket_polymer', graphic: 'Bracket_SquareBrackets',
@@ -276,14 +277,14 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
       { id: 'bracket_curve', label: 'Double Dagger ‡', graphic: 'Bracket_DoubleDagger' },
     ],
   },
-
-  // --- Col 10 ---
+  // --- Col 10 Row 1 ---
   {
     col: 10, row: 1, id: 'HollowWedgedBond_ButtonID', title: 'Hollow Wedged Bond (空心楔形键)',
     defaultTool: 'bond_hollow_wedge', graphic: 'Main_Hollow_Wedged_Bond',
   },
+  // --- Col 10 Row 2 ---
   {
-    col: 10, row: 2, id: 'ChemicalSymbols_ButtonID', title: 'Chemical Symbols (电荷/自由基/孤对电子)',
+    col: 10, row: 2, id: 'ChemicalSymbols_ButtonID', title: 'Chemical Symbols (电荷/自由基/化学符号)',
     defaultTool: 'charge_plus', graphic: 'Symbol_Plus',
     variants: [
       { id: 'charge_plus', label: 'Plus Charge (+) (正电荷)', graphic: 'Symbol_Plus' },
@@ -298,14 +299,14 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
       { id: 'delta_minus', label: 'Partial Negative δ−', graphic: 'Symbol_CircleMinus' },
     ],
   },
-
-  // --- Col 11 ---
+  // --- Col 11 Row 1 ---
   {
-    col: 11, row: 1, id: 'WavyBond_ButtonID', title: 'Wavy Bond (波浪键 / 未知构型键)',
+    col: 11, row: 1, id: 'WavyBond_ButtonID', title: 'Wavy Bond (波浪键/立体异构未知键)',
     defaultTool: 'bond_wavy', graphic: 'Main_Wavy_Bond',
   },
+  // --- Col 11 Row 2 ---
   {
-    col: 11, row: 2, id: 'Query_ButtonID', title: 'Query Tools (Markush 结构与立体搜索查询)',
+    col: 11, row: 2, id: 'Query_ButtonID', title: 'Query Tools (Markush 结构与检索特征)',
     defaultTool: 'query_atom', graphic: 'Query_ReactAtomAtomMap',
     variants: [
       { id: 'query_atom', label: 'Reaction Atom-Atom Map', graphic: 'Query_ReactAtomAtomMap' },
@@ -316,85 +317,87 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
       { id: 'query_atom', label: 'Relative Stereochemistry', graphic: 'Query_RelativeStereo' },
     ],
   },
-
-  // --- Col 12 ---
+  // --- Col 12 Row 1 ---
   {
-    col: 12, row: 1, id: 'Table_ButtonID', title: 'Table Tool (化合物数据与反应物料表格)',
+    col: 12, row: 1, id: 'Table_ButtonID', title: 'Table Tool (数据与物料表格绘制)',
     defaultTool: 'table', graphic: 'TableTool',
   },
+  // --- Col 12 Row 2 ---
   {
-    col: 12, row: 2, id: 'ChromatographyToolsButtonID', title: 'TLC Chromatography (薄层色谱板绘制)',
+    col: 12, row: 2, id: 'ChromatographyToolsButtonID', title: 'Chromatography Tools (薄层色谱 TLC / 凝胶电泳 GEP)',
     defaultTool: 'tlc_plate', graphic: 'TLCPlateTool',
+    variants: [
+      { id: 'tlc_plate', label: 'TLC Plate Tool (薄层色谱板)', graphic: 'TLCPlateTool' },
+      { id: 'tlc_plate', label: 'Gel Electrophoresis (GEP 凝胶电泳)', graphic: 'GEPPlateTool' },
+    ],
   },
-
-  // --- Col 13 ---
+  // --- Col 13 Row 1 ---
   {
-    col: 13, row: 1, id: 'Chain_ButtonID', title: 'Chains (烷烃碳链工具)',
+    col: 13, row: 1, id: 'Chain_ButtonID', title: 'Chain Tools (脂肪烃与蛇形碳链)',
     defaultTool: 'chain_acyclic', graphic: 'Main_Acyclic_Chain',
     variants: [
       { id: 'chain_acyclic', label: 'Acyclic Chain (无环烷烃锯齿链)', graphic: 'Main_Acyclic_Chain' },
       { id: 'chain_snaking', label: 'Snaking Chain (蛇形弯曲长链)', graphic: 'Main_Snaking_Chain' },
     ],
   },
+  // --- Col 13 Row 2 ---
   {
-    col: 13, row: 2, id: 'Templates_ButtonID', title: 'Templates Library (化学/生物模板库)',
+    col: 13, row: 2, id: 'Templates_ButtonID', title: 'Templates Library (化学与生物结构模板库)',
     defaultTool: 'template', graphic: 'Main_Templates',
     subToolbarId: 'templates_plugin',
     isFloatingTool: true,
   },
-
-  // --- Col 14 ---
+  // --- Col 14 Row 1 ---
   {
-    col: 14, row: 1, id: 'Cyclopropane_ButtonID', title: 'Cyclopropane 3-Ring (环丙烷)',
+    col: 14, row: 1, id: 'Cyclopropane_ButtonID', title: 'Cyclopropane Ring (环丙烷 3-元环)',
     defaultTool: 'ring_cyclopropane', graphic: 'Main_Cyclopropane',
   },
+  // --- Col 14 Row 2 ---
   {
-    col: 14, row: 2, id: 'Cyclobutane_ButtonID', title: 'Cyclobutane 4-Ring (环丁烷)',
+    col: 14, row: 2, id: 'Cyclobutane_ButtonID', title: 'Cyclobutane Ring (环丁烷 4-元环)',
     defaultTool: 'ring_cyclobutane', graphic: 'Main_Cyclobutane',
   },
-
-  // --- Col 15 ---
+  // --- Col 15 Row 1 ---
   {
-    col: 15, row: 1, id: 'Cyclopentane_ButtonID', title: 'Cyclopentane 5-Ring (环戊烷)',
+    col: 15, row: 1, id: 'Cyclopentane_ButtonID', title: 'Cyclopentane Ring (环戊烷 5-元环)',
     defaultTool: 'ring_cyclopentane', graphic: 'Main_Cyclopentane',
   },
+  // --- Col 15 Row 2 ---
   {
-    col: 15, row: 2, id: 'Cyclohexane_ButtonID', title: 'Cyclohexane 6-Ring (环己烷)',
+    col: 15, row: 2, id: 'Cyclohexane_ButtonID', title: 'Cyclohexane Ring (环己烷 6-元环)',
     defaultTool: 'ring_cyclohexane', graphic: 'Main_Cyclohexane',
   },
-
-  // --- Col 16 ---
+  // --- Col 16 Row 1 ---
   {
-    col: 16, row: 1, id: 'Cycloheptane_ButtonID', title: 'Cycloheptane 7-Ring (环庚烷)',
+    col: 16, row: 1, id: 'Cycloheptane_ButtonID', title: 'Cycloheptane Ring (环庚烷 7-元环)',
     defaultTool: 'ring_cycloheptane', graphic: 'Main_Cycloheptane',
   },
+  // --- Col 16 Row 2 ---
   {
-    col: 16, row: 2, id: 'Cyclooctane_ButtonID', title: 'Cyclooctane 8-Ring (环辛烷)',
+    col: 16, row: 2, id: 'Cyclooctane_ButtonID', title: 'Cyclooctane Ring (环辛烷 8-元环)',
     defaultTool: 'ring_cyclooctane', graphic: 'Main_Cyclooctane',
   },
-
-  // --- Col 17 ---
+  // --- Col 17 Row 1 ---
   {
     col: 17, row: 1, id: 'ChairCyclohexane1_ButtonID', title: 'Chair Cyclohexane 1 (椅式构象 1)',
     defaultTool: 'ring_chair', graphic: 'Main_Chair_Cyclohexane1',
   },
+  // --- Col 17 Row 2 ---
   {
     col: 17, row: 2, id: 'ChairCyclohexane2_ButtonID', title: 'Chair Cyclohexane 2 (椅式构象 2)',
     defaultTool: 'ring_chair2', graphic: 'Main_Chair_Cyclohexane2',
   },
-
-  // --- Col 18 ---
+  // --- Col 18 Row 1 ---
   {
     col: 18, row: 1, id: 'Cyclopentadiene_ButtonID', title: 'Cyclopentadiene Ring (环戊二烯环)',
     defaultTool: 'ring_cyclopentadiene', graphic: 'Main_Cyclopentadiene',
   },
+  // --- Col 18 Row 2 ---
   {
     col: 18, row: 2, id: 'Benzene_ButtonID', title: 'Benzene Ring (芳香苯环)',
     defaultTool: 'ring_benzene', graphic: 'Main_Benzene',
   },
 ];
-
-const ELEMENTS: ElementSymbol[] = ['C', 'H', 'O', 'N', 'S', 'P', 'F', 'Cl', 'Br', 'I'];
 
 interface ChemToolsBoxProps {
   onDragSnapChange?: (edge: DockPosition | null) => void;
@@ -667,75 +670,17 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
     );
   };
 
-  // Group buttons into ChemDraw 18 columns
-  const cols = Array.from({ length: 18 }, (_, i) => i + 1);
-
   return (
     <DockableToolbarFrame
       toolbarId="main"
       title="ChemDraw 主工具栏 (Main Tools)"
-      minWidth={68}
+      minWidth={36}
       contentClassName="p-0.5"
     >
-      <div className={`flex ${isVertical ? 'flex-col items-center gap-1.5 w-full h-fit' : 'flex-row items-center gap-1.5 h-fit'}`}>
-        {/* 1. ChemDraw Standard 2-Row / 2-Column Matrix */}
-        <div
-          className={
-            isVertical
-              ? 'grid grid-cols-2 gap-0.5 w-[56px] justify-items-center'
-              : 'grid grid-rows-2 grid-flow-col gap-0.5 justify-items-center'
-          }
-        >
-          {isVertical ? (
-            cols.map(c => {
-              const b1 = CHEMDRAW_MAIN_BUTTONS.find(b => b.col === c && b.row === 1);
-              const b2 = CHEMDRAW_MAIN_BUTTONS.find(b => b.col === c && b.row === 2);
-              return (
-                <React.Fragment key={c}>
-                  {b1 && renderChemDrawButton(b1)}
-                  {b2 && renderChemDrawButton(b2)}
-                </React.Fragment>
-              );
-            })
-          ) : (
-            CHEMDRAW_MAIN_BUTTONS.map(btn => renderChemDrawButton(btn))
-          )}
-        </div>
-
-        {/* Separator */}
-        {isVertical ? (
-          <div className="w-full h-px bg-slate-200 my-0.5 shrink-0" />
-        ) : (
-          <span className="w-px h-6 bg-slate-200 mx-0.5 shrink-0" />
-        )}
-
-        {/* 2. Elements Palette Strip */}
-        <div
-          className={
-            isVertical
-              ? 'grid grid-cols-2 gap-0.5 w-[56px] justify-items-center'
-              : 'flex flex-wrap items-center gap-0.5 shrink-0'
-          }
-        >
-          {ELEMENTS.map(elem => {
-            const toolId = `atom_${elem.toLowerCase()}` as ChemTool;
-            const isActive = store.activeTool === toolId;
-            return (
-              <button
-                key={elem}
-                onClick={() => handleSelectTool(toolId)}
-                onDoubleClick={() => handleSelectTool(toolId, true)}
-                title={`原子元素: ${elem} (双击在画布中心添加原子)`}
-                className={`w-[26px] h-[26px] rounded font-mono font-bold text-xs flex items-center justify-center transition-all border shrink-0 ${
-                  isActive
-                    ? 'bg-sky-500 text-white border-sky-600 shadow-inner'
-                    : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200/90 shadow-2xs'
-                }`}
-              >
-                {elem}
-              </button>
-            );
-          })}
+      <div className="flex flex-col items-center select-none w-fit max-w-[min(90vw,36rem)]">
+        {/* ChemDraw Standard 36 Tools with Continuous Flex-Wrapping Flow */}
+        <div className="flex flex-wrap gap-0.5 justify-center items-center w-full">
+          {CHEMDRAW_MAIN_BUTTONS.map(btn => renderChemDrawButton(btn))}
         </div>
       </div>
     </DockableToolbarFrame>

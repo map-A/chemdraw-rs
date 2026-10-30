@@ -113,8 +113,6 @@ export const InfoWindowModal: React.FC = () => {
     };
   }, [mol, selAtomIds]);
 
-  if (!isOpen) return null;
-
   const handleMouseDown = (e: React.MouseEvent) => {
     setIsDragging(true);
     setDragOffset({
@@ -146,6 +144,8 @@ export const InfoWindowModal: React.FC = () => {
       };
     }
   }, [isDragging]);
+
+  if (!isOpen) return null;
 
   return (
     <div

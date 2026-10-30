@@ -27,6 +27,7 @@ export interface ChemdrawPluginManifest {
   name: string;
   version: string;
   description: string;
+  category?: string;
   author?: string;
   homepage?: string;
   icon?: string;

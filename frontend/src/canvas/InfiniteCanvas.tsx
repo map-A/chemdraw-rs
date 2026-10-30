@@ -84,6 +84,9 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     selectionDragStart: [0, 0],
     dragArrow: null,
     dragBracket: null,
+    dragPlacement: null,
+    placementRotation: 0,
+    placementScale: 1.0,
     selectionInitialMolecule: null,
   });
 
@@ -337,13 +340,21 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       viewBounds,
     });
 
-    // 6. Tool Ghost Previews
+    // 6. Tool Ghost Previews (supports live rotation and horizontal scaling during mouse drag)
+    const ghostPos = interactiveState.dragPlacement
+      ? interactiveState.dragPlacement.start
+      : interactiveState.cursorPos;
+    const ghostAngle = interactiveState.dragPlacement?.angle || interactiveState.placementRotation || 0;
+    const ghostScale = interactiveState.dragPlacement?.scale || interactiveState.placementScale || 1.0;
+
     renderGhosts(
       ctx,
-      interactiveState.cursorPos,
+      ghostPos,
       store.activeTool,
       interactiveState.dragStartAtom !== null || interactiveState.isPanning || interactiveState.isMarquee,
-      store.activeTemplate
+      store.activeTemplate,
+      ghostAngle,
+      ghostScale
     );
 
     // 7. Marquee Selection Box
@@ -411,6 +422,10 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       targetDocId,
       pan,
       zoom,
+      get canvasSize(): [number, number] {
+        const c = canvasRef.current;
+        return c ? [c.clientWidth || 1200, c.clientHeight || 800] : [1200, 800];
+      },
       screenToWorld,
       findAtomNear,
       findBondNear,

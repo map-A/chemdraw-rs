@@ -36,8 +36,10 @@ export interface DockableToolbarFrameProps {
 }
 
 export const TOOLBAR_MIN_WIDTHS: Record<string, number> = {
-  main: 68,
-  quick: 200,
+  main: 36,
+  quick: 36,
+  general: 36,
+  style: 36,
   helm: 190,
   biodraw: 180,
   biomacromolecules: 180,
@@ -54,7 +56,7 @@ export const TOOLBAR_MIN_WIDTHS: Record<string, number> = {
   character_map_window: 160,
   chem3d_window: 230,
   stoichiometry_window: 260,
-  text: 210,
+  text: 36,
   object: 210,
   colors: 200,
   curves: 200,
@@ -118,11 +120,18 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
     );
   };
 
-  const effectiveMinWidth = Math.max(
-    minWidth ?? defaultWidth ?? TOOLBAR_MIN_WIDTHS[toolbarId] ?? 160,
-    68
-  );
-  const width = toolbar?.size?.width ?? defaultWidth ?? (toolbarId === 'main' ? 68 : effectiveMinWidth);
+  const dock = toolbar?.dock ?? 'floating';
+  const isFloating = dock === 'floating';
+  const isDockHorizontal = dock === 'top' || dock === 'bottom';
+  const isDockVertical = dock === 'left' || dock === 'right';
+
+  // In docked mode without user-dragged override, allow width & height to snugly hug content
+  const fallbackMinWidth = ['main', 'quick', 'general', 'style', 'text'].includes(toolbarId) ? 36 : 120;
+  const effectiveMinWidth = isFloating
+    ? (minWidth ?? fallbackMinWidth)
+    : 36;
+
+  const width = toolbar?.size?.width ?? (isFloating ? (defaultWidth ?? undefined) : undefined);
   const height = toolbar?.size?.height;
 
   // Resize handler for East, South, West, North, South-East, and South-West borders
@@ -254,8 +263,6 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
 
   if (!toolbar?.visible) return null;
 
-  const dock = toolbar.dock;
-  const isFloating = dock === 'floating';
   const isCurrentDragging = dragSession?.toolbarId === toolbarId;
   const isCollapsed = Boolean(toolbar?.collapsed);
 
@@ -291,14 +298,14 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
               zIndex: currentZIndex,
             }
           : {}),
-        width: width ? `${width}px` : undefined,
+        width: width ? `${width}px` : (isDockHorizontal ? 'auto' : (isDockVertical ? 'fit-content' : 'fit-content')),
         height: isCollapsed ? 'auto' : (height ? `${height}px` : 'auto'),
-        minWidth: `${effectiveMinWidth}px`,
+        minWidth: effectiveMinWidth ? `${effectiveMinWidth}px` : undefined,
         minHeight: isCollapsed ? undefined : (minHeight ? `${minHeight}px` : undefined),
       }}
       className={`shrink-0 rounded-lg border border-slate-200/90 bg-white shadow-2xs select-none transition-shadow relative flex flex-col ${
         isFloating || isCurrentDragging
-          ? 'absolute shadow-xl border-slate-300/90 bg-white/95 backdrop-blur-md max-h-[92vh] pointer-events-auto'
+          ? 'absolute shadow-xl border-slate-300/90 bg-white/95 backdrop-blur-md max-h-[92vh] max-w-[95vw] pointer-events-auto'
           : 'max-w-full'
       } ${
         isCurrentDragging

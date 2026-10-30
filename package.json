@@ -4,8 +4,8 @@
   "private": true,
   "description": "High-performance ChemDraw clone with Rust kernel, Tauri 2.0, and modern VS Code styled UI",
   "scripts": {
-    "dev": "pnpm --prefix frontend dev",
-    "build": "pnpm --prefix frontend build",
+    "dev": "pnpm -C frontend dev",
+    "build": "pnpm -C frontend build",
     "tauri": "cargo tauri",
     "tauri:dev": "cargo tauri dev",
     "tauri:build": "cargo tauri build",

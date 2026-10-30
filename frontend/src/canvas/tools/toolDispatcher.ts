@@ -1,12 +1,14 @@
 import type { ReactionArrow, DrawingBracket, Molecule } from '../../types/chem';
-import type { ToolContext, DragArrowState, DragBracketState, MarqueeBox } from './toolTypes';
+import type { ToolContext, DragArrowState, DragBracketState, DragPlacementState, MarqueeBox } from './toolTypes';
 import {
   handleRingToolClick,
+  handlePrimitivePlacement,
   handleChargeToolClick,
   handleAtomToolClick,
   handleBondToolClick,
   parseBondType,
 } from './chemToolHandler';
+import { primitiveRegistry } from './primitiveRegistry';
 import {
   handleEraserClick,
   handleSelectionDrag,
@@ -29,6 +31,9 @@ export interface CanvasInteractiveState {
   selectionDragStart: [number, number];
   dragArrow: DragArrowState | null;
   dragBracket: DragBracketState | null;
+  dragPlacement: DragPlacementState | null;
+  placementRotation: number;
+  placementScale: number;
   selectionInitialMolecule: Molecule | null;
 }
 
@@ -143,9 +148,21 @@ export async function dispatchMouseDown(
     return;
   }
 
-  // 4. Ring Tools
-  if (tool.startsWith('ring_')) {
-    await handleRingToolClick(tool, wx, wy, ctx);
+  // 4. Universal Rotatable & Scalable Primitives (Rings or any registered custom primitive)
+  if (primitiveRegistry.has(tool) || tool.startsWith('ring_')) {
+    actions.setState(prev => ({
+      ...prev,
+      dragPlacement: {
+        start: [wx, wy],
+        current: [wx, wy],
+        startScreen: [e.clientX, e.clientY],
+        tool,
+        angle: 0,
+        scale: 1.0,
+      },
+      placementRotation: 0,
+      placementScale: 1.0,
+    }));
     return;
   }
 
@@ -216,12 +233,24 @@ export async function dispatchMouseDown(
     return;
   }
 
-  // 10. Template Stamp Tool (Accessories, BioDraw, and Chemistry Templates)
+  // 10. Template Stamp Tool (Accessories, BioDraw, and Chemistry Templates with mouse rotation and horizontal scaling)
   if (tool === 'template') {
     const tmpl = store.activeTemplate;
     if (tmpl && tmpl.molecule) {
-      store.stampMolecule(tmpl.molecule, [Math.round(wx), Math.round(wy)], tmpl.name);
-      ctx.requestRepaint();
+      actions.setState(prev => ({
+        ...prev,
+        dragPlacement: {
+          start: [wx, wy],
+          current: [wx, wy],
+          startScreen: [e.clientX, e.clientY],
+          tool: 'template',
+          template: tmpl,
+          angle: 0,
+          scale: 1.0,
+        },
+        placementRotation: 0,
+        placementScale: 1.0,
+      }));
     }
     return;
   }
@@ -264,6 +293,49 @@ export function dispatchMouseMove(
     actions.setState(prev => ({
       ...prev,
       dragBracket: prev.dragBracket ? { ...prev.dragBracket, current: [wx, wy] } : null,
+    }));
+    ctx.requestRepaint();
+    return;
+  }
+
+  if (state.dragPlacement) {
+    const [sx, sy] = state.dragPlacement.start;
+    const dx = wx - sx;
+    const dy = wy - sy;
+    const dist = Math.hypot(dx, dy);
+
+    // Distance from the initial placement center
+    const baseRadius = 40; // Default standard primitive radius (e.g. 6-membered ring)
+
+    // Compute continuous rotation angle
+    let angle = 0;
+    if (dist > 5) {
+      const rawAngle = Math.atan2(dy, dx) + Math.PI / 2;
+      // If Shift key held, snap to 15-degree increments (π/12)
+      if (e.shiftKey) {
+        const step = Math.PI / 12;
+        angle = Math.round(rawAngle / step) * step;
+      } else {
+        angle = rawAngle;
+      }
+    }
+
+    // Support radial distance scaling:
+    // Dragging outward in any direction scales the primitive up proportionally to the drag radius,
+    // solving the issue of being near the right (or any) canvas border.
+    // If dragged within a small deadzone (dist <= 15), scale stays 1.0 (default click-to-place).
+    let scale = 1.0;
+    if (dist > 15) {
+      scale = Math.max(0.1, Math.round((dist / baseRadius) * 100) / 100);
+    }
+
+    actions.setState(prev => ({
+      ...prev,
+      dragPlacement: prev.dragPlacement
+        ? { ...prev.dragPlacement, current: [wx, wy], angle, scale }
+        : null,
+      placementRotation: angle,
+      placementScale: scale,
     }));
     ctx.requestRepaint();
     return;
@@ -323,6 +395,37 @@ export async function dispatchMouseUp(
   if (state.dragBracket) {
     finalizeDragBracket(state.dragBracket, wx, wy, ctx);
     actions.setState(prev => ({ ...prev, dragBracket: null }));
+    return;
+  }
+
+  if (state.dragPlacement) {
+    const placement = state.dragPlacement;
+    const [cx, cy] = placement.start;
+    const rotationAngle = placement.angle || 0;
+    const scale = placement.scale || 1.0;
+
+    actions.setState(prev => ({
+      ...prev,
+      dragPlacement: null,
+      placementRotation: 0,
+      placementScale: 1.0,
+    }));
+
+    if (primitiveRegistry.has(placement.tool) || placement.tool.startsWith('ring_')) {
+      const handled = await handlePrimitivePlacement(placement.tool, cx, cy, ctx, rotationAngle, scale);
+      if (!handled && placement.tool.startsWith('ring_')) {
+        await handleRingToolClick(placement.tool, cx, cy, ctx, rotationAngle, scale);
+      }
+    } else if (placement.tool === 'template' && placement.template?.molecule) {
+      ctx.store.stampMolecule(
+        placement.template.molecule,
+        [Math.round(cx), Math.round(cy)],
+        placement.template.name,
+        rotationAngle,
+        scale
+      );
+      ctx.requestRepaint();
+    }
     return;
   }
 

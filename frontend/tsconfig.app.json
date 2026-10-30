@@ -10,6 +10,7 @@
 
     /* Bundler mode */
     "moduleResolution": "bundler",
+    "typeRoots": ["./node_modules/@types", "./node_modules"],
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
@@ -20,6 +21,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@plugins/*": ["../plugins/*"],
+      "@standalone_plugins/*": ["../standalone_plugins/*"],
       "@docs/*": ["../docs/*"]
     },
 

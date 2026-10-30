@@ -1,11 +1,11 @@
-import { QuickToolbar } from './QuickToolbar';
+import { GeneralToolbar } from './GeneralToolbar';
 import { StyleToolbar } from './StyleToolbar';
 import { TextToolbar } from './TextToolbar';
 import { ColorsToolbar } from './ColorsToolbar';
 import { HighlightColorToolbar } from './HighlightColorToolbar';
 
 export {
-  QuickToolbar,
+  GeneralToolbar,
   StyleToolbar,
   TextToolbar,
   ColorsToolbar,
@@ -13,7 +13,8 @@ export {
 };
 
 export const toolbars = {
-  quick: QuickToolbar,
+  quick: GeneralToolbar,
+  general: GeneralToolbar,
   style: StyleToolbar,
   text: TextToolbar,
   colors: ColorsToolbar,

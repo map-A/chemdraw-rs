@@ -11,6 +11,7 @@ import { MultipleBondsToolbar } from './MultipleBondsToolbar';
 import { PenToolsToolbar } from './PenToolsToolbar';
 import { RingFillToolbar } from './RingFillToolbar';
 import { CharacterMapWindow } from './CharacterMapWindow';
+import './registerPrimitives';
 
 export {
   ChemToolsBox,

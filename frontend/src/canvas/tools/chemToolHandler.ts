@@ -1,4 +1,4 @@
-import { addRing } from '@plugins/chem_tools/ui';
+import { primitiveRegistry } from './primitiveRegistry';
 import { getElement } from '@/constants';
 import type { ElementSymbol, BondType, Atom, Bond } from '../../types/chem';
 import type { ToolContext } from './toolTypes';
@@ -18,28 +18,40 @@ export function parseBondType(tool: string): BondType {
   return 'Single';
 }
 
+/**
+ * Universal primitive placement handler.
+ * Dispatches to primitiveRegistry without hardcoding ring geometries or plugin internals.
+ */
+export async function handlePrimitivePlacement(
+  primitiveId: string,
+  wx: number,
+  wy: number,
+  ctx: ToolContext,
+  rotationAngle = 0,
+  scale = 1.0
+): Promise<boolean> {
+  const placed = await primitiveRegistry.placePrimitive(
+    primitiveId,
+    [Math.round(wx), Math.round(wy)],
+    rotationAngle,
+    scale
+  );
+  if (placed) {
+    ctx.requestRepaint();
+    return true;
+  }
+  return false;
+}
+
 export async function handleRingToolClick(
   tool: string,
   wx: number,
   wy: number,
-  ctx: ToolContext
+  ctx: ToolContext,
+  rotationAngle = 0,
+  scale = 1.0
 ): Promise<void> {
-  let sides = 6;
-  let aromatic = false;
-  let radius = 42;
-
-  if (tool === 'ring_cyclopropane') { sides = 3; radius = 28; }
-  else if (tool === 'ring_cyclobutane') { sides = 4; radius = 32; }
-  else if (tool === 'ring_cyclopentane') { sides = 5; radius = 38; }
-  else if (tool === 'ring_cyclohexane') { sides = 6; radius = 42; }
-  else if (tool === 'ring_benzene') { sides = 6; aromatic = true; radius = 42; }
-  else if (tool === 'ring_chair') { sides = 6; radius = 42; }
-  else if (tool === 'ring_cycloheptane') { sides = 7; radius = 45; }
-  else if (tool === 'ring_cyclooctane') { sides = 8; radius = 48; }
-  else if (tool === 'ring_cyclopentadiene') { sides = 5; radius = 38; }
-
-  await addRing([Math.round(wx), Math.round(wy)], sides, aromatic, radius, tool);
-  ctx.requestRepaint();
+  await handlePrimitivePlacement(tool, wx, wy, ctx, rotationAngle, scale);
 }
 
 export async function handleChargeToolClick(

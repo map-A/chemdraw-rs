@@ -1,4 +1,3 @@
-import { structureAnalysisStore } from "@plugins/structure_analysis/ui";
 import type {
   ChemdrawPluginManifest,
   PluginContext,
@@ -25,422 +24,75 @@ export interface MarketplacePluginItem {
   manifest: ChemdrawPluginManifest;
 }
 
-export const MARKETPLACE_PLUGINS: MarketplacePluginItem[] = [
-  // 1. Sidebar Slot Plugins
-  {
-    id: 'chemdraw.plugin.ai_copilot',
-    name: 'Copilot',
-    version: '1.0.0',
-    category: 'AI & Automation',
-    slotType: 'sidebar',
-    description: ' ChemDraw-RS:  Claude OpenAI DeepSeek API，、、//，。',
-    zipFileName: 'chemdraw_ai_copilot.cdxpkg',
-    iconName: 'Bot',
-    manifest: {
-      id: 'chemdraw.plugin.ai_copilot',
-      name: 'Copilot',
-      version: '1.0.0',
-      description: ' ChemDraw-RS:  Claude OpenAI DeepSeek API，、、//，。',
-      author: 'ChemDraw-RS Community',
-      type: 'sidebar',
-      slot: 'sidebar',
-      slotConfig: {
-        slot: 'sidebar',
-        id: 'ai_copilot',
-        title: 'AI  (Copilot)',
-        icon: 'Bot',
-      },
-      contributes: {
-        menus: [
-          {
-            menu_path: ['Tools', 'AI '],
-            command_id: 'ai_copilot.toggle',
-            label: '🤖  AI  (Copilot)...',
-            shortcut: 'CommandOrControl+Shift+A',
-            order: 1,
-          },
-        ],
-        commands: [
-          {
-            id: 'ai_copilot.toggle',
-            title: ' AI ',
-            description: ' AI /',
-          },
-        ],
-      },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.retrosynthesis',
-    name: 'Retrosynthesis Tree',
-    version: '1.0.0',
-    category: '',
-    slotType: 'sidebar',
-    description: '、、。',
-    zipFileName: 'retrosynthesis_plugin.zip',
-    iconName: 'GitFork',
-    manifest: {
-      id: 'chemdraw.plugin.retrosynthesis',
-      name: 'Retrosynthesis Tree',
-      version: '1.0.0',
-      description: '、、。',
-      author: 'ChemDraw-RS Official',
-      slot: 'sidebar',
-      slotConfig: { slot: 'sidebar', id: 'retrosynthesis', title: ' (Retrosynthesis)', icon: 'GitFork' },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.eln',
-    name: 'Lab Notebook',
-    version: '1.0.0',
-    category: '',
-    slotType: 'sidebar',
-    description: '，、TLC  Markdown 。',
-    zipFileName: 'eln_plugin.zip',
-    iconName: 'BookMarked',
-    manifest: {
-      id: 'chemdraw.plugin.eln',
-      name: 'Lab Notebook',
-      version: '1.0.0',
-      description: '，、TLC  Markdown 。',
-      author: 'ChemDraw-RS Official',
-      slot: 'sidebar',
-      slotConfig: { slot: 'sidebar', id: 'eln', title: 'ELN  (Notebook)', icon: 'BookMarked' },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.chem_library',
-    name: 'Screening Drawer',
-    version: '1.0.0',
-    category: '',
-    slotType: 'sidebar',
-    description: '、FDA 、， Lipinski 。',
-    zipFileName: 'chem_library_plugin.zip',
-    iconName: 'Layers',
-    manifest: {
-      id: 'chemdraw.plugin.chem_library',
-      name: 'Screening Drawer',
-      version: '1.0.0',
-      description: '、FDA 、， Lipinski 。',
-      author: 'ChemDraw-RS Official',
-      slot: 'sidebar',
-      slotConfig: { slot: 'sidebar', id: 'library', title: ' (Library)', icon: 'Layers' },
-    },
-  },
+// Vite dynamic glob: scans all local plugin manifests at compile time (Zero Hardcoding)
+const internalPluginManifestModules = import.meta.glob<Record<string, any>>(
+  '@plugins/*/plugin.json',
+  { eager: true, import: 'default' }
+);
 
-  // 2. Bottom-Panel Slot Plugins
-  {
-    id: 'chemdraw.plugin.chemscript',
-    name: 'ChemScript REPL',
-    version: '1.0.0',
-    category: '',
-    slotType: 'bottom-panel',
-    description: 'Python JavaScript ，、、MMFF94 。',
-    zipFileName: 'chemdraw_chemscript.cdxpkg',
-    iconName: 'Terminal',
-    manifest: {
-      id: 'chemdraw.plugin.chemscript',
-      name: 'ChemScript REPL',
-      version: '1.0.0',
-      description: 'Python JavaScript ，、、MMFF94 。',
-      author: 'ChemDraw-RS Official',
-      slot: 'bottom-panel',
-      slotConfig: { slot: 'bottom-panel', id: 'chemscript', title: '🐍 Python ChemScript', icon: 'Terminal' },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.dft_monitor',
-    name: 'DFT Monitor',
-    version: '1.0.0',
-    category: '',
-    slotType: 'bottom-panel',
-    description: ' (B3LYP wB97X-D PBE0) ， SCF 、HOMO/LUMO  Gaussian 。',
-    zipFileName: 'dft_monitor_plugin.zip',
-    iconName: 'Activity',
-    manifest: {
-      id: 'chemdraw.plugin.dft_monitor',
-      name: 'DFT Monitor',
-      version: '1.0.0',
-      description: ' (B3LYP wB97X-D PBE0) ， SCF 、HOMO/LUMO  Gaussian 。',
-      author: 'ChemDraw-RS Official',
-      slot: 'bottom-panel',
-      slotConfig: { slot: 'bottom-panel', id: 'dft_monitor', title: '⚛ DFT ', icon: 'Activity' },
-    },
-  },
+const standalonePluginManifestModules = import.meta.glob<Record<string, any>>(
+  '@standalone_plugins/*/plugin.json',
+  { eager: true, import: 'default' }
+);
 
-  // 3. Inspector Slot Plugins
-  {
-    id: 'chemdraw.plugin.crystal_cell',
-    name: 'Crystal Cell',
-    version: '1.0.0',
-    category: '',
-    slotType: 'inspector',
-    description: ':  230 、、 V 。',
-    zipFileName: 'crystal_cell_plugin.zip',
-    iconName: 'Boxes',
-    manifest: {
-      id: 'chemdraw.plugin.crystal_cell',
-      name: 'Crystal Cell',
-      version: '1.0.0',
-      description: ':  230 、、 V 。',
-      author: 'ChemDraw-RS Official',
-      slot: 'inspector',
-      slotConfig: { slot: 'inspector', id: 'crystal_cell', title: ' (Crystal Cell)', icon: 'Boxes' },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.biomacromolecules',
-    name: 'Biomacromolecules & HELM',
-    version: '1.2.0',
-    category: '',
-    slotType: 'floating-toolbar',
-    description: '、α-β-、、，PDB、HELMpI。',
-    zipFileName: 'biomacromolecules_plugin.zip',
-    iconName: 'Dna',
-    manifest: {
-      id: 'chemdraw.plugin.biomacromolecules',
-      name: 'Biomacromolecules & HELM',
-      version: '1.2.0',
-      description: '、α-β-、、，PDB、HELMpI。',
-      author: 'ChemDraw-RS Official',
-      slot: 'inspector',
-      toolbar: { id: 'biomacromolecules', title: ' (Biomacromolecules)', category: 'standard', dock: 'floating', pos: { x: 220, y: 140 } },
-      slotConfig: { slot: 'inspector', id: 'biomacromolecules', title: ' (Residues & HELM)', icon: 'Dna' },
-    },
-  },
+function buildMarketplacePlugins(): MarketplacePluginItem[] {
+  const mergedManifests: Record<string, ChemdrawPluginManifest> = {};
 
-  // 4. Floating Toolbars Plugins
-  {
-    id: 'chemdraw.plugin.helm_monomer',
-    name: 'HELM Monomers',
-    version: '1.0.0',
-    category: '',
-    slotType: 'floating-toolbar',
-    description: '、 (A, C, G, U, T)、、，。',
-    zipFileName: 'helm_monomer_plugin.zip',
-    iconName: 'Dna',
-    manifest: {
-      id: 'chemdraw.plugin.helm_monomer',
-      name: 'HELM Monomers',
-      version: '1.0.0',
-      description: '、 (A, C, G, U, T)、、，。',
-      author: 'ChemDraw-RS Community',
-      type: 'toolbar',
-      toolbar: { id: 'helm', title: 'HELM  (HELM Monomers)', category: 'standard', dock: 'floating', pos: { x: 160, y: 100 } },
-      contributes: {
-        menus: [
-          {
-            menu_path: ['View', ' (Toolbars)'],
-            command_id: 'toggle_toolbar_helm',
-            label: 'HELM  (HELM Monomers)',
-            type: 'checkbox',
-            order: 30,
-          },
-          {
-            menu_path: ['Structure', ' (Biopolymers)'],
-            command_id: 'helm.open_sequence_builder',
-            label: 'HELM  (HELM Builder)...',
-            order: 20,
-          },
-        ],
-      },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.biodraw',
-    name: 'BioDraw',
-    version: '1.0.0',
-    category: '',
-    slotType: 'floating-toolbar',
-    description: '、、 DNA、 IgG 。',
-    zipFileName: 'biodraw_plugin.zip',
-    iconName: 'HeartPulse',
-    manifest: {
-      id: 'chemdraw.plugin.biodraw',
-      name: 'BioDraw',
-      version: '1.0.0',
-      description: '、、 DNA、 IgG 。',
-      author: 'ChemDraw-RS Community',
-      type: 'toolbar',
-      toolbar: { id: 'biodraw', title: 'BioDraw  (BioDraw)', category: 'standard', dock: 'floating', pos: { x: 200, y: 120 } },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.chromatography',
-    name: 'Chromatography TLC',
-    version: '1.0.0',
-    category: '',
-    slotType: 'floating-toolbar',
-    description: ' TLC ，、、 Rf 。',
-    zipFileName: 'chromatography_plugin.zip',
-    iconName: 'FlaskConical',
-    manifest: {
-      id: 'chemdraw.plugin.chromatography',
-      name: 'Chromatography TLC',
-      version: '1.0.0',
-      description: ' TLC ，、、 Rf 。',
-      author: 'ChemDraw-RS Community',
-      type: 'toolbar',
-      toolbar: { id: 'chromatography', title: ' (Chromatography)', category: 'plugin', dock: 'floating', pos: { x: 260, y: 240 } },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.orbitals',
-    name: 'Orbitals',
-    version: '1.0.0',
-    category: '',
-    slotType: 'floating-toolbar',
-    description: ' s、p、d 、π 。',
-    zipFileName: 'orbitals_plugin.zip',
-    iconName: 'CircleDot',
-    manifest: {
-      id: 'chemdraw.plugin.orbitals',
-      name: 'Orbitals',
-      version: '1.0.0',
-      description: ' s、p、d 、π 。',
-      author: 'ChemDraw-RS Community',
-      type: 'toolbar',
-      toolbar: { id: 'orbitals', title: ' (Orbitals)', category: 'plugin', dock: 'floating', pos: { x: 400, y: 380 } },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.query_tools',
-    name: 'Query Tools',
-    version: '1.0.0',
-    category: '',
-    slotType: 'floating-toolbar',
-    description: ' Q、 A、 X、 M  Markush 。',
-    zipFileName: 'query_tools_plugin.zip',
-    iconName: 'Search',
-    manifest: {
-      id: 'chemdraw.plugin.query_tools',
-      name: 'Query Tools',
-      version: '1.0.0',
-      description: ' Q、 A、 X、 M  Markush 。',
-      author: 'ChemDraw-RS Community',
-      type: 'toolbar',
-      toolbar: { id: 'query_tools', title: ' (Query Tools)', category: 'plugin', dock: 'floating', pos: { x: 440, y: 420 } },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.accessories',
-    name: 'Accessories',
-    version: '1.2.0',
-    category: '',
-    slotType: 'floating-toolbar',
-    description: '、、、。',
-    zipFileName: 'accessories_plugin.zip',
-    iconName: 'Beaker',
-    manifest: {
-      id: 'chemdraw.plugin.accessories',
-      name: 'Accessories',
-      version: '1.0.0',
-      description: '、、、。',
-      author: 'ChemDraw-RS Community',
-      type: 'toolbar',
-      toolbar: { id: 'accessories', title: ' (Accessories)', category: 'plugin', dock: 'floating', pos: { x: 300, y: 220 } },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.template_library',
-    name: 'Templates',
-    version: '1.0.0',
-    category: '',
-    slotType: 'floating-toolbar',
-    description: ' (、、 Hexose、)。',
-    zipFileName: 'template_library_plugin.zip',
-    iconName: 'BookOpen',
-    manifest: {
-      id: 'chemdraw.plugin.template_library',
-      name: 'Templates',
-      version: '1.0.0',
-      description: ' (、、 Hexose、)。',
-      author: 'ChemDraw-RS Community',
-      type: 'toolbar',
-      toolbar: { id: 'templates_plugin', title: ' (Templates)', category: 'plugin', dock: 'floating', pos: { x: 320, y: 240 } },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.markush_query',
-    name: 'Markush Query',
-    version: '1.0.0',
-    category: '',
-    slotType: 'floating-toolbar',
-    description: 'Markush 、R1-R4 。',
-    zipFileName: 'markush_query_plugin.zip',
-    iconName: 'Compass',
-    manifest: {
-      id: 'chemdraw.plugin.markush_query',
-      name: 'Markush Query',
-      version: '1.0.0',
-      description: 'Markush 、R1-R4 。',
-      author: 'ChemDraw-RS Community',
-      type: 'toolbar',
-      toolbar: { id: 'markush_query', title: 'Markush ', category: 'plugin', dock: 'floating', pos: { x: 340, y: 260 } },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.polymorph_monomers',
-    name: 'Polymorph Monomers',
-    version: '1.0.0',
-    category: '',
-    slotType: 'floating-toolbar',
-    description: ' 20 、D-。',
-    zipFileName: 'polymorph_monomers_plugin.zip',
-    iconName: 'Package',
-    manifest: {
-      id: 'chemdraw.plugin.polymorph_monomers',
-      name: 'Polymorph Monomers',
-      version: '1.0.0',
-      description: ' 20 、D-。',
-      author: 'ChemDraw-RS Official',
-      type: 'toolbar',
-      toolbar: { id: 'polymorph_monomers', title: '/', category: 'plugin', dock: 'floating', pos: { x: 260, y: 140 } },
-    },
-  },
-  {
-    id: 'chemdraw.plugin.lang.ja',
-    name: 'Japanese Language Pack',
-    version: '1.0.0',
-    category: '',
-    slotType: 'editor',
-    description: 'ChemDraw-RS のローカライゼーションパックプラグイン。',
-    zipFileName: 'chemdraw_lang_ja.cdxpkg',
-    iconName: 'Globe',
-    manifest: {
-      id: 'chemdraw.plugin.lang.ja',
-      name: 'Japanese Language Pack',
-      version: '1.0.0',
-      description: 'ChemDraw-RS のローカライゼーションパックプラグイン。',
-      author: 'ChemDraw-RS Community',
-      type: 'language-pack',
-      contributes: {
-        localizations: [
-          {
-            locale: 'ja-JP',
-            name: 'Japanese',
-            translations: {
-              'menu.file': 'ファイル',
-              'menu.edit': '',
-              'menu.view': '',
-              'menu.object': 'オブジェクト',
-              'menu.structure': '',
-              'menu.spectroscopy': 'スペクトルと',
-              'menu.tools': 'ツール',
-              'menu.plugins': 'プラグインと',
-              'menu.help': 'ヘルプ',
-              'activity.explorer': 'エクスプローラー (Explorer)',
-              'activity.search': ' (Search)',
-              'settings.title': 'とシステム',
-              'settings.language': ' (Display Language)',
-              'status.ready': '',
-            },
-          },
-        ],
-      },
-    },
-  },
-];
+  const registerModule = (mod: Record<string, any>) => {
+    if (mod && mod.id && mod.name) {
+      mergedManifests[mod.id] = mod as ChemdrawPluginManifest;
+    }
+  };
+
+  for (const [, mod] of Object.entries(internalPluginManifestModules)) {
+    registerModule(mod);
+  }
+  for (const [, mod] of Object.entries(standalonePluginManifestModules)) {
+    registerModule(mod);
+  }
+
+  return Object.values(mergedManifests).map((manifest) => {
+    const slotType: PluginSlotType =
+      manifest.slot ||
+      (manifest.slotConfig?.slot as PluginSlotType) ||
+      (manifest.toolbar ? 'floating-toolbar' : manifest.type === 'language-pack' ? 'editor' : 'toolbar');
+
+    let category = manifest.category || 'General';
+    if (!manifest.category) {
+      if (manifest.id.includes('copilot') || manifest.id.includes('ai')) {
+        category = 'AI & Automation';
+      } else if (manifest.type === 'language-pack' || manifest.id.includes('lang')) {
+        category = 'Language Packs';
+      } else if (slotType === 'sidebar') {
+        category = 'Sidebars & Trees';
+      } else if (slotType === 'bottom-panel') {
+        category = 'Panels & Terminals';
+      } else if (slotType === 'inspector') {
+        category = 'Inspectors';
+      } else {
+        category = 'Chemical Drawing & Tools';
+      }
+    }
+
+    const shortId = manifest.id.split('.').pop() || 'plugin';
+    const zipFileName = `${shortId}_plugin.zip`;
+    const iconName = manifest.slotConfig?.icon || (slotType === 'sidebar' ? 'Layers' : 'Puzzle');
+
+    return {
+      id: manifest.id,
+      name: manifest.name,
+      version: manifest.version || '1.0.0',
+      category,
+      slotType,
+      description: manifest.description || '',
+      zipFileName,
+      iconName,
+      manifest,
+    };
+  });
+}
+
+export const MARKETPLACE_PLUGINS: MarketplacePluginItem[] = buildMarketplacePlugins();
 
 /**
  * Singleton Plugin Registry managing declarative extensions and lifecycle.
@@ -658,7 +310,6 @@ class PluginRegistry {
           setActiveTool: (tool) => {
             documentStore.setActiveTool(tool);
           },
-          
         };
         await plugin.activate(ctx);
       }
@@ -714,7 +365,8 @@ class PluginRegistry {
   }
 
   /**
-   * Register default built-in core plugins (ChemTools, Properties, NMR, Overlays)
+   * Register default built-in core framework plugins (ChemTools, Properties, NMR, Overlays)
+   * Dispatches via events without directly importing internal plugin stores.
    */
   private registerBuiltinCorePlugins() {
     this.registerPlugin({
@@ -725,14 +377,14 @@ class PluginRegistry {
       activationEvents: ['onStartup'],
       contributes: {
         tools: [
-          { id: 'single', label: ' (Single)', icon: 'Slash', category: 'bond', shortcut: '1' },
-          { id: 'double', label: ' (Double)', icon: 'Equal', category: 'bond', shortcut: '2' },
-          { id: 'triple', label: ' (Triple)', icon: 'Menu', category: 'bond', shortcut: '3' },
-          { id: 'wedge', label: ' (Wedge)', icon: 'Play', category: 'bond', shortcut: 'w' },
-          { id: 'dash', label: ' (Dash)', icon: 'Square', category: 'bond', shortcut: 'd' },
-          { id: 'ring_benzene', label: ' (Benzene)', icon: 'Hexagon', category: 'ring', shortcut: 'b' },
-          { id: 'ring_cyclopentane', label: ' (Cyclopentane)', icon: 'Pentagon', category: 'ring' },
-          { id: 'ring_cyclohexane', label: ' (Cyclohexane)', icon: 'Hexagon', category: 'ring' },
+          { id: 'single', label: '单键 (Single)', icon: 'Slash', category: 'bond', shortcut: '1' },
+          { id: 'double', label: '双键 (Double)', icon: 'Equal', category: 'bond', shortcut: '2' },
+          { id: 'triple', label: '三键 (Triple)', icon: 'Menu', category: 'bond', shortcut: '3' },
+          { id: 'wedge', label: '楔形前键 (Wedge)', icon: 'Play', category: 'bond', shortcut: 'w' },
+          { id: 'dash', label: '虚线后键 (Dash)', icon: 'Square', category: 'bond', shortcut: 'd' },
+          { id: 'ring_benzene', label: '苯环 (Benzene)', icon: 'Hexagon', category: 'ring', shortcut: 'b' },
+          { id: 'ring_cyclopentane', label: '环戊烷 (Cyclopentane)', icon: 'Pentagon', category: 'ring' },
+          { id: 'ring_cyclohexane', label: '环己烷 (Cyclohexane)', icon: 'Hexagon', category: 'ring' },
         ],
       },
     });
@@ -746,16 +398,16 @@ class PluginRegistry {
         activationEvents: ['*'],
         contributes: {
           views: [
-            { id: 'properties', title: '', location: 'sidebar', icon: 'Calculator' },
+            { id: 'properties', title: '理化属性', location: 'sidebar', icon: 'Calculator' },
           ],
           commands: [
-            { id: 'chemdraw.properties.refresh', title: '', category: 'Structure' },
+            { id: 'chemdraw.properties.refresh', title: '刷新理化数据', category: 'Structure' },
           ],
         },
       },
       (ctx) => {
         ctx.registerCommand('chemdraw.properties.refresh', () => {
-          structureAnalysisStore.refreshAnalysis();
+          window.dispatchEvent(new CustomEvent('chemdraw-refresh-analysis'));
         });
       }
     );
@@ -769,20 +421,20 @@ class PluginRegistry {
         activationEvents: ['*'],
         contributes: {
           views: [
-            { id: 'nmr', title: '', location: 'panel', icon: 'Activity' },
+            { id: 'nmr', title: 'NMR 谱图预测', location: 'panel', icon: 'Activity' },
           ],
           commands: [
-            { id: 'chemdraw.nmr.predict1h', title: ' 1H-NMR ', category: 'Analysis' },
-            { id: 'chemdraw.nmr.predict13c', title: ' 13C-NMR ', category: 'Analysis' },
+            { id: 'chemdraw.nmr.predict1h', title: '预测 1H-NMR 谱图', category: 'Analysis' },
+            { id: 'chemdraw.nmr.predict13c', title: '预测 13C-NMR 谱图', category: 'Analysis' },
           ],
         },
       },
       (ctx) => {
         ctx.registerCommand('chemdraw.nmr.predict1h', () => {
-          structureAnalysisStore.refreshAnalysis();
+          window.dispatchEvent(new CustomEvent('chemdraw-predict-nmr', { detail: { nucleus: '1H' } }));
         });
         ctx.registerCommand('chemdraw.nmr.predict13c', () => {
-          structureAnalysisStore.refreshAnalysis();
+          window.dispatchEvent(new CustomEvent('chemdraw-predict-nmr', { detail: { nucleus: '13C' } }));
         });
       }
     );
@@ -796,9 +448,9 @@ class PluginRegistry {
         activationEvents: ['onStartup'],
         contributes: {
           overlays: [
-            { id: 'crosshair', title: ' (Crosshair)', enabledByDefault: false },
-            { id: 'ruler', title: 'CAD  (Ruler)', enabledByDefault: false },
-            { id: 'grid', title: ' (Grid)', enabledByDefault: true },
+            { id: 'crosshair', title: '准心标尺 (Crosshair)', enabledByDefault: false },
+            { id: 'ruler', title: 'CAD 刻度尺 (Ruler)', enabledByDefault: false },
+            { id: 'grid', title: '对齐网格 (Grid)', enabledByDefault: true },
           ],
         },
       }

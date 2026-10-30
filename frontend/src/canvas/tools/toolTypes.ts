@@ -6,6 +6,7 @@ export interface ToolContext {
   targetDocId: string;
   pan: [number, number];
   zoom: number;
+  canvasSize?: [number, number];
   screenToWorld: (sx: number, sy: number) => [number, number];
   findAtomNear: (wx: number, wy: number, threshold?: number) => Atom | null;
   findBondNear: (wx: number, wy: number, threshold?: number) => Bond | null;
@@ -24,6 +25,16 @@ export interface DragBracketState {
   start: [number, number];
   current: [number, number];
   type: DrawingBracket['bracket_type'];
+}
+
+export interface DragPlacementState {
+  start: [number, number];
+  current: [number, number];
+  startScreen?: [number, number];
+  tool: string;
+  template?: any;
+  angle: number;
+  scale: number;
 }
 
 export interface MarqueeBox {

@@ -15,20 +15,36 @@ export function generateRingTopology(
   sides: number,
   aromatic = false,
   radius = 40.0,
-  ringType?: string
+  ringType?: string,
+  rotationAngle = 0,
+  scale = 1.0
 ): RingTopology {
+  const effRadius = radius * Math.max(scale, 0.05);
+
+  const rotatePoint = (pt: [number, number]): [number, number] => {
+    if (rotationAngle === 0) return pt;
+    const cos = Math.cos(rotationAngle);
+    const sin = Math.sin(rotationAngle);
+    const dx = pt[0] - center[0];
+    const dy = pt[1] - center[1];
+    return [
+      center[0] + dx * cos - dy * sin,
+      center[1] + dx * sin + dy * cos,
+    ];
+  };
+
   if (ringType === 'ring_chair' || ringType === 'ring_chair2') {
     const isChair2 = ringType === 'ring_chair2';
-    const dx = radius * 0.866;
-    const dy = radius * 0.5;
+    const dx = effRadius * 0.866;
+    const dy = effRadius * 0.5;
     const sign = isChair2 ? -1 : 1;
     const chairCoords: [number, number][] = [
-      [center[0] - dx * sign, center[1] - dy * 0.5],
-      [center[0] - dx * 0.4 * sign, center[1] - dy * 1.5],
-      [center[0] + dx * 0.6 * sign, center[1] - dy * 1.2],
-      [center[0] + dx * sign, center[1] + dy * 0.5],
-      [center[0] + dx * 0.4 * sign, center[1] + dy * 1.5],
-      [center[0] - dx * 0.6 * sign, center[1] + dy * 1.2],
+      rotatePoint([center[0] - dx * sign, center[1] - dy * 0.5]),
+      rotatePoint([center[0] - dx * 0.4 * sign, center[1] - dy * 1.5]),
+      rotatePoint([center[0] + dx * 0.6 * sign, center[1] - dy * 1.2]),
+      rotatePoint([center[0] + dx * sign, center[1] + dy * 0.5]),
+      rotatePoint([center[0] + dx * 0.4 * sign, center[1] + dy * 1.5]),
+      rotatePoint([center[0] - dx * 0.6 * sign, center[1] + dy * 1.2]),
     ];
 
     const atoms: Atom[] = chairCoords.map((pos, idx) => ({
@@ -53,9 +69,9 @@ export function generateRingTopology(
   const atomIds: number[] = [];
 
   for (let i = 0; i < sides; i++) {
-    const angle = i * angleStep - Math.PI / 2;
-    const x = center[0] + radius * Math.cos(angle);
-    const y = center[1] + radius * Math.sin(angle);
+    const angle = i * angleStep - Math.PI / 2 + rotationAngle;
+    const x = center[0] + effRadius * Math.cos(angle);
+    const y = center[1] + effRadius * Math.sin(angle);
     const id = i + 1;
     atomIds.push(id);
     atoms.push({ id, element: 'C', pos: [x, y], charge: 0 });
@@ -102,9 +118,10 @@ export async function addRing(
   sides: number,
   aromatic = false,
   radius = 40.0,
-  ringType?: string
+  ringType?: string,
+  rotationAngle = 0
 ): Promise<void> {
-  const { atoms, bonds } = generateRingTopology(center, sides, aromatic, radius, ringType);
+  const { atoms, bonds } = generateRingTopology(center, sides, aromatic, radius, ringType, rotationAngle);
   documentStore.stampMolecule({ atoms, bonds }, [0, 0]);
 }
 

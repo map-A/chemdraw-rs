@@ -87,6 +87,10 @@ class ToolboxManager {
   public sidebarWidth = 260;
   public secondarySidebarVisible = false;
   public secondarySidebarWidth = 280;
+
+  // Resizable Edge Dock Shelves Width (left & right shelves)
+  public leftDockShelfWidth = 84;
+  public rightDockShelfWidth = 84;
   public activeActivityTab: ActivityTab = 'explorer';
   public layoutPreset: LayoutPreset = 'default';
 
@@ -241,6 +245,12 @@ class ToolboxManager {
       const secW = localStorage.getItem('chemdraw_sec_sidebar_width');
       if (secW) this.secondarySidebarWidth = parseInt(secW, 10) || 280;
 
+      const lShelfW = localStorage.getItem('chemdraw_left_dock_width');
+      if (lShelfW) this.leftDockShelfWidth = parseInt(lShelfW, 10) || 84;
+
+      const rShelfW = localStorage.getItem('chemdraw_right_dock_width');
+      if (rShelfW) this.rightDockShelfWidth = parseInt(rShelfW, 10) || 84;
+
       const installedRaw = localStorage.getItem('chemdraw_installed_plugins');
       const installedTabs: string[] = [];
       if (installedRaw) {
@@ -353,7 +363,12 @@ class ToolboxManager {
     this.setToolbarVisible(id, !tb.visible);
   }
 
-  public setToolbarDock(id: string, dock: DockPosition, targetIndex?: number) {
+  public setToolbarDock(
+    id: string,
+    dock: DockPosition,
+    targetIndex?: number,
+    relativeToId?: { before?: string; after?: string }
+  ) {
     const tb = this.ensureToolbar(id);
     tb.dock = dock;
     if (id === 'main') this.chemToolsDock = dock;
@@ -363,7 +378,21 @@ class ToolboxManager {
       this.dockOrder[d] = this.dockOrder[d].filter(item => item !== id);
     }
 
-    if (targetIndex !== undefined && targetIndex >= 0 && targetIndex <= this.dockOrder[dock].length) {
+    if (relativeToId?.before) {
+      const idx = this.dockOrder[dock].indexOf(relativeToId.before);
+      if (idx !== -1) {
+        this.dockOrder[dock].splice(idx, 0, id);
+      } else {
+        this.dockOrder[dock].unshift(id);
+      }
+    } else if (relativeToId?.after) {
+      const idx = this.dockOrder[dock].indexOf(relativeToId.after);
+      if (idx !== -1) {
+        this.dockOrder[dock].splice(idx + 1, 0, id);
+      } else {
+        this.dockOrder[dock].push(id);
+      }
+    } else if (targetIndex !== undefined && targetIndex >= 0 && targetIndex <= this.dockOrder[dock].length) {
       this.dockOrder[dock].splice(targetIndex, 0, id);
     } else {
       this.dockOrder[dock].push(id);
@@ -562,6 +591,18 @@ class ToolboxManager {
   public setSecondarySidebarWidth(width: number) {
     this.secondarySidebarWidth = Math.max(180, Math.min(width, 600));
     localStorage.setItem('chemdraw_sec_sidebar_width', String(this.secondarySidebarWidth));
+    this.notify();
+  }
+
+  public setLeftDockShelfWidth(width: number) {
+    this.leftDockShelfWidth = Math.max(48, Math.min(width, 600));
+    localStorage.setItem('chemdraw_left_dock_width', String(this.leftDockShelfWidth));
+    this.notify();
+  }
+
+  public setRightDockShelfWidth(width: number) {
+    this.rightDockShelfWidth = Math.max(48, Math.min(width, 600));
+    localStorage.setItem('chemdraw_right_dock_width', String(this.rightDockShelfWidth));
     this.notify();
   }
 

@@ -6,8 +6,8 @@
   "build": {
     "frontendDist": "../frontend/dist",
     "devUrl": "http://localhost:1420",
-    "beforeDevCommand": "pnpm --prefix frontend dev",
-    "beforeBuildCommand": "pnpm --prefix frontend build"
+    "beforeDevCommand": "pnpm -C frontend dev",
+    "beforeBuildCommand": "pnpm -C frontend build"
   },
   "app": {
     "windows": [

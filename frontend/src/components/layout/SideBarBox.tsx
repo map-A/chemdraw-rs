@@ -1,5 +1,5 @@
 import { featureRegistry } from '../../plugin/featureRegistry';
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useToolboxStore } from '../../store/toolboxStore';
 import { ExplorerPanel } from '../panels/ExplorerPanel';
 import { SearchPanel } from '../panels/SearchPanel';
@@ -33,21 +33,44 @@ export const SideBarBox: React.FC = () => {
 
   const isLeft = toolbox.activityBarPosition !== 'right';
 
-  // Handle Drag Resizing
+  // Handle Drag Resizing with direct DOM styling during drag for 60fps smoothness
+  const asideRef = useRef<HTMLElement>(null);
+
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     setIsResizing(true);
     const startX = e.clientX;
     const startWidth = toolbox.sidebarWidth;
+    let currentWidth = startWidth;
+    let rafId: number | null = null;
+
+    // Prevent text selection and add col-resize cursor globally while dragging
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
 
     const handleMouseMove = (moveEvent: MouseEvent) => {
       const deltaX = moveEvent.clientX - startX;
-      const newWidth = isLeft ? startWidth + deltaX : startWidth - deltaX;
-      toolbox.setSidebarWidth(newWidth);
+      const rawWidth = isLeft ? startWidth + deltaX : startWidth - deltaX;
+      currentWidth = Math.max(180, Math.min(rawWidth, 600));
+
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        if (asideRef.current) {
+          asideRef.current.style.width = `${currentWidth}px`;
+        }
+      });
     };
 
     const handleMouseUp = () => {
       setIsResizing(false);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      toolbox.setSidebarWidth(currentWidth);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
@@ -67,11 +90,14 @@ export const SideBarBox: React.FC = () => {
 
   return (
     <aside
+      ref={asideRef}
       aria-label="Primary SideBar"
       style={{ width: `${toolbox.sidebarWidth}px` }}
       className={`h-full flex flex-col bg-slate-50 ${
         isLeft ? 'border-r' : 'border-l'
-      } border-slate-200 select-none shrink-0 relative transition-[width] duration-75`}
+      } border-slate-200 select-none shrink-0 relative ${
+        isResizing ? '' : 'transition-[width] duration-75'
+      }`}
     >
       {/* 0. Horizontal Activity Bar when docked at Top */}
       {toolbox.activityBarVisible && toolbox.activityBarPosition === 'top' && (
