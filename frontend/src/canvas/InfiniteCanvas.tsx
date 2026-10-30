@@ -511,6 +511,21 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       } else if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         cleanUpStructure();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        setInlineEditor({ visible: false, wx: 0, wy: 0, targetAtomId: null });
+        setContextMenu({ visible: false, x: 0, y: 0 });
+        setInteractiveState(prev => ({
+          ...prev,
+          isMarquee: false,
+          marqueeBox: null,
+          isDragging: false,
+          dragStartAtom: null,
+          dragCurrentPos: null,
+          cursorPos: null,
+        }));
+        store.resetToSelectTool(targetDocId);
+        render();
       }
     };
 
@@ -537,7 +552,18 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       {/* Foreground 2D Interactive Canvas */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 w-full h-full cursor-crosshair"
+        className={
+          'absolute inset-0 w-full h-full ' +
+          (store.activeTool === 'marquee' || store.activeTool === 'lasso'
+            ? 'cursor-default'
+            : store.activeTool === 'text'
+            ? 'cursor-text'
+            : store.activeTool === 'eraser'
+            ? 'cursor-pointer'
+            : store.activeTool === 'template'
+            ? 'cursor-copy'
+            : 'cursor-crosshair')
+        }
         style={{ zIndex: 1 }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}

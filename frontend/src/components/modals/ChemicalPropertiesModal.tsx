@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { documentStore } from '../../store/documentStore';
-import { computeFallbackChemStats } from '@plugins/spectroscopy/ui/chemStats';
+import { computeFallbackChemStats } from '@plugins/structure_analysis/ui';
 import { Activity, Download, FileDown, X, Copy, Check } from 'lucide-react';
 
 export const ChemicalPropertiesModal: React.FC = () => {

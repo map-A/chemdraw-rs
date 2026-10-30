@@ -13,6 +13,7 @@ import { ShortcutsModal } from './components/modals/ShortcutsModal';
 import { useNativeMenuBridge } from './plugin/nativeMenuBridge';
 import { useToolboxStore, type ActivityTab } from './store/toolboxStore';
 import { documentStore } from './store';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 export function App() {
   useNativeMenuBridge();
@@ -34,6 +35,67 @@ export function App() {
         e.preventDefault();
         e.stopPropagation();
         documentStore.setShortcutsOpen(!documentStore.isShortcutsOpen);
+      }
+      if (e.key === 'Escape') {
+        if (documentStore.isShortcutsOpen) {
+          e.preventDefault();
+          documentStore.setShortcutsOpen(false);
+          return;
+        }
+        if (documentStore.isSettingsOpen) {
+          e.preventDefault();
+          documentStore.setSettingsOpen(false);
+          return;
+        }
+        if (documentStore.isAboutOpen) {
+          e.preventDefault();
+          documentStore.setAboutOpen(false);
+          return;
+        }
+        if (documentStore.isHelpOpen) {
+          e.preventDefault();
+          documentStore.setHelpOpen(false);
+          return;
+        }
+        if (documentStore.isDocumentSettingsOpen) {
+          e.preventDefault();
+          documentStore.isDocumentSettingsOpen = false;
+          documentStore.notify();
+          return;
+        }
+        if (documentStore.isDocumentPropertiesOpen) {
+          e.preventDefault();
+          documentStore.isDocumentPropertiesOpen = false;
+          documentStore.notify();
+          return;
+        }
+        if (documentStore.isPageSetupOpen) {
+          e.preventDefault();
+          documentStore.isPageSetupOpen = false;
+          documentStore.notify();
+          return;
+        }
+        if (documentStore.isColorManagerOpen) {
+          e.preventDefault();
+          documentStore.isColorManagerOpen = false;
+          documentStore.notify();
+          return;
+        }
+        if (documentStore.isFontManagerOpen) {
+          e.preventDefault();
+          documentStore.isFontManagerOpen = false;
+          documentStore.notify();
+          return;
+        }
+
+        const activeTag = (document.activeElement as HTMLElement)?.tagName;
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
+          return;
+        }
+
+        if (documentStore.activeTemplate || documentStore.activeTool !== 'marquee') {
+          documentStore.resetToSelectTool();
+        }
       }
     };
     window.addEventListener('keydown', handleGlobalShortcuts, true);
@@ -101,7 +163,9 @@ export function App() {
 
       {/* Dynamically Loaded Feature Plugin Modals */}
       {Object.entries(featureRegistry.getAllModals()).map(([key, ModalComp]) => (
-        <ModalComp key={key} />
+        <ErrorBoundary key={key} fallbackTitle={`弹窗插件 [${key}] 运行异常`}>
+          <ModalComp />
+        </ErrorBoundary>
       ))}
 
       {/* Main Workbench Area: ActivityBar + Primary SideBar Box + CAD 4-Edge Workbench + Secondary SideBar */}

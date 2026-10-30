@@ -169,7 +169,6 @@ class MenuRegistry {
     const toolbarsBranch = getOrCreateBranch(['View', '工具栏 (Toolbars)']);
     const allToolbars = toolboxStore.toolbars;
     for (const [tbId, tbConfig] of Object.entries(allToolbars)) {
-      if (tbId === 'ai_copilot' || tbId === 'chemdraw.plugin.ai_copilot') continue;
       toolbarsBranch.push({
         id: `toggle_toolbar_${tbId}`,
         commandId: `toggle_toolbar_${tbId}`,

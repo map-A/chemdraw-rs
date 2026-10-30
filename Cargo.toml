@@ -38,6 +38,8 @@ chemdraw-formats = { path = "crates/chemdraw-formats" }
 chemdraw-structure = { path = "crates/chemdraw-structure" }
 chemdraw-storage = { path = "crates/chemdraw-storage", optional = true }
 chemdraw-plugin-spectroscopy = { path = "plugins/spectroscopy", default-features = false }
+chemdraw-plugin-structure-analysis = { path = "plugins/structure_analysis" }
+chemdraw-plugin-stoichiometry = { path = "plugins/stoichiometry" }
 chemdraw-plugin-plugins = { path = "plugins/manager", default-features = false }
 chemdraw-plugin-template-library = { path = "plugins/template_library" }
 chemdraw-plugin-helm-monomer = { path = "plugins/helm_monomer", default-features = false }

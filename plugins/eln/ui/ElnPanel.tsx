@@ -13,7 +13,7 @@ import {
   FileSpreadsheet,
 } from 'lucide-react';
 import { useDocumentStore } from '@/store';
-import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
+import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
 
 interface TlcLogEntry {
   id: string;
@@ -42,7 +42,7 @@ const LOCAL_STORAGE_KEY = 'chemdraw_eln_records_v1';
 
 export const ElnPanel: React.FC = () => {
   const store = useDocumentStore();
-  const spec = useSpectroscopyStore();
+  const spec = useStructureAnalysisStore();
 
   const [records, setRecords] = useState<ElnExperimentRecord[]>([]);
   const [selectedExpId, setSelectedExpId] = useState<string>('');

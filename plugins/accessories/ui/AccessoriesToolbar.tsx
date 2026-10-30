@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
-import { Search, Loader2 } from 'lucide-react';
-import type { Molecule } from '@/types/chem';
+import { Search, Loader2, Plus, Trash2, Upload, Sparkles } from 'lucide-react';
+import type { Molecule, DrawingShape } from '@/types/chem';
 
 export interface AccessoryItem {
   name: string;
@@ -34,19 +34,156 @@ const ACCESSORY_CATEGORIES: CategoryMeta[] = [
   { id: 'clipware_part_2', name: '冷凝配件 2 (Glassware 2)', shortName: '冷凝配件 2', file: '../assets/templates/clipware_part_2.json', count: 48 },
   { id: 'bio_instruments', name: '仪器设备 (Instruments)', shortName: '仪器设备', file: '../assets/templates/bio_instruments.json', count: 48 },
   { id: 'shapes', name: '图表形状 (Shapes)', shortName: '图表形状', file: '../assets/templates/shapes.json', count: 35 },
+  { id: 'custom', name: '自定义图元 (Custom Figures)', shortName: '自定义图元', file: '', count: 0 },
 ];
 
+const LOCAL_STORAGE_KEY = 'chemdraw_accessories_custom_figures';
+
 const templateModules = import.meta.glob<AccessoryItem[]>('../assets/templates/*.json');
+
+function generatePreviewSvg(mol: Molecule): string {
+  const hasAtoms = Boolean(mol.atoms && mol.atoms.length > 0);
+  const hasShapes = Boolean(mol.shapes && mol.shapes.length > 0);
+
+  // If molecule has pure vector shapes (like glassware, instruments or charts)
+  if (hasShapes && !hasAtoms) {
+    const minX = Math.min(...mol.shapes!.map(s => Math.min(s.start_pos[0], s.end_pos[0])));
+    const maxX = Math.max(...mol.shapes!.map(s => Math.max(s.start_pos[0], s.end_pos[0])));
+    const minY = Math.min(...mol.shapes!.map(s => Math.min(s.start_pos[1], s.end_pos[1])));
+    const maxY = Math.max(...mol.shapes!.map(s => Math.max(s.start_pos[1], s.end_pos[1])));
+    const w = Math.max(maxX - minX, 10);
+    const h = Math.max(maxY - minY, 10);
+    const pad = Math.max(w, h) * 0.08;
+
+    const paths: string[] = [];
+    for (const s of mol.shapes!) {
+      if (s.svg_path) {
+        paths.push(`<path d="${s.svg_path}" fill="${s.fill_color || 'none'}" stroke="${s.stroke_color || '#0f172a'}" stroke-width="${s.line_width || 1}" stroke-linecap="round" stroke-linejoin="round"/>`);
+      } else if (s.shape_type === 'oval') {
+        const cx = (s.start_pos[0] + s.end_pos[0]) / 2;
+        const cy = (s.start_pos[1] + s.end_pos[1]) / 2;
+        const rx = Math.abs(s.end_pos[0] - s.start_pos[0]) / 2;
+        const ry = Math.abs(s.end_pos[1] - s.start_pos[1]) / 2;
+        paths.push(`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${s.fill_color || 'none'}" stroke="${s.stroke_color || '#0f172a'}" stroke-width="${s.line_width || 1}"/>`);
+      } else if (s.shape_type === 'rectangle') {
+        const x = Math.min(s.start_pos[0], s.end_pos[0]);
+        const y = Math.min(s.start_pos[1], s.end_pos[1]);
+        const rw = Math.abs(s.end_pos[0] - s.start_pos[0]);
+        const rh = Math.abs(s.end_pos[1] - s.start_pos[1]);
+        paths.push(`<rect x="${x}" y="${y}" width="${rw}" height="${rh}" fill="${s.fill_color || 'none'}" stroke="${s.stroke_color || '#0f172a'}" stroke-width="${s.line_width || 1}"/>`);
+      } else if (s.shape_type === 'line') {
+        paths.push(`<line x1="${s.start_pos[0]}" y1="${s.start_pos[1]}" x2="${s.end_pos[0]}" y2="${s.end_pos[1]}" stroke="${s.stroke_color || '#0f172a'}" stroke-width="${s.line_width || 1}" stroke-linecap="round"/>`);
+      }
+    }
+    return `<svg viewBox="${minX - pad} ${minY - pad} ${w + pad * 2} ${h + pad * 2}" width="80" height="80" xmlns="http://www.w3.org/2000/svg">${paths.join('')}</svg>`;
+  }
+
+  // If molecule has atoms & bonds (chemical structures or mixed)
+  const xs = (mol.atoms || []).map(a => a.pos[0]);
+  const ys = (mol.atoms || []).map(a => a.pos[1]);
+  if (hasShapes) {
+    mol.shapes!.forEach(s => {
+      xs.push(s.start_pos[0], s.end_pos[0]);
+      ys.push(s.start_pos[1], s.end_pos[1]);
+    });
+  }
+
+  const minX = xs.length > 0 ? Math.min(...xs) : 0;
+  const maxX = xs.length > 0 ? Math.max(...xs) : 10;
+  const minY = ys.length > 0 ? Math.min(...ys) : 0;
+  const maxY = ys.length > 0 ? Math.max(...ys) : 10;
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const span = Math.max(maxX - minX, maxY - minY, 10);
+  const scale = 54 / span;
+
+  const svgLines = ['<svg viewBox="0 0 80 80" width="80" height="80" xmlns="http://www.w3.org/2000/svg">'];
+
+  // Draw shapes
+  if (hasShapes) {
+    for (const s of mol.shapes!) {
+      const sx = 40 + (s.start_pos[0] - cx) * scale;
+      const sy = 40 + (s.start_pos[1] - cy) * scale;
+      const ex = 40 + (s.end_pos[0] - cx) * scale;
+      const ey = 40 + (s.end_pos[1] - cy) * scale;
+      if (s.shape_type === 'oval') {
+        const ocx = (sx + ex) / 2;
+        const ocy = (sy + ey) / 2;
+        const rx = Math.abs(ex - sx) / 2;
+        const ry = Math.abs(ey - sy) / 2;
+        svgLines.push(`<ellipse cx="${ocx}" cy="${ocy}" rx="${rx}" ry="${ry}" fill="${s.fill_color || 'none'}" stroke="${s.stroke_color || '#0f172a'}" stroke-width="${(s.line_width || 1) * 0.8}"/>`);
+      } else if (s.shape_type === 'rectangle') {
+        const rx = Math.min(sx, ex);
+        const ry = Math.min(sy, ey);
+        const rw = Math.abs(ex - sx);
+        const rh = Math.abs(ey - sy);
+        svgLines.push(`<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="${s.fill_color || 'none'}" stroke="${s.stroke_color || '#0f172a'}" stroke-width="${(s.line_width || 1) * 0.8}"/>`);
+      } else {
+        svgLines.push(`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${s.stroke_color || '#0f172a'}" stroke-width="${(s.line_width || 1) * 0.8}" stroke-linecap="round"/>`);
+      }
+    }
+  }
+
+  // Draw bonds
+  if (hasAtoms) {
+    const atomMap = new Map((mol.atoms || []).map(a => [a.id, a]));
+    for (const b of mol.bonds || []) {
+      const a1 = atomMap.get(b.source);
+      const a2 = atomMap.get(b.target);
+      if (a1 && a2) {
+        const x1 = Math.round(40 + (a1.pos[0] - cx) * scale);
+        const y1 = Math.round(40 + (a1.pos[1] - cy) * scale);
+        const x2 = Math.round(40 + (a2.pos[0] - cx) * scale);
+        const y2 = Math.round(40 + (a2.pos[1] - cy) * scale);
+        svgLines.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round"/>`);
+      }
+    }
+    for (const a of mol.atoms || []) {
+      if (a.element !== 'C') {
+        const x = Math.round(40 + (a.pos[0] - cx) * scale);
+        const y = Math.round(40 + (a.pos[1] - cy) * scale);
+        svgLines.push(`<circle cx="${x}" cy="${y}" r="6" fill="#ffffff" stroke="#94a3b8" stroke-width="0.5"/>`);
+        svgLines.push(`<text x="${x}" y="${y + 3.5}" fill="#0284c7" font-size="9" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle">${a.element}</text>`);
+      }
+    }
+  }
+
+  svgLines.push('</svg>');
+  return svgLines.join('');
+}
 
 export const AccessoriesToolbar: React.FC = () => {
   const store = useDocumentStore();
   const [selectedCatId, setSelectedCatId] = useState<string>('solvents');
   const [filterText, setFilterText] = useState<string>('');
   const [categoryData, setCategoryData] = useState<Record<string, AccessoryItem[]>>({});
+  const [customFigures, setCustomFigures] = useState<AccessoryItem[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
+
+  // Load custom figures from localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (saved) {
+        setCustomFigures(JSON.parse(saved));
+      }
+    } catch (e) {
+      console.warn('Failed to load custom figures from localStorage:', e);
+    }
+  }, []);
+
+  const saveCustomFigures = (items: AccessoryItem[]) => {
+    setCustomFigures(items);
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(items));
+    } catch (e) {
+      console.warn('Failed to save custom figures to localStorage:', e);
+    }
+  };
 
   // Lazy load JSON template data
   useEffect(() => {
+    if (selectedCatId === 'custom') return;
     if (categoryData[selectedCatId]) return;
 
     const catMeta = ACCESSORY_CATEGORIES.find(c => c.id === selectedCatId);
@@ -70,7 +207,7 @@ export const AccessoriesToolbar: React.FC = () => {
   }, [selectedCatId, categoryData]);
 
   const currentItems = useMemo(() => {
-    const loaded = categoryData[selectedCatId] || [];
+    const loaded = selectedCatId === 'custom' ? customFigures : (categoryData[selectedCatId] || []);
     if (!filterText.trim()) return loaded;
     const q = filterText.toLowerCase().trim();
 
@@ -83,7 +220,7 @@ export const AccessoriesToolbar: React.FC = () => {
       if (it.keywords && it.keywords.some(k => k.toLowerCase().includes(q))) return true;
       return false;
     });
-  }, [selectedCatId, categoryData, filterText]);
+  }, [selectedCatId, categoryData, customFigures, filterText]);
 
   // Click selects tool and arms stamping; Double click directly stamps at center
   const handleSelectItem = (item: AccessoryItem) => {
@@ -98,8 +235,121 @@ export const AccessoriesToolbar: React.FC = () => {
     }
   };
 
+  // Add current canvas selection or whole canvas as a new custom accessory figure
+  const handleAddCurrentCanvasAsFigure = () => {
+    const doc = store.activeDoc;
+    if (!doc) return;
+
+    const sourceMol = doc.molecule;
+    const hasAtoms = sourceMol.atoms && sourceMol.atoms.length > 0;
+    const hasShapes = sourceMol.shapes && sourceMol.shapes.length > 0;
+    if (!hasAtoms && !hasShapes) {
+      alert('画布上暂无任何图元或分子结构！请先在画布上绘制实验装置、形状或分子后再添加。');
+      return;
+    }
+
+    const defaultName = `自定义图元 #${customFigures.length + 1}`;
+    const name = window.prompt('请输入自定义图元名称 (Figure Name):', defaultName);
+    if (!name || !name.trim()) return;
+
+    let targetAtoms = sourceMol.atoms || [];
+    let targetBonds = sourceMol.bonds || [];
+    let targetShapes: DrawingShape[] = sourceMol.shapes || [];
+
+    // If user made a partial selection, save only selected items
+    const hasAtomSelection = doc.selectedAtomIds && doc.selectedAtomIds.size > 0;
+    const hasShapeSelection = doc.selectedShapeIds && doc.selectedShapeIds.size > 0;
+
+    if (hasAtomSelection || hasShapeSelection) {
+      if (hasAtomSelection) {
+        const selIds = doc.selectedAtomIds;
+        targetAtoms = targetAtoms.filter(a => selIds.has(a.id));
+        targetBonds = targetBonds.filter(b => selIds.has(b.source) && selIds.has(b.target));
+      } else {
+        targetAtoms = [];
+        targetBonds = [];
+      }
+      if (hasShapeSelection) {
+        const selShapes = doc.selectedShapeIds;
+        targetShapes = targetShapes.filter(s => selShapes.has(s.id));
+      } else {
+        targetShapes = [];
+      }
+    }
+
+    // Calculate center coordinates
+    const allXs: number[] = [];
+    const allYs: number[] = [];
+    targetAtoms.forEach(a => {
+      allXs.push(a.pos[0]);
+      allYs.push(a.pos[1]);
+    });
+    targetShapes.forEach(s => {
+      allXs.push(s.start_pos[0], s.end_pos[0]);
+      allYs.push(s.start_pos[1], s.end_pos[1]);
+    });
+
+    if (allXs.length === 0 || allYs.length === 0) return;
+
+    const cx = (Math.min(...allXs) + Math.max(...allXs)) / 2;
+    const cy = (Math.min(...allYs) + Math.max(...allYs)) / 2;
+
+    // Normalize coordinates around [0, 0]
+    const centeredAtoms = targetAtoms.map(a => ({
+      ...a,
+      pos: [Math.round((a.pos[0] - cx) * 10) / 10, Math.round((a.pos[1] - cy) * 10) / 10] as [number, number],
+    }));
+
+    const centeredShapes = targetShapes.map(s => ({
+      ...s,
+      start_pos: [Math.round((s.start_pos[0] - cx) * 10) / 10, Math.round((s.start_pos[1] - cy) * 10) / 10] as [number, number],
+      end_pos: [Math.round((s.end_pos[0] - cx) * 10) / 10, Math.round((s.end_pos[1] - cy) * 10) / 10] as [number, number],
+    }));
+
+    const newMol: Molecule = {
+      atoms: centeredAtoms,
+      bonds: targetBonds,
+      shapes: centeredShapes,
+    };
+
+    const previewSvg = generatePreviewSvg(newMol);
+
+    const newItem: AccessoryItem = {
+      name: name.trim(),
+      category: '自定义图元',
+      atomCount: centeredAtoms.length,
+      bondCount: targetBonds.length,
+      previewSvg,
+      molecule: newMol,
+      keywords: [name.trim(), 'custom', '自定义', '图元'],
+    };
+
+    const updated = [newItem, ...customFigures];
+    saveCustomFigures(updated);
+    setSelectedCatId('custom');
+
+    window.dispatchEvent(new CustomEvent('chemdraw-notification', {
+      detail: {
+        message: `成功保存自定义图元 “${name.trim()}” 到配件工具箱`,
+        type: 'success',
+      },
+    }));
+  };
+
+  const handleDeleteCustomFigure = (e: React.MouseEvent, index: number) => {
+    e.stopPropagation();
+    const item = customFigures[index];
+    if (!item) return;
+    if (window.confirm(`确定删除自定义图元 “${item.name}” 吗？`)) {
+      const updated = customFigures.filter((_, i) => i !== index);
+      saveCustomFigures(updated);
+    }
+  };
+
   const currentCatMeta = ACCESSORY_CATEGORIES.find(c => c.id === selectedCatId);
-  const totalCount = categoryData[selectedCatId]?.length ?? currentCatMeta?.count ?? 0;
+  const totalCount = selectedCatId === 'custom'
+    ? customFigures.length
+    : (categoryData[selectedCatId]?.length ?? currentCatMeta?.count ?? 0);
 
   return (
     <DockableToolbarFrame toolbarId="accessories" title="实验仪器与溶剂 (Accessories)" defaultWidth={240} minWidth={200}>
@@ -122,6 +372,26 @@ export const AccessoriesToolbar: React.FC = () => {
           ))}
         </div>
 
+        {/* Action Bar (Only visible when Custom category is selected) */}
+        {selectedCatId === 'custom' && (
+          <div className="flex items-center justify-between p-1.5 bg-sky-50/70 border border-sky-200/80 rounded-lg">
+            <div className="flex items-center gap-1.5 text-sky-900">
+              <Sparkles className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+              <span className="text-[10px] leading-tight text-slate-600">
+                可将画布中选中的装置/形状/分子保存为常用图元
+              </span>
+            </div>
+            <button
+              onClick={handleAddCurrentCanvasAsFigure}
+              className="px-2 py-1 bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white rounded text-[10px] font-semibold flex items-center gap-1 shadow-2xs transition-colors shrink-0 cursor-pointer"
+              title="将画布当前选区或全部图元添加为自定义图元"
+            >
+              <Plus className="w-3 h-3" />
+              <span>新建图元</span>
+            </button>
+          </div>
+        )}
+
         {/* Filter Input & Status Bar */}
         <div className="flex items-center gap-1.5">
           <div className="relative flex-1 flex items-center bg-slate-100 rounded px-2 py-0.5 border border-slate-200">
@@ -131,6 +401,17 @@ export const AccessoriesToolbar: React.FC = () => {
               placeholder="搜索名称 / 缩写 / CAS / 分子式..."
               value={filterText}
               onChange={e => setFilterText(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Escape') {
+                  e.stopPropagation();
+                  if (filterText) {
+                    setFilterText('');
+                  } else {
+                    (e.target as HTMLElement).blur();
+                    store.resetToSelectTool();
+                  }
+                }
+              }}
               className="w-full bg-transparent text-[11px] text-slate-800 focus:outline-none placeholder:text-slate-400"
             />
             {filterText && (
@@ -152,12 +433,12 @@ export const AccessoriesToolbar: React.FC = () => {
         {store.activeTool === 'template' && store.activeTemplate && (
           <div className="flex items-center justify-between px-2 py-1 bg-sky-50 border border-sky-200 rounded text-[10px] text-sky-800 animate-in fade-in">
             <span className="truncate">
-              已就绪: <strong>{store.activeTemplate.name.split(' (')[0]}</strong> (点击画布置入)
+              已就绪: <strong>{store.activeTemplate.name.split(' (')[0]}</strong> (点击画布置入 · 按 Esc 退出)
             </span>
             <button
-              onClick={() => store.clearActiveTemplate()}
+              onClick={() => store.resetToSelectTool()}
               className="text-slate-400 hover:text-slate-600 px-1 font-bold"
-              title="取消选择"
+              title="取消并回到选择 (Esc)"
             >
               ×
             </button>
@@ -196,44 +477,71 @@ export const AccessoriesToolbar: React.FC = () => {
             tooltip += '\n• 单击选择图元，在画布上点击任意位置置入\n• 双击直接置入画布中央';
 
             return (
-              <button
-                key={`${it.name}-${idx}`}
-                onClick={() => handleSelectItem(it)}
-                onDoubleClick={() => handleDoubleClickItem(it)}
-                className={`p-1 rounded transition-all flex flex-col items-center justify-between aspect-square group shadow-2xs overflow-hidden ${
-                  isCurrentActive
-                    ? 'ring-2 ring-sky-500 bg-sky-100/90 border-sky-400 font-semibold shadow-xs scale-102'
-                    : 'bg-white hover:bg-sky-50 hover:border-sky-300 border border-slate-200 hover:scale-102 active:scale-98'
-                }`}
-                title={tooltip}
-              >
-                <div
-                  className="w-full flex-1 flex items-center justify-center pointer-events-none p-0.5 overflow-hidden"
-                  dangerouslySetInnerHTML={{ __html: it.previewSvg || '' }}
-                />
-                <div className="w-full text-center flex flex-col items-center justify-center leading-tight mt-0.5">
-                  <span className={`w-full text-[9px] truncate ${
-                    isCurrentActive ? 'font-semibold text-sky-800' : 'font-medium text-slate-700 group-hover:text-sky-700'
-                  }`}>
-                    {primaryTitle}
-                  </span>
-                  {isSolvent && it.formula ? (
-                    <span className="text-[8px] font-mono text-sky-600 truncate max-w-full">
-                      {it.formula}
+              <div key={`${it.name}-${idx}`} className="relative group/card aspect-square">
+                <button
+                  type="button"
+                  onClick={() => handleSelectItem(it)}
+                  onDoubleClick={() => handleDoubleClickItem(it)}
+                  className={`w-full h-full p-1 rounded transition-all flex flex-col items-center justify-between shadow-2xs overflow-hidden ${
+                    isCurrentActive
+                      ? 'ring-2 ring-sky-500 bg-sky-100/90 border-sky-400 font-semibold shadow-xs scale-102'
+                      : 'bg-white hover:bg-sky-50 hover:border-sky-300 border border-slate-200 hover:scale-102 active:scale-98'
+                  }`}
+                  title={tooltip}
+                >
+                  <div
+                    className="w-full flex-1 flex items-center justify-center pointer-events-none p-0.5 overflow-hidden"
+                    dangerouslySetInnerHTML={{ __html: it.previewSvg || '' }}
+                  />
+                  <div className="w-full text-center flex flex-col items-center justify-center leading-tight mt-0.5">
+                    <span className={`w-full text-[9px] truncate ${
+                      isCurrentActive ? 'font-semibold text-sky-800' : 'font-medium text-slate-700 group-hover:text-sky-700'
+                    }`}>
+                      {primaryTitle}
                     </span>
-                  ) : secondaryTitle ? (
-                    <span className="text-[8px] text-slate-400 truncate max-w-full">
-                      {secondaryTitle.split(',')[0]}
-                    </span>
-                  ) : null}
-                </div>
-              </button>
+                    {isSolvent && it.formula ? (
+                      <span className="text-[8px] font-mono text-sky-600 truncate max-w-full">
+                        {it.formula}
+                      </span>
+                    ) : secondaryTitle ? (
+                      <span className="text-[8px] text-slate-400 truncate max-w-full">
+                        {secondaryTitle.split(',')[0]}
+                      </span>
+                    ) : null}
+                  </div>
+                </button>
+
+                {/* Delete button for custom figures */}
+                {selectedCatId === 'custom' && (
+                  <button
+                    type="button"
+                    onClick={(e) => handleDeleteCustomFigure(e, idx)}
+                    className="absolute top-1 right-1 p-1 rounded bg-white/90 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200/80 shadow-2xs opacity-0 group-hover/card:opacity-100 transition-opacity z-10"
+                    title={`删除 “${it.name}”`}
+                  >
+                    <Trash2 className="w-2.5 h-2.5" />
+                  </button>
+                )}
+              </div>
             );
           })}
 
           {!loading && currentItems.length === 0 && (
-            <div className="col-span-3 py-10 text-center text-slate-400 text-[11px]">
-              未检索到与 “{filterText}” 匹配的图元
+            <div className="col-span-3 py-10 text-center text-slate-400 text-[11px] flex flex-col items-center justify-center gap-1.5">
+              {selectedCatId === 'custom' ? (
+                <>
+                  <span>暂无自定义图元</span>
+                  <button
+                    onClick={handleAddCurrentCanvasAsFigure}
+                    className="text-xs text-sky-600 hover:underline flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>从画布添加当前图形</span>
+                  </button>
+                </>
+              ) : (
+                <span>未检索到与 “{filterText}” 匹配的图元</span>
+              )}
             </div>
           )}
         </div>

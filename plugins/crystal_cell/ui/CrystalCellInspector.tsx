@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { Boxes, Download, Copy, Check, Calculator } from 'lucide-react';
 import { useDocumentStore } from '@/store';
-import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
+import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
 
 export const CrystalCellInspector: React.FC = () => {
   const store = useDocumentStore();
-  const spec = useSpectroscopyStore();
+  const spec = useStructureAnalysisStore();
 
   const [spaceGroup, setSpaceGroup] = useState('P2₁/c (#14)');
   const [cellA, setCellA] = useState('9.842');

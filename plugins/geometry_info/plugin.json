@@ -1,0 +1,37 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.geometry_info",
+  "name": "几何尺寸与坐标测量视窗 (Geometry Info & Measurement)",
+  "version": "1.2.0",
+  "description": "实时显示鼠标坐标、当前选区分辨率尺寸、原子间距 (Distance)、键角 (Angle) 及空间拓扑参数。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "toolbar",
+  "toolbar": {
+    "id": "info_window",
+    "title": "几何与尺寸信息 (Info Window)",
+    "category": "standard",
+    "dock": "floating",
+    "pos": { "x": 160, "y": 200 },
+    "defaultWidth": 200,
+    "minWidth": 180
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "分析与视窗 (Windows)"],
+        "command_id": "toggle_toolbar_info_window",
+        "label": "📐 几何与坐标测量 (Info Window)...",
+        "order": 22
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_info_window",
+        "title": "切换几何测量信息视窗",
+        "handler": "builtin:toggleToolbar",
+        "description": "打开或隐藏坐标、包围盒尺寸及原子距离测量视窗"
+      }
+    ]
+  }
+}

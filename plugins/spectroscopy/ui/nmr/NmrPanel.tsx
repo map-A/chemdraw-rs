@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { useSpectroscopyStore } from './spectroscopyStore';
+import { useSpectroscopyStore } from '../common/spectroscopyStore';
+import type { NmrPeak } from '../common/types';
 import { Activity } from 'lucide-react';
 
 export const NmrPanel: React.FC = () => {
@@ -52,7 +53,7 @@ export const NmrPanel: React.FC = () => {
               <div className="absolute left-0 right-0 bottom-4 h-[1px] bg-slate-400" />
 
               {/* Peak sticks */}
-              {spectrum.peaks.map((peak, idx) => {
+              {spectrum.peaks.map((peak: NmrPeak, idx: number) => {
                 const maxPpm = nucleus === '1H' ? 14 : 220;
                 const leftPct = ((maxPpm - peak.shift_ppm) / maxPpm) * 90 + 5;
                 const heightPct = Math.min(Math.max((peak.intensity / 6) * 75, 20), 85);
@@ -107,7 +108,7 @@ export const NmrPanel: React.FC = () => {
                       </td>
                     </tr>
                   ) : (
-                    spectrum.peaks.map((p, i) => (
+                    spectrum.peaks.map((p: NmrPeak, i: number) => (
                       <tr key={i} className="hover:bg-slate-100 transition-colors">
                         <td className="py-1.5 px-2.5 font-bold text-sky-700">
                           {p.shift_ppm.toFixed(2)}

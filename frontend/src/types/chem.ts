@@ -161,10 +161,12 @@ export interface Molecule {
 
 // Feature-specific types decoupled to respective plugins
 export type {
+  ChemicalPropertyReport,
+} from '@plugins/structure_analysis/ui';
+export type {
   NmrPeak,
   NmrSpectrumResult,
-  ChemicalPropertyReport,
-} from '@plugins/spectroscopy/ui/types';
+} from '@plugins/spectroscopy/ui';
 
 export type ChemTool =
   // Selection

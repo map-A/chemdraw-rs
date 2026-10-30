@@ -5,10 +5,19 @@ import { ExplorerPanel } from '../panels/ExplorerPanel';
 import { SearchPanel } from '../panels/SearchPanel';
 import { ActivityBar } from './ActivityBar';
 import { pluginRegistry } from '../../plugin/pluginRegistry';
+import { ErrorBoundary } from '../common/ErrorBoundary';
 
 export const SideBarBox: React.FC = () => {
   const toolbox = useToolboxStore();
   const [isResizing, setIsResizing] = useState(false);
+  const [, setFeatureVersion] = useState(0);
+
+  // Re-render when dynamically loaded feature panels are registered or updated
+  useEffect(() => {
+    return featureRegistry.subscribe(() => {
+      setFeatureVersion(v => v + 1);
+    });
+  }, []);
 
   // Auto fallback to explorer if currently active plugin tab is uninstalled
   useEffect(() => {
@@ -78,7 +87,14 @@ export const SideBarBox: React.FC = () => {
           if (tab !== 'explorer' && tab !== 'search') {
             const FeatPanel = featureRegistry.getPanel(tab);
             if (FeatPanel) {
-              return <FeatPanel />;
+              return (
+                <ErrorBoundary
+                  fallbackTitle={`插件面板 [${tab}] 运行异常`}
+                  onReset={() => toolbox.setActiveActivityTab('explorer')}
+                >
+                  <FeatPanel />
+                </ErrorBoundary>
+              );
             }
           }
           return null;

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDocumentStore } from '../../store';
-import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
+import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
 import { AlertCircle, Check } from 'lucide-react';
 
 interface StatusBarProps {
@@ -9,7 +9,7 @@ interface StatusBarProps {
 
 export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
   const store = useDocumentStore();
-  const spec = useSpectroscopyStore();
+  const spec = useStructureAnalysisStore();
   const warnings = spec.report?.valence_warnings ?? [];
   const selectedCount = store.selectedAtomIds.size + store.selectedBondIds.size;
   const stats = spec.chemStats;
@@ -93,17 +93,24 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
           </div>
         )}
         <div
-          className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer"
+          className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer transition-colors"
+          onClick={() => store.resetToSelectTool()}
           title={
             store.activeTool === 'template' && store.activeTemplate
-              ? `当前正处于图元置入模式：${store.activeTemplate.name}，请在画布上点击要放置的位置`
-              : `当前激活工具：${store.activeTool}`
+              ? `当前正处于图元置入模式：${store.activeTemplate.name}，请在画布上点击要放置的位置 (按 Esc 或点击回到选择)`
+              : store.activeTool === 'marquee' || store.activeTool === 'lasso'
+              ? '当前处于默认选择模式'
+              : `当前激活工具：${store.activeTool} (按 Esc 或点击回到选择)`
           }
         >
           Tool:{' '}
           {store.activeTool === 'template' && store.activeTemplate
-            ? `图元: ${store.activeTemplate.name.split(' (')[0]} (点击画布置入)`
-            : store.activeTool.replace('_', ' ')}
+            ? `图元: ${store.activeTemplate.name.split(' (')[0]} (点击画布置入 · Esc退出)`
+            : store.activeTool === 'marquee'
+            ? '选择 (Marquee)'
+            : store.activeTool === 'lasso'
+            ? '套索选择 (Lasso)'
+            : `${store.activeTool.replace('_', ' ')} (Esc退出)`}
         </div>
         <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
           Zoom: {(store.zoom * 100).toFixed(0)}%

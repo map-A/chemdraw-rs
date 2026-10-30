@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   Key,
@@ -13,35 +13,62 @@ import {
   Zap,
 } from 'lucide-react';
 import type { LLMConfig, LLMProvider, APIProtocol } from '../types';
-import { PROVIDER_PRESETS, saveStoredConfig } from '../api/llmClient';
+import { PROVIDER_PRESETS, saveStoredConfig, getStoredConfig } from '../api/llmClient';
 
 interface CopilotSettingsModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  config: LLMConfig;
-  onConfigSaved: (newConfig: LLMConfig) => void;
+  isOpen?: boolean;
+  onClose?: () => void;
+  config?: LLMConfig;
+  onConfigSaved?: (newConfig: LLMConfig) => void;
 }
 
 export const CopilotSettingsModal: React.FC<CopilotSettingsModalProps> = ({
-  isOpen,
-  onClose,
-  config,
+  isOpen: propIsOpen,
+  onClose: propOnClose,
+  config: propConfig,
   onConfigSaved,
 }) => {
-  const [provider, setProvider] = useState<LLMProvider>(config.provider);
-  const [protocol, setProtocol] = useState<APIProtocol>(config.protocol || 'openai');
-  const [apiKey, setApiKey] = useState<string>(config.apiKey);
-  const [baseUrl, setBaseUrl] = useState<string>(config.baseUrl);
-  const [model, setModel] = useState<string>(config.model);
-  const [temperature, setTemperature] = useState<number>(config.temperature ?? 0.3);
-  const [systemPromptExtra, setSystemPromptExtra] = useState<string>(config.systemPromptExtra || '');
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isVisible = propIsOpen !== undefined ? propIsOpen : internalOpen;
+
+  const initialConfig = propConfig || getStoredConfig();
+  const [provider, setProvider] = useState<LLMProvider>(initialConfig.provider);
+  const [protocol, setProtocol] = useState<APIProtocol>(initialConfig.protocol || 'openai');
+  const [apiKey, setApiKey] = useState<string>(initialConfig.apiKey);
+  const [baseUrl, setBaseUrl] = useState<string>(initialConfig.baseUrl);
+  const [model, setModel] = useState<string>(initialConfig.model);
+  const [temperature, setTemperature] = useState<number>(initialConfig.temperature ?? 0.3);
+  const [systemPromptExtra, setSystemPromptExtra] = useState<string>(initialConfig.systemPromptExtra || '');
   const [showApiKey, setShowApiKey] = useState(false);
   const [testStatus, setTestStatus] = useState<{ status: 'idle' | 'testing' | 'success' | 'error'; msg: string }>({
     status: 'idle',
     msg: '',
   });
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    const handleOpen = () => {
+      const cfg = getStoredConfig();
+      setProvider(cfg.provider);
+      setProtocol(cfg.protocol || 'openai');
+      setApiKey(cfg.apiKey);
+      setBaseUrl(cfg.baseUrl);
+      setModel(cfg.model);
+      setTemperature(cfg.temperature ?? 0.3);
+      setSystemPromptExtra(cfg.systemPromptExtra || '');
+      setInternalOpen(true);
+    };
+    window.addEventListener('chemdraw-open-ai-copilot-settings', handleOpen);
+    return () => {
+      window.removeEventListener('chemdraw-open-ai-copilot-settings', handleOpen);
+    };
+  }, []);
+
+  const handleClose = () => {
+    setInternalOpen(false);
+    if (propOnClose) propOnClose();
+  };
+
+  if (!isVisible) return null;
 
   const handleProviderChange = (newProvider: LLMProvider) => {
     setProvider(newProvider);
@@ -63,7 +90,7 @@ export const CopilotSettingsModal: React.FC<CopilotSettingsModalProps> = ({
     };
     saveStoredConfig(updated);
     onConfigSaved(updated);
-    onClose();
+    handleClose();
   };
 
   const handleTestConnection = async () => {
@@ -125,7 +152,7 @@ export const CopilotSettingsModal: React.FC<CopilotSettingsModalProps> = ({
             <h3 className="text-sm font-semibold tracking-wide">AI Copilot 模型服务接入设置</h3>
           </div>
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="p-1 rounded-md text-sky-100 hover:text-white hover:bg-white/20 transition-colors"
           >
             <X className="w-4 h-4" />
@@ -318,7 +345,7 @@ export const CopilotSettingsModal: React.FC<CopilotSettingsModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="px-3 py-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs transition-colors"
             >
               取消

@@ -2,16 +2,28 @@
   "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
   "id": "chemdraw.plugin.color_palette",
   "name": "化学颜色与 CPK 元素配色板 (Color Palette Manager)",
-  "version": "1.0.0",
-  "description": "配置化学原子元素配色、高对比度色板、环填充色及分子选区色彩。",
-  "author": "ChemDraw-RS",
+  "version": "1.2.0",
+  "description": "配置化学原子元素配色、IUPAC/CPK 国际标准色谱、顶级学术期刊印刷色谱、环填充柔和色谱及用户自定义颜色库，支持全图或局部选区分层精准上色。",
+  "author": "ChemDraw-RS Official",
   "contributes": {
     "menus": [
       {
         "menu_path": ["View", "颜色与样式 (Colors & Styles)"],
         "command_id": "open_color_manager",
-        "label": "颜色管理器 (Color Manager)...",
+        "label": "颜色与配色方案管理器 (Color Manager)...",
         "order": 10
+      }
+    ],
+    "commands": [
+      {
+        "id": "open_color_manager",
+        "title": "打开化学配色管理器",
+        "description": "调出化学标准色、CPK 元素色谱、期刊印刷色及自定义调色板弹窗"
+      },
+      {
+        "id": "color_by_element",
+        "title": "一键 CPK 元素智能着色",
+        "description": "按元素周期表国际规范自动渲染全部分子原子颜色"
       }
     ]
   }

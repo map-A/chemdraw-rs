@@ -1,13 +1,18 @@
 {
   "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
   "id": "chemdraw.plugin.spectroscopy",
-  "name": "核磁波谱与化学计量学系统 (Spectroscopy & Stoichiometry)",
-  "version": "1.0.0",
-  "description": "基于 Rust 原生化学内核的 1H/13C-NMR 核磁波谱预测、精确单同位素质量、元素分析与计量报表",
+  "name": "核磁共振波谱分析 (NMR Spectroscopy)",
+  "version": "1.2.0",
+  "description": "基于原生化学内核的 ¹H-NMR 与 ¹³C-NMR 波谱预测、模拟图谱渲染、峰位分裂度及化学位移归属。",
   "author": "ChemDraw-RS Official",
-  "entry": {
-    "wasm": "chemdraw_plugin_spectroscopy.wasm",
-    "ui": "./ui/index.ts"
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "bottom-panel",
+  "slot": "bottom-panel",
+  "slotConfig": {
+    "slot": "bottom-panel",
+    "id": "nmr",
+    "title": "📈 NMR 谱图 (NMR Spectrum)",
+    "icon": "Activity"
   },
   "contributes": {
     "menus": [
@@ -22,30 +27,6 @@
         "command_id": "spec.predict_13c_nmr",
         "label": "📈 预测 ¹³C-NMR 核磁共振碳谱",
         "order": 11
-      },
-      {
-        "menu_path": ["Spectroscopy"],
-        "command_id": "spec.stoichiometry",
-        "label": "📊 化学计量分析视窗 (Stoichiometry)...",
-        "order": 20
-      },
-      {
-        "menu_path": ["Spectroscopy"],
-        "command_id": "spec.properties",
-        "label": "🔬 物理化学特性全量报表 (Properties)...",
-        "order": 21
-      },
-      {
-        "menu_path": ["Spectroscopy"],
-        "command_id": "spec.geometry_info",
-        "label": "📐 几何尺寸与坐标测量 (Info Window)...",
-        "order": 22
-      },
-      {
-        "menu_path": ["Spectroscopy"],
-        "command_id": "spec.periodic_table",
-        "label": "⚛ 元素周期表浮动视窗 (Periodic Table)...",
-        "order": 30
       }
     ],
     "views": [

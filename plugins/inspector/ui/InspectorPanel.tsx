@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDocumentStore } from '@/store';
-import { useSpectroscopyStore } from './spectroscopyStore';
+import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
 import { autoFormatFormula } from '@/plugin/structureActions';
 import { useToolboxStore } from '@/store/toolboxStore';
 import { pluginRegistry } from '@/plugin/pluginRegistry';
@@ -43,7 +43,7 @@ const BOND_TYPES: { id: BondType; label: string }[] = [
 
 export const InspectorPanel: React.FC = () => {
   const store = useDocumentStore();
-  const spec = useSpectroscopyStore();
+  const spec = useStructureAnalysisStore();
   const toolbox = useToolboxStore();
 
   const [, setPluginVersion] = useState(0);

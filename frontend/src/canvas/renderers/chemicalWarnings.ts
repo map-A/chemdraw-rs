@@ -1,5 +1,5 @@
 import type { Molecule, ElementSymbol } from '@/types/chem';
-import { getStandardValence } from '@plugins/spectroscopy/ui/periodicTableData';
+import { getStandardValence } from '@plugins/periodic_table/ui';
 
 export interface ChemicalWarning {
   atomId: number;

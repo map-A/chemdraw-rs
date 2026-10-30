@@ -11,7 +11,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { useDocumentStore } from '@/store';
-import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
+import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
 import { stampSmiles } from '@/plugin/pluginSdk';
 
 interface RetroNode {
@@ -26,7 +26,7 @@ interface RetroNode {
 
 export const RetrosynthesisPanel: React.FC = () => {
   const store = useDocumentStore();
-  const spec = useSpectroscopyStore();
+  const spec = useStructureAnalysisStore();
   const [copied, setCopied] = useState(false);
 
   const doc = store.activeDoc;

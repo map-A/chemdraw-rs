@@ -1,12 +1,12 @@
 import React from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
-import { useSpectroscopyStore, spectroscopyStore } from './spectroscopyStore';
+import { useStructureAnalysisStore, structureAnalysisStore } from './structureAnalysisStore';
 import { PieChart, AlertTriangle, CheckCircle2, RefreshCw } from 'lucide-react';
 
 export const AnalysisWindow: React.FC = () => {
   const store = useDocumentStore();
-  const spec = useSpectroscopyStore();
+  const spec = useStructureAnalysisStore();
   const report = spec.report;
   const stats = spec.chemStats;
   const doc = store.activeDoc;
@@ -115,7 +115,7 @@ export const AnalysisWindow: React.FC = () => {
                   <span>元素组成占比 (%)</span>
                 </div>
                 <div className="bg-slate-50 border border-slate-200 rounded-md p-2 space-y-1.5 shadow-2xs">
-                  {report.elemental_analysis.map(([elem, pct]) => (
+                  {report.elemental_analysis.map(([elem, pct]: [string, number]) => (
                     <div key={elem}>
                       <div className="flex justify-between text-[11px] mb-0.5">
                         <span className="font-bold text-slate-800 font-mono">{elem}</span>
@@ -151,7 +151,7 @@ export const AnalysisWindow: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-1">
-                  {report.valence_warnings.map(([atomId, msg], i) => (
+                  {report.valence_warnings.map(([atomId, msg]: [number, string], i: number) => (
                     <div
                       key={i}
                       className="bg-amber-50 border border-amber-200 rounded-md p-1.5 text-amber-900 text-[11px] flex items-center justify-between cursor-pointer hover:bg-amber-100 transition-colors"
@@ -184,7 +184,7 @@ export const AnalysisWindow: React.FC = () => {
             📋 粘贴到画布
           </button>
           <button
-            onClick={() => spectroscopyStore.refreshAnalysis()}
+            onClick={() => structureAnalysisStore.refreshAnalysis()}
             className="flex items-center justify-center gap-1 px-2.5 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs transition-colors"
             title="重新计算分析"
           >

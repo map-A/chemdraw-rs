@@ -421,9 +421,16 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
         setOpenFlyout(null);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && openFlyout) {
+        setOpenFlyout(null);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
       if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     };
   }, []);

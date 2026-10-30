@@ -1,11 +1,11 @@
 import React from 'react';
 import { useDocumentStore } from '../../store';
-import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
+import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
 
 export const ProblemsPanel: React.FC = () => {
   const store = useDocumentStore();
-  const spec = useSpectroscopyStore();
+  const spec = useStructureAnalysisStore();
   const warnings = spec.report?.valence_warnings ?? [];
 
   return (
@@ -30,7 +30,7 @@ export const ProblemsPanel: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-1.5">
-          {warnings.map(([atomId, msg], i) => (
+          {warnings.map(([atomId, msg]: [number, string], i: number) => (
             <div
               key={i}
               className="flex items-start gap-2 text-amber-900 bg-amber-50/80 border border-amber-200 p-2 rounded cursor-pointer hover:bg-amber-100 transition-colors"

@@ -237,6 +237,7 @@ const ACTION_MAPPING: Record<string, string> = {
   open_plugin_manager: 'plugins.manager',
   toggle_toolbar_helm: 'plugins.toggle_helm',
   toggle_toolbar_biodraw: 'plugins.toggle_biodraw',
+  toggle_toolbar_biomacromolecules: 'plugins.toggle_biomacromolecules',
   toggle_toolbar_polymorph_monomers: 'plugins.toggle_polymorph',
   toggle_toolbar_accessories: 'plugins.toolbar_accessories',
   toggle_toolbar_templates_plugin: 'plugins.toolbar_templates',
@@ -460,11 +461,22 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
         case 'open_helm_sequence_builder':
           window.dispatchEvent(new CustomEvent('chemdraw-open-helm-sequence-builder'));
           break;
+        case 'open_color_manager':
+        case 'color_manager':
+          window.dispatchEvent(new CustomEvent('chemdraw-open-color-manager'));
+          break;
+        case 'open_font_manager':
+        case 'font_manager':
+          window.dispatchEvent(new CustomEvent('chemdraw-open-font-manager'));
+          break;
         case 'toggle_toolbar_helm':
           toolboxStore.toggleToolbar('helm');
           break;
         case 'toggle_toolbar_biodraw':
           toolboxStore.toggleToolbar('biodraw');
+          break;
+        case 'toggle_toolbar_biomacromolecules':
+          toolboxStore.toggleToolbar('biomacromolecules');
           break;
         case 'toggle_toolbar_polymorph_monomers':
           toolboxStore.toggleToolbar('polymorph_monomers');

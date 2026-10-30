@@ -55,9 +55,9 @@ export const PluginManagerModal: React.FC = () => {
     });
   }, []);
 
-  const handleInstallFromMarketplace = (item: MarketplacePluginItem) => {
+  const handleInstallFromMarketplace = async (item: MarketplacePluginItem) => {
     try {
-      pluginRegistry.installPlugin(item.manifest);
+      await pluginRegistry.installPlugin(item.manifest);
       const slot = item.manifest.slot || item.manifest.slotConfig?.slot || item.slotType;
 
       if (slot === 'sidebar' && item.manifest.slotConfig?.id) {
@@ -97,10 +97,10 @@ export const PluginManagerModal: React.FC = () => {
     }
   };
 
-  const handleInstallUnpacked = (unpacked: UnpackedPlugin) => {
+  const handleInstallUnpacked = async (unpacked: UnpackedPlugin) => {
     try {
       const manifest = unpacked.manifest;
-      pluginRegistry.installPlugin(manifest);
+      await pluginRegistry.installPlugin(manifest);
 
       const slot = manifest.slot || manifest.slotConfig?.slot || (manifest.toolbar ? 'floating-toolbar' : 'extension');
       const targetTab = manifest.slotConfig?.id;
@@ -603,6 +603,18 @@ export const PluginManagerModal: React.FC = () => {
                               className="px-2.5 py-1 text-xs font-semibold rounded-lg border bg-sky-50 text-sky-700 border-sky-300 hover:bg-sky-100 transition-all"
                             >
                               打开侧边栏面板
+                            </button>
+                          )}
+                          {plugin.id === 'chemdraw.plugin.ai_copilot' && (
+                            <button
+                              onClick={() => {
+                                window.dispatchEvent(new CustomEvent('chemdraw-open-ai-copilot-settings'));
+                              }}
+                              className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition-all flex items-center gap-1"
+                              title="打开 AI 模型与 API Key 配置"
+                            >
+                              <SlidersHorizontal className="w-3 h-3 text-slate-500" />
+                              <span>模型设置</span>
                             </button>
                           )}
                           {hasToolbar && (

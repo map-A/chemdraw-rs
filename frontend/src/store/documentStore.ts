@@ -720,6 +720,35 @@ export class DocumentManager {
     this.notify();
   }
 
+  /**
+   * Resets active tool back to default selection tool ('marquee')
+   * and clears any active template or interactive stamp brush.
+   * If already in selection mode with no active template, clears canvas selection.
+   */
+  public resetToSelectTool(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    const hasSelection = doc && (
+      doc.selectedAtomIds.size > 0 ||
+      doc.selectedBondIds.size > 0 ||
+      doc.selectedArrowIds.size > 0 ||
+      doc.selectedBracketIds.size > 0 ||
+      doc.selectedTextIds.size > 0 ||
+      doc.selectedShapeIds.size > 0
+    );
+
+    const hadTemplate = this.activeTemplate !== null;
+    const hadNonSelectTool = this.activeTool !== 'marquee';
+
+    this.activeTemplate = null;
+    this.activeTool = 'marquee';
+
+    if (!hadTemplate && !hadNonSelectTool && hasSelection) {
+      this.clearSelection(docId);
+    } else {
+      this.notify();
+    }
+  }
+
   public setSelection(
     atomIds: number[],
     bondIds: number[],

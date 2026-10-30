@@ -42,6 +42,7 @@ const ALL_SHORTCUTS: ShortcutItem[] = [
   { keys: ['⌥', '⌘', 'B'], action: '辅助侧边栏显隐 (Secondary)', category: 'shortcuts', description: '快速切换右侧属性检查器显示状态' },
   { keys: ['⇧', '⌘', 'F'], action: '分子式智能格式化', category: 'shortcuts', description: '智能将文本中的化学化学计量数转为下标' },
   { keys: ['⌘', '/'], action: '热键速查表 (Cheat Sheet)', category: 'shortcuts', description: '呼出此快捷键与热键速查窗口' },
+  { keys: ['Esc'], action: '退出当前工具 / 取消选择 (Exit Tool / Deselect)', category: 'shortcuts', description: '退出图元置入模式或绘图工具，回到默认选择状态；在选择状态下取消选中' },
 
   // Mouse & Canvas Tricks
   { keys: ['Space', '+', '拖拽'], action: '平移画布 (Pan)', category: 'mouse', description: '按住空格键拖动鼠标平移观察整个分子体系' },

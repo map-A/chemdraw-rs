@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useDocumentStore } from '../../store';
-import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
+import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
 import { loadPreset } from '@plugins/template_library/ui';
 import { pasteSmiles } from '@/plugin/pluginSdk';
 import { executeWasmAction } from '../../plugin/wasmDispatcher';
@@ -15,7 +15,7 @@ interface LogEntry {
 
 export const TerminalPanel: React.FC = () => {
   const store = useDocumentStore();
-  const spec = useSpectroscopyStore();
+  const spec = useStructureAnalysisStore();
   const [inputVal, setInputVal] = useState('');
   const [copied, setCopied] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);

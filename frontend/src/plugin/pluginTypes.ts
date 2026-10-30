@@ -48,6 +48,7 @@ export interface ChemdrawPluginManifest {
 export interface CommandContribution {
   id: string;
   title: string;
+  description?: string;
   category?: string;
   shortcut?: string;
   icon?: string;

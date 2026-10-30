@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Terminal, Play, RotateCcw, Copy, Code2, Check, Sparkles } from 'lucide-react';
 import { useDocumentStore } from '@/store';
-import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
+import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
 import { stampSmiles } from '@/plugin/pluginSdk';
 
 const PRESET_SCRIPTS = [
@@ -62,7 +62,7 @@ if (mol.atoms.length === 0) {
 
 export const ChemScriptPanel: React.FC = () => {
   const store = useDocumentStore();
-  const spec = useSpectroscopyStore();
+  const spec = useStructureAnalysisStore();
   const [activeTab, setActiveTab] = useState(0);
   const [scriptCode, setScriptCode] = useState(PRESET_SCRIPTS[0].code);
   const [logs, setLogs] = useState<string[]>([

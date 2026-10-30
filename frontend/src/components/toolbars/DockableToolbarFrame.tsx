@@ -39,6 +39,7 @@ export const TOOLBAR_MIN_WIDTHS: Record<string, number> = {
   quick: 200,
   helm: 190,
   biodraw: 180,
+  biomacromolecules: 180,
   chromatography: 210,
   orbitals: 170,
   query_tools: 190,

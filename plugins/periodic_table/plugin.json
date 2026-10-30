@@ -1,0 +1,43 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.periodic_table",
+  "name": "IUPAC 元素周期表系统 (Periodic Table of Elements)",
+  "version": "1.2.0",
+  "description": "提供 1~118 号 IUPAC 全元素高精度原子量、精确质量、价态、电子排布与 CPK 配色，支持全功能周期表弹窗与浮动工具箱。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "toolbar",
+  "toolbar": {
+    "id": "periodic_table_window",
+    "title": "元素周期表 (Periodic Table)",
+    "category": "standard",
+    "dock": "floating",
+    "pos": { "x": 180, "y": 140 },
+    "defaultWidth": 230,
+    "minWidth": 200
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "分析与视窗 (Windows)"],
+        "command_id": "open_periodic_table",
+        "label": "⚛ 元素周期表 (Periodic Table)...",
+        "order": 10
+      }
+    ],
+    "commands": [
+      {
+        "id": "open_periodic_table",
+        "title": "打开元素周期表",
+        "handler": "builtin:openPeriodicTable",
+        "description": "打开 1~118 IUPAC 元素周期表交互弹窗"
+      },
+      {
+        "id": "toggle_toolbar_periodic_table_window",
+        "title": "切换元素周期表浮动窗口",
+        "handler": "builtin:toggleToolbar",
+        "description": "打开或隐藏元素周期表常驻浮动工具箱"
+      }
+    ]
+  }
+}

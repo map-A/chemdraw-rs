@@ -1,4 +1,4 @@
-import { spectroscopyStore } from "@plugins/spectroscopy/ui";
+import { structureAnalysisStore } from "@plugins/structure_analysis/ui";
 import type {
   ChemdrawPluginManifest,
   PluginContext,
@@ -11,6 +11,7 @@ import type {
 } from './pluginTypes';
 import { documentStore } from '../store/documentStore';
 import { toolboxStore } from '../store/toolboxStore';
+import { externalPluginLoader } from './externalPluginLoader';
 
 export interface MarketplacePluginItem {
   id: string;
@@ -26,6 +27,49 @@ export interface MarketplacePluginItem {
 
 export const MARKETPLACE_PLUGINS: MarketplacePluginItem[] = [
   // 1. Sidebar Slot Plugins
+  {
+    id: 'chemdraw.plugin.ai_copilot',
+    name: 'AI 智能对话助手 (Copilot)',
+    version: '1.0.0',
+    category: '智能计算与辅助',
+    slotType: 'sidebar',
+    description: '通过自然语言对话交互式操作 ChemDraw-RS：接入 Claude / OpenAI / DeepSeek API，实时感知画布选区结构、解释分子骨架、执行选区旋转/缩放/平移，以及智能结构修饰与理化计算。',
+    zipFileName: 'chemdraw_ai_copilot.cdxpkg',
+    iconName: 'Bot',
+    manifest: {
+      id: 'chemdraw.plugin.ai_copilot',
+      name: 'AI 智能对话助手 (Copilot)',
+      version: '1.0.0',
+      description: '通过自然语言对话交互式操作 ChemDraw-RS：接入 Claude / OpenAI / DeepSeek API，实时感知画布选区结构、解释分子骨架、执行选区旋转/缩放/平移，以及智能结构修饰与理化计算。',
+      author: 'ChemDraw-RS Community',
+      type: 'sidebar',
+      slot: 'sidebar',
+      slotConfig: {
+        slot: 'sidebar',
+        id: 'ai_copilot',
+        title: 'AI 智能绘图助手 (Copilot)',
+        icon: 'Bot',
+      },
+      contributes: {
+        menus: [
+          {
+            menu_path: ['Tools', 'AI 智能助手'],
+            command_id: 'ai_copilot.toggle',
+            label: '🤖 开启 AI 智能对话助手 (Copilot)...',
+            shortcut: 'CommandOrControl+Shift+A',
+            order: 1,
+          },
+        ],
+        commands: [
+          {
+            id: 'ai_copilot.toggle',
+            title: '开启 AI 智能对话助手',
+            description: '呼出 AI 辅助绘图会话面板/窗口',
+          },
+        ],
+      },
+    },
+  },
   {
     id: 'chemdraw.plugin.retrosynthesis',
     name: '逆合成路线树 (Retrosynthesis Tree)',
@@ -146,20 +190,21 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginItem[] = [
   },
   {
     id: 'chemdraw.plugin.biomacromolecules',
-    name: '生物大分子与残基参数 (Macromolecules & HELM)',
-    version: '1.0.0',
+    name: '生物大分子与单体图元 (Biomacromolecules & HELM)',
+    version: '1.2.0',
     category: '生物大分子',
-    slotType: 'inspector',
-    description: '属性检查器插槽扩展: PDB 链标号、HELM 聚合物标识字符串、二级结构 (α-螺旋, β-折叠) 与等电点 pI / GRAVY 亲水性估计。',
+    slotType: 'floating-toolbar',
+    description: '提供多肽链、α-螺旋与β-折叠二级结构、氨基酸、核酸链及用户自定义大分子图元库，支持PDB链标号、HELM聚合物标识与等电点pI分析。',
     zipFileName: 'biomacromolecules_plugin.zip',
     iconName: 'Dna',
     manifest: {
       id: 'chemdraw.plugin.biomacromolecules',
-      name: '生物大分子与残基参数 (Macromolecules & HELM)',
-      version: '1.0.0',
-      description: '属性检查器插槽扩展: PDB 链标号、HELM 聚合物标识字符串、二级结构 (α-螺旋, β-折叠) 与等电点 pI / GRAVY 亲水性估计。',
+      name: '生物大分子与单体图元 (Biomacromolecules & HELM)',
+      version: '1.2.0',
+      description: '提供多肽链、α-螺旋与β-折叠二级结构、氨基酸、核酸链及用户自定义大分子图元库，支持PDB链标号、HELM聚合物标识与等电点pI分析。',
       author: 'ChemDraw-RS Official',
       slot: 'inspector',
+      toolbar: { id: 'biomacromolecules', title: '生物大分子与单体 (Biomacromolecules)', category: 'standard', dock: 'floating', pos: { x: 220, y: 140 } },
       slotConfig: { slot: 'inspector', id: 'biomacromolecules', title: '生物大分子与残基 (Residues & HELM)', icon: 'Dna' },
     },
   },
@@ -398,6 +443,9 @@ class PluginRegistry {
             if (manifest) {
               this.installedUserPlugins.set(manifest.id, manifest);
               this.registerPlugin(manifest);
+              externalPluginLoader.loadPlugin(manifest).then(() => {
+                this.notify();
+              }).catch(() => {});
             }
           }
         }
@@ -419,10 +467,13 @@ class PluginRegistry {
   /**
    * Install a plugin from manifest
    */
-  public installPlugin(manifest: ChemdrawPluginManifest) {
+  public async installPlugin(manifest: ChemdrawPluginManifest) {
     this.installedUserPlugins.set(manifest.id, manifest);
     this.registerPlugin(manifest);
     this.saveInstalledPlugins();
+
+    // Dynamically load external plugin components into featureRegistry
+    await externalPluginLoader.loadPlugin(manifest);
 
     // Enable corresponding slot layout
     const slot = manifest.slot || manifest.slotConfig?.slot;
@@ -451,6 +502,8 @@ class PluginRegistry {
   public uninstallPlugin(pluginId: string) {
     const manifest = this.installedUserPlugins.get(pluginId);
     if (!manifest) return;
+
+    externalPluginLoader.unloadPlugin(pluginId);
 
     this.installedUserPlugins.delete(pluginId);
     this.plugins.delete(pluginId);
@@ -660,7 +713,7 @@ class PluginRegistry {
       },
       (ctx) => {
         ctx.registerCommand('chemdraw.properties.refresh', () => {
-          spectroscopyStore.refreshAnalysis();
+          structureAnalysisStore.refreshAnalysis();
         });
       }
     );
@@ -684,10 +737,10 @@ class PluginRegistry {
       },
       (ctx) => {
         ctx.registerCommand('chemdraw.nmr.predict1h', () => {
-          spectroscopyStore.refreshAnalysis();
+          structureAnalysisStore.refreshAnalysis();
         });
         ctx.registerCommand('chemdraw.nmr.predict13c', () => {
-          spectroscopyStore.refreshAnalysis();
+          structureAnalysisStore.refreshAnalysis();
         });
       }
     );

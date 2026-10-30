@@ -1,11 +1,11 @@
 import React from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
-import { useSpectroscopyStore, spectroscopyStore } from './spectroscopyStore';
+import { useStructureAnalysisStore, structureAnalysisStore } from './structureAnalysisStore';
 
 export const ChemicalPropertiesWindow: React.FC = () => {
   const docStore = useDocumentStore();
-  const spec = useSpectroscopyStore();
+  const spec = useStructureAnalysisStore();
   const report = spec.report;
 
   return (
@@ -61,7 +61,7 @@ export const ChemicalPropertiesWindow: React.FC = () => {
             置入画稿 (Paste)
           </button>
           <button
-            onClick={() => spectroscopyStore.refreshAnalysis()}
+            onClick={() => structureAnalysisStore.refreshAnalysis()}
             className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition"
             title="重新计算"
           >

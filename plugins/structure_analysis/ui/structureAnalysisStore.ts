@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
-import type { Molecule, ChemicalPropertyReport, NmrSpectrumResult } from '@/types/chem';
+import type { Molecule } from '@/types/chem';
+import type { ChemicalPropertyReport } from './types';
 import {
   computeFallbackChemStats,
+  buildChemicalPropertyReport,
   type ChemicalCalculationResult,
 } from './chemStats';
 import { documentStore } from '@/store/documentStore';
@@ -12,29 +14,28 @@ export const EMPTY_CHEM_STATS: ChemicalCalculationResult = {
   raw_formula: '—',
   subscript_formula: '—',
   molecular_weight: 0.0,
+  exact_mass: 0.0,
   formatted_mw: '—',
   is_selection: false,
   atom_count: 0,
   bond_count: 0,
   element_counts: [],
   bond_type_counts: [],
+  elemental_analysis: [],
+  valence_warnings: [],
 };
 
-export interface SpectroscopyState {
+export interface StructureAnalysisState {
   chemStats: ChemicalCalculationResult;
   report: ChemicalPropertyReport | null;
-  nmr1H: NmrSpectrumResult | null;
-  nmr13C: NmrSpectrumResult | null;
   isAnalyzing: boolean;
 }
 
-class SpectroscopyManager {
+class StructureAnalysisManager {
   private listeners = new Set<() => void>();
-  public state: SpectroscopyState = {
+  public state: StructureAnalysisState = {
     chemStats: { ...EMPTY_CHEM_STATS },
     report: null,
-    nmr1H: null,
-    nmr13C: null,
     isAnalyzing: false,
   };
 
@@ -74,14 +75,6 @@ class SpectroscopyManager {
     return this.state.report;
   }
 
-  public get nmr1H(): NmrSpectrumResult | null {
-    return this.state.nmr1H;
-  }
-
-  public get nmr13C(): NmrSpectrumResult | null {
-    return this.state.nmr13C;
-  }
-
   public get isAnalyzing(): boolean {
     return this.state.isAnalyzing;
   }
@@ -92,24 +85,18 @@ class SpectroscopyManager {
     selectedBonds: number[] = []
   ): void {
     const nextStats = computeFallbackChemStats(mol, selectedAtoms, selectedBonds);
+    const nextReport = buildChemicalPropertyReport(nextStats);
+
     this.state = {
       ...this.state,
       chemStats: nextStats,
+      report: nextReport,
     };
     this.notify();
   }
 
   public setReport(report: ChemicalPropertyReport | null): void {
     this.state = { ...this.state, report };
-    this.notify();
-  }
-
-  public setNmr(type: '1H' | '13C', result: NmrSpectrumResult | null): void {
-    if (type === '1H') {
-      this.state = { ...this.state, nmr1H: result };
-    } else {
-      this.state = { ...this.state, nmr13C: result };
-    }
     this.notify();
   }
 
@@ -126,7 +113,7 @@ class SpectroscopyManager {
       const targetBonds = selectedBonds ?? Array.from(documentStore.selectedBondIds);
       this.updateStats(targetMol, targetAtoms, targetBonds);
     } catch (e) {
-      console.error('Spectroscopy refreshAnalysis failed:', e);
+      console.error('StructureAnalysis refreshAnalysis failed:', e);
     } finally {
       this.state.isAnalyzing = false;
       this.notify();
@@ -134,16 +121,16 @@ class SpectroscopyManager {
   }
 }
 
-export const spectroscopyStore = new SpectroscopyManager();
+export const structureAnalysisStore = new StructureAnalysisManager();
 
-export function useSpectroscopyStore(): SpectroscopyState {
+export function useStructureAnalysisStore(): StructureAnalysisState {
   const [, setRev] = useState(0);
 
   useEffect(() => {
-    return spectroscopyStore.subscribe(() => {
+    return structureAnalysisStore.subscribe(() => {
       setRev(r => r + 1);
     });
   }, []);
 
-  return spectroscopyStore.state;
+  return structureAnalysisStore.state;
 }

@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { Activity, Play, Download, Copy, Check, FileCode2, Sliders } from 'lucide-react';
 import { useDocumentStore } from '@/store';
-import { useSpectroscopyStore } from '@plugins/spectroscopy/ui';
+import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
 
 export const DftMonitorPanel: React.FC = () => {
   const store = useDocumentStore();
-  const spec = useSpectroscopyStore();
+  const spec = useStructureAnalysisStore();
 
   const [engine, setEngine] = useState<'orca' | 'gaussian' | 'xyz'>('orca');
   const [method, setMethod] = useState('B3LYP');

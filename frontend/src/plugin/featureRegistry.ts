@@ -27,9 +27,21 @@ class FeatureRegistry {
   private panelComponents: Map<string, ComponentType<any>> = new Map();
   private toolbarComponents: Map<string, ComponentType<any>> = new Map();
   private modalComponents: Map<string, ComponentType<any>> = new Map();
+  private listeners = new Set<() => void>();
 
   constructor() {
     this.scanAndRegister();
+  }
+
+  public subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  private notify() {
+    for (const listener of this.listeners) {
+      listener();
+    }
   }
 
   private scanAndRegister() {
@@ -40,34 +52,34 @@ class FeatureRegistry {
     this.modalComponents.set('info_window', InfoWindowModal);
 
     for (const [, mod] of Object.entries(pluginUiModules)) {
-      this.registerPluginModule(mod);
+      this.registerPluginModuleInternal(mod);
     }
   }
 
-  public registerPluginModule(mod: FeatureModule) {
-    // 提取 views (Dockview / Sidebar 面板)
+  private registerPluginModuleInternal(mod: FeatureModule) {
     const views = mod.views || mod.default?.views;
     if (views) {
       for (const [id, comp] of Object.entries(views)) {
         this.panelComponents.set(id, comp);
       }
     }
-
-    // 提取 toolbars (浮动工具箱)
     const toolbars = mod.toolbars || mod.default?.toolbars;
     if (toolbars) {
       for (const [id, comp] of Object.entries(toolbars)) {
         this.toolbarComponents.set(id, comp);
       }
     }
-
-    // 提取 modals (业务弹窗)
     const modals = mod.modals || mod.default?.modals;
     if (modals) {
       for (const [id, comp] of Object.entries(modals)) {
         this.modalComponents.set(id, comp);
       }
     }
+  }
+
+  public registerPluginModule(mod: FeatureModule) {
+    this.registerPluginModuleInternal(mod);
+    this.notify();
   }
 
   public getPanel(id: string): ComponentType<any> | undefined {
@@ -108,26 +120,32 @@ class FeatureRegistry {
 
   public registerToolbar(id: string, comp: ComponentType<any>) {
     this.toolbarComponents.set(id, comp);
+    this.notify();
   }
 
   public unregisterToolbar(id: string) {
     this.toolbarComponents.delete(id);
+    this.notify();
   }
 
   public registerPanel(id: string, comp: ComponentType<any>) {
     this.panelComponents.set(id, comp);
+    this.notify();
   }
 
   public unregisterPanel(id: string) {
     this.panelComponents.delete(id);
+    this.notify();
   }
 
   public registerModal(id: string, comp: ComponentType<any>) {
     this.modalComponents.set(id, comp);
+    this.notify();
   }
 
   public unregisterModal(id: string) {
     this.modalComponents.delete(id);
+    this.notify();
   }
 }
 

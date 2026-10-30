@@ -256,6 +256,17 @@ export const TemplateLibraryToolbar: React.FC = () => {
               placeholder="搜索模板名称..."
               value={filterText}
               onChange={e => setFilterText(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Escape') {
+                  e.stopPropagation();
+                  if (filterText) {
+                    setFilterText('');
+                  } else {
+                    (e.target as HTMLElement).blur();
+                    store.resetToSelectTool();
+                  }
+                }
+              }}
               className="w-full bg-transparent text-[11px] text-slate-800 focus:outline-none placeholder:text-slate-400"
             />
             {filterText && (
@@ -306,6 +317,22 @@ export const TemplateLibraryToolbar: React.FC = () => {
             );
           })}
         </div>
+
+        {/* Ready to Stamp Active Prompt Banner */}
+        {store.activeTool === 'template' && store.activeTemplate && (
+          <div className="flex items-center justify-between px-2 py-1 bg-sky-50 border border-sky-200 rounded text-[10px] text-sky-800 animate-in fade-in">
+            <span className="truncate">
+              已就绪: <strong>{store.activeTemplate.name.split(' (')[0]}</strong> (点击画布置入 · 按 Esc 退出)
+            </span>
+            <button
+              onClick={() => store.resetToSelectTool()}
+              className="text-slate-400 hover:text-slate-600 px-1 font-bold"
+              title="取消并回到选择 (Esc)"
+            >
+              ×
+            </button>
+          </div>
+        )}
 
         {/* Templates Visual Image/SVG Gallery Grid */}
         <div className="grid grid-cols-3 gap-1.5 max-h-72 overflow-y-auto p-1 bg-slate-50/60 rounded-xl border border-slate-200/80 min-h-[140px] relative">

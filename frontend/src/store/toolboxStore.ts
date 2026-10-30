@@ -107,9 +107,7 @@ class ToolboxManager {
     try {
       const all = featureRegistry.getAllToolbars();
       for (const id of Object.keys(all)) {
-        if (id !== 'ai_copilot' && id !== 'chemdraw.plugin.ai_copilot') {
-          this.ensureToolbar(id);
-        }
+        this.ensureToolbar(id);
       }
     } catch {
       // ignore
@@ -121,9 +119,6 @@ class ToolboxManager {
     defaultTitle?: string,
     category: 'main' | 'standard' | 'other' | 'window' | 'plugin' = 'plugin'
   ): DockableToolbarConfig {
-    if (id === 'ai_copilot' || id === 'chemdraw.plugin.ai_copilot') {
-      return undefined as any;
-    }
     if (!this.toolbars[id]) {
       this.toolbars[id] = {
         id,
@@ -165,7 +160,6 @@ class ToolboxManager {
         try {
           const parsed = JSON.parse(tbRaw);
           for (const k in parsed) {
-            if (k === 'ai_copilot' || k === 'chemdraw.plugin.ai_copilot') continue;
             this.toolbars[k] = {
               ...(this.toolbars[k] || {
                 id: k,
@@ -183,13 +177,7 @@ class ToolboxManager {
         }
       }
 
-      delete this.toolbars['ai_copilot'];
-      delete this.toolbars['chemdraw.plugin.ai_copilot'];
-      if (this.dockOrder['floating']) {
-        this.dockOrder['floating'] = this.dockOrder['floating'].filter(
-          id => id !== 'ai_copilot' && id !== 'chemdraw.plugin.ai_copilot'
-        );
-      }
+
       if (this.toolbars['main']) {
         this.toolbars['main'].dock = this.chemToolsDock;
         this.toolbars['main'].pos = this.chemToolsPos;
@@ -395,9 +383,6 @@ class ToolboxManager {
   }
 
   public registerDynamicToolbar(config: DockableToolbarConfig) {
-    if (config.id === 'ai_copilot' || config.id === 'chemdraw.plugin.ai_copilot') {
-      return;
-    }
     if (!this.toolbars[config.id]) {
       this.toolbars[config.id] = config;
     } else {

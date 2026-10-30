@@ -1,16 +1,16 @@
-# 核磁波谱与化学计量学特性插件 (Spectroscopy & Stoichiometry Plugin)
+# 核磁共振波谱分析插件 (NMR Spectroscopy)
 
-本目录为垂直自包含功能切片，包含了分子核磁共振（¹H/¹³C-NMR）谱图计算、元素分析、化学计量与物理化学特性的全部前端 UI 与 Rust 原生算法。
+本插件为 ChemDraw-RS 提供了专业的有机分子核磁共振波谱模拟与谱线分析能力。
 
-## 目录结构
-- `manifest.json`: 声明本插件贡献的菜单项（预测氢谱、碳谱、化学计量分析、物理化学特性）及底部面板视图。
-- `Cargo.toml`: Wasm 编译配置，编译为 `chemdraw_plugin_spectroscopy.wasm`。
-- `src/lib.rs`: Rust 原生内核算法与 Wasm PDK 入口，包含峰位预测、积分计算与化学计量学推导。
-- `ui/NmrPanel.tsx`: 谱图前端可视化面板，支持 1H/13C 切换、交互棒状图、峰位与裂分列表。
-- `ui/index.ts`: 导出视图组件给宿主动态加载。
+## 功能特性
 
-## 贡献命令
-- `spec.predict_1h_nmr`: 计算当前分子的 1H-NMR 核磁共振氢谱并输出峰位
-- `spec.predict_13c_nmr`: 计算当前分子的 13C-NMR 碳谱位移
-- `spec.stoichiometry`: 投料比与理论产率计算
-- `spec.properties`: 单同位素精确质量、分子式与元素分析报表
+1. **¹H-NMR 与 ¹³C-NMR 预测模拟**:
+   - 自动解析当前绘制分子中含氢/含碳原子环境；
+   - 模拟高场/低场化学位移 (ppm)、峰强度 (Intensity) 与自旋裂分多重峰 (s, d, t, q, m)。
+
+2. **交互式波谱渲染**:
+   - 底部面板动态高精度渲染谱线走势；
+   - 鼠标悬浮查看指定峰位 ppm 与基团归属 (Assignment)。
+
+3. **溶剂峰与内标标定**:
+   - 默认集成 CDCl3 常用氘代溶剂标定参考点。
