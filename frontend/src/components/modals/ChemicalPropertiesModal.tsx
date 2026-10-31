@@ -1,6 +1,7 @@
 import { useTranslation, t } from '../../i18n';
 import React, { useState, useEffect, useMemo } from 'react';
 import { documentStore } from '../../store/documentStore';
+import { notificationService } from '../../services/notificationService';
 import { computeFallbackChemStats } from '@plugins/structure_analysis/ui';
 import { Activity, Download, FileDown, X, Copy, Check } from 'lucide-react';
 
@@ -119,10 +120,9 @@ Henry's Law Constant (-log KH): ${props.henrysLaw}
     a.click();
     URL.revokeObjectURL(url);
 
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: { message: t('props.exported', 'ChemProp Report.txt exported successfully'), type: 'success' },
-      })
+    notificationService.success(
+      t('props.exported', 'ChemProp Report.txt exported successfully'),
+      { source: 'Analysis' }
     );
   };
 
@@ -130,10 +130,9 @@ Henry's Law Constant (-log KH): ${props.henrysLaw}
     await navigator.clipboard.writeText(generateReportText());
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: { message: t('props.copied', 'Chemical properties report copied to clipboard'), type: 'success' },
-      })
+    notificationService.success(
+      t('props.copied', 'Chemical properties report copied to clipboard'),
+      { source: 'Analysis' }
     );
   };
 
@@ -156,10 +155,9 @@ Henry's Law Constant (-log KH): ${props.henrysLaw}
       alignment: 'left',
     });
 
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: { message: t('props.pasted', 'Pasted chemical properties summary to canvas'), type: 'success' },
-      })
+    notificationService.success(
+      t('props.pasted', 'Pasted chemical properties summary to canvas'),
+      { source: 'Analysis' }
     );
     setIsOpen(false);
   };

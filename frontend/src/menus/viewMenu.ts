@@ -2,7 +2,7 @@ import type { MenuSlotContribution } from './types';
 import { documentStore } from '../store/documentStore';
 
 export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
-  // Guides & Rulers Submenu
+  // 1. Guides & Rulers Submenu (辅助线与标尺)
   {
     slot: 'View',
     path: ['Guides & Rulers'],
@@ -67,7 +67,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     order: 7,
   },
 
-  // Zoom Submenu
+  // 2. Zoom Submenu (视口缩放)
   {
     slot: 'View',
     path: ['Zoom'],
@@ -188,43 +188,14 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     },
   },
 
-  // View Features
-  {
-    slot: 'View',
-    id: 'view_sep_panels',
-    label: '',
-    type: 'separator',
-    order: 30,
-  },
-  {
-    slot: 'View',
-    id: 'view.toggle_splitter',
-    commandId: 'view.toggle_splitter',
-    label: 'Toggle Splitter View',
-    order: 31,
-    action: () => {
-      window.dispatchEvent(new CustomEvent('chemdraw-toggle-splitter'));
-    },
-  },
-  {
-    slot: 'View',
-    id: 'view.toggle_warnings',
-    commandId: 'view.toggle_warnings',
-    label: 'Highlight Chemical Valence Warnings',
-    order: 32,
-    action: () => {
-      window.dispatchEvent(new CustomEvent('chemdraw-toggle-warnings'));
-    },
-  },
-
-  // Windows Submenu
+  // 3. Windows Submenu (分析与视窗)
   {
     slot: 'View',
     path: ['Windows'],
     id: 'view.analysis_window',
     commandId: 'view.analysis_window',
     label: '🔬 Structure Analysis Window...',
-    order: 40,
+    order: 1,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-analysis-window'));
     },
@@ -235,7 +206,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     id: 'view.properties_window',
     commandId: 'view.properties_window',
     label: '📊 Chemical Properties Window...',
-    order: 41,
+    order: 2,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-chemical-properties'));
     },
@@ -246,7 +217,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     id: 'view.info_window',
     commandId: 'view.info_window',
     label: '📐 Geometry & Info Window...',
-    order: 42,
+    order: 3,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-info-window'));
     },
@@ -257,7 +228,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     id: 'view.periodic_table',
     commandId: 'view.periodic_table',
     label: '⚛️ Periodic Table of Elements...',
-    order: 43,
+    order: 4,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-periodic-table'));
     },
@@ -268,7 +239,7 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     id: 'view.open_font_manager',
     commandId: 'view.open_font_manager',
     label: '🔤 Font Manager...',
-    order: 44,
+    order: 5,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-font-manager'));
     },
@@ -279,9 +250,22 @@ export const VIEW_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     id: 'view.open_color_manager',
     commandId: 'view.open_color_manager',
     label: '🎨 Color Palette & Themes...',
-    order: 45,
+    order: 6,
     action: () => {
       window.dispatchEvent(new CustomEvent('chemdraw-open-color-manager'));
     },
-  }
+  },
+
+  // 5. Split View (分屏视图)
+  {
+    slot: 'View',
+    path: ['Split View'],
+    id: 'view.toggle_splitter',
+    commandId: 'view.toggle_splitter',
+    label: 'Toggle Splitter View',
+    order: 1,
+    action: () => {
+      window.dispatchEvent(new CustomEvent('chemdraw-toggle-splitter'));
+    },
+  },
 ];

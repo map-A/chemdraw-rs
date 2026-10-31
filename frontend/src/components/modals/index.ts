@@ -7,3 +7,7 @@ export * from './AnalysisWindowModal';
 export * from './ChemicalPropertiesModal';
 export * from './InfoWindowModal';
 export * from './PluginManagerModal';
+export * from './RotateModal';
+export * from './ScaleModal';
+export * from './FixedParametersModal';
+

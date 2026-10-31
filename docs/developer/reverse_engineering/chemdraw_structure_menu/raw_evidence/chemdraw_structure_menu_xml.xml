@@ -1,251 +1,41 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ChemDrawStructureMenuSet xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" source="/Applications/ChemDraw.app/Contents/Resources/SpecialPurpose/GUI/Common/XML/Menus/Menus.xml" appVersion="26.0.0.6599">
-  <Menus>
-    <ns0:Menu uniqueID="StructureMenuID">
-      <ns0:Title localizationName="MenuTitle_Structure">Structure</ns0:Title>
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_AtomProperties" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_BondProperties" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_BracketProperties" />
-      <ns0:TextMenuItem isSeparator="true" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_CheckStructure" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_CleanUpStructure" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_CleanUpReaction" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Structure_AugmentedCleanupReaction" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_CleanUpSequence" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_2DTo3D" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_ExpandLabel" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_ContractLabel" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_ExpandGenericStructure" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_ExpandGenericStructureToSD" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_ToggleKekulization" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_ToggleHydrogenDisplay" />
-      <ns0:TextMenuItem isSeparator="true" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_AddMultiCenterAttachment" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_AddVariableAttachment" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_RLogicQuery" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Structure_Add3DProperties" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Structure_EnhancedStereochemistry" />
-      <ns0:TextMenuItem isSeparator="true" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_MapReactionAtoms" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_ClearReactionMap" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_AnalyzeStoichiometry" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_AutoNumberReaction" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_AutoNumberReactionClear" />
-      <ns0:TextMenuItem isSeparator="true" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Predict1HNMR" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Predict13CNMR" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_MakeSpectrumStructureAssignment" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_ClearSpectrumStructureAssignment" />
-      <ns0:TextMenuItem isSeparator="true" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_AddStructToDictionary" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_DefineNickname" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_ConvertNameToStructure" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_ConvertStructureToName" />
-    </ns0:Menu>
-    <ns0:Menu uniqueID="Add3DPropertyMenuID">
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Angle" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Dihedral" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Distance" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Line" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Plane" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_ExclusionSphere" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Normal" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Point" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_Add3DProperty_Centroid" />
-    </ns0:Menu>
-    <ns0:Menu uniqueID="EnhancedStereochemistryMenuID">
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_EnhancedStereochemistry_ClearAll" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_EnhancedStereochemistry_MarkAsAbsolute" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_EnhancedStereochemistry_CreateOrGroup" />
-      <ns0:TextMenuItem sharedMenuItem="MenuItem_EnhancedStereochemistry_CreateAndGroup" />
-    </ns0:Menu>
-  </Menus>
-  <SharedMenuItems>
-    <ns0:TextMenuItem uniqueID="MenuItem_AtomProperties">
-      <ns0:Title localizationName="MenuItem_Structure_AtomProperties">Atom Properties...</ns0:Title>
-      <ns0:Command command="showAtomPropertiesDialog" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_BondProperties">
-      <ns0:Title localizationName="MenuItem_Structure_BondProperties">Bond Properties...</ns0:Title>
-      <ns0:Command command="showBondPropertiesDialog" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_BracketProperties">
-      <ns0:Title localizationName="MenuItem_Structure_BracketProperties">Bracket Properties...</ns0:Title>
-      <ns0:Command command="showBracketPropertiesDialog" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_CheckStructure">
-      <ns0:Title localizationName="MenuItem_Structure_CheckStructure">Chec&amp;k Structure</ns0:Title>
-      <ns0:Command command="checkStructure" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_CleanUpStructure">
-      <ns0:Title localizationName="MenuItem_Structure_CleanUpStructure">C&amp;lean Up Structure</ns0:Title>
-      <ns0:Command command="cleanStructure" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_CleanUpReaction">
-      <ns0:Title localizationName="MenuItem_Structure_CleanupReaction">Clean Up &amp;Reaction</ns0:Title>
-      <ns0:Command command="cleanReaction" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_AugmentedCleanUpReaction">
-      <ns0:Title localizationName="MenuItem_Structure_AugmentedCleanupReaction">Augmented Clean Up Reaction</ns0:Title>
-      <ns0:Command command="augmentedCleanReaction" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_CleanUpSequence">
-      <ns0:Title localizationName="MenuItem_Structure_CleanupSequence">Clean Up &amp;Biopolymer</ns0:Title>
-      <ns0:Command command="cleanSequence" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_2DTo3D">
-      <ns0:Title localizationName="MenuItem_Structure_2DTo3D">3&amp;D Clean Up</ns0:Title>
-      <ns0:Command command="2DTo3D" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_ExpandLabel">
-      <ns0:Title localizationName="MenuItem_Structure_ExpandLabel">&amp;Expand Label</ns0:Title>
-      <ns0:Command command="expandLabel" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_ContractLabel">
-      <ns0:Title localizationName="MenuItem_Structure_ContractLabel">Cont&amp;ract Label</ns0:Title>
-      <ns0:Command command="contractLabel" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_ExpandGenericStructure">
-      <ns0:Title localizationName="MenuItem_Structure_ExpandGenericStructure">E&amp;xpand Generic Structure</ns0:Title>
-      <ns0:Command command="expandGenericStructure" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_ExpandGenericStructureToSD">
-      <ns0:Title localizationName="MenuItem_Structure_ExpandGenericStructureToSD">Expand Generic Structure to SDF...</ns0:Title>
-      <ns0:Command command="expandGenericStructureToSD" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_ToggleKekulization">
-      <ns0:Title localizationName="MenuItem_Structure_ToggleKekulization">Toggle Aromatic Display</ns0:Title>
-      <ns0:Command command="toggleKekulization" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_ToggleHydrogenDisplay">
-      <ns0:Title localizationName="MenuItem_Structure_ToggleHydrogenDisplay">Toggle Hydrogen Display</ns0:Title>
-      <ns0:Command command="toggleHydrogenDisplay" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_ToggleStructurePerspective">
-      <ns0:Title localizationName="MenuItem_Structure_TogglePerspective">Structure Perspective</ns0:Title>
-      <ns0:Command command="toggleStructurePerspective" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_AddMultiCenterAttachment">
-      <ns0:Title localizationName="MenuItem_Structure_AddMultiCenterAttachment">Add &amp;Multi-Center Attachment</ns0:Title>
-      <ns0:Command command="addMultiCenterAttachment" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_AddVariableAttachment">
-      <ns0:Title localizationName="MenuItem_Structure_AddVariableAttachment">Add &amp;Variable Attachment</ns0:Title>
-      <ns0:Command command="addVariableAttachment" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_RLogicQuery">
-      <ns0:Title localizationName="MenuItem_Structure_RLogicQuery">R-Lo&amp;gic Query...</ns0:Title>
-      <ns0:Command command="showRLogicQueryDialog" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_Structure_Add3DProperties" subMenuID="Add3DPropertyMenuID">
-      <ns0:Title localizationName="MenuItem_Structure_Add3DProperty">Add &amp;3D Property</ns0:Title>
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_Structure_EnhancedStereochemistry" subMenuID="EnhancedStereochemistryMenuID">
-      <ns0:Title localizationName="MenuItem_Structure_EnhancedStereochemistry">En&amp;hanced Stereochemistry</ns0:Title>
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_Add3DProperty_Angle">
-      <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Angle">Angle</ns0:Title>
-      <ns0:Command command="add3DProperty_Angle" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_Add3DProperty_Dihedral">
-      <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Dihedral">Dihedral</ns0:Title>
-      <ns0:Command command="add3DProperty_Dihedral" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_Add3DProperty_Distance">
-      <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Distance">Distance</ns0:Title>
-      <ns0:Command command="add3DProperty_Distance" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_Add3DProperty_Line">
-      <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Line">Line</ns0:Title>
-      <ns0:Command command="add3DProperty_Line" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_Add3DProperty_Plane">
-      <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Plane">Plane</ns0:Title>
-      <ns0:Command command="add3DProperty_Plane" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_Add3DProperty_ExclusionSphere">
-      <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_ExclusionSphere">Exclusion Sphere</ns0:Title>
-      <ns0:Command command="add3DProperty_ExclusionSphere" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_Add3DProperty_Normal">
-      <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Normal">Normal</ns0:Title>
-      <ns0:Command command="add3DProperty_Normal" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_Add3DProperty_Point">
-      <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Point">Point</ns0:Title>
-      <ns0:Command command="add3DProperty_Point" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_Add3DProperty_Centroid">
-      <ns0:Title localizationName="MenuItem_Structure_Add3DProperty_Centroid">Centroid</ns0:Title>
-      <ns0:Command command="add3DProperty_Centroid" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_EnhancedStereochemistry_ClearAll">
-      <ns0:Title localizationName="MenuItem_Structure_EnhancedStereochemistry_Clear_All">&amp;Clear All</ns0:Title>
-      <ns0:Command command="changeEnhancedStereochemistry_ClearAll" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_EnhancedStereochemistry_MarkAsAbsolute">
-      <ns0:Title localizationName="MenuItem_Structure_EnhancedStereochemistry_MarkAsAbsolute">Mark as A&amp;bsolute</ns0:Title>
-      <ns0:Command command="changeEnhancedStereochemistry_MarkAsAbsolute" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_EnhancedStereochemistry_CreateOrGroup">
-      <ns0:Title localizationName="MenuItem_Structure_EnhancedStereochemistry_CreatOrGroup">Create &amp;Or Group</ns0:Title>
-      <ns0:Command command="changeEnhancedStereochemistry_CreateOrGroup" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_EnhancedStereochemistry_CreateAndGroup">
-      <ns0:Title localizationName="MenuItem_EnhancedStereochemistry_CreateAndGroup">Create &amp;And Group</ns0:Title>
-      <ns0:Command command="changeEnhancedStereochemistry_CreateAndGroup" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_MapReactionAtoms">
-      <ns0:Title localizationName="MenuItem_Structure_MapReactionAtoms">Ma&amp;p Reaction Atoms</ns0:Title>
-      <ns0:Command command="mapReactionAtoms" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_ClearReactionMap">
-      <ns0:Title localizationName="MenuItem_Structure_ClearReactionMap">Clear React&amp;ion Map</ns0:Title>
-      <ns0:Command command="clearReactionMap" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_AnalyzeStoichiometry">
-      <ns0:Title localizationName="MenuItem_Structure_AnalyzeStoichiometry">Analyze S&amp;toichiometry</ns0:Title>
-      <ns0:Command command="analyzeStoichiometry" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_AutoNumberReaction">
-      <ns0:Title localizationName="MenuItem_Structure_AutoNumberReaction">Autonumber Reaction</ns0:Title>
-      <ns0:Command command="autoNumberReaction" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_AutoNumberReactionClear">
-      <ns0:Title localizationName="MenuItem_Structure_AutoNumberReactionClear">Clear Reaction Numbers</ns0:Title>
-      <ns0:Command command="autoNumberReactionClear" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_Predict1HNMR">
-      <ns0:Title localizationName="MenuItem_Structure_Predict1HNMR">Predict ¹H-NMR Shifts</ns0:Title>
-      <ns0:Command command="predict1H_NMR_Shifts" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_Predict13CNMR">
-      <ns0:Title localizationName="MenuItem_Structure_Predict13CNMR">Predict ¹³C-NMR Shifts</ns0:Title>
-      <ns0:Command command="predict13C_NMR_Shifts" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_MakeSpectrumStructureAssignment">
-      <ns0:Title localizationName="MenuItem_Structure_MakeSpectrumStructureAssignment">Make Spectrum-Structure &amp;Assignment</ns0:Title>
-      <ns0:Command command="makeSpectrumStructureAssignment" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_ClearSpectrumStructureAssignment">
-      <ns0:Title localizationName="MenuItem_Structure_ClearSpectrumStructureAssignment">Clear Spectrum-Structure &amp;Assignment</ns0:Title>
-      <ns0:Command command="clearSpectrumStructureAssignment" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_AddStructToDictionary">
-      <ns0:Title localizationName="MenuItem_Structure_AddNamedStructure">Add Structure to Dictionary...</ns0:Title>
-      <ns0:Command command="addStructToDictionary" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_DefineNickname">
-      <ns0:Title localizationName="MenuItem_Structure_DefineNickname">Define &amp;Nickname...</ns0:Title>
-      <ns0:Command command="showDefineNicknameDialog" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_ConvertNameToStructure">
-      <ns0:Title localizationName="MenuItem_Structure_ConvertNameToStructure">&amp;Convert Name to Structure</ns0:Title>
-      <ns0:Command command="convertNameToStructure" />
-    </ns0:TextMenuItem>
-    <ns0:TextMenuItem uniqueID="MenuItem_ConvertStructureToName">
-      <ns0:Title localizationName="MenuItem_Structure_ConvertStructureToName">Convert &amp;Structure to Name</ns0:Title>
-      <ns0:Command command="convertStructureToName" />
-    </ns0:TextMenuItem>
-  </SharedMenuItems>
-</ChemDrawStructureMenuSet>
+<Menu uniqueID="StructureMenuID">
+        <Title localizationName="MenuTitle_Structure">Structure</Title>
+        <TextMenuItem sharedMenuItem="MenuItem_AtomProperties"/>
+        <TextMenuItem sharedMenuItem="MenuItem_BondProperties"/>
+        <TextMenuItem sharedMenuItem="MenuItem_BracketProperties"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_CheckStructure"/>
+        <TextMenuItem sharedMenuItem="MenuItem_CleanUpStructure"/>
+        <TextMenuItem sharedMenuItem="MenuItem_CleanUpReaction"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Structure_AugmentedCleanupReaction"/>
+        <TextMenuItem sharedMenuItem="MenuItem_CleanUpSequence"/>
+        <TextMenuItem sharedMenuItem="MenuItem_2DTo3D"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ExpandLabel"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ContractLabel"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ExpandGenericStructure"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ExpandGenericStructureToSD"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ToggleKekulization"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ToggleHydrogenDisplay"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AddMultiCenterAttachment"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AddVariableAttachment"/>
+        <TextMenuItem sharedMenuItem="MenuItem_RLogicQuery"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Structure_Add3DProperties"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Structure_EnhancedStereochemistry"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_MapReactionAtoms"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ClearReactionMap"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AnalyzeStoichiometry"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AutoNumberReaction"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AutoNumberReactionClear"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Predict1HNMR"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Predict13CNMR"/>
+        <TextMenuItem sharedMenuItem="MenuItem_MakeSpectrumStructureAssignment"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ClearSpectrumStructureAssignment"/>
+        <TextMenuItem isSeparator="true"/>
+		<TextMenuItem sharedMenuItem="MenuItem_AddStructToDictionary"/>
+        <TextMenuItem sharedMenuItem="MenuItem_DefineNickname"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ConvertNameToStructure"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ConvertStructureToName"/>		
+    </Menu>

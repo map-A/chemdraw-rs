@@ -12,6 +12,11 @@ import { HelpCenterModal } from './components/modals/HelpCenterModal';
 import { AboutModal } from './components/modals/AboutModal';
 import { ShortcutsModal } from './components/modals/ShortcutsModal';
 import { PluginManagerModal } from './components/modals/PluginManagerModal';
+import { RotateModal } from './components/modals/RotateModal';
+import { ScaleModal } from './components/modals/ScaleModal';
+import { FixedParametersModal } from './components/modals/FixedParametersModal';
+import { NotificationToaster } from './components/notifications/NotificationToaster';
+import { NotificationCenter } from './components/notifications/NotificationCenter';
 import { useNativeMenuBridge } from './plugin/nativeMenuBridge';
 import { useToolboxStore, type ActivityTab } from './store/toolboxStore';
 import { documentStore } from './store';
@@ -163,6 +168,9 @@ export function App() {
       <AboutModal />
       <ShortcutsModal />
       <PluginManagerModal />
+      <RotateModal />
+      <ScaleModal />
+      <FixedParametersModal />
 
       {/* Dynamically Loaded Feature Plugin Modals */}
       {Object.entries(featureRegistry.getAllModals()).map(([key, ModalComp]) => (
@@ -205,6 +213,10 @@ export function App() {
           }
         />
       )}
+
+      {/* Global Notifications: Floating Toaster & Notification Center */}
+      <NotificationToaster />
+      <NotificationCenter />
     </div>
   );
 }

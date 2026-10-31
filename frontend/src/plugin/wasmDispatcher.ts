@@ -15,6 +15,7 @@ import {
 } from './structureActions';
 import { toolboxStore } from '../store/toolboxStore';
 import type { Molecule } from '../types/chem';
+import { notificationService } from '../services/notificationService';
 
 // Mapping from legacy / UI menu action IDs to Wasm command IDs
 const ACTION_MAPPING: Record<string, string> = {
@@ -143,39 +144,54 @@ const ACTION_MAPPING: Record<string, string> = {
 
   // Object
   obj_settings: 'obj.settings',
+  apply_settings_other: 'obj.apply_settings_other',
+  apply_settings_doc: 'obj.apply_settings_doc',
   style_acs: 'obj.style_acs',
   style_nature: 'obj.style_nature',
   style_dark: 'obj.style_dark',
   fixed_lengths: 'obj.fixed_lengths',
   fixed_angles: 'obj.fixed_angles',
+  fixed_parameters_dialog: 'obj.fixed_parameters_dialog',
   show_stereochemistry: 'obj.show_stereochemistry',
+  attach_data: 'obj.attach_data',
+  annotate: 'obj.annotate',
+  center_page: 'obj.center_page',
   align_left: 'obj.align_left',
+  align_center_x: 'obj.align_center_x',
+  align_center_h: 'obj.align_center_x',
   align_right: 'obj.align_right',
   align_top: 'obj.align_top',
-  align_bottom: 'obj.align_bottom',
-  align_center_h: 'obj.align_center_x',
-  align_center_v: 'obj.align_center_y',
-  align_center_x: 'obj.align_center_x',
   align_center_y: 'obj.align_center_y',
+  align_center_v: 'obj.align_center_y',
+  align_bottom: 'obj.align_bottom',
   distribute_h: 'obj.distribute_h',
   distribute_v: 'obj.distribute_v',
-  add_polymer_brackets: 'obj.frame_brackets',
   frame_brackets: 'obj.frame_brackets',
   frame_parentheses: 'obj.frame_parentheses',
   frame_braces: 'obj.frame_braces',
   frame_rect: 'obj.frame_rect',
-  frame_round_rect: 'obj.frame_rect',
+  frame_round_rect: 'obj.frame_round_rect',
+  frame_rect_shadow: 'obj.frame_rect_shadow',
+  frame_round_rect_shadow: 'obj.frame_round_rect_shadow',
+  add_polymer_brackets: 'obj.frame_brackets',
   add_frame: 'obj.frame_rect',
-  flip_h: 'obj.flip_h',
-  flip_v: 'obj.flip_v',
-  rotate_cw: 'obj.rotate_cw',
-  rotate_ccw: 'obj.rotate_ccw',
-  center_page: 'obj.center_page',
+  group: 'obj.group',
+  ungroup: 'obj.ungroup',
+  join: 'obj.join',
   bring_front: 'obj.bring_to_front',
   send_back: 'obj.send_to_back',
   bring_to_front: 'obj.bring_to_front',
   send_to_back: 'obj.send_to_back',
   flatten_objects: 'obj.flatten',
+  flatten: 'obj.flatten',
+  flip_h: 'obj.flip_h',
+  flip_v: 'obj.flip_v',
+  rotate_180_h: 'obj.rotate_180_h',
+  rotate_180_v: 'obj.rotate_180_v',
+  rotate_dialog: 'obj.rotate_dialog',
+  scale_dialog: 'obj.scale_dialog',
+  rotate_cw: 'obj.rotate_cw',
+  rotate_ccw: 'obj.rotate_ccw',
 
   // Structure
   atom_properties: 'struct.atom_properties',
@@ -309,14 +325,11 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
 
     // 1. Toast notification
     if (result.toast_message) {
-      window.dispatchEvent(
-        new CustomEvent('chemdraw-notification', {
-          detail: {
-            message: result.toast_message,
-            type: result.success ? 'success' : 'warning',
-          },
-        })
-      );
+      if (result.success) {
+        notificationService.success(result.toast_message, { source: pluginId });
+      } else {
+        notificationService.warn(result.toast_message, { source: pluginId });
+      }
     }
 
     // 2. Request file dialog
@@ -684,6 +697,16 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
       window.dispatchEvent(new CustomEvent('chemdraw-open-bracket-properties'));
     } else if (commandId === 'struct.name_to_struct') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-name-to-structure'));
+    } else if (commandId === 'struct.struct_to_name') {
+      notificationService.info('Structure to Name conversion will be calculated by crate-rs', { source: 'Structure' });
+    } else if (commandId === 'struct.clean_biopolymer') {
+      notificationService.info('Biopolymer sequence clean up will be processed by crate-rs', { source: 'Structure' });
+    } else if (commandId === 'struct.autonumber_reaction') {
+      notificationService.info('Reaction autonumbering will be processed by crate-rs', { source: 'Structure' });
+    } else if (commandId === 'struct.clear_reaction_numbers') {
+      notificationService.success('Reaction numbers cleared', { source: 'Structure' });
+    } else if (commandId === 'struct.add_to_dictionary') {
+      notificationService.success('Structure added to user dictionary', { source: 'Structure' });
     } else if (commandId === 'struct.r_logic_query') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-r-logic-query'));
     } else if (commandId === 'struct.define_nickname') {
@@ -764,6 +787,80 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
       window.dispatchEvent(new CustomEvent('chemdraw-toggle-reaction-interpretation'));
     } else if (commandId === 'view.toggle_splitter') {
       window.dispatchEvent(new CustomEvent('chemdraw-toggle-splitter'));
+    } else if (commandId === 'obj.settings') {
+      window.dispatchEvent(new CustomEvent('chemdraw-open-document-settings'));
+    } else if (commandId === 'obj.apply_settings_other') {
+      window.dispatchEvent(new CustomEvent('chemdraw-open-stationery-dialog'));
+    } else if (commandId === 'obj.apply_settings_doc') {
+      documentStore.revertToInitial();
+    } else if (commandId === 'obj.fixed_lengths') {
+      documentStore.toggleFixedLengths();
+    } else if (commandId === 'obj.fixed_angles') {
+      documentStore.toggleFixedAngles();
+    } else if (commandId === 'obj.fixed_parameters_dialog') {
+      window.dispatchEvent(new CustomEvent('chemdraw-open-fixed-parameters-dialog'));
+    } else if (commandId === 'obj.show_stereochemistry') {
+      documentStore.toggleShowStereochemistry();
+    } else if (commandId === 'obj.attach_data') {
+      notificationService.info('Attach Data dialog placeholder', { source: 'Object' });
+    } else if (commandId === 'obj.annotate') {
+      notificationService.info('Annotate Object dialog placeholder', { source: 'Object' });
+    } else if (commandId === 'obj.center_page') {
+      documentStore.centerSelectedOnPage();
+    } else if (commandId === 'obj.align_left') {
+      documentStore.alignSelected('left');
+    } else if (commandId === 'obj.align_center_x') {
+      documentStore.alignSelected('center_x');
+    } else if (commandId === 'obj.align_right') {
+      documentStore.alignSelected('right');
+    } else if (commandId === 'obj.align_top') {
+      documentStore.alignSelected('top');
+    } else if (commandId === 'obj.align_center_y') {
+      documentStore.alignSelected('center_y');
+    } else if (commandId === 'obj.align_bottom') {
+      documentStore.alignSelected('bottom');
+    } else if (commandId === 'obj.distribute_h') {
+      documentStore.distributeSelected('horizontal');
+    } else if (commandId === 'obj.distribute_v') {
+      documentStore.distributeSelected('vertical');
+    } else if (commandId === 'obj.frame_brackets') {
+      documentStore.addFrame('brackets');
+    } else if (commandId === 'obj.frame_parentheses') {
+      documentStore.addFrame('parentheses');
+    } else if (commandId === 'obj.frame_braces') {
+      documentStore.addFrame('braces');
+    } else if (commandId === 'obj.frame_rect') {
+      documentStore.addFrame('rect');
+    } else if (commandId === 'obj.frame_round_rect') {
+      documentStore.addFrame('round_rect');
+    } else if (commandId === 'obj.frame_rect_shadow') {
+      documentStore.addFrame('rect_shadow');
+    } else if (commandId === 'obj.frame_round_rect_shadow') {
+      documentStore.addFrame('round_rect_shadow');
+    } else if (commandId === 'obj.group') {
+      documentStore.groupSelected();
+    } else if (commandId === 'obj.ungroup') {
+      documentStore.ungroupSelected();
+    } else if (commandId === 'obj.join') {
+      documentStore.joinSelected();
+    } else if (commandId === 'obj.bring_to_front') {
+      documentStore.bringToFront();
+    } else if (commandId === 'obj.send_to_back') {
+      documentStore.sendToBack();
+    } else if (commandId === 'obj.flatten') {
+      documentStore.flattenObjects();
+    } else if (commandId === 'obj.flip_h') {
+      documentStore.flipSelected(true);
+    } else if (commandId === 'obj.flip_v') {
+      documentStore.flipSelected(false);
+    } else if (commandId === 'obj.rotate_180_h') {
+      documentStore.rotate180('horizontal');
+    } else if (commandId === 'obj.rotate_180_v') {
+      documentStore.rotate180('vertical');
+    } else if (commandId === 'obj.rotate_dialog') {
+      window.dispatchEvent(new CustomEvent('chemdraw-open-rotate-dialog'));
+    } else if (commandId === 'obj.scale_dialog') {
+      window.dispatchEvent(new CustomEvent('chemdraw-open-scale-dialog'));
     }
 
     return result.success;

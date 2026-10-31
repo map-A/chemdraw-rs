@@ -2,6 +2,7 @@ import { t } from '../i18n';
 import type { Molecule } from '../types/chem';
 import { dispatchWasmPluginCommand } from '../api/modules/wasm_plugins';
 import { documentStore } from '../store/documentStore';
+import { notificationService } from '../services/notificationService';
 
 /**
  * ChemDraw-RS Host Plugin SDK
@@ -37,10 +38,9 @@ export async function stampSmiles(
     documentStore.stampMolecule(incoming, center, label);
   } catch (e) {
     console.error('stampSmiles failed:', e);
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: { message: t('msg.failed_parse_smiles', 'Failed to parse SMILES: {smiles}', { smiles }), type: 'error' },
-      })
+    notificationService.error(
+      t('msg.failed_parse_smiles', 'Failed to parse SMILES: {smiles}', { smiles }),
+      { source: 'SMILES' }
     );
   }
 }
@@ -66,6 +66,7 @@ export interface ChemdrawPluginSdk {
   smilesToMolecule: typeof smilesToMolecule;
   pasteSmiles: typeof pasteSmiles;
   importSmiles: typeof importSmiles;
+  notification: typeof notificationService;
 }
 
 export const chemdrawSdk: ChemdrawPluginSdk = {
@@ -73,6 +74,7 @@ export const chemdrawSdk: ChemdrawPluginSdk = {
   smilesToMolecule,
   pasteSmiles,
   importSmiles,
+  notification: notificationService,
 };
 
 if (typeof window !== 'undefined') {

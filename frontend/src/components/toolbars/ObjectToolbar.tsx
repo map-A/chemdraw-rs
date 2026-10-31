@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from '@/i18n';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
+import { notificationService } from '@/services/notificationService';
 import {
   Merge,
   AlignLeft,
@@ -57,18 +58,16 @@ export const ObjectToolbar: React.FC = () => {
   };
 
   const handleGroup = () => {
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: { message: t('msg.grouped_selection', 'Grouped selection ({count} atoms, ⌘G)', { count: selectedAtomsCount }), type: 'info' },
-      })
+    notificationService.info(
+      t('msg.grouped_selection', 'Grouped selection ({count} atoms, ⌘G)', { count: selectedAtomsCount }),
+      { source: 'Object' }
     );
   };
 
   const handleUngroup = () => {
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: { message: t('msg.ungrouped', 'Ungrouped (⇧⌘G)'), type: 'info' },
-      })
+    notificationService.info(
+      t('msg.ungrouped', 'Ungrouped (⇧⌘G)'),
+      { source: 'Object' }
     );
   };
 

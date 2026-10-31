@@ -69,10 +69,30 @@ class MenuRegistry {
     }
   }
 
+  private prevMenuFingerprint: string = '';
+
   public async syncNativeMenuTree(): Promise<void> {
     if (isTauri) {
       try {
         const tree = this.getMenuTree();
+        // Compute structural and label fingerprint (excluding rapid UI states)
+        const computeFingerprint = (nodes: MenuItemNode[]): string => {
+          return nodes
+            .map(
+              (n) =>
+                `${n.id}:${n.label}:${n.checked ? '1' : '0'}:${n.disabled ? '1' : '0'}:[${
+                  n.children ? computeFingerprint(n.children) : ''
+                }]`
+            )
+            .join(';');
+        };
+
+        const fingerprint = computeFingerprint(tree);
+        if (fingerprint === this.prevMenuFingerprint) {
+          return;
+        }
+        this.prevMenuFingerprint = fingerprint;
+
         await syncNativeMenu(tree);
       } catch (err) {
         console.warn('[MenuRegistry] Failed to sync native menu tree:', err);
@@ -124,12 +144,58 @@ class MenuRegistry {
 
     // Dynamic translation for submenu path segment names
     const localizeSubmenuSegment = (seg: string): string => {
+      if (seg.startsWith('menu.submenu.')) {
+        return t(seg, seg);
+      }
       const segKey = `menu.submenu.${seg.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
       return t(segKey, seg);
     };
 
+    // Predefined order for View top submenus to guarantee the exact requested architecture:
+    // 1. Guides & Rulers (辅助线与标尺) -> 10
+    // 2. Zoom (视口缩放) -> 20
+    // 3. Windows (分析与视窗) -> 30
+    // 4. Toolbars (工具栏) -> 40
+    // 5. Split View (分屏视图) -> 50
+    const SUBMENU_ORDER_MAP: Record<string, number> = {
+      'View.Guides & Rulers': 10,
+      'View.辅助线与标尺': 10,
+      'View.Zoom': 20,
+      'View.视口缩放': 20,
+      'View.Windows': 30,
+      'View.分析与视窗 (Windows)': 30,
+      'View.辅助分析视窗 (Windows)': 30,
+      'View.颜色与样式 (Colors & Styles)': 35,
+      'View.Toolbars': 40,
+      'View.工具栏 (Toolbars)': 40,
+      'View.Split View': 50,
+      'View.分屏视图': 50,
+    };
+
+    // Canonical path mapper for plugins contributing to View windows & toolbars
+    const normalizeMenuPath = (path: string[]): string[] => {
+      if (!path || path.length === 0) return path;
+      if (path[0] === 'View' && path.length > 1) {
+        const seg = path[1];
+        if (seg.includes('Windows') || seg.includes('分析与视窗') || seg.includes('辅助分析视窗') || seg.includes('视窗')) {
+          return ['View', 'Windows', ...path.slice(2)];
+        }
+        if (seg.includes('Toolbar') || seg.includes('工具栏')) {
+          return ['View', 'Toolbars', ...path.slice(2)];
+        }
+        if (seg.includes('Zoom') || seg.includes('缩放')) {
+          return ['View', 'Zoom', ...path.slice(2)];
+        }
+        if (seg.includes('Guides') || seg.includes('Rulers') || seg.includes('标尺') || seg.includes('辅助线')) {
+          return ['View', 'Guides & Rulers', ...path.slice(2)];
+        }
+      }
+      return path;
+    };
+
     // Helper to find or create a branch along a menu path
-    const getOrCreateBranch = (path: string[]): MenuItemNode[] => {
+    const getOrCreateBranch = (rawPath: string[]): MenuItemNode[] => {
+      const path = normalizeMenuPath(rawPath);
       if (path.length === 0) return [];
       const rootKey = path[0];
       if (rootKey === 'Plugins') return []; // Never recreate redundant top-level Plugins menu
@@ -151,10 +217,11 @@ class MenuRegistry {
         const segId = `${path.slice(0, i + 1).join('.')}`;
         let sub = currentList.find((item) => item.id === segId);
         if (!sub) {
+          const customOrder = SUBMENU_ORDER_MAP[segId] ?? 50;
           sub = {
             id: segId,
             label: localizeSubmenuSegment(rawSeg),
-            order: 50,
+            order: customOrder,
             type: 'normal',
             children: [],
           };

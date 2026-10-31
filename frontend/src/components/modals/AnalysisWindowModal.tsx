@@ -1,6 +1,7 @@
 import { useTranslation, t } from '../../i18n';
 import React, { useState, useEffect, useMemo } from 'react';
 import { documentStore } from '../../store/documentStore';
+import { notificationService } from '../../services/notificationService';
 import { computeFallbackChemStats } from '@plugins/structure_analysis/ui';
 import { FlaskConical, FileDown, X, Copy, Check } from 'lucide-react';
 
@@ -86,10 +87,9 @@ export const AnalysisWindowModal: React.FC = () => {
     await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: { message: t('analysis.copied', 'Analysis data copied to clipboard'), type: 'success' },
-      })
+    notificationService.success(
+      t('analysis.copied', 'Analysis data copied to clipboard'),
+      { source: 'Analysis' }
     );
   };
 
@@ -112,10 +112,9 @@ export const AnalysisWindowModal: React.FC = () => {
       alignment: 'left',
     });
 
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: { message: t('analysis.pasted', 'Analysis text pasted directly onto canvas'), type: 'success' },
-      })
+    notificationService.success(
+      t('analysis.pasted', 'Analysis text pasted directly onto canvas'),
+      { source: 'Analysis' }
     );
     setIsOpen(false);
   };

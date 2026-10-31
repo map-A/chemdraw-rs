@@ -1,0 +1,184 @@
+<StructureMenuItems>
+<TextMenuItem uniqueID="MenuItem_AtomProperties">
+        <Title localizationName="MenuItem_Structure_AtomProperties">Atom Properties...</Title>
+        <Command command="showAtomPropertiesDialog"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_BondProperties">
+        <Title localizationName="MenuItem_Structure_BondProperties">Bond Properties...</Title>
+        <Command command="showBondPropertiesDialog"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_BracketProperties">
+        <Title localizationName="MenuItem_Structure_BracketProperties">Bracket Properties...</Title>
+        <Command command="showBracketPropertiesDialog"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_CheckStructure">
+        <Title localizationName="MenuItem_Structure_CheckStructure"><![CDATA[Chec&k Structure]]></Title>
+        <Command command="checkStructure"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_CleanUpStructure">
+        <Title localizationName="MenuItem_Structure_CleanUpStructure"><![CDATA[C&lean Up Structure]]></Title>
+        <Command command="cleanStructure"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_CleanUpReaction">
+        <Title localizationName="MenuItem_Structure_CleanupReaction"><![CDATA[Clean Up &Reaction]]></Title>
+        <Command command="cleanReaction"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_CleanUpSequence">
+        <Title localizationName="MenuItem_Structure_CleanupSequence"><![CDATA[Clean Up &Biopolymer]]></Title>
+        <Command command="cleanSequence"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_2DTo3D">
+        <Title localizationName="MenuItem_Structure_2DTo3D"><![CDATA[3&D Clean Up]]></Title>
+        <Command command="2DTo3D"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_ExpandLabel">
+        <Title localizationName="MenuItem_Structure_ExpandLabel"><![CDATA[&Expand Label]]></Title>
+        <Command command="expandLabel"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_ContractLabel">
+        <Title localizationName="MenuItem_Structure_ContractLabel"><![CDATA[Cont&ract Label]]></Title>
+        <Command command="contractLabel"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_ExpandGenericStructure">
+        <Title localizationName="MenuItem_Structure_ExpandGenericStructure"><![CDATA[E&xpand Generic Structure]]></Title>
+        <Command command="expandGenericStructure"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_ExpandGenericStructureToSD">
+        <Title localizationName="MenuItem_Structure_ExpandGenericStructureToSD"><![CDATA[Expand Generic Structure to SDF...]]></Title>
+        <Command command="expandGenericStructureToSD"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_ToggleKekulization">
+        <Title localizationName="MenuItem_Structure_ToggleKekulization"><![CDATA[Toggle Aromatic Display]]></Title>
+        <Command command="toggleKekulization"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_ToggleHydrogenDisplay">
+        <Title localizationName="MenuItem_Structure_ToggleHydrogenDisplay"><![CDATA[Toggle Hydrogen Display]]></Title>
+        <Command command="toggleHydrogenDisplay"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_ToggleStructurePerspective">
+        <Title localizationName="MenuItem_Structure_TogglePerspective">Structure Perspective</Title>
+        <Command command="toggleStructurePerspective"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_AddMultiCenterAttachment">
+        <Title localizationName="MenuItem_Structure_AddMultiCenterAttachment"><![CDATA[Add &Multi-Center Attachment]]></Title>
+        <Command command="addMultiCenterAttachment"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_AddVariableAttachment">
+        <Title localizationName="MenuItem_Structure_AddVariableAttachment"><![CDATA[Add &Variable Attachment]]></Title>
+        <Command command="addVariableAttachment"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_RLogicQuery">
+        <Title localizationName="MenuItem_Structure_RLogicQuery"><![CDATA[R-Lo&gic Query...]]></Title>
+        <Command command="showRLogicQueryDialog"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_Structure_Add3DProperties" subMenuID="Add3DPropertyMenuID">
+        <Title localizationName="MenuItem_Structure_Add3DProperty"><![CDATA[Add &3D Property]]></Title>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_Structure_EnhancedStereochemistry" subMenuID="EnhancedStereochemistryMenuID">
+        <Title localizationName="MenuItem_Structure_EnhancedStereochemistry"><![CDATA[En&hanced Stereochemistry]]></Title>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_MapReactionAtoms">
+        <Title localizationName="MenuItem_Structure_MapReactionAtoms"><![CDATA[Ma&p Reaction Atoms]]></Title>
+        <Command command="mapReactionAtoms"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_ClearReactionMap">
+        <Title localizationName="MenuItem_Structure_ClearReactionMap"><![CDATA[Clear React&ion Map]]></Title>
+        <Command command="clearReactionMap"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_AnalyzeStoichiometry">
+        <Title localizationName="MenuItem_Structure_AnalyzeStoichiometry"><![CDATA[Analyze S&toichiometry]]></Title>
+        <Command command="analyzeStoichiometry"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_AutoNumberReaction">
+        <Title localizationName="MenuItem_Structure_AutoNumberReaction"><![CDATA[Autonumber Reaction]]></Title>
+        <Command command="autoNumberReaction"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_AutoNumberReactionClear">
+        <Title localizationName="MenuItem_Structure_AutoNumberReactionClear"><![CDATA[Clear Reaction Numbers]]></Title>
+        <Command command="autoNumberReactionClear"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_Predict1HNMR">
+        <Title localizationName="MenuItem_Structure_Predict1HNMR"><![CDATA[Predict ¹H-NMR Shifts]]></Title>
+        <Command command="predict1H_NMR_Shifts"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_Predict13CNMR">
+        <Title localizationName="MenuItem_Structure_Predict13CNMR"><![CDATA[Predict ¹³C-NMR Shifts]]></Title>
+        <Command command="predict13C_NMR_Shifts"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_MakeSpectrumStructureAssignment">
+        <Title localizationName="MenuItem_Structure_MakeSpectrumStructureAssignment"><![CDATA[Make Spectrum-Structure &Assignment]]></Title>
+        <Command command="makeSpectrumStructureAssignment"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_ClearSpectrumStructureAssignment">
+        <Title localizationName="MenuItem_Structure_ClearSpectrumStructureAssignment"><![CDATA[Clear Spectrum-Structure &Assignment]]></Title>
+        <Command command="clearSpectrumStructureAssignment"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_AddStructToDictionary">
+        <Title localizationName="MenuItem_Structure_AddNamedStructure"><![CDATA[Add Structure to Dictionary...]]></Title>
+        <Command command="addStructToDictionary"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_DefineNickname">
+        <Title localizationName="MenuItem_Structure_DefineNickname"><![CDATA[Define &Nickname...]]></Title>
+        <Command command="showDefineNicknameDialog"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_ConvertNameToStructure">
+        <Title localizationName="MenuItem_Structure_ConvertNameToStructure"><![CDATA[&Convert Name to Structure]]></Title>
+        <Command command="convertNameToStructure"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_ConvertStructureToName">
+        <Title localizationName="MenuItem_Structure_ConvertStructureToName"><![CDATA[Convert &Structure to Name]]></Title>
+        <Command command="convertStructureToName"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_Add3DProperty_Angle">
+        <Title localizationName="MenuItem_Structure_Add3DProperty_Angle">Angle</Title>
+        <Command command="add3DProperty_Angle"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_Add3DProperty_Dihedral">
+        <Title localizationName="MenuItem_Structure_Add3DProperty_Dihedral">Dihedral</Title>
+        <Command command="add3DProperty_Dihedral"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_Add3DProperty_Distance">
+        <Title localizationName="MenuItem_Structure_Add3DProperty_Distance">Distance</Title>
+        <Command command="add3DProperty_Distance"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_Add3DProperty_Line">
+        <Title localizationName="MenuItem_Structure_Add3DProperty_Line">Line</Title>
+        <Command command="add3DProperty_Line"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_Add3DProperty_Plane">
+        <Title localizationName="MenuItem_Structure_Add3DProperty_Plane">Plane</Title>
+        <Command command="add3DProperty_Plane"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_Add3DProperty_ExclusionSphere">
+        <Title localizationName="MenuItem_Structure_Add3DProperty_ExclusionSphere">Exclusion Sphere</Title>
+        <Command command="add3DProperty_ExclusionSphere"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_Add3DProperty_Normal">
+        <Title localizationName="MenuItem_Structure_Add3DProperty_Normal">Normal</Title>
+        <Command command="add3DProperty_Normal"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_Add3DProperty_Point">
+        <Title localizationName="MenuItem_Structure_Add3DProperty_Point">Point</Title>
+        <Command command="add3DProperty_Point"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_Add3DProperty_Centroid">
+        <Title localizationName="MenuItem_Structure_Add3DProperty_Centroid">Centroid</Title>
+        <Command command="add3DProperty_Centroid"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_EnhancedStereochemistry_ClearAll">
+        <Title localizationName="MenuItem_Structure_EnhancedStereochemistry_Clear_All"><![CDATA[&Clear All]]></Title>
+        <Command command="changeEnhancedStereochemistry_ClearAll"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_EnhancedStereochemistry_MarkAsAbsolute">
+        <Title localizationName="MenuItem_Structure_EnhancedStereochemistry_MarkAsAbsolute"><![CDATA[Mark as A&bsolute]]></Title>
+        <Command command="changeEnhancedStereochemistry_MarkAsAbsolute"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_EnhancedStereochemistry_CreateOrGroup">
+        <Title localizationName="MenuItem_Structure_EnhancedStereochemistry_CreatOrGroup"><![CDATA[Create &Or Group]]></Title>
+        <Command command="changeEnhancedStereochemistry_CreateOrGroup"/>
+    </TextMenuItem>
+<TextMenuItem uniqueID="MenuItem_EnhancedStereochemistry_CreateAndGroup">
+        <Title localizationName="MenuItem_EnhancedStereochemistry_CreateAndGroup"><![CDATA[Create &And Group]]></Title>
+        <Command command="changeEnhancedStereochemistry_CreateAndGroup"/>
+    </TextMenuItem>
+</StructureMenuItems>

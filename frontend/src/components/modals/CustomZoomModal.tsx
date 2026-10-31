@@ -1,6 +1,7 @@
 import { useTranslation, t } from '../../i18n';
 import React, { useState, useEffect } from 'react';
 import { documentStore } from '../../store/documentStore';
+import { notificationService } from '../../services/notificationService';
 import { ZoomIn, Check, X, Maximize2 } from 'lucide-react';
 
 export const CustomZoomModal: React.FC = () => {
@@ -37,26 +38,18 @@ export const CustomZoomModal: React.FC = () => {
       documentStore.zoom = newZoom;
     }
 
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: {
-          message: t('zoom.updated', `Viewport zoom set to ${clamped}%`, { zoom: clamped }),
-          type: 'success',
-        },
-      })
+    notificationService.success(
+      t('zoom.updated', `Viewport zoom set to ${clamped}%`, { zoom: clamped }),
+      { source: 'View' }
     );
     setIsOpen(false);
   };
 
   const handleFitScreen = () => {
     documentStore.fitToScreen();
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: {
-          message: t('zoom.fitted', 'Fitted to current window'),
-          type: 'info',
-        },
-      })
+    notificationService.info(
+      t('zoom.fitted', 'Fitted to current window'),
+      { source: 'View' }
     );
     setIsOpen(false);
   };

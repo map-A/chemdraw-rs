@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import { useState, useEffect } from 'react';
+import { notificationService } from '../services/notificationService';
 import type {
   Atom,
   Bond,
@@ -146,6 +147,10 @@ export class DocumentManager {
   // Scanned stationery presets & custom disk templates
   public stationeryList: StationerySummary[] = [];
   public samplesList: SampleSummary[] = [];
+
+  // CAD Constraint Parameters (-1 indicates OFF/free mode; > 0 indicates active multiplier/degrees)
+  public fixed_length: number = 1.0;
+  public fixed_angle: number = 30.0;
 
   // Workspace filesystem state
   public workspaceNode: WorkspaceNode | null = null;
@@ -819,28 +824,19 @@ export class DocumentManager {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
     if (!this.lastAction) {
-      window.dispatchEvent(
-        new CustomEvent('chemdraw-notification', {
-          detail: { message: t('msg.no_prior_action', 'No prior action to repeat'), type: 'info' },
-        })
-      );
+      notificationService.info(t('msg.no_prior_action', 'No prior action to repeat'), { source: 'Edit' });
       return;
     }
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: { message: t('msg.repeated_action', 'Repeated last action: {type}', { type: this.lastAction.type }), type: 'success' },
-      })
+    notificationService.success(
+      t('msg.repeated_action', 'Repeated last action: {type}', { type: this.lastAction.type }),
+      { source: 'Edit' }
     );
   }
 
   public async copyPngToClipboard(docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc || doc.molecule.atoms.length === 0) {
-      window.dispatchEvent(
-        new CustomEvent('chemdraw-notification', {
-          detail: { message: t('msg.canvas_empty_copy', 'Canvas is empty, cannot copy image'), type: 'warning' },
-        })
-      );
+      notificationService.warn(t('msg.canvas_empty_copy', 'Canvas is empty, cannot copy image'), { source: 'Clipboard' });
       return;
     }
     try {
@@ -848,17 +844,9 @@ export class DocumentManager {
       const blob = new Blob([bytes as any], { type: 'image/png' });
       if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        window.dispatchEvent(
-          new CustomEvent('chemdraw-notification', {
-            detail: { message: t('msg.copied_png_300dpi', 'Copied 300 DPI PNG image to clipboard'), type: 'success' },
-          })
-        );
+        notificationService.success(t('msg.copied_png_300dpi', 'Copied 300 DPI PNG image to clipboard'), { source: 'Clipboard' });
       } else {
-        window.dispatchEvent(
-          new CustomEvent('chemdraw-notification', {
-            detail: { message: t('msg.clipboard_restricted', 'Binary clipboard access restricted by browser'), type: 'warning' },
-          })
-        );
+        notificationService.warn(t('msg.clipboard_restricted', 'Binary clipboard access restricted by browser'), { source: 'Clipboard' });
       }
     } catch (err) {
       console.warn('Failed to copy PNG to clipboard:', err);
@@ -1412,12 +1400,10 @@ export class DocumentManager {
       }
     }
 
-    window.dispatchEvent(new CustomEvent('chemdraw-notification', {
-      detail: {
-        message: label ? t('msg.inserted_named', 'Inserted: {label}', { label }) : t('msg.inserted_entity', 'Inserted entity onto canvas'),
-        type: 'success',
-      },
-    }));
+    notificationService.success(
+      label ? t('msg.inserted_named', 'Inserted: {label}', { label }) : t('msg.inserted_entity', 'Inserted entity onto canvas'),
+      { source: 'Canvas' }
+    );
   }
 
   public async applyToolActionWithBackend(
@@ -1436,9 +1422,98 @@ export class DocumentManager {
     }
   }
 
+  // --- Object Constraints & Parameters ---
+  public toggleFixedLengths() {
+    if (this.fixed_length > 0) {
+      this.fixed_length = -1;
+    } else {
+      this.fixed_length = 1.0;
+    }
+    this.notify();
+    notificationService.info(
+      this.fixed_length > 0
+        ? t('msg.fixed_lengths_on', 'Fixed Lengths: {val}x', { val: this.fixed_length.toFixed(1) })
+        : t('msg.fixed_lengths_off', 'Fixed Lengths: OFF'),
+      { source: 'Object' }
+    );
+  }
+
+  public setFixedLength(val: number) {
+    this.fixed_length = val;
+    this.notify();
+  }
+
+  public toggleFixedAngles() {
+    if (this.fixed_angle > 0) {
+      this.fixed_angle = -1;
+    } else {
+      this.fixed_angle = 30.0;
+    }
+    this.notify();
+    notificationService.info(
+      this.fixed_angle > 0
+        ? t('msg.fixed_angles_on', 'Fixed Angles: {val}°', { val: this.fixed_angle.toFixed(0) })
+        : t('msg.fixed_angles_off', 'Fixed Angles: OFF'),
+      { source: 'Object' }
+    );
+  }
+
+  public setFixedAngle(val: number) {
+    this.fixed_angle = val;
+    this.notify();
+  }
+
+  public toggleShowStereochemistry() {
+    const doc = this.activeDoc;
+    if (!doc) return;
+    const nextVal = !doc.style.show_stereochemistry;
+    doc.style.show_stereochemistry = nextVal;
+    this.notify();
+    notificationService.info(
+      nextVal
+        ? t('msg.stereo_shown', 'Show Stereochemistry: ON')
+        : t('msg.stereo_hidden', 'Show Stereochemistry: OFF'),
+      { source: 'Object' }
+    );
+  }
+
+  public async addFrame(frameType: 'brackets' | 'parentheses' | 'braces' | 'rect' | 'round_rect' | 'rect_shadow' | 'round_rect_shadow') {
+    await dispatchWasmAction(`obj.frame_${frameType}`);
+  }
+
+  public async rotate180(axis: 'horizontal' | 'vertical') {
+    await dispatchWasmAction(axis === 'vertical' ? 'obj.rotate_180_v' : 'obj.rotate_180_h');
+  }
+
+  public async flattenObjects() {
+    await dispatchWasmAction('obj.flatten');
+  }
+
   // --- Geometric Transformations ---
   public async rotateSelected(angleRad?: number) {
-    await dispatchWasmAction(typeof angleRad === 'number' && angleRad < 0 ? 'obj.rotate_ccw' : 'obj.rotate_cw');
+    const ids = Array.from(this.selectedAtomIds);
+    const targets = ids.length > 0
+      ? this.molecule.atoms.filter(a => ids.includes(a.id))
+      : this.molecule.atoms;
+    if (targets.length === 0) return;
+
+    const angle = typeof angleRad === 'number' ? angleRad : Math.PI / 2;
+    const cx = targets.reduce((s, a) => s + a.pos[0], 0) / targets.length;
+    const cy = targets.reduce((s, a) => s + a.pos[1], 0) / targets.length;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const targetSet = new Set(targets.map(a => a.id));
+
+    const nextAtoms = this.molecule.atoms.map(a => {
+      if (!targetSet.has(a.id)) return a;
+      const dx = a.pos[0] - cx;
+      const dy = a.pos[1] - cy;
+      return {
+        ...a,
+        pos: [cx + dx * cos - dy * sin, cy + dx * sin + dy * cos] as [number, number],
+      };
+    });
+    this.setMolecule({ ...this.molecule, atoms: nextAtoms }, true);
   }
 
   public async alignSelected(mode: 'left' | 'right' | 'top' | 'bottom' | 'center_x' | 'center_y') {
@@ -1479,9 +1554,10 @@ export class DocumentManager {
   public async joinSelected(tolerance: number = 25.0) {
     const ids = Array.from(this.selectedAtomIds);
     if (ids.length < 2) {
-      window.dispatchEvent(new CustomEvent('chemdraw-notification', {
-        detail: { message: t('msg.select_atoms_to_join', 'Please select at least 2 atoms to join (⌘J)'), type: 'warning' },
-      }));
+      notificationService.warn(
+        t('msg.select_atoms_to_join', 'Please select at least 2 atoms to join (⌘J)'),
+        { source: 'Object' }
+      );
       return;
     }
     const targetAtoms = this.molecule.atoms.filter(a => ids.includes(a.id));
@@ -1506,9 +1582,10 @@ export class DocumentManager {
     }
 
     if (mergedCount === 0) {
-      window.dispatchEvent(new CustomEvent('chemdraw-notification', {
-        detail: { message: t('msg.atoms_too_far', 'Selected atoms are too far apart to join'), type: 'info' },
-      }));
+      notificationService.info(
+        t('msg.atoms_too_far', 'Selected atoms are too far apart to join'),
+        { source: 'Object' }
+      );
       return;
     }
 
@@ -1522,9 +1599,10 @@ export class DocumentManager {
       .filter(b => b.source !== b.target);
 
     this.setMolecule({ atoms: nextAtoms, bonds: nextBonds }, true);
-    window.dispatchEvent(new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.joined_atoms', 'Joined {count} atom(s)', { count: mergedCount }), type: 'success' },
-    }));
+    notificationService.success(
+      t('msg.joined_atoms', 'Joined {count} atom(s)', { count: mergedCount }),
+      { source: 'Object' }
+    );
   }
 
   // --- UI Modal Controls ---

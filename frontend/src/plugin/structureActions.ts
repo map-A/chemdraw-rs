@@ -2,6 +2,7 @@ import { t } from '../i18n';
 import type { Molecule, BondType } from '@/types/chem';
 import { ELEMENT_CPK_HEX } from '@/constants/cadConstants';
 import { documentStore } from '@/store/documentStore';
+import { notificationService } from '@/services/notificationService';
 
 export function toggleAromatic(mol: Molecule): Molecule {
   const hasAromatic = mol.bonds.some(b => b.bond_type === 'Aromatic');
@@ -12,11 +13,7 @@ export function toggleAromatic(mol: Molecule): Molecule {
       return b.bond_type === 'Double' ? { ...b, bond_type: 'Aromatic' as BondType } : b;
     }
   });
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: hasAromatic ? t('msg.switched_kekule', 'Switched to Kekule double bonds') : t('msg.switched_aromatic', 'Switched to aromatic ring representation'), type: 'info' },
-    })
-  );
+  notificationService.info(hasAromatic ? t('msg.switched_kekule', 'Switched to Kekule double bonds') : t('msg.switched_aromatic', 'Switched to aromatic ring representation'), { source: 'Structure' });
   return { ...mol, bonds: nextBonds };
 }
 
@@ -28,11 +25,7 @@ export function toggleHydrogen(mol: Molecule, selectedAtomIds: Set<number>): Mol
     }
     return a;
   });
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.toggled_hydrogens', 'Explicit hydrogen display toggled'), type: 'info' },
-    })
-  );
+  notificationService.info(t('msg.toggled_hydrogens', 'Explicit hydrogen display toggled'), { source: 'Structure' });
   return { ...mol, atoms: nextAtoms };
 }
 
@@ -47,11 +40,7 @@ export function expandLabels(mol: Molecule, selectedAtomIds: Set<number>): Molec
     }
     return a;
   });
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.expanded_labels', 'Expanded {count} functional group label(s)', { count: expandedCount || 1 }), type: 'success' },
-    })
-  );
+  notificationService.success(t('msg.expanded_labels', 'Expanded {count} functional group label(s)', { count: expandedCount || 1 }), { source: 'Structure' });
   return { ...mol, atoms: nextAtoms };
 }
 
@@ -64,11 +53,7 @@ export function contractLabels(mol: Molecule, selectedAtomIds: Set<number>): Mol
     }
     return a;
   });
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.contracted_labels', 'Contracted {count} group(s) to label', { count: contractedCount || 1 }), type: 'info' },
-    })
-  );
+  notificationService.info(t('msg.contracted_labels', 'Contracted {count} group(s) to label', { count: contractedCount || 1 }), { source: 'Structure' });
   return { ...mol, atoms: nextAtoms };
 }
 
@@ -80,11 +65,7 @@ export function mapReaction(mol: Molecule): Molecule {
     }
     return a;
   });
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.aam_applied', 'Atom-to-atom mapping applied (1~{count})', { count: idx - 1 }), type: 'success' },
-    })
-  );
+  notificationService.success(t('msg.aam_applied', 'Atom-to-atom mapping applied (1~{count})', { count: idx - 1 }), { source: 'Structure' });
   return { ...mol, atoms: nextAtoms };
 }
 
@@ -95,11 +76,7 @@ export function clearReaction(mol: Molecule): Molecule {
     }
     return a;
   });
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.aam_cleared', 'Cleared reaction atom-to-atom mapping'), type: 'info' },
-    })
-  );
+  notificationService.info(t('msg.aam_cleared', 'Cleared reaction atom-to-atom mapping'), { source: 'Structure' });
   return { ...mol, atoms: nextAtoms };
 }
 
@@ -108,11 +85,7 @@ export function colorMoleculeByElement(mol: Molecule): Molecule {
     ...a,
     color: ELEMENT_CPK_HEX[a.element] || '#0f172a',
   }));
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.colored_cpk', 'Structure colored by CPK elements'), type: 'success' },
-    })
-  );
+  notificationService.success(t('msg.colored_cpk', 'Structure colored by CPK elements'), { source: 'Structure' });
   return { ...mol, atoms: nextAtoms };
 }
 
@@ -153,47 +126,27 @@ export function colorByElement(): void {
 }
 
 export function autoFormatFormula(): void {
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.subscripts_formatted', 'Chemical formula subscripts auto-formatted'), type: 'success' },
-    })
-  );
+  notificationService.success(t('msg.subscripts_formatted', 'Chemical formula subscripts auto-formatted'), { source: 'Structure' });
 }
 
 export function autonumberReaction(): void {
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.reaction_numbered', 'Reaction components numbered (1a, 1b, 2...)'), type: 'success' },
-    })
-  );
+  notificationService.success(t('msg.reaction_numbered', 'Reaction components numbered (1a, 1b, 2...)'), { source: 'Structure' });
 }
 
 export function clearReactionNumbers(): void {
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.reaction_number_cleared', 'Cleared reaction component numbers'), type: 'info' },
-    })
-  );
+  notificationService.info(t('msg.reaction_number_cleared', 'Cleared reaction component numbers'), { source: 'Structure' });
 }
 
 export async function cleanUpReaction(): Promise<void> {
   const { executeWasmAction } = await import('@/plugin/wasmDispatcher');
   await executeWasmAction('struct.cleanup');
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.reaction_aligned', 'Aligned reaction components to horizontal baseline'), type: 'success' },
-    })
-  );
+  notificationService.success(t('msg.reaction_aligned', 'Aligned reaction components to horizontal baseline'), { source: 'Structure' });
 }
 
 export async function cleanUpBiopolymer(): Promise<void> {
   const { executeWasmAction } = await import('@/plugin/wasmDispatcher');
   await executeWasmAction('struct.cleanup');
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.biopolymer_cleaned', 'Cleaned up biopolymer chain conformation'), type: 'success' },
-    })
-  );
+  notificationService.success(t('msg.biopolymer_cleaned', 'Cleaned up biopolymer chain conformation'), { source: 'Structure' });
 }
 
 export async function cleanUpStructure(): Promise<void> {
@@ -205,11 +158,7 @@ export function applyEnhancedStereo(type: 'Absolute' | 'OR' | 'AND' | 'Clear'): 
   const doc = documentStore.ensureDoc();
   const selectedAtomIds = doc.selectedAtomIds;
   if (selectedAtomIds.size === 0) {
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: { message: t('msg.select_stereo_atoms', 'Please select atoms to label stereochemistry'), type: 'warning' },
-      })
-    );
+    notificationService.warn(t('msg.select_stereo_atoms', 'Please select atoms to label stereochemistry'), { source: 'Structure' });
     return;
   }
 
@@ -235,11 +184,7 @@ export function applyEnhancedStereo(type: 'Absolute' | 'OR' | 'AND' | 'Clear'): 
   });
 
   documentStore.setMolecule({ ...mol, atoms: nextAtoms }, true, doc.id);
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: label, type: 'success' },
-    })
-  );
+  notificationService.success(label, { source: 'Structure' });
 }
 
 export function add3DPropertyAnnotation(propType: string): void {
@@ -258,77 +203,44 @@ export function add3DPropertyAnnotation(propType: string): void {
   };
 
   const name = labels[propType] || propType;
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: {
-        message: t('msg.added_3d_constraint', 'Added 3D {name} constraint to {count} atoms', { name, count: selectedCount || 1 }),
-        type: 'success',
-      },
-    })
+  notificationService.success(
+    t('msg.added_3d_constraint', 'Added 3D {name} constraint to {count} atoms', { name, count: selectedCount || 1 }),
+    { source: 'Structure' }
   );
 }
 
 export function augmentedCleanUpReaction(): void {
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.reaction_arrow_aligned', 'Reaction cleaned up: condition text aligned with reaction arrow'), type: 'success' },
-    })
+  notificationService.info(
+    t('msg.reaction_arrow_aligned', 'Reaction cleaned up: condition text aligned with reaction arrow'),
+    { source: 'Structure' }
   );
 }
 
 export function toggleStructurePerspective(): void {
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.toggled_3d_perspective', 'Toggled 3D depth perspective projection'), type: 'info' },
-    })
-  );
+  notificationService.info(t('msg.toggled_3d_perspective', 'Toggled 3D depth perspective projection'), { source: 'Structure' });
 }
 
 export function addMultiCenterAttachment(): void {
   const doc = documentStore.ensureDoc();
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.added_multicenter', 'Added multi-center coordination centroid node to ring'), type: 'success' },
-    })
-  );
+  notificationService.success(t('msg.added_multicenter', 'Added multi-center coordination centroid node to ring'), { source: 'Structure' });
 }
 
 export function addVariableAttachment(): void {
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.added_variable', 'Added variable attachment node'), type: 'success' },
-    })
-  );
+  notificationService.success(t('msg.added_variable', 'Added variable attachment node'), { source: 'Structure' });
 }
 
 export function expandGenericStructure(): void {
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.expanded_markush', 'Expanded Markush generic structure'), type: 'success' },
-    })
-  );
+  notificationService.success(t('msg.expanded_markush', 'Expanded Markush generic structure'), { source: 'Structure' });
 }
 
 export function expandGenericToSd(): void {
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.markush_enumerator_ready', 'Markush enumerator ready: generating SD library file...'), type: 'info' },
-    })
-  );
+  notificationService.info(t('msg.markush_enumerator_ready', 'Markush enumerator ready: generating SD library file...'), { source: 'Structure' });
 }
 
 export function makeSpectrumAssignment(): void {
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.assigned_spectrum_peak', 'Assigned spectrum peak to selected atom (Make Assignment)'), type: 'success' },
-    })
-  );
+  notificationService.success(t('msg.assigned_spectrum_peak', 'Assigned spectrum peak to selected atom (Make Assignment)'), { source: 'Structure' });
 }
 
 export function clearSpectrumAssignment(): void {
-  window.dispatchEvent(
-    new CustomEvent('chemdraw-notification', {
-      detail: { message: t('msg.cleared_spectrum_peaks', 'Cleared spectrum peak assignments (Clear Assignment)'), type: 'info' },
-    })
-  );
+  notificationService.info(t('msg.cleared_spectrum_peaks', 'Cleared spectrum peak assignments (Clear Assignment)'), { source: 'Structure' });
 }

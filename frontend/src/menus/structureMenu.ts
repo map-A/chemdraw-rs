@@ -1,363 +1,458 @@
-import { t } from '../i18n';
 import type { MenuSlotContribution } from './types';
-import { documentStore } from '../store/documentStore';
-import {
-  toggleAromatic,
-  toggleHydrogen,
-  expandLabels,
-  contractLabels,
-  applyEnhancedStereo,
-  add3DPropertyAnnotation,
-  mapReaction,
-  clearReaction,
-  colorMoleculeByElement,
-  augmentedCleanUpReaction,
-  toggleStructurePerspective,
-  addMultiCenterAttachment,
-  addVariableAttachment,
-  expandGenericStructure,
-  expandGenericToSd,
-} from '../plugin/structureActions';
+import { executeWasmAction } from '../plugin/wasmDispatcher';
 
 export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
+  // 1. Structure Quality & Layout (核心结构整理与校验)
+  {
+    slot: 'Structure',
+    id: 'struct.check_structure',
+    commandId: 'struct.check_structure',
+    label: 'menu.struct.check_structure',
+    shortcut: 'Shift+CmdOrCtrl+K',
+    order: 1,
+    action: async () => {
+      await executeWasmAction('struct.check_structure');
+    },
+  },
+  {
+    slot: 'Structure',
+    id: 'struct.clean_up',
+    commandId: 'struct.clean_up',
+    label: 'menu.struct.clean_up',
+    shortcut: 'CmdOrCtrl+K',
+    order: 2,
+    action: async () => {
+      await executeWasmAction('struct.cleanup');
+    },
+  },
+  {
+    slot: 'Structure',
+    id: 'struct.clean_up_biopolymer',
+    commandId: 'struct.clean_up_biopolymer',
+    label: 'menu.struct.clean_up_biopolymer',
+    order: 3,
+    action: async () => {
+      await executeWasmAction('struct.clean_biopolymer');
+    },
+  },
+  {
+    slot: 'Structure',
+    id: 'struct.cleanup_3d',
+    commandId: 'struct.cleanup_3d',
+    label: 'menu.struct.cleanup_3d',
+    shortcut: 'Shift+CmdOrCtrl+D',
+    order: 4,
+    action: async () => {
+      await executeWasmAction('struct.conformer_3d');
+    },
+  },
+
+  {
+    slot: 'Structure',
+    id: 'struct_sep_1',
+    label: '',
+    type: 'separator',
+    order: 5,
+  },
+
+  // 2. Micro Properties (原子、键、括号属性)
   {
     slot: 'Structure',
     id: 'struct.atom_properties',
     commandId: 'struct.atom_properties',
-    label: 'Atom Properties & Query...',
+    label: 'menu.struct.atom_properties',
     shortcut: '/',
-    order: 1,
-    action: () => {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-atom-properties'));
+    order: 10,
+    action: async () => {
+      await executeWasmAction('struct.atom_properties');
     },
   },
   {
     slot: 'Structure',
     id: 'struct.bond_properties',
     commandId: 'struct.bond_properties',
-    label: 'Bond Properties...',
-    order: 2,
-    action: () => {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-bond-properties'));
+    label: 'menu.struct.bond_properties',
+    order: 11,
+    action: async () => {
+      await executeWasmAction('struct.bond_properties');
     },
   },
   {
     slot: 'Structure',
     id: 'struct.bracket_properties',
     commandId: 'struct.bracket_properties',
-    label: 'Bracket Properties...',
-    order: 3,
-    action: () => {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-bracket-properties'));
+    label: 'menu.struct.bracket_properties',
+    order: 12,
+    action: async () => {
+      await executeWasmAction('struct.bracket_properties');
     },
   },
+
   {
     slot: 'Structure',
-    id: 'struct_sep_props',
+    id: 'struct_sep_2',
     label: '',
     type: 'separator',
-    order: 5,
+    order: 15,
   },
-  {
-    slot: 'Structure',
-    id: 'struct.cleanup',
-    commandId: 'struct.cleanup',
-    label: '✨ Clean Up Structure (2D)',
-    shortcut: 'CmdOrCtrl+K',
-    order: 10,
-    action: () => {
-      window.dispatchEvent(
-        new CustomEvent('chemdraw-notification', { detail: { message: t('msg.cleanup_done', '2D structure layout cleaned up successfully'), type: 'success' } })
-      );
-    },
-  },
-  {
-    slot: 'Structure',
-    id: 'struct.cleanup_reaction',
-    commandId: 'struct.cleanup_reaction',
-    label: 'Clean Up Reaction Baseline',
-    shortcut: 'Shift+CmdOrCtrl+X',
-    order: 11,
-    action: () => {
-      augmentedCleanUpReaction();
-    },
-  },
-  {
-    slot: 'Structure',
-    id: 'struct.toggle_aromatic',
-    commandId: 'struct.toggle_aromatic',
-    label: 'Toggle Kekulé / Aromatic Ring Display',
-    shortcut: 'Alt+CmdOrCtrl+K',
-    order: 12,
-    action: () => {
-      documentStore.setMolecule(toggleAromatic(documentStore.molecule), true);
-    },
-  },
-  {
-    slot: 'Structure',
-    id: 'struct.toggle_hydrogens',
-    commandId: 'struct.toggle_hydrogens',
-    label: 'Toggle Explicit / Implicit Hydrogens',
-    order: 13,
-    action: () => {
-      documentStore.setMolecule(
-        toggleHydrogen(documentStore.molecule, documentStore.selectedAtomIds),
-        true
-      );
-    },
-  },
+
+  // 3. Labels & Display (标签收展与显隐显示)
   {
     slot: 'Structure',
     id: 'struct.expand_label',
     commandId: 'struct.expand_label',
-    label: 'Expand Label',
-    order: 14,
-    action: () => {
-      documentStore.setMolecule(
-        expandLabels(documentStore.molecule, documentStore.selectedAtomIds),
-        true
-      );
+    label: 'menu.struct.expand_label',
+    order: 20,
+    action: async () => {
+      await executeWasmAction('struct.expand_label');
     },
   },
   {
     slot: 'Structure',
     id: 'struct.contract_label',
     commandId: 'struct.contract_label',
-    label: 'Contract Label',
-    order: 15,
-    action: () => {
-      documentStore.setMolecule(
-        contractLabels(documentStore.molecule, documentStore.selectedAtomIds),
-        true
-      );
+    label: 'menu.struct.contract_label',
+    order: 21,
+    action: async () => {
+      await executeWasmAction('struct.contract_label');
+    },
+  },
+  {
+    slot: 'Structure',
+    id: 'struct.toggle_aromatic',
+    commandId: 'struct.toggle_aromatic',
+    label: 'menu.struct.toggle_aromatic',
+    shortcut: 'Alt+CmdOrCtrl+K',
+    order: 22,
+    action: async () => {
+      await executeWasmAction('struct.toggle_aromatic');
+    },
+  },
+  {
+    slot: 'Structure',
+    id: 'struct.toggle_hydrogens',
+    commandId: 'struct.toggle_hydrogens',
+    label: 'menu.struct.toggle_hydrogens',
+    order: 23,
+    action: async () => {
+      await executeWasmAction('struct.toggle_hydrogens');
     },
   },
   {
     slot: 'Structure',
     id: 'struct.structure_perspective',
     commandId: 'struct.structure_perspective',
-    label: 'Toggle 3D Perspective Projection',
+    label: 'menu.struct.structure_perspective',
     shortcut: 'Alt+CmdOrCtrl+S',
-    order: 16,
-    action: () => {
-      toggleStructurePerspective();
-    },
-  },
-  {
-    slot: 'Structure',
-    id: 'struct_sep_attachments',
-    label: '',
-    type: 'separator',
-    order: 20,
-  },
-  {
-    slot: 'Structure',
-    id: 'struct.add_multicenter',
-    commandId: 'struct.add_multicenter',
-    label: 'Add Multi-Center Coordination Centroid',
-    order: 21,
-    action: () => {
-      addMultiCenterAttachment();
-    },
-  },
-  {
-    slot: 'Structure',
-    id: 'struct.add_variable',
-    commandId: 'struct.add_variable',
-    label: 'Add Variable Attachment Point',
-    order: 22,
-    action: () => {
-      addVariableAttachment();
-    },
-  },
-  {
-    slot: 'Structure',
-    id: 'struct.r_logic_query',
-    commandId: 'struct.r_logic_query',
-    label: 'Markush R-Logic Query...',
-    order: 23,
-    action: () => {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-r-logic-query'));
-    },
-  },
-  {
-    slot: 'Structure',
-    id: 'struct.define_nickname',
-    commandId: 'struct.define_nickname',
-    label: 'Define Chemical Nickname...',
     order: 24,
-    action: () => {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-nicknames-editor'));
-    },
-  },
-  {
-    slot: 'Structure',
-    id: 'struct_sep_3d',
-    label: '',
-    type: 'separator',
-    order: 28,
-  },
-
-  // 3D Property Submenu
-  {
-    slot: 'Structure',
-    path: ['Add 3D Property'],
-    id: 'struct.3d_prop_angle',
-    commandId: 'struct.3d_prop_angle',
-    label: 'Angle Constraint (3 atoms)',
-    order: 30,
-    action: () => {
-      add3DPropertyAnnotation('angle');
-    },
-  },
-  {
-    slot: 'Structure',
-    path: ['Add 3D Property'],
-    id: 'struct.3d_prop_dihedral',
-    commandId: 'struct.3d_prop_dihedral',
-    label: 'Dihedral Angle Constraint (4 atoms)',
-    order: 31,
-    action: () => {
-      add3DPropertyAnnotation('dihedral');
-    },
-  },
-  {
-    slot: 'Structure',
-    path: ['Add 3D Property'],
-    id: 'struct.3d_prop_distance',
-    commandId: 'struct.3d_prop_distance',
-    label: 'Distance Constraint (2 atoms)',
-    order: 32,
-    action: () => {
-      add3DPropertyAnnotation('distance');
-    },
-  },
-  {
-    slot: 'Structure',
-    path: ['Add 3D Property'],
-    id: 'struct.3d_prop_line',
-    commandId: 'struct.3d_prop_line',
-    label: 'Reference Line',
-    order: 33,
-    action: () => {
-      add3DPropertyAnnotation('line');
-    },
-  },
-  {
-    slot: 'Structure',
-    path: ['Add 3D Property'],
-    id: 'struct.3d_prop_plane',
-    commandId: 'struct.3d_prop_plane',
-    label: 'Reference Plane (3 atoms)',
-    order: 34,
-    action: () => {
-      add3DPropertyAnnotation('plane');
-    },
-  },
-  {
-    slot: 'Structure',
-    path: ['Add 3D Property'],
-    id: 'struct.3d_prop_centroid',
-    commandId: 'struct.3d_prop_centroid',
-    label: 'Centroid of Ring',
-    order: 35,
-    action: () => {
-      add3DPropertyAnnotation('centroid');
-    },
-  },
-
-  // Enhanced Stereo Submenu
-  {
-    slot: 'Structure',
-    path: ['Enhanced Stereo'],
-    id: 'struct.stereo_clear_all',
-    commandId: 'struct.stereo_clear_all',
-    label: 'Clear All Stereocenters',
-    order: 40,
-    action: () => {
-      applyEnhancedStereo('Clear');
-    },
-  },
-  {
-    slot: 'Structure',
-    path: ['Enhanced Stereo'],
-    id: 'struct.stereo_mark_absolute',
-    commandId: 'struct.stereo_mark_absolute',
-    label: 'Mark as Known Absolute (ABS)',
-    order: 41,
-    action: () => {
-      applyEnhancedStereo('Absolute');
-    },
-  },
-  {
-    slot: 'Structure',
-    path: ['Enhanced Stereo'],
-    id: 'struct.stereo_create_or',
-    commandId: 'struct.stereo_create_or',
-    label: 'Create Relative Stereogroup (OR)',
-    order: 42,
-    action: () => {
-      applyEnhancedStereo('OR');
-    },
-  },
-  {
-    slot: 'Structure',
-    path: ['Enhanced Stereo'],
-    id: 'struct.stereo_create_and',
-    commandId: 'struct.stereo_create_and',
-    label: 'Create Racemic Stereogroup (AND)',
-    order: 43,
-    action: () => {
-      applyEnhancedStereo('AND');
-    },
-  },
-
-  {
-    slot: 'Structure',
-    id: 'struct_sep_reaction',
-    label: '',
-    type: 'separator',
-    order: 48,
-  },
-  {
-    slot: 'Structure',
-    id: 'struct.map_reaction_atoms',
-    commandId: 'struct.map_reaction_atoms',
-    label: 'Map Reaction Atoms (AAM)',
-    order: 50,
-    action: () => {
-      documentStore.setMolecule(mapReaction(documentStore.molecule), true);
-    },
-  },
-  {
-    slot: 'Structure',
-    id: 'struct.clear_reaction_map',
-    commandId: 'struct.clear_reaction_map',
-    label: 'Clear Reaction Map',
-    order: 51,
-    action: () => {
-      documentStore.setMolecule(clearReaction(documentStore.molecule), true);
+    action: async () => {
+      await executeWasmAction('struct.structure_perspective');
     },
   },
   {
     slot: 'Structure',
     id: 'struct.color_by_element',
     commandId: 'struct.color_by_element',
-    label: 'Color Atoms by Element (CPK)',
-    order: 52,
-    action: () => {
-      documentStore.setMolecule(colorMoleculeByElement(documentStore.molecule), true);
+    label: 'menu.struct.color_by_element',
+    order: 25,
+    action: async () => {
+      await executeWasmAction('struct.color_by_element');
+    },
+  },
+
+  {
+    slot: 'Structure',
+    id: 'struct_sep_3',
+    label: '',
+    type: 'separator',
+    order: 29,
+  },
+
+  // 4. Markush & Attachments Submenu (二级菜单)
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.markush'],
+    id: 'struct.expand_generic',
+    commandId: 'struct.expand_generic',
+    label: 'menu.struct.expand_generic',
+    order: 30,
+    action: async () => {
+      await executeWasmAction('struct.expand_generic');
     },
   },
   {
     slot: 'Structure',
+    path: ['menu.submenu.markush'],
+    id: 'struct.expand_generic_to_sd',
+    commandId: 'struct.expand_generic_to_sd',
+    label: 'menu.struct.expand_generic_to_sd',
+    order: 31,
+    action: async () => {
+      await executeWasmAction('struct.expand_generic_to_sd');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.markush'],
+    id: 'struct.add_multicenter',
+    commandId: 'struct.add_multicenter',
+    label: 'menu.struct.add_multicenter',
+    order: 32,
+    action: async () => {
+      await executeWasmAction('struct.add_multicenter');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.markush'],
+    id: 'struct.add_variable',
+    commandId: 'struct.add_variable',
+    label: 'menu.struct.add_variable',
+    order: 33,
+    action: async () => {
+      await executeWasmAction('struct.add_variable');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.markush'],
+    id: 'struct.r_logic_query',
+    commandId: 'struct.r_logic_query',
+    label: 'menu.struct.r_logic_query',
+    order: 34,
+    action: async () => {
+      await executeWasmAction('struct.r_logic_query');
+    },
+  },
+
+  // 5. 3D Property Submenu (二级菜单)
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.add_3d_property'],
+    id: 'struct.3d_prop_angle',
+    commandId: 'struct.3d_prop_angle',
+    label: 'menu.struct.3d_prop_angle',
+    order: 40,
+    action: async () => {
+      await executeWasmAction('struct.3d_prop_angle');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.add_3d_property'],
+    id: 'struct.3d_prop_dihedral',
+    commandId: 'struct.3d_prop_dihedral',
+    label: 'menu.struct.3d_prop_dihedral',
+    order: 41,
+    action: async () => {
+      await executeWasmAction('struct.3d_prop_dihedral');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.add_3d_property'],
+    id: 'struct.3d_prop_distance',
+    commandId: 'struct.3d_prop_distance',
+    label: 'menu.struct.3d_prop_distance',
+    order: 42,
+    action: async () => {
+      await executeWasmAction('struct.3d_prop_distance');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.add_3d_property'],
+    id: 'struct.3d_prop_line',
+    commandId: 'struct.3d_prop_line',
+    label: 'menu.struct.3d_prop_line',
+    order: 43,
+    action: async () => {
+      await executeWasmAction('struct.3d_prop_line');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.add_3d_property'],
+    id: 'struct.3d_prop_plane',
+    commandId: 'struct.3d_prop_plane',
+    label: 'menu.struct.3d_prop_plane',
+    order: 44,
+    action: async () => {
+      await executeWasmAction('struct.3d_prop_plane');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.add_3d_property'],
+    id: 'struct.3d_prop_centroid',
+    commandId: 'struct.3d_prop_centroid',
+    label: 'menu.struct.3d_prop_centroid',
+    order: 45,
+    action: async () => {
+      await executeWasmAction('struct.3d_prop_centroid');
+    },
+  },
+
+  // 6. Enhanced Stereo Submenu (二级菜单)
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.enhanced_stereo'],
+    id: 'struct.stereo_clear_all',
+    commandId: 'struct.stereo_clear_all',
+    label: 'menu.struct.stereo_clear_all',
+    order: 50,
+    action: async () => {
+      await executeWasmAction('struct.stereo_clear_all');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.enhanced_stereo'],
+    id: 'struct.stereo_mark_absolute',
+    commandId: 'struct.stereo_mark_absolute',
+    label: 'menu.struct.stereo_mark_absolute',
+    order: 51,
+    action: async () => {
+      await executeWasmAction('struct.stereo_mark_absolute');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.enhanced_stereo'],
+    id: 'struct.stereo_create_or',
+    commandId: 'struct.stereo_create_or',
+    label: 'menu.struct.stereo_create_or',
+    order: 52,
+    action: async () => {
+      await executeWasmAction('struct.stereo_create_or');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.enhanced_stereo'],
+    id: 'struct.stereo_create_and',
+    commandId: 'struct.stereo_create_and',
+    label: 'menu.struct.stereo_create_and',
+    order: 53,
+    action: async () => {
+      await executeWasmAction('struct.stereo_create_and');
+    },
+  },
+
+  // 7. Reaction Submenu (二级菜单：收敛所有反应处理功能)
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.reaction'],
+    id: 'struct.cleanup_reaction',
+    commandId: 'struct.cleanup_reaction',
+    label: 'menu.struct.cleanup_reaction',
+    shortcut: 'Shift+CmdOrCtrl+X',
+    order: 60,
+    action: async () => {
+      await executeWasmAction('struct.cleanup_reaction');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.reaction'],
+    id: 'struct.augmented_cleanup_reaction',
+    commandId: 'struct.augmented_cleanup_reaction',
+    label: 'menu.struct.augmented_cleanup_reaction',
+    order: 61,
+    action: async () => {
+      await executeWasmAction('struct.augmented_cleanup_reaction');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.reaction'],
+    id: 'struct.map_reaction_atoms',
+    commandId: 'struct.map_reaction_atoms',
+    label: 'menu.struct.map_reaction_atoms',
+    order: 62,
+    action: async () => {
+      await executeWasmAction('struct.map_reaction_atoms');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.reaction'],
+    id: 'struct.clear_reaction_map',
+    commandId: 'struct.clear_reaction_map',
+    label: 'menu.struct.clear_reaction_map',
+    order: 63,
+    action: async () => {
+      await executeWasmAction('struct.clear_reaction_map');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.reaction'],
+    id: 'struct.autonumber_reaction',
+    commandId: 'struct.autonumber_reaction',
+    label: 'menu.struct.autonumber_reaction',
+    order: 64,
+    action: async () => {
+      await executeWasmAction('struct.autonumber_reaction');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.reaction'],
+    id: 'struct.clear_reaction_numbers',
+    commandId: 'struct.clear_reaction_numbers',
+    label: 'menu.struct.clear_reaction_numbers',
+    order: 65,
+    action: async () => {
+      await executeWasmAction('struct.clear_reaction_numbers');
+    },
+  },
+
+  // 8. Name & Dictionary Submenu (二级菜单：收敛名称转换与化学词典)
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.name_and_structure'],
     id: 'struct.name_to_struct',
     commandId: 'struct.name_to_struct',
-    label: '🔤 Convert Name to Structure...',
+    label: 'menu.struct.name_to_struct',
     shortcut: 'Shift+CmdOrCtrl+N',
-    order: 53,
-    action: () => {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-name-to-structure'));
+    order: 70,
+    action: async () => {
+      await executeWasmAction('struct.name_to_struct');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.name_and_structure'],
+    id: 'struct.struct_to_name',
+    commandId: 'struct.struct_to_name',
+    label: 'menu.struct.struct_to_name',
+    shortcut: 'Alt+CmdOrCtrl+N',
+    order: 71,
+    action: async () => {
+      await executeWasmAction('struct.struct_to_name');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.name_and_structure'],
+    id: 'struct.define_nickname',
+    commandId: 'struct.define_nickname',
+    label: 'menu.struct.define_nickname',
+    order: 72,
+    action: async () => {
+      await executeWasmAction('struct.define_nickname');
+    },
+  },
+  {
+    slot: 'Structure',
+    path: ['menu.submenu.name_and_structure'],
+    id: 'struct.add_to_dictionary',
+    commandId: 'struct.add_to_dictionary',
+    label: 'menu.struct.add_to_dictionary',
+    order: 73,
+    action: async () => {
+      await executeWasmAction('struct.add_to_dictionary');
     },
   },
 ];

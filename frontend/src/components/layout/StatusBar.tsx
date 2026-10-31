@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useDocumentStore } from '../../store';
 import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
 import { useTranslation } from '../../i18n';
-import { AlertCircle, Check } from 'lucide-react';
+import { useNotificationStore } from '../../store/notificationStore';
+import { AlertCircle, Check, Bell } from 'lucide-react';
 
 interface StatusBarProps {
   onToggleDrawer: () => void;
@@ -16,6 +17,8 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
   const selectedCount = store.selectedAtomIds.size + store.selectedBondIds.size;
   const stats = spec.chemStats;
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
+
+  const notifStore = useNotificationStore();
 
   useEffect(() => {
     let timer: any = null;
@@ -122,6 +125,21 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
         </div>
         <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
           ChemDraw CDXML
+        </div>
+
+        {/* VS Code Style Notification Bell Icon with Badge */}
+        <div
+          data-role="notification-bell"
+          onClick={() => notifStore.toggleCenter()}
+          className="relative flex items-center justify-center p-1 hover:bg-sky-800/80 rounded cursor-pointer transition-colors"
+          title={notifStore.unreadCount > 0 ? `通知中心 (${notifStore.unreadCount} 条新通知)` : '通知中心 (Notifications)'}
+        >
+          <Bell className="w-3.5 h-3.5 text-sky-200 hover:text-white transition-colors" />
+          {notifStore.unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[14px] h-[14px] flex items-center justify-center bg-rose-500 text-white text-[9px] font-bold rounded-full px-0.5 shadow-xs animate-in zoom-in-50">
+              {notifStore.unreadCount > 99 ? '99+' : notifStore.unreadCount}
+            </span>
+          )}
         </div>
       </div>
     </div>

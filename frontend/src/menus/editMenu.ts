@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import type { MenuSlotContribution } from './types';
 import { documentStore } from '../store/documentStore';
+import { notificationService } from '../services/notificationService';
 
 export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   {
@@ -134,8 +135,9 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
         moleculeToSmiles(documentStore.molecule).then((smiles) => {
           if (smiles) {
             navigator.clipboard?.writeText(smiles);
-            window.dispatchEvent(
-              new CustomEvent('chemdraw-notification', { detail: { message: t('msg.copied_smiles', 'Copied SMILES: {smiles}', { smiles }), type: 'success' } })
+            notificationService.success(
+              t('msg.copied_smiles', 'Copied SMILES: {smiles}', { smiles }),
+              { source: 'Clipboard' }
             );
           }
         });
