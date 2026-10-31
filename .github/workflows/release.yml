@@ -1,4 +1,4 @@
-name: Release Multi-Platform (macOS, Windows, Linux)
+name: Release Multi-Platform (macOS, Windows, Ubuntu)
 
 on:
   workflow_dispatch:
@@ -8,11 +8,10 @@ on:
       - 'V*'
       - '[0-9]+.[0-9]+.[0-9]+*'
 
-permissions:
-  contents: write
-
 jobs:
-  release:
+  release-matrix:
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -61,20 +60,7 @@ jobs:
         with:
           version: 9
 
-      - name: Install Rust toolchain (macOS)
-        if: matrix.platform == 'macos-latest'
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
-
-      - name: Install Rust toolchain (Windows)
-        if: matrix.platform == 'windows-latest'
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-pc-windows-msvc
-
-      - name: Install Rust toolchain (Ubuntu)
-        if: matrix.platform == 'ubuntu-22.04'
+      - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
       - name: Rust Cache
@@ -88,17 +74,17 @@ jobs:
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "^2.0.0" --locked
 
-      # Build macOS Universal DMG
+      # Build macOS DMG
       - name: Build macOS Optimized DMG
         if: matrix.platform == 'macos-latest'
         run: pnpm build:dmg
 
-      # Build Windows NSIS & MSI Bundle
+      # Build Windows Bundle (EXE / MSI / NSIS)
       - name: Build Windows Bundle
         if: matrix.platform == 'windows-latest'
         run: cargo tauri build
 
-      # Build Linux DEB & AppImage Bundle
+      # Build Linux Ubuntu Bundle (DEB / AppImage)
       - name: Build Ubuntu Bundle
         if: matrix.platform == 'ubuntu-22.04'
         run: cargo tauri build
@@ -108,8 +94,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.0.2' }}
-          name: ${{ github.ref_type == 'tag' && github.ref_name || 'ChemDraw-RS v0.0.2' }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v0.0.2' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'ChemDraw-RS v0.0.2' }}
           draft: false
           prerelease: false
           files: |
