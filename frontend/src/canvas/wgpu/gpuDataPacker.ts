@@ -144,8 +144,9 @@ export function compileMoleculeToGpuGeometry(
 
     const customColor = parseHexColor(atom.color);
     const color = customColor || DEFAULT_ELEMENT_COLORS[atom.element] || DEFAULT_COLOR;
-    const radius = isHetero ? 11.0 : (isSelected || isHovered ? 8.0 : 3.5);
-    const alpha = isHetero ? 0.95 : (isSelected || isHovered ? 0.9 : 0.85);
+    // Skeletal carbon vertices have no circular disc in ChemDraw (unless selected or hovered)
+    const radius = isHetero ? 11.0 : (isSelected || isHovered ? 8.0 : 0.0);
+    const alpha = isHetero ? 0.95 : (isSelected || isHovered ? 0.9 : 0.0);
 
     nodes[i] = {
       pos: atom.pos,

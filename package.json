@@ -10,6 +10,21 @@
     "tauri:dev": "cargo tauri dev",
     "tauri:build": "cargo tauri build",
     "build:app": "cargo tauri build --bundles app",
-    "build:dmg": "cargo tauri build --bundles app && rm -f dist-dmg/*.dmg && mkdir -p dist-dmg && hdiutil create -volname ChemDraw-RS -srcfolder src-tauri/target/release/bundle/macos/chemdraw-rs.app -ov -format UDZO -imagekey zlib-level=9 dist-dmg/ChemDraw-RS-v0.2.0-macOS.dmg"
+    "build:dmg": "cargo tauri build --bundles app && rm -f dist-dmg/*.dmg && mkdir -p dist-dmg && hdiutil create -volname ChemDraw-RS -srcfolder src-tauri/target/release/bundle/macos/chemdraw-rs.app -ov -format UDZO -imagekey zlib-level=9 dist-dmg/ChemDraw-RS-v0.2.0-macOS.dmg",
+    "prepare": "husky",
+    "guard": "node scripts/guard/check-commit.mjs",
+    "lint:fast": "pnpm -C frontend lint",
+    "test:frontend": "pnpm -C frontend test",
+    "test:roundtrip": "cargo test --test roundtrip_samples",
+    "test:backend": "cargo test --workspace --lib",
+    "test:golden": "python3 scripts/run_golden_regression.py --check-baseline",
+    "test:golden:update": "python3 scripts/run_golden_regression.py --update-baseline",
+    "test:all": "pnpm test:backend && pnpm test:roundtrip && pnpm test:frontend && pnpm test:golden",
+    "deadcode:check": "pnpm exec knip"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "knip": "^6.44.1",
+    "lint-staged": "^17.6.0"
   }
 }

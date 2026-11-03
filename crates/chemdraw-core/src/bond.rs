@@ -5,17 +5,31 @@ pub enum BondType {
     Single,
     Double,
     Triple,
-    Wedge,      // Up stereo bond
-    Hash,       // Down stereo bond
-    Aromatic,   // Resonance / Aromatic bond
+    Quadruple,
+    Wedge,       // Up stereo bond
+    Hash,        // Down stereo bond
+    HashedLine,  // Dashed bond / hydrogen bond
+    Bold,        // Bold line bond
+    Wavy,        // Unknown / wavy bond
+    Dative,      // Coordinate dative bond
+    HollowWedge, // Hollow wedge
+    Aromatic,    // Resonance / Aromatic bond
 }
 
 impl BondType {
     pub fn order(&self) -> u8 {
         match self {
-            BondType::Single | BondType::Wedge | BondType::Hash => 1,
+            BondType::Single
+            | BondType::Wedge
+            | BondType::Hash
+            | BondType::HashedLine
+            | BondType::Bold
+            | BondType::Wavy
+            | BondType::Dative
+            | BondType::HollowWedge => 1,
             BondType::Double => 2,
             BondType::Triple => 3,
+            BondType::Quadruple => 4,
             BondType::Aromatic => 1, // simplified representation
         }
     }
@@ -25,8 +39,14 @@ impl BondType {
             BondType::Single => "Single Bond",
             BondType::Double => "Double Bond",
             BondType::Triple => "Triple Bond",
+            BondType::Quadruple => "Quadruple Bond",
             BondType::Wedge => "Wedge (Up)",
             BondType::Hash => "Hash (Down)",
+            BondType::HashedLine => "Hashed Line",
+            BondType::Bold => "Bold Bond",
+            BondType::Wavy => "Wavy Bond",
+            BondType::Dative => "Dative Bond",
+            BondType::HollowWedge => "Hollow Wedge",
             BondType::Aromatic => "Aromatic",
         }
     }

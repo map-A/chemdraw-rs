@@ -1,5 +1,5 @@
 import type { ReactionArrow, DrawingBracket, Molecule } from '../../types/chem';
-import type { ToolContext, DragArrowState, DragBracketState, DragPlacementState, MarqueeBox } from './toolTypes';
+import type { ToolContext, DragArrowState, DragBracketState, DragPlacementState, MarqueeBox, LassoPolygon } from './toolTypes';
 import {
   handleRingToolClick,
   handlePrimitivePlacement,
@@ -13,6 +13,8 @@ import {
   handleEraserClick,
   handleSelectionDrag,
   finalizeMarqueeSelection,
+  finalizeLassoSelection,
+  getConnectedFragment,
 } from './selectHandler';
 import {
   finalizeDragArrow,
@@ -27,6 +29,9 @@ export interface CanvasInteractiveState {
   cursorPos: [number, number] | null;
   isMarquee: boolean;
   marqueeBox: MarqueeBox | null;
+  isLasso: boolean;
+  lassoPolygon: LassoPolygon | null;
+  selectionShift: boolean;
   draggingSelection: boolean;
   selectionDragStart: [number, number];
   dragArrow: DragArrowState | null;
@@ -85,6 +90,7 @@ export async function dispatchMouseDown(
   const hitAtom = ctx.findAtomNear(wx, wy);
   const hitBond = ctx.findBondNear(wx, wy);
   const hitShape = ctx.findShapeNear(wx, wy);
+  const hitText = ctx.findTextNear(wx, wy);
   const tool = store.activeTool;
 
   // 1. Text Annotation Tool
@@ -95,6 +101,14 @@ export async function dispatchMouseDown(
         wy: hitAtom.pos[1],
         targetAtomId: hitAtom.id,
         initialText: hitAtom.custom_label || hitAtom.element,
+      });
+    } else if (hitText) {
+      ctx.openInlineEditor({
+        wx: hitText.pos[0],
+        wy: hitText.pos[1],
+        targetAtomId: null,
+        targetTextId: hitText.id,
+        initialText: hitText.text,
       });
     } else {
       ctx.openInlineEditor({
@@ -109,10 +123,62 @@ export async function dispatchMouseDown(
 
   // 2. Marquee & Lasso Select Tools
   if (tool === 'marquee' || tool === 'lasso') {
+    // ChemDraw Double Click / Fast Click behavior on an atom or bond: Select Entire Connected Fragment / Molecule
+    if (e.detail === 2) {
+      if (hitAtom) {
+        const frag = getConnectedFragment(store.getMolecule(targetDocId), hitAtom.id);
+        if (e.shiftKey) {
+          const combinedA = new Set([...store.selectedAtomIds, ...frag.atomIds]);
+          const combinedB = new Set([...store.selectedBondIds, ...frag.bondIds]);
+          store.setSelection(Array.from(combinedA), Array.from(combinedB), [], [], [], [], targetDocId);
+        } else {
+          store.setSelection(frag.atomIds, frag.bondIds, [], [], [], [], targetDocId);
+        }
+        ctx.requestRepaint();
+        return;
+      }
+      if (hitBond) {
+        const frag = getConnectedFragment(store.getMolecule(targetDocId), undefined, hitBond.id);
+        if (e.shiftKey) {
+          const combinedA = new Set([...store.selectedAtomIds, ...frag.atomIds]);
+          const combinedB = new Set([...store.selectedBondIds, ...frag.bondIds]);
+          store.setSelection(Array.from(combinedA), Array.from(combinedB), [], [], [], [], targetDocId);
+        } else {
+          store.setSelection(frag.atomIds, frag.bondIds, [], [], [], [], targetDocId);
+        }
+        ctx.requestRepaint();
+        return;
+      }
+    }
+
     if (hitAtom) {
       if (!store.selectedAtomIds.has(hitAtom.id)) {
-        if (!e.shiftKey) store.clearSelection();
-        store.setSelection([hitAtom.id], []);
+        if (!e.shiftKey) {
+          store.setSelection([hitAtom.id], [], [], [], [], [], targetDocId);
+        } else {
+          const nextA = new Set(store.selectedAtomIds);
+          nextA.add(hitAtom.id);
+          store.setSelection(Array.from(nextA), Array.from(store.selectedBondIds), [], [], [], [], targetDocId);
+        }
+      }
+      actions.setState(prev => ({
+        ...prev,
+        draggingSelection: true,
+        selectionDragStart: [wx, wy],
+        selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
+      }));
+    } else if (hitBond) {
+      if (!store.selectedBondIds.has(hitBond.id)) {
+        if (!e.shiftKey) {
+          store.setSelection([hitBond.source, hitBond.target], [hitBond.id], [], [], [], [], targetDocId);
+        } else {
+          const nextA = new Set(store.selectedAtomIds);
+          const nextB = new Set(store.selectedBondIds);
+          nextA.add(hitBond.source);
+          nextA.add(hitBond.target);
+          nextB.add(hitBond.id);
+          store.setSelection(Array.from(nextA), Array.from(nextB), [], [], [], [], targetDocId);
+        }
       }
       actions.setState(prev => ({
         ...prev,
@@ -131,13 +197,36 @@ export async function dispatchMouseDown(
         selectionDragStart: [wx, wy],
         selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
       }));
-    } else {
-      if (!e.shiftKey) store.clearSelection();
+    } else if (hitText) {
+      if (!store.selectedTextIds.has(hitText.id)) {
+        if (!e.shiftKey) store.clearSelection();
+        store.setSelection([], [], [], [], [hitText.id], [], targetDocId);
+      }
       actions.setState(prev => ({
         ...prev,
-        isMarquee: true,
-        marqueeBox: { x1: wx, y1: wy, x2: wx, y2: wy },
+        draggingSelection: true,
+        selectionDragStart: [wx, wy],
+        selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
       }));
+    } else {
+      // Empty background: initiate box (marquee) or polygon (lasso) drag
+      if (!e.shiftKey) store.clearSelection();
+
+      if (tool === 'lasso') {
+        actions.setState(prev => ({
+          ...prev,
+          isLasso: true,
+          lassoPolygon: [[wx, wy]],
+          selectionShift: e.shiftKey,
+        }));
+      } else {
+        actions.setState(prev => ({
+          ...prev,
+          isMarquee: true,
+          marqueeBox: { x1: wx, y1: wy, x2: wx, y2: wy },
+          selectionShift: e.shiftKey,
+        }));
+      }
     }
     return;
   }
@@ -350,6 +439,22 @@ export function dispatchMouseMove(
     return;
   }
 
+  if (state.isLasso && state.lassoPolygon) {
+    const poly = state.lassoPolygon;
+    const last = poly[poly.length - 1];
+    const dx = wx - last[0];
+    const dy = wy - last[1];
+    // Throttle adding points slightly for smooth curved lasso contours
+    if (dx * dx + dy * dy >= 9) {
+      actions.setState(prev => ({
+        ...prev,
+        lassoPolygon: prev.lassoPolygon ? [...prev.lassoPolygon, [wx, wy]] : [[wx, wy]],
+      }));
+      ctx.requestRepaint();
+    }
+    return;
+  }
+
   if (state.draggingSelection) {
     const dx = wx - state.selectionDragStart[0];
     const dy = wy - state.selectionDragStart[1];
@@ -430,8 +535,16 @@ export async function dispatchMouseUp(
   }
 
   if (state.isMarquee && state.marqueeBox) {
+    const isShift = state.selectionShift;
     actions.setState(prev => ({ ...prev, isMarquee: false, marqueeBox: null }));
-    finalizeMarqueeSelection(state.marqueeBox, ctx);
+    finalizeMarqueeSelection(state.marqueeBox, ctx, isShift);
+    return;
+  }
+
+  if (state.isLasso && state.lassoPolygon) {
+    const isShift = state.selectionShift;
+    actions.setState(prev => ({ ...prev, isLasso: false, lassoPolygon: null }));
+    finalizeLassoSelection(state.lassoPolygon, ctx, isShift);
     return;
   }
 

@@ -24,7 +24,10 @@ fn main() {
     for entry in entries {
         let path = entry.path();
         if path.extension().and_then(|e| e.to_str()) == Some("cdxml") {
-            let fname = path.file_stem().unwrap().to_str().unwrap();
+            let Some(file_stem) = path.file_stem().and_then(|s| s.to_str()) else {
+                continue;
+            };
+            let fname = file_stem;
             if let Some(f) = filter {
                 if !fname.contains(f) {
                     continue;

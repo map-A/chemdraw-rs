@@ -1,7 +1,7 @@
 use crate::atom::Atom;
 use crate::bond::{Bond, BondType};
 use crate::element::Element;
-use crate::graphics::{DrawingBracket, DrawingShape, ReactionArrow, TextAnnotation};
+use crate::graphics::{DrawingBracket, DrawingShape, ElementGroup, ReactionArrow, TextAnnotation};
 use crate::molecule::Molecule;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -9,6 +9,7 @@ use std::sync::{LazyLock, Mutex};
 
 /// Atomic transaction operation on a chemical CAD document.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(tag = "type", content = "payload")]
 pub enum TransactionOp {
     AddAtom(Atom),
     RemoveAtom {
@@ -55,6 +56,8 @@ pub enum TransactionOp {
     MoveShapes {
         deltas: Vec<(usize, f32, f32)>,
     },
+    AddGroup(ElementGroup),
+    RemoveGroup(ElementGroup),
     SetFullMolecule {
         prev: Box<Molecule>,
         next: Box<Molecule>,
@@ -184,6 +187,16 @@ impl TransactionOp {
                     }
                 }
             }
+            Self::AddGroup(group) => {
+                if let Some(pos) = mol.groups.iter().position(|g| g.id == group.id) {
+                    mol.groups[pos] = group.clone();
+                } else {
+                    mol.groups.push(group.clone());
+                }
+            }
+            Self::RemoveGroup(group) => {
+                mol.groups.retain(|g| g.id != group.id);
+            }
             Self::SetFullMolecule { next, .. } => {
                 *mol = (**next).clone();
             }
@@ -248,6 +261,8 @@ impl TransactionOp {
             Self::MoveShapes { deltas } => Self::MoveShapes {
                 deltas: deltas.iter().map(|(id, dx, dy)| (*id, -dx, -dy)).collect(),
             },
+            Self::AddGroup(group) => Self::RemoveGroup(group.clone()),
+            Self::RemoveGroup(group) => Self::AddGroup(group.clone()),
             Self::SetFullMolecule { prev, next } => Self::SetFullMolecule {
                 prev: next.clone(),
                 next: prev.clone(),
@@ -361,11 +376,86 @@ impl TransactionManager {
 #[derive(Debug, Default)]
 pub struct DocumentHistoryRegistry {
     histories: HashMap<String, TransactionManager>,
+    molecules: HashMap<String, Molecule>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DocumentStateDto {
+    pub molecule: Molecule,
+    pub can_undo: bool,
+    pub can_redo: bool,
+    pub undo_count: usize,
+    pub redo_count: usize,
 }
 
 impl DocumentHistoryRegistry {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub fn open_document(&mut self, doc_id: &str, initial: Option<Molecule>) -> DocumentStateDto {
+        let mol = initial.unwrap_or_default();
+        self.molecules.insert(doc_id.to_string(), mol);
+        self.histories.insert(doc_id.to_string(), TransactionManager::new());
+        self.get_document_state(doc_id)
+            .expect("document session must be present immediately after insert")
+    }
+
+    pub fn close_document(&mut self, doc_id: &str) {
+        self.molecules.remove(doc_id);
+        self.histories.remove(doc_id);
+    }
+
+    pub fn get_molecule(&self, doc_id: &str) -> Option<&Molecule> {
+        self.molecules.get(doc_id)
+    }
+
+    pub fn get_molecule_mut(&mut self, doc_id: &str) -> Option<&mut Molecule> {
+        self.molecules.get_mut(doc_id)
+    }
+
+    pub fn ensure_molecule_mut(&mut self, doc_id: &str) -> &mut Molecule {
+        if !self.molecules.contains_key(doc_id) {
+            self.molecules.insert(doc_id.to_string(), Molecule::default());
+            self.histories.insert(doc_id.to_string(), TransactionManager::new());
+        }
+        self.molecules.get_mut(doc_id)
+            .expect("document molecule must exist after ensure check")
+    }
+
+    pub fn get_document_state(&self, doc_id: &str) -> Option<DocumentStateDto> {
+        let mol = self.molecules.get(doc_id)?;
+        let (can_undo, can_redo, undo_count, redo_count) = match self.histories.get(doc_id) {
+            Some(h) => (h.can_undo(), h.can_redo(), h.undo_count(), h.redo_count()),
+            None => (false, false, 0, 0),
+        };
+        Some(DocumentStateDto {
+            molecule: mol.clone(),
+            can_undo,
+            can_redo,
+            undo_count,
+            redo_count,
+        })
+    }
+
+    pub fn apply_op(&mut self, doc_id: &str, op: TransactionOp) -> Option<DocumentStateDto> {
+        let mol = self.molecules.entry(doc_id.to_string()).or_default();
+        op.apply(mol);
+        let history = self.histories.entry(doc_id.to_string()).or_default();
+        history.push(op);
+        self.get_document_state(doc_id)
+    }
+
+    pub fn set_molecule(&mut self, doc_id: &str, next: Molecule, commit_history: bool) -> DocumentStateDto {
+        let mol = self.molecules.entry(doc_id.to_string()).or_default();
+        let prev = mol.clone();
+        *mol = next;
+        if commit_history {
+            let history = self.histories.entry(doc_id.to_string()).or_default();
+            history.push_snapshot(&prev, mol);
+        }
+        self.get_document_state(doc_id)
+            .expect("document session must be present when replacing state")
     }
 
     pub fn get_or_create(&mut self, doc_id: &str) -> &mut TransactionManager {
@@ -377,15 +467,44 @@ impl DocumentHistoryRegistry {
     }
 
     pub fn commit_snapshot(&mut self, doc_id: &str, prev: &Molecule, next: &Molecule) -> bool {
+        self.molecules.insert(doc_id.to_string(), next.clone());
         self.get_or_create(doc_id).push_snapshot(prev, next)
     }
 
     pub fn undo(&mut self, doc_id: &str, mol: &mut Molecule) -> bool {
-        self.get_or_create(doc_id).undo(mol)
+        let res = self.get_or_create(doc_id).undo(mol);
+        if res {
+            self.molecules.insert(doc_id.to_string(), mol.clone());
+        }
+        res
     }
 
     pub fn redo(&mut self, doc_id: &str, mol: &mut Molecule) -> bool {
-        self.get_or_create(doc_id).redo(mol)
+        let res = self.get_or_create(doc_id).redo(mol);
+        if res {
+            self.molecules.insert(doc_id.to_string(), mol.clone());
+        }
+        res
+    }
+
+    pub fn undo_session(&mut self, doc_id: &str) -> Option<DocumentStateDto> {
+        let mol = self.molecules.get_mut(doc_id)?;
+        let history = self.histories.get_mut(doc_id)?;
+        if history.undo(mol) {
+            self.get_document_state(doc_id)
+        } else {
+            None
+        }
+    }
+
+    pub fn redo_session(&mut self, doc_id: &str) -> Option<DocumentStateDto> {
+        let mol = self.molecules.get_mut(doc_id)?;
+        let history = self.histories.get_mut(doc_id)?;
+        if history.redo(mol) {
+            self.get_document_state(doc_id)
+        } else {
+            None
+        }
     }
 
     pub fn can_undo(&self, doc_id: &str) -> bool {

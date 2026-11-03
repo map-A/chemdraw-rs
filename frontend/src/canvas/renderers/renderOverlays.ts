@@ -33,12 +33,34 @@ export function renderMarqueeBox(
   const rh = Math.abs(marqueeBox.y2 - marqueeBox.y1);
 
   ctx.save();
-  ctx.strokeStyle = '#38bdf8';
+  ctx.strokeStyle = '#0284c7';
   ctx.lineWidth = 1;
   ctx.setLineDash([4, 2]);
-  ctx.fillStyle = 'rgba(56, 189, 248, 0.1)';
+  ctx.fillStyle = 'rgba(2, 132, 199, 0.08)';
   ctx.fillRect(rx, ry, rw, rh);
   ctx.strokeRect(rx, ry, rw, rh);
+  ctx.restore();
+}
+
+export function renderLassoPath(
+  ctx: CanvasRenderingContext2D,
+  points: [number, number][] | null
+): void {
+  if (!points || points.length < 2) return;
+
+  ctx.save();
+  ctx.strokeStyle = '#0284c7';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([4, 2]);
+  ctx.fillStyle = 'rgba(2, 132, 199, 0.08)';
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(points[i][0], points[i][1]);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
   ctx.restore();
 }
 

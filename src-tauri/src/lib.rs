@@ -54,6 +54,12 @@ fn compute_chemical_embedding(mol: &Molecule) -> Vec<f32> {
             BondType::Aromatic => 4,
             BondType::Wedge => 5,
             BondType::Hash => 6,
+            BondType::Quadruple => 7,
+            BondType::HashedLine => 8,
+            BondType::Bold => 9,
+            BondType::Wavy => 10,
+            BondType::Dative => 11,
+            BondType::HollowWedge => 12,
         };
         let h = (bond.source * 17 + bond.target * 37 + btype_val * 73) % 768;
         vec[h] += 1.0;
@@ -959,6 +965,509 @@ fn reload_wasm_plugins() -> Result<usize, String> {
 }
 
 
+// ========================================================
+// Authoritative Document Session & Transaction Engine
+// ========================================================
+
+#[tauri::command]
+fn doc_open(doc_id: String, initial_mol: Option<chemdraw_core::Molecule>) -> Result<chemdraw_core::history::DocumentStateDto, String> {
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    Ok(history.open_document(&doc_id, initial_mol))
+}
+
+#[tauri::command]
+fn doc_close(doc_id: String) -> Result<(), String> {
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    history.close_document(&doc_id);
+    Ok(())
+}
+
+#[tauri::command]
+fn doc_get(doc_id: String) -> Result<Option<chemdraw_core::history::DocumentStateDto>, String> {
+    let history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    Ok(history.get_document_state(&doc_id))
+}
+
+#[tauri::command]
+fn doc_apply_op(doc_id: String, op: chemdraw_core::history::TransactionOp) -> Result<chemdraw_core::history::DocumentStateDto, String> {
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    history
+        .apply_op(&doc_id, op)
+        .ok_or_else(|| format!("Document session not found: {}", doc_id))
+}
+
+#[tauri::command]
+fn doc_set_molecule(doc_id: String, next: chemdraw_core::Molecule, commit_history: bool) -> Result<chemdraw_core::history::DocumentStateDto, String> {
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    Ok(history.set_molecule(&doc_id, next, commit_history))
+}
+
+#[tauri::command]
+fn doc_undo_session(doc_id: String) -> Result<Option<chemdraw_core::history::DocumentStateDto>, String> {
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    Ok(history.undo_session(&doc_id))
+}
+
+#[tauri::command]
+fn doc_redo_session(doc_id: String) -> Result<Option<chemdraw_core::history::DocumentStateDto>, String> {
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    Ok(history.redo_session(&doc_id))
+}
+
+#[tauri::command]
+fn doc_clean_up(doc_id: String, target_bond_len: Option<f32>, iterations: Option<usize>) -> Result<chemdraw_core::history::DocumentStateDto, String> {
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    let mol = history
+        .get_molecule_mut(&doc_id)
+        .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+    let prev = mol.clone();
+    let bond_len = target_bond_len.unwrap_or(40.0);
+    let iters = iterations.unwrap_or(80);
+    chemdraw_structure::clean_up_structure(mol, bond_len, iters);
+    let next = mol.clone();
+    history.push_op(&doc_id, chemdraw_core::history::TransactionOp::SetFullMolecule {
+        prev: Box::new(prev),
+        next: Box::new(next),
+    });
+    history
+        .get_document_state(&doc_id)
+        .ok_or_else(|| "Failed to retrieve document state".to_string())
+}
+
+#[tauri::command]
+fn doc_align_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Result<Option<chemdraw_core::history::DocumentStateDto>, String> {
+    let align_mode = match mode.to_lowercase().as_str() {
+        "left" => chemdraw_structure::AlignmentMode::Left,
+        "right" => chemdraw_structure::AlignmentMode::Right,
+        "top" => chemdraw_structure::AlignmentMode::Top,
+        "bottom" => chemdraw_structure::AlignmentMode::Bottom,
+        "center_x" => chemdraw_structure::AlignmentMode::CenterX,
+        "center_y" => chemdraw_structure::AlignmentMode::CenterY,
+        _ => return Err(format!("Unknown alignment mode: {}", mode)),
+    };
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    let mol = match history.get_molecule_mut(&doc_id) {
+        Some(m) => m,
+        None => return Ok(None),
+    };
+    let prev = mol.clone();
+    chemdraw_structure::align_atoms(&mut mol.atoms, &atom_ids, align_mode);
+    let next = mol.clone();
+    history.push_op(&doc_id, chemdraw_core::history::TransactionOp::SetFullMolecule {
+        prev: Box::new(prev),
+        next: Box::new(next),
+    });
+    Ok(history.get_document_state(&doc_id))
+}
+
+#[tauri::command]
+fn doc_distribute_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Result<Option<chemdraw_core::history::DocumentStateDto>, String> {
+    let dist_mode = match mode.to_lowercase().as_str() {
+        "horizontal" | "h" => chemdraw_structure::DistributionMode::Horizontal,
+        "vertical" | "v" => chemdraw_structure::DistributionMode::Vertical,
+        _ => return Err(format!("Unknown distribution mode: {}", mode)),
+    };
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    let mol = match history.get_molecule_mut(&doc_id) {
+        Some(m) => m,
+        None => return Ok(None),
+    };
+    let prev = mol.clone();
+    chemdraw_structure::distribute_atoms(&mut mol.atoms, &atom_ids, dist_mode);
+    let next = mol.clone();
+    history.push_op(&doc_id, chemdraw_core::history::TransactionOp::SetFullMolecule {
+        prev: Box::new(prev),
+        next: Box::new(next),
+    });
+    Ok(history.get_document_state(&doc_id))
+}
+
+#[tauri::command]
+fn doc_calculate_properties(doc_id: String) -> Result<chemdraw_structure::ChemicalAnalysisData, String> {
+    let history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    let mol = history
+        .get_molecule(&doc_id)
+        .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+    Ok(chemdraw_structure::compute_chemical_analysis(mol))
+}
+
+#[tauri::command]
+fn doc_calculate_physical_props(doc_id: String) -> Result<chemdraw_structure::PhysicalPropertiesData, String> {
+    let history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    let mol = history
+        .get_molecule(&doc_id)
+        .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+    Ok(chemdraw_structure::compute_physical_properties(mol))
+}
+
+#[tauri::command]
+fn doc_validate_structure(doc_id: String) -> Result<Vec<chemdraw_structure::ChemicalWarningDetail>, String> {
+    let history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    let mol = history
+        .get_molecule(&doc_id)
+        .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+    Ok(chemdraw_structure::validate_structure_detailed(mol))
+}
+
+#[derive(serde::Serialize)]
+struct ClipboardExportPayload {
+    cdxml: String,
+    smiles: String,
+    molfile: String,
+    png_base64: Option<String>,
+}
+
+#[derive(serde::Serialize)]
+struct PasteResultDto {
+    document_state: chemdraw_core::history::DocumentStateDto,
+    added_atom_ids: Vec<usize>,
+    added_bond_ids: Vec<usize>,
+}
+
+#[tauri::command]
+fn doc_export_selection_clipboard(
+    doc_id: String,
+    atom_ids: Vec<usize>,
+    bond_ids: Vec<usize>,
+) -> Result<ClipboardExportPayload, String> {
+    let history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    let mol = history
+        .get_molecule(&doc_id)
+        .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+
+    if atom_ids.is_empty() && bond_ids.is_empty() {
+        return Err("No selection to copy".to_string());
+    }
+
+    let sub_mol = mol.extract_subgraph(&atom_ids, &bond_ids);
+    let cdxml = chemdraw_formats::molecule_to_cdxml(&sub_mol);
+    let smiles = chemdraw_core::molecule_to_smiles(&sub_mol);
+    let molfile = chemdraw_formats::export_molfile_v2000(&sub_mol, "ChemDrawSelection");
+
+    let style = chemdraw_core::style::ChemicalStyle::default();
+    let png_base64 = chemdraw_formats::export_to_png(&sub_mol, &style, 300, true)
+        .ok()
+        .map(|bytes| {
+            const BASE64_ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+            let mut result = String::with_capacity((bytes.len() + 2) / 3 * 4);
+            for chunk in bytes.chunks(3) {
+                let b0 = chunk[0] as usize;
+                let b1 = if chunk.len() > 1 { chunk[1] as usize } else { 0 };
+                let b2 = if chunk.len() > 2 { chunk[2] as usize } else { 0 };
+
+                let triple = (b0 << 16) | (b1 << 8) | b2;
+
+                result.push(BASE64_ALPHABET[(triple >> 18) & 0x3F] as char);
+                result.push(BASE64_ALPHABET[(triple >> 12) & 0x3F] as char);
+
+                if chunk.len() > 1 {
+                    result.push(BASE64_ALPHABET[(triple >> 6) & 0x3F] as char);
+                } else {
+                    result.push('=');
+                }
+
+                if chunk.len() > 2 {
+                    result.push(BASE64_ALPHABET[triple & 0x3F] as char);
+                } else {
+                    result.push('=');
+                }
+            }
+            result
+        });
+
+    Ok(ClipboardExportPayload {
+        cdxml,
+        smiles,
+        molfile,
+        png_base64,
+    })
+}
+
+#[tauri::command]
+fn doc_cut_selected(
+    doc_id: String,
+    atom_ids: Vec<usize>,
+    bond_ids: Vec<usize>,
+) -> Result<ClipboardExportPayload, String> {
+    if atom_ids.is_empty() && bond_ids.is_empty() {
+        return Err("No selection to cut".to_string());
+    }
+
+    let export_payload = doc_export_selection_clipboard(doc_id.clone(), atom_ids.clone(), bond_ids.clone())?;
+
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    let mol = history
+        .get_molecule_mut(&doc_id)
+        .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+
+    let mut ops = Vec::new();
+    for &aid in &atom_ids {
+        if let Some(op) = chemdraw_core::history::TransactionOp::remove_atom_with_bonds(aid, mol) {
+            ops.push(op);
+        }
+    }
+    for &bid in &bond_ids {
+        if let Some(b) = mol.get_bond(bid) {
+            ops.push(chemdraw_core::history::TransactionOp::RemoveBond(b.clone()));
+        }
+    }
+
+    let batch_op = chemdraw_core::history::TransactionOp::Batch(ops);
+    batch_op.apply(mol);
+    history.push_op(&doc_id, batch_op);
+
+    Ok(export_payload)
+}
+
+#[tauri::command]
+fn doc_paste_text(
+    doc_id: String,
+    text: String,
+    target_pos: Option<[f32; 2]>,
+) -> Result<PasteResultDto, String> {
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return Err("Clipboard text is empty".to_string());
+    }
+
+    // 1. Sniff format priority: CDXML -> Molfile -> SMILES
+    let imported_mol = if trimmed.starts_with("<?xml") || trimmed.contains("<CDXML") {
+        chemdraw_formats::cdxml_to_molecule(trimmed).map_err(|e| format!("Failed to parse CDXML: {}", e))?
+    } else if trimmed.contains("M  END") || trimmed.starts_with("$$$$") {
+        chemdraw_formats::import_molfile_auto(trimmed).map_err(|e| format!("Failed to parse Molfile: {}", e))?
+    } else {
+        // Fallback to SMILES
+        chemdraw_core::smiles_to_molecule(trimmed, [0.0, 0.0])
+            .map_err(|e| format!("Unable to parse clipboard as SMILES or chemical format: {}", e))?
+    };
+
+    if imported_mol.atoms.is_empty() && imported_mol.bonds.is_empty() && imported_mol.texts.is_empty() {
+        return Err("Parsed structure contains no atoms or elements".to_string());
+    }
+
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    let mol = history
+        .get_molecule_mut(&doc_id)
+        .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+
+    // Calculate source bounding box center
+    let mut min_x = f32::INFINITY;
+    let mut max_x = f32::NEG_INFINITY;
+    let mut min_y = f32::INFINITY;
+    let mut max_y = f32::NEG_INFINITY;
+
+    for a in &imported_mol.atoms {
+        min_x = min_x.min(a.pos[0]);
+        max_x = max_x.max(a.pos[0]);
+        min_y = min_y.min(a.pos[1]);
+        max_y = max_y.max(a.pos[1]);
+    }
+
+    let (src_cx, src_cy) = if min_x.is_finite() && max_x.is_finite() {
+        ((min_x + max_x) * 0.5, (min_y + max_y) * 0.5)
+    } else {
+        (0.0, 0.0)
+    };
+
+    let offset = match target_pos {
+        Some(t) => [t[0] - src_cx, t[1] - src_cy],
+        None => [30.0, 30.0], // Slight offset if pasted without specific cursor pos
+    };
+
+    let (new_atom_ids, new_bond_ids) = mol.merge_subgraph(&imported_mol, offset);
+
+    // Build atomic transaction batch for undo/redo
+    let mut ops = Vec::new();
+    for &aid in &new_atom_ids {
+        if let Some(atom) = mol.get_atom(aid) {
+            ops.push(chemdraw_core::history::TransactionOp::AddAtom(atom.clone()));
+        }
+    }
+    for &bid in &new_bond_ids {
+        if let Some(bond) = mol.get_bond(bid) {
+            ops.push(chemdraw_core::history::TransactionOp::AddBond(bond.clone()));
+        }
+    }
+
+    let batch_op = chemdraw_core::history::TransactionOp::Batch(ops);
+    history.push_op(&doc_id, batch_op);
+
+    let state = history
+        .get_document_state(&doc_id)
+        .ok_or_else(|| "Failed to get document state after paste".to_string())?;
+
+    Ok(PasteResultDto {
+        document_state: state,
+        added_atom_ids: new_atom_ids,
+        added_bond_ids: new_bond_ids,
+    })
+}
+
+#[tauri::command]
+fn doc_generate_3d(doc_id: String) -> Result<chemdraw_structure::Molecule3D, String> {
+    let history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    let mol = history
+        .get_molecule(&doc_id)
+        .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+    chemdraw_structure::generate_3d_coordinates(mol)
+}
+
+#[derive(serde::Serialize)]
+struct ApplyRingResultDto {
+    document_state: chemdraw_core::history::DocumentStateDto,
+    new_atom_ids: Vec<usize>,
+    new_bond_ids: Vec<usize>,
+    modified_bond_ids: Vec<usize>,
+}
+
+#[derive(serde::Serialize)]
+struct ApplyChemToolResultDto {
+    document_state: chemdraw_core::history::DocumentStateDto,
+    new_atom_ids: Vec<usize>,
+    new_bond_ids: Vec<usize>,
+    modified_atom_ids: Vec<usize>,
+    modified_bond_ids: Vec<usize>,
+    new_text_ids: Vec<usize>,
+    modified_text_ids: Vec<usize>,
+}
+
+#[tauri::command]
+fn doc_apply_chem_tool(
+    doc_id: String,
+    payload: chemdraw_core::tools::ChemToolPayload,
+) -> Result<ApplyChemToolResultDto, String> {
+    let prev_mol;
+    let next_mol;
+    let tool_res;
+    {
+        let mut history = chemdraw_core::global_history()
+            .lock()
+            .map_err(|e| e.to_string())?;
+        let mol = history.ensure_molecule_mut(&doc_id);
+
+        prev_mol = mol.clone();
+        let bond_length = 42.0f32; // ChemDraw canonical bond length (14.4 pt)
+        tool_res = chemdraw_core::tools::apply_chem_tool(mol, payload, bond_length)?;
+        next_mol = mol.clone();
+    }
+
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    history.push_op(
+        &doc_id,
+        chemdraw_core::history::TransactionOp::SetFullMolecule {
+            prev: Box::new(prev_mol),
+            next: Box::new(next_mol),
+        },
+    );
+
+    let doc_state = history
+        .get_document_state(&doc_id)
+        .ok_or_else(|| "Failed to get document state".to_string())?;
+
+    Ok(ApplyChemToolResultDto {
+        document_state: doc_state,
+        new_atom_ids: tool_res.new_atom_ids,
+        new_bond_ids: tool_res.new_bond_ids,
+        modified_atom_ids: tool_res.modified_atom_ids,
+        modified_bond_ids: tool_res.modified_bond_ids,
+        new_text_ids: tool_res.new_text_ids,
+        modified_text_ids: tool_res.modified_text_ids,
+    })
+}
+
+#[tauri::command]
+fn doc_apply_ring_tool(
+    doc_id: String,
+    ring_type: String,
+    target: chemdraw_core::ring::RingTarget,
+    custom_rotation: Option<f32>,
+    custom_scale: Option<f32>,
+) -> Result<ApplyRingResultDto, String> {
+    let kind = chemdraw_core::ring::RingToolKind::from_str_id(&ring_type)
+        .ok_or_else(|| format!("Unsupported ring type: {}", ring_type))?;
+
+    let prev_mol;
+    let next_mol;
+    let ring_res;
+    {
+        let mut history = chemdraw_core::global_history()
+            .lock()
+            .map_err(|e| e.to_string())?;
+        let mol = history.ensure_molecule_mut(&doc_id);
+
+        prev_mol = mol.clone();
+        let bond_length = 42.0f32; // ChemDraw canonical bond length (14.4 pt)
+        ring_res = chemdraw_core::ring::apply_ring_tool(
+            mol,
+            kind,
+            target,
+            bond_length,
+            custom_rotation,
+            custom_scale,
+        )?;
+        next_mol = mol.clone();
+    }
+
+    let mut history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    // Commit snapshot to history registry for undo/redo
+    history.push_op(
+        &doc_id,
+        chemdraw_core::history::TransactionOp::SetFullMolecule {
+            prev: Box::new(prev_mol),
+            next: Box::new(next_mol),
+        },
+    );
+
+    let doc_state = history
+        .get_document_state(&doc_id)
+        .ok_or_else(|| "Failed to get document state".to_string())?;
+
+    Ok(ApplyRingResultDto {
+        document_state: doc_state,
+        new_atom_ids: ring_res.new_atom_ids,
+        new_bond_ids: ring_res.new_bond_ids,
+        modified_bond_ids: ring_res.modified_bond_ids,
+    })
+}
+
 #[tauri::command]
 fn doc_commit_snapshot(doc_id: String, prev_json: String, next_json: String) -> Result<bool, String> {
     let prev: chemdraw_core::Molecule = serde_json::from_str(&prev_json).map_err(|e| e.to_string())?;
@@ -1071,6 +1580,12 @@ fn build_submenu_recursive<R: tauri::Runtime>(
         }
     }
     builder.build()
+}
+
+#[tauri::command]
+fn get_system_fonts() -> Result<Vec<String>, String> {
+    let font_reg = chemdraw_formats::FontRegistry::global().read().map_err(|e| e.to_string())?;
+    Ok(font_reg.list_font_families())
 }
 
 #[tauri::command]
@@ -1232,10 +1747,30 @@ pub fn run() {
             reload_wasm_plugins,
 
             // Core Transaction Engine
+            doc_open,
+            doc_close,
+            doc_get,
+            doc_apply_op,
+            doc_set_molecule,
+            doc_undo_session,
+            doc_redo_session,
+            doc_clean_up,
+            doc_align_selected,
+            doc_distribute_selected,
+            doc_calculate_properties,
+            doc_calculate_physical_props,
+            doc_validate_structure,
+            doc_generate_3d,
+            doc_apply_ring_tool,
+            doc_apply_chem_tool,
+            doc_export_selection_clipboard,
+            doc_cut_selected,
+            doc_paste_text,
             doc_commit_snapshot,
             doc_undo,
             doc_redo,
             doc_can_undo_redo,
+            get_system_fonts,
             sync_native_menu,
         ])
         .run(tauri::generate_context!())

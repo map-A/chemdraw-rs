@@ -5,9 +5,11 @@ pub mod gpu_types;
 pub mod graphics;
 pub mod history;
 pub mod molecule;
+pub mod ring;
 pub mod smiles;
 pub mod spatial;
 pub mod style;
+pub mod tools;
 
 pub use atom::Atom;
 pub use bond::{Bond, BondType};
@@ -16,6 +18,8 @@ pub use gpu_types::{GpuCameraUniform, GpuDrawIndexedIndirectArgs, HLODLevel, Pac
 pub use graphics::*;
 pub use history::{global_history, DocumentHistoryRegistry, TransactionManager, TransactionOp};
 pub use molecule::Molecule;
+pub use ring::{apply_ring_tool, generate_canonical_ring, PlacedRingResult, RingPrimitive, RingTarget, RingToolKind};
 pub use smiles::{molecule_to_smiles, smiles_to_molecule};
 pub use spatial::SpatialGrid2D;
 pub use style::{ChemicalStyle, JournalPreset};
+pub use tools::{apply_chem_tool, ChemToolPayload, ChemToolResult};

@@ -464,12 +464,20 @@ def generate_html_report(results, report_path):
         f.write(html)
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="ChemDraw-RS Golden Visual Regression Suite")
+    parser.add_argument("--update-baseline", action="store_true", help="Update the baseline similarity watermark json")
+    parser.add_argument("--check-baseline", action="store_true", help="Enforce the ratchet gate: fail if any sample regresses below baseline")
+    parser.add_argument("--tolerance", type=float, default=0.2, help="Allowed regression tolerance in percentage points (default: 0.2 percent)")
+    args = parser.parse_args()
+
     root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     samples_dir = os.path.join(root_dir, "samples")
     gold_dir = os.path.join(root_dir, "tests", "golden", "chemdraw")
     rs_dir = os.path.join(root_dir, "tests", "golden", "chemdraw_rs")
     diff_dir = os.path.join(root_dir, "tests", "golden", "diff")
     report_path = os.path.join(root_dir, "tests", "golden", "golden_diff_report.html")
+    baseline_path = os.path.join(root_dir, "tests", "golden", "baseline.json")
 
     os.makedirs(diff_dir, exist_ok=True)
 
@@ -509,5 +517,72 @@ def main():
     print(f"📊 平均图像相似度: {avg:.2f}% | 达标 (>=80%): {passed}/{len(results)}")
     print(f"📑 交互式诊断报告已生成: {report_path}")
 
-if __name__ == "__main__":
-    main()
+    current_watermarks = {r['name']: r['similarity'] for r in results}
+
+    # 1. Update Baseline mode
+    if args.update_baseline:
+        existing_baseline = {}
+        if os.path.exists(baseline_path):
+            try:
+                with open(baseline_path, "r", encoding="utf-8") as f:
+                    existing_baseline = json.load(f).get("watermarks", {})
+            except Exception:
+                pass
+
+        # Force update all samples to current reality when explicitly running --update-baseline
+        updated_watermarks = current_watermarks.copy()
+
+        baseline_payload = {
+            "version": "1.0.0",
+            "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "average_similarity": avg,
+            "sample_count": len(updated_watermarks),
+            "watermarks": updated_watermarks
+        }
+        with open(baseline_path, "w", encoding="utf-8") as f:
+            json.dump(baseline_payload, f, indent=2, ensure_ascii=False)
+        print(f"✅ Baseline watermark successfully saved to: {baseline_path}")
+        return
+
+    # 2. Check Baseline mode (Ratchet Gate)
+    if args.check_baseline:
+        if not os.path.exists(baseline_path):
+            print(f"⚠️ Warning: baseline.json not found at {baseline_path}. Run with --update-baseline first.")
+            return
+
+        with open(baseline_path, "r", encoding="utf-8") as f:
+            baseline_data = json.load(f)
+        baseline_watermarks = baseline_data.get("watermarks", {})
+
+        regressions = []
+        improvements = []
+
+        for name, current_sim in current_watermarks.items():
+            base_sim = baseline_watermarks.get(name)
+            if base_sim is None:
+                continue
+            delta = current_sim - base_sim
+            if delta < -args.tolerance:
+                regressions.append((name, base_sim, current_sim, delta))
+            elif delta > 0.05:
+                improvements.append((name, base_sim, current_sim, delta))
+
+        print("\n" + "="*60)
+        print("🛡️  RATCHET GATE / WATERMARK INSPECTION")
+        print("="*60)
+
+        if improvements:
+            print(f"📈 检测到 {len(improvements)} 项渲染精度显著提升:")
+            for name, base_sim, curr_sim, delta in improvements:
+                print(f"  ▲ {name:32s}: {base_sim:.2f}% -> {curr_sim:.2f}% (+{delta:.2f}%)")
+
+        if regressions:
+            print(f"\n❌ 检测到 {len(regressions)} 项图纸渲染发生倒退 (低于水位线):")
+            for name, base_sim, curr_sim, delta in regressions:
+                print(f"  ▼ {name:32s}: baseline={base_sim:.2f}% -> 当前={curr_sim:.2f}% (倒退 {delta:.2f}%)")
+            print(f"\n❌ 门禁未通过！渲染质量发生倒退，提交被阻断。")
+            import sys
+            sys.exit(1)
+        else:
+            print("✅ 门禁通过！无任何样本发生渲染倒退，达标符合“只进不退”水位线。")
+if __name__ == "__main__": main()

@@ -8,31 +8,7 @@ import {
   ToolbarSeparator,
   ToolbarAdaptiveSelect,
 } from '@/components/toolbars/AdaptiveToolbar';
-
-const FONT_FACES = [
-  { label: 'Arial', value: 'Arial' },
-  { label: 'Helvetica', value: 'Helvetica' },
-  { label: 'Times New Roman', value: 'Times New Roman' },
-  { label: 'Courier New', value: 'Courier New' },
-  { label: 'Georgia', value: 'Georgia' },
-  { label: 'Verdana', value: 'Verdana' },
-];
-
-const FONT_SIZES = [
-  { label: '8 pt', value: 8 },
-  { label: '9 pt', value: 9 },
-  { label: '10 pt', value: 10 },
-  { label: '11 pt', value: 11 },
-  { label: '12 pt', value: 12 },
-  { label: '14 pt', value: 14 },
-  { label: '16 pt', value: 16 },
-  { label: '18 pt', value: 18 },
-  { label: '20 pt', value: 20 },
-  { label: '24 pt', value: 24 },
-  { label: '28 pt', value: 28 },
-  { label: '32 pt', value: 32 },
-  { label: '36 pt', value: 36 },
-];
+import { CHEMDRAW_STANDARD_FONTS, CHEMDRAW_FONT_SIZES } from '@/types/fontPresets';
 
 export const StyleToolbarContent: React.FC = () => {
   const store = useDocumentStore();
@@ -50,6 +26,22 @@ export const StyleToolbarContent: React.FC = () => {
 
   const currentColor = store.currentColor || '#0f172a';
 
+  const fontOptions = React.useMemo(() => {
+    const list = CHEMDRAW_STANDARD_FONTS.map(f => ({ label: f.label, value: f.family }));
+    if (store.systemFonts && store.systemFonts.length > 0) {
+      for (const sysFont of store.systemFonts) {
+        if (!list.some(item => item.value.toLowerCase() === sysFont.toLowerCase())) {
+          list.push({ label: sysFont, value: sysFont });
+        }
+      }
+    }
+    return list;
+  }, [store.systemFonts]);
+
+  const fontSizeOptions = React.useMemo(() => {
+    return CHEMDRAW_FONT_SIZES.map(s => ({ label: s.label, value: s.value }));
+  }, []);
+
   return (
     <>
       {/* Group 1: Font Face & Font Size (槽位 1-2) */}
@@ -57,19 +49,19 @@ export const StyleToolbarContent: React.FC = () => {
         {/* Font Family Menu */}
         <ToolbarAdaptiveSelect
           value={font.family || 'Arial'}
-          options={FONT_FACES}
+          options={fontOptions}
           onChange={val => store.setCurrentFont({ family: val })}
           icon={<span className="text-[11px] font-serif font-bold">F</span>}
-          title="选择字体 (Font Face)"
+          title="选择字体族 (Font Face - ChemDraw 标准与系统字库)"
         />
 
         {/* Font Size Menu */}
         <ToolbarAdaptiveSelect
           value={font.size || 12}
-          options={FONT_SIZES}
+          options={fontSizeOptions}
           onChange={val => store.setCurrentFont({ size: Number(val) })}
           icon={<span className="text-[10px] font-mono">{font.size || 12}</span>}
-          title="字号大小 (Font Size)"
+          title="字号大小 (Font Size - ChemDraw 规范)"
         />
       </ToolbarGroup>
 
@@ -79,32 +71,32 @@ export const StyleToolbarContent: React.FC = () => {
       {/* Group 2: Text Align (槽位 3-6) */}
       <ToolbarGroup id="text_align">
         <ToolbarButton
-          active={(font as any).align === 'left' || !(font as any).align}
-          onClick={() => store.setCurrentFont({ align: 'left' } as any)}
+          active={font.alignment === 'left' || !font.alignment}
+          onClick={() => store.setCurrentFont({ alignment: 'left' })}
           title="左对齐 (Align Left)"
         >
           <ChemIcon name="Text_AlignLeft" size={17} />
         </ToolbarButton>
 
         <ToolbarButton
-          active={(font as any).align === 'center'}
-          onClick={() => store.setCurrentFont({ align: 'center' } as any)}
+          active={font.alignment === 'center'}
+          onClick={() => store.setCurrentFont({ alignment: 'center' })}
           title="居中对齐 (Align Center)"
         >
           <ChemIcon name="Text_AlignCenter" size={17} />
         </ToolbarButton>
 
         <ToolbarButton
-          active={(font as any).align === 'right'}
-          onClick={() => store.setCurrentFont({ align: 'right' } as any)}
+          active={font.alignment === 'right'}
+          onClick={() => store.setCurrentFont({ alignment: 'right' })}
           title="右对齐 (Align Right)"
         >
           <ChemIcon name="Text_AlignRight" size={17} />
         </ToolbarButton>
 
         <ToolbarButton
-          active={(font as any).align === 'justify'}
-          onClick={() => store.setCurrentFont({ align: 'justify' } as any)}
+          active={font.alignment === 'justify'}
+          onClick={() => store.setCurrentFont({ alignment: 'justify' })}
           title="两端分散对齐 (Align Justified)"
         >
           <ChemIcon name="Text_AlignFull" size={17} />
@@ -148,8 +140,27 @@ export const StyleToolbarContent: React.FC = () => {
       {/* Group 4: Formula & Script Format (化学式/下标/上标, 槽位 10-12) */}
       <ToolbarGroup id="script_format">
         <ToolbarButton
-          active={(font as any).formula}
-          onClick={() => store.setCurrentFont({ formula: !(font as any).formula } as any)}
+          active={false}
+          onClick={async () => {
+            const activeDoc = store.activeDoc;
+            if (!activeDoc) return;
+            // Apply formula format to selected text or selected atoms
+            if (activeDoc.selectedTextIds.size > 0) {
+              for (const tid of activeDoc.selectedTextIds) {
+                await store.applyChemTool({
+                  action: 'TextOperation',
+                  payload: { op: { type: 'FormatFormula', payload: { text_id: tid } } },
+                });
+              }
+            } else if (activeDoc.selectedAtomIds.size > 0) {
+              for (const aid of activeDoc.selectedAtomIds) {
+                await store.applyChemTool({
+                  action: 'TextOperation',
+                  payload: { op: { type: 'FormatFormula', payload: { atom_id: aid } } },
+                });
+              }
+            }
+          }}
           title="化学式自动排版 (Formula Auto-Format)"
         >
           <ChemIcon name="Text_StyleFormula" size={17} />

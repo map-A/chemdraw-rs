@@ -15,28 +15,85 @@ export function drawGhostRing(
   ctx.lineWidth = 1.8;
   ctx.setLineDash([4, 3]);
 
+  if (tool === 'ring_chair' || tool === 'ring_chair2') {
+    const isChair2 = tool === 'ring_chair2';
+    const bondLen = 42 * Math.max(0.05, scale);
+    const sign = isChair2 ? -1 : 1;
+    const dx1 = bondLen * 0.615 * sign;
+    const dy1 = bondLen * 0.405;
+    const dx2 = bondLen * 1.033 * sign;
+    const dy2 = bondLen * 0.516;
+    const dx3 = bondLen * 0.084 * sign;
+    const dy3 = bondLen * 0.237;
+
+    const cos = Math.cos(rotationAngle);
+    const sin = Math.sin(rotationAngle);
+    const rotatePt = (p: [number, number]): [number, number] => {
+      const rx = p[0] * cos - p[1] * sin;
+      const ry = p[0] * sin + p[1] * cos;
+      return [pos[0] + rx, pos[1] + ry];
+    };
+
+    const pts: [number, number][] = [
+      rotatePt([-dx1, -dy1]),
+      rotatePt([-dx2, dy2]),
+      rotatePt([-dx3, dy3]),
+      rotatePt([dx1, dy1]),
+      rotatePt([dx2, -dy2]),
+      rotatePt([dx3, -dy3]),
+    ];
+
+    ctx.beginPath();
+    pts.forEach(([x, y], idx) => {
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
   let sides = 6;
   let radius = 42;
+  // ChemDraw canonical ring orientations:
+  // - 6-ring (Benzene & Cyclohexane): vertical left/right edges, apices at North & South (-PI/2)
+  let baseAngle = -Math.PI / 2;
+
   if (tool === 'ring_cyclopropane') {
     sides = 3;
     radius = 28;
+    baseAngle = 0; // Apex East (0 rad), left edge vertical
   } else if (tool === 'ring_cyclobutane') {
     sides = 4;
     radius = 32;
-  } else if (tool === 'ring_cyclopentane' || tool === 'ring_cyclopentadiene') {
+    baseAngle = (-3 * Math.PI) / 4; // Flat horizontal & vertical edges
+  } else if (tool === 'ring_cyclopentane') {
     sides = 5;
     radius = 38;
+    baseAngle = 0; // Apex East (0 rad), left edge vertical
+  } else if (tool === 'ring_cyclopentadiene') {
+    sides = 5;
+    radius = 38;
+    baseAngle = -Math.PI / 2; // Apex North (-PI/2), bottom edge horizontal
+  } else if (tool === 'ring_cyclohexane' || tool === 'ring_benzene') {
+    sides = 6;
+    radius = 42;
+    baseAngle = -Math.PI / 2; // Apices North & South, vertical side edges
   } else if (tool === 'ring_cycloheptane') {
     sides = 7;
     radius = 45;
+    baseAngle = -Math.PI / 2; // Apex North (-PI/2), bottom horizontal
   } else if (tool === 'ring_cyclooctane') {
     sides = 8;
     radius = 48;
+    baseAngle = Math.PI / 8; // Top/bottom horizontal, left/right vertical
   }
 
   const effRadius = radius * Math.max(0.05, scale);
   const angleStep = (2 * Math.PI) / sides;
-  const startAngle = -Math.PI / 2 + rotationAngle;
+  const startAngle = baseAngle + rotationAngle;
   ctx.beginPath();
   for (let i = 0; i < sides; i++) {
     const angle = startAngle + i * angleStep;

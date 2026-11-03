@@ -2,7 +2,7 @@ import { t } from '../i18n';
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { useDocumentStore } from '../store';
 import { cleanUpStructure } from '@/plugin/structureActions';
-import type { Atom, Bond, DrawingShape } from '../types/chem';
+import type { Atom, Bond, DrawingShape, TextAnnotation } from '../types/chem';
 import { ChemSpatialIndex } from '@/core';
 
 
@@ -20,6 +20,7 @@ import {
   renderGhosts,
   renderTemporaryBond,
   renderMarqueeBox,
+  renderLassoPath,
   renderCrosshair,
   renderCadRuler,
   renderChemicalWarnings,
@@ -80,6 +81,9 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     cursorPos: null,
     isMarquee: false,
     marqueeBox: null,
+    isLasso: false,
+    lassoPolygon: null,
+    selectionShift: false,
     draggingSelection: false,
     selectionDragStart: [0, 0],
     dragArrow: null,
@@ -104,7 +108,8 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     wx: number;
     wy: number;
     targetAtomId: number | null;
-  }>({ visible: false, wx: 0, wy: 0, targetAtomId: null });
+    targetTextId?: number | null;
+  }>({ visible: false, wx: 0, wy: 0, targetAtomId: null, targetTextId: null });
   const [editorText, setEditorText] = useState('');
   const inlineInputRef = useRef<HTMLInputElement>(null);
 
@@ -190,6 +195,33 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     [zoom, store.activeDoc]
   );
 
+  const findTextNear = useCallback(
+    (wx: number, wy: number, threshold = 12): TextAnnotation | null => {
+      const targetDoc = store.activeDoc;
+      const texts = targetDoc?.molecule.texts;
+      if (!texts || texts.length === 0) return null;
+      const pad = threshold / zoom;
+      for (let i = texts.length - 1; i >= 0; i--) {
+        const t = texts[i];
+        const fontSize = t.fontSize || 14;
+        const lines = (t.text || '').split('\n');
+        const estWidth = Math.max(...lines.map(l => l.length * fontSize * 0.65), 24);
+        const estHeight = Math.max(lines.length * fontSize * 1.3, 16);
+        const offsetX = t.alignment === 'center' ? -estWidth / 2 : t.alignment === 'right' ? -estWidth : 0;
+        const minX = t.pos[0] + offsetX;
+        const maxX = minX + estWidth;
+        const minY = t.pos[1];
+        const maxY = minY + estHeight;
+
+        if (wx >= minX - pad && wx <= maxX + pad && wy >= minY - pad && wy <= maxY + pad) {
+          return t;
+        }
+      }
+      return null;
+    },
+    [zoom, store.activeDoc]
+  );
+
   // Initialize Rust WGPU Engine (via crates/chem-render)
   useEffect(() => {
     let mounted = true;
@@ -246,8 +278,9 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     // Rebuild spatial grid index for picking
     spatialIndexRef.current.rebuild(mol.atoms, mol.bonds);
 
-    // 1. WebGPU Accelerated Geometry Pass (via crates/chem-render)
-    const wgpuRenderer = wgpuRendererRef.current;
+    // 1. WebGPU Accelerated Geometry Pass (active for ultra-scale molecules > 1500 atoms)
+    const isUltraScale = mol.atoms.length > 1500;
+    const wgpuRenderer = isUltraScale ? wgpuRendererRef.current : null;
     if (wgpuRenderer && gpuCanvasRef.current) {
       const gpuCanvas = gpuCanvasRef.current;
       const targetW = Math.round(width * dpr);
@@ -283,7 +316,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
 
       ctx.clearRect(0, 0, width, height);
     } else {
-      // 2D Fallback Background
+      if (wgpuRendererRef.current && gpuCanvasRef.current) {
+        // Clear background GPU canvas when using 2D publisher-grade pipeline
+        wgpuRendererRef.current.update_geometry(new Float32Array(0), new Float32Array(0));
+        try { wgpuRendererRef.current.render(); } catch {}
+      }
+      // 2D Publisher-Grade Background & Grid
       renderBackground(ctx, width, height, pan, zoom, showGrid, dpr, store.currentStyle.bg_color, store.currentPageSetup);
     }
 
@@ -357,8 +395,9 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       ghostScale
     );
 
-    // 7. Marquee Selection Box
+    // 7. Marquee Selection Box & Lasso Polygon
     renderMarqueeBox(ctx, interactiveState.isMarquee ? interactiveState.marqueeBox : null);
+    renderLassoPath(ctx, interactiveState.isLasso ? interactiveState.lassoPolygon : null);
 
     // 8. Chemical Warnings Overlay
     if (showChemicalWarnings) {
@@ -430,13 +469,14 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       findAtomNear,
       findBondNear,
       findShapeNear,
+      findTextNear,
       requestRepaint: render,
-      openInlineEditor: ({ wx, wy, targetAtomId, initialText }) => {
-        setEditorText(initialText);
-        setInlineEditor({ visible: true, wx, wy, targetAtomId });
+      openInlineEditor: ({ wx, wy, targetAtomId, targetTextId, initialText }) => {
+        setEditorText(initialText || '');
+        setInlineEditor({ visible: true, wx, wy, targetAtomId: targetAtomId ?? null, targetTextId: targetTextId ?? null });
       },
     }),
-    [store, targetDocId, pan, zoom, screenToWorld, findAtomNear, findBondNear, findShapeNear, render]
+    [store, store.activeTool, targetDocId, pan, zoom, screenToWorld, findAtomNear, findBondNear, findShapeNear, findTextNear, render]
   );
 
   // Dispatcher Actions
@@ -495,7 +535,25 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     store.setPanZoom([newPanX, newPanY], newZoom);
   };
 
-  // Global Keyboard Shortcuts
+  // Global Keyboard Shortcuts & Event Listeners
+  useEffect(() => {
+    const handleOpenInline = (e: Event) => {
+      const custom = e as CustomEvent<{ wx: number; wy: number; targetAtomId?: number | null; targetTextId?: number | null; initialText?: string }>;
+      if (custom.detail) {
+        setEditorText(custom.detail.initialText || '');
+        setInlineEditor({
+          visible: true,
+          wx: custom.detail.wx,
+          wy: custom.detail.wy,
+          targetAtomId: custom.detail.targetAtomId ?? null,
+          targetTextId: custom.detail.targetTextId ?? null,
+        });
+      }
+    };
+    window.addEventListener('chemdraw-open-inline-editor', handleOpenInline);
+    return () => window.removeEventListener('chemdraw-open-inline-editor', handleOpenInline);
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (store.activeDocId !== targetDocId) return;
@@ -614,10 +672,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         zoom={zoom}
         text={editorText}
         onChangeText={setEditorText}
-        onCommit={() => {
+        onCommit={async () => {
           if (!inlineEditor.visible) return;
-          commitInlineText(editorText, inlineEditor.wx, inlineEditor.wy, inlineEditor.targetAtomId, toolContext);
+          const currentText = editorText;
+          const { wx, wy, targetAtomId, targetTextId } = inlineEditor;
           setInlineEditor(prev => ({ ...prev, visible: false }));
+          await commitInlineText(currentText, wx, wy, targetAtomId, toolContext, targetTextId);
         }}
         onCancel={() => setInlineEditor(prev => ({ ...prev, visible: false }))}
         inputRef={inlineInputRef}

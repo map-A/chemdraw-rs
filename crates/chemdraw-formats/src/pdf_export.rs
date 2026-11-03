@@ -137,7 +137,11 @@ pub fn export_to_pdf(
         let perp_y = dx / len;
 
         match bond.bond_type {
-            BondType::Single => {
+            BondType::Single
+            | BondType::Bold
+            | BondType::Wavy
+            | BondType::Dative
+            | BondType::HashedLine => {
                 stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", x1, y1, x2, y2));
             }
             BondType::Double => {
@@ -147,7 +151,7 @@ pub fn export_to_pdf(
                 stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", x1 + ox, y1 + oy, x2 + ox, y2 + oy));
                 stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", x1 - ox, y1 - oy, x2 - ox, y2 - oy));
             }
-            BondType::Triple => {
+            BondType::Triple | BondType::Quadruple => {
                 let off = style.double_bond_spacing * 0.8 * scale;
                 let ox = perp_x * off;
                 let oy = perp_y * off;
@@ -155,7 +159,7 @@ pub fn export_to_pdf(
                 stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", x1 + ox, y1 + oy, x2 + ox, y2 + oy));
                 stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", x1 - ox, y1 - oy, x2 - ox, y2 - oy));
             }
-            BondType::Wedge => {
+            BondType::Wedge | BondType::HollowWedge => {
                 let half_w = (style.bold_width * 0.5 * scale).max(2.0);
                 let wx1 = x2 + perp_x * half_w;
                 let wy1 = y2 + perp_y * half_w;

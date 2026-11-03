@@ -14,6 +14,12 @@ pub struct Atom {
     pub custom_label: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
+    #[serde(default)]
+    pub has_radical: bool,
+    #[serde(default)]
+    pub has_lone_pair: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub partial_charge: Option<String>, // "delta_plus" | "delta_minus"
     #[serde(rename = "labelPos", default, skip_serializing_if = "Option::is_none")]
     pub label_pos: Option<[f32; 2]>,
     #[serde(rename = "labelAlignment", default, skip_serializing_if = "Option::is_none")]
@@ -34,6 +40,9 @@ impl Atom {
             explicit_hydrogens: None,
             custom_label: None,
             color: None,
+            has_radical: false,
+            has_lone_pair: false,
+            partial_charge: None,
             label_pos: None,
             label_alignment: None,
             label_runs: None,

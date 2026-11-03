@@ -1,4 +1,4 @@
-import type { Atom, Bond, DrawingShape, ReactionArrow, DrawingBracket } from '../../types/chem';
+import type { Atom, Bond, DrawingShape, ReactionArrow, DrawingBracket, TextAnnotation } from '../../types/chem';
 import type { DocumentManager } from '../../store/documentStore';
 
 export interface ToolContext {
@@ -11,8 +11,15 @@ export interface ToolContext {
   findAtomNear: (wx: number, wy: number, threshold?: number) => Atom | null;
   findBondNear: (wx: number, wy: number, threshold?: number) => Bond | null;
   findShapeNear: (wx: number, wy: number, threshold?: number) => DrawingShape | null;
+  findTextNear: (wx: number, wy: number, threshold?: number) => TextAnnotation | null;
   requestRepaint: () => void;
-  openInlineEditor: (params: { wx: number; wy: number; targetAtomId: number | null; initialText: string }) => void;
+  openInlineEditor: (params: {
+    wx: number;
+    wy: number;
+    targetAtomId: number | null;
+    targetTextId?: number | null;
+    initialText: string;
+  }) => void;
 }
 
 export interface DragArrowState {
@@ -43,3 +50,5 @@ export interface MarqueeBox {
   x2: number;
   y2: number;
 }
+
+export type LassoPolygon = [number, number][];

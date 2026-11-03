@@ -35,16 +35,22 @@ export function generateRingTopology(
 
   if (ringType === 'ring_chair' || ringType === 'ring_chair2') {
     const isChair2 = ringType === 'ring_chair2';
-    const dx = effRadius * 0.866;
-    const dy = effRadius * 0.5;
+    const bondLen = effRadius;
     const sign = isChair2 ? -1 : 1;
+    const dx1 = bondLen * 0.615 * sign;
+    const dy1 = bondLen * 0.405;
+    const dx2 = bondLen * 1.033 * sign;
+    const dy2 = bondLen * 0.516;
+    const dx3 = bondLen * 0.084 * sign;
+    const dy3 = bondLen * 0.237;
+
     const chairCoords: [number, number][] = [
-      rotatePoint([center[0] - dx * sign, center[1] - dy * 0.5]),
-      rotatePoint([center[0] - dx * 0.4 * sign, center[1] - dy * 1.5]),
-      rotatePoint([center[0] + dx * 0.6 * sign, center[1] - dy * 1.2]),
-      rotatePoint([center[0] + dx * sign, center[1] + dy * 0.5]),
-      rotatePoint([center[0] + dx * 0.4 * sign, center[1] + dy * 1.5]),
-      rotatePoint([center[0] - dx * 0.6 * sign, center[1] + dy * 1.2]),
+      rotatePoint([center[0] - dx1, center[1] - dy1]),
+      rotatePoint([center[0] - dx2, center[1] + dy2]),
+      rotatePoint([center[0] - dx3, center[1] + dy3]),
+      rotatePoint([center[0] + dx1, center[1] + dy1]),
+      rotatePoint([center[0] + dx2, center[1] - dy2]),
+      rotatePoint([center[0] + dx3, center[1] - dy3]),
     ];
 
     const atoms: Atom[] = chairCoords.map((pos, idx) => ({
@@ -64,17 +70,38 @@ export function generateRingTopology(
     return { atoms, bonds };
   }
 
+  // ChemDraw canonical initial orientations:
+  // - 6-ring (Benzene & Cyclohexane): vertical sides, apices North & South (-PI/2)
+  // - 5-ring Cyclopentane: vertical left edge, apex East (0)
+  // - 5-ring Cyclopentadiene: horizontal bottom edge, apex North (-PI/2)
+  // - 4-ring Cyclobutane: horizontal & vertical edges ((-3*PI)/4)
+  // - 3-ring Cyclopropane: vertical left edge, apex East (0)
+  // - 7-ring: apex North (-PI/2)
+  // - 8-ring: horizontal top/bottom, vertical left/right (PI/8)
+  let baseAngle = -Math.PI / 2;
+  if (ringType === 'ring_cyclopropane' || ringType === 'ring_cyclopentane') {
+    baseAngle = 0;
+  } else if (sides === 4 || ringType === 'ring_cyclobutane') {
+    baseAngle = (-3 * Math.PI) / 4;
+  } else if (sides === 6 || ringType === 'ring_cyclohexane' || ringType === 'ring_benzene') {
+    baseAngle = -Math.PI / 2;
+  } else if (sides === 8 || ringType === 'ring_cyclooctane') {
+    baseAngle = Math.PI / 8;
+  } else if (ringType === 'ring_cyclopentadiene') {
+    baseAngle = -Math.PI / 2;
+  }
+
   const angleStep = (2 * Math.PI) / sides;
   const atoms: Atom[] = [];
   const atomIds: number[] = [];
 
   for (let i = 0; i < sides; i++) {
-    const angle = i * angleStep - Math.PI / 2 + rotationAngle;
+    const angle = baseAngle + i * angleStep + rotationAngle;
     const x = center[0] + effRadius * Math.cos(angle);
     const y = center[1] + effRadius * Math.sin(angle);
     const id = i + 1;
     atomIds.push(id);
-    atoms.push({ id, element: 'C', pos: [x, y], charge: 0 });
+    atoms.push({ id, element: 'C' as ElementSymbol, pos: [x, y], charge: 0 });
   }
 
   const bonds: Bond[] = [];
@@ -82,17 +109,22 @@ export function generateRingTopology(
     const source = atomIds[i];
     const target = atomIds[(i + 1) % sides];
     let bondType: BondType = 'Single';
+    let doublePosition: string | undefined = undefined;
+
     if (aromatic && i % 2 === 0) {
       bondType = 'Double';
+      doublePosition = 'Left'; // inner offset towards center when rotating clockwise from -PI/2
     }
-    if (ringType === 'ring_cyclopentadiene' && (i === 0 || i === 2)) {
+    if (ringType === 'ring_cyclopentadiene' && (i === 1 || i === 3)) {
       bondType = 'Double';
+      doublePosition = 'Left'; // inner offset
     }
     bonds.push({
       id: i + 1,
       source,
       target,
       bond_type: bondType,
+      double_position: doublePosition,
     });
   }
 

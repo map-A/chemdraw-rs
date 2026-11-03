@@ -1,7 +1,6 @@
 import React from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
-import { autoFormatFormula } from '@/plugin/structureActions';
 import {
   Bold as BoldIcon,
   Italic as ItalicIcon,
@@ -16,21 +15,23 @@ import {
   Sparkles,
   Sliders,
 } from 'lucide-react';
-
-const FONT_OPTIONS = [
-  { value: 'Arial', label: 'Arial (ACS 标准)' },
-  { value: 'Helvetica', label: 'Helvetica (Wiley/Nature)' },
-  { value: 'Times New Roman', label: 'Times New Roman (RSC)' },
-  { value: 'Inter', label: 'Inter (现代无衬线)' },
-  { value: 'Courier New', label: 'Courier New (等宽代码)' },
-  { value: 'Georgia', label: 'Georgia (典雅衬线)' },
-];
-
-const COMMON_SIZES = [8, 9, 10, 12, 14, 18];
+import { CHEMDRAW_STANDARD_FONTS, CHEMDRAW_FONT_SIZES } from '@/types/fontPresets';
 
 export const TextToolbar: React.FC = () => {
   const store = useDocumentStore();
   const font = store.currentFont;
+
+  const fontOptions = React.useMemo(() => {
+    const list = CHEMDRAW_STANDARD_FONTS.map(f => ({ label: f.label, value: f.family }));
+    if (store.systemFonts && store.systemFonts.length > 0) {
+      for (const sysFont of store.systemFonts) {
+        if (!list.some(item => item.value.toLowerCase() === sysFont.toLowerCase())) {
+          list.push({ label: sysFont, value: sysFont });
+        }
+      }
+    }
+    return list;
+  }, [store.systemFonts]);
 
   return (
     <DockableToolbarFrame toolbarId="text" title="文本排版工具箱 (Text)" defaultWidth={224} minWidth={190}>
@@ -43,7 +44,7 @@ export const TextToolbar: React.FC = () => {
             className="flex-1 py-1 px-1.5 bg-white border border-slate-200 rounded text-[11px] font-sans focus:outline-none focus:ring-1 focus:ring-sky-400"
             title="选择字体族 (Font Family)"
           >
-            {FONT_OPTIONS.map(opt => (
+            {fontOptions.map(opt => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
@@ -87,7 +88,7 @@ export const TextToolbar: React.FC = () => {
 
             {/* Quick Presets */}
             <div className="flex gap-0.5 ml-auto">
-              {COMMON_SIZES.map(sz => (
+              {[8, 9, 10, 12, 14, 18].map(sz => (
                 <button
                   key={sz}
                   onClick={() => store.setCurrentFont({ size: sz })}
@@ -230,7 +231,34 @@ export const TextToolbar: React.FC = () => {
         {/* 5. Auto Chemical Formula Format (⇧⌘F) */}
         <div className="pt-1 border-t border-slate-100">
           <button
-            onClick={() => autoFormatFormula()}
+            onClick={async () => {
+              const selectedTexts = Array.from(store.selectedTextIds);
+              const selectedAtoms = Array.from(store.selectedAtomIds);
+              if (selectedTexts.length === 0 && selectedAtoms.length === 0) return;
+
+              for (const tid of selectedTexts) {
+                await store.applyChemTool({
+                  action: 'TextOperation',
+                  payload: {
+                    op: {
+                      type: 'FormatFormula',
+                      payload: { text_id: tid },
+                    },
+                  },
+                });
+              }
+              for (const aid of selectedAtoms) {
+                await store.applyChemTool({
+                  action: 'TextOperation',
+                  payload: {
+                    op: {
+                      type: 'FormatFormula',
+                      payload: { atom_id: aid },
+                    },
+                  },
+                });
+              }
+            }}
             className="w-full py-1 px-2 rounded border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 text-indigo-700 flex items-center justify-center gap-1.5 text-[10px] font-medium transition-colors"
             title="ChemDraw 智能分子式格式化 (⇧⌘F): 自动将文本标号转为化学下标"
           >

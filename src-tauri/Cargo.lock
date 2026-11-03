@@ -120,8 +120,10 @@ name = "app"
 version = "0.1.0"
 dependencies = [
  "chemdraw-core",
+ "chemdraw-formats",
  "chemdraw-plugin-api",
  "chemdraw-rs",
+ "chemdraw-structure",
  "extism",
  "log",
  "rfd",

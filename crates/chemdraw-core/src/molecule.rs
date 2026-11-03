@@ -2,7 +2,7 @@ use super::atom::Atom;
 use super::bond::{Bond, BondType};
 use super::element::Element;
 use super::gpu_types::{PackedAtomGpu, PackedBondGpu};
-use super::graphics::{DrawingBracket, DrawingShape, ReactionArrow, TextAnnotation};
+use super::graphics::{DrawingBracket, DrawingShape, ElementGroup, ReactionArrow, TextAnnotation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -18,6 +18,8 @@ pub struct Molecule {
     pub texts: Vec<TextAnnotation>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub shapes: Vec<DrawingShape>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<ElementGroup>,
     #[serde(rename = "boundingBox", default, skip_serializing_if = "Option::is_none")]
     pub bounding_box: Option<[f32; 4]>,
     #[serde(default = "default_next_id")]
@@ -45,6 +47,7 @@ impl Molecule {
             brackets: Vec::new(),
             texts: Vec::new(),
             shapes: Vec::new(),
+            groups: Vec::new(),
             bounding_box: None,
             next_atom_id: 1,
             next_bond_id: 1,
@@ -58,6 +61,7 @@ impl Molecule {
         self.brackets.clear();
         self.texts.clear();
         self.shapes.clear();
+        self.groups.clear();
         self.next_atom_id = 1;
         self.next_bond_id = 1;
     }
@@ -680,7 +684,12 @@ impl Molecule {
             if (selected_bonds_set.contains(&bond.id)
                 || (atom_ids.contains(&bond.source) && atom_ids.contains(&bond.target)))
                 && let (Some(&new_src), Some(&new_tgt)) = (id_map.get(&bond.source), id_map.get(&bond.target)) {
-                    sub.add_bond(new_src, new_tgt, bond.bond_type);
+                    if let Some(new_bond_id) = sub.add_bond(new_src, new_tgt, bond.bond_type) {
+                        if let Some(new_b) = sub.get_bond_mut(new_bond_id) {
+                            new_b.color = bond.color.clone();
+                            new_b.double_position = bond.double_position.clone();
+                        }
+                    }
                 }
         }
 
@@ -700,6 +709,8 @@ impl Molecule {
             if let Some(new_atom) = self.get_atom_mut(new_id) {
                 new_atom.charge = atom.charge;
                 new_atom.explicit_hydrogens = atom.explicit_hydrogens;
+                new_atom.custom_label = atom.custom_label.clone();
+                new_atom.color = atom.color.clone();
             }
             id_map.insert(atom.id, new_id);
             new_atoms.push(new_id);
@@ -708,6 +719,10 @@ impl Molecule {
         for bond in &other.bonds {
             if let (Some(&new_src), Some(&new_tgt)) = (id_map.get(&bond.source), id_map.get(&bond.target))
                 && let Some(new_b_id) = self.add_bond(new_src, new_tgt, bond.bond_type) {
+                    if let Some(new_b) = self.get_bond_mut(new_b_id) {
+                        new_b.color = bond.color.clone();
+                        new_b.double_position = bond.double_position.clone();
+                    }
                     new_bonds.push(new_b_id);
                 }
         }
@@ -753,9 +768,15 @@ impl Molecule {
                     BondType::Single => 1,
                     BondType::Double => 2,
                     BondType::Triple => 3,
+                    BondType::Quadruple => 3,
                     BondType::Wedge => 4,
                     BondType::Hash => 5,
                     BondType::Aromatic => 6,
+                    BondType::HashedLine => 5,
+                    BondType::Bold => 1,
+                    BondType::Wavy => 1,
+                    BondType::Dative => 1,
+                    BondType::HollowWedge => 4,
                 };
                 PackedBondGpu {
                     source_id: b.source as u32,

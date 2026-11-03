@@ -237,3 +237,14 @@ export async function syncNativeMenu(menuNodes: any[]): Promise<void> {
     }
   }
 }
+
+export async function getSystemFonts(): Promise<string[]> {
+  if (isTauri) {
+    try {
+      return await invoke<string[]>('get_system_fonts');
+    } catch (e) {
+      console.warn('Failed to get system fonts from native host:', e);
+    }
+  }
+  return [];
+}

@@ -24,7 +24,7 @@ fn main() {
 
     // Test CDXML Roundtrip
     let cdxml_str = molecule_to_cdxml(&aspirin);
-    fs::write("test/integration_aspirin.cdxml", &cdxml_str).unwrap();
+    fs::write("test/integration_aspirin.cdxml", &cdxml_str).expect("Failed to write integration_aspirin.cdxml");
     let mol_from_cdxml = cdxml_to_molecule(&cdxml_str).expect("Failed to parse generated CDXML");
     assert_eq!(mol_from_cdxml.atoms.len(), aspirin.atoms.len());
     assert_eq!(mol_from_cdxml.bonds.len(), aspirin.bonds.len());
@@ -32,7 +32,7 @@ fn main() {
 
     // Test CDX Binary Roundtrip
     let cdx_bytes = molecule_to_cdx(&aspirin);
-    fs::write("test/integration_aspirin.cdx", &cdx_bytes).unwrap();
+    fs::write("test/integration_aspirin.cdx", &cdx_bytes).expect("Failed to write integration_aspirin.cdx");
     let mol_from_cdx = cdx_to_molecule(&cdx_bytes).expect("Failed to parse generated CDX");
     assert_eq!(mol_from_cdx.atoms.len(), aspirin.atoms.len());
     assert_eq!(mol_from_cdx.bonds.len(), aspirin.bonds.len());
@@ -43,7 +43,7 @@ fn main() {
     pkg.document.title = "Aspirin Integration Test".to_string();
     pkg.spectra.insert("sample_1h.jdx".to_string(), "##TITLE=1H Aspirin\n##END=\n".to_string());
     let xcdx_bytes = write_xcdx_package(&pkg).expect("Failed to write XCDX package");
-    fs::write("test/integration_aspirin.xcdx", &xcdx_bytes).unwrap();
+    fs::write("test/integration_aspirin.xcdx", &xcdx_bytes).expect("Failed to write integration_aspirin.xcdx");
     let pkg_read = read_xcdx_package(&xcdx_bytes).expect("Failed to read XCDX package");
     assert_eq!(pkg_read.molecule.atoms.len(), aspirin.atoms.len());
     assert_eq!(pkg_read.document.title, "Aspirin Integration Test");
@@ -58,7 +58,7 @@ fn main() {
         let big_pkg = XcdxPackage::from_molecule(big_mol);
         let big_xcdx_bytes = write_xcdx_package(&big_pkg).expect("Failed to pack 50k XCDX");
         let pack_time = t0.elapsed();
-        fs::write("test/extreme_50k_nanolattice.xcdx", &big_xcdx_bytes).unwrap();
+        fs::write("test/extreme_50k_nanolattice.xcdx", &big_xcdx_bytes).expect("Failed to write extreme_50k_nanolattice.xcdx");
 
         let t1 = std::time::Instant::now();
         let big_pkg_read = read_xcdx_package(&big_xcdx_bytes).expect("Failed to unpack 50k XCDX");

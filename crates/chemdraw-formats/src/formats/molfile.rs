@@ -42,9 +42,14 @@ pub fn export_molfile_v2000(mol: &Molecule, name: &str) -> String {
     for bond in &mol.bonds {
         if let (Some(&src), Some(&tgt)) = (id_to_index.get(&bond.source), id_to_index.get(&bond.target)) {
             let b_type = match bond.bond_type {
-                BondType::Single => 1,
+                BondType::Single
+                | BondType::Bold
+                | BondType::Wavy
+                | BondType::Dative
+                | BondType::HashedLine
+                | BondType::HollowWedge => 1,
                 BondType::Double => 2,
-                BondType::Triple => 3,
+                BondType::Triple | BondType::Quadruple => 3,
                 BondType::Aromatic => 4,
                 BondType::Wedge | BondType::Hash => 1,
             };
@@ -206,9 +211,14 @@ pub fn export_molfile_v3000(mol: &Molecule, name: &str) -> String {
         let b_seq = idx + 1;
         if let (Some(&src), Some(&tgt)) = (id_to_index.get(&bond.source), id_to_index.get(&bond.target)) {
             let b_type = match bond.bond_type {
-                BondType::Single => 1,
+                BondType::Single
+                | BondType::Bold
+                | BondType::Wavy
+                | BondType::Dative
+                | BondType::HashedLine
+                | BondType::HollowWedge => 1,
                 BondType::Double => 2,
-                BondType::Triple => 3,
+                BondType::Triple | BondType::Quadruple => 3,
                 BondType::Aromatic => 4,
                 BondType::Wedge | BondType::Hash => 1,
             };

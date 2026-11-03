@@ -164,9 +164,16 @@ fn dfs_write_smiles(
 
 fn bond_symbol(bt: BondType) -> &'static str {
     match bt {
-        BondType::Single | BondType::Wedge | BondType::Hash => "",
+        BondType::Single
+        | BondType::Wedge
+        | BondType::Hash
+        | BondType::HashedLine
+        | BondType::Bold
+        | BondType::Wavy
+        | BondType::Dative
+        | BondType::HollowWedge => "",
         BondType::Double => "=",
-        BondType::Triple => "#",
+        BondType::Triple | BondType::Quadruple => "#",
         BondType::Aromatic => ":",
     }
 }

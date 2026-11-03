@@ -56,6 +56,7 @@ export function compileBondsToGenericEdges(
       p2: a2.pos,
       style: mapBondTypeToLineStyle(bond.bond_type),
       color: bond.color,
+      doublePosition: bond.double_position || undefined,
       isSelected: selectedBondIds.has(bond.id),
       isHovered: hoveredBondId === bond.id,
     });

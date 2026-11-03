@@ -477,26 +477,25 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
     if (isDoubleClick) {
       const targetDocId = store.activeDocId;
       if (toolId.startsWith('ring_')) {
-        let sides = 6;
-        let aromatic = false;
-        let radius = 42;
-        if (toolId === 'ring_benzene') { sides = 6; aromatic = true; radius = 42; }
-        else if (toolId === 'ring_cyclohexane') { sides = 6; radius = 42; }
-        else if (toolId === 'ring_cyclopentane') { sides = 5; radius = 38; }
-        else if (toolId === 'ring_cyclopentadiene') { sides = 5; radius = 38; }
-        else if (toolId === 'ring_cyclobutane') { sides = 4; radius = 32; }
-        else if (toolId === 'ring_cyclopropane') { sides = 3; radius = 28; }
-        else if (toolId === 'ring_chair' || toolId === 'ring_chair2') { sides = 6; radius = 42; }
-        else if (toolId === 'ring_cycloheptane') { sides = 7; radius = 45; }
-        else if (toolId === 'ring_cyclooctane') { sides = 8; radius = 48; }
-
-        await addRing([400, 300], sides, aromatic, radius, toolId);
+        await store.applyRingTool(toolId, { type: 'BlankSpace', id: [400, 300] }, 0, 1.0, targetDocId);
       } else if (toolId.startsWith('atom_')) {
         const handled = await store.applyToolActionWithBackend(toolId, [400, 300], undefined, undefined, undefined, targetDocId);
         if (!handled) {
           const elem = toolId.replace('atom_', '').toUpperCase() as ElementSymbol;
           store.addAtom(elem, [400, 300], targetDocId);
         }
+      } else if (toolId === 'text') {
+        const curDoc = store.activeDoc;
+        const pan = curDoc?.pan || [0, 0];
+        const zoom = curDoc?.zoom || 1.0;
+        // Open near viewport center
+        const centerX = Math.round((450 - pan[0]) / zoom);
+        const centerY = Math.round((300 - pan[1]) / zoom);
+        window.dispatchEvent(
+          new CustomEvent('chemdraw-open-inline-editor', {
+            detail: { wx: centerX, wy: centerY, initialText: '' },
+          })
+        );
       }
     }
   };

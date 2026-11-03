@@ -129,7 +129,7 @@ export function compileAtomsToGenericNodes(
     nodes.push({
       id: atom.id,
       pos: atom.pos,
-      radius: showLabel ? 11 : 3,
+      radius: showLabel ? 11 : 0, // Skeletal carbons have no dot
       label,
       subLabel,
       color,

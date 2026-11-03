@@ -536,7 +536,11 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     } else if (commandId === 'edit.invert_selection') {
       documentStore.invertSelection();
     } else if (commandId === 'edit.cut') {
-      documentStore.deleteSelected();
+      documentStore.cut();
+    } else if (commandId === 'edit.copy') {
+      documentStore.copy();
+    } else if (commandId === 'edit.paste') {
+      documentStore.paste();
     } else if (commandId === 'edit.clear') {
       documentStore.deleteSelected();
     } else if (commandId === 'edit.copy_png') {
@@ -691,6 +695,8 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
       documentStore.exportAndSave('xcdx');
     } else if (commandId === 'struct.atom_properties') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-atom-properties'));
+    } else if (commandId === 'struct.cleanup' || commandId === 'struct.clean_up_structure') {
+      await documentStore.cleanUpStructure();
     } else if (commandId === 'struct.bond_properties') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-bond-properties'));
     } else if (commandId === 'struct.bracket_properties') {

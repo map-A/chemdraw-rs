@@ -88,6 +88,7 @@ export interface Bond {
   topology?: 'Ring' | 'Chain' | 'Any' | 'Unspecified' | null;
   reaction_center?: 'Center' | 'MakeOrBreak' | 'Change' | 'MakeAndChange' | 'NotCenter' | 'NotModified' | 'Unmapped' | 'Unspecified' | null;
   position?: 'auto' | 'left' | 'center' | 'right' | null;
+  double_position?: string | null;
   color?: string;
 }
 

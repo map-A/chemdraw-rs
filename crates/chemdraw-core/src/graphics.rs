@@ -111,3 +111,21 @@ pub struct DrawingShape {
     #[serde(rename = "fillType", default, skip_serializing_if = "Option::is_none")]
     pub fill_type: Option<String>,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ElementGroup {
+    pub id: usize,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub atom_ids: Vec<usize>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bond_ids: Vec<usize>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub arrow_ids: Vec<usize>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bracket_ids: Vec<usize>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub text_ids: Vec<usize>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub shape_ids: Vec<usize>,
+}
+

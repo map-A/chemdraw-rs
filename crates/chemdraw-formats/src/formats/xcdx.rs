@@ -404,11 +404,14 @@ fn pack_topology_chunk(mol: &Molecule) -> Vec<u8> {
         out.extend_from_slice(&(bond.source as u32).to_le_bytes());
         out.extend_from_slice(&(bond.target as u32).to_le_bytes());
         let btype_byte = match bond.bond_type {
-            BondType::Single => 1u8,
+            BondType::Single
+            | BondType::Bold
+            | BondType::Wavy
+            | BondType::Dative => 1u8,
             BondType::Double => 2,
-            BondType::Triple => 3,
-            BondType::Wedge => 4,
-            BondType::Hash => 5,
+            BondType::Triple | BondType::Quadruple => 3,
+            BondType::Wedge | BondType::HollowWedge => 4,
+            BondType::Hash | BondType::HashedLine => 5,
             BondType::Aromatic => 6,
         };
         out.push(btype_byte);

@@ -345,6 +345,53 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
                     x1, y1, x2, y2, b_color, stroke_w
                 ));
             }
+            BondType::Quadruple => {
+                let off = style.double_bond_spacing * 0.9;
+                let step = (off * 2.0) / 3.0;
+                for i in 0..4 {
+                    let o = -off + i as f32 * step;
+                    svg.push_str(&format!(
+                        "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
+                        x1 + perp_x * o, y1 + perp_y * o, x2 + perp_x * o, y2 + perp_y * o, b_color, stroke_w * 0.8
+                    ));
+                }
+            }
+            BondType::HashedLine => {
+                svg.push_str(&format!(
+                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-dasharray=\"3,3\" stroke-width=\"{:.1}\"/>\n",
+                    x1, y1, x2, y2, b_color, stroke_w
+                ));
+            }
+            BondType::Bold => {
+                let bold_w = style.bold_width.max(stroke_w * 2.5);
+                svg.push_str(&format!(
+                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
+                    x1, y1, x2, y2, b_color, bold_w
+                ));
+            }
+            BondType::Wavy => {
+                svg.push_str(&format!(
+                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-dasharray=\"2,2\" stroke-width=\"{:.1}\"/>\n",
+                    x1, y1, x2, y2, b_color, stroke_w
+                ));
+            }
+            BondType::Dative => {
+                svg.push_str(&format!(
+                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-width=\"{:.1}\" marker-end=\"url(#arrow)\"/>\n",
+                    x1, y1, x2, y2, b_color, stroke_w
+                ));
+            }
+            BondType::HollowWedge => {
+                let w = style.bold_width * 0.8;
+                let w1_x = x2 + perp_x * w;
+                let w1_y = y2 + perp_y * w;
+                let w2_x = x2 - perp_x * w;
+                let w2_y = y2 - perp_y * w;
+                svg.push_str(&format!(
+                    "  <polygon points=\"{:.1},{:.1} {:.1},{:.1} {:.1},{:.1}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
+                    x1, y1, w1_x, w1_y, w2_x, w2_y, b_color, stroke_w
+                ));
+            }
         }
     }
 
@@ -386,9 +433,9 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
                 let r_color = if let Some(ref c) = r.color { format!(" fill=\"{}\"", c) } else { String::new() };
                 let r_size = if let Some(sz) = r.font_size { format!(" font-size=\"{:.1}\"", sz) } else { format!(" font-size=\"{:.1}\"", style.atom_font_size) };
                 if r.subscript == Some(true) {
-                    svg.push_str(&format!("<tspan baseline-shift=\"sub\" font-size=\"65%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                    svg.push_str(&format!("<tspan baseline-shift=\"-25%\" font-size=\"80%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
                 } else if r.superscript == Some(true) {
-                    svg.push_str(&format!("<tspan baseline-shift=\"super\" font-size=\"65%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                    svg.push_str(&format!("<tspan baseline-shift=\"40%\" font-size=\"80%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
                 } else {
                     svg.push_str(&format!("<tspan{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
                 }
@@ -577,9 +624,9 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
                     let r_color = if let Some(ref c) = r.color { format!(" fill=\"{}\"", c) } else { String::new() };
                     let r_size = if let Some(sz) = r.font_size { format!(" font-size=\"{:.1}\"", sz) } else { String::new() };
                     if r.subscript == Some(true) {
-                        svg.push_str(&format!("<tspan baseline-shift=\"sub\" font-size=\"65%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                        svg.push_str(&format!("<tspan baseline-shift=\"-25%\" font-size=\"80%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
                     } else if r.superscript == Some(true) {
-                        svg.push_str(&format!("<tspan baseline-shift=\"super\" font-size=\"65%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                        svg.push_str(&format!("<tspan baseline-shift=\"40%\" font-size=\"80%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
                     } else {
                         svg.push_str(&format!("<tspan{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
                     }

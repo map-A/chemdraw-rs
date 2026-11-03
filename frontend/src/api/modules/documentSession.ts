@@ -1,0 +1,327 @@
+import { invoke } from '@tauri-apps/api/core';
+import { isTauri } from './common';
+import type { Molecule } from '../../types/chem';
+
+export interface DocumentStateDto {
+  molecule: Molecule;
+  can_undo: boolean;
+  can_redo: boolean;
+  undo_count: number;
+  redo_count: number;
+}
+
+export interface ChemicalAnalysisData {
+  formula: string;
+  molecular_weight: number;
+  exact_mass: number;
+  mz_positive: number;
+  mz_negative: number;
+  elemental_analysis: Array<{ element: string; percentage: number }>;
+  formatted_text: string;
+}
+
+export interface PhysicalPropertiesData {
+  log_p: number;
+  clog_p: number;
+  molar_refractivity: number;
+  boiling_point_c: number;
+  boiling_point_k: number;
+  melting_point_c: number;
+  melting_point_k: number;
+  critical_temperature_k: number;
+  critical_pressure_bar: number;
+  heat_of_formation_kj: number;
+  gibbs_energy_kj: number;
+  henrys_law_constant: number;
+  tpsa: number;
+  formatted_report: string;
+}
+
+export interface ChemicalWarningDetail {
+  code: string;
+  category: string;
+  severity: string;
+  message: string;
+  atom_ids: number[];
+  bond_ids: number[];
+  suggestion?: string;
+}
+
+export interface Molecule3D {
+  atoms: Array<{ id: number; element: string; pos: [number, number, number]; charge: number }>;
+  bonds: Array<{ id: number; source: number; target: number; bond_type: string }>;
+  formula: string;
+  molecular_weight: number;
+}
+
+export interface ClipboardExportPayload {
+  cdxml: string;
+  smiles: string;
+  molfile: string;
+  png_base64?: string;
+}
+
+export interface PasteResultDto {
+  document_state: DocumentStateDto;
+  added_atom_ids: number[];
+  added_bond_ids: number[];
+}
+
+export type RingTargetDto =
+  | { type: 'BlankSpace'; id: [number, number] }
+  | { type: 'Atom'; id: number }
+  | { type: 'Bond'; id: number };
+
+export interface ApplyRingResultDto {
+  document_state: DocumentStateDto;
+  new_atom_ids: number[];
+  new_bond_ids: number[];
+  modified_bond_ids: number[];
+}
+
+export type ChemToolPayloadDto =
+  | {
+      action: 'Chain';
+      payload: {
+        chain_type: string;
+        length: number;
+        start_pos?: [number, number];
+        attach_atom_id?: number;
+      };
+    }
+  | {
+      action: 'ModifyBond';
+      payload: {
+        bond_id: number;
+        new_bond_type: string;
+      };
+    }
+  | {
+      action: 'ApplySymbol';
+      payload: {
+        atom_id: number;
+        symbol_type: string;
+      };
+    }
+  | {
+      action: 'StampFragment';
+      payload: {
+        fragment_type: string;
+        pos?: [number, number];
+        attach_atom_id?: number;
+      };
+    }
+  | {
+      action: 'TextOperation';
+      payload: {
+        op:
+          | {
+              type: 'InsertText';
+              payload: {
+                pos: [number, number];
+                text: string;
+                font_family?: string;
+                font_size?: number;
+                color?: string;
+                bold?: boolean;
+                italic?: boolean;
+                alignment?: string;
+              };
+            }
+          | {
+              type: 'UpdateText';
+              payload: {
+                id: number;
+                text?: string;
+                font_family?: string;
+                font_size?: number;
+                color?: string;
+                bold?: boolean;
+                italic?: boolean;
+                alignment?: string;
+              };
+            }
+          | {
+              type: 'FormatFormula';
+              payload: {
+                text_id?: number;
+                atom_id?: number;
+              };
+            };
+      };
+    };
+
+export interface ApplyChemToolResultDto {
+  document_state: DocumentStateDto;
+  new_atom_ids: number[];
+  new_bond_ids: number[];
+  modified_atom_ids: number[];
+  modified_bond_ids: number[];
+  new_text_ids: number[];
+  modified_text_ids: number[];
+}
+
+export async function docApplyChemTool(
+  docId: string,
+  payload: ChemToolPayloadDto
+): Promise<ApplyChemToolResultDto | null> {
+  if (!isTauri) return null;
+  return await invoke<ApplyChemToolResultDto>('doc_apply_chem_tool', {
+    docId,
+    payload,
+  });
+}
+
+export async function docApplyRingTool(
+  docId: string,
+  ringType: string,
+  target: RingTargetDto,
+  customRotation?: number,
+  customScale?: number
+): Promise<ApplyRingResultDto | null> {
+  if (!isTauri) return null;
+  return await invoke<ApplyRingResultDto>('doc_apply_ring_tool', {
+    docId,
+    ringType,
+    target,
+    customRotation: customRotation ?? null,
+    customScale: customScale ?? null,
+  });
+}
+
+export async function docExportSelectionClipboard(
+  docId: string,
+  atomIds: number[],
+  bondIds: number[]
+): Promise<ClipboardExportPayload | null> {
+  if (!isTauri) return null;
+  return await invoke<ClipboardExportPayload>('doc_export_selection_clipboard', {
+    docId,
+    atomIds,
+    bondIds,
+  });
+}
+
+export async function docCutSelected(
+  docId: string,
+  atomIds: number[],
+  bondIds: number[]
+): Promise<ClipboardExportPayload | null> {
+  if (!isTauri) return null;
+  return await invoke<ClipboardExportPayload>('doc_cut_selected', {
+    docId,
+    atomIds,
+    bondIds,
+  });
+}
+
+export async function docPasteText(
+  docId: string,
+  text: string,
+  targetPos?: [number, number]
+): Promise<PasteResultDto | null> {
+  if (!isTauri) return null;
+  return await invoke<PasteResultDto>('doc_paste_text', {
+    docId,
+    text,
+    targetPos: targetPos ?? null,
+  });
+}
+
+export async function docOpen(docId: string, initialMol?: Molecule): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto>('doc_open', { docId, initialMol: initialMol || null });
+}
+
+export async function docClose(docId: string): Promise<void> {
+  if (!isTauri) return;
+  await invoke('doc_close', { docId });
+}
+
+export async function docGet(docId: string): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto | null>('doc_get', { docId });
+}
+
+export async function docApplyOp(docId: string, op: BackendTransactionOp): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto>('doc_apply_op', { docId, op });
+}
+
+export async function docSetMolecule(
+  docId: string,
+  next: Molecule,
+  commitHistory = true
+): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto>('doc_set_molecule', { docId, next, commitHistory });
+}
+
+export async function docUndoSession(docId: string): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto | null>('doc_undo_session', { docId });
+}
+
+export async function docRedoSession(docId: string): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto | null>('doc_redo_session', { docId });
+}
+
+export async function docCleanUp(
+  docId: string,
+  targetBondLen?: number,
+  iterations?: number
+): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto>('doc_clean_up', {
+    docId,
+    targetBondLen: targetBondLen ?? null,
+    iterations: iterations ?? null,
+  });
+}
+
+export async function docAlignSelected(
+  docId: string,
+  mode: string,
+  atomIds: number[]
+): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto | null>('doc_align_selected', {
+    docId,
+    mode,
+    atomIds,
+  });
+}
+
+export async function docDistributeSelected(
+  docId: string,
+  mode: string,
+  atomIds: number[]
+): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto | null>('doc_distribute_selected', {
+    docId,
+    mode,
+    atomIds,
+  });
+}
+
+export async function docCalculateProperties(docId: string): Promise<ChemicalAnalysisData | null> {
+  if (!isTauri) return null;
+  return await invoke<ChemicalAnalysisData>('doc_calculate_properties', { docId });
+}
+
+export async function docCalculatePhysicalProps(docId: string): Promise<PhysicalPropertiesData | null> {
+  if (!isTauri) return null;
+  return await invoke<PhysicalPropertiesData>('doc_calculate_physical_props', { docId });
+}
+
+export async function docValidateStructure(docId: string): Promise<ChemicalWarningDetail[]> {
+  if (!isTauri) return [];
+  return await invoke<ChemicalWarningDetail[]>('doc_validate_structure', { docId });
+}
+
+export async function docGenerate3D(docId: string): Promise<Molecule3D | null> {
+  if (!isTauri) return null;
+  return await invoke<Molecule3D>('doc_generate_3d', { docId });
+}

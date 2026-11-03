@@ -276,8 +276,13 @@ pub fn export_to_png(
         let bond_color = bond.color.as_deref().and_then(parse_hex_color).unwrap_or(Rgba([0, 0, 0, 255]));
 
         match bond.bond_type {
-            BondType::Single => {
-                draw_thick_line(&mut img, x1, y1, x2, y2, stroke_radius, bond_color);
+            BondType::Single
+            | BondType::Bold
+            | BondType::Wavy
+            | BondType::Dative
+            | BondType::HashedLine => {
+                let r = if bond.bond_type == BondType::Bold { stroke_radius * 2 } else { stroke_radius };
+                draw_thick_line(&mut img, x1, y1, x2, y2, r, bond_color);
             }
             BondType::Double => {
                 let spacing = style.double_bond_spacing * scale;
@@ -313,7 +318,7 @@ pub fn export_to_png(
                     }
                 }
             }
-            BondType::Triple => {
+            BondType::Triple | BondType::Quadruple => {
                 let off = style.double_bond_spacing * 0.8 * scale;
                 let ox = perp_x * off;
                 let oy = perp_y * off;
@@ -321,7 +326,7 @@ pub fn export_to_png(
                 draw_thick_line(&mut img, x1 + ox, y1 + oy, x2 + ox, y2 + oy, stroke_radius, bond_color);
                 draw_thick_line(&mut img, x1 - ox, y1 - oy, x2 - ox, y2 - oy, stroke_radius, bond_color);
             }
-            BondType::Wedge => {
+            BondType::Wedge | BondType::HollowWedge => {
                 let half_w = (style.bold_width * 0.5 * scale).max(2.0);
                 let pts = [
                     [x1, y1],

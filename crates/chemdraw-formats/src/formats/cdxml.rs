@@ -70,11 +70,11 @@ pub fn molecule_to_cdxml(mol: &Molecule) -> String {
 
         for bond in &mol.bonds {
             let (order_str, display_str) = match bond.bond_type {
-                BondType::Single => ("1", "Solid"),
+                BondType::Single | BondType::Bold | BondType::Wavy | BondType::Dative => ("1", "Solid"),
                 BondType::Double => ("2", "Solid"),
-                BondType::Triple => ("3", "Solid"),
-                BondType::Wedge => ("1", "WedgedSolidBegin"),
-                BondType::Hash => ("1", "WedgedHashBegin"),
+                BondType::Triple | BondType::Quadruple => ("3", "Solid"),
+                BondType::Wedge | BondType::HollowWedge => ("1", "WedgedSolidBegin"),
+                BondType::Hash | BondType::HashedLine => ("1", "WedgedHashBegin"),
                 BondType::Aromatic => ("1.5", "Dash"),
             };
             out.push_str(&format!(

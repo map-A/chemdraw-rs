@@ -30,20 +30,46 @@ export function finalizeDragBracket(
   ctx.requestRepaint();
 }
 
-export function commitInlineText(
+export async function commitInlineText(
   text: string,
   wx: number,
   wy: number,
   targetAtomId: number | null,
-  ctx: ToolContext
-): void {
+  ctx: ToolContext,
+  targetTextId?: number | null
+): Promise<void> {
   const trimmed = text.trim();
   if (!trimmed) return;
+
+  const font = ctx.store.currentFont;
+  const color = ctx.store.currentColor;
+
+  // 1. If modifying an existing text annotation
+  if (targetTextId != null) {
+    await ctx.store.applyChemTool(
+      {
+        action: 'TextOperation',
+        payload: {
+          op: {
+            type: 'UpdateText',
+            payload: {
+              id: targetTextId,
+              text: trimmed,
+            },
+          },
+        },
+      },
+      ctx.targetDocId
+    );
+    ctx.requestRepaint();
+    return;
+  }
 
   const elemData = getElement(trimmed);
   const isElement = !!elemData;
   const normalizedElem = (elemData?.symbol || 'C') as ElementSymbol;
 
+  // 2. If modifying an atom's label
   if (targetAtomId !== null) {
     const mol = ctx.store.getMolecule(ctx.targetDocId);
     const updated = mol.atoms.map((a: Atom) => {
@@ -55,10 +81,32 @@ export function commitInlineText(
     });
     ctx.store.setMolecule({ ...mol, atoms: updated }, true, ctx.targetDocId);
   } else {
-    if (isElement) {
+    // 3. In blank space: check if user typed an element symbol or chemical label
+    if (isElement && ctx.store.activeTool !== 'text') {
       ctx.store.addAtom(normalizedElem, [Math.round(wx), Math.round(wy)], ctx.targetDocId);
-    } else if (trimmed.includes(' ') || trimmed.length > 5 || trimmed.includes(':') || trimmed.includes('%')) {
-      ctx.store.addTextAnnotation({ text: trimmed, pos: [Math.round(wx), Math.round(wy)] }, ctx.targetDocId);
+    } else if (trimmed.includes(' ') || trimmed.length > 5 || trimmed.includes(':') || trimmed.includes('%') || ctx.store.activeTool === 'text') {
+      // Authoritative backend text creation
+      await ctx.store.applyChemTool(
+        {
+          action: 'TextOperation',
+          payload: {
+            op: {
+              type: 'InsertText',
+              payload: {
+                pos: [Math.round(wx), Math.round(wy)],
+                text: trimmed,
+                font_family: font.family,
+                font_size: font.size,
+                color,
+                bold: font.bold,
+                italic: font.italic,
+                alignment: font.alignment || 'left',
+              },
+            },
+          },
+        },
+        ctx.targetDocId
+      );
     } else {
       const newId = ctx.store.addAtom('C', [Math.round(wx), Math.round(wy)], ctx.targetDocId);
       const mol = ctx.store.getMolecule(ctx.targetDocId);

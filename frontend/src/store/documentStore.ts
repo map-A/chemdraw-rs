@@ -43,6 +43,25 @@ import {
   loadStationeryFile,
   openStationeryFolder,
   type StationerySummary,
+  docOpen,
+  docClose,
+  docGet,
+  docApplyOp,
+  docSetMolecule,
+  docUndoSession,
+  docRedoSession,
+  docCleanUp,
+  docAlignSelected,
+  docDistributeSelected,
+  docCalculateProperties,
+  docCalculatePhysicalProps,
+  docValidateStructure,
+  docGenerate3D,
+  docExportSelectionClipboard,
+  docCutSelected,
+  docPasteText,
+  docApplyRingTool,
+  type RingTargetDto,
   type StationeryFileResult,
   scanSampleFiles,
   openSamplesFolder,
@@ -131,6 +150,7 @@ export class DocumentManager {
   };
   public isColorManagerOpen = false;
   public isFontManagerOpen = false;
+  public systemFonts: string[] = [];
   public isSettingsOpen = false;
   public isShortcutsOpen = false;
   public isHelpOpen = false;
@@ -163,6 +183,7 @@ export class DocumentManager {
     this.refreshRecentDocuments();
     this.refreshStationery();
     this.refreshSamples();
+    this.loadSystemFonts();
     if (typeof window !== 'undefined') {
       window.addEventListener('beforeunload', () => {
         if (this.activeDoc && this.activeDoc.isDirty) {
@@ -572,6 +593,9 @@ export class DocumentManager {
     doc.molecule = applyOp(doc.molecule, op);
     doc.historyManager.push(op);
     doc.isDirty = true;
+    if (isTauri) {
+      docApplyOp(doc.id, op).catch(() => {});
+    }
     this.queueSessionDraftSave(doc);
     this.notify();
   }
@@ -588,16 +612,12 @@ export class DocumentManager {
         next: nextClone,
       });
       if (isTauri) {
-        import('@tauri-apps/api/core').then(({ invoke }) => {
-          invoke('doc_commit_snapshot', {
-            docId: doc.id,
-            prevJson: JSON.stringify(prevClone),
-            nextJson: JSON.stringify(nextClone),
-          }).catch(() => {});
-        }).catch(() => {});
+        docSetMolecule(doc.id, nextClone, true).catch(() => {});
       }
       doc.history = [nextClone];
       doc.historyIndex = 0;
+    } else if (isTauri) {
+      docSetMolecule(doc.id, newMol, false).catch(() => {});
     }
     doc.molecule = newMol;
     doc.isDirty = true;
@@ -616,13 +636,7 @@ export class DocumentManager {
       next: nextClone,
     });
     if (isTauri) {
-      import('@tauri-apps/api/core').then(({ invoke }) => {
-        invoke('doc_commit_snapshot', {
-          docId: doc.id,
-          prevJson: JSON.stringify(prevClone),
-          nextJson: JSON.stringify(nextClone),
-        }).catch(() => {});
-      }).catch(() => {});
+      docSetMolecule(doc.id, nextClone, true).catch(() => {});
     }
     doc.molecule = newMol;
     doc.isDirty = true;
@@ -636,21 +650,16 @@ export class DocumentManager {
 
     if (isTauri) {
       try {
-        const { invoke } = await import('@tauri-apps/api/core');
-        const res = await invoke<string | null>('doc_undo', {
-          docId: doc.id,
-          currentJson: JSON.stringify(doc.molecule),
-        });
-        if (res) {
-          const nextMol = JSON.parse(res);
-          doc.molecule = nextMol;
+        const state = await docUndoSession(doc.id);
+        if (state) {
+          doc.molecule = state.molecule;
           doc.isDirty = true;
           this.queueSessionDraftSave(doc);
           this.notify();
           return;
         }
       } catch (e) {
-        console.warn('Backend doc_undo failed, using local history engine:', e);
+        console.warn('Backend docUndoSession failed, using local history engine:', e);
       }
     }
 
@@ -669,21 +678,16 @@ export class DocumentManager {
 
     if (isTauri) {
       try {
-        const { invoke } = await import('@tauri-apps/api/core');
-        const res = await invoke<string | null>('doc_redo', {
-          docId: doc.id,
-          currentJson: JSON.stringify(doc.molecule),
-        });
-        if (res) {
-          const nextMol = JSON.parse(res);
-          doc.molecule = nextMol;
+        const state = await docRedoSession(doc.id);
+        if (state) {
+          doc.molecule = state.molecule;
           doc.isDirty = true;
           this.queueSessionDraftSave(doc);
           this.notify();
           return;
         }
       } catch (e) {
-        console.warn('Backend doc_redo failed, using local history engine:', e);
+        console.warn('Backend docRedoSession failed, using local history engine:', e);
       }
     }
 
@@ -1012,6 +1016,12 @@ export class DocumentManager {
   }
 
   public async copyAs(format: string) {
+    if (!this.hasSelection()) {
+      notificationService.warn(t('msg.no_selection_to_copy', 'No elements selected to copy'), {
+        source: 'Clipboard',
+      });
+      return false;
+    }
     try {
       const res = await dispatchWasmAction(`edit.copy_${format}`);
       return res;
@@ -1021,15 +1031,122 @@ export class DocumentManager {
     }
   }
 
-  public async cut() {
-    if (!this.hasSelection()) return;
+  public async cut(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc || !this.hasSelection()) {
+      notificationService.warn(t('msg.no_selection_to_cut', 'No elements selected to cut'), {
+        source: 'Clipboard',
+      });
+      return;
+    }
+
+    if (isTauri) {
+      try {
+        const atomIds = Array.from(doc.selectedAtomIds);
+        const bondIds = Array.from(doc.selectedBondIds);
+        const payload = await docCutSelected(doc.id, atomIds, bondIds);
+        if (payload) {
+          // Write to system clipboard
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(payload.cdxml || payload.smiles);
+          }
+          const syncState = await docGet(doc.id);
+          if (syncState) {
+            doc.molecule = syncState.molecule;
+            doc.isDirty = true;
+            this.queueSessionDraftSave(doc);
+          }
+          doc.selectedAtomIds.clear();
+          doc.selectedBondIds.clear();
+          doc.selectedArrowIds.clear();
+          doc.selectedBracketIds.clear();
+          doc.selectedTextIds.clear();
+          doc.selectedShapeIds.clear();
+          this.notify();
+          return;
+        }
+      } catch (err) {
+        console.error('Backend cut error:', err);
+      }
+    }
+
+    // Fallback if not in Tauri
     await this.copy();
-    this.deleteSelected();
+    this.deleteSelected(doc.id);
   }
 
-  public async copy() {
-    if (!this.hasSelection()) return;
+  public async copy(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc || !this.hasSelection()) {
+      notificationService.warn(t('msg.no_selection_to_copy', 'No elements selected to copy'), {
+        source: 'Clipboard',
+      });
+      return;
+    }
+
+    if (isTauri) {
+      try {
+        const atomIds = Array.from(doc.selectedAtomIds);
+        const bondIds = Array.from(doc.selectedBondIds);
+        const payload = await docExportSelectionClipboard(doc.id, atomIds, bondIds);
+        if (payload && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(payload.cdxml || payload.smiles);
+          return;
+        }
+      } catch (err) {
+        console.error('Backend copy error:', err);
+      }
+    }
+
     await this.copyAs('cdxml');
+  }
+
+  public async paste(docId?: string, targetPos?: [number, number]) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+
+    let text = '';
+    try {
+      if (navigator.clipboard?.readText) {
+        text = await navigator.clipboard.readText();
+      }
+    } catch (e) {
+      console.warn('Failed to read clipboard text:', e);
+    }
+
+    if (!text || !text.trim()) {
+      notificationService.warn(t('msg.clipboard_empty', 'Clipboard is empty, cannot paste'), {
+        source: 'Clipboard',
+      });
+      return;
+    }
+
+    if (isTauri) {
+      try {
+        const res = await docPasteText(doc.id, text.trim(), targetPos);
+        if (res && res.document_state) {
+          doc.molecule = res.document_state.molecule;
+          doc.isDirty = true;
+          this.queueSessionDraftSave(doc);
+          // Set selection to the newly pasted items
+          doc.selectedAtomIds.clear();
+          doc.selectedBondIds.clear();
+          res.added_atom_ids.forEach(id => doc.selectedAtomIds.add(id));
+          res.added_bond_ids.forEach(id => doc.selectedBondIds.add(id));
+          this.notify();
+          return;
+        }
+      } catch (err: unknown) {
+        notificationService.warn(
+          t('msg.invalid_clipboard_chem', 'Clipboard content cannot be recognized as a valid chemical structure'),
+          { source: 'Clipboard' }
+        );
+        return;
+      }
+    }
+
+    // Fallback web paste via custom event
+    window.dispatchEvent(new CustomEvent('chemdraw-smart-paste', { detail: text }));
   }
 
   public deleteSelected(docId?: string) {
@@ -1399,11 +1516,133 @@ export class DocumentManager {
         doc.selectedShapeIds = new Set(newShapes.map(s => s.id));
       }
     }
+  }
 
-    notificationService.success(
-      label ? t('msg.inserted_named', 'Inserted: {label}', { label }) : t('msg.inserted_entity', 'Inserted entity onto canvas'),
-      { source: 'Canvas' }
-    );
+  public async applyRingTool(
+    ringType: string,
+    target: RingTargetDto,
+    customRotation?: number,
+    customScale?: number,
+    docId?: string
+  ): Promise<boolean> {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return false;
+
+    if (isTauri) {
+      try {
+        const res = await docApplyRingTool(doc.id, ringType, target, customRotation, customScale);
+        if (res && res.document_state) {
+          doc.molecule = res.document_state.molecule;
+          doc.isDirty = true;
+          this.queueSessionDraftSave(doc);
+          // Auto select newly generated atoms & bonds
+          doc.selectedAtomIds.clear();
+          doc.selectedBondIds.clear();
+          res.new_atom_ids.forEach(id => doc.selectedAtomIds.add(id));
+          res.new_bond_ids.forEach(id => doc.selectedBondIds.add(id));
+          this.notify();
+          return true;
+        }
+      } catch (err: unknown) {
+        notificationService.warn(
+          t('msg.ring_placement_failed', 'Failed to place ring: {err}', { err: String(err) }),
+          { source: 'RingTool' }
+        );
+        return false;
+      }
+    }
+
+    return false;
+  }
+
+  public async applyChemTool(
+    payload: import('../api/modules/documentSession').ChemToolPayloadDto,
+    docId?: string
+  ): Promise<boolean> {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return false;
+
+    if (isTauri) {
+      try {
+        const { docApplyChemTool } = await import('../api/modules/documentSession');
+        const res = await docApplyChemTool(doc.id, payload);
+        if (res && res.document_state) {
+          doc.molecule = res.document_state.molecule;
+          doc.isDirty = true;
+          this.queueSessionDraftSave(doc);
+          // Auto select newly generated atoms & bonds, or keep selection cleanly
+          if (res.new_atom_ids.length > 0 || res.new_bond_ids.length > 0) {
+            doc.selectedAtomIds.clear();
+            doc.selectedBondIds.clear();
+            doc.selectedTextIds.clear();
+            res.new_atom_ids.forEach(id => doc.selectedAtomIds.add(id));
+            res.new_bond_ids.forEach(id => doc.selectedBondIds.add(id));
+          } else if (res.new_text_ids && res.new_text_ids.length > 0) {
+            doc.selectedAtomIds.clear();
+            doc.selectedBondIds.clear();
+            doc.selectedTextIds.clear();
+            res.new_text_ids.forEach(id => doc.selectedTextIds.add(id));
+          }
+          this.notify();
+          return true;
+        }
+      } catch (err: unknown) {
+        notificationService.warn(
+          t('msg.chem_tool_failed', 'Chemical operation failed: {err}', { err: String(err) }),
+          { source: 'ChemTool' }
+        );
+        return false;
+      }
+    } else {
+      // Local web/wasm fallback for TextOperation & chemical tools
+      if (payload.action === 'TextOperation') {
+        const op = payload.payload?.op;
+        if (op?.type === 'InsertText') {
+          const p = op.payload;
+          const align = (p.alignment === 'center' || p.alignment === 'right') ? p.alignment : 'left';
+          const nextId = this.addTextAnnotation(
+            {
+              pos: p.pos,
+              text: p.text,
+              fontFamily: p.font_family,
+              fontSize: p.font_size,
+              color: p.color,
+              bold: p.bold,
+              italic: p.italic,
+              alignment: align,
+            },
+            doc.id
+          );
+          doc.selectedAtomIds.clear();
+          doc.selectedBondIds.clear();
+          doc.selectedTextIds.clear();
+          doc.selectedTextIds.add(nextId);
+          this.notify();
+          return true;
+        } else if (op?.type === 'UpdateText') {
+          const p = op.payload;
+          const mol = doc.molecule;
+          const align = (p.alignment === 'center' || p.alignment === 'right') ? p.alignment : (p.alignment ? 'left' as const : undefined);
+          const updatedTexts: TextAnnotation[] = (mol.texts || []).map(t => {
+            if (t.id !== p.id) return t;
+            return {
+              ...t,
+              text: p.text !== undefined ? p.text : t.text,
+              fontFamily: p.font_family !== undefined ? p.font_family : t.fontFamily,
+              fontSize: p.font_size !== undefined ? p.font_size : t.fontSize,
+              bold: p.bold !== undefined ? p.bold : t.bold,
+              italic: p.italic !== undefined ? p.italic : t.italic,
+              color: p.color !== undefined ? p.color : t.color,
+              alignment: align !== undefined ? align : t.alignment,
+            };
+          });
+          this.setMolecule({ ...mol, texts: updatedTexts }, true, doc.id);
+          return true;
+        }
+      }
+    }
+
+    return false;
   }
 
   public async applyToolActionWithBackend(
@@ -1517,11 +1756,66 @@ export class DocumentManager {
   }
 
   public async alignSelected(mode: 'left' | 'right' | 'top' | 'bottom' | 'center_x' | 'center_y') {
+    const doc = this.activeDoc;
+    if (doc && isTauri) {
+      try {
+        const atomIds = Array.from(doc.selectedAtomIds);
+        const state = await docAlignSelected(doc.id, mode, atomIds);
+        if (state) {
+          doc.molecule = state.molecule;
+          doc.isDirty = true;
+          this.queueSessionDraftSave(doc);
+          this.notify();
+          notificationService.success(t('msg.aligned_objects', 'Objects aligned: {mode}', { mode }), { source: 'Object' });
+          return;
+        }
+      } catch (err) {
+        console.warn('Native align failed, fallback to wasm action:', err);
+      }
+    }
     await dispatchWasmAction(`obj.align_${mode}`);
   }
 
   public async distributeSelected(direction: 'horizontal' | 'vertical') {
+    const doc = this.activeDoc;
+    if (doc && isTauri) {
+      try {
+        const atomIds = Array.from(doc.selectedAtomIds);
+        const state = await docDistributeSelected(doc.id, direction, atomIds);
+        if (state) {
+          doc.molecule = state.molecule;
+          doc.isDirty = true;
+          this.queueSessionDraftSave(doc);
+          this.notify();
+          notificationService.success(t('msg.distributed_objects', 'Objects distributed: {direction}', { direction }), { source: 'Object' });
+          return;
+        }
+      } catch (err) {
+        console.warn('Native distribute failed, fallback to wasm action:', err);
+      }
+    }
     await dispatchWasmAction(direction === 'vertical' ? 'obj.distribute_v' : 'obj.distribute_h');
+  }
+
+  public async cleanUpStructure(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    if (isTauri) {
+      try {
+        const state = await docCleanUp(doc.id);
+        if (state) {
+          doc.molecule = state.molecule;
+          doc.isDirty = true;
+          this.queueSessionDraftSave(doc);
+          this.notify();
+          notificationService.success(t('msg.cleanup_success', 'Structure cleaned up by Rust engine'), { source: 'Structure' });
+          return;
+        }
+      } catch (err) {
+        console.warn('Native clean up failed:', err);
+      }
+    }
+    await dispatchWasmAction('struct.cleanup');
   }
 
   public async flipSelected(horizontal: boolean) {
@@ -1610,11 +1904,15 @@ export class DocumentManager {
     this.currentColor = color;
     const selAtomIds = this.selectedAtomIds;
     const selBondIds = this.selectedBondIds;
-    if (selAtomIds.size > 0 || selBondIds.size > 0) {
+    const selTextIds = this.selectedTextIds;
+
+    // Apply color to selected atoms, bonds, and text annotations
+    if (selAtomIds.size > 0 || selBondIds.size > 0 || selTextIds.size > 0) {
       const mol = this.molecule;
       const nextAtoms = mol.atoms.map(a => (selAtomIds.has(a.id) ? { ...a, color } : a));
       const nextBonds = mol.bonds.map(b => (selBondIds.has(b.id) ? { ...b, color } : b));
-      this.setMolecule({ ...mol, atoms: nextAtoms, bonds: nextBonds }, true);
+      const nextTexts = (mol.texts || []).map(t => (selTextIds.has(t.id) ? { ...t, color } : t));
+      this.setMolecule({ ...mol, atoms: nextAtoms, bonds: nextBonds, texts: nextTexts }, true);
     }
     this.notify();
   }
@@ -1622,21 +1920,43 @@ export class DocumentManager {
   public setCurrentFont(fontUpdate: Partial<FontSettings>) {
     this.currentFont = { ...this.currentFont, ...fontUpdate };
     const selTextIds = this.selectedTextIds;
+    const selAtomIds = this.selectedAtomIds;
     const mol = this.molecule;
     const texts = mol.texts;
+
+    let hasChange = false;
+    let nextTexts = texts || [];
+    let nextAtoms = mol.atoms;
+
     if (selTextIds.size > 0 && texts) {
-      const nextTexts = texts.map(t =>
-        selTextIds.has(t.id)
-          ? {
-              ...t,
-              fontFamily: fontUpdate.family || t.fontFamily,
-              fontSize: fontUpdate.size || t.fontSize,
-              bold: fontUpdate.bold ?? t.bold,
-              italic: fontUpdate.italic ?? t.italic,
-            }
-          : t
-      );
-      this.setMolecule({ ...mol, texts: nextTexts }, true);
+      nextTexts = texts.map(t => {
+        if (!selTextIds.has(t.id)) return t;
+        hasChange = true;
+        return {
+          ...t,
+          fontFamily: fontUpdate.family || t.fontFamily,
+          fontSize: fontUpdate.size || t.fontSize,
+          bold: fontUpdate.bold !== undefined ? fontUpdate.bold : t.bold,
+          italic: fontUpdate.italic !== undefined ? fontUpdate.italic : t.italic,
+          alignment: fontUpdate.alignment || t.alignment,
+        };
+      });
+    }
+
+    if (selAtomIds.size > 0) {
+      nextAtoms = mol.atoms.map(a => {
+        if (!selAtomIds.has(a.id)) return a;
+        hasChange = true;
+        return {
+          ...a,
+          fontFamily: fontUpdate.family || a.fontFamily,
+          fontSize: fontUpdate.size || a.fontSize,
+        };
+      });
+    }
+
+    if (hasChange) {
+      this.setMolecule({ ...mol, texts: nextTexts, atoms: nextAtoms }, true);
     }
     this.notify();
   }
@@ -1649,6 +1969,19 @@ export class DocumentManager {
   public setFontManagerOpen(open: boolean) {
     this.isFontManagerOpen = open;
     this.notify();
+  }
+
+  public async loadSystemFonts() {
+    try {
+      const { getSystemFonts } = await import('../api/modules/workspace');
+      const fonts = await getSystemFonts();
+      if (fonts && fonts.length > 0) {
+        this.systemFonts = fonts;
+        this.notify();
+      }
+    } catch (e) {
+      console.warn('Failed to load system fonts:', e);
+    }
   }
 
   public setSettingsOpen(open: boolean) {

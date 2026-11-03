@@ -52,7 +52,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     shortcut: 'CmdOrCtrl+X',
     order: 20,
     action: () => {
-      documentStore.deleteSelected();
+      documentStore.cut();
     },
   },
   {
@@ -63,7 +63,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     shortcut: 'CmdOrCtrl+C',
     order: 21,
     action: () => {
-      documentStore.copyPngToClipboard();
+      documentStore.copy();
     },
   },
   {
@@ -74,11 +74,7 @@ export const EDIT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     shortcut: 'CmdOrCtrl+V',
     order: 22,
     action: () => {
-      navigator.clipboard?.readText?.().then((text) => {
-        if (text) {
-          window.dispatchEvent(new CustomEvent('chemdraw-smart-paste', { detail: text }));
-        }
-      }).catch(() => {});
+      documentStore.paste();
     },
   },
   {

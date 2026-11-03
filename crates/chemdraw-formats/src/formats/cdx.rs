@@ -94,12 +94,12 @@ pub fn molecule_to_cdx(mol: &Molecule) -> Vec<u8> {
 
         // Order & Display
         let (order, display): (u16, u16) = match bond.bond_type {
-            BondType::Single => (1, 0),       // Solid
-            BondType::Double => (2, 0),       // Solid
-            BondType::Triple => (3, 0),       // Solid
-            BondType::Wedge => (1, 3),        // WedgedSolidBegin
-            BondType::Hash => (1, 4),         // WedgedHashBegin
-            BondType::Aromatic => (4, 1),     // Aromatic/Dash
+            BondType::Single | BondType::Bold | BondType::Wavy | BondType::Dative => (1, 0),
+            BondType::Double => (2, 0),
+            BondType::Triple | BondType::Quadruple => (3, 0),
+            BondType::Wedge | BondType::HollowWedge => (1, 3),
+            BondType::Hash | BondType::HashedLine => (1, 4),
+            BondType::Aromatic => (4, 1),
         };
         write_property(&mut out, CDX_PROP_BOND_ORDER, &order.to_le_bytes());
         if display != 0 {

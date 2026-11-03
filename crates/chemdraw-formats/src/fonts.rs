@@ -89,6 +89,17 @@ impl FontRegistry {
         self.cache.insert(key, font_arc.clone());
         font_arc
     }
+
+    /// List all unique font family names available on the host system, sorted alphabetically.
+    pub fn list_font_families(&self) -> Vec<String> {
+        let mut families = std::collections::BTreeSet::new();
+        for face in self.db.faces() {
+            for (fam, _) in &face.families {
+                families.insert(fam.clone());
+            }
+        }
+        families.into_iter().collect()
+    }
 }
 
 impl FontRegistry {
@@ -248,9 +259,11 @@ impl FontRegistry {
             for run in line_runs {
                 let base_size = run.font_size.map(|s| s * scale).unwrap_or(default_font_size_px);
                 let (font_sz, y_offset) = if run.subscript == Some(true) {
-                    (base_size * 0.75, base_size * 0.20)
+                    // ChemDraw standard: subscript scale 0.80, baseline shift +0.28 ~ 0.30
+                    (base_size * 0.80, base_size * 0.28)
                 } else if run.superscript == Some(true) {
-                    (base_size * 0.75, -base_size * 0.38)
+                    // ChemDraw standard: superscript scale 0.80, baseline shift -0.40
+                    (base_size * 0.80, -base_size * 0.40)
                 } else {
                     (base_size, 0.0)
                 };

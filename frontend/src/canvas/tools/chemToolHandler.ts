@@ -51,6 +51,26 @@ export async function handleRingToolClick(
   rotationAngle = 0,
   scale = 1.0
 ): Promise<void> {
+  const hitAtom = ctx.findAtomNear(wx, wy);
+  const hitBond = !hitAtom ? ctx.findBondNear(wx, wy) : null;
+
+  let target: { type: 'BlankSpace'; id: [number, number] } | { type: 'Atom'; id: number } | { type: 'Bond'; id: number };
+
+  if (hitBond) {
+    target = { type: 'Bond', id: hitBond.id };
+  } else if (hitAtom) {
+    target = { type: 'Atom', id: hitAtom.id };
+  } else {
+    target = { type: 'BlankSpace', id: [Math.round(wx), Math.round(wy)] };
+  }
+
+  const success = await ctx.store.applyRingTool(tool, target, rotationAngle, scale, ctx.targetDocId);
+  if (success) {
+    ctx.requestRepaint();
+    return;
+  }
+
+  // Fallback if not in Tauri
   await handlePrimitivePlacement(tool, wx, wy, ctx, rotationAngle, scale);
 }
 
@@ -61,42 +81,61 @@ export async function handleChargeToolClick(
   wy: number,
   ctx: ToolContext
 ): Promise<void> {
-  const handled = await ctx.store.applyToolActionWithBackend(
-    tool,
-    [wx, wy],
-    atomId,
-    undefined,
-    undefined,
+  // Map tool to backend SymbolType: 'charge_plus', 'charge_minus', 'radical', 'lone_pair', 'delta_plus', 'delta_minus'
+  let symbolType = tool;
+  if (tool.startsWith('symbol_')) {
+    symbolType = tool.replace('symbol_', '');
+  }
+
+  const success = await ctx.store.applyChemTool(
+    {
+      action: 'ApplySymbol',
+      payload: {
+        atom_id: atomId,
+        symbol_type: symbolType,
+      },
+    },
     ctx.targetDocId
   );
 
-  if (!handled) {
-    const mol = ctx.store.getMolecule(ctx.targetDocId);
-    const updated = mol.atoms.map((a: Atom) => {
-      if (a.id !== atomId) return a;
-      if (tool === 'charge_plus') return { ...a, charge: a.charge + 1 };
-      if (tool === 'charge_minus') return { ...a, charge: a.charge - 1 };
-      if (tool === 'delta_plus') {
-        return {
-          ...a,
-          partial_charge: a.partial_charge === 'delta_plus' ? undefined : ('delta_plus' as const),
-        };
-      }
-      if (tool === 'delta_minus') {
-        return {
-          ...a,
-          partial_charge: a.partial_charge === 'delta_minus' ? undefined : ('delta_minus' as const),
-        };
-      }
-      if (tool === 'radical') {
-        return { ...a, has_radical: !a.has_radical };
-      }
-      if (tool === 'lone_pair') {
-        return { ...a, has_lone_pair: !a.has_lone_pair };
-      }
-      return a;
-    });
-    ctx.store.setMolecule({ ...mol, atoms: updated }, true, ctx.targetDocId);
+  if (!success) {
+    const handled = await ctx.store.applyToolActionWithBackend(
+      tool,
+      [wx, wy],
+      atomId,
+      undefined,
+      undefined,
+      ctx.targetDocId
+    );
+
+    if (!handled) {
+      const mol = ctx.store.getMolecule(ctx.targetDocId);
+      const updated = mol.atoms.map((a: Atom) => {
+        if (a.id !== atomId) return a;
+        if (tool === 'charge_plus') return { ...a, charge: a.charge + 1 };
+        if (tool === 'charge_minus') return { ...a, charge: a.charge - 1 };
+        if (tool === 'delta_plus') {
+          return {
+            ...a,
+            partial_charge: a.partial_charge === 'delta_plus' ? undefined : ('delta_plus' as const),
+          };
+        }
+        if (tool === 'delta_minus') {
+          return {
+            ...a,
+            partial_charge: a.partial_charge === 'delta_minus' ? undefined : ('delta_minus' as const),
+          };
+        }
+        if (tool === 'radical') {
+          return { ...a, has_radical: !a.has_radical };
+        }
+        if (tool === 'lone_pair') {
+          return { ...a, has_lone_pair: !a.has_lone_pair };
+        }
+        return a;
+      });
+      ctx.store.setMolecule({ ...mol, atoms: updated }, true, ctx.targetDocId);
+    }
   }
   ctx.requestRepaint();
 }
@@ -141,18 +180,31 @@ export async function handleBondToolClick(
   ctx: ToolContext
 ): Promise<void> {
   const bType = parseBondType(tool);
-  const handled = await ctx.store.applyToolActionWithBackend(
-    tool,
-    [wx, wy],
-    undefined,
-    hitBondId,
-    undefined,
+  const success = await ctx.store.applyChemTool(
+    {
+      action: 'ModifyBond',
+      payload: {
+        bond_id: hitBondId,
+        new_bond_type: bType,
+      },
+    },
     ctx.targetDocId
   );
-  if (!handled) {
-    const mol = ctx.store.getMolecule(ctx.targetDocId);
-    const updated = mol.bonds.map((b: Bond) => (b.id === hitBondId ? { ...b, bond_type: bType } : b));
-    ctx.store.setMolecule({ ...mol, bonds: updated }, true, ctx.targetDocId);
+
+  if (!success) {
+    const handled = await ctx.store.applyToolActionWithBackend(
+      tool,
+      [wx, wy],
+      undefined,
+      hitBondId,
+      undefined,
+      ctx.targetDocId
+    );
+    if (!handled) {
+      const mol = ctx.store.getMolecule(ctx.targetDocId);
+      const updated = mol.bonds.map((b: Bond) => (b.id === hitBondId ? { ...b, bond_type: bType } : b));
+      ctx.store.setMolecule({ ...mol, bonds: updated }, true, ctx.targetDocId);
+    }
   }
   ctx.requestRepaint();
 }

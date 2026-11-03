@@ -38,7 +38,9 @@ export interface Generic2DEdge {
   p2: [number, number];
   style: GenericEdgeLineStyle;
   width?: number;
+  doubleSpacing?: number;
   color?: string;
+  doublePosition?: string; // 'Left' | 'Right' | 'Center'
   isSelected?: boolean;
   isHovered?: boolean;
 }
@@ -78,12 +80,14 @@ export function renderGenericEdges(
     const py = ux;
 
     ctx.save();
-    ctx.lineWidth = edge.width || 2.4;
+    // ACS 1996 standard: Line Width = 0.6 pt (~1.75 - 1.8 px)
+    ctx.lineWidth = edge.width || 1.8;
     ctx.strokeStyle = edge.isSelected ? '#0284c7' : edge.isHovered ? '#38bdf8' : (edge.color || '#0f172a');
     ctx.fillStyle = ctx.strokeStyle;
     ctx.lineCap = 'round';
 
-    const spacing = 4.0;
+    // ACS 1996 standard: Bond Spacing = 18% of bond length (for 42px bond length -> ~7.56px, min 5.5px)
+    const spacing = edge.doubleSpacing || Math.max(5.5, len * 0.18);
 
     switch (edge.style) {
       case 'solid': {
@@ -94,12 +98,42 @@ export function renderGenericEdges(
         break;
       }
       case 'double': {
-        ctx.beginPath();
-        ctx.moveTo(x1 + px * (spacing / 2), y1 + py * (spacing / 2));
-        ctx.lineTo(x2 + px * (spacing / 2), y2 + py * (spacing / 2));
-        ctx.moveTo(x1 - px * (spacing / 2), y1 - py * (spacing / 2));
-        ctx.lineTo(x2 - px * (spacing / 2), y2 - py * (spacing / 2));
-        ctx.stroke();
+        const dpos = edge.doublePosition;
+        if (dpos === 'Right') {
+          // Main bond on original line (x1, y1) -> (x2, y2)
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          // Offset inward line with 8% trimming on both ends (ACS ChemDraw style)
+          const trim = 0.09;
+          const sx = x1 - px * spacing + dx * trim;
+          const sy = y1 - py * spacing + dy * trim;
+          const ex = x2 - px * spacing - dx * trim;
+          const ey = y2 - py * spacing - dy * trim;
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+        } else if (dpos === 'Left') {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          const trim = 0.09;
+          const sx = x1 + px * spacing + dx * trim;
+          const sy = y1 + py * spacing + dy * trim;
+          const ex = x2 + px * spacing - dx * trim;
+          const ey = y2 + py * spacing - dy * trim;
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+        } else {
+          // Centered double bond
+          ctx.beginPath();
+          ctx.moveTo(x1 + px * (spacing / 2), y1 + py * (spacing / 2));
+          ctx.lineTo(x2 + px * (spacing / 2), y2 + py * (spacing / 2));
+          ctx.moveTo(x1 - px * (spacing / 2), y1 - py * (spacing / 2));
+          ctx.lineTo(x2 - px * (spacing / 2), y2 - py * (spacing / 2));
+          ctx.stroke();
+        }
         break;
       }
       case 'triple': {
