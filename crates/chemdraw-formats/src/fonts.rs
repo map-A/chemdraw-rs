@@ -102,6 +102,39 @@ impl FontRegistry {
     }
 }
 
+#[inline]
+fn blend_glyph_pixel(
+    img: &mut image::RgbaImage,
+    px: i32,
+    py: i32,
+    cov: f32,
+    color: image::Rgba<u8>,
+) {
+    let (w, h) = img.dimensions();
+    if px >= 0 && px < w as i32 && py >= 0 && py < h as i32 {
+        if cov > 0.005 {
+            // Apply macOS CoreText-style font smoothing / gamma compensation & stem contrast
+            let smoothed_cov = (cov * 1.30).min(1.0).powf(0.55);
+            let bg = img.get_pixel(px as u32, py as u32);
+            let alpha_cov = (smoothed_cov * (color.0[3] as f32 / 255.0)).clamp(0.0, 1.0);
+            if bg.0[3] == 0 {
+                let a = (alpha_cov * 255.0).round().min(255.0) as u8;
+                img.put_pixel(px as u32, py as u32, image::Rgba([color.0[0], color.0[1], color.0[2], a]));
+            } else {
+                let bg_a = bg.0[3] as f32 / 255.0;
+                let out_a = alpha_cov + bg_a * (1.0 - alpha_cov);
+                if out_a > 0.0 {
+                    let r = ((color.0[0] as f32 * alpha_cov + bg.0[0] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
+                    let g = ((color.0[1] as f32 * alpha_cov + bg.0[1] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
+                    let b = ((color.0[2] as f32 * alpha_cov + bg.0[2] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
+                    let a = (out_a * 255.0).round().min(255.0) as u8;
+                    img.put_pixel(px as u32, py as u32, image::Rgba([r, g, b, a]));
+                }
+            }
+        }
+    }
+}
+
 impl FontRegistry {
     pub fn draw_text(
         &mut self,
@@ -117,6 +150,7 @@ impl FontRegistry {
         alignment: &str,
         mask_padding: Option<f32>,
         mask_color: Option<image::Rgba<u8>>,
+        rotation_angle_deg: Option<f32>,
     ) -> (f32, f32) {
         let font = match self.get_font(family, bold, italic) {
             Some(f) => f,
@@ -143,6 +177,14 @@ impl FontRegistry {
             _ => x,
         };
 
+        let rot = rotation_angle_deg.filter(|r| r.abs() > 0.001);
+        let (cos_r, sin_r) = if let Some(deg) = rot {
+            let rad = deg.to_radians();
+            (rad.cos(), rad.sin())
+        } else {
+            (1.0, 0.0)
+        };
+
         if let Some(pad) = mask_padding {
             let m_col = mask_color.unwrap_or(image::Rgba([255, 255, 255, 255]));
             let ascent = scaled_font.ascent();
@@ -160,7 +202,17 @@ impl FontRegistry {
                     if px < 0 || px >= img_w as i32 {
                         continue;
                     }
-                    img.put_pixel(px as u32, py as u32, m_col);
+                    if rot.is_some() {
+                        let dx = px as f32 - x;
+                        let dy = py as f32 - baseline_y;
+                        let rx = (x + dx * cos_r - dy * sin_r).round() as i32;
+                        let ry = (baseline_y + dx * sin_r + dy * cos_r).round() as i32;
+                        if rx >= 0 && rx < img_w as i32 && ry >= 0 && ry < img_h as i32 {
+                            img.put_pixel(rx as u32, ry as u32, m_col);
+                        }
+                    } else {
+                        img.put_pixel(px as u32, py as u32, m_col);
+                    }
                 }
             }
         }
@@ -178,25 +230,19 @@ impl FontRegistry {
                 outlined.draw(|gx, gy, c| {
                     let px = bounds.min.x as i32 + gx as i32;
                     let py = bounds.min.y as i32 + gy as i32;
-                    let (w, h) = img.dimensions();
-                    if px >= 0 && px < w as i32 && py >= 0 && py < h as i32 {
-                        if c > 0.005 {
-                            let bg = img.get_pixel(px as u32, py as u32);
-                            let alpha_cov = (c * (color.0[3] as f32 / 255.0)).clamp(0.0, 1.0);
-                            if bg.0[3] == 0 {
-                                let a = (alpha_cov * 255.0).round().min(255.0) as u8;
-                                img.put_pixel(px as u32, py as u32, image::Rgba([color.0[0], color.0[1], color.0[2], a]));
-                            } else {
-                                let bg_a = bg.0[3] as f32 / 255.0;
-                                let out_a = alpha_cov + bg_a * (1.0 - alpha_cov);
-                                if out_a > 0.0 {
-                                    let r = ((color.0[0] as f32 * alpha_cov + bg.0[0] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
-                                    let g = ((color.0[1] as f32 * alpha_cov + bg.0[1] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
-                                    let b = ((color.0[2] as f32 * alpha_cov + bg.0[2] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
-                                    let a = (out_a * 255.0).round().min(255.0) as u8;
-                                    img.put_pixel(px as u32, py as u32, image::Rgba([r, g, b, a]));
-                                }
-                            }
+                    if rot.is_some() {
+                        let dx = px as f32 - x;
+                        let dy = py as f32 - baseline_y;
+                        let rx = (x + dx * cos_r - dy * sin_r).round() as i32;
+                        let ry = (baseline_y + dx * sin_r + dy * cos_r).round() as i32;
+                        blend_glyph_pixel(img, rx, ry, c, color);
+                    } else {
+                        blend_glyph_pixel(img, px, py, c, color);
+                        if c > 0.10 {
+                            blend_glyph_pixel(img, px + 1, py, (c * 0.95).min(1.0), color);
+                        }
+                        if c > 0.35 {
+                            blend_glyph_pixel(img, px, py + 1, (c * 0.45).min(1.0), color);
                         }
                     }
                 });
@@ -222,6 +268,8 @@ impl FontRegistry {
         scale: f32,
         mask_padding: Option<f32>,
         mask_color: Option<image::Rgba<u8>>,
+        rotation_angle_deg: Option<f32>,
+        target_width_px: Option<f32>,
     ) -> (f32, f32) {
         if runs.is_empty() {
             return (0.0, 0.0);
@@ -250,6 +298,14 @@ impl FontRegistry {
         let line_height = default_font_size_px * 1.15;
         let total_height = lines.len() as f32 * line_height;
 
+        let rot = rotation_angle_deg.filter(|r| r.abs() > 0.001);
+        let (cos_r, sin_r) = if let Some(deg) = rot {
+            let rad = deg.to_radians();
+            (rad.cos(), rad.sin())
+        } else {
+            (1.0, 0.0)
+        };
+
         for (line_idx, line_runs) in lines.iter().enumerate() {
             let cur_baseline = baseline_y + line_idx as f32 * line_height;
 
@@ -259,10 +315,8 @@ impl FontRegistry {
             for run in line_runs {
                 let base_size = run.font_size.map(|s| s * scale).unwrap_or(default_font_size_px);
                 let (font_sz, y_offset) = if run.subscript == Some(true) {
-                    // ChemDraw standard: subscript scale 0.80, baseline shift +0.28 ~ 0.30
                     (base_size * 0.80, base_size * 0.28)
                 } else if run.superscript == Some(true) {
-                    // ChemDraw standard: superscript scale 0.80, baseline shift -0.40
                     (base_size * 0.80, -base_size * 0.40)
                 } else {
                     (base_size, 0.0)
@@ -277,6 +331,7 @@ impl FontRegistry {
                     Some(f) => f,
                     None => continue,
                 };
+
                 let px_scale = PxScale::from(font_sz);
                 let scaled_font = font.as_scaled(px_scale);
 
@@ -294,6 +349,19 @@ impl FontRegistry {
                 line_total_width += run_w;
                 run_layouts.push((run, font, px_scale, y_offset, run_col, run_w));
             }
+
+            let char_count: usize = line_runs.iter().map(|r| r.text.chars().count()).sum();
+            let tracking = if let Some(tw) = target_width_px {
+                if tw > line_total_width && char_count > 1 && (tw / line_total_width.max(1.0)) < 1.35 {
+                    let extra = (tw - line_total_width) / (char_count - 1) as f32;
+                    line_total_width = tw;
+                    extra
+                } else {
+                    0.0
+                }
+            } else {
+                0.0
+            };
 
             max_width = max_width.max(line_total_width);
 
@@ -318,7 +386,17 @@ impl FontRegistry {
                         if px < 0 || px >= img_w as i32 {
                             continue;
                         }
-                        img.put_pixel(px as u32, py as u32, m_col);
+                        if rot.is_some() {
+                            let dx = px as f32 - x;
+                            let dy = py as f32 - baseline_y;
+                            let rx = (x + dx * cos_r - dy * sin_r).round() as i32;
+                            let ry = (baseline_y + dx * sin_r + dy * cos_r).round() as i32;
+                            if rx >= 0 && rx < img_w as i32 && ry >= 0 && ry < img_h as i32 {
+                                img.put_pixel(rx as u32, ry as u32, m_col);
+                            }
+                        } else {
+                            img.put_pixel(px as u32, py as u32, m_col);
+                        }
                     }
                 }
             }
@@ -340,30 +418,24 @@ impl FontRegistry {
                         outlined.draw(|gx, gy, c| {
                             let px = bounds.min.x as i32 + gx as i32;
                             let py = bounds.min.y as i32 + gy as i32;
-                            let (w, h) = img.dimensions();
-                            if px >= 0 && px < w as i32 && py >= 0 && py < h as i32 {
-                                if c > 0.005 {
-                                    let bg = img.get_pixel(px as u32, py as u32);
-                                    let alpha_cov = (c * (run_col.0[3] as f32 / 255.0)).clamp(0.0, 1.0);
-                                    if bg.0[3] == 0 {
-                                        let a = (alpha_cov * 255.0).round().min(255.0) as u8;
-                                        img.put_pixel(px as u32, py as u32, image::Rgba([run_col.0[0], run_col.0[1], run_col.0[2], a]));
-                                    } else {
-                                        let bg_a = bg.0[3] as f32 / 255.0;
-                                        let out_a = alpha_cov + bg_a * (1.0 - alpha_cov);
-                                        if out_a > 0.0 {
-                                            let r = ((run_col.0[0] as f32 * alpha_cov + bg.0[0] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
-                                            let g = ((run_col.0[1] as f32 * alpha_cov + bg.0[1] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
-                                            let b = ((run_col.0[2] as f32 * alpha_cov + bg.0[2] as f32 * bg_a * (1.0 - alpha_cov)) / out_a).round() as u8;
-                                            let a = (out_a * 255.0).round().min(255.0) as u8;
-                                            img.put_pixel(px as u32, py as u32, image::Rgba([r, g, b, a]));
-                                        }
-                                    }
+                            if rot.is_some() {
+                                let dx = px as f32 - x;
+                                let dy = py as f32 - baseline_y;
+                                let rx = (x + dx * cos_r - dy * sin_r).round() as i32;
+                                let ry = (baseline_y + dx * sin_r + dy * cos_r).round() as i32;
+                                blend_glyph_pixel(img, rx, ry, c, run_col);
+                            } else {
+                                blend_glyph_pixel(img, px, py, c, run_col);
+                                if c > 0.10 {
+                                    blend_glyph_pixel(img, px + 1, py, (c * 0.95).min(1.0), run_col);
+                                }
+                                if c > 0.35 {
+                                    blend_glyph_pixel(img, px, py + 1, (c * 0.45).min(1.0), run_col);
                                 }
                             }
                         });
                     }
-                    cur_x += scaled_font.h_advance(glyph_id);
+                    cur_x += scaled_font.h_advance(glyph_id) + tracking;
                     prev_glyph_id = Some(glyph_id);
                 }
             }
@@ -372,7 +444,6 @@ impl FontRegistry {
         (max_width, total_height)
     }
 }
-
 fn parse_color_str(s: &str) -> Option<image::Rgba<u8>> {
     let s = s.trim().trim_start_matches('#');
     if s.len() == 6 {
@@ -412,6 +483,7 @@ mod tests {
             image::Rgba([0, 0, 0, 255]),
             "left",
             Some(4.0),
+            None,
             None,
         );
         assert!(w > 0.0);

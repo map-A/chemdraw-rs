@@ -20,9 +20,13 @@ fn test_samples_cdxml_roundtrip_lossless() {
             continue;
         }
 
-        let fname = path.file_name().unwrap_or_default().to_string_lossy().to_string();
-        let content = fs::read_to_string(&path)
-            .unwrap_or_else(|e| panic!("Failed to read {}: {}", fname, e));
+        let fname = path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_string();
+        let content =
+            fs::read_to_string(&path).unwrap_or_else(|e| panic!("Failed to read {}: {}", fname, e));
 
         // 1. Initial Parse: CDXML -> Molecule
         let mol1 = match cdxml_to_molecule(&content) {
@@ -70,5 +74,8 @@ fn test_samples_cdxml_roundtrip_lossless() {
         "Expected to test at least 30 samples, but only tested {}",
         tested_count
     );
-    println!("✅ Verified {} sample CDXML files lossless roundtrip!", tested_count);
+    println!(
+        "✅ Verified {} sample CDXML files lossless roundtrip!",
+        tested_count
+    );
 }

@@ -17,7 +17,7 @@ pub use chemdraw_structure::geometry_metrics as view;
 pub use chemdraw_plugin_spectroscopy::backend as spectroscopy;
 pub use chemdraw_plugin_spectroscopy::backend::*;
 
-pub use chemdraw_plugin_api::{pack_plugin_package, unpack_plugin_package, PluginPackage};
+pub use chemdraw_plugin_api::{PluginPackage, pack_plugin_package, unpack_plugin_package};
 
-pub use chemdraw_plugin_template_library::templates as templates;
 pub use chemdraw_plugin_template_library::FunctionalGroup;
+pub use chemdraw_plugin_template_library::templates;

@@ -84,8 +84,20 @@ pub struct TextAnnotation {
     pub alignment: Option<String>,
     #[serde(rename = "boundingBox", default, skip_serializing_if = "Option::is_none")]
     pub bounding_box: Option<[f32; 4]>,
+    #[serde(rename = "rotationAngle", default, skip_serializing_if = "Option::is_none")]
+    pub rotation_angle: Option<f32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub runs: Option<Vec<TextRun>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct EmbeddedGraphic {
+    pub id: usize,
+    pub bounding_box: [f32; 4],
+    pub image_data: Vec<u8>,
+    pub format: String,
+    #[serde(rename = "zOrder", default, skip_serializing_if = "Option::is_none")]
+    pub z_order: Option<i32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

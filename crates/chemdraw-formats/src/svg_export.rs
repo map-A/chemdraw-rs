@@ -710,6 +710,7 @@ mod tests {
             color: None,
             alignment: Some("left".to_string()),
             bounding_box: None,
+            rotation_angle: None,
             runs: None,
         });
 

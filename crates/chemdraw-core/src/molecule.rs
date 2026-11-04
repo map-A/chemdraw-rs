@@ -2,7 +2,7 @@ use super::atom::Atom;
 use super::bond::{Bond, BondType};
 use super::element::Element;
 use super::gpu_types::{PackedAtomGpu, PackedBondGpu};
-use super::graphics::{DrawingBracket, DrawingShape, ElementGroup, ReactionArrow, TextAnnotation};
+use super::graphics::{DrawingBracket, DrawingShape, ElementGroup, EmbeddedGraphic, ReactionArrow, TextAnnotation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -18,6 +18,8 @@ pub struct Molecule {
     pub texts: Vec<TextAnnotation>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub shapes: Vec<DrawingShape>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub embedded_graphics: Vec<EmbeddedGraphic>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub groups: Vec<ElementGroup>,
     #[serde(rename = "boundingBox", default, skip_serializing_if = "Option::is_none")]
@@ -47,6 +49,7 @@ impl Molecule {
             brackets: Vec::new(),
             texts: Vec::new(),
             shapes: Vec::new(),
+            embedded_graphics: Vec::new(),
             groups: Vec::new(),
             bounding_box: None,
             next_atom_id: 1,
@@ -61,6 +64,7 @@ impl Molecule {
         self.brackets.clear();
         self.texts.clear();
         self.shapes.clear();
+        self.embedded_graphics.clear();
         self.groups.clear();
         self.next_atom_id = 1;
         self.next_bond_id = 1;

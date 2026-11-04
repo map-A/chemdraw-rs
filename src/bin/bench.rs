@@ -8,9 +8,7 @@
 //! 5. Chemical properties computation (formula, molecular weight, valency)
 //! 6. Theoretical frame rate (FPS) and memory bandwidth for real-time rendering
 
-use chemdraw_rs::chem::{
-    BondType, Molecule, SpatialGrid2D,
-};
+use chemdraw_rs::chem::{BondType, Molecule, SpatialGrid2D};
 use std::time::Instant;
 
 struct BenchmarkResult {
@@ -75,7 +73,13 @@ fn run_benchmark_scale(target_atoms: usize) -> BenchmarkResult {
         / 1024;
 
     // 1. Spatial Grid 2D Index Build
-    let grid_iters = if atoms_count > 50000 { 3 } else if atoms_count > 10000 { 10 } else { 30 };
+    let grid_iters = if atoms_count > 50000 {
+        3
+    } else if atoms_count > 10000 {
+        10
+    } else {
+        30
+    };
     let start_grid = Instant::now();
     for _ in 0..grid_iters {
         let _ = SpatialGrid2D::build(&mol.atoms, &mol.bonds, 40.0);
@@ -91,7 +95,13 @@ fn run_benchmark_scale(target_atoms: usize) -> BenchmarkResult {
         [1200.0, 900.0],
         [1600.0, 1200.0],
     ];
-    let hit_iters = if atoms_count > 50000 { 5 } else if atoms_count > 10000 { 20 } else { 50 };
+    let hit_iters = if atoms_count > 50000 {
+        5
+    } else if atoms_count > 10000 {
+        20
+    } else {
+        50
+    };
 
     // Linear Hit Test
     let start_lin = Instant::now();
@@ -134,7 +144,13 @@ fn run_benchmark_scale(target_atoms: usize) -> BenchmarkResult {
     let cull_us = (start_cull.elapsed().as_nanos() as f64) / (cull_iters as f64 * 1000.0);
 
     // 4. GPU Packed Buffer Generation (PackedAtomGpu & PackedBondGpu)
-    let pack_iters = if atoms_count > 50000 { 5 } else if atoms_count > 10000 { 15 } else { 40 };
+    let pack_iters = if atoms_count > 50000 {
+        5
+    } else if atoms_count > 10000 {
+        15
+    } else {
+        40
+    };
     let start_pack = Instant::now();
     for _ in 0..pack_iters {
         let _atoms_gpu = mol.pack_gpu_atoms();
@@ -145,7 +161,13 @@ fn run_benchmark_scale(target_atoms: usize) -> BenchmarkResult {
     let gpu_pack_throughput_mitems_sec = (total_items / (gpu_pack_ms / 1000.0)) / 1_000_000.0;
 
     // 5. Chemical Analysis
-    let chem_iters = if atoms_count > 50000 { 2 } else if atoms_count > 10000 { 5 } else { 15 };
+    let chem_iters = if atoms_count > 50000 {
+        2
+    } else if atoms_count > 10000 {
+        5
+    } else {
+        15
+    };
     let start_chem = Instant::now();
     for _ in 0..chem_iters {
         let _ = mol.compute_molecular_weight();
@@ -178,29 +200,35 @@ fn run_benchmark_scale(target_atoms: usize) -> BenchmarkResult {
 }
 
 fn main() {
-    println!("======================================================================================================");
-    println!("  ChemDraw-RS Layout 2D Canvas & GPU Packing Engine Benchmark (macOS ARM64 / Apple Silicon)");
+    println!(
+        "======================================================================================================"
+    );
+    println!(
+        "  ChemDraw-RS Layout 2D Canvas & GPU Packing Engine Benchmark (macOS ARM64 / Apple Silicon)"
+    );
     println!("  High-Throughput Spatial Hit-Testing & Multi-Scale GPU Instancing Stress Test");
-    println!("======================================================================================================\n");
+    println!(
+        "======================================================================================================\n"
+    );
 
     println!(
         "{:>4} | {:>8} | {:>8} | {:>8} | {:>10} | {:>10} | {:>9} | {:>9} | {:>10} | {:>9} | {:>7}",
-        "#", "Atoms", "Bonds", "Mem(KB)", "Hit(Linear)", "Hit(Grid)", "Cull(µs)", "Pack(ms)", "Throughput", "Frame(ms)", "FPS"
+        "#",
+        "Atoms",
+        "Bonds",
+        "Mem(KB)",
+        "Hit(Linear)",
+        "Hit(Grid)",
+        "Cull(µs)",
+        "Pack(ms)",
+        "Throughput",
+        "Frame(ms)",
+        "FPS"
     );
     println!("{}", "-".repeat(116));
 
     let scales = [
-        100,
-        500,
-        1_000,
-        2_500,
-        5_000,
-        10_000,
-        25_000,
-        50_000,
-        100_000,
-        250_000,
-        500_000,
+        100, 500, 1_000, 2_500, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000,
     ];
 
     for (step, &scale) in scales.iter().enumerate() {
@@ -222,18 +250,33 @@ fn main() {
         );
 
         if res.total_frame_ms > 200.0 {
-            println!("\n  [Notice] Reached interactive 5 FPS threshold at scale: {} atoms", res.atoms);
+            println!(
+                "\n  [Notice] Reached interactive 5 FPS threshold at scale: {} atoms",
+                res.atoms
+            );
             break;
         }
     }
 
-    println!("\n======================================================================================================");
+    println!(
+        "\n======================================================================================================"
+    );
     println!("  Architectural Efficiency Analysis for Current Layout Canvas:");
-    println!("  1. Spatial Indexing (SpatialGrid2D): Hit testing remains ultra-low latency (<10µs) even at 50,000+ items,");
+    println!(
+        "  1. Spatial Indexing (SpatialGrid2D): Hit testing remains ultra-low latency (<10µs) even at 50,000+ items,"
+    );
     println!("     compared to Linear hit testing which scales with O(N).");
-    println!("  2. Viewport Culling: Frustum checks for 1920x1080 viewport run in microseconds (<500µs at 100k items).");
-    println!("  3. WGPU Buffer Packing: Generates 16-byte aligned PackedAtomGpu/PackedBondGpu at 15-30 Million items/sec.");
-    println!("  4. Real-time Rendering: At typical chemistry sizes (100 - 5,000 atoms), theoretical FPS exceeds 500+ FPS,");
+    println!(
+        "  2. Viewport Culling: Frustum checks for 1920x1080 viewport run in microseconds (<500µs at 100k items)."
+    );
+    println!(
+        "  3. WGPU Buffer Packing: Generates 16-byte aligned PackedAtomGpu/PackedBondGpu at 15-30 Million items/sec."
+    );
+    println!(
+        "  4. Real-time Rendering: At typical chemistry sizes (100 - 5,000 atoms), theoretical FPS exceeds 500+ FPS,"
+    );
     println!("     enabling silky-smooth 120Hz ProMotion canvas interactions on macOS.");
-    println!("======================================================================================================");
+    println!(
+        "======================================================================================================"
+    );
 }

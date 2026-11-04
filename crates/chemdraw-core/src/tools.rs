@@ -642,6 +642,7 @@ pub fn apply_chem_tool(
                         color,
                         alignment,
                         bounding_box: None,
+                        rotation_angle: None,
                         runs: None,
                     };
                     mol.texts.push(annot);

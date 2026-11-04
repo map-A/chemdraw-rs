@@ -57,5 +57,8 @@ fn main() {
         }
     }
 
-    println!("\n🎉 Successfully exported {} ChemDraw-RS sample graphics to tests/golden/chemdraw_rs/", count);
+    println!(
+        "\n🎉 Successfully exported {} ChemDraw-RS sample graphics to tests/golden/chemdraw_rs/",
+        count
+    );
 }
