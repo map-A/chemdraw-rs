@@ -1136,6 +1136,100 @@ fn doc_validate_structure(doc_id: String) -> Result<Vec<chemdraw_structure::Chem
 }
 
 #[derive(serde::Serialize)]
+struct SelectedFragmentDto {
+    molecule: chemdraw_core::molecule::Molecule,
+    smiles: String,
+    suggested_attachment_atom_id: Option<usize>,
+    svg_preview: String,
+}
+
+#[tauri::command]
+fn nickname_list_all() -> Result<Vec<chemdraw_storage::db::NicknameRecord>, String> {
+    let db = chemdraw_storage::db::Database::open_default()?;
+    db.list_nicknames()
+}
+
+#[tauri::command]
+fn nickname_query_page(
+    search: Option<String>,
+    category: Option<String>,
+    page: usize,
+    page_size: usize,
+) -> Result<chemdraw_storage::db::NicknamePageResult, String> {
+    let db = chemdraw_storage::db::Database::open_default()?;
+    db.query_nicknames_page(search.as_deref(), category.as_deref(), page, page_size)
+}
+
+#[tauri::command]
+fn nickname_list_categories() -> Result<Vec<String>, String> {
+    let db = chemdraw_storage::db::Database::open_default()?;
+    db.list_nickname_categories()
+}
+
+#[tauri::command]
+fn nickname_save(record: chemdraw_storage::db::NicknameRecord) -> Result<(), String> {
+    let db = chemdraw_storage::db::Database::open_default()?;
+    db.save_nickname(&record)
+}
+
+#[tauri::command]
+fn nickname_delete(id: String) -> Result<bool, String> {
+    let db = chemdraw_storage::db::Database::open_default()?;
+    db.delete_nickname(&id)
+}
+
+#[tauri::command]
+fn nickname_get_preview(id: String) -> Result<String, String> {
+    let db = chemdraw_storage::db::Database::open_default()?;
+    let (cdxml_opt, smiles_opt) = db
+        .get_nickname_structure_source(&id)?
+        .ok_or_else(|| format!("Nickname not found: {}", id))?;
+
+    let mol = if let Some(cdxml) = cdxml_opt.filter(|s| !s.trim().is_empty()) {
+        chemdraw_formats::cdxml_to_molecule(&cdxml)
+            .map_err(|e| format!("Failed to parse CDXML: {}", e))?
+    } else if let Some(smiles) = smiles_opt.filter(|s| !s.trim().is_empty()) {
+        chemdraw_core::smiles_to_molecule(&smiles, [0.0, 0.0])
+            .map_err(|e| format!("Failed to parse SMILES: {}", e))?
+    } else {
+        return Err("No structure definition (CDXML or SMILES) available".to_string());
+    };
+
+    let style = chemdraw_core::style::ChemicalStyle::default();
+    let svg = chemdraw_formats::export_to_svg(&mol, &style);
+    Ok(svg)
+}
+
+#[tauri::command]
+fn doc_extract_selected_fragment(
+    doc_id: String,
+    atom_ids: Vec<usize>,
+) -> Result<SelectedFragmentDto, String> {
+    let history = chemdraw_core::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    let mol = history
+        .get_molecule(&doc_id)
+        .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+
+    if atom_ids.is_empty() {
+        return Err("No atoms selected".to_string());
+    }
+
+    let (sub_mol, suggested_attach) = mol.extract_fragment_with_attachment(&atom_ids);
+    let smiles = chemdraw_core::molecule_to_smiles(&sub_mol);
+    let style = chemdraw_core::style::ChemicalStyle::default();
+    let svg_preview = chemdraw_formats::export_to_svg(&sub_mol, &style);
+
+    Ok(SelectedFragmentDto {
+        molecule: sub_mol,
+        smiles,
+        suggested_attachment_atom_id: suggested_attach,
+        svg_preview,
+    })
+}
+
+#[derive(serde::Serialize)]
 struct ClipboardExportPayload {
     cdxml: String,
     smiles: String,
@@ -1763,6 +1857,13 @@ pub fn run() {
             doc_generate_3d,
             doc_apply_ring_tool,
             doc_apply_chem_tool,
+            doc_extract_selected_fragment,
+            nickname_list_all,
+            nickname_query_page,
+            nickname_list_categories,
+            nickname_save,
+            nickname_delete,
+            nickname_get_preview,
             doc_export_selection_clipboard,
             doc_cut_selected,
             doc_paste_text,

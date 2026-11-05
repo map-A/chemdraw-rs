@@ -53,6 +53,30 @@ pub struct CustomTemplateRecord {
     pub created_at: u64,
 }
 
+/// Chemical Nickname / Abbreviation Record
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NicknameRecord {
+    pub id: String,
+    pub name: String,
+    pub category: String,
+    pub formula: Option<String>,
+    pub smiles: Option<String>,
+    pub cdxml: Option<String>,
+    pub attachment_atom_id: Option<i64>,
+    pub is_builtin: bool,
+    pub updated_at: u64,
+}
+
+/// Paginated Nickname Result
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NicknamePageResult {
+    pub items: Vec<NicknameRecord>,
+    pub total: usize,
+    pub page: usize,
+    pub page_size: usize,
+    pub total_pages: usize,
+}
+
 /// Thread-safe SQLite database manager
 pub struct Database {
     conn: Mutex<Connection>,
@@ -160,14 +184,21 @@ impl Database {
             CREATE INDEX IF NOT EXISTS idx_template_cat ON custom_templates(category);
             CREATE INDEX IF NOT EXISTS idx_template_usage ON custom_templates(usage_count DESC);
 
-            -- 4. Analytical Calculations & NMR Spectra Cache
-            CREATE TABLE IF NOT EXISTS analysis_cache (
-                inchikey TEXT PRIMARY KEY,
-                report_json TEXT,
-                nmr_1h_json TEXT,
-                nmr_13c_json TEXT,
+            -- 5. Chemical Nicknames & Abbreviations Dictionary
+            CREATE TABLE IF NOT EXISTS nicknames_dictionary (
+                id TEXT PRIMARY KEY,
+                name TEXT UNIQUE NOT NULL,
+                category TEXT NOT NULL,
+                formula TEXT,
+                smiles TEXT,
+                cdxml TEXT,
+                attachment_atom_id INTEGER,
+                is_builtin INTEGER NOT NULL DEFAULT 0,
                 updated_at INTEGER NOT NULL
             );
+
+            CREATE INDEX IF NOT EXISTS idx_nickname_name ON nicknames_dictionary(name);
+            CREATE INDEX IF NOT EXISTS idx_nickname_cat ON nicknames_dictionary(category);
             "#
         ).map_err(|e| format!("Failed to create schema: {}", e))?;
 
@@ -552,6 +583,312 @@ impl Database {
 
         Ok(())
     }
+
+    // =========================================================================
+    // Chemical Nicknames & Abbreviations Dictionary
+    // =========================================================================
+
+    /// Seed built-in ChemDraw nicknames from embedded resources if table is empty
+    pub fn seed_builtin_nicknames_if_needed(&self) -> Result<usize, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let count: i64 = conn
+            .query_row("SELECT count(*) FROM nicknames_dictionary", [], |r| r.get(0))
+            .unwrap_or(0);
+
+        if count > 0 {
+            return Ok(count as usize);
+        }
+
+        // Embedded JSON resource
+        const BUILTIN_NICKNAMES_RAW: &str = include_str!("../resources/builtin_nicknames.json");
+        #[derive(Deserialize)]
+        struct RawNickname {
+            name: String,
+            category: String,
+            cdxml: String,
+        }
+
+        let raw_items: Vec<RawNickname> = serde_json::from_str(BUILTIN_NICKNAMES_RAW)
+            .map_err(|e| format!("Failed to parse builtin_nicknames.json: {}", e))?;
+
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+
+        let tx = conn.unchecked_transaction().map_err(|e| e.to_string())?;
+        {
+            let mut stmt = tx
+                .prepare(
+                    r#"
+                    INSERT OR IGNORE INTO nicknames_dictionary
+                    (id, name, category, formula, smiles, cdxml, attachment_atom_id, is_builtin, updated_at)
+                    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 1, ?8)
+                    "#,
+                )
+                .map_err(|e| e.to_string())?;
+
+            for item in &raw_items {
+                let id = format!("builtin_{}", item.name);
+                stmt.execute(params![
+                    id,
+                    item.name,
+                    item.category,
+                    Option::<String>::None,
+                    Option::<String>::None,
+                    item.cdxml,
+                    Option::<i64>::None,
+                    now as i64
+                ])
+                .map_err(|e| e.to_string())?;
+            }
+        }
+        tx.commit().map_err(|e| e.to_string())?;
+
+        Ok(raw_items.len())
+    }
+
+    /// List all nicknames (builtin + user customized) without loading bulky cdxml blobs
+    pub fn list_nicknames(&self) -> Result<Vec<NicknameRecord>, String> {
+        let _ = self.seed_builtin_nicknames_if_needed();
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn
+            .prepare(
+                r#"
+                SELECT id, name, category, formula, smiles, NULL, attachment_atom_id, is_builtin, updated_at
+                FROM nicknames_dictionary
+                ORDER BY is_builtin ASC, name ASC
+                "#,
+            )
+            .map_err(|e| e.to_string())?;
+
+        let rows = stmt
+            .query_map([], |row| {
+                Ok(NicknameRecord {
+                    id: row.get(0)?,
+                    name: row.get(1)?,
+                    category: row.get(2)?,
+                    formula: row.get(3)?,
+                    smiles: row.get(4)?,
+                    cdxml: row.get(5)?,
+                    attachment_atom_id: row.get(6)?,
+                    is_builtin: row.get::<_, i64>(7)? != 0,
+                    updated_at: row.get::<_, i64>(8)? as u64,
+                })
+            })
+            .map_err(|e| e.to_string())?;
+
+        let mut res = Vec::new();
+        for r in rows {
+            res.push(r.map_err(|e| e.to_string())?);
+        }
+        Ok(res)
+    }
+
+    /// Query paginated nicknames with optional text search and category filter
+    pub fn query_nicknames_page(
+        &self,
+        search: Option<&str>,
+        category: Option<&str>,
+        page: usize,
+        page_size: usize,
+    ) -> Result<NicknamePageResult, String> {
+        let _ = self.seed_builtin_nicknames_if_needed();
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+
+        let page = page.max(1);
+        let page_size = page_size.max(1);
+        let offset = (page - 1) * page_size;
+
+        let mut conditions = Vec::new();
+        let mut filter_values: Vec<rusqlite::types::Value> = Vec::new();
+
+        if let Some(cat) = category {
+            let cat_trimmed = cat.trim();
+            if !cat_trimmed.is_empty() && cat_trimmed != "ALL" {
+                conditions.push("category = ?");
+                filter_values.push(rusqlite::types::Value::Text(cat_trimmed.to_string()));
+            }
+        }
+
+        if let Some(q) = search {
+            let q_trimmed = q.trim();
+            if !q_trimmed.is_empty() {
+                let pattern = format!("%{}%", q_trimmed);
+                conditions.push("(name LIKE ? OR formula LIKE ? OR smiles LIKE ? OR category LIKE ?)");
+                for _ in 0..4 {
+                    filter_values.push(rusqlite::types::Value::Text(pattern.clone()));
+                }
+            }
+        }
+
+        let where_clause = if conditions.is_empty() {
+            String::new()
+        } else {
+            format!("WHERE {}", conditions.join(" AND "))
+        };
+
+        // 1. Query total matching count
+        let count_sql = format!("SELECT count(*) FROM nicknames_dictionary {}", where_clause);
+        let total: i64 = conn
+            .query_row(
+                &count_sql,
+                rusqlite::params_from_iter(&filter_values),
+                |row| row.get(0),
+            )
+            .map_err(|e| e.to_string())?;
+
+        let total = total.max(0) as usize;
+        let total_pages = if total == 0 {
+            1
+        } else {
+            (total + page_size - 1) / page_size
+        };
+
+        // 2. Query page items
+        let select_sql = format!(
+            r#"
+            SELECT id, name, category, formula, smiles, NULL, attachment_atom_id, is_builtin, updated_at
+            FROM nicknames_dictionary
+            {}
+            ORDER BY is_builtin ASC, name ASC
+            LIMIT ? OFFSET ?
+            "#,
+            where_clause
+        );
+
+        let mut select_values = filter_values;
+        select_values.push(rusqlite::types::Value::Integer(page_size as i64));
+        select_values.push(rusqlite::types::Value::Integer(offset as i64));
+
+        let mut stmt = conn.prepare(&select_sql).map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(rusqlite::params_from_iter(&select_values), |row| {
+                Ok(NicknameRecord {
+                    id: row.get(0)?,
+                    name: row.get(1)?,
+                    category: row.get(2)?,
+                    formula: row.get(3)?,
+                    smiles: row.get(4)?,
+                    cdxml: row.get(5)?,
+                    attachment_atom_id: row.get(6)?,
+                    is_builtin: row.get::<_, i64>(7)? != 0,
+                    updated_at: row.get::<_, i64>(8)? as u64,
+                })
+            })
+            .map_err(|e| e.to_string())?;
+
+        let mut items = Vec::new();
+        for r in rows {
+            items.push(r.map_err(|e| e.to_string())?);
+        }
+
+        Ok(NicknamePageResult {
+            items,
+            total,
+            page,
+            page_size,
+            total_pages,
+        })
+    }
+
+    /// Retrieve all distinct categories in the nicknames dictionary
+    pub fn list_nickname_categories(&self) -> Result<Vec<String>, String> {
+        let _ = self.seed_builtin_nicknames_if_needed();
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn
+            .prepare("SELECT DISTINCT category FROM nicknames_dictionary WHERE category IS NOT NULL AND category != '' ORDER BY category ASC")
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map([], |row| row.get::<_, String>(0))
+            .map_err(|e| e.to_string())?;
+
+        let mut cats = Vec::new();
+        for r in rows {
+            cats.push(r.map_err(|e| e.to_string())?);
+        }
+        Ok(cats)
+    }
+
+    /// Fetch CDXML for a specific nickname by ID or name
+    pub fn get_nickname_cdxml(&self, id_or_name: &str) -> Result<Option<String>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn
+            .prepare("SELECT cdxml FROM nicknames_dictionary WHERE id = ?1 OR name = ?1 LIMIT 1")
+            .map_err(|e| e.to_string())?;
+        let res = stmt
+            .query_row(params![id_or_name], |row| row.get(0))
+            .optional()
+            .map_err(|e| e.to_string())?;
+        Ok(res)
+    }
+
+    /// Fetch CDXML and SMILES structure sources for preview rendering
+    pub fn get_nickname_structure_source(
+        &self,
+        id_or_name: &str,
+    ) -> Result<Option<(Option<String>, Option<String>)>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn
+            .prepare("SELECT cdxml, smiles FROM nicknames_dictionary WHERE id = ?1 OR name = ?1 LIMIT 1")
+            .map_err(|e| e.to_string())?;
+        let res = stmt
+            .query_row(params![id_or_name], |row| Ok((row.get(0)?, row.get(1)?)))
+            .optional()
+            .map_err(|e| e.to_string())?;
+        Ok(res)
+    }
+
+    /// Save or update a user custom nickname
+    pub fn save_nickname(&self, item: &NicknameRecord) -> Result<(), String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+
+        conn.execute(
+            r#"
+            INSERT INTO nicknames_dictionary
+            (id, name, category, formula, smiles, cdxml, attachment_atom_id, is_builtin, updated_at)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+            ON CONFLICT(name) DO UPDATE SET
+                category = excluded.category,
+                formula = excluded.formula,
+                smiles = excluded.smiles,
+                cdxml = excluded.cdxml,
+                attachment_atom_id = excluded.attachment_atom_id,
+                updated_at = excluded.updated_at;
+            "#,
+            params![
+                item.id,
+                item.name,
+                item.category,
+                item.formula,
+                item.smiles,
+                item.cdxml,
+                item.attachment_atom_id,
+                if item.is_builtin { 1 } else { 0 },
+                now as i64
+            ],
+        )
+        .map_err(|e| format!("Save nickname failed: {}", e))?;
+
+        Ok(())
+    }
+
+    /// Delete user custom nickname by ID (built-ins cannot be deleted)
+    pub fn delete_nickname(&self, id: &str) -> Result<bool, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+        let affected = conn
+            .execute(
+                "DELETE FROM nicknames_dictionary WHERE id = ?1 AND is_builtin = 0",
+                params![id],
+            )
+            .map_err(|e| e.to_string())?;
+
+        Ok(affected > 0)
+    }
 }
 
 #[cfg(test)]
@@ -618,5 +955,62 @@ mod tests {
         db.remove_session_draft("tab-uuid-1").expect("Remove draft failed");
         let list_after = db.list_session_drafts().expect("List drafts failed");
         assert!(list_after.is_empty());
+    }
+
+    #[test]
+    fn test_nicknames_pagination_and_search() {
+        let db = Database::open_in_memory().expect("In-memory DB creation failed");
+
+        // 1. Initial query should trigger seed and load builtins
+        let page_result = db
+            .query_nicknames_page(None, None, 1, 20)
+            .expect("Query page failed");
+        assert!(page_result.total > 0);
+        assert_eq!(page_result.items.len(), 20.min(page_result.total));
+        assert_eq!(page_result.page, 1);
+        assert_eq!(page_result.page_size, 20);
+
+        // 2. Category list
+        let cats = db.list_nickname_categories().expect("List categories failed");
+        assert!(!cats.is_empty());
+
+        // 3. Filter by category
+        let first_cat = &cats[0];
+        let cat_page = db
+            .query_nicknames_page(None, Some(first_cat), 1, 10)
+            .expect("Filter category failed");
+        assert!(cat_page.total > 0);
+        for item in &cat_page.items {
+            assert_eq!(&item.category, first_cat);
+        }
+
+        // 4. Save custom nickname
+        let custom = NicknameRecord {
+            id: "custom_test_1".to_string(),
+            name: "MyCustomGroup".to_string(),
+            category: "CustomTestCategory".to_string(),
+            formula: Some("C10H20".to_string()),
+            smiles: Some("CCCC".to_string()),
+            cdxml: None,
+            attachment_atom_id: Some(1),
+            is_builtin: false,
+            updated_at: 123456,
+        };
+        db.save_nickname(&custom).expect("Save nickname failed");
+
+        // 5. Search for custom nickname
+        let search_res = db
+            .query_nicknames_page(Some("MyCustomGroup"), None, 1, 20)
+            .expect("Search custom failed");
+        assert_eq!(search_res.total, 1);
+        assert_eq!(search_res.items[0].name, "MyCustomGroup");
+
+        // 6. Delete custom nickname
+        let deleted = db.delete_nickname("custom_test_1").expect("Delete custom failed");
+        assert!(deleted);
+        let search_after = db
+            .query_nicknames_page(Some("MyCustomGroup"), None, 1, 20)
+            .expect("Search after delete failed");
+        assert_eq!(search_after.total, 0);
     }
 }

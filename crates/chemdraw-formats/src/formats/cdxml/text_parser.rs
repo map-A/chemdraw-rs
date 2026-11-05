@@ -341,3 +341,158 @@ pub fn swap_right_justified_label(
         _ => (runs.to_vec(), raw_label.to_string()),
     }
 }
+
+pub fn format_vertical_label_runs(
+    runs: &[chemdraw_core::TextRun],
+    raw_label: &str,
+    alignment: &str,
+) -> (Vec<chemdraw_core::TextRun>, String) {
+    let is_above = alignment.eq_ignore_ascii_case("Above");
+    let is_below = alignment.eq_ignore_ascii_case("Below");
+    if !is_above && !is_below {
+        return (runs.to_vec(), raw_label.to_string());
+    }
+
+    let lbl = raw_label.trim();
+    if lbl.is_empty() {
+        return (runs.to_vec(), raw_label.to_string());
+    }
+
+    let template_run = runs.first().cloned().unwrap_or(chemdraw_core::TextRun {
+        text: String::new(),
+        font_family: None,
+        font_size: None,
+        bold: None,
+        italic: None,
+        subscript: None,
+        superscript: None,
+        color: None,
+    });
+
+    let make_run = |txt: &str, sub: bool| -> chemdraw_core::TextRun {
+        let mut r = template_run.clone();
+        r.text = txt.to_string();
+        r.subscript = if sub { Some(true) } else { None };
+        r.superscript = None;
+        r
+    };
+
+    match lbl {
+        "CH2" => {
+            if is_above {
+                (
+                    vec![
+                        make_run("H", false),
+                        make_run("2\n", true),
+                        make_run("C", false),
+                    ],
+                    "H2\nC".to_string(),
+                )
+            } else {
+                (
+                    vec![
+                        make_run("C\n", false),
+                        make_run("H", false),
+                        make_run("2", true),
+                    ],
+                    "C\nH2".to_string(),
+                )
+            }
+        }
+        "CH" => {
+            if is_above {
+                (
+                    vec![make_run("H\n", false), make_run("C", false)],
+                    "H\nC".to_string(),
+                )
+            } else {
+                (
+                    vec![make_run("C\n", false), make_run("H", false)],
+                    "C\nH".to_string(),
+                )
+            }
+        }
+        "CH3" => {
+            if is_above {
+                (
+                    vec![
+                        make_run("H", false),
+                        make_run("3\n", true),
+                        make_run("C", false),
+                    ],
+                    "H3\nC".to_string(),
+                )
+            } else {
+                (
+                    vec![
+                        make_run("C\n", false),
+                        make_run("H", false),
+                        make_run("3", true),
+                    ],
+                    "C\nH3".to_string(),
+                )
+            }
+        }
+        "NH" => {
+            if is_above {
+                (
+                    vec![make_run("H\n", false), make_run("N", false)],
+                    "H\nN".to_string(),
+                )
+            } else {
+                (
+                    vec![make_run("N\n", false), make_run("H", false)],
+                    "N\nH".to_string(),
+                )
+            }
+        }
+        "NH2" => {
+            if is_above {
+                (
+                    vec![
+                        make_run("H", false),
+                        make_run("2\n", true),
+                        make_run("N", false),
+                    ],
+                    "H2\nN".to_string(),
+                )
+            } else {
+                (
+                    vec![
+                        make_run("N\n", false),
+                        make_run("H", false),
+                        make_run("2", true),
+                    ],
+                    "N\nH2".to_string(),
+                )
+            }
+        }
+        "OH" => {
+            if is_above {
+                (
+                    vec![make_run("H\n", false), make_run("O", false)],
+                    "H\nO".to_string(),
+                )
+            } else {
+                (
+                    vec![make_run("O\n", false), make_run("H", false)],
+                    "O\nH".to_string(),
+                )
+            }
+        }
+        "SH" => {
+            if is_above {
+                (
+                    vec![make_run("H\n", false), make_run("S", false)],
+                    "H\nS".to_string(),
+                )
+            } else {
+                (
+                    vec![make_run("S\n", false), make_run("H", false)],
+                    "S\nH".to_string(),
+                )
+            }
+        }
+        _ => (runs.to_vec(), raw_label.to_string()),
+    }
+}

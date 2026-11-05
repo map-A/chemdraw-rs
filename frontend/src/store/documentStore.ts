@@ -1938,7 +1938,12 @@ export class DocumentManager {
           fontSize: fontUpdate.size || t.fontSize,
           bold: fontUpdate.bold !== undefined ? fontUpdate.bold : t.bold,
           italic: fontUpdate.italic !== undefined ? fontUpdate.italic : t.italic,
-          alignment: fontUpdate.alignment || t.alignment,
+          alignment:
+            fontUpdate.alignment === 'left' ||
+            fontUpdate.alignment === 'center' ||
+            fontUpdate.alignment === 'right'
+              ? fontUpdate.alignment
+              : t.alignment,
         };
       });
     }

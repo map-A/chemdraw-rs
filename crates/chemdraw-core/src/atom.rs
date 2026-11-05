@@ -28,6 +28,10 @@ pub struct Atom {
     pub label_runs: Option<Vec<TextRun>>,
     #[serde(rename = "labelBoundingBox", default, skip_serializing_if = "Option::is_none")]
     pub label_bounding_box: Option<[f32; 4]>,
+    #[serde(rename = "nodeType", default, skip_serializing_if = "Option::is_none")]
+    pub node_type: Option<String>,
+    #[serde(rename = "externalConnectionNum", default, skip_serializing_if = "Option::is_none")]
+    pub external_connection_num: Option<u8>,
 }
 
 impl Atom {
@@ -47,6 +51,8 @@ impl Atom {
             label_alignment: None,
             label_runs: None,
             label_bounding_box: None,
+            node_type: None,
+            external_connection_num: None,
         }
     }
 }

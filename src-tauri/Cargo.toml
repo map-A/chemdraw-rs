@@ -15,15 +15,15 @@ name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2.5.1", features = [] }
+tauri-build = { version = "2.7.4", features = [] }
 
 [dependencies]
 serde_json = "1.0"
 serde = { version = "1.0", features = ["derive"] }
-log = "0.4"
+log = "0.4.35"
 tauri = { version = "2.9.2", features = [] }
-tauri-plugin-log = "2"
-tokio = { version = "1", features = ["sync", "rt"] }
+tauri-plugin-log = "2.10.1"
+tokio = { version = "1.54.1", features = ["sync", "rt"] }
 chemdraw-rs = { path = ".." }
 rfd = "0.17.2"
 extism = "1.41"
@@ -31,6 +31,7 @@ chemdraw-plugin-api = { path = "../crates/chemdraw-plugin-api" }
 chemdraw-core = { path = "../crates/chemdraw-core" }
 chemdraw-formats = { path = "../crates/chemdraw-formats" }
 chemdraw-structure = { path = "../crates/chemdraw-structure" }
+chemdraw-storage = { path = "../crates/chemdraw-storage" }
 
 [profile.release]
 opt-level = "s"

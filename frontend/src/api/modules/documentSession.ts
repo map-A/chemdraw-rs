@@ -106,7 +106,18 @@ export type ChemToolPayloadDto =
   | {
       action: 'StampFragment';
       payload: {
-        fragment_type: string;
+        fragment_id?: string;
+        fragment_type?: string;
+        target_pos?: [number, number];
+        pos?: [number, number];
+        attach_atom_id?: number;
+      };
+    }
+  | {
+      action: 'StampSuperatom';
+      payload: {
+        label: string;
+        target_pos?: [number, number];
         pos?: [number, number];
         attach_atom_id?: number;
       };
@@ -159,6 +170,90 @@ export interface ApplyChemToolResultDto {
   modified_bond_ids: number[];
   new_text_ids: number[];
   modified_text_ids: number[];
+}
+
+export interface SelectedFragmentDto {
+  molecule: Molecule;
+  smiles: string;
+  suggested_attachment_atom_id?: number | null;
+  svg_preview: string;
+}
+
+export interface NicknameRecordDto {
+  id: string;
+  name: string;
+  category: string;
+  formula?: string | null;
+  smiles?: string | null;
+  cdxml?: string | null;
+  attachment_atom_id?: number | null;
+  is_builtin: boolean;
+  updated_at: number;
+}
+
+export interface NicknamePageResultDto {
+  items: NicknameRecordDto[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+}
+
+export async function nicknameListAll(): Promise<NicknameRecordDto[]> {
+  if (!isTauri) return [];
+  return await invoke<NicknameRecordDto[]>('nickname_list_all');
+}
+
+export async function nicknameQueryPage(
+  page = 1,
+  pageSize = 20,
+  search?: string,
+  category?: string
+): Promise<NicknamePageResultDto> {
+  if (!isTauri) {
+    return { items: [], total: 0, page: 1, page_size: pageSize, total_pages: 1 };
+  }
+  return await invoke<NicknamePageResultDto>('nickname_query_page', {
+    search: search && search.trim() ? search.trim() : null,
+    category: category && category !== 'ALL' ? category : null,
+    page,
+    pageSize,
+  });
+}
+
+export async function nicknameListCategories(): Promise<string[]> {
+  if (!isTauri) return [];
+  return await invoke<string[]>('nickname_list_categories');
+}
+
+export async function nicknameSave(record: NicknameRecordDto): Promise<void> {
+  if (!isTauri) return;
+  await invoke('nickname_save', { record });
+}
+
+export async function nicknameDelete(id: string): Promise<boolean> {
+  if (!isTauri) return false;
+  return await invoke<boolean>('nickname_delete', { id });
+}
+
+export async function nicknameGetPreview(id: string): Promise<string | null> {
+  if (!isTauri) return null;
+  try {
+    return await invoke<string>('nickname_get_preview', { id });
+  } catch {
+    return null;
+  }
+}
+
+export async function docExtractSelectedFragment(
+  docId: string,
+  atomIds: number[]
+): Promise<SelectedFragmentDto | null> {
+  if (!isTauri) return null;
+  return await invoke<SelectedFragmentDto>('doc_extract_selected_fragment', {
+    docId,
+    atomIds,
+  });
 }
 
 export async function docApplyChemTool(
@@ -242,6 +337,8 @@ export async function docGet(docId: string): Promise<DocumentStateDto | null> {
   if (!isTauri) return null;
   return await invoke<DocumentStateDto | null>('doc_get', { docId });
 }
+
+export type BackendTransactionOp = Record<string, unknown>;
 
 export async function docApplyOp(docId: string, op: BackendTransactionOp): Promise<DocumentStateDto | null> {
   if (!isTauri) return null;

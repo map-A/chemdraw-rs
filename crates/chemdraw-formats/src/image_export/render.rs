@@ -5,7 +5,161 @@ use image::{ImageEncoder, Rgba, RgbaImage};
 
 use super::drawing::*;
 use super::geometry::*;
-use super::path::render_path_on_image;
+
+fn draw_skia_line(
+    pixmap: &mut tiny_skia::Pixmap,
+    x1: f32,
+    y1: f32,
+    x2: f32,
+    y2: f32,
+    width: f32,
+    color: Rgba<u8>,
+    cap: tiny_skia::LineCap,
+) {
+    let mut pb = tiny_skia::PathBuilder::new();
+    pb.move_to(x1, y1);
+    pb.line_to(x2, y2);
+    if let Some(path) = pb.finish() {
+        let mut paint = tiny_skia::Paint::default();
+        paint.set_color_rgba8(color[0], color[1], color[2], color[3]);
+        paint.anti_alias = true;
+        let mut stroke = tiny_skia::Stroke::default();
+        stroke.width = width;
+        stroke.line_cap = cap;
+        stroke.line_join = tiny_skia::LineJoin::Miter;
+        pixmap.stroke_path(&path, &paint, &stroke, tiny_skia::Transform::identity(), None);
+    }
+}
+
+fn draw_skia_polygon(
+    pixmap: &mut tiny_skia::Pixmap,
+    points: &[[f32; 2]],
+    color: Rgba<u8>,
+) {
+    if points.len() < 3 {
+        return;
+    }
+    let mut pb = tiny_skia::PathBuilder::new();
+    pb.move_to(points[0][0], points[0][1]);
+    for p in &points[1..] {
+        pb.line_to(p[0], p[1]);
+    }
+    pb.close();
+    if let Some(path) = pb.finish() {
+        let mut paint = tiny_skia::Paint::default();
+        paint.set_color_rgba8(color[0], color[1], color[2], color[3]);
+        paint.anti_alias = true;
+        pixmap.fill_path(
+            &path,
+            &paint,
+            tiny_skia::FillRule::Winding,
+            tiny_skia::Transform::identity(),
+            None,
+        );
+    }
+}
+
+fn find_ring_inward_normal(
+    mol: &Molecule,
+    a_id: usize,
+    b_id: usize,
+    a_pos: [f32; 2],
+    b_pos: [f32; 2],
+) -> Option<[f32; 2]> {
+    let dx = b_pos[0] - a_pos[0];
+    let dy = b_pos[1] - a_pos[1];
+    let len = (dx * dx + dy * dy).sqrt();
+    if len < 0.001 {
+        return None;
+    }
+    // Unit vector along the bond from a to b
+    let ux = dx / len;
+    let uy = dy / len;
+    // Right perpendicular: rotated 90 deg clockwise (-uy, ux)
+    let perp_r = [-uy, ux];
+
+    // BFS to find the shortest cycle containing edge (a_id, b_id)
+    let mut queue = std::collections::VecDeque::new();
+    let mut visited = std::collections::HashSet::new();
+    queue.push_back(vec![b_id]);
+    visited.insert(b_id);
+
+    let mut found_cycle = None;
+    while let Some(path) = queue.pop_front() {
+        if path.len() > 8 {
+            break;
+        }
+        let curr = match path.last() {
+            Some(&c) => c,
+            None => break,
+        };
+        for bond in &mol.bonds {
+            let nbr = if bond.source == curr {
+                bond.target
+            } else if bond.target == curr {
+                bond.source
+            } else {
+                continue;
+            };
+
+            // Avoid immediate backtrack along edge (a_id, b_id)
+            if (curr == b_id && nbr == a_id) || (curr == a_id && nbr == b_id) {
+                continue;
+            }
+
+            if nbr == a_id {
+                let mut full_cycle = path.clone();
+                full_cycle.push(a_id);
+                found_cycle = Some(full_cycle);
+                break;
+            }
+
+            if visited.insert(nbr) {
+                let mut next_path = path.clone();
+                next_path.push(nbr);
+                queue.push_back(next_path);
+            }
+        }
+        if found_cycle.is_some() {
+            break;
+        }
+    }
+
+    let cycle = found_cycle?;
+    if cycle.len() < 3 {
+        return None;
+    }
+
+    // Centroid of cycle vertices
+    let mut cx = 0.0f32;
+    let mut cy = 0.0f32;
+    let mut count = 0;
+    for &node_id in &cycle {
+        if let Some(atom) = mol.get_atom(node_id) {
+            cx += atom.pos[0];
+            cy += atom.pos[1];
+            count += 1;
+        }
+    }
+    if count == 0 {
+        return None;
+    }
+    cx /= count as f32;
+    cy /= count as f32;
+
+    let mid_x = (a_pos[0] + b_pos[0]) * 0.5;
+    let mid_y = (a_pos[1] + b_pos[1]) * 0.5;
+
+    let to_center_x = cx - mid_x;
+    let to_center_y = cy - mid_y;
+
+    let dot = perp_r[0] * to_center_x + perp_r[1] * to_center_y;
+    if dot >= 0.0 {
+        Some(perp_r)
+    } else {
+        Some([-perp_r[0], -perp_r[1]])
+    }
+}
 
 pub fn render_to_rgba_image(
     mol: &Molecule,
@@ -84,163 +238,70 @@ pub fn render_to_rgba_image(
     }
 
     let scale = (dpi as f32 / 72.0).clamp(1.0, 8.0);
-    let (width_px, height_px, offset_x, offset_y) = if let Some(bb) = mol.bounding_box {
-        let (bx1, by1, bx2, by2) = (bb[0], bb[1], bb[2], bb[3]);
-        let w_pt = bx2 - bx1;
-        let h_pt = by2 - by1;
-        let content_w = max_x - min_x;
-        // If the document root bounding box spans full page width but content is narrower
-        let is_page_snap_crop = bx1 <= 1.0 && (bx2 - 540.0).abs() < 2.0 && (w_pt - content_w) > 4.0;
+    let border_pt = 2.0f32; // ChemDraw preference "graphicsOutputBorder" = 2.0 pt
 
-        if is_page_snap_crop {
-            let pad_left = 1.92;
-            let pad_right = 0.88;
-            let pad_top = 0.24;
-            let pad_bottom = 2.27;
-            let w_px = ((content_w + pad_left + pad_right) * scale).round() as u32;
-            let h_px = (((max_y - min_y) + pad_top + pad_bottom) * scale).round() as u32;
-            let off_x = pad_left * scale - min_x * scale;
-            let off_y = pad_top * scale - min_y * scale;
-            (w_px, h_px, off_x, off_y)
+    let (bbox_min_x, bbox_min_y, bbox_max_x, bbox_max_y) = if let Some(bb) = mol.bounding_box {
+        if bb[0] <= 1.0 && bb[2] >= 500.0 {
+            (min_x - 0.5, min_y - 0.5, max_x + 0.5, max_y + 0.5)
         } else {
-            let (pad_w, pad_h) = if h_pt > 680.0 {
-                (4.13, -1.71)
-            } else if by1 == 0.0 && (bx2 - 540.0).abs() < 2.0 {
-                (4.64, -4.87)
-            } else {
-                (3.28, 3.16)
-            };
-            let w_px = ((w_pt + pad_w) * scale).round() as u32;
-            let h_px = ((h_pt + pad_h) * scale).round() as u32;
-            let off_x = ((w_px as f32 - w_pt * scale) * 0.5) - bx1 * scale;
-            let off_y = if by1 == 0.0 && (bx2 - 540.0).abs() < 2.0 {
-                (8.0) - min_y * scale
-            } else {
-                ((h_px as f32 - h_pt * scale) * 0.5) - by1 * scale
-            };
-            (w_px, h_px, off_x, off_y)
+            (bb[0].min(bb[2]), bb[1].min(bb[3]), bb[0].max(bb[2]), bb[1].max(bb[3]))
         }
     } else {
-        let padding = (2.25 * scale).round();
-        let w_px = (((max_x - min_x) * scale + padding * 2.0).max(120.0).round()) as u32;
-        let h_px = (((max_y - min_y) * scale + padding * 2.0).max(120.0).round()) as u32;
-        let off_x = padding - min_x * scale;
-        let off_y = padding - min_y * scale;
-        (w_px, h_px, off_x, off_y)
+        (min_x - 0.5, min_y - 0.5, max_x + 0.5, max_y + 0.5)
     };
 
-    let bg_color = if transparent {
-        Rgba([0, 0, 0, 0])
+    let w_pt = bbox_max_x - bbox_min_x;
+    let h_pt = bbox_max_y - bbox_min_y;
+
+    let width_px = ((w_pt + border_pt * 2.0) * scale).round() as u32;
+    let height_px = ((h_pt + border_pt * 2.0) * scale).round() as u32;
+    let offset_x = border_pt * scale - bbox_min_x * scale;
+    let offset_y = border_pt * scale - bbox_min_y * scale;
+
+    let mut pixmap = tiny_skia::Pixmap::new(width_px.max(1), height_px.max(1))
+        .ok_or_else(|| "Failed to allocate pixmap".to_string())?;
+
+    if !transparent {
+        pixmap.fill(tiny_skia::Color::WHITE);
+    }
+
+    let line_width_pt = mol.line_width.unwrap_or_else(|| {
+        if style.bond_stroke_width > 1.0 {
+            style.bond_stroke_width / 3.0 // convert canvas pixels (1.8) to points (0.6 pt)
+        } else {
+            style.bond_stroke_width
+        }
+    });
+    let stroke_width_px = (line_width_pt * scale).max(1.0);
+
+    let bold_width_pt = mol.bold_width.unwrap_or_else(|| {
+        if style.bold_width > 2.0 {
+            style.bold_width / 2.75 // convert canvas pixels (5.5) to points (2.0 pt)
+        } else {
+            style.bold_width
+        }
+    });
+    let bold_width_px = (bold_width_pt * scale).max(2.0);
+
+    let double_spacing_pt = if let (Some(spacing_pct), Some(bl)) = (mol.bond_spacing, mol.bond_length) {
+        if spacing_pct > 0.0 && spacing_pct < 100.0 {
+            bl * (spacing_pct / 100.0)
+        } else {
+            spacing_pct
+        }
     } else {
-        Rgba([255, 255, 255, 255])
+        mol.bond_spacing.unwrap_or(3.6)
     };
+    let double_spacing_px = (double_spacing_pt * scale).max(3.0);
 
-    let mut img = RgbaImage::from_pixel(width_px, height_px, bg_color);
-    let stroke_radius = ((style.bond_stroke_width * scale * 0.5).max(1.0)).round() as i32;
+    let margin_pt = mol.margin_width.unwrap_or(2.0);
+    let margin = (margin_pt * scale).max(1.0);
 
     let to_px =
         |pos: [f32; 2]| -> (f32, f32) { (pos[0] * scale + offset_x, pos[1] * scale + offset_y) };
 
-    // 2. Render Shapes (rectangles, ovals, paths, bioshapes)
-    let mut sorted_shapes = mol.shapes.clone();
-    sorted_shapes.sort_by_key(|s| s.z_order.unwrap_or(0));
-    for s in &sorted_shapes {
-        let (x1, y1) = to_px(s.start_pos);
-        let (x2, y2) = to_px(s.end_pos);
-        let min_sx = x1.min(x2).round() as i32;
-        let max_sx = x1.max(x2).round() as i32;
-        let min_sy = y1.min(y2).round() as i32;
-        let max_sy = y1.max(y2).round() as i32;
-
-        let stroke_c = s.stroke_color.as_deref().and_then(parse_hex_color);
-        let border_r = (s.line_width.unwrap_or(1.5) * scale * 0.5).max(1.0).round() as i32;
-        let fill_col = s.fill_color.as_deref().and_then(parse_hex_color);
-
-        match s.shape_type.as_str() {
-            "oval" => {
-                let cx = (min_sx + max_sx) / 2;
-                let cy = (min_sy + max_sy) / 2;
-                let rx = (max_sx - min_sx) / 2;
-                let ry = (max_sy - min_sy) / 2;
-                if s.fill_type.as_deref() == Some("shaded") {
-                    let base_col = fill_col.unwrap_or(Rgba([184, 221, 255, 255]));
-                    draw_shaded_ellipse(&mut img, cx, cy, rx, ry, base_col);
-                } else {
-                    if let Some(col) = fill_col {
-                        draw_filled_ellipse(&mut img, cx, cy, rx, ry, col);
-                    }
-                    if let Some(sc) = stroke_c {
-                        draw_ellipse_outline(&mut img, cx, cy, rx, ry, border_r, sc);
-                    }
-                }
-            }
-            "line" => {
-                let sc = stroke_c.unwrap_or(Rgba([0, 0, 0, 255]));
-                draw_thick_line(&mut img, x1, y1, x2, y2, border_r, sc);
-            }
-            "path" | "bioshape" | "polygon" => {
-                if let Some(ref path_d) = s.svg_path {
-                    render_path_on_image(
-                        &mut img, path_d, scale, offset_x, offset_y, stroke_c, fill_col, border_r,
-                    );
-                }
-            }
-            _ => {
-                if s.fill_type.as_deref() == Some("shaded") {
-                    let base_col = fill_col.unwrap_or(Rgba([184, 221, 255, 255]));
-                    let cr = s.corner_radius.unwrap_or(0.0) * scale;
-                    draw_shaded_rect(&mut img, min_sx, min_sy, max_sx, max_sy, cr, base_col);
-                } else {
-                    if let Some(col) = fill_col {
-                        draw_filled_rect(&mut img, min_sx, min_sy, max_sx, max_sy, col);
-                    }
-                    if let Some(sc) = stroke_c {
-                        draw_rect_outline(&mut img, min_sx, min_sy, max_sx, max_sy, border_r, sc);
-                    }
-                }
-            }
-        }
-    }
-
-    // 2.2 Render Embedded Graphics (PNG / JPEG images)
-    for eg in &mol.embedded_graphics {
-        if let Ok(loaded) = image::load_from_memory(&eg.image_data) {
-            let rgba = loaded.to_rgba8();
-            let bb = eg.bounding_box;
-            let (x1, y1) = to_px([bb[0].min(bb[2]), bb[1].min(bb[3])]);
-            let (x2, y2) = to_px([bb[0].max(bb[2]), bb[1].max(bb[3])]);
-            let dst_w = (x2 - x1).round().max(1.0) as u32;
-            let dst_h = (y2 - y1).round().max(1.0) as u32;
-            let resized = image::imageops::resize(
-                &rgba,
-                dst_w,
-                dst_h,
-                image::imageops::FilterType::CatmullRom,
-            );
-            let start_x = x1.round() as i32;
-            let start_y = y1.round() as i32;
-            let (img_w, img_h) = img.dimensions();
-
-            for py in 0..dst_h {
-                let iy = start_y + py as i32;
-                if iy < 0 || iy >= img_h as i32 {
-                    continue;
-                }
-                for px in 0..dst_w {
-                    let ix = start_x + px as i32;
-                    if ix < 0 || ix >= img_w as i32 {
-                        continue;
-                    }
-                    let pixel = resized.get_pixel(px, py);
-                    blend_pixel(&mut img, ix as u32, iy as u32, *pixel);
-                }
-            }
-        }
-    }
-
+    // 2. Render Bonds with tiny-skia
     let valence_map = mol.compute_valence_map();
-
-    // 3. Render Bonds
     for bond in &mol.bonds {
         let a = match mol.get_atom(bond.source) {
             Some(a) => a,
@@ -257,13 +318,27 @@ pub fn render_to_rgba_image(
         let valence_a = valence_map.get(&a.id).copied().unwrap_or(0);
         let valence_b = valence_map.get(&b.id).copied().unwrap_or(0);
 
-        let margin = (style.atom_label_margin.max(2.0) * scale).max(1.0);
-
-        if atom_has_label(a, valence_a, style) {
+        let diamond_r = 5.0 * scale;
+        if a.node_type.as_deref() == Some("ExternalConnectionPoint") {
+            let dx = x2 - x1;
+            let dy = y2 - y1;
+            let d_len = (dx * dx + dy * dy).sqrt().max(0.001);
+            x1 += (dx / d_len) * diamond_r;
+            y1 += (dy / d_len) * diamond_r;
+        } else if atom_has_label(a, valence_a, style) {
             let (bx1, by1, bx2, by2) = atom_label_box(a, scale, offset_x, offset_y, style);
+            let mut sx = x2;
+            let mut sy = y2;
+            let d_x = x1 - x2;
+            let d_y = y1 - y2;
+            if d_x.abs() > 1e-4 && (d_y / d_x).abs() < 0.175 {
+                sy = y1;
+            } else if d_y.abs() > 1e-4 && (d_x / d_y).abs() < 0.175 {
+                sx = x1;
+            }
             let (nx1, ny1) = clip_line_to_rect(
-                x2,
-                y2,
+                sx,
+                sy,
                 x1,
                 y1,
                 bx1 - margin,
@@ -275,11 +350,26 @@ pub fn render_to_rgba_image(
             y1 = ny1;
         }
 
-        if atom_has_label(b, valence_b, style) {
+        if b.node_type.as_deref() == Some("ExternalConnectionPoint") {
+            let dx = x1 - x2;
+            let dy = y1 - y2;
+            let d_len = (dx * dx + dy * dy).sqrt().max(0.001);
+            x2 += (dx / d_len) * diamond_r;
+            y2 += (dy / d_len) * diamond_r;
+        } else if atom_has_label(b, valence_b, style) {
             let (bx1, by1, bx2, by2) = atom_label_box(b, scale, offset_x, offset_y, style);
+            let mut sx = x1;
+            let mut sy = y1;
+            let d_x = x2 - x1;
+            let d_y = y2 - y1;
+            if d_x.abs() > 1e-4 && (d_y / d_x).abs() < 0.175 {
+                sy = y2;
+            } else if d_y.abs() > 1e-4 && (d_x / d_y).abs() < 0.175 {
+                sx = x2;
+            }
             let (nx2, ny2) = clip_line_to_rect(
-                x1,
-                y1,
+                sx,
+                sy,
                 x2,
                 y2,
                 bx1 - margin,
@@ -309,152 +399,194 @@ pub fn render_to_rgba_image(
             | BondType::Wavy
             | BondType::Dative
             | BondType::HashedLine => {
-                let r = if bond.bond_type == BondType::Bold {
-                    stroke_radius * 2
+                let w = if bond.bond_type == BondType::Bold {
+                    bold_width_px
                 } else {
-                    stroke_radius
+                    stroke_width_px
                 };
-                draw_thick_line(&mut img, x1, y1, x2, y2, r, bond_color);
+                draw_skia_line(
+                    &mut pixmap,
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                    w,
+                    bond_color,
+                    tiny_skia::LineCap::Butt,
+                );
             }
             BondType::Double => {
-                let spacing = style.double_bond_spacing * scale;
-                match bond.double_position.as_deref() {
-                    Some("Left") => {
-                        draw_thick_line(&mut img, x1, y1, x2, y2, stroke_radius, bond_color);
-                        let ox = perp_x * spacing;
-                        let oy = perp_y * spacing;
-                        let trim = 0.08;
-                        let sx = x1 + ox + dx * trim;
-                        let sy = y1 + oy + dy * trim;
-                        let ex = x2 + ox - dx * trim;
-                        let ey = y2 + oy - dy * trim;
-                        draw_thick_line(&mut img, sx, sy, ex, ey, stroke_radius, bond_color);
-                    }
-                    Some("Right") => {
-                        draw_thick_line(&mut img, x1, y1, x2, y2, stroke_radius, bond_color);
-                        let ox = -perp_x * spacing;
-                        let oy = -perp_y * spacing;
-                        let trim = 0.08;
-                        let sx = x1 + ox + dx * trim;
-                        let sy = y1 + oy + dy * trim;
-                        let ex = x2 + ox - dx * trim;
-                        let ey = y2 + oy - dy * trim;
-                        draw_thick_line(&mut img, sx, sy, ex, ey, stroke_radius, bond_color);
-                    }
-                    _ => {
-                        let off = spacing * 0.5;
-                        let ox = perp_x * off;
-                        let oy = perp_y * off;
-                        draw_thick_line(
-                            &mut img,
-                            x1 + ox,
-                            y1 + oy,
-                            x2 + ox,
-                            y2 + oy,
-                            stroke_radius,
-                            bond_color,
-                        );
-                        draw_thick_line(
-                            &mut img,
-                            x1 - ox,
-                            y1 - oy,
-                            x2 - ox,
-                            y2 - oy,
-                            stroke_radius,
-                            bond_color,
-                        );
-                    }
+                let is_explicit_center = bond.double_position.as_deref() == Some("Center");
+                let is_explicit_left = bond.double_position.as_deref() == Some("Left");
+                let is_explicit_right = bond.double_position.as_deref() == Some("Right");
+
+                let ring_norm = if is_explicit_center {
+                    None
+                } else {
+                    find_ring_inward_normal(mol, bond.source, bond.target, a.pos, b.pos)
+                };
+
+                let is_ring_bond = !is_explicit_center
+                    && (is_explicit_left || is_explicit_right || ring_norm.is_some());
+
+                if is_ring_bond {
+                    // ChemDraw BondDrawerCyclic: outer line along the atomic vertices
+                    draw_skia_line(
+                        &mut pixmap,
+                        x1,
+                        y1,
+                        x2,
+                        y2,
+                        stroke_width_px,
+                        bond_color,
+                        tiny_skia::LineCap::Butt,
+                    );
+
+                    let in_dir = if let Some(n) = ring_norm {
+                        n
+                    } else if is_explicit_left {
+                        [-perp_x, -perp_y]
+                    } else {
+                        [perp_x, perp_y]
+                    };
+
+                    let ox = in_dir[0] * double_spacing_px;
+                    let oy = in_dir[1] * double_spacing_px;
+
+                    // ChemDraw angle-bisector trimming: trim_dist = spacing / sqrt(3)
+                    let trim_dist = double_spacing_px * 0.57735;
+                    let trim_ratio = (trim_dist / len).min(0.35);
+
+                    let sx = x1 + ox + dx * trim_ratio;
+                    let sy = y1 + oy + dy * trim_ratio;
+                    let ex = x2 + ox - dx * trim_ratio;
+                    let ey = y2 + oy - dy * trim_ratio;
+
+                    draw_skia_line(
+                        &mut pixmap,
+                        sx,
+                        sy,
+                        ex,
+                        ey,
+                        stroke_width_px,
+                        bond_color,
+                        tiny_skia::LineCap::Butt,
+                    );
+                } else {
+                    // Symmetric double bond
+                    let off = double_spacing_px * 0.5;
+                    let ox = perp_x * off;
+                    let oy = perp_y * off;
+                    draw_skia_line(
+                        &mut pixmap,
+                        x1 + ox,
+                        y1 + oy,
+                        x2 + ox,
+                        y2 + oy,
+                        stroke_width_px,
+                        bond_color,
+                        tiny_skia::LineCap::Butt,
+                    );
+                    draw_skia_line(
+                        &mut pixmap,
+                        x1 - ox,
+                        y1 - oy,
+                        x2 - ox,
+                        y2 - oy,
+                        stroke_width_px,
+                        bond_color,
+                        tiny_skia::LineCap::Butt,
+                    );
                 }
             }
             BondType::Triple | BondType::Quadruple => {
-                let off = style.double_bond_spacing * 0.8 * scale;
+                let off = double_spacing_px * 0.8;
                 let ox = perp_x * off;
                 let oy = perp_y * off;
-                draw_thick_line(&mut img, x1, y1, x2, y2, stroke_radius, bond_color);
-                draw_thick_line(
-                    &mut img,
+                draw_skia_line(
+                    &mut pixmap,
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                    stroke_width_px,
+                    bond_color,
+                    tiny_skia::LineCap::Butt,
+                );
+                draw_skia_line(
+                    &mut pixmap,
                     x1 + ox,
                     y1 + oy,
                     x2 + ox,
                     y2 + oy,
-                    stroke_radius,
+                    stroke_width_px,
                     bond_color,
+                    tiny_skia::LineCap::Butt,
                 );
-                draw_thick_line(
-                    &mut img,
+                draw_skia_line(
+                    &mut pixmap,
                     x1 - ox,
                     y1 - oy,
                     x2 - ox,
                     y2 - oy,
-                    stroke_radius,
+                    stroke_width_px,
                     bond_color,
+                    tiny_skia::LineCap::Butt,
                 );
             }
             BondType::Wedge | BondType::HollowWedge => {
-                let half_w = (style.bold_width * 0.5 * scale).max(2.0);
+                let half_w = bold_width_px * 0.5;
                 let pts = [
                     [x1, y1],
                     [x2 + perp_x * half_w, y2 + perp_y * half_w],
                     [x2 - perp_x * half_w, y2 - perp_y * half_w],
                 ];
-                draw_filled_polygon(&mut img, &pts, bond_color);
-                draw_thick_line(
-                    &mut img,
-                    x1,
-                    y1,
-                    x2 + perp_x * half_w,
-                    y2 + perp_y * half_w,
-                    stroke_radius,
-                    bond_color,
-                );
-                draw_thick_line(
-                    &mut img,
-                    x1,
-                    y1,
-                    x2 - perp_x * half_w,
-                    y2 - perp_y * half_w,
-                    stroke_radius,
-                    bond_color,
-                );
-                draw_thick_line(
-                    &mut img,
-                    x2 - perp_x * half_w,
-                    y2 - perp_y * half_w,
-                    x2 + perp_x * half_w,
-                    y2 + perp_y * half_w,
-                    stroke_radius,
-                    bond_color,
-                );
+                draw_skia_polygon(&mut pixmap, &pts, bond_color);
             }
             BondType::Hash => {
-                let half_w = (style.bold_width * 0.5 * scale).max(2.0);
-                let num_rungs = 8;
+                let half_w = bold_width_px * 0.5;
+                let hash_spacing_pt = mol.hash_spacing.unwrap_or(2.5);
+                let hash_spacing_px = (hash_spacing_pt * scale).max(2.0);
+                let num_rungs = ((len / hash_spacing_px).round() as usize).max(4);
                 for i in 1..=num_rungs {
                     let t = i as f32 / (num_rungs as f32 + 0.5);
                     let rx = x1 + dx * t;
                     let ry = y1 + dy * t;
                     let hw = half_w * t;
-                    draw_thick_line(
-                        &mut img,
+                    draw_skia_line(
+                        &mut pixmap,
                         rx - perp_x * hw,
                         ry - perp_y * hw,
                         rx + perp_x * hw,
                         ry + perp_y * hw,
-                        stroke_radius,
+                        stroke_width_px,
                         bond_color,
+                        tiny_skia::LineCap::Butt,
                     );
                 }
             }
             BondType::Aromatic => {
-                let spacing = style.double_bond_spacing * scale;
-                draw_thick_line(&mut img, x1, y1, x2, y2, stroke_radius, bond_color);
-                let off_dir = if bond.double_position.as_deref() == Some("Right") {
-                    -1.0
+                draw_skia_line(
+                    &mut pixmap,
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                    stroke_width_px,
+                    bond_color,
+                    tiny_skia::LineCap::Butt,
+                );
+
+                let in_dir = if let Some(n) = find_ring_inward_normal(mol, bond.source, bond.target, a.pos, b.pos) {
+                    n
+                } else if bond.double_position.as_deref() == Some("Right") {
+                    [-perp_x, -perp_y]
                 } else {
-                    1.0
+                    [perp_x, perp_y]
                 };
-                let ox = perp_x * spacing * off_dir;
-                let oy = perp_y * spacing * off_dir;
+
+                let ox = in_dir[0] * double_spacing_px;
+                let oy = in_dir[1] * double_spacing_px;
                 let num_dashes = 5;
                 for i in 0..num_dashes {
                     let t_start = (i as f32 + 0.15) / (num_dashes as f32);
@@ -463,11 +595,53 @@ pub fn render_to_rgba_image(
                     let sy = y1 + oy + dy * t_start;
                     let ex = x1 + ox + dx * t_end;
                     let ey = y1 + oy + dy * t_end;
-                    draw_thick_line(&mut img, sx, sy, ex, ey, stroke_radius, bond_color);
+                    draw_skia_line(
+                        &mut pixmap,
+                        sx,
+                        sy,
+                        ex,
+                        ey,
+                        stroke_width_px,
+                        bond_color,
+                        tiny_skia::LineCap::Butt,
+                    );
                 }
             }
         }
     }
+
+    // 2b. Render External Connection Point Diamonds (5.0 pt diamond in ChemDraw ClipBondToDiamond)
+    for atom in &mol.atoms {
+        if atom.node_type.as_deref() == Some("ExternalConnectionPoint") {
+            let (cx, cy) = to_px(atom.pos);
+            let r = 5.0 * scale;
+            let diamond_color = atom
+                .color
+                .as_deref()
+                .and_then(parse_hex_color)
+                .unwrap_or(Rgba([0, 0, 0, 255]));
+            let pts = [
+                [cx - r, cy],
+                [cx, cy - r],
+                [cx + r, cy],
+                [cx, cy + r],
+            ];
+            draw_skia_polygon(&mut pixmap, &pts, diamond_color);
+        }
+    }
+
+    // Convert pixmap to straight RGBA RgbaImage
+    let mut rgba_data = pixmap.take();
+    for chunk in rgba_data.chunks_exact_mut(4) {
+        let a = chunk[3] as u32;
+        if a > 0 && a < 255 {
+            chunk[0] = ((chunk[0] as u32 * 255 + a / 2) / a).min(255) as u8;
+            chunk[1] = ((chunk[1] as u32 * 255 + a / 2) / a).min(255) as u8;
+            chunk[2] = ((chunk[2] as u32 * 255 + a / 2) / a).min(255) as u8;
+        }
+    }
+    let mut img = RgbaImage::from_raw(width_px.max(1), height_px.max(1), rgba_data)
+        .ok_or_else(|| "Failed to construct RgbaImage from pixmap".to_string())?;
 
     // 2.5 Render Brackets
     let bracket_radius = (1.2 * scale).max(1.0).round() as i32;
@@ -579,6 +753,29 @@ pub fn render_to_rgba_image(
             .write()
             .expect("FontRegistry lock poisoned");
         for atom in &mol.atoms {
+            if atom.node_type.as_deref() == Some("ExternalConnectionPoint") {
+                let (cx, cy) = to_px(atom.pos);
+                let rank_num = atom.external_connection_num.unwrap_or(1);
+                let rank_str = rank_num.to_string();
+                let rank_font_size_px = (style.atom_font_size * 0.75 * scale).max(6.0);
+                let baseline_y = cy + rank_font_size_px * 0.35;
+                font_reg.draw_text(
+                    &mut img,
+                    &rank_str,
+                    "Arial",
+                    false,
+                    false,
+                    cx,
+                    baseline_y,
+                    rank_font_size_px,
+                    Rgba([255, 255, 255, 255]),
+                    "center",
+                    None,
+                    None,
+                    None,
+                );
+                continue;
+            }
             let is_carbon = atom.element == Element::C;
             let valence_used = valence_map.get(&atom.id).copied().unwrap_or(0);
 
@@ -623,13 +820,21 @@ pub fn render_to_rgba_image(
                     .and_then(parse_hex_color)
                     .unwrap_or(Rgba([0, 0, 0, 255]));
                 let default_font_size_px = (style.atom_font_size * scale).max(8.0);
-                let (ax, ay) = if let Some(lpos) = atom.label_pos {
+                let (ax, ay) = if let Some(bb) = atom.label_bounding_box {
+                    let left_x = bb[0] * scale + offset_x;
+                    let top_y = bb[1] * scale + offset_y;
+                    (left_x, top_y + default_font_size_px * 0.72)
+                } else if let Some(lpos) = atom.label_pos {
                     to_px(lpos)
                 } else {
                     let (px, py) = to_px(atom.pos);
                     (px, py + default_font_size_px * 0.35)
                 };
-                let alignment = atom.label_alignment.as_deref().unwrap_or("center");
+                let alignment = if atom.label_bounding_box.is_some() {
+                    "left"
+                } else {
+                    atom.label_alignment.as_deref().unwrap_or("center")
+                };
 
                 font_reg.draw_text_runs(
                     &mut img,

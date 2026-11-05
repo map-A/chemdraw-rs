@@ -301,7 +301,7 @@ pub fn read_xcdx_package(bytes: &[u8]) -> Result<XcdxPackage, String> {
     for i in 0..archive.len() {
         let mut file = archive.by_index(i)
             .map_err(|e| format!("Failed to read archive entry #{}: {}", i, e))?;
-        let name = file.name().to_string();
+        let name = file.name().map_err(|e| e.to_string())?.to_string();
 
         if file.is_dir() {
             continue;

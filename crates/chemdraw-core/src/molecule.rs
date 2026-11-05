@@ -24,6 +24,18 @@ pub struct Molecule {
     pub groups: Vec<ElementGroup>,
     #[serde(rename = "boundingBox", default, skip_serializing_if = "Option::is_none")]
     pub bounding_box: Option<[f32; 4]>,
+    #[serde(rename = "lineWidth", default, skip_serializing_if = "Option::is_none")]
+    pub line_width: Option<f32>,
+    #[serde(rename = "boldWidth", default, skip_serializing_if = "Option::is_none")]
+    pub bold_width: Option<f32>,
+    #[serde(rename = "bondLength", default, skip_serializing_if = "Option::is_none")]
+    pub bond_length: Option<f32>,
+    #[serde(rename = "bondSpacing", default, skip_serializing_if = "Option::is_none")]
+    pub bond_spacing: Option<f32>,
+    #[serde(rename = "marginWidth", default, skip_serializing_if = "Option::is_none")]
+    pub margin_width: Option<f32>,
+    #[serde(rename = "hashSpacing", default, skip_serializing_if = "Option::is_none")]
+    pub hash_spacing: Option<f32>,
     #[serde(default = "default_next_id")]
     next_atom_id: usize,
     #[serde(default = "default_next_id")]
@@ -52,6 +64,12 @@ impl Molecule {
             embedded_graphics: Vec::new(),
             groups: Vec::new(),
             bounding_box: None,
+            line_width: None,
+            bold_width: None,
+            bond_length: None,
+            bond_spacing: None,
+            margin_width: None,
+            hash_spacing: None,
             next_atom_id: 1,
             next_bond_id: 1,
         }
@@ -698,6 +716,47 @@ impl Molecule {
         }
 
         sub
+    }
+
+    /// Extract a subgraph and automatically determine the attachment point (atom index in sub)
+    /// based on bonds that crossed the boundary from the selection to unselected atoms.
+    /// Returns (sub_molecule, attachment_atom_id_in_sub).
+    pub fn extract_fragment_with_attachment(&self, atom_ids: &[usize]) -> (Molecule, Option<usize>) {
+        let sub = self.extract_subgraph(atom_ids, &[]);
+        if atom_ids.is_empty() {
+            return (sub, None);
+        }
+
+        let selected_set: HashSet<usize> = atom_ids.iter().copied().collect();
+        // Find bonds where exactly one end is in selected_set
+        let mut border_counts: HashMap<usize, usize> = HashMap::new();
+        for bond in &self.bonds {
+            let src_in = selected_set.contains(&bond.source);
+            let tgt_in = selected_set.contains(&bond.target);
+            if src_in && !tgt_in {
+                *border_counts.entry(bond.source).or_insert(0) += 1;
+            } else if !src_in && tgt_in {
+                *border_counts.entry(bond.target).or_insert(0) += 1;
+            }
+        }
+
+        // The candidate attachment atom is the one with the highest border bond count,
+        // or the first atom in the selection if none found
+        let best_orig_id = border_counts
+            .into_iter()
+            .max_by_key(|&(_, count)| count)
+            .map(|(id, _)| id)
+            .unwrap_or(atom_ids[0]);
+
+        // Map best_orig_id to sub's atom ID (matching element and pos)
+        let sub_attach_id = self.get_atom(best_orig_id).and_then(|orig_atom| {
+            sub.atoms
+                .iter()
+                .find(|a| (a.pos[0] - orig_atom.pos[0]).abs() < 1e-3 && (a.pos[1] - orig_atom.pos[1]).abs() < 1e-3)
+                .map(|a| a.id)
+        });
+
+        (sub, sub_attach_id)
     }
 
     /// Merge another sub-molecule into this molecule with an optional position offset.

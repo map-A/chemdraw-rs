@@ -13,6 +13,10 @@ use crate::graphics::TextAnnotation;
 use crate::molecule::Molecule;
 use serde::{Deserialize, Serialize};
 
+fn default_tool_pos() -> [f32; 2] {
+    [350.0, 300.0]
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "action", content = "payload")]
 pub enum ChemToolPayload {
@@ -20,6 +24,7 @@ pub enum ChemToolPayload {
     Chain {
         chain_type: String, // "acyclic" | "snaking"
         length: usize,      // number of carbons (e.g. 4, 6, 8, ...)
+        #[serde(default = "default_tool_pos", alias = "pos")]
         start_pos: [f32; 2],
         angle_rad: Option<f32>,
         attach_atom_id: Option<usize>,
@@ -36,7 +41,16 @@ pub enum ChemToolPayload {
     },
     /// Stamp a functional group fragment onto target (BlankSpace or Attachment Atom)
     StampFragment {
-        fragment_id: String, // "phenyl", "tertbutyl", "isopropyl", "acetyl", "nitro", "hydroxyl", "carboxyl", "amino"
+        #[serde(alias = "fragment_type")]
+        fragment_id: String, // "phenyl", "tertbutyl", "isopropyl", "acetyl", "nitro", "hydroxyl", "carboxyl", "amino", "boc", "fmoc", "cbz", "tbdms", "ts", "otf", "benzyl"
+        #[serde(default = "default_tool_pos", alias = "pos")]
+        target_pos: [f32; 2],
+        attach_atom_id: Option<usize>,
+    },
+    /// Stamp an abbreviation text superatom (e.g. -Boc, -Ph, -OTf) onto an atom or blank space
+    StampSuperatom {
+        label: String,
+        #[serde(default = "default_tool_pos", alias = "pos")]
         target_pos: [f32; 2],
         attach_atom_id: Option<usize>,
     },
@@ -595,7 +609,204 @@ pub fn apply_chem_tool(
                     }
                 }
 
-                _ => return Err(format!("Unknown chemical fragment: {}", fragment_id)),
+                "benzyl" | "bn" => {
+                    // -CH2-Ph
+                    let ch2_pos = if attach_atom_id.is_some() {
+                        [
+                            root_pos[0] + bond_length * outward_angle.cos(),
+                            root_pos[1] + bond_length * outward_angle.sin(),
+                        ]
+                    } else {
+                        root_pos
+                    };
+                    let ch2_id = mol.add_atom(Element::C, ch2_pos);
+                    new_atom_ids.push(ch2_id);
+
+                    if let Some(att_id) = attach_atom_id {
+                        if let Some(b_id) = mol.add_bond(att_id, ch2_id, BondType::Single) {
+                            new_bond_ids.push(b_id);
+                        }
+                    }
+
+                    // Phenyl attached to ch2
+                    let radius = bond_length / (2.0 * (std::f32::consts::PI / 6.0).sin());
+                    let dist = bond_length + radius;
+                    let center_x = ch2_pos[0] + dist * outward_angle.cos();
+                    let center_y = ch2_pos[1] + dist * outward_angle.sin();
+
+                    let ring_res = crate::ring::apply_ring_tool(
+                        mol,
+                        crate::ring::RingToolKind::Benzene,
+                        crate::ring::RingTarget::BlankSpace([center_x, center_y]),
+                        bond_length,
+                        Some(outward_angle + std::f32::consts::FRAC_PI_2),
+                        Some(1.0),
+                    )?;
+
+                    new_atom_ids.extend(ring_res.new_atom_ids.iter().cloned());
+                    new_bond_ids.extend(ring_res.new_bond_ids.iter().cloned());
+
+                    let mut closest_ring_atom = None;
+                    let mut min_d = f32::MAX;
+                    for &rid in &ring_res.new_atom_ids {
+                        if let Some(ra) = mol.atoms.iter().find(|a| a.id == rid) {
+                            let d = (ra.pos[0] - ch2_pos[0]).hypot(ra.pos[1] - ch2_pos[1]);
+                            if d < min_d {
+                                min_d = d;
+                                closest_ring_atom = Some(rid);
+                            }
+                        }
+                    }
+                    if let Some(c_ring_id) = closest_ring_atom {
+                        if let Some(b_id) = mol.add_bond(ch2_id, c_ring_id, BondType::Single) {
+                            new_bond_ids.push(b_id);
+                        }
+                    }
+                }
+
+                "boc" => {
+                    // -C(=O)OC(CH3)3
+                    // 1. Carbonyl C
+                    let c_pos = if attach_atom_id.is_some() {
+                        [root_pos[0] + bond_length * outward_angle.cos(), root_pos[1] + bond_length * outward_angle.sin()]
+                    } else {
+                        root_pos
+                    };
+                    let c_id = mol.add_atom(Element::C, c_pos);
+                    new_atom_ids.push(c_id);
+                    if let Some(att_id) = attach_atom_id {
+                        if let Some(b) = mol.add_bond(att_id, c_id, BondType::Single) {
+                            new_bond_ids.push(b);
+                        }
+                    }
+
+                    // 2. Carbonyl =O at +60 deg
+                    let o_pos = [c_pos[0] + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).cos(), c_pos[1] + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).sin()];
+                    let o_id = mol.add_atom(Element::O, o_pos);
+                    new_atom_ids.push(o_id);
+                    if let Some(b) = mol.add_bond(c_id, o_id, BondType::Double) {
+                        new_bond_ids.push(b);
+                    }
+
+                    // 3. Ester Oxygen at -60 deg
+                    let o_ester_pos = [c_pos[0] + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).cos(), c_pos[1] + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).sin()];
+                    let o_ester_id = mol.add_atom(Element::O, o_ester_pos);
+                    new_atom_ids.push(o_ester_id);
+                    if let Some(b) = mol.add_bond(c_id, o_ester_id, BondType::Single) {
+                        new_bond_ids.push(b);
+                    }
+
+                    // 4. Tert-butyl attached to ester oxygen
+                    let tbu_c_pos = [o_ester_pos[0] + bond_length * outward_angle.cos(), o_ester_pos[1] + bond_length * outward_angle.sin()];
+                    let tbu_c_id = mol.add_atom(Element::C, tbu_c_pos);
+                    new_atom_ids.push(tbu_c_id);
+                    if let Some(b) = mol.add_bond(o_ester_id, tbu_c_id, BondType::Single) {
+                        new_bond_ids.push(b);
+                    }
+                    for &ang in &[0.0f32, std::f32::consts::FRAC_2_PI, -std::f32::consts::FRAC_2_PI] {
+                        let me_pos = [tbu_c_pos[0] + bond_length * (outward_angle + ang).cos(), tbu_c_pos[1] + bond_length * (outward_angle + ang).sin()];
+                        let me_id = mol.add_atom(Element::C, me_pos);
+                        new_atom_ids.push(me_id);
+                        if let Some(b) = mol.add_bond(tbu_c_id, me_id, BondType::Single) {
+                            new_bond_ids.push(b);
+                        }
+                    }
+                }
+
+                _ => {
+                    // Fallback: stamp as custom superatom abbreviation label so any nickname fragment can be placed
+                    let superatom_pos = if attach_atom_id.is_some() {
+                        [
+                            root_pos[0] + bond_length * outward_angle.cos(),
+                            root_pos[1] + bond_length * outward_angle.sin(),
+                        ]
+                    } else {
+                        root_pos
+                    };
+                    let a_id = mol.add_atom(Element::C, superatom_pos);
+                    if let Some(atom) = mol.get_atom_mut(a_id) {
+                        atom.custom_label = Some(fragment_id.clone());
+                    }
+                    new_atom_ids.push(a_id);
+                    if let Some(att_id) = attach_atom_id {
+                        if let Some(b_id) = mol.add_bond(att_id, a_id, BondType::Single) {
+                            new_bond_ids.push(b_id);
+                        }
+                    }
+                }
+            }
+
+            Ok(ChemToolResult {
+                success: true,
+                new_atom_ids,
+                new_bond_ids,
+                modified_atom_ids: vec![],
+                modified_bond_ids: vec![],
+                new_text_ids: vec![],
+                modified_text_ids: vec![],
+                message: None,
+            })
+        }
+
+        ChemToolPayload::StampSuperatom {
+            label,
+            target_pos,
+            attach_atom_id,
+        } => {
+            let mut new_atom_ids = Vec::new();
+            let mut new_bond_ids = Vec::new();
+
+            let root_pos = if let Some(att_id) = attach_atom_id {
+                mol.atoms
+                    .iter()
+                    .find(|a| a.id == att_id)
+                    .map(|a| a.pos)
+                    .unwrap_or(target_pos)
+            } else {
+                target_pos
+            };
+
+            let mut outward_angle = -std::f32::consts::FRAC_PI_2;
+            if let Some(att_id) = attach_atom_id {
+                let connected_bonds: Vec<&Bond> = mol
+                    .bonds
+                    .iter()
+                    .filter(|b| b.source == att_id || b.target == att_id)
+                    .collect();
+                if !connected_bonds.is_empty() {
+                    let mut sum_dx = 0.0f32;
+                    let mut sum_dy = 0.0f32;
+                    for b in &connected_bonds {
+                        let other_id = if b.source == att_id { b.target } else { b.source };
+                        if let Some(other) = mol.atoms.iter().find(|a| a.id == other_id) {
+                            sum_dx += other.pos[0] - root_pos[0];
+                            sum_dy += other.pos[1] - root_pos[1];
+                        }
+                    }
+                    outward_angle = (-sum_dy).atan2(-sum_dx);
+                }
+            }
+
+            let superatom_pos = if attach_atom_id.is_some() {
+                [
+                    root_pos[0] + bond_length * outward_angle.cos(),
+                    root_pos[1] + bond_length * outward_angle.sin(),
+                ]
+            } else {
+                root_pos
+            };
+
+            // Create Atom with C pseudo-element and custom_label set to abbreviation
+            let a_id = mol.add_atom(Element::C, superatom_pos);
+            if let Some(atom) = mol.get_atom_mut(a_id) {
+                atom.custom_label = Some(label.clone());
+            }
+            new_atom_ids.push(a_id);
+
+            if let Some(att_id) = attach_atom_id {
+                if let Some(b_id) = mol.add_bond(att_id, a_id, BondType::Single) {
+                    new_bond_ids.push(b_id);
+                }
             }
 
             Ok(ChemToolResult {
@@ -911,6 +1122,23 @@ mod tests {
         .unwrap();
         assert_eq!(res_ac.new_atom_ids.len(), 3);
         assert_eq!(res_ac.new_bond_ids.len(), 2);
+
+        // Test Superatom Stamp (e.g. -Boc abbreviation)
+        let res_super = apply_chem_tool(
+            &mut mol,
+            ChemToolPayload::StampSuperatom {
+                label: "Boc".to_string(),
+                target_pos: [500.0, 200.0],
+                attach_atom_id: None,
+            },
+            42.0,
+        )
+        .expect("Failed to stamp superatom");
+        assert_eq!(res_super.new_atom_ids.len(), 1);
+        let super_atom = mol
+            .get_atom(res_super.new_atom_ids[0])
+            .expect("Expected superatom to exist");
+        assert_eq!(super_atom.custom_label.as_deref(), Some("Boc"));
     }
 
     #[test]

@@ -22,28 +22,41 @@ pub fn atom_label_box(
     offset_y: f32,
     style: &chemdraw_core::ChemicalStyle,
 ) -> (f32, f32, f32, f32) {
+    let has_multiple_runs = atom.label_runs.as_ref().map_or(0, |r| r.len()) > 1;
+    let is_vertical = has_multiple_runs && matches!(
+        atom.label_alignment.as_deref(),
+        Some("Above") | Some("Below") | Some("above") | Some("below")
+    );
     if let Some(bb) = atom.label_bounding_box {
-        (
-            bb[0] * scale + offset_x,
-            bb[1] * scale + offset_y,
-            bb[2] * scale + offset_x,
-            bb[3] * scale + offset_y,
-        )
+        if !is_vertical {
+            return (
+                bb[0] * scale + offset_x,
+                bb[1] * scale + offset_y,
+                bb[2] * scale + offset_x,
+                bb[3] * scale + offset_y,
+            );
+        }
+    }
+    let (cx, cy) = (
+        atom.pos[0] * scale + offset_x,
+        atom.pos[1] * scale + offset_y,
+    );
+    let num_chars = if is_vertical {
+        1.0
     } else {
-        let (cx, cy) = (
-            atom.pos[0] * scale + offset_x,
-            atom.pos[1] * scale + offset_y,
-        );
-        let num_chars = atom
-            .custom_label
+        atom.custom_label
             .as_ref()
             .map(|s| s.len())
             .unwrap_or(1)
-            .max(1) as f32;
-        let half_h = (style.atom_font_size * 0.45 * scale).max(4.0 * scale);
-        let half_w = (style.atom_font_size * 0.35 * scale * num_chars).max(half_h);
-        (cx - half_w, cy - half_h, cx + half_w, cy + half_h)
-    }
+            .max(1) as f32
+    };
+    let half_h = (style.atom_font_size * 0.45 * scale).max(4.0 * scale);
+    let half_w = if is_vertical || num_chars <= 1.0 {
+        style.atom_font_size * 0.36 * scale
+    } else {
+        (style.atom_font_size * 0.35 * scale * num_chars).max(half_h)
+    };
+    (cx - half_w, cy - half_h, cx + half_w, cy + half_h)
 }
 
 pub fn clip_line_to_rect(

@@ -9,8 +9,14 @@ fn main() {
     let args: Vec<String> = env::args().collect();
     let filter = args.get(1).map(|s| s.as_str());
 
-    let samples_dir = Path::new("samples");
-    let out_dir = Path::new("tests/golden/chemdraw_rs");
+    let samples_dir_str = args.get(2).map(|s| s.as_str()).unwrap_or("samples");
+    let out_dir_str = args
+        .get(3)
+        .map(|s| s.as_str())
+        .unwrap_or("tests/golden/chemdraw_rs");
+
+    let samples_dir = Path::new(samples_dir_str);
+    let out_dir = Path::new(out_dir_str);
     fs::create_dir_all(out_dir).expect("Failed to create out_dir");
 
     let style = ChemicalStyle::default();

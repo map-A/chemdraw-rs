@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source "../../plugins";
+@source "../../standalone_plugins";
 @import "dockview/dist/styles/dockview.css";
 
 /* Modern ChemDraw Desktop Pure White Theme */

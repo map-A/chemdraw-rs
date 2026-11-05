@@ -25,10 +25,10 @@ describe('documentStore Authoritative Mirror Tests', () => {
 
     const sampleMol: Molecule = {
       atoms: [
-        { id: 1, element: 'C', pos: [100, 100] },
-        { id: 2, element: 'O', pos: [150, 100] },
+        { id: 1, element: 'C', pos: [100, 100], charge: 0 },
+        { id: 2, element: 'O', pos: [150, 100], charge: 0 },
       ],
-      bonds: [{ id: 10, atom1: 1, atom2: 2, bond_type: 'Single' }],
+      bonds: [{ id: 10, source: 1, target: 2, bond_type: 'Single' }],
     };
 
     doc.molecule = sampleMol;

@@ -23,7 +23,7 @@ pub fn unpack_plugin_package(bytes: &[u8]) -> Result<PluginPackage, String> {
         let mut file = archive
             .by_index(i)
             .map_err(|e| format!("解压插件包条目失败: {}", e))?;
-        let raw_name = file.name().replace('\\', "/");
+        let raw_name = file.name().map_err(|e| e.to_string())?.replace('\\', "/");
 
         // Skip directories and macOS metadata
         if file.is_dir()

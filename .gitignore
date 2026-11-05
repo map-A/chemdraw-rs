@@ -26,6 +26,7 @@ plugins_wasm/*.wasm
 tests/golden/chemdraw_rs/
 tests/golden/diff/
 tests/golden/golden_diff_report.html
+tests/golden_nicknames/chemdraw_rs/
 dist-dmg/
 # 裸 node_modules（符号链接）也要忽略；node_modules/ 匹配不到符号链接
 node_modules

@@ -7,5 +7,8 @@
 pub mod db;
 pub mod vector;
 
-pub use db::{CustomTemplateRecord, Database, DocumentIndexRecord, SessionDraftRecord};
+pub use db::{
+    CustomTemplateRecord, Database, DocumentIndexRecord, NicknamePageResult, NicknameRecord,
+    SessionDraftRecord,
+};
 pub use vector::{LanceVectorStore, VectorHit, VectorMetadata, VectorStore};

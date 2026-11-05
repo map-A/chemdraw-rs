@@ -295,8 +295,37 @@ impl FontRegistry {
         }
 
         let mut max_width = 0.0f32;
-        let line_height = default_font_size_px * 1.15;
-        let total_height = lines.len() as f32 * line_height;
+        let mut line_baselines = Vec::with_capacity(lines.len());
+        let mut cur_y = baseline_y;
+        for (idx, line_runs) in lines.iter().enumerate() {
+            if idx == 0 {
+                line_baselines.push(cur_y);
+            } else {
+                let prev_runs = &lines[idx - 1];
+                let prev_has_subscript = prev_runs.iter().any(|r| r.subscript == Some(true));
+                let is_short_line = line_runs.iter().map(|r| r.text.chars().count()).sum::<usize>() <= 4
+                    && prev_runs.iter().map(|r| r.text.chars().count()).sum::<usize>() <= 4;
+
+                if is_short_line {
+                    let descent_prev = if prev_has_subscript {
+                        default_font_size_px * 0.20
+                    } else {
+                        0.0
+                    };
+                    let gap = default_font_size_px * 0.12;
+                    let ascent_cur = default_font_size_px * 0.72;
+                    cur_y += descent_prev + gap + ascent_cur;
+                } else {
+                    cur_y += default_font_size_px * 1.15;
+                }
+                line_baselines.push(cur_y);
+            }
+        }
+        let total_height = if lines.is_empty() {
+            0.0
+        } else {
+            *line_baselines.last().unwrap() - baseline_y + default_font_size_px
+        };
 
         let rot = rotation_angle_deg.filter(|r| r.abs() > 0.001);
         let (cos_r, sin_r) = if let Some(deg) = rot {
@@ -307,7 +336,7 @@ impl FontRegistry {
         };
 
         for (line_idx, line_runs) in lines.iter().enumerate() {
-            let cur_baseline = baseline_y + line_idx as f32 * line_height;
+            let cur_baseline = line_baselines[line_idx];
 
             let mut line_total_width = 0.0f32;
             let mut run_layouts = Vec::new();

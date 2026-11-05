@@ -14,7 +14,8 @@ use super::helpers::{
 };
 use super::plasmid::generate_plasmid_region_path;
 use super::text_parser::{
-    calibrated_to_srgb_u8, infer_element_from_label, parse_text_runs, swap_right_justified_label,
+    calibrated_to_srgb_u8, format_vertical_label_runs, infer_element_from_label, parse_text_runs,
+    swap_right_justified_label,
 };
 use super::tree::{XmlNode, find_descendant, parse_xml_to_tree};
 
@@ -32,6 +33,12 @@ pub fn cdxml_to_molecule(xml: &str) -> Result<Molecule, String> {
             bb[1].max(bb[3]),
         ]);
     }
+    mol.line_width = cdxml_node.attr("LineWidth").and_then(|s| s.parse::<f32>().ok());
+    mol.bold_width = cdxml_node.attr("BoldWidth").and_then(|s| s.parse::<f32>().ok());
+    mol.bond_length = cdxml_node.attr("BondLength").and_then(|s| s.parse::<f32>().ok());
+    mol.bond_spacing = cdxml_node.attr("BondSpacing").and_then(|s| s.parse::<f32>().ok());
+    mol.margin_width = cdxml_node.attr("MarginWidth").and_then(|s| s.parse::<f32>().ok());
+    mol.hash_spacing = cdxml_node.attr("HashSpacing").and_then(|s| s.parse::<f32>().ok());
     // In ChemDraw CoreChemistry (CDXColorTable), slots 0 and 1 are fixed:
     // Slot 0 = Foreground/Pen Black (#000000)
     // Slot 1 = Background White (#ffffff)
@@ -113,6 +120,16 @@ pub fn cdxml_to_molecule(xml: &str) -> Result<Molecule, String> {
     );
 
     mol.shapes.sort_by_key(|s| s.z_order.unwrap_or(0));
+
+    let mut ext_counter = 1u8;
+    for atom in &mut mol.atoms {
+        if atom.node_type.as_deref() == Some("ExternalConnectionPoint") {
+            if atom.external_connection_num.is_none() {
+                atom.external_connection_num = Some(ext_counter);
+                ext_counter += 1;
+            }
+        }
+    }
 
     Ok(mol)
 }
@@ -200,21 +217,47 @@ fn traverse_elements<'a>(
                             bb[1].max(bb[3]) + current_offset[1],
                         ]);
                     }
+                    let align_attr = child.attr("LabelAlignment");
                     let just = child
                         .attr("Justification")
                         .or_else(|| child.attr("LabelJustification"))
-                        .or_else(|| child.attr("LabelAlignment"))
                         .unwrap_or("Center");
-                    let is_right = just.eq_ignore_ascii_case("right");
-                    label_alignment = Some(if is_right {
+                    let is_right = just.eq_ignore_ascii_case("right")
+                        || align_attr.map(|a| a.eq_ignore_ascii_case("right")).unwrap_or(false);
+                    let is_left = just.eq_ignore_ascii_case("left")
+                        || align_attr.map(|a| a.eq_ignore_ascii_case("left")).unwrap_or(false);
+                    let is_above = align_attr
+                        .map(|a| a.eq_ignore_ascii_case("Above"))
+                        .unwrap_or(false);
+                    let is_below = align_attr
+                        .map(|a| a.eq_ignore_ascii_case("Below"))
+                        .unwrap_or(false);
+
+                    label_alignment = Some(if is_above {
+                        "Above".to_string()
+                    } else if is_below {
+                        "Below".to_string()
+                    } else if is_right {
                         "right".to_string()
-                    } else if just.eq_ignore_ascii_case("left") {
+                    } else if is_left {
                         "left".to_string()
                     } else {
                         "center".to_string()
                     });
+
                     let mut runs = parse_text_runs(child, font_table, color_table);
-                    if is_right {
+                    if is_above || is_below {
+                        let align_str = if is_above { "Above" } else { "Below" };
+                        let (vert_runs, vert_label) = format_vertical_label_runs(
+                            &runs,
+                            custom_label.as_deref().unwrap_or(""),
+                            align_str,
+                        );
+                        runs = vert_runs;
+                        if !vert_label.is_empty() {
+                            custom_label = Some(vert_label);
+                        }
+                    } else if is_right {
                         let (swapped_runs, swapped_label) = swap_right_justified_label(
                             &runs,
                             custom_label.as_deref().unwrap_or(""),
@@ -267,6 +310,10 @@ fn traverse_elements<'a>(
                 atom.label_alignment = label_alignment;
                 atom.label_runs = label_runs;
                 atom.label_bounding_box = label_bounding_box;
+                atom.node_type = node.attr("NodeType").map(|s| s.to_string());
+                atom.external_connection_num = node
+                    .attr("ExternalConnectionNum")
+                    .and_then(|s| s.parse::<u8>().ok());
             }
             id_map.insert(old_id, atom_id);
 
