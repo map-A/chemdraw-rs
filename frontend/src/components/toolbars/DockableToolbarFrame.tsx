@@ -218,20 +218,30 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
       // snugs height R = ceil(toolCount / C) (e.g. C=35 -> R=2, C=6 -> R=6).
       // Vertical drag: sets row count R (1..toolCount) and snugs width C = ceil(toolCount / R).
       // Strictly bounded by viewport so 100% of tools remain visible (0 tools hidden).
+      let targetCols = 1;
       if (direction === 'col') {
         const targetW = startW + dx;
         const dim = getAreaSnugDimensionsFromWidth(targetW, maxAvailW, maxAvailH, toolCount);
         lastW = dim.width;
         lastH = dim.height;
+        targetCols = dim.cols;
       } else {
         const targetH = startH + dy;
         const dim = getAreaSnugDimensionsFromHeight(targetH, maxAvailW, maxAvailH, toolCount);
         lastW = dim.width;
         lastH = dim.height;
+        targetCols = dim.cols;
       }
 
       frameElem.style.width = `${lastW}px`;
       frameElem.style.height = `${lastH}px`;
+      frameElem.style.setProperty('--toolbar-cols', String(targetCols));
+
+      // Synchronously notify toolbox store so child toolbars update columns in real time as the mouse moves
+      toolbox.setToolbarSize(toolbarId, {
+        width: Math.round(lastW),
+        height: Math.round(lastH),
+      });
     };
 
     const handleMouseUp = () => {

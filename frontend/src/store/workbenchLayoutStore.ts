@@ -547,6 +547,11 @@ class WorkbenchLayoutManager {
       }
     }
 
+    if (targetSlot === 'primary_sidebar') {
+      toolboxStore.ensureActivityBarTab(viewId);
+      this.setActiveTab('primary_sidebar', viewId);
+    }
+
     this.saveState();
     this.notify();
   }
@@ -898,13 +903,43 @@ class WorkbenchLayoutManager {
         }
       }
 
-      // If outside existing panes, check outer slots (collapsed bottom panel, collapsed right sidebar)
+      // If outside existing panes, check outer slots (activity bar, primary sidebar, collapsed bottom panel, collapsed right sidebar)
       if (!hitTarget) {
+        const activityBarEl = document.getElementById('activity-bar');
+        const primarySlotEl = document.getElementById('layout-slot-primary');
         const bottomSlotEl = document.getElementById('layout-slot-bottom');
         const secondarySlotEl = document.getElementById('layout-slot-secondary');
         const workbenchEl = document.getElementById('workbench-root');
 
-        if (bottomSlotEl && isMouseInside(bottomSlotEl, e)) {
+        if (activityBarEl && isMouseInside(activityBarEl, e)) {
+          const primarySlot = this.slots.primary_sidebar;
+          let paneId = 1;
+          if (primarySlot.root) {
+            forEachPane(primarySlot.root, (p) => {
+              if (!paneId || paneId === 1) paneId = p.id;
+            });
+          }
+          hitTarget = {
+            slot: 'primary_sidebar',
+            paneId,
+            zone: 'center',
+            rect: getElementRect(activityBarEl),
+          };
+        } else if (primarySlotEl && isMouseInside(primarySlotEl, e)) {
+          const primarySlot = this.slots.primary_sidebar;
+          let paneId = 1;
+          if (primarySlot.root) {
+            forEachPane(primarySlot.root, (p) => {
+              if (!paneId || paneId === 1) paneId = p.id;
+            });
+          }
+          hitTarget = {
+            slot: 'primary_sidebar',
+            paneId,
+            zone: 'center',
+            rect: getElementRect(primarySlotEl),
+          };
+        } else if (bottomSlotEl && isMouseInside(bottomSlotEl, e)) {
           hitTarget = {
             slot: 'bottom_panel',
             paneId: 0,

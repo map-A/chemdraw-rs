@@ -2,6 +2,10 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   Files,
   Search,
+  Terminal,
+  AlertCircle,
+  FileText,
+  SlidersHorizontal,
   GitFork,
   BookMarked,
   Layers,
@@ -29,6 +33,10 @@ import { pluginRegistry } from '../../plugin/pluginRegistry';
 const PLUGIN_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Files,
   Search,
+  Terminal,
+  AlertCircle,
+  FileText,
+  SlidersHorizontal,
   GitFork,
   BookMarked,
   Layers,
@@ -157,14 +165,38 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
     {
       id: 'explorer' as ActivityTab,
       key: 'explorer' as keyof ActivityBarTabsVisibility,
-        title: t('activity.explorer', 'Explorer (⌘B)'),
+      title: t('activity.explorer', 'Explorer (⌘B)'),
       icon: Files,
     },
     {
       id: 'search' as ActivityTab,
       key: 'search' as keyof ActivityBarTabsVisibility,
-        title: t('activity.search', 'Search'),
+      title: t('activity.search', 'Search'),
       icon: Search,
+    },
+    {
+      id: 'terminal' as ActivityTab,
+      key: 'terminal' as keyof ActivityBarTabsVisibility,
+      title: t('panel.terminal', 'Terminal'),
+      icon: Terminal,
+    },
+    {
+      id: 'problems' as ActivityTab,
+      key: 'problems' as keyof ActivityBarTabsVisibility,
+      title: t('panel.problems', 'Problems'),
+      icon: AlertCircle,
+    },
+    {
+      id: 'output' as ActivityTab,
+      key: 'output' as keyof ActivityBarTabsVisibility,
+      title: t('panel.output', 'Output'),
+      icon: FileText,
+    },
+    {
+      id: 'inspector' as ActivityTab,
+      key: 'inspector' as keyof ActivityBarTabsVisibility,
+      title: t('sidebar.properties_inspector', 'Inspector'),
+      icon: SlidersHorizontal,
     },
   ];
 
@@ -206,11 +238,12 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
 
   return (
     <nav
+      id="activity-bar"
       aria-label="Activity Bar"
       onContextMenu={handleContextMenu}
       className={`${barClass} select-none z-20 shrink-0 relative`}
     >
-      {/* Primary navigation icons (文档 / 搜索 / 逆合成 / ELN / 分子库) - 支持拖拽调整位置 */}
+      {/* Primary navigation icons (文档 / 搜索 / 终端 / 逆合成 / ELN / 分子库) - 支持拖拽调整位置 */}
       <div
         className={`flex ${
           isHorizontal ? 'flex-row gap-1' : 'flex-col gap-1.5'
@@ -225,7 +258,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
             return (orderA === -1 ? 99 : orderA) - (orderB === -1 ? 99 : orderB);
           })
           .map((tab) => {
-            if (!toolbox.activityBarTabs[tab.key]) return null;
+            if (toolbox.activityBarTabs[tab.key] === false) return null;
             const isActive = layout.activeTabs.primary_sidebar === tab.id && layout.primarySidebarVisible;
             const isDragging = draggedTab === tab.id;
             const isDragOver = dragOverTab === tab.id;

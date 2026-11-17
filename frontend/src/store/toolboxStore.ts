@@ -108,6 +108,7 @@ export interface DockableToolbarConfig {
   visible: boolean;
   dock: DockPosition;
   pos: { x: number; y: number };
+  hasCustomPos?: boolean;
   size?: { width?: number; height?: number };
   collapsed?: boolean;
 }
@@ -170,8 +171,12 @@ class ToolboxManager {
   public activityBarTabs: ActivityBarTabsVisibility = {
     explorer: true,
     search: true,
+    terminal: true,
+    problems: true,
+    output: true,
+    inspector: true,
   };
-  public activityBarTabOrder: ActivityTab[] = ['explorer', 'search'];
+  public activityBarTabOrder: ActivityTab[] = ['explorer', 'search', 'terminal', 'problems', 'output', 'inspector'];
 
   public sidebarVisible = true;
   public sidebarWidth = 260;
@@ -457,9 +462,79 @@ class ToolboxManager {
     return this.toolbars[id];
   }
 
+  public findBestEmptyPosition(
+    toolbarId: string,
+    width = 132,
+    height = 160
+  ): { x: number; y: number } {
+    if (typeof window === 'undefined') return { x: 300, y: 120 };
+
+    const isPrimaryLeft = this.activityBarPosition !== 'right';
+    const primaryW = this.sidebarVisible ? this.sidebarWidth : 50;
+    const secondaryW = this.secondarySidebarVisible ? this.secondarySidebarWidth : 0;
+    const bottomH = this.bottomPanelVisible ? this.bottomPanelHeight : 30;
+
+    const minX = isPrimaryLeft ? primaryW + 16 : 60;
+    const maxX = Math.max(minX + 80, (isPrimaryLeft ? window.innerWidth - secondaryW : window.innerWidth - primaryW) - width - 20);
+    const minY = 56;
+    const maxY = Math.max(minY + 60, window.innerHeight - bottomH - height - 20);
+
+    const occupiedBoxes: Array<{ left: number; top: number; right: number; bottom: number }> = [];
+    for (const tid in this.toolbars) {
+      if (tid === toolbarId) continue;
+      const tb = this.toolbars[tid];
+      if (tb.visible && tb.dock === 'floating' && tb.pos) {
+        const w = tb.size?.width || (tid === 'main' ? 68 : 132);
+        const h = tb.size?.height || (tid === 'main' ? 600 : 160);
+        occupiedBoxes.push({
+          left: tb.pos.x - 8,
+          top: tb.pos.y - 8,
+          right: tb.pos.x + w + 8,
+          bottom: tb.pos.y + h + 8,
+        });
+      }
+    }
+
+    const doesOverlap = (cx: number, cy: number): boolean => {
+      const box = { left: cx, top: cy, right: cx + width, bottom: cy + height };
+      return occupiedBoxes.some(
+        b => !(box.right <= b.left || box.left >= b.right || box.bottom <= b.top || box.top >= b.bottom)
+      );
+    };
+
+    // Candidate slots across clear canvas zone:
+    // 1. Right column (CAD tool shelf convention)
+    for (let y = minY; y <= maxY; y += 40) {
+      const x = Math.max(minX, maxX - 20);
+      if (!doesOverlap(x, y)) return { x, y };
+    }
+
+    // 2. Left column next to chem tools
+    for (let y = minY; y <= maxY; y += 40) {
+      const x = Math.min(maxX, minX + 80);
+      if (!doesOverlap(x, y)) return { x, y };
+    }
+
+    // 3. Grid scan across canvas interior
+    for (let y = minY; y <= maxY; y += 45) {
+      for (let x = minX; x <= maxX; x += 60) {
+        if (!doesOverlap(x, y)) return { x, y };
+      }
+    }
+
+    // Fallback: cascade with small staggered offset
+    const count = occupiedBoxes.length;
+    const fallbackX = Math.min(maxX, minX + 24 * (count % 8));
+    const fallbackY = Math.min(maxY, minY + 24 * (count % 8));
+    return { x: fallbackX, y: fallbackY };
+  }
+
   public setToolbarVisible(id: string, visible: boolean) {
     const tb = this.ensureToolbar(id);
     tb.visible = visible;
+    if (visible && (!tb.pos || !tb.hasCustomPos)) {
+      tb.pos = this.findBestEmptyPosition(id, tb.size?.width, tb.size?.height);
+    }
     if (id === 'main') this.chemToolsVisible = visible;
     if (id === 'quick') this.quickToolbarVisible = visible;
     this.saveToolbarsState();
@@ -553,9 +628,24 @@ class ToolboxManager {
   public setToolbarPos(id: string, pos: { x: number; y: number }) {
     const tb = this.ensureToolbar(id);
     tb.pos = pos;
+    tb.hasCustomPos = true;
     if (id === 'main') this.chemToolsPos = pos;
     if (id === 'quick') this.quickToolbarPos = pos;
     this.saveToolbarsState();
+    this.notify();
+  }
+
+  public ensureActivityBarTab(tabId: string) {
+    if (!this.activityBarTabOrder.includes(tabId as ActivityTab)) {
+      this.activityBarTabOrder.push(tabId as ActivityTab);
+    }
+    this.activityBarTabs[tabId as keyof ActivityBarTabsVisibility] = true;
+    try {
+      localStorage.setItem('chemdraw_activity_bar_tabs', JSON.stringify(this.activityBarTabs));
+      localStorage.setItem('chemdraw_activity_bar_tab_order', JSON.stringify(this.activityBarTabOrder));
+    } catch {
+      // ignore
+    }
     this.notify();
   }
 

@@ -18,7 +18,10 @@ export const ViewDropOverlay: React.FC = () => {
   const Icon = meta.icon;
   const target = activeViewDrag.target;
 
-  const getZoneLabel = (zone: DropZone) => {
+  const getZoneLabel = (zone: DropZone, slot?: string) => {
+    if (slot === 'primary_sidebar' && zone === 'center') {
+      return { label: '并入侧边栏 (Add to SideBar)', Icon: Layers };
+    }
     switch (zone) {
       case 'center':
         return { label: '放入标签组 (Add Tab)', Icon: Layers };
@@ -37,7 +40,7 @@ export const ViewDropOverlay: React.FC = () => {
     <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden select-none">
       {/* 1. Highlighted 5-Way Drop Target Bounding Box */}
       {target && target.rect.width > 0 && target.rect.height > 0 && (() => {
-        const { label, Icon: ZoneIcon } = getZoneLabel(target.zone);
+        const { label, Icon: ZoneIcon } = getZoneLabel(target.zone, target.slot);
         return (
           <div
             style={{

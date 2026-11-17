@@ -79,7 +79,8 @@ export const DockPaneRenderer: React.FC<DockPaneRendererProps> = ({ pane, slot }
 
   const isPrimary = slot === 'primary_sidebar';
   const isSecondary = slot === 'secondary_sidebar';
-  const showSingleTitleHeader = (isPrimary || isSecondary) && tabs.length === 1;
+  // In primary sidebar, ActivityBar acts as the top-level parallel tab switcher; show single-title header for active view
+  const showSingleTitleHeader = isPrimary || (isSecondary && tabs.length === 1);
 
   const handleTabMouseDown = (viewId: string, e: React.MouseEvent) => {
     if (e.button === 0) {
