@@ -1,32 +1,25 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { useWorkbenchLayout, workbenchLayoutStore } from '../../store/workbenchLayoutStore';
-import { getViewMeta, renderViewContent } from '../../store/workbenchViews';
 import { useToolboxStore } from '../../store/toolboxStore';
 import { ActivityBar } from './ActivityBar';
-import { X, GripVertical } from 'lucide-react';
-import { useTranslation } from '../../i18n';
+import { DockNodeRenderer } from './DockNodeRenderer';
 
 /**
  * SideBarBox
  * 
  * Strictly aligned with ChemDraw-GPUI Slot 2B:
- * - Dynamic View Container: renders whichever view is currently assigned to 'primary_sidebar'
+ * - Dynamic Recursive BSP DockNode Container: supports leaf tabs and split panes
  * - Clean hairline seam (p-0.5 outer margin) and rounded card (rounded-lg border border-slate-200/90 shadow-xs bg-white)
  * - Clean hairline sash splitter separating from central workspace
- * - Pure Drag & Drop: header grip allows dragging the view to bottom panel or right sidebar; NO redundant dock buttons!
  */
 export const SideBarBox: React.FC = () => {
-  const { t } = useTranslation();
   const toolbox = useToolboxStore();
-  const { primarySidebarVisible, primarySidebarWidth, slotViews, activeTabs } = useWorkbenchLayout();
+  const { slots, primarySidebarVisible, primarySidebarWidth } = useWorkbenchLayout();
   const [isResizing, setIsResizing] = useState(false);
   const asideRef = useRef<HTMLDivElement>(null);
 
   const isLeft = toolbox.activityBarPosition !== 'right';
-  const viewsInSlot = slotViews.primary_sidebar || [];
-  const activeViewId = activeTabs.primary_sidebar || viewsInSlot[0] || '';
-  const activeMeta = getViewMeta(activeViewId);
-  const ActiveIcon = activeMeta.icon;
+  const root = slots.primary_sidebar.root;
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -70,7 +63,7 @@ export const SideBarBox: React.FC = () => {
     window.addEventListener('mouseup', handleMouseUp);
   }, [isLeft, primarySidebarWidth]);
 
-  if (!primarySidebarVisible || viewsInSlot.length === 0) {
+  if (!primarySidebarVisible || !root) {
     return null;
   }
 
@@ -94,41 +87,9 @@ export const SideBarBox: React.FC = () => {
             <ActivityBar layoutMode="horizontal" />
           )}
 
-          {/* Clean Single-Title Header with Drag Grip strictly matching GPUI render_dock_pane header */}
-          <div className="h-8 px-2.5 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between text-xs select-none shrink-0">
-            {/* View Title + Drag Grip: pure drag & drop */}
-            <div
-              onMouseDown={(e) => {
-                if (e.button === 0) {
-                  e.stopPropagation();
-                  workbenchLayoutStore.startViewDrag(activeViewId, 'primary_sidebar', e.clientX, e.clientY);
-                }
-              }}
-              className="flex items-center gap-1.5 min-w-0 cursor-grab active:cursor-grabbing hover:text-sky-600 transition-colors group"
-              title="按住拖拽可将该视图自由停靠到底部或右侧侧边栏"
-            >
-              <GripVertical className="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-500 shrink-0" />
-              <ActiveIcon className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-800 truncate">
-                {activeMeta.title}
-              </span>
-            </div>
-
-            {/* Header Right: Only close button, zero redundant dock buttons */}
-            <div className="flex items-center shrink-0">
-              <button
-                onClick={() => workbenchLayoutStore.togglePrimarySidebar(false)}
-                className="p-1 rounded hover:bg-slate-200/80 text-slate-400 hover:text-slate-800 transition-colors cursor-pointer"
-                title={t('menu.view.primary_sidebar', 'Hide Primary SideBar (⌘B)')}
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Main View Content */}
-          <div className="flex-1 overflow-auto relative bg-white">
-            {renderViewContent(activeViewId)}
+          {/* Recursive BSP DockNode Tree Renderer */}
+          <div className="flex-1 overflow-hidden relative">
+            <DockNodeRenderer node={root} slot="primary_sidebar" />
           </div>
 
           {/* Horizontal Activity Bar when docked at Bottom */}

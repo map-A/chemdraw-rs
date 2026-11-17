@@ -7,22 +7,38 @@ import {
   FileText,
   SlidersHorizontal,
   Puzzle,
+  Atom,
 } from 'lucide-react';
 import { ExplorerPanel } from '../components/panels/ExplorerPanel';
 import { SearchPanel } from '../components/panels/SearchPanel';
 import { TerminalPanel } from '../components/panels/TerminalPanel';
 import { ProblemsPanel } from '../components/panels/ProblemsPanel';
 import { OutputPanel } from '../components/panels/OutputPanel';
+import { InfiniteCanvas } from '../canvas/InfiniteCanvas';
 import { featureRegistry } from '../plugin/featureRegistry';
+import { documentStore } from './documentStore';
 import { t } from '../i18n';
 
 export interface ViewMeta {
   id: string;
   title: string;
   icon: React.ComponentType<{ className?: string }>;
+  isDocument?: boolean;
 }
 
 export function getViewMeta(viewId: string): ViewMeta {
+  if (viewId.startsWith('doc_')) {
+    const docId = viewId.replace('doc_', '');
+    const doc = documentStore.getDocument(docId);
+    const title = doc ? `${doc.fileName}${doc.isDirty ? '*' : ''}` : `Document ${docId}`;
+    return {
+      id: viewId,
+      title,
+      icon: Atom,
+      isDocument: true,
+    };
+  }
+
   switch (viewId) {
     case 'explorer':
       return {
@@ -70,6 +86,15 @@ export function getViewMeta(viewId: string): ViewMeta {
 }
 
 export function renderViewContent(viewId: string): React.ReactNode {
+  if (viewId.startsWith('doc_')) {
+    const docId = viewId.replace('doc_', '');
+    return (
+      <div className="size-full overflow-hidden bg-white">
+        <InfiniteCanvas docId={docId} />
+      </div>
+    );
+  }
+
   switch (viewId) {
     case 'explorer':
       return <ExplorerPanel />;

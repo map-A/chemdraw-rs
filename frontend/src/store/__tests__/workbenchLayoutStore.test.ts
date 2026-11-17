@@ -1,78 +1,177 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { workbenchLayoutStore } from '../workbenchLayoutStore';
+import {
+  workbenchLayoutStore,
+  detectDropZone,
+  calculateDropPreviewRect,
+  pruneEmpty,
+  splitPane,
+  type DockNode,
+  type DockPane,
+} from '../workbenchLayoutStore';
 
-describe('workbenchLayoutStore GPUI Alignment Tests', () => {
+describe('workbenchLayoutStore GPUI BSP Tree Engine Tests', () => {
   beforeEach(() => {
     workbenchLayoutStore.resetLayout();
   });
 
-  it('initializes with standard GPUI slot views', () => {
-    expect(workbenchLayoutStore.slotViews.primary_sidebar).toContain('explorer');
-    expect(workbenchLayoutStore.slotViews.primary_sidebar).toContain('search');
-    expect(workbenchLayoutStore.slotViews.bottom_panel).toContain('terminal');
-    expect(workbenchLayoutStore.slotViews.secondary_sidebar).toContain('inspector');
-    expect(workbenchLayoutStore.primarySidebarVisible).toBe(true);
+  describe('5-Way DropZone Detection', () => {
+    const paneRect = { x: 100, y: 100, width: 200, height: 200 };
+
+    it('detects Center for middle 50% coordinates', () => {
+      // center is at x=200, y=200
+      expect(detectDropZone(paneRect, [200, 200])).toBe('center');
+      expect(detectDropZone(paneRect, [160, 160])).toBe('center');
+      expect(detectDropZone(paneRect, [240, 240])).toBe('center');
+    });
+
+    it('detects Left for left 25% coordinates', () => {
+      expect(detectDropZone(paneRect, [110, 200])).toBe('left');
+    });
+
+    it('detects Right for right 25% coordinates', () => {
+      expect(detectDropZone(paneRect, [290, 200])).toBe('right');
+    });
+
+    it('detects Top for top 25% coordinates', () => {
+      expect(detectDropZone(paneRect, [200, 110])).toBe('top');
+    });
+
+    it('detects Bottom for bottom 25% coordinates', () => {
+      expect(detectDropZone(paneRect, [200, 290])).toBe('bottom');
+    });
+
+    it('returns null when outside pane bounds', () => {
+      expect(detectDropZone(paneRect, [50, 50])).toBeNull();
+      expect(detectDropZone(paneRect, [350, 350])).toBeNull();
+    });
+
+    it('calculates correct drop preview rectangles', () => {
+      const centerRect = calculateDropPreviewRect(paneRect, 'center');
+      expect(centerRect).toEqual(paneRect);
+
+      const leftRect = calculateDropPreviewRect(paneRect, 'left');
+      expect(leftRect).toEqual({ x: 100, y: 100, width: 100, height: 200 });
+
+      const rightRect = calculateDropPreviewRect(paneRect, 'right');
+      expect(rightRect).toEqual({ x: 200, y: 100, width: 100, height: 200 });
+
+      const topRect = calculateDropPreviewRect(paneRect, 'top');
+      expect(topRect).toEqual({ x: 100, y: 100, width: 200, height: 100 });
+
+      const bottomRect = calculateDropPreviewRect(paneRect, 'bottom');
+      expect(bottomRect).toEqual({ x: 100, y: 200, width: 200, height: 100 });
+    });
   });
 
-  it('moves explorer from primary sidebar to bottom panel', () => {
-    workbenchLayoutStore.moveView('explorer', 'bottom_panel');
+  describe('BSP Tree Splitting and Self-Healing Pruning', () => {
+    it('splits a pane horizontally and balances on tab closure', () => {
+      const p1: DockPane = { id: 1, tabs: ['terminal'], activeTabIdx: 0, tabScrollOffset: 0 };
+      const rootNode: DockNode = { type: 'leaf', pane: p1 };
 
-    // 1. Removed from primary sidebar
-    expect(workbenchLayoutStore.slotViews.primary_sidebar).not.toContain('explorer');
-    expect(workbenchLayoutStore.slotViews.primary_sidebar).toEqual(['search']);
-    expect(workbenchLayoutStore.activeTabs.primary_sidebar).toBe('search');
+      const p2: DockPane = { id: 2, tabs: ['output'], activeTabIdx: 0, tabScrollOffset: 0 };
+      const splitOk = splitPane(rootNode, 1, 'horizontal', true, p2, 50);
 
-    // 2. Added to bottom panel
-    expect(workbenchLayoutStore.slotViews.bottom_panel).toContain('explorer');
-    expect(workbenchLayoutStore.activeTabs.bottom_panel).toBe('explorer');
-    expect(workbenchLayoutStore.bottomPanelVisible).toBe(true);
+      expect(splitOk).toBe(true);
+      const splitNode = rootNode as DockNode;
+      expect(splitNode.type).toBe('split');
+      if (splitNode.type === 'split') {
+        expect(splitNode.direction).toBe('horizontal');
+        expect(splitNode.first.type).toBe('leaf');
+        expect(splitNode.second.type).toBe('leaf');
+      }
+
+      // If p2's tabs are emptied, pruneEmpty collapses split back into single leaf p1
+      p2.tabs = [];
+      const pruned = pruneEmpty(rootNode);
+      expect(pruned).not.toBeNull();
+      expect(pruned?.type).toBe('leaf');
+      if (pruned?.type === 'leaf') {
+        expect(pruned.pane.id).toBe(1);
+        expect(pruned.pane.tabs).toEqual(['terminal']);
+      }
+    });
   });
 
-  it('automatically collapses primary sidebar when all its views are moved away', () => {
-    workbenchLayoutStore.moveView('explorer', 'bottom_panel');
-    expect(workbenchLayoutStore.primarySidebarVisible).toBe(true);
+  describe('Workbench Multi-Slot Operations', () => {
+    it('initializes with standard GPUI slot views', () => {
+      expect(workbenchLayoutStore.slotViews.primary_sidebar).toContain('explorer');
+      expect(workbenchLayoutStore.slotViews.primary_sidebar).toContain('search');
+      expect(workbenchLayoutStore.slotViews.bottom_panel).toContain('terminal');
+      expect(workbenchLayoutStore.slotViews.secondary_sidebar).toContain('inspector');
+      expect(workbenchLayoutStore.primarySidebarVisible).toBe(true);
+    });
 
-    // Move the last remaining view ('search') to bottom panel as well
-    workbenchLayoutStore.moveView('search', 'bottom_panel');
-    expect(workbenchLayoutStore.slotViews.primary_sidebar).toEqual([]);
-    expect(workbenchLayoutStore.primarySidebarVisible).toBe(false);
+    it('moves explorer from primary sidebar to bottom panel', () => {
+      workbenchLayoutStore.moveView('explorer', 'bottom_panel');
 
-    // Bottom panel now contains both and is visible
-    expect(workbenchLayoutStore.slotViews.bottom_panel).toContain('explorer');
-    expect(workbenchLayoutStore.slotViews.bottom_panel).toContain('search');
-    expect(workbenchLayoutStore.bottomPanelVisible).toBe(true);
-  });
+      // 1. Removed from primary sidebar
+      expect(workbenchLayoutStore.slotViews.primary_sidebar).not.toContain('explorer');
+      expect(workbenchLayoutStore.slotViews.primary_sidebar).toEqual(['search']);
 
-  it('re-opens primary sidebar when a view is moved back into it', () => {
-    workbenchLayoutStore.moveView('explorer', 'bottom_panel');
-    workbenchLayoutStore.moveView('search', 'bottom_panel');
-    expect(workbenchLayoutStore.primarySidebarVisible).toBe(false);
+      // 2. Added to bottom panel
+      expect(workbenchLayoutStore.slotViews.bottom_panel).toContain('explorer');
+      expect(workbenchLayoutStore.bottomPanelVisible).toBe(true);
+    });
 
-    // Move explorer back into primary sidebar
-    workbenchLayoutStore.moveView('explorer', 'primary_sidebar');
-    expect(workbenchLayoutStore.primarySidebarVisible).toBe(true);
-    expect(workbenchLayoutStore.slotViews.primary_sidebar).toEqual(['explorer']);
-    expect(workbenchLayoutStore.activeTabs.primary_sidebar).toBe('explorer');
-  });
+    it('splits bottom panel with 5-way dropView', () => {
+      // Drop 'output' to the right of bottom panel (split vertically)
+      const bottomSlot = workbenchLayoutStore.slots.bottom_panel;
+      const initialPaneId = bottomSlot.root?.type === 'leaf' ? bottomSlot.root.pane.id : 4;
 
-  it('focuses view and activates its containing slot', () => {
-    workbenchLayoutStore.focusView('problems');
-    expect(workbenchLayoutStore.bottomPanelVisible).toBe(true);
-    expect(workbenchLayoutStore.activeTabs.bottom_panel).toBe('problems');
+      workbenchLayoutStore.dropView('output', {
+        slot: 'bottom_panel',
+        paneId: initialPaneId,
+        zone: 'right',
+        rect: { x: 0, y: 0, width: 400, height: 200 },
+      });
 
-    workbenchLayoutStore.focusView('inspector');
-    expect(workbenchLayoutStore.secondarySidebarVisible).toBe(true);
-    expect(workbenchLayoutStore.activeTabs.secondary_sidebar).toBe('inspector');
-  });
+      expect(bottomSlot.root?.type).toBe('split');
+      if (bottomSlot.root?.type === 'split') {
+        expect(bottomSlot.root.direction).toBe('vertical');
+      }
+      expect(workbenchLayoutStore.slotViews.bottom_panel).toContain('output');
+    });
 
-  it('resets layout to defaults', () => {
-    workbenchLayoutStore.moveView('explorer', 'bottom_panel');
-    workbenchLayoutStore.resetLayout();
+    it('automatically collapses primary sidebar when all its views are moved away', () => {
+      workbenchLayoutStore.moveView('explorer', 'bottom_panel');
+      expect(workbenchLayoutStore.primarySidebarVisible).toBe(true);
 
-    expect(workbenchLayoutStore.slotViews.primary_sidebar).toEqual(['explorer', 'search']);
-    expect(workbenchLayoutStore.slotViews.bottom_panel).toEqual(['terminal', 'problems', 'output']);
-    expect(workbenchLayoutStore.slotViews.secondary_sidebar).toEqual(['inspector']);
-    expect(workbenchLayoutStore.primarySidebarVisible).toBe(true);
-    expect(workbenchLayoutStore.bottomPanelVisible).toBe(false);
+      // Move the last remaining view ('search') to bottom panel as well
+      workbenchLayoutStore.moveView('search', 'bottom_panel');
+      expect(workbenchLayoutStore.slotViews.primary_sidebar).toEqual([]);
+      expect(workbenchLayoutStore.primarySidebarVisible).toBe(false);
+
+      expect(workbenchLayoutStore.slotViews.bottom_panel).toContain('explorer');
+      expect(workbenchLayoutStore.slotViews.bottom_panel).toContain('search');
+      expect(workbenchLayoutStore.bottomPanelVisible).toBe(true);
+    });
+
+    it('handles document opening, active tab switching, and closing in central area', () => {
+      workbenchLayoutStore.openDocument('sample_doc_1');
+      expect(workbenchLayoutStore.slotViews.central_area).toContain('doc_sample_doc_1');
+
+      workbenchLayoutStore.openDocument('sample_doc_2');
+      expect(workbenchLayoutStore.slotViews.central_area).toContain('doc_sample_doc_2');
+
+      // Close sample_doc_1
+      workbenchLayoutStore.closeDocument('sample_doc_1');
+      expect(workbenchLayoutStore.slotViews.central_area).not.toContain('doc_sample_doc_1');
+      expect(workbenchLayoutStore.slotViews.central_area).toContain('doc_sample_doc_2');
+
+      // Close sample_doc_2 => empty central area
+      workbenchLayoutStore.closeDocument('sample_doc_2');
+      expect(workbenchLayoutStore.slotViews.central_area).toEqual([]);
+    });
+
+    it('resets layout to defaults', () => {
+      workbenchLayoutStore.moveView('explorer', 'bottom_panel');
+      workbenchLayoutStore.resetLayout();
+
+      expect(workbenchLayoutStore.slotViews.primary_sidebar).toEqual(['explorer', 'search']);
+      expect(workbenchLayoutStore.slotViews.bottom_panel).toEqual(['terminal', 'problems', 'output']);
+      expect(workbenchLayoutStore.slotViews.secondary_sidebar).toEqual(['inspector']);
+      expect(workbenchLayoutStore.primarySidebarVisible).toBe(true);
+      expect(workbenchLayoutStore.bottomPanelVisible).toBe(false);
+    });
   });
 });

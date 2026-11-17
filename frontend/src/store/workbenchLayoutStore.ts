@@ -2,49 +2,355 @@ import { useState, useEffect } from 'react';
 import { syncMenuChecked } from '../api';
 import { toolboxStore } from './toolboxStore';
 
-export type DockSlot = 'primary_sidebar' | 'bottom_panel' | 'secondary_sidebar' | 'central_area';
+export type DockSlot = 'primary_sidebar' | 'central_area' | 'secondary_sidebar' | 'bottom_panel';
+export type SplitDirection = 'horizontal' | 'vertical';
+export type DropZone = 'center' | 'left' | 'right' | 'top' | 'bottom';
+
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface DockPane {
+  id: number;
+  tabs: string[];
+  activeTabIdx: number;
+  tabScrollOffset: number;
+}
+
+export type DockNode =
+  | {
+      type: 'leaf';
+      pane: DockPane;
+    }
+  | {
+      type: 'split';
+      id: number;
+      direction: SplitDirection;
+      ratio: number; // 0.05 .. 0.95
+      first: DockNode;
+      second: DockNode;
+    };
+
+export interface SlotLayout {
+  root: DockNode | null;
+  open: boolean;
+  size: number;
+  minSize: number;
+}
+
+export interface DropTargetInfo {
+  slot: DockSlot;
+  paneId: number;
+  zone: DropZone;
+  rect: Rect;
+  insertIndex?: number;
+}
 
 export interface ViewDragSession {
   viewId: string;
   sourceSlot: DockSlot;
+  sourcePaneId?: number;
   currentMousePos: { x: number; y: number };
-  targetSlot: DockSlot | null;
+  target: DropTargetInfo | null;
+}
+
+export const SASH_THICKNESS = 3;
+
+/**
+ * 5-Way DropZone Detection (Direct port of chemdraw-gpui/src/layout/geometry.rs)
+ */
+export function detectDropZone(paneRect: Rect, mousePos: [number, number]): DropZone | null {
+  const [mx, my] = mousePos;
+  if (
+    mx < paneRect.x ||
+    mx > paneRect.x + paneRect.width ||
+    my < paneRect.y ||
+    my > paneRect.y + paneRect.height
+  ) {
+    return null;
+  }
+
+  if (paneRect.width <= 0 || paneRect.height <= 0) {
+    return 'center';
+  }
+
+  const u = (mx - paneRect.x) / paneRect.width;
+  const v = (my - paneRect.y) / paneRect.height;
+
+  // Middle 50% core zone => add as tab
+  if (u >= 0.25 && u <= 0.75 && v >= 0.25 && v <= 0.75) {
+    return 'center';
+  }
+
+  // Outer 25% edge => split towards nearest edge
+  const distLeft = u;
+  const distRight = 1.0 - u;
+  const distTop = v;
+  const distBottom = 1.0 - v;
+  const minDist = Math.min(distLeft, distRight, distTop, distBottom);
+
+  if (Math.abs(minDist - distLeft) < 1e-5) return 'left';
+  if (Math.abs(minDist - distRight) < 1e-5) return 'right';
+  if (Math.abs(minDist - distTop) < 1e-5) return 'top';
+  return 'bottom';
+}
+
+/**
+ * Calculate drop preview highlight rectangle (Direct port of chemdraw-gpui)
+ */
+export function calculateDropPreviewRect(paneRect: Rect, zone: DropZone): Rect {
+  switch (zone) {
+    case 'center':
+      return paneRect;
+    case 'left':
+      return {
+        x: paneRect.x,
+        y: paneRect.y,
+        width: paneRect.width * 0.5,
+        height: paneRect.height,
+      };
+    case 'right':
+      return {
+        x: paneRect.x + paneRect.width * 0.5,
+        y: paneRect.y,
+        width: paneRect.width * 0.5,
+        height: paneRect.height,
+      };
+    case 'top':
+      return {
+        x: paneRect.x,
+        y: paneRect.y,
+        width: paneRect.width,
+        height: paneRect.height * 0.5,
+      };
+    case 'bottom':
+      return {
+        x: paneRect.x,
+        y: paneRect.y + paneRect.height * 0.5,
+        width: paneRect.width,
+        height: paneRect.height * 0.5,
+      };
+  }
+}
+
+/**
+ * Recursive hit testing on a DockNode to identify target pane and 5-way drop zone
+ */
+export function hitTestNode(
+  node: DockNode,
+  rect: Rect,
+  mouseX: number,
+  mouseY: number,
+  slot: DockSlot
+): DropTargetInfo | null {
+  const { x, y, width: w, height: h } = rect;
+
+  if (node.type === 'leaf') {
+    const zone = detectDropZone(rect, [mouseX, mouseY]) || 'center';
+    const previewRect = calculateDropPreviewRect(rect, zone);
+    return {
+      slot,
+      paneId: node.pane.id,
+      zone,
+      rect: previewRect,
+    };
+  }
+
+  const { direction, ratio, first, second } = node;
+  const r = Math.max(0.05, Math.min(0.95, ratio));
+  const sash = SASH_THICKNESS;
+
+  if (direction === 'vertical') {
+    const netW = Math.max(0, w - sash);
+    const w1 = Math.round(netW * r);
+    const w2 = Math.max(0, netW - w1);
+    if (mouseX <= x + w1 + sash * 0.5) {
+      return hitTestNode(first, { x, y, width: w1, height: h }, mouseX, mouseY, slot);
+    } else {
+      return hitTestNode(second, { x: x + w1 + sash, y, width: w2, height: h }, mouseX, mouseY, slot);
+    }
+  } else {
+    const netH = Math.max(0, h - sash);
+    const h1 = Math.round(netH * r);
+    const h2 = Math.max(0, netH - h1);
+    if (mouseY <= y + h1 + sash * 0.5) {
+      return hitTestNode(first, { x, y, width: w, height: h1 }, mouseX, mouseY, slot);
+    } else {
+      return hitTestNode(second, { x, y: y + h1 + sash, width: w, height: h2 }, mouseX, mouseY, slot);
+    }
+  }
+}
+
+// Tree helper functions
+export function findPane(node: DockNode | null, paneId: number): DockPane | null {
+  if (!node) return null;
+  if (node.type === 'leaf') {
+    return node.pane.id === paneId ? node.pane : null;
+  }
+  return findPane(node.first, paneId) || findPane(node.second, paneId);
+}
+
+export function findPaneWithView(node: DockNode | null, viewId: string): DockPane | null {
+  if (!node) return null;
+  if (node.type === 'leaf') {
+    return node.pane.tabs.includes(viewId) ? node.pane : null;
+  }
+  return findPaneWithView(node.first, viewId) || findPaneWithView(node.second, viewId);
+}
+
+export function forEachPane(node: DockNode | null, fn: (pane: DockPane) => void): void {
+  if (!node) return;
+  if (node.type === 'leaf') {
+    fn(node.pane);
+  } else {
+    forEachPane(node.first, fn);
+    forEachPane(node.second, fn);
+  }
+}
+
+export function collectAllViews(node: DockNode | null): string[] {
+  const views: string[] = [];
+  forEachPane(node, (pane) => {
+    views.push(...pane.tabs);
+  });
+  return views;
+}
+
+export function pruneEmpty(node: DockNode | null): DockNode | null {
+  if (!node) return null;
+  if (node.type === 'leaf') {
+    return node.pane.tabs.length === 0 ? null : node;
+  }
+  const p1 = pruneEmpty(node.first);
+  const p2 = pruneEmpty(node.second);
+
+  if (p1 && p2) {
+    return {
+      ...node,
+      first: p1,
+      second: p2,
+    };
+  }
+  if (p1) return p1;
+  if (p2) return p2;
+  return null;
+}
+
+export function splitPane(
+  node: DockNode,
+  targetPaneId: number,
+  direction: SplitDirection,
+  placeSecond: boolean,
+  newPane: DockPane,
+  splitId: number
+): boolean {
+  if (node.type === 'leaf') {
+    if (node.pane.id === targetPaneId) {
+      const oldPane = { ...node.pane };
+      const nodeA: DockNode = { type: 'leaf', pane: oldPane };
+      const nodeB: DockNode = { type: 'leaf', pane: newPane };
+      const [first, second] = placeSecond ? [nodeA, nodeB] : [nodeB, nodeA];
+
+      Object.assign(node, {
+        type: 'split',
+        id: splitId,
+        direction,
+        ratio: 0.5,
+        first,
+        second,
+      });
+      return true;
+    }
+    return false;
+  }
+
+  return (
+    splitPane(node.first, targetPaneId, direction, placeSecond, newPane, splitId) ||
+    splitPane(node.second, targetPaneId, direction, placeSecond, newPane, splitId)
+  );
+}
+
+export function removeViewFromNode(node: DockNode, viewId: string): boolean {
+  if (node.type === 'leaf') {
+    const idx = node.pane.tabs.indexOf(viewId);
+    if (idx !== -1) {
+      node.pane.tabs.splice(idx, 1);
+      if (node.pane.activeTabIdx >= node.pane.tabs.length && node.pane.tabs.length > 0) {
+        node.pane.activeTabIdx = node.pane.tabs.length - 1;
+      }
+      return true;
+    }
+    return false;
+  }
+  const r1 = removeViewFromNode(node.first, viewId);
+  const r2 = removeViewFromNode(node.second, viewId);
+  return r1 || r2;
+}
+
+export function updateSplitRatio(node: DockNode, splitId: number, ratio: number): boolean {
+  if (node.type === 'leaf') return false;
+  if (node.id === splitId) {
+    node.ratio = Math.max(0.05, Math.min(0.95, ratio));
+    return true;
+  }
+  return updateSplitRatio(node.first, splitId, ratio) || updateSplitRatio(node.second, splitId, ratio);
 }
 
 class WorkbenchLayoutManager {
   private listeners = new Set<() => void>();
+  private nextId = 100;
 
-  // Slot View Allocations directly modeled after GPUI PartGrid/SlotLayout
-  public slotViews: Record<DockSlot, string[]> = {
-    primary_sidebar: ['explorer', 'search'],
-    bottom_panel: ['terminal', 'problems', 'output'],
-    secondary_sidebar: ['inspector'],
-    central_area: [],
+  public slots: Record<DockSlot, SlotLayout> = {
+    primary_sidebar: {
+      root: {
+        type: 'leaf',
+        pane: { id: 1, tabs: ['explorer', 'search'], activeTabIdx: 0, tabScrollOffset: 0 },
+      },
+      open: true,
+      size: 260,
+      minSize: 180,
+    },
+    central_area: {
+      root: {
+        type: 'leaf',
+        pane: { id: 2, tabs: [], activeTabIdx: 0, tabScrollOffset: 0 },
+      },
+      open: true,
+      size: 600,
+      minSize: 200,
+    },
+    secondary_sidebar: {
+      root: {
+        type: 'leaf',
+        pane: { id: 3, tabs: ['inspector'], activeTabIdx: 0, tabScrollOffset: 0 },
+      },
+      open: false,
+      size: 280,
+      minSize: 180,
+    },
+    bottom_panel: {
+      root: {
+        type: 'leaf',
+        pane: { id: 4, tabs: ['terminal', 'problems', 'output'], activeTabIdx: 0, tabScrollOffset: 0 },
+      },
+      open: false,
+      size: 220,
+      minSize: 100,
+    },
   };
 
-  // Currently active tab within each slot
-  public activeTabs: Record<DockSlot, string> = {
-    primary_sidebar: 'explorer',
-    bottom_panel: 'terminal',
-    secondary_sidebar: 'inspector',
-    central_area: '',
-  };
-
-  // Dimensions and visibility
-  public primarySidebarVisible = true;
-  public primarySidebarWidth = 260;
-
-  public bottomPanelVisible = false;
-  public bottomPanelHeight = 220;
-
-  public secondarySidebarVisible = false;
-  public secondarySidebarWidth = 280;
-
-  // Active View Drag Session
   public activeViewDrag: ViewDragSession | null = null;
+  public activePaneId: number | null = 2; // Default central pane
 
   constructor() {
     this.loadState();
+  }
+
+  public allocateId(): number {
+    return this.nextId++;
   }
 
   public subscribe(listener: () => void): () => void {
@@ -60,14 +366,8 @@ class WorkbenchLayoutManager {
 
   private saveState() {
     try {
-      localStorage.setItem('chemdraw_layout_slot_views', JSON.stringify(this.slotViews));
-      localStorage.setItem('chemdraw_layout_active_tabs', JSON.stringify(this.activeTabs));
-      localStorage.setItem('chemdraw_layout_primary_visible', String(this.primarySidebarVisible));
-      localStorage.setItem('chemdraw_layout_primary_width', String(this.primarySidebarWidth));
-      localStorage.setItem('chemdraw_layout_bottom_visible', String(this.bottomPanelVisible));
-      localStorage.setItem('chemdraw_layout_bottom_height', String(this.bottomPanelHeight));
-      localStorage.setItem('chemdraw_layout_sec_visible', String(this.secondarySidebarVisible));
-      localStorage.setItem('chemdraw_layout_sec_width', String(this.secondarySidebarWidth));
+      localStorage.setItem('chemdraw_bsp_layout_tree', JSON.stringify(this.slots));
+      localStorage.setItem('chemdraw_bsp_next_id', String(this.nextId));
     } catch {
       // ignore
     }
@@ -75,240 +375,474 @@ class WorkbenchLayoutManager {
 
   private loadState() {
     try {
-      const svRaw = localStorage.getItem('chemdraw_layout_slot_views');
-      if (svRaw) {
-        const parsed = JSON.parse(svRaw);
+      const raw = localStorage.getItem('chemdraw_bsp_layout_tree');
+      if (raw) {
+        const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          for (const s of ['primary_sidebar', 'bottom_panel', 'secondary_sidebar'] as DockSlot[]) {
-            if (Array.isArray(parsed[s])) {
-              this.slotViews[s] = parsed[s];
+          for (const s of ['primary_sidebar', 'central_area', 'secondary_sidebar', 'bottom_panel'] as DockSlot[]) {
+            if (parsed[s]) {
+              this.slots[s] = parsed[s];
             }
           }
         }
       }
-
-      const atRaw = localStorage.getItem('chemdraw_layout_active_tabs');
-      if (atRaw) {
-        const parsed = JSON.parse(atRaw);
-        if (parsed && typeof parsed === 'object') {
-          this.activeTabs = { ...this.activeTabs, ...parsed };
-        }
-      }
-
-      const pVis = localStorage.getItem('chemdraw_layout_primary_visible');
-      if (pVis !== null) this.primarySidebarVisible = pVis === 'true';
-
-      const pW = localStorage.getItem('chemdraw_layout_primary_width');
-      if (pW) this.primarySidebarWidth = Math.max(180, Math.min(parseInt(pW, 10) || 260, 600));
-
-      const bVis = localStorage.getItem('chemdraw_layout_bottom_visible');
-      if (bVis !== null) this.bottomPanelVisible = bVis === 'true';
-
-      const bH = localStorage.getItem('chemdraw_layout_bottom_height');
-      if (bH) this.bottomPanelHeight = Math.max(100, Math.min(parseInt(bH, 10) || 220, 800));
-
-      const sVis = localStorage.getItem('chemdraw_layout_sec_visible');
-      if (sVis !== null) this.secondarySidebarVisible = sVis === 'true';
-
-      const sW = localStorage.getItem('chemdraw_layout_sec_width');
-      if (sW) this.secondarySidebarWidth = Math.max(180, Math.min(parseInt(sW, 10) || 280, 600));
+      const nid = localStorage.getItem('chemdraw_bsp_next_id');
+      if (nid) this.nextId = Math.max(100, parseInt(nid, 10) || 100);
     } catch {
       // ignore
     }
   }
 
   // Find which slot currently holds the view
-  public findViewSlot(viewId: string): DockSlot | null {
-    for (const [slot, list] of Object.entries(this.slotViews)) {
-      if (list.includes(viewId)) {
-        return slot as DockSlot;
+  public findSlotForView(viewId: string): DockSlot | null {
+    for (const s of ['primary_sidebar', 'central_area', 'secondary_sidebar', 'bottom_panel'] as DockSlot[]) {
+      if (collectAllViews(this.slots[s].root).includes(viewId)) {
+        return s;
       }
     }
     return null;
   }
 
-  // Focus a view by viewId: activates it and opens its slot
+  public findPaneWithView(viewId: string): DockPane | null {
+    for (const s of ['primary_sidebar', 'central_area', 'secondary_sidebar', 'bottom_panel'] as DockSlot[]) {
+      const pane = findPaneWithView(this.slots[s].root, viewId);
+      if (pane) return pane;
+    }
+    return null;
+  }
+
+  // Removes a view from anywhere in the tree and auto-prunes
+  public removeViewEverywhere(viewId: string): boolean {
+    let changed = false;
+    for (const s of ['primary_sidebar', 'central_area', 'secondary_sidebar', 'bottom_panel'] as DockSlot[]) {
+      const slot = this.slots[s];
+      if (slot.root && removeViewFromNode(slot.root, viewId)) {
+        changed = true;
+        slot.root = pruneEmpty(slot.root);
+        if (slot.root === null) {
+          if (s === 'primary_sidebar') {
+            slot.open = false;
+            toolboxStore.sidebarVisible = false;
+            syncMenuChecked('toggle_sidebar', false);
+          } else if (s === 'bottom_panel') {
+            slot.open = false;
+            toolboxStore.bottomPanelVisible = false;
+            syncMenuChecked('toggle_bottom_panel', false);
+          } else if (s === 'secondary_sidebar') {
+            slot.open = false;
+            toolboxStore.secondarySidebarVisible = false;
+            syncMenuChecked('toggle_inspector', false);
+          }
+        }
+      }
+    }
+    if (changed) {
+      this.saveState();
+      this.notify();
+    }
+    return changed;
+  }
+
+  // 5-way Drop View into target slot and target pane
+  public dropView(viewId: string, target: DropTargetInfo) {
+    this.removeViewEverywhere(viewId);
+
+    const targetSlot = target.slot;
+    const targetPaneId = target.paneId;
+    const zone = target.zone;
+    const slot = this.slots[targetSlot];
+
+    slot.open = true;
+    if (targetSlot === 'primary_sidebar') {
+      toolboxStore.sidebarVisible = true;
+      syncMenuChecked('toggle_sidebar', true);
+    } else if (targetSlot === 'bottom_panel') {
+      toolboxStore.bottomPanelVisible = true;
+      syncMenuChecked('toggle_bottom_panel', true);
+    } else if (targetSlot === 'secondary_sidebar') {
+      toolboxStore.secondarySidebarVisible = true;
+      syncMenuChecked('toggle_inspector', true);
+    }
+
+    const newPaneId = this.allocateId();
+    const newSplitId = this.allocateId();
+
+    if (!slot.root) {
+      slot.root = {
+        type: 'leaf',
+        pane: {
+          id: newPaneId,
+          tabs: [viewId],
+          activeTabIdx: 0,
+          tabScrollOffset: 0,
+        },
+      };
+      this.activePaneId = newPaneId;
+    } else {
+      switch (zone) {
+        case 'center': {
+          let targetPane = findPane(slot.root, targetPaneId);
+          if (!targetPane) {
+            // Fallback to first pane
+            forEachPane(slot.root, (p) => {
+              if (!targetPane) targetPane = p;
+            });
+          }
+          if (targetPane) {
+            if (target.insertIndex !== undefined && target.insertIndex >= 0 && target.insertIndex <= targetPane.tabs.length) {
+              targetPane.tabs.splice(target.insertIndex, 0, viewId);
+              targetPane.activeTabIdx = target.insertIndex;
+            } else {
+              targetPane.tabs.push(viewId);
+              targetPane.activeTabIdx = targetPane.tabs.length - 1;
+            }
+            this.activePaneId = targetPane.id;
+          }
+          break;
+        }
+        case 'left': {
+          const newPane: DockPane = {
+            id: newPaneId,
+            tabs: [viewId],
+            activeTabIdx: 0,
+            tabScrollOffset: 0,
+          };
+          splitPane(slot.root, targetPaneId, 'vertical', false, newPane, newSplitId);
+          this.activePaneId = newPaneId;
+          break;
+        }
+        case 'right': {
+          const newPane: DockPane = {
+            id: newPaneId,
+            tabs: [viewId],
+            activeTabIdx: 0,
+            tabScrollOffset: 0,
+          };
+          splitPane(slot.root, targetPaneId, 'vertical', true, newPane, newSplitId);
+          this.activePaneId = newPaneId;
+          break;
+        }
+        case 'top': {
+          const newPane: DockPane = {
+            id: newPaneId,
+            tabs: [viewId],
+            activeTabIdx: 0,
+            tabScrollOffset: 0,
+          };
+          splitPane(slot.root, targetPaneId, 'horizontal', false, newPane, newSplitId);
+          this.activePaneId = newPaneId;
+          break;
+        }
+        case 'bottom': {
+          const newPane: DockPane = {
+            id: newPaneId,
+            tabs: [viewId],
+            activeTabIdx: 0,
+            tabScrollOffset: 0,
+          };
+          splitPane(slot.root, targetPaneId, 'horizontal', true, newPane, newSplitId);
+          this.activePaneId = newPaneId;
+          break;
+        }
+      }
+    }
+
+    this.saveState();
+    this.notify();
+  }
+
+  // Simplified moveView for compatibility (equivalent to dropping in center)
+  public moveView(viewId: string, targetSlot: DockSlot) {
+    const slot = this.slots[targetSlot];
+    let targetPaneId = 0;
+    if (slot.root) {
+      forEachPane(slot.root, (p) => {
+        if (!targetPaneId) targetPaneId = p.id;
+      });
+    }
+    this.dropView(viewId, {
+      slot: targetSlot,
+      paneId: targetPaneId,
+      zone: 'center',
+      rect: { x: 0, y: 0, width: 0, height: 0 },
+    });
+  }
+
+  public setActiveTab(slot: DockSlot, viewId: string) {
+    const s = this.slots[slot];
+    if (!s.root) return;
+
+    forEachPane(s.root, (pane) => {
+      const idx = pane.tabs.indexOf(viewId);
+      if (idx !== -1) {
+        pane.activeTabIdx = idx;
+        this.activePaneId = pane.id;
+      }
+    });
+
+    s.open = true;
+    if (slot === 'primary_sidebar') {
+      toolboxStore.sidebarVisible = true;
+      syncMenuChecked('toggle_sidebar', true);
+    } else if (slot === 'bottom_panel') {
+      toolboxStore.bottomPanelVisible = true;
+      syncMenuChecked('toggle_bottom_panel', true);
+    } else if (slot === 'secondary_sidebar') {
+      toolboxStore.secondarySidebarVisible = true;
+      syncMenuChecked('toggle_inspector', true);
+    }
+
+    this.saveState();
+    this.notify();
+  }
+
+  public setPaneActiveTab(paneId: number, tabIdx: number) {
+    for (const s of ['primary_sidebar', 'central_area', 'secondary_sidebar', 'bottom_panel'] as DockSlot[]) {
+      const pane = findPane(this.slots[s].root, paneId);
+      if (pane) {
+        if (tabIdx >= 0 && tabIdx < pane.tabs.length) {
+          pane.activeTabIdx = tabIdx;
+          this.activePaneId = paneId;
+          this.saveState();
+          this.notify();
+          return;
+        }
+      }
+    }
+  }
+
+  public closeTab(paneId: number, viewId: string) {
+    this.removeViewEverywhere(viewId);
+  }
+
+  public setSplitRatio(splitId: number, ratio: number) {
+    for (const s of ['primary_sidebar', 'central_area', 'secondary_sidebar', 'bottom_panel'] as DockSlot[]) {
+      const slot = this.slots[s];
+      if (slot.root && updateSplitRatio(slot.root, splitId, ratio)) {
+        this.saveState();
+        this.notify();
+        return;
+      }
+    }
+  }
+
+  // Document Integration
+  public openDocument(docId: string) {
+    const viewId = `doc_${docId}`;
+    const curSlot = this.findSlotForView(viewId);
+    if (curSlot) {
+      this.setActiveTab(curSlot, viewId);
+      return;
+    }
+
+    const centerSlot = this.slots.central_area;
+    centerSlot.open = true;
+
+    let targetPane: DockPane | null = null;
+    if (this.activePaneId) {
+      targetPane = findPane(centerSlot.root, this.activePaneId);
+    }
+    if (!targetPane && centerSlot.root) {
+      forEachPane(centerSlot.root, (p) => {
+        if (!targetPane) targetPane = p;
+      });
+    }
+
+    if (!targetPane) {
+      const newPaneId = this.allocateId();
+      centerSlot.root = {
+        type: 'leaf',
+        pane: {
+          id: newPaneId,
+          tabs: [viewId],
+          activeTabIdx: 0,
+          tabScrollOffset: 0,
+        },
+      };
+      this.activePaneId = newPaneId;
+    } else {
+      targetPane.tabs.push(viewId);
+      targetPane.activeTabIdx = targetPane.tabs.length - 1;
+      this.activePaneId = targetPane.id;
+    }
+
+    this.saveState();
+    this.notify();
+  }
+
+  public closeDocument(docId: string) {
+    const viewId = `doc_${docId}`;
+    this.removeViewEverywhere(viewId);
+  }
+
   public focusView(viewId: string) {
-    const slot = this.findViewSlot(viewId);
+    const slot = this.findSlotForView(viewId);
     if (slot) {
       this.setActiveTab(slot, viewId);
     }
   }
 
-  // Move View between slots (e.g. move 'explorer' from 'primary_sidebar' to 'bottom_panel')
-  public moveView(viewId: string, targetSlot: DockSlot, targetIndex?: number) {
-    const curSlot = this.findViewSlot(viewId);
-    if (curSlot === targetSlot && targetIndex === undefined) return;
-
-    // 1. Remove from source slot
-    if (curSlot) {
-      this.slotViews[curSlot] = this.slotViews[curSlot].filter(id => id !== viewId);
-      // Auto-switch active tab in source slot
-      if (this.activeTabs[curSlot] === viewId) {
-        this.activeTabs[curSlot] = this.slotViews[curSlot][0] || '';
-      }
-      // If source slot is now empty, cleanly collapse it
-      if (this.slotViews[curSlot].length === 0) {
-        if (curSlot === 'primary_sidebar') {
-          this.primarySidebarVisible = false;
-          toolboxStore.sidebarVisible = false;
-          syncMenuChecked('toggle_sidebar', false);
-        } else if (curSlot === 'bottom_panel') {
-          this.bottomPanelVisible = false;
-          toolboxStore.bottomPanelVisible = false;
-          syncMenuChecked('toggle_bottom_panel', false);
-        } else if (curSlot === 'secondary_sidebar') {
-          this.secondarySidebarVisible = false;
-          toolboxStore.secondarySidebarVisible = false;
-          syncMenuChecked('toggle_inspector', false);
-        }
-      }
-    }
-
-    // 2. Add to target slot
-    if (!this.slotViews[targetSlot].includes(viewId)) {
-      if (targetIndex !== undefined && targetIndex >= 0 && targetIndex <= this.slotViews[targetSlot].length) {
-        this.slotViews[targetSlot].splice(targetIndex, 0, viewId);
-      } else {
-        this.slotViews[targetSlot].push(viewId);
-      }
-    }
-
-    // 3. Set active in target slot and ensure target slot is opened
-    this.activeTabs[targetSlot] = viewId;
-    if (targetSlot === 'primary_sidebar') {
-      this.primarySidebarVisible = true;
-      toolboxStore.sidebarVisible = true;
-      syncMenuChecked('toggle_sidebar', true);
-    } else if (targetSlot === 'bottom_panel') {
-      this.bottomPanelVisible = true;
-      toolboxStore.bottomPanelVisible = true;
-      syncMenuChecked('toggle_bottom_panel', true);
-    } else if (targetSlot === 'secondary_sidebar') {
-      this.secondarySidebarVisible = true;
-      toolboxStore.secondarySidebarVisible = true;
-      syncMenuChecked('toggle_inspector', true);
-    }
-
-    toolboxStore.notify();
-    this.saveState();
-    this.notify();
+  // Slot Visibility & Sizes
+  public get primarySidebarVisible(): boolean {
+    return this.slots.primary_sidebar.open && collectAllViews(this.slots.primary_sidebar.root).length > 0;
   }
 
-  public setActiveTab(slot: DockSlot, viewId: string) {
-    if (this.slotViews[slot]?.includes(viewId)) {
-      this.activeTabs[slot] = viewId;
-      if (slot === 'primary_sidebar') {
-        this.primarySidebarVisible = true;
-        toolboxStore.sidebarVisible = true;
-        syncMenuChecked('toggle_sidebar', true);
-      } else if (slot === 'bottom_panel') {
-        this.bottomPanelVisible = true;
-        toolboxStore.bottomPanelVisible = true;
-        syncMenuChecked('toggle_bottom_panel', true);
-      } else if (slot === 'secondary_sidebar') {
-        this.secondarySidebarVisible = true;
-        toolboxStore.secondarySidebarVisible = true;
-        syncMenuChecked('toggle_inspector', true);
-      }
-      toolboxStore.notify();
-      this.saveState();
-      this.notify();
-    }
+  public get primarySidebarWidth(): number {
+    return this.slots.primary_sidebar.size;
   }
 
   public togglePrimarySidebar(visible?: boolean) {
-    if (this.slotViews.primary_sidebar.length === 0) {
-      // Nothing to show in primary sidebar
-      this.primarySidebarVisible = false;
+    if (collectAllViews(this.slots.primary_sidebar.root).length === 0) {
+      this.slots.primary_sidebar.open = false;
       toolboxStore.sidebarVisible = false;
       syncMenuChecked('toggle_sidebar', false);
       this.notify();
       return;
     }
-    this.primarySidebarVisible = visible ?? !this.primarySidebarVisible;
-    syncMenuChecked('toggle_sidebar', this.primarySidebarVisible);
-    toolboxStore.sidebarVisible = this.primarySidebarVisible;
-    toolboxStore.notify();
+    this.slots.primary_sidebar.open = visible ?? !this.slots.primary_sidebar.open;
+    toolboxStore.sidebarVisible = this.slots.primary_sidebar.open;
+    syncMenuChecked('toggle_sidebar', this.slots.primary_sidebar.open);
     this.saveState();
     this.notify();
   }
 
   public setPrimarySidebarWidth(width: number) {
-    this.primarySidebarWidth = Math.max(180, Math.min(width, 600));
-    toolboxStore.sidebarWidth = this.primarySidebarWidth;
-    toolboxStore.notify();
+    this.slots.primary_sidebar.size = Math.max(180, Math.min(width, 600));
+    toolboxStore.sidebarWidth = this.slots.primary_sidebar.size;
     this.saveState();
     this.notify();
   }
 
+  public get bottomPanelVisible(): boolean {
+    return this.slots.bottom_panel.open && collectAllViews(this.slots.bottom_panel.root).length > 0;
+  }
+
+  public get bottomPanelHeight(): number {
+    return this.slots.bottom_panel.size;
+  }
+
   public toggleBottomPanel(visible?: boolean) {
-    if (this.slotViews.bottom_panel.length === 0) {
-      this.bottomPanelVisible = false;
+    if (collectAllViews(this.slots.bottom_panel.root).length === 0) {
+      this.slots.bottom_panel.open = false;
       toolboxStore.bottomPanelVisible = false;
       syncMenuChecked('toggle_bottom_panel', false);
       this.notify();
       return;
     }
-    this.bottomPanelVisible = visible ?? !this.bottomPanelVisible;
-    syncMenuChecked('toggle_bottom_panel', this.bottomPanelVisible);
-    toolboxStore.bottomPanelVisible = this.bottomPanelVisible;
-    toolboxStore.notify();
+    this.slots.bottom_panel.open = visible ?? !this.slots.bottom_panel.open;
+    toolboxStore.bottomPanelVisible = this.slots.bottom_panel.open;
+    syncMenuChecked('toggle_bottom_panel', this.slots.bottom_panel.open);
     this.saveState();
     this.notify();
   }
 
   public setBottomPanelHeight(height: number) {
-    this.bottomPanelHeight = Math.max(100, Math.min(height, 800));
-    toolboxStore.bottomPanelHeight = this.bottomPanelHeight;
-    toolboxStore.notify();
+    this.slots.bottom_panel.size = Math.max(100, Math.min(height, 800));
+    toolboxStore.bottomPanelHeight = this.slots.bottom_panel.size;
     this.saveState();
     this.notify();
   }
 
+  public get secondarySidebarVisible(): boolean {
+    return this.slots.secondary_sidebar.open && collectAllViews(this.slots.secondary_sidebar.root).length > 0;
+  }
+
+  public get secondarySidebarWidth(): number {
+    return this.slots.secondary_sidebar.size;
+  }
+
   public toggleSecondarySidebar(visible?: boolean) {
-    if (this.slotViews.secondary_sidebar.length === 0) {
-      this.secondarySidebarVisible = false;
+    if (collectAllViews(this.slots.secondary_sidebar.root).length === 0) {
+      this.slots.secondary_sidebar.open = false;
       toolboxStore.secondarySidebarVisible = false;
       syncMenuChecked('toggle_inspector', false);
       this.notify();
       return;
     }
-    this.secondarySidebarVisible = visible ?? !this.secondarySidebarVisible;
-    syncMenuChecked('toggle_inspector', this.secondarySidebarVisible);
-    toolboxStore.secondarySidebarVisible = this.secondarySidebarVisible;
-    toolboxStore.notify();
+    this.slots.secondary_sidebar.open = visible ?? !this.slots.secondary_sidebar.open;
+    toolboxStore.secondarySidebarVisible = this.slots.secondary_sidebar.open;
+    syncMenuChecked('toggle_inspector', this.slots.secondary_sidebar.open);
     this.saveState();
     this.notify();
   }
 
   public setSecondarySidebarWidth(width: number) {
-    this.secondarySidebarWidth = Math.max(180, Math.min(width, 600));
-    toolboxStore.secondarySidebarWidth = this.secondarySidebarWidth;
-    toolboxStore.notify();
+    this.slots.secondary_sidebar.size = Math.max(180, Math.min(width, 600));
+    toolboxStore.secondarySidebarWidth = this.slots.secondary_sidebar.size;
     this.saveState();
     this.notify();
   }
 
+  // Compatibility getters for slotViews and activeTabs
+  public get slotViews(): Record<DockSlot, string[]> {
+    return {
+      primary_sidebar: collectAllViews(this.slots.primary_sidebar.root),
+      central_area: collectAllViews(this.slots.central_area.root),
+      secondary_sidebar: collectAllViews(this.slots.secondary_sidebar.root),
+      bottom_panel: collectAllViews(this.slots.bottom_panel.root),
+    };
+  }
+
+  public get activeTabs(): Record<DockSlot, string> {
+    const getActive = (slot: DockSlot): string => {
+      const root = this.slots[slot].root;
+      if (!root) return '';
+      let active = '';
+      forEachPane(root, (p) => {
+        if (!active && p.tabs[p.activeTabIdx]) {
+          active = p.tabs[p.activeTabIdx];
+        }
+      });
+      return active;
+    };
+
+    return {
+      primary_sidebar: getActive('primary_sidebar'),
+      central_area: getActive('central_area'),
+      secondary_sidebar: getActive('secondary_sidebar'),
+      bottom_panel: getActive('bottom_panel'),
+    };
+  }
+
   public resetLayout() {
-    this.slotViews = {
-      primary_sidebar: ['explorer', 'search'],
-      bottom_panel: ['terminal', 'problems', 'output'],
-      secondary_sidebar: ['inspector'],
-      central_area: [],
+    this.slots = {
+      primary_sidebar: {
+        root: {
+          type: 'leaf',
+          pane: { id: 1, tabs: ['explorer', 'search'], activeTabIdx: 0, tabScrollOffset: 0 },
+        },
+        open: true,
+        size: 260,
+        minSize: 180,
+      },
+      central_area: {
+        root: {
+          type: 'leaf',
+          pane: { id: 2, tabs: [], activeTabIdx: 0, tabScrollOffset: 0 },
+        },
+        open: true,
+        size: 600,
+        minSize: 200,
+      },
+      secondary_sidebar: {
+        root: {
+          type: 'leaf',
+          pane: { id: 3, tabs: ['inspector'], activeTabIdx: 0, tabScrollOffset: 0 },
+        },
+        open: false,
+        size: 280,
+        minSize: 180,
+      },
+      bottom_panel: {
+        root: {
+          type: 'leaf',
+          pane: { id: 4, tabs: ['terminal', 'problems', 'output'], activeTabIdx: 0, tabScrollOffset: 0 },
+        },
+        open: false,
+        size: 220,
+        minSize: 100,
+      },
     };
-    this.activeTabs = {
-      primary_sidebar: 'explorer',
-      bottom_panel: 'terminal',
-      secondary_sidebar: 'inspector',
-      central_area: '',
-    };
-    this.primarySidebarVisible = true;
-    this.primarySidebarWidth = 260;
-    this.bottomPanelVisible = false;
-    this.bottomPanelHeight = 220;
-    this.secondarySidebarVisible = false;
-    this.secondarySidebarWidth = 280;
 
     toolboxStore.sidebarVisible = true;
     toolboxStore.sidebarWidth = 260;
@@ -322,49 +856,85 @@ class WorkbenchLayoutManager {
     this.notify();
   }
 
-  // Drag-and-drop session for moving view tabs across slots
-  public startViewDrag(viewId: string, sourceSlot: DockSlot, mouseX: number, mouseY: number) {
+  // Interactive 5-Way Drag & Drop Session
+  public startViewDrag(viewId: string, sourceSlot: DockSlot, mouseX: number, mouseY: number, sourcePaneId?: number) {
     this.activeViewDrag = {
       viewId,
       sourceSlot,
+      sourcePaneId,
       currentMousePos: { x: mouseX, y: mouseY },
-      targetSlot: null,
+      target: null,
     };
     this.notify();
 
     const handleMouseMove = (e: MouseEvent) => {
       if (!this.activeViewDrag) return;
 
-      const primaryEl = document.getElementById('layout-slot-primary');
-      const workbenchEl = document.getElementById('workbench-root');
-      const bottomEl = document.getElementById('layout-slot-bottom');
-      const secondaryEl = document.getElementById('layout-slot-secondary');
+      // Spatial hit test across active DOM panes
+      const paneElements = document.querySelectorAll<HTMLElement>('[data-dock-pane-id]');
+      let hitTarget: DropTargetInfo | null = null;
 
-      let target: DockSlot | null = null;
-      const isInside = (el: HTMLElement | null) => {
-        if (!el) return false;
+      for (let i = 0; i < paneElements.length; i++) {
+        const el = paneElements[i];
         const r = el.getBoundingClientRect();
-        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-      };
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+          const paneId = parseInt(el.getAttribute('data-dock-pane-id') || '0', 10);
+          const slot = (el.getAttribute('data-dock-slot') || 'central_area') as DockSlot;
+          const zone = detectDropZone(
+            { x: r.left, y: r.top, width: r.width, height: r.height },
+            [e.clientX, e.clientY]
+          ) || 'center';
+          const previewRect = calculateDropPreviewRect(
+            { x: r.left, y: r.top, width: r.width, height: r.height },
+            zone
+          );
+          hitTarget = {
+            slot,
+            paneId,
+            zone,
+            rect: previewRect,
+          };
+          break;
+        }
+      }
 
-      if (isInside(bottomEl)) {
-        target = 'bottom_panel';
-      } else if (isInside(primaryEl)) {
-        target = 'primary_sidebar';
-      } else if (isInside(secondaryEl)) {
-        target = 'secondary_sidebar';
-      } else if (isInside(workbenchEl)) {
-        // If inside central workbench column, check if mouse is in the bottom region
-        const r = workbenchEl!.getBoundingClientRect();
-        if (e.clientY >= r.bottom - 160 || e.clientY >= r.top + r.height * 0.7) {
-          target = 'bottom_panel';
+      // If outside existing panes, check outer slots (collapsed bottom panel, collapsed right sidebar)
+      if (!hitTarget) {
+        const bottomSlotEl = document.getElementById('layout-slot-bottom');
+        const secondarySlotEl = document.getElementById('layout-slot-secondary');
+        const workbenchEl = document.getElementById('workbench-root');
+
+        if (bottomSlotEl && isMouseInside(bottomSlotEl, e)) {
+          hitTarget = {
+            slot: 'bottom_panel',
+            paneId: 0,
+            zone: 'center',
+            rect: getElementRect(bottomSlotEl),
+          };
+        } else if (secondarySlotEl && isMouseInside(secondarySlotEl, e)) {
+          hitTarget = {
+            slot: 'secondary_sidebar',
+            paneId: 0,
+            zone: 'center',
+            rect: getElementRect(secondarySlotEl),
+          };
+        } else if (workbenchEl && isMouseInside(workbenchEl, e)) {
+          const wr = workbenchEl.getBoundingClientRect();
+          if (e.clientY >= wr.bottom - 160) {
+            hitTarget = {
+              slot: 'bottom_panel',
+              paneId: 0,
+              zone: 'center',
+              rect: { x: wr.left, y: wr.bottom - 220, width: wr.width, height: 220 },
+            };
+          }
         }
       }
 
       this.activeViewDrag = {
         ...this.activeViewDrag,
         currentMousePos: { x: e.clientX, y: e.clientY },
-        targetSlot: target,
+        target: hitTarget,
       };
       this.notify();
     };
@@ -373,8 +943,8 @@ class WorkbenchLayoutManager {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
 
-      if (this.activeViewDrag && this.activeViewDrag.targetSlot) {
-        this.moveView(this.activeViewDrag.viewId, this.activeViewDrag.targetSlot);
+      if (this.activeViewDrag && this.activeViewDrag.target) {
+        this.dropView(this.activeViewDrag.viewId, this.activeViewDrag.target);
       }
       this.activeViewDrag = null;
       this.notify();
@@ -385,10 +955,21 @@ class WorkbenchLayoutManager {
   }
 }
 
+function isMouseInside(el: HTMLElement, e: MouseEvent): boolean {
+  const r = el.getBoundingClientRect();
+  return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+}
+
+function getElementRect(el: HTMLElement): Rect {
+  const r = el.getBoundingClientRect();
+  return { x: r.left, y: r.top, width: r.width, height: r.height };
+}
+
 export const workbenchLayoutStore = new WorkbenchLayoutManager();
 
 export function useWorkbenchLayout() {
   const [state, setState] = useState(() => ({
+    slots: workbenchLayoutStore.slots,
     slotViews: workbenchLayoutStore.slotViews,
     activeTabs: workbenchLayoutStore.activeTabs,
     primarySidebarVisible: workbenchLayoutStore.primarySidebarVisible,
@@ -398,11 +979,13 @@ export function useWorkbenchLayout() {
     secondarySidebarVisible: workbenchLayoutStore.secondarySidebarVisible,
     secondarySidebarWidth: workbenchLayoutStore.secondarySidebarWidth,
     activeViewDrag: workbenchLayoutStore.activeViewDrag,
+    activePaneId: workbenchLayoutStore.activePaneId,
   }));
 
   useEffect(() => {
     return workbenchLayoutStore.subscribe(() => {
       setState({
+        slots: { ...workbenchLayoutStore.slots },
         slotViews: { ...workbenchLayoutStore.slotViews },
         activeTabs: { ...workbenchLayoutStore.activeTabs },
         primarySidebarVisible: workbenchLayoutStore.primarySidebarVisible,
@@ -412,6 +995,7 @@ export function useWorkbenchLayout() {
         secondarySidebarVisible: workbenchLayoutStore.secondarySidebarVisible,
         secondarySidebarWidth: workbenchLayoutStore.secondarySidebarWidth,
         activeViewDrag: workbenchLayoutStore.activeViewDrag,
+        activePaneId: workbenchLayoutStore.activePaneId,
       });
     });
   }, []);
