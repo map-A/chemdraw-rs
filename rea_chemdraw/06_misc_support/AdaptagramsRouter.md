@@ -1,0 +1,1002 @@
+# 类反汇编规范：`AdaptagramsRouter`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`ChemDrawBase/CoreChemistry`
+- **方法总数**：17
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `AdaptagramsRouter::~AdaptagramsRouter()` | 16 | Medium |
+| `AdaptagramsRouter::AdaptagramsRouter()` | 86 | Complex |
+| `AdaptagramsRouter::AdaptagramsRouter()` | 1 | Trivial/Inline |
+| `AdaptagramsRouter::DeclareBoundingBox(double, double, double, double)` | 69 | Complex |
+| `AdaptagramsRouter::ComputeNextID()` | 5 | Medium |
+| `AdaptagramsRouter::RemoveBoundingBox(unsigned int)` | 92 | Complex |
+| `AdaptagramsRouter::GetShapeRefFromID(unsigned int) const` | 19 | Medium |
+| `AdaptagramsRouter::ModifyBoundingBox(unsigned int, double, double, double, double)` | 112 | Complex |
+| `AdaptagramsRouter::PlacePinInBoundingBox(unsigned int, double, double, AdaptagramsRouter::PinDirection, AdaptagramsRouter::PinDirection&)` | 57 | Complex |
+| `AdaptagramsRouter::PlacePinInBoundingBox(unsigned int, double, double, AdaptagramsRouter::PinDirection)` | 8 | Medium |
+| `AdaptagramsRouter::DefineRoute(unsigned int, unsigned int, unsigned int, unsigned int)` | 97 | Complex |
+| `AdaptagramsRouter::UpdateRoutes()` | 17 | Medium |
+| `AdaptagramsRouter::RemoveRoute(unsigned int)` | 33 | Complex |
+| `AdaptagramsRouter::GetConnRefFromID(unsigned int) const` | 19 | Medium |
+| `AdaptagramsRouter::GetRoute(unsigned int)` | 216 | Complex |
+| `AdaptagramsRouter::SetBoundingBoxPadding(double)` | 2 | Trivial/Inline |
+| `AdaptagramsRouter::SetIdealNudgingDistance(double)` | 2 | Trivial/Inline |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `AdaptagramsRouter::GetRoute(unsigned int)`
+
+- **符号原名**：`__ZN17AdaptagramsRouter8GetRouteEj`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：216 行
+
+```asm
+000000000073081c	sub	sp, sp, #0xd0
+0000000000730820	stp	d9, d8, [sp, #0x60]
+0000000000730824	stp	x28, x27, [sp, #0x70]
+0000000000730828	stp	x26, x25, [sp, #0x80]
+000000000073082c	stp	x24, x23, [sp, #0x90]
+0000000000730830	stp	x22, x21, [sp, #0xa0]
+0000000000730834	stp	x20, x19, [sp, #0xb0]
+0000000000730838	stp	x29, x30, [sp, #0xc0]
+000000000073083c	add	x29, sp, #0xc0
+0000000000730840	stp	xzr, xzr, [x8]
+0000000000730844	str	xzr, [x8, #0x10]
+0000000000730848	ldr	x9, [x0, #0x8]!
+000000000073084c	cbz	x9, 0x730958
+0000000000730850	mov	x19, x8
+0000000000730854	mov	x8, x0
+0000000000730858	ldr	w10, [x9, #0x20]
+000000000073085c	add	x11, x9, #0x8
+0000000000730860	cmp	w10, w1
+0000000000730864	csel	x10, x11, x9, lo
+0000000000730868	csel	x8, x8, x9, lo
+000000000073086c	ldr	x9, [x10]
+0000000000730870	cbnz	x9, 0x730858
+0000000000730874	cmp	x8, x0
+0000000000730878	b.eq	0x730958
+000000000073087c	ldr	w9, [x8, #0x20]
+0000000000730880	cmp	w9, w1
+0000000000730884	b.hi	0x730958
+0000000000730888	ldr	x0, [x8, #0x28]
+000000000073088c	cbz	x0, 0x730958
+0000000000730890	bl	__ZN5Avoid7ConnRef12displayRouteEv
+0000000000730894	mov	x20, x0
+0000000000730898	adrp	x21, 680 ; 0x9d8000
+000000000073089c	add	x21, x21, #0x580
+00000000007308a0	add	x8, x21, #0x10
+00000000007308a4	str	x8, [sp, #0x8]
+00000000007308a8	ldr	w8, [x0, #0x8]
+00000000007308ac	str	w8, [sp, #0x10]
+00000000007308b0	add	x22, sp, #0x8
+00000000007308b4	add	x0, x22, #0x10
+00000000007308b8	stp	xzr, xzr, [sp, #0x20]
+00000000007308bc	str	xzr, [sp, #0x18]
+00000000007308c0	ldp	x1, x2, [x20, #0x10]
+00000000007308c4	sub	x8, x2, x1
+00000000007308c8	asr	x8, x8, #3
+00000000007308cc	mov	x9, #-0x5555555555555556
+00000000007308d0	movk	x9, #0xaaab
+00000000007308d4	mul	x3, x8, x9
+00000000007308d8	bl	__ZNSt3__16vectorIN5Avoid5PointENS_9allocatorIS2_EEE16__init_with_sizeB8ue170006IPS2_S7_EEvT_T0_m
+00000000007308dc	add	x0, x22, #0x28
+00000000007308e0	stp	xzr, xzr, [sp, #0x38]
+00000000007308e4	str	xzr, [sp, #0x30]
+00000000007308e8	ldp	x1, x2, [x20, #0x28]
+00000000007308ec	sub	x3, x2, x1
+00000000007308f0	bl	__ZNSt3__16vectorIcNS_9allocatorIcEEE16__init_with_sizeB8ue170006IPcS5_EEvT_T0_m
+00000000007308f4	add	x8, sp, #0x8
+00000000007308f8	add	x0, x8, #0x40
+00000000007308fc	stp	xzr, xzr, [sp, #0x50]
+0000000000730900	str	xzr, [sp, #0x48]
+0000000000730904	ldp	x1, x2, [x20, #0x40]
+0000000000730908	sub	x8, x2, x1
+000000000073090c	asr	x3, x8, #5
+0000000000730910	bl	__ZNSt3__16vectorINS_4pairImN5Avoid5PointEEENS_9allocatorIS4_EEE16__init_with_sizeB8ue170006IPS4_S9_EEvT_T0_m
+0000000000730914	add	x0, sp, #0x8
+0000000000730918	bl	__ZNK5Avoid7Polygon5emptyEv
+000000000073091c	tbz	w0, #0x0, 0x73097c
+0000000000730920	add	x8, x21, #0x10
+0000000000730924	str	x8, [sp, #0x8]
+0000000000730928	ldr	x0, [sp, #0x48]
+000000000073092c	cbz	x0, 0x730938
+0000000000730930	str	x0, [sp, #0x50]
+0000000000730934	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000730938	ldr	x0, [sp, #0x30]
+000000000073093c	cbz	x0, 0x730948
+0000000000730940	str	x0, [sp, #0x38]
+0000000000730944	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000730948	ldr	x0, [sp, #0x18]
+000000000073094c	cbz	x0, 0x730958
+0000000000730950	str	x0, [sp, #0x20]
+0000000000730954	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000730958	ldp	x29, x30, [sp, #0xc0]
+000000000073095c	ldp	x20, x19, [sp, #0xb0]
+0000000000730960	ldp	x22, x21, [sp, #0xa0]
+0000000000730964	ldp	x24, x23, [sp, #0x90]
+0000000000730968	ldp	x26, x25, [sp, #0x80]
+000000000073096c	ldp	x28, x27, [sp, #0x70]
+0000000000730970	ldp	d9, d8, [sp, #0x60]
+0000000000730974	add	sp, sp, #0xd0
+0000000000730978	ret
+000000000073097c	mov	x22, #0x0
+0000000000730980	add	x20, x19, #0x10
+0000000000730984	mov	w23, #0x18
+0000000000730988	mov	x24, #0x7ffffffffffffff8
+000000000073098c	mov	x25, #0x1fffffffffffffff
+0000000000730990	add	x0, sp, #0x8
+0000000000730994	bl	__ZNK5Avoid7Polygon4sizeEv
+0000000000730998	cmp	x22, x0
+000000000073099c	b.hs	0x730920
+00000000007309a0	ldr	x8, [sp, #0x18]
+00000000007309a4	madd	x26, x22, x23, x8
+00000000007309a8	ldp	x10, x8, [x19, #0x8]
+00000000007309ac	cmp	x10, x8
+00000000007309b0	b.eq	0x7309c8
+00000000007309b4	ldr	d0, [x26]
+00000000007309b8	str	d0, [x10], #0x8
+00000000007309bc	str	x10, [x19, #0x8]
+00000000007309c0	mov	x9, x10
+00000000007309c4	b	0x730a4c
+00000000007309c8	ldr	x0, [x19]
+00000000007309cc	sub	x8, x10, x0
+00000000007309d0	asr	x27, x8, #3
+00000000007309d4	add	x9, x27, #0x1
+00000000007309d8	lsr	x11, x9, #61
+00000000007309dc	cbnz	x11, 0x730b04
+00000000007309e0	asr	x11, x8, #2
+00000000007309e4	cmp	x11, x9
+00000000007309e8	csel	x9, x11, x9, hi
+00000000007309ec	cmp	x8, x24
+00000000007309f0	csel	x1, x9, x25, lo
+00000000007309f4	cbz	x1, 0x730a0c
+00000000007309f8	mov	x0, x20
+00000000007309fc	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorIdEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS5_m
+0000000000730a00	mov	x8, x0
+0000000000730a04	ldp	x0, x10, [x19]
+0000000000730a08	b	0x730a10
+0000000000730a0c	mov	x8, #0x0
+0000000000730a10	add	x11, x8, x27, lsl #3
+0000000000730a14	ldr	d0, [x26]
+0000000000730a18	mov	x9, x11
+0000000000730a1c	str	d0, [x9], #0x8
+0000000000730a20	cmp	x10, x0
+0000000000730a24	b.eq	0x730a34
+0000000000730a28	ldr	d0, [x10, #-0x8]!
+0000000000730a2c	str	d0, [x11, #-0x8]!
+0000000000730a30	b	0x730a20
+0000000000730a34	add	x8, x8, x1, lsl #3
+0000000000730a38	stp	x11, x9, [x19]
+0000000000730a3c	str	x8, [x19, #0x10]
+0000000000730a40	cbz	x0, 0x730a4c
+0000000000730a44	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000730a48	ldp	x9, x8, [x19, #0x8]
+0000000000730a4c	ldr	x10, [sp, #0x18]
+0000000000730a50	madd	x10, x22, x23, x10
+0000000000730a54	ldr	d0, [x10, #0x8]
+0000000000730a58	fneg	d8, d0
+0000000000730a5c	cmp	x9, x8
+0000000000730a60	b.hs	0x730a70
+0000000000730a64	str	d8, [x9], #0x8
+0000000000730a68	str	x9, [x19, #0x8]
+0000000000730a6c	b	0x730af0
+0000000000730a70	ldr	x0, [x19]
+0000000000730a74	sub	x10, x9, x0
+0000000000730a78	asr	x26, x10, #3
+0000000000730a7c	add	x10, x26, #0x1
+0000000000730a80	lsr	x11, x10, #61
+0000000000730a84	cbnz	x11, 0x730af8
+0000000000730a88	sub	x8, x8, x0
+0000000000730a8c	asr	x11, x8, #2
+0000000000730a90	cmp	x11, x10
+0000000000730a94	csel	x10, x11, x10, hi
+0000000000730a98	cmp	x8, x24
+0000000000730a9c	csel	x1, x10, x25, lo
+0000000000730aa0	cbz	x1, 0x730ab8
+0000000000730aa4	mov	x0, x20
+0000000000730aa8	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorIdEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS5_m
+0000000000730aac	mov	x8, x0
+0000000000730ab0	ldp	x0, x9, [x19]
+0000000000730ab4	b	0x730abc
+0000000000730ab8	mov	x8, #0x0
+0000000000730abc	add	x10, x8, x26, lsl #3
+0000000000730ac0	mov	x11, x10
+0000000000730ac4	str	d8, [x11], #0x8
+0000000000730ac8	cmp	x9, x0
+0000000000730acc	b.eq	0x730adc
+0000000000730ad0	ldr	d0, [x9, #-0x8]!
+0000000000730ad4	str	d0, [x10, #-0x8]!
+0000000000730ad8	b	0x730ac8
+0000000000730adc	add	x8, x8, x1, lsl #3
+0000000000730ae0	stp	x10, x11, [x19]
+0000000000730ae4	str	x8, [x19, #0x10]
+0000000000730ae8	cbz	x0, 0x730af0
+0000000000730aec	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000730af0	add	x22, x22, #0x1
+0000000000730af4	b	0x730990
+0000000000730af8	mov	x0, x19
+0000000000730afc	bl	__ZNKSt3__16vectorIdNS_9allocatorIdEEE20__throw_length_errorB8ue170006Ev
+0000000000730b00	b	0x730b0c
+0000000000730b04	mov	x0, x19
+0000000000730b08	bl	__ZNKSt3__16vectorIdNS_9allocatorIdEEE20__throw_length_errorB8ue170006Ev
+0000000000730b0c	brk	#0x1
+0000000000730b10	b	0x730b58
+0000000000730b14	mov	x20, x0
+0000000000730b18	ldr	x0, [sp, #0x30]
+0000000000730b1c	cbz	x0, 0x730b30
+0000000000730b20	str	x0, [sp, #0x38]
+0000000000730b24	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000730b28	b	0x730b30
+0000000000730b2c	mov	x20, x0
+0000000000730b30	ldr	x0, [sp, #0x18]
+0000000000730b34	cbz	x0, 0x730b64
+0000000000730b38	str	x0, [sp, #0x20]
+0000000000730b3c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000730b40	b	0x730b64
+0000000000730b44	mov	x20, x0
+0000000000730b48	b	0x730b64
+0000000000730b4c	b	0x730b58
+0000000000730b50	b	0x730b58
+0000000000730b54	b	0x730b58
+0000000000730b58	mov	x20, x0
+0000000000730b5c	add	x0, sp, #0x8
+0000000000730b60	bl	__ZN5Avoid7PolygonD1Ev
+0000000000730b64	ldr	x0, [x19]
+0000000000730b68	cbz	x0, 0x730b74
+0000000000730b6c	str	x0, [x19, #0x8]
+0000000000730b70	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000730b74	mov	x0, x20
+0000000000730b78	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `AdaptagramsRouter::ModifyBoundingBox(unsigned int, double, double, double, double)`
+
+- **符号原名**：`__ZN17AdaptagramsRouter17ModifyBoundingBoxEjdddd`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：112 行
+
+```asm
+0000000000730260	sub	sp, sp, #0xb0
+0000000000730264	stp	d11, d10, [sp, #0x70]
+0000000000730268	stp	d9, d8, [sp, #0x80]
+000000000073026c	stp	x20, x19, [sp, #0x90]
+0000000000730270	stp	x29, x30, [sp, #0xa0]
+0000000000730274	add	x29, sp, #0xa0
+0000000000730278	mov	x9, x0
+000000000073027c	ldr	x10, [x9, #0x20]!
+0000000000730280	cbz	x10, 0x7303e0
+0000000000730284	fmov	d10, d3
+0000000000730288	fmov	d9, d2
+000000000073028c	fmov	d11, d1
+0000000000730290	fmov	d8, d0
+0000000000730294	mov	x19, x0
+0000000000730298	mov	x8, x9
+000000000073029c	ldr	w11, [x10, #0x20]
+00000000007302a0	add	x12, x10, #0x8
+00000000007302a4	cmp	w11, w1
+00000000007302a8	csel	x11, x12, x10, lo
+00000000007302ac	csel	x8, x8, x10, lo
+00000000007302b0	ldr	x10, [x11]
+00000000007302b4	cbnz	x10, 0x73029c
+00000000007302b8	cmp	x8, x9
+00000000007302bc	b.eq	0x7303e0
+00000000007302c0	ldr	w9, [x8, #0x20]
+00000000007302c4	cmp	w9, w1
+00000000007302c8	b.hi	0x7303e0
+00000000007302cc	ldr	x20, [x8, #0x28]
+00000000007302d0	cbz	x20, 0x7303e0
+00000000007302d4	add	x0, sp, #0x18
+00000000007302d8	mov	w1, #0x4
+00000000007302dc	bl	__ZN5Avoid7PolygonC1Ei
+00000000007302e0	fneg	d11, d11
+00000000007302e4	mov	x0, sp
+00000000007302e8	fmov	d0, d8
+00000000007302ec	fmov	d1, d11
+00000000007302f0	bl	__ZN5Avoid5PointC1Edd
+00000000007302f4	ldr	x8, [sp, #0x28]
+00000000007302f8	ldr	q0, [sp]
+00000000007302fc	ldur	x9, [sp, #0xe]
+0000000000730300	stur	x9, [x8, #0xe]
+0000000000730304	str	q0, [x8]
+0000000000730308	mov	x0, sp
+000000000073030c	fmov	d0, d9
+0000000000730310	fmov	d1, d11
+0000000000730314	bl	__ZN5Avoid5PointC1Edd
+0000000000730318	ldr	x8, [sp, #0x28]
+000000000073031c	ldr	q0, [sp]
+0000000000730320	stur	q0, [x8, #0x18]
+0000000000730324	ldur	x9, [sp, #0xe]
+0000000000730328	stur	x9, [x8, #0x26]
+000000000073032c	fneg	d10, d10
+0000000000730330	mov	x0, sp
+0000000000730334	fmov	d0, d9
+0000000000730338	fmov	d1, d10
+000000000073033c	bl	__ZN5Avoid5PointC1Edd
+0000000000730340	ldr	x8, [sp, #0x28]
+0000000000730344	ldr	q0, [sp]
+0000000000730348	str	q0, [x8, #0x30]
+000000000073034c	ldur	x9, [sp, #0xe]
+0000000000730350	stur	x9, [x8, #0x3e]
+0000000000730354	mov	x0, sp
+0000000000730358	fmov	d0, d8
+000000000073035c	fmov	d1, d10
+0000000000730360	bl	__ZN5Avoid5PointC1Edd
+0000000000730364	ldr	x8, [sp, #0x28]
+0000000000730368	ldr	q0, [sp]
+000000000073036c	stur	q0, [x8, #0x48]
+0000000000730370	ldur	x9, [sp, #0xe]
+0000000000730374	stur	x9, [x8, #0x56]
+0000000000730378	add	x19, x19, #0x30
+000000000073037c	add	x2, sp, #0x18
+0000000000730380	mov	x0, x19
+0000000000730384	mov	x1, x20
+0000000000730388	mov	w3, #0x0
+000000000073038c	bl	__ZN5Avoid6Router9moveShapeEPNS_8ShapeRefERKNS_7PolygonEb
+0000000000730390	mov	x0, x19
+0000000000730394	bl	__ZN5Avoid6Router18processTransactionEv
+0000000000730398	adrp	x8, 680 ; 0x9d8000
+000000000073039c	add	x8, x8, #0x580
+00000000007303a0	add	x8, x8, #0x10
+00000000007303a4	str	x8, [sp, #0x18]
+00000000007303a8	ldr	x0, [sp, #0x58]
+00000000007303ac	cbz	x0, 0x7303b8
+00000000007303b0	str	x0, [sp, #0x60]
+00000000007303b4	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000007303b8	ldr	x0, [sp, #0x40]
+00000000007303bc	cbz	x0, 0x7303c8
+00000000007303c0	str	x0, [sp, #0x48]
+00000000007303c4	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000007303c8	ldr	x0, [sp, #0x28]
+00000000007303cc	cbz	x0, 0x7303d8
+00000000007303d0	str	x0, [sp, #0x30]
+00000000007303d4	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000007303d8	mov	w0, #0x1
+00000000007303dc	b	0x7303e4
+00000000007303e0	mov	w0, #0x0
+00000000007303e4	ldp	x29, x30, [sp, #0xa0]
+00000000007303e8	ldp	x20, x19, [sp, #0x90]
+00000000007303ec	ldp	d9, d8, [sp, #0x80]
+00000000007303f0	ldp	d11, d10, [sp, #0x70]
+00000000007303f4	add	sp, sp, #0xb0
+00000000007303f8	ret
+00000000007303fc	b	0x73040c
+0000000000730400	b	0x73040c
+0000000000730404	b	0x73040c
+0000000000730408	b	0x73040c
+000000000073040c	mov	x19, x0
+0000000000730410	add	x0, sp, #0x18
+0000000000730414	bl	__ZN5Avoid7PolygonD1Ev
+0000000000730418	mov	x0, x19
+000000000073041c	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `AdaptagramsRouter::DefineRoute(unsigned int, unsigned int, unsigned int, unsigned int)`
+
+- **符号原名**：`__ZN17AdaptagramsRouter11DefineRouteEjjjj`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：97 行
+
+```asm
+0000000000730584	sub	sp, sp, #0x60
+0000000000730588	stp	x26, x25, [sp, #0x10]
+000000000073058c	stp	x24, x23, [sp, #0x20]
+0000000000730590	stp	x22, x21, [sp, #0x30]
+0000000000730594	stp	x20, x19, [sp, #0x40]
+0000000000730598	stp	x29, x30, [sp, #0x50]
+000000000073059c	add	x29, sp, #0x50
+00000000007305a0	mov	x9, x0
+00000000007305a4	ldr	x10, [x9, #0x20]!
+00000000007305a8	ldr	w8, [x9, #0x388]
+00000000007305ac	add	w20, w8, #0x1
+00000000007305b0	str	w20, [x9, #0x388]
+00000000007305b4	cbz	x10, 0x73063c
+00000000007305b8	mov	x21, x4
+00000000007305bc	mov	x22, x2
+00000000007305c0	mov	x19, x0
+00000000007305c4	mov	x8, x9
+00000000007305c8	mov	x11, x9
+00000000007305cc	mov	x12, x10
+00000000007305d0	ldr	w13, [x12, #0x20]
+00000000007305d4	add	x14, x12, #0x8
+00000000007305d8	cmp	w13, w1
+00000000007305dc	csel	x13, x14, x12, lo
+00000000007305e0	csel	x11, x11, x12, lo
+00000000007305e4	ldr	x12, [x13]
+00000000007305e8	cbnz	x12, 0x7305d0
+00000000007305ec	cmp	x11, x9
+00000000007305f0	b.eq	0x730600
+00000000007305f4	ldr	w12, [x11, #0x20]
+00000000007305f8	cmp	w12, w1
+00000000007305fc	b.ls	0x730608
+0000000000730600	mov	x24, #0x0
+0000000000730604	b	0x73060c
+0000000000730608	ldr	x24, [x11, #0x28]
+000000000073060c	ldr	w11, [x10, #0x20]
+0000000000730610	add	x12, x10, #0x8
+0000000000730614	cmp	w11, w3
+0000000000730618	csel	x11, x12, x10, lo
+000000000073061c	csel	x8, x8, x10, lo
+0000000000730620	ldr	x10, [x11]
+0000000000730624	cbnz	x10, 0x73060c
+0000000000730628	cmp	x8, x9
+000000000073062c	b.eq	0x73063c
+0000000000730630	ldr	w9, [x8, #0x20]
+0000000000730634	cmp	w9, w3
+0000000000730638	b.ls	0x73065c
+000000000073063c	mov	w0, #0x0
+0000000000730640	ldp	x29, x30, [sp, #0x50]
+0000000000730644	ldp	x20, x19, [sp, #0x40]
+0000000000730648	ldp	x22, x21, [sp, #0x30]
+000000000073064c	ldp	x24, x23, [sp, #0x20]
+0000000000730650	ldp	x26, x25, [sp, #0x10]
+0000000000730654	add	sp, sp, #0x60
+0000000000730658	ret
+000000000073065c	mov	w0, #0x0
+0000000000730660	cbz	x24, 0x730640
+0000000000730664	ldr	x25, [x8, #0x28]
+0000000000730668	cbz	x25, 0x730640
+000000000073066c	mov	w0, #0x40
+0000000000730670	bl	0x889298 ; symbol stub for: __Znwm
+0000000000730674	mov	x23, x0
+0000000000730678	mov	x1, x24
+000000000073067c	mov	x2, x22
+0000000000730680	bl	__ZN5Avoid7ConnEndC1EPNS_8ShapeRefEj
+0000000000730684	mov	w0, #0x40
+0000000000730688	bl	0x889298 ; symbol stub for: __Znwm
+000000000073068c	mov	x22, x0
+0000000000730690	mov	x1, x25
+0000000000730694	mov	x2, x21
+0000000000730698	bl	__ZN5Avoid7ConnEndC1EPNS_8ShapeRefEj
+000000000073069c	mov	w0, #0x148
+00000000007306a0	bl	0x889298 ; symbol stub for: __Znwm
+00000000007306a4	mov	x21, x0
+00000000007306a8	add	x1, x19, #0x30
+00000000007306ac	mov	x2, x23
+00000000007306b0	mov	x3, x22
+00000000007306b4	mov	x4, x20
+00000000007306b8	bl	__ZN5Avoid7ConnRefC1EPNS_6RouterERKNS_7ConnEndES5_j
+00000000007306bc	str	w20, [sp]
+00000000007306c0	str	x21, [sp, #0x8]
+00000000007306c4	mov	x1, sp
+00000000007306c8	mov	x2, sp
+00000000007306cc	mov	x0, x19
+00000000007306d0	bl	__ZNSt3__16__treeINS_12__value_typeIjPN5Avoid7ConnRefEEENS_19__map_value_compareIjS5_NS_4lessIjEELb1EEENS_9allocatorIS5_EEE25__emplace_unique_key_argsIjJNS_4pairIjS4_EEEEENSE_INS_15__tree_iteratorIS5_PNS_11__tree_nodeIS5_PvEElEEbEERKT_DpOT0_
+00000000007306d4	mov	x0, x20
+00000000007306d8	b	0x730640
+00000000007306dc	mov	x19, x0
+00000000007306e0	mov	x23, x21
+00000000007306e4	b	0x7306f8
+00000000007306e8	mov	x19, x0
+00000000007306ec	mov	x23, x22
+00000000007306f0	b	0x7306f8
+00000000007306f4	mov	x19, x0
+00000000007306f8	mov	x0, x23
+00000000007306fc	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000730700	mov	x0, x19
+0000000000730704	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `AdaptagramsRouter::RemoveBoundingBox(unsigned int)`
+
+- **符号原名**：`__ZN17AdaptagramsRouter17RemoveBoundingBoxEj`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：92 行
+
+```asm
+00000000007300a4	sub	sp, sp, #0x70
+00000000007300a8	stp	x24, x23, [sp, #0x30]
+00000000007300ac	stp	x22, x21, [sp, #0x40]
+00000000007300b0	stp	x20, x19, [sp, #0x50]
+00000000007300b4	stp	x29, x30, [sp, #0x60]
+00000000007300b8	add	x29, sp, #0x60
+00000000007300bc	str	w1, [sp, #0x2c]
+00000000007300c0	mov	x9, x0
+00000000007300c4	ldr	x10, [x9, #0x20]!
+00000000007300c8	cbz	x10, 0x7301d8
+00000000007300cc	mov	x19, x0
+00000000007300d0	mov	x8, x9
+00000000007300d4	ldr	w11, [x10, #0x20]
+00000000007300d8	add	x12, x10, #0x8
+00000000007300dc	cmp	w11, w1
+00000000007300e0	csel	x11, x12, x10, lo
+00000000007300e4	csel	x8, x8, x10, lo
+00000000007300e8	ldr	x10, [x11]
+00000000007300ec	cbnz	x10, 0x7300d4
+00000000007300f0	cmp	x8, x9
+00000000007300f4	b.eq	0x7301d8
+00000000007300f8	ldr	w9, [x8, #0x20]
+00000000007300fc	cmp	w9, w1
+0000000000730100	b.hi	0x7301d8
+0000000000730104	ldr	x20, [x8, #0x28]
+0000000000730108	cbz	x20, 0x7301d8
+000000000073010c	add	x22, sp, #0x10
+0000000000730110	add	x8, sp, #0x10
+0000000000730114	mov	x0, x20
+0000000000730118	bl	__ZNK5Avoid8Obstacle18attachedConnectorsEv
+000000000073011c	ldr	x23, [sp, #0x18]
+0000000000730120	cmp	x23, x22
+0000000000730124	b.eq	0x7301a4
+0000000000730128	add	x24, x19, #0x8
+000000000073012c	add	x21, x19, #0x30
+0000000000730130	ldr	x0, [x23, #0x10]
+0000000000730134	bl	__ZNK5Avoid7ConnRef2idEv
+0000000000730138	ldr	x9, [x24]
+000000000073013c	cbz	x9, 0x73018c
+0000000000730140	mov	x8, x24
+0000000000730144	ldr	w10, [x9, #0x20]
+0000000000730148	add	x11, x9, #0x8
+000000000073014c	cmp	w10, w0
+0000000000730150	csel	x10, x11, x9, lo
+0000000000730154	csel	x8, x8, x9, lo
+0000000000730158	ldr	x9, [x10]
+000000000073015c	cbnz	x9, 0x730144
+0000000000730160	cmp	x8, x24
+0000000000730164	b.eq	0x73018c
+0000000000730168	ldr	w8, [x8, #0x20]
+000000000073016c	cmp	w0, w8
+0000000000730170	b.lo	0x73018c
+0000000000730174	ldr	x0, [x23, #0x10]
+0000000000730178	bl	__ZNK5Avoid7ConnRef2idEv
+000000000073017c	str	w0, [sp, #0xc]
+0000000000730180	add	x1, sp, #0xc
+0000000000730184	mov	x0, x19
+0000000000730188	bl	__ZNSt3__16__treeINS_12__value_typeIjPN5Avoid7ConnRefEEENS_19__map_value_compareIjS5_NS_4lessIjEELb1EEENS_9allocatorIS5_EEE14__erase_uniqueIjEEmRKT_
+000000000073018c	ldr	x1, [x23, #0x10]
+0000000000730190	mov	x0, x21
+0000000000730194	bl	__ZN5Avoid6Router15deleteConnectorEPNS_7ConnRefE
+0000000000730198	ldr	x23, [x23, #0x8]
+000000000073019c	cmp	x23, x22
+00000000007301a0	b.ne	0x730130
+00000000007301a4	add	x21, x19, #0x30
+00000000007301a8	mov	x0, x21
+00000000007301ac	mov	x1, x20
+00000000007301b0	bl	__ZN5Avoid6Router11deleteShapeEPNS_8ShapeRefE
+00000000007301b4	mov	x0, x21
+00000000007301b8	bl	__ZN5Avoid6Router18processTransactionEv
+00000000007301bc	add	x0, x19, #0x18
+00000000007301c0	add	x1, sp, #0x2c
+00000000007301c4	bl	__ZNSt3__16__treeINS_12__value_typeIjPN5Avoid8ShapeRefEEENS_19__map_value_compareIjS5_NS_4lessIjEELb1EEENS_9allocatorIS5_EEE14__erase_uniqueIjEEmRKT_
+00000000007301c8	add	x0, sp, #0x10
+00000000007301cc	bl	__ZNSt3__110__list_impIPN5Avoid7ConnRefENS_9allocatorIS3_EEE5clearEv
+00000000007301d0	mov	w0, #0x1
+00000000007301d4	b	0x7301dc
+00000000007301d8	mov	w0, #0x0
+00000000007301dc	ldp	x29, x30, [sp, #0x60]
+00000000007301e0	ldp	x20, x19, [sp, #0x50]
+00000000007301e4	ldp	x22, x21, [sp, #0x40]
+00000000007301e8	ldp	x24, x23, [sp, #0x30]
+00000000007301ec	add	sp, sp, #0x70
+00000000007301f0	ret
+00000000007301f4	b	0x730200
+00000000007301f8	b	0x730200
+00000000007301fc	b	0x730200
+0000000000730200	mov	x19, x0
+0000000000730204	add	x0, sp, #0x10
+0000000000730208	bl	__ZNSt3__110__list_impIPN5Avoid7ConnRefENS_9allocatorIS3_EEE5clearEv
+000000000073020c	mov	x0, x19
+0000000000730210	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `AdaptagramsRouter::AdaptagramsRouter()`
+
+- **符号原名**：`__ZN17AdaptagramsRouterC2Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：86 行
+
+```asm
+000000000072fdc0	stp	x22, x21, [sp, #-0x30]!
+000000000072fdc4	stp	x20, x19, [sp, #0x10]
+000000000072fdc8	stp	x29, x30, [sp, #0x20]
+000000000072fdcc	add	x29, sp, #0x20
+000000000072fdd0	mov	x19, x0
+000000000072fdd4	str	xzr, [x0, #0x10]
+000000000072fdd8	mov	x8, x0
+000000000072fddc	str	xzr, [x8, #0x8]!
+000000000072fde0	mov	x9, x0
+000000000072fde4	str	xzr, [x9, #0x20]!
+000000000072fde8	str	x8, [x0]
+000000000072fdec	mov	x20, x0
+000000000072fdf0	str	x9, [x20, #0x18]!
+000000000072fdf4	str	xzr, [x0, #0x28]
+000000000072fdf8	add	x21, x0, #0x30
+000000000072fdfc	mov	x0, x21
+000000000072fe00	mov	w1, #0x2
+000000000072fe04	bl	__ZN5Avoid6RouterC1Ej
+000000000072fe08	str	wzr, [x19, #0x3a8]
+000000000072fe0c	movi.2d	v0, #0000000000000000
+000000000072fe10	str	q0, [x19, #0x3b0]
+000000000072fe14	mov	x8, #0x4049000000000000
+000000000072fe18	fmov	d0, x8
+000000000072fe1c	mov	x0, x21
+000000000072fe20	mov	w1, #0x0
+000000000072fe24	bl	__ZN5Avoid6Router17setRoutingPenaltyENS_16RoutingParameterEd
+000000000072fe28	movi	d0, #0000000000000000
+000000000072fe2c	mov	x0, x21
+000000000072fe30	mov	w1, #0x1
+000000000072fe34	bl	__ZN5Avoid6Router17setRoutingPenaltyENS_16RoutingParameterEd
+000000000072fe38	adrp	x8, 573 ; 0x96c000
+000000000072fe3c	ldr	d0, [x8, #0xe40]
+000000000072fe40	mov	x0, x21
+000000000072fe44	mov	w1, #0x2
+000000000072fe48	bl	__ZN5Avoid6Router17setRoutingPenaltyENS_16RoutingParameterEd
+000000000072fe4c	movi	d0, #0000000000000000
+000000000072fe50	mov	x0, x21
+000000000072fe54	mov	w1, #0x3
+000000000072fe58	bl	__ZN5Avoid6Router17setRoutingPenaltyENS_16RoutingParameterEd
+000000000072fe5c	movi	d0, #0000000000000000
+000000000072fe60	mov	x0, x21
+000000000072fe64	mov	w1, #0x4
+000000000072fe68	bl	__ZN5Avoid6Router17setRoutingPenaltyENS_16RoutingParameterEd
+000000000072fe6c	mov	x8, #0x4059000000000000
+000000000072fe70	fmov	d0, x8
+000000000072fe74	mov	x0, x21
+000000000072fe78	mov	w1, #0x5
+000000000072fe7c	bl	__ZN5Avoid6Router17setRoutingPenaltyENS_16RoutingParameterEd
+000000000072fe80	mov	x0, x21
+000000000072fe84	mov	w1, #0x0
+000000000072fe88	mov	w2, #0x1
+000000000072fe8c	bl	__ZN5Avoid6Router16setRoutingOptionENS_13RoutingOptionEb
+000000000072fe90	mov	x0, x21
+000000000072fe94	mov	w1, #0x6
+000000000072fe98	mov	w2, #0x1
+000000000072fe9c	bl	__ZN5Avoid6Router16setRoutingOptionENS_13RoutingOptionEb
+000000000072fea0	mov	x0, x21
+000000000072fea4	mov	w1, #0x3
+000000000072fea8	mov	w2, #0x0
+000000000072feac	bl	__ZN5Avoid6Router16setRoutingOptionENS_13RoutingOptionEb
+000000000072feb0	mov	x0, x21
+000000000072feb4	mov	w1, #0x1
+000000000072feb8	mov	w2, #0x0
+000000000072febc	bl	__ZN5Avoid6Router16setRoutingOptionENS_13RoutingOptionEb
+000000000072fec0	mov	x0, x21
+000000000072fec4	mov	w1, #0x4
+000000000072fec8	mov	w2, #0x0
+000000000072fecc	bl	__ZN5Avoid6Router16setRoutingOptionENS_13RoutingOptionEb
+000000000072fed0	mov	x0, x19
+000000000072fed4	ldp	x29, x30, [sp, #0x20]
+000000000072fed8	ldp	x20, x19, [sp, #0x10]
+000000000072fedc	ldp	x22, x21, [sp], #0x30
+000000000072fee0	ret
+000000000072fee4	mov	x22, x0
+000000000072fee8	b	0x72fef8
+000000000072feec	mov	x22, x0
+000000000072fef0	mov	x0, x21
+000000000072fef4	bl	__ZN5Avoid6RouterD1Ev
+000000000072fef8	ldr	x1, [x19, #0x20]
+000000000072fefc	mov	x0, x20
+000000000072ff00	bl	__ZNSt3__16__treeINS_12__value_typeIjPN5Avoid8ShapeRefEEENS_19__map_value_compareIjS5_NS_4lessIjEELb1EEENS_9allocatorIS5_EEE7destroyEPNS_11__tree_nodeIS5_PvEE
+000000000072ff04	ldr	x1, [x19, #0x8]
+000000000072ff08	mov	x0, x19
+000000000072ff0c	bl	__ZNSt3__16__treeINS_12__value_typeIjPN5Avoid7ConnRefEEENS_19__map_value_compareIjS5_NS_4lessIjEELb1EEENS_9allocatorIS5_EEE7destroyEPNS_11__tree_nodeIS5_PvEE
+000000000072ff10	mov	x0, x22
+000000000072ff14	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `AdaptagramsRouter::DeclareBoundingBox(double, double, double, double)`
+
+- **符号原名**：`__ZN17AdaptagramsRouter18DeclareBoundingBoxEdddd`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：69 行
+
+```asm
+000000000072ff1c	sub	sp, sp, #0xd0
+000000000072ff20	stp	d9, d8, [sp, #0x90]
+000000000072ff24	stp	x22, x21, [sp, #0xa0]
+000000000072ff28	stp	x20, x19, [sp, #0xb0]
+000000000072ff2c	stp	x29, x30, [sp, #0xc0]
+000000000072ff30	add	x29, sp, #0xc0
+000000000072ff34	fmov	d8, d2
+000000000072ff38	fmov	d9, d1
+000000000072ff3c	mov	x20, x0
+000000000072ff40	fneg	d1, d3
+000000000072ff44	add	x0, sp, #0x20
+000000000072ff48	bl	__ZN5Avoid5PointC1Edd
+000000000072ff4c	fneg	d1, d9
+000000000072ff50	add	x0, sp, #0x8
+000000000072ff54	fmov	d0, d8
+000000000072ff58	bl	__ZN5Avoid5PointC1Edd
+000000000072ff5c	add	x0, sp, #0x38
+000000000072ff60	add	x1, sp, #0x20
+000000000072ff64	add	x2, sp, #0x8
+000000000072ff68	bl	__ZN5Avoid9RectangleC1ERKNS_5PointES3_
+000000000072ff6c	ldr	w8, [x20, #0x3a8]
+000000000072ff70	add	w19, w8, #0x1
+000000000072ff74	str	w19, [x20, #0x3a8]
+000000000072ff78	mov	w0, #0xc0
+000000000072ff7c	bl	0x889298 ; symbol stub for: __Znwm
+000000000072ff80	mov	x21, x0
+000000000072ff84	add	x1, x20, #0x30
+000000000072ff88	add	x2, sp, #0x38
+000000000072ff8c	mov	x3, x19
+000000000072ff90	bl	__ZN5Avoid8ShapeRefC1EPNS_6RouterERNS_7PolygonEj
+000000000072ff94	add	x0, x20, #0x18
+000000000072ff98	str	w19, [sp, #0x20]
+000000000072ff9c	str	x21, [sp, #0x28]
+000000000072ffa0	add	x1, sp, #0x20
+000000000072ffa4	add	x2, sp, #0x20
+000000000072ffa8	bl	__ZNSt3__16__treeINS_12__value_typeIjPN5Avoid8ShapeRefEEENS_19__map_value_compareIjS5_NS_4lessIjEELb1EEENS_9allocatorIS5_EEE25__emplace_unique_key_argsIjJNS_4pairIjS4_EEEEENSE_INS_15__tree_iteratorIS5_PNS_11__tree_nodeIS5_PvEElEEbEERKT_DpOT0_
+000000000072ffac	adrp	x8, 681 ; 0x9d8000
+000000000072ffb0	add	x8, x8, #0x580
+000000000072ffb4	add	x8, x8, #0x10
+000000000072ffb8	str	x8, [sp, #0x38]
+000000000072ffbc	ldr	x0, [sp, #0x78]
+000000000072ffc0	cbz	x0, 0x72ffcc
+000000000072ffc4	str	x0, [sp, #0x80]
+000000000072ffc8	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000072ffcc	ldr	x0, [sp, #0x60]
+000000000072ffd0	cbz	x0, 0x72ffdc
+000000000072ffd4	str	x0, [sp, #0x68]
+000000000072ffd8	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000072ffdc	ldr	x0, [sp, #0x48]
+000000000072ffe0	cbz	x0, 0x72ffec
+000000000072ffe4	str	x0, [sp, #0x50]
+000000000072ffe8	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000072ffec	mov	x0, x19
+000000000072fff0	ldp	x29, x30, [sp, #0xc0]
+000000000072fff4	ldp	x20, x19, [sp, #0xb0]
+000000000072fff8	ldp	x22, x21, [sp, #0xa0]
+000000000072fffc	ldp	d9, d8, [sp, #0x90]
+0000000000730000	add	sp, sp, #0xd0
+0000000000730004	ret
+0000000000730008	b	0x73001c
+000000000073000c	mov	x19, x0
+0000000000730010	mov	x0, x21
+0000000000730014	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000730018	b	0x730020
+000000000073001c	mov	x19, x0
+0000000000730020	add	x0, sp, #0x38
+0000000000730024	bl	__ZN5Avoid9RectangleD1Ev
+0000000000730028	mov	x0, x19
+000000000073002c	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `AdaptagramsRouter::PlacePinInBoundingBox(unsigned int, double, double, AdaptagramsRouter::PinDirection, AdaptagramsRouter::PinDirection&)`
+
+- **符号原名**：`__ZN17AdaptagramsRouter21PlacePinInBoundingBoxEjddNS_12PinDirectionERS0_`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：57 行
+
+```asm
+0000000000730480	stp	d9, d8, [sp, #-0x40]!
+0000000000730484	stp	x22, x21, [sp, #0x10]
+0000000000730488	stp	x20, x19, [sp, #0x20]
+000000000073048c	stp	x29, x30, [sp, #0x30]
+0000000000730490	add	x29, sp, #0x30
+0000000000730494	ldr	x9, [x0, #0x20]!
+0000000000730498	ldr	w8, [x0, #0x388]
+000000000073049c	add	w19, w8, #0x1
+00000000007304a0	str	w19, [x0, #0x388]
+00000000007304a4	str	w2, [x3]
+00000000007304a8	cbz	x9, 0x730534
+00000000007304ac	mov	x20, x2
+00000000007304b0	fmov	d9, d1
+00000000007304b4	fmov	d8, d0
+00000000007304b8	mov	x8, x0
+00000000007304bc	ldr	w10, [x9, #0x20]
+00000000007304c0	add	x11, x9, #0x8
+00000000007304c4	cmp	w10, w1
+00000000007304c8	csel	x10, x11, x9, lo
+00000000007304cc	csel	x8, x8, x9, lo
+00000000007304d0	ldr	x9, [x10]
+00000000007304d4	cbnz	x9, 0x7304bc
+00000000007304d8	cmp	x8, x0
+00000000007304dc	b.eq	0x730534
+00000000007304e0	ldr	w9, [x8, #0x20]
+00000000007304e4	cmp	w9, w1
+00000000007304e8	b.hi	0x730534
+00000000007304ec	ldr	x22, [x8, #0x28]
+00000000007304f0	cbz	x22, 0x730534
+00000000007304f4	mov	w0, #0x70
+00000000007304f8	bl	0x889298 ; symbol stub for: __Znwm
+00000000007304fc	mov	x21, x0
+0000000000730500	fmov	d0, #1.00000000
+0000000000730504	fsub	d1, d0, d9
+0000000000730508	movi	d2, #0000000000000000
+000000000073050c	mov	x1, x22
+0000000000730510	mov	x2, x19
+0000000000730514	fmov	d0, d8
+0000000000730518	mov	w3, #0x1
+000000000073051c	mov	x4, x20
+0000000000730520	bl	__ZN5Avoid18ShapeConnectionPinC1EPNS_8ShapeRefEjddbdj
+0000000000730524	mov	x0, x21
+0000000000730528	mov	w1, #0x0
+000000000073052c	bl	__ZN5Avoid18ShapeConnectionPin12setExclusiveEb
+0000000000730530	b	0x730538
+0000000000730534	mov	w19, #0x0
+0000000000730538	mov	x0, x19
+000000000073053c	ldp	x29, x30, [sp, #0x30]
+0000000000730540	ldp	x20, x19, [sp, #0x20]
+0000000000730544	ldp	x22, x21, [sp, #0x10]
+0000000000730548	ldp	d9, d8, [sp], #0x40
+000000000073054c	ret
+0000000000730550	mov	x19, x0
+0000000000730554	mov	x0, x21
+0000000000730558	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000073055c	mov	x0, x19
+0000000000730560	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `AdaptagramsRouter::RemoveRoute(unsigned int)`
+
+- **符号原名**：`__ZN17AdaptagramsRouter11RemoveRouteEj`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：33 行
+
+```asm
+000000000073074c	sub	sp, sp, #0x30
+0000000000730750	stp	x20, x19, [sp, #0x10]
+0000000000730754	stp	x29, x30, [sp, #0x20]
+0000000000730758	add	x29, sp, #0x20
+000000000073075c	str	w1, [sp, #0xc]
+0000000000730760	mov	x9, x0
+0000000000730764	ldr	x10, [x9, #0x8]!
+0000000000730768	cbz	x10, 0x7307c0
+000000000073076c	mov	x19, x0
+0000000000730770	mov	x8, x9
+0000000000730774	ldr	w11, [x10, #0x20]
+0000000000730778	add	x12, x10, #0x8
+000000000073077c	cmp	w11, w1
+0000000000730780	csel	x11, x12, x10, lo
+0000000000730784	csel	x8, x8, x10, lo
+0000000000730788	ldr	x10, [x11]
+000000000073078c	cbnz	x10, 0x730774
+0000000000730790	cmp	x8, x9
+0000000000730794	b.eq	0x7307c0
+0000000000730798	ldr	w9, [x8, #0x20]
+000000000073079c	cmp	w9, w1
+00000000007307a0	b.hi	0x7307c0
+00000000007307a4	ldr	x1, [x8, #0x28]
+00000000007307a8	cbz	x1, 0x7307c0
+00000000007307ac	add	x0, x19, #0x30
+00000000007307b0	bl	__ZN5Avoid6Router15deleteConnectorEPNS_7ConnRefE
+00000000007307b4	add	x1, sp, #0xc
+00000000007307b8	mov	x0, x19
+00000000007307bc	bl	__ZNSt3__16__treeINS_12__value_typeIjPN5Avoid7ConnRefEEENS_19__map_value_compareIjS5_NS_4lessIjEELb1EEENS_9allocatorIS5_EEE14__erase_uniqueIjEEmRKT_
+00000000007307c0	ldp	x29, x30, [sp, #0x20]
+00000000007307c4	ldp	x20, x19, [sp, #0x10]
+00000000007307c8	add	sp, sp, #0x30
+00000000007307cc	ret
+```
+
+### `AdaptagramsRouter::GetShapeRefFromID(unsigned int) const`
+
+- **符号原名**：`__ZNK17AdaptagramsRouter17GetShapeRefFromIDEj`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：19 行
+
+```asm
+0000000000730214	ldr	x9, [x0, #0x20]!
+0000000000730218	cbz	x9, 0x730250
+000000000073021c	mov	x8, x0
+0000000000730220	ldr	w10, [x9, #0x20]
+0000000000730224	add	x11, x9, #0x8
+0000000000730228	cmp	w10, w1
+000000000073022c	csel	x10, x11, x9, lo
+0000000000730230	csel	x8, x8, x9, lo
+0000000000730234	ldr	x9, [x10]
+0000000000730238	cbnz	x9, 0x730220
+000000000073023c	cmp	x8, x0
+0000000000730240	b.eq	0x730250
+0000000000730244	ldr	w9, [x8, #0x20]
+0000000000730248	cmp	w9, w1
+000000000073024c	b.ls	0x730258
+0000000000730250	mov	x0, #0x0
+0000000000730254	ret
+0000000000730258	ldr	x0, [x8, #0x28]
+000000000073025c	ret
+```
+
+### `AdaptagramsRouter::GetConnRefFromID(unsigned int) const`
+
+- **符号原名**：`__ZNK17AdaptagramsRouter16GetConnRefFromIDEj`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：19 行
+
+```asm
+00000000007307d0	ldr	x9, [x0, #0x8]!
+00000000007307d4	cbz	x9, 0x73080c
+00000000007307d8	mov	x8, x0
+00000000007307dc	ldr	w10, [x9, #0x20]
+00000000007307e0	add	x11, x9, #0x8
+00000000007307e4	cmp	w10, w1
+00000000007307e8	csel	x10, x11, x9, lo
+00000000007307ec	csel	x8, x8, x9, lo
+00000000007307f0	ldr	x9, [x10]
+00000000007307f4	cbnz	x9, 0x7307dc
+00000000007307f8	cmp	x8, x0
+00000000007307fc	b.eq	0x73080c
+0000000000730800	ldr	w9, [x8, #0x20]
+0000000000730804	cmp	w9, w1
+0000000000730808	b.ls	0x730814
+000000000073080c	mov	x0, #0x0
+0000000000730810	ret
+0000000000730814	ldr	x0, [x8, #0x28]
+0000000000730818	ret
+```
+
+### `AdaptagramsRouter::UpdateRoutes()`
+
+- **符号原名**：`__ZN17AdaptagramsRouter12UpdateRoutesEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：17 行
+
+```asm
+0000000000730708	stp	x20, x19, [sp, #-0x20]!
+000000000073070c	stp	x29, x30, [sp, #0x10]
+0000000000730710	add	x29, sp, #0x10
+0000000000730714	mov	x19, x0
+0000000000730718	add	x20, x0, #0x30
+000000000073071c	ldr	d0, [x0, #0x3b0]
+0000000000730720	mov	x0, x20
+0000000000730724	mov	w1, #0x6
+0000000000730728	bl	__ZN5Avoid6Router17setRoutingPenaltyENS_16RoutingParameterEd
+000000000073072c	ldr	d0, [x19, #0x3b8]
+0000000000730730	mov	x0, x20
+0000000000730734	mov	w1, #0x7
+0000000000730738	bl	__ZN5Avoid6Router17setRoutingPenaltyENS_16RoutingParameterEd
+000000000073073c	mov	x0, x20
+0000000000730740	ldp	x29, x30, [sp, #0x10]
+0000000000730744	ldp	x20, x19, [sp], #0x20
+0000000000730748	b	__ZN5Avoid6Router18processTransactionEv
+```
+
+### `AdaptagramsRouter::~AdaptagramsRouter()`
+
+- **符号原名**：`__ZN17AdaptagramsRouterD1Ev`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：16 行
+
+```asm
+00000000001fcb0c	stp	x20, x19, [sp, #-0x20]!
+00000000001fcb10	stp	x29, x30, [sp, #0x10]
+00000000001fcb14	add	x29, sp, #0x10
+00000000001fcb18	mov	x19, x0
+00000000001fcb1c	add	x0, x0, #0x30
+00000000001fcb20	bl	0x5744b0 ; symbol stub for: __ZN5Avoid6RouterD1Ev
+00000000001fcb24	add	x0, x19, #0x18
+00000000001fcb28	ldr	x1, [x19, #0x20]
+00000000001fcb2c	bl	__ZNSt3__16__treeINS_12__value_typeIjPN5Avoid8ShapeRefEEENS_19__map_value_compareIjS5_NS_4lessIjEELb1EEENS_9allocatorIS5_EEE7destroyEPNS_11__tree_nodeIS5_PvEE
+00000000001fcb30	ldr	x1, [x19, #0x8]
+00000000001fcb34	mov	x0, x19
+00000000001fcb38	bl	__ZNSt3__16__treeINS_12__value_typeIjPN5Avoid7ConnRefEEENS_19__map_value_compareIjS5_NS_4lessIjEELb1EEENS_9allocatorIS5_EEE7destroyEPNS_11__tree_nodeIS5_PvEE
+00000000001fcb3c	mov	x0, x19
+00000000001fcb40	ldp	x29, x30, [sp, #0x10]
+00000000001fcb44	ldp	x20, x19, [sp], #0x20
+00000000001fcb48	ret
+```
+
+### `AdaptagramsRouter::PlacePinInBoundingBox(unsigned int, double, double, AdaptagramsRouter::PinDirection)`
+
+- **符号原名**：`__ZN17AdaptagramsRouter21PlacePinInBoundingBoxEjddNS_12PinDirectionE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：8 行
+
+```asm
+0000000000730564	sub	sp, sp, #0x20
+0000000000730568	stp	x29, x30, [sp, #0x10]
+000000000073056c	add	x29, sp, #0x10
+0000000000730570	sub	x3, x29, #0x4
+0000000000730574	bl	__ZN17AdaptagramsRouter21PlacePinInBoundingBoxEjddNS_12PinDirectionERS0_
+0000000000730578	ldp	x29, x30, [sp, #0x10]
+000000000073057c	add	sp, sp, #0x20
+0000000000730580	ret
+```
+
+### `AdaptagramsRouter::ComputeNextID()`
+
+- **符号原名**：`__ZN17AdaptagramsRouter13ComputeNextIDEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：5 行
+
+```asm
+0000000000730030	ldr	w8, [x0, #0x3a8]
+0000000000730034	add	w8, w8, #0x1
+0000000000730038	str	w8, [x0, #0x3a8]
+000000000073003c	mov	x0, x8
+0000000000730040	ret
+```
+

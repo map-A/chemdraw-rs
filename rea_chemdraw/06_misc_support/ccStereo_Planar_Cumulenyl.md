@@ -1,0 +1,305 @@
+# 类反汇编规范：`ccStereo_Planar_Cumulenyl`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`CoreChemistry`
+- **方法总数**：5
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `ccStereo_Planar_Cumulenyl::ccStereo_Planar_Cumulenyl(ccMolecule const&, ccSet const&, ccStereoCode)` | 1 | Trivial/Inline |
+| `ccStereo_Planar_Cumulenyl::ccStereo_Planar_Cumulenyl(ccMolecule const&, ccSet const&, ccStereoCode)` | 232 | Complex |
+| `ccStereo_Planar_Cumulenyl::~ccStereo_Planar_Cumulenyl()` | 1 | Trivial/Inline |
+| `ccStereo_Planar_Cumulenyl::~ccStereo_Planar_Cumulenyl()` | 5 | Medium |
+| `ccStereo_Planar_Cumulenyl::~ccStereo_Planar_Cumulenyl()` | 23 | Medium |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `ccStereo_Planar_Cumulenyl::ccStereo_Planar_Cumulenyl(ccMolecule const&, ccSet const&, ccStereoCode)`
+
+- **符号原名**：`__ZN25ccStereo_Planar_CumulenylC2ERK10ccMoleculeRK5ccSet12ccStereoCode`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：232 行
+
+```asm
+000000000013c728	sub	sp, sp, #0x180
+000000000013c72c	stp	x28, x27, [sp, #0x120]
+000000000013c730	stp	x26, x25, [sp, #0x130]
+000000000013c734	stp	x24, x23, [sp, #0x140]
+000000000013c738	stp	x22, x21, [sp, #0x150]
+000000000013c73c	stp	x20, x19, [sp, #0x160]
+000000000013c740	stp	x29, x30, [sp, #0x170]
+000000000013c744	add	x29, sp, #0x170
+000000000013c748	mov	x23, x1
+000000000013c74c	mov	x19, x0
+000000000013c750	adrp	x8, 2152 ; 0x9a4000
+000000000013c754	ldr	x8, [x8, #0xc18] ; literal pool symbol address: ___stack_chk_guard
+000000000013c758	ldr	x8, [x8]
+000000000013c75c	stur	x8, [x29, #-0x60]
+000000000013c760	adrp	x8, 2080 ; 0x95c000
+000000000013c764	ldr	d0, [x8, #0x800]
+000000000013c768	str	d0, [x0, #0x18]
+000000000013c76c	str	x1, [x0, #0x28]
+000000000013c770	stp	xzr, xzr, [x0, #0x38]
+000000000013c774	strh	wzr, [x0, #0x30]
+000000000013c778	str	wzr, [x0, #0x20]
+000000000013c77c	mov	x22, #-0x1
+000000000013c780	mov	x26, x0
+000000000013c784	str	x22, [x26, #0x8]!
+000000000013c788	str	x22, [x0, #0x10]
+000000000013c78c	adrp	x8, 2181 ; 0x9c1000
+000000000013c790	add	x8, x8, #0x668
+000000000013c794	str	x8, [x0]
+000000000013c798	str	wzr, [x0, #0x50]
+000000000013c79c	strb	wzr, [x0, #0x54]
+000000000013c7a0	movi.2d	v0, #0xffffffffffffffff
+000000000013c7a4	adrp	x8, 2181 ; 0x9c1000
+000000000013c7a8	add	x8, x8, #0x7c0
+000000000013c7ac	add	x8, x8, #0x10
+000000000013c7b0	mov	x21, x0
+000000000013c7b4	str	x8, [x21, #0x58]!
+000000000013c7b8	add	x20, x0, #0x60
+000000000013c7bc	str	d0, [x0, #0x48]
+000000000013c7c0	mov	x0, x20
+000000000013c7c4	mov	x1, x2
+000000000013c7c8	bl	__ZN5ccSetC1ERKS_
+000000000013c7cc	stp	x22, x22, [x19, #0xc0]
+000000000013c7d0	str	x22, [x19, #0xb8]
+000000000013c7d4	adrp	x8, 2181 ; 0x9c1000
+000000000013c7d8	add	x8, x8, #0x400
+000000000013c7dc	add	x9, x8, #0x10
+000000000013c7e0	str	x9, [x19]
+000000000013c7e4	add	x8, x8, #0x58
+000000000013c7e8	str	x8, [x19, #0x58]
+000000000013c7ec	mov	x0, x23
+000000000013c7f0	mov	w1, #0x20
+000000000013c7f4	mov	w2, #0x10
+000000000013c7f8	mov	w3, #0x0
+000000000013c7fc	mov	x4, #0x0
+000000000013c800	bl	__ZNK10ccMolecule10GetAdjInfoEPP5ccErrS2_NS_9CtOptionsEPb
+000000000013c804	mov	x22, x0
+000000000013c808	mov	x0, x23
+000000000013c80c	bl	__ZNK10ccMolecule12GetAlphaSetsEv
+000000000013c810	mov	x24, x0
+000000000013c814	mov	x0, x21
+000000000013c818	mov	x1, x23
+000000000013c81c	bl	__ZN23ccStereo_Cumulenyl_Base16PerceiveCumuleneERK10ccMolecule
+000000000013c820	cmp	w0, #0x2
+000000000013c824	b.ne	0x13c9d4
+000000000013c828	ldp	w25, w27, [x19, #0xb8]
+000000000013c82c	stp	w25, w27, [x29, #-0x68]
+000000000013c830	ldr	x8, [x23]
+000000000013c834	ldr	x8, [x8, #0x138]
+000000000013c838	mov	x0, x23
+000000000013c83c	blr	x8
+000000000013c840	mov	x1, x0
+000000000013c844	add	x0, sp, #0xb0
+000000000013c848	bl	__ZN5ccSetC1Ei
+000000000013c84c	cmp	w25, w27
+000000000013c850	b.ne	0x13c8ac
+000000000013c854	str	w25, [x19, #0x1c]
+000000000013c858	ldr	d0, [x19, #0xc0]
+000000000013c85c	str	d0, [x19, #0x48]
+000000000013c860	mov	x0, x19
+000000000013c864	bl	__ZN17ccStereoModel_Dbd28DefineDoubleBondSubstituentsEv
+000000000013c868	ldr	w23, [x26]
+000000000013c86c	cmn	w23, #0x1
+000000000013c870	b.eq	0x13c93c
+000000000013c874	ldr	w1, [x19, #0xc0]
+000000000013c878	add	x8, sp, #0x58
+000000000013c87c	mov	x0, x22
+000000000013c880	bl	__ZNK5ccAdj8Alpha_AAEi
+000000000013c884	ldr	w1, [x26]
+000000000013c888	add	x0, sp, #0x58
+000000000013c88c	bl	__ZNK5ccSet5IsMemEi
+000000000013c890	tbz	w0, #0x0, 0x13c950
+000000000013c894	ldr	w8, [x26]
+000000000013c898	cmn	w8, #0x1
+000000000013c89c	b.eq	0x13c95c
+000000000013c8a0	add	x0, sp, #0x58
+000000000013c8a4	bl	__ZN5ccSetD1Ev
+000000000013c8a8	b	0x13c9c0
+000000000013c8ac	mov	x25, #0x0
+000000000013c8b0	add	x23, x24, #0xe0
+000000000013c8b4	mov	w27, #0x1
+000000000013c8b8	sub	x28, x29, #0x68
+000000000013c8bc	ldr	w24, [x28, x25, lsl #2]
+000000000013c8c0	add	x0, sp, #0xb0
+000000000013c8c4	mov	x1, x24
+000000000013c8c8	mov	w2, #0x1
+000000000013c8cc	bl	__ZN5ccSet6SetMemEib
+000000000013c8d0	mov	x0, x23
+000000000013c8d4	mov	x1, x24
+000000000013c8d8	bl	__ZNK10ccSetArrayixEi
+000000000013c8dc	mov	x8, sp
+000000000013c8e0	mov	x1, x20
+000000000013c8e4	bl	__ZNK5ccSetanERKS_
+000000000013c8e8	add	x8, sp, #0x58
+000000000013c8ec	mov	x0, sp
+000000000013c8f0	add	x1, sp, #0xb0
+000000000013c8f4	bl	__ZNK5ccSetmiERKS_
+000000000013c8f8	mov	x0, sp
+000000000013c8fc	bl	__ZN5ccSetD1Ev
+000000000013c900	add	x0, sp, #0x58
+000000000013c904	mov	w1, #-0x1
+000000000013c908	bl	__ZNK5ccSet7NextMemEi
+000000000013c90c	str	w0, [x28, x25, lsl #2]
+000000000013c910	add	x0, sp, #0x58
+000000000013c914	bl	__ZN5ccSetD1Ev
+000000000013c918	tbz	w27, #0x0, 0x13c924
+000000000013c91c	mov	w25, #0x1
+000000000013c920	b	0x13c934
+000000000013c924	ldp	w25, w8, [x29, #-0x68]
+000000000013c928	cmp	w25, w8
+000000000013c92c	b.eq	0x13c854
+000000000013c930	mov	x25, #0x0
+000000000013c934	eor	w27, w27, #0x1
+000000000013c938	b	0x13c8bc
+000000000013c93c	mov	x24, x19
+000000000013c940	ldr	w8, [x24, #0xc]!
+000000000013c944	cmn	w8, #0x1
+000000000013c948	b.ne	0x13c96c
+000000000013c94c	b	0x13c9c0
+000000000013c950	add	x0, sp, #0x58
+000000000013c954	bl	__ZN5ccSetD1Ev
+000000000013c958	b	0x13c9a8
+000000000013c95c	mov	x24, x19
+000000000013c960	ldr	w8, [x24, #0xc]!
+000000000013c964	cmn	w8, #0x1
+000000000013c968	b.eq	0x13c8a0
+000000000013c96c	ldr	w1, [x19, #0xc0]
+000000000013c970	mov	x8, sp
+000000000013c974	mov	x0, x22
+000000000013c978	bl	__ZNK5ccAdj8Alpha_AAEi
+000000000013c97c	ldr	w1, [x24]
+000000000013c980	mov	x0, sp
+000000000013c984	bl	__ZNK5ccSet5IsMemEi
+000000000013c988	mov	x22, x0
+000000000013c98c	mov	x0, sp
+000000000013c990	bl	__ZN5ccSetD1Ev
+000000000013c994	cmn	w23, #0x1
+000000000013c998	b.eq	0x13c9a4
+000000000013c99c	add	x0, sp, #0x58
+000000000013c9a0	bl	__ZN5ccSetD1Ev
+000000000013c9a4	tbnz	w22, #0x0, 0x13c9c0
+000000000013c9a8	ldur	q0, [x19, #0x8]
+000000000013c9ac	ext.16b	v0, v0, v0, #0x8
+000000000013c9b0	stur	q0, [x19, #0x8]
+000000000013c9b4	ldr	d0, [x19, #0x48]
+000000000013c9b8	rev64.2s	v0, v0
+000000000013c9bc	str	d0, [x19, #0x48]
+000000000013c9c0	mov	x0, x19
+000000000013c9c4	bl	__ZN17ccStereoModel_Dbd14PerceiveParityEv
+000000000013c9c8	str	w0, [x19, #0x20]
+000000000013c9cc	add	x0, sp, #0xb0
+000000000013c9d0	bl	__ZN5ccSetD1Ev
+000000000013c9d4	ldur	x8, [x29, #-0x60]
+000000000013c9d8	adrp	x9, 2152 ; 0x9a4000
+000000000013c9dc	ldr	x9, [x9, #0xc18] ; literal pool symbol address: ___stack_chk_guard
+000000000013c9e0	ldr	x9, [x9]
+000000000013c9e4	cmp	x9, x8
+000000000013c9e8	b.ne	0x13ca10
+000000000013c9ec	mov	x0, x19
+000000000013c9f0	ldp	x29, x30, [sp, #0x170]
+000000000013c9f4	ldp	x20, x19, [sp, #0x160]
+000000000013c9f8	ldp	x22, x21, [sp, #0x150]
+000000000013c9fc	ldp	x24, x23, [sp, #0x140]
+000000000013ca00	ldp	x26, x25, [sp, #0x130]
+000000000013ca04	ldp	x28, x27, [sp, #0x120]
+000000000013ca08	add	sp, sp, #0x180
+000000000013ca0c	ret
+000000000013ca10	bl	0x8893a0 ; symbol stub for: ___stack_chk_fail
+000000000013ca14	mov	x22, x0
+000000000013ca18	mov	x0, sp
+000000000013ca1c	bl	__ZN5ccSetD1Ev
+000000000013ca20	b	0x13ca28
+000000000013ca24	mov	x22, x0
+000000000013ca28	cmn	w23, #0x1
+000000000013ca2c	b.ne	0x13ca5c
+000000000013ca30	b	0x13ca7c
+000000000013ca34	b	0x13ca58
+000000000013ca38	b	0x13ca78
+000000000013ca3c	b	0x13ca78
+000000000013ca40	b	0x13ca50
+000000000013ca44	b	0x13ca50
+000000000013ca48	mov	x22, x0
+000000000013ca4c	b	0x13ca9c
+000000000013ca50	mov	x22, x0
+000000000013ca54	b	0x13ca84
+000000000013ca58	mov	x22, x0
+000000000013ca5c	add	x0, sp, #0x58
+000000000013ca60	b	0x13ca6c
+000000000013ca64	mov	x22, x0
+000000000013ca68	mov	x0, sp
+000000000013ca6c	bl	__ZN5ccSetD1Ev
+000000000013ca70	b	0x13ca7c
+000000000013ca74	b	0x13ca78
+000000000013ca78	mov	x22, x0
+000000000013ca7c	add	x0, sp, #0xb0
+000000000013ca80	bl	__ZN5ccSetD1Ev
+000000000013ca84	adrp	x8, 2181 ; 0x9c1000
+000000000013ca88	add	x8, x8, #0x7c0
+000000000013ca8c	add	x8, x8, #0x10
+000000000013ca90	str	x8, [x21]
+000000000013ca94	mov	x0, x20
+000000000013ca98	bl	__ZN5ccSetD1Ev
+000000000013ca9c	adrp	x8, 2181 ; 0x9c1000
+000000000013caa0	add	x8, x8, #0x320
+000000000013caa4	str	x8, [x19]
+000000000013caa8	ldr	x0, [x19, #0x40]
+000000000013caac	cbz	x0, 0x13cabc
+000000000013cab0	ldr	x8, [x0]
+000000000013cab4	ldr	x8, [x8, #0x8]
+000000000013cab8	blr	x8
+000000000013cabc	str	xzr, [x19, #0x40]
+000000000013cac0	mov	x0, x22
+000000000013cac4	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ccStereo_Planar_Cumulenyl::~ccStereo_Planar_Cumulenyl()`
+
+- **符号原名**：`__ZN25ccStereo_Planar_CumulenylD2Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：23 行
+
+```asm
+0000000000147720	stp	x20, x19, [sp, #-0x20]!
+0000000000147724	stp	x29, x30, [sp, #0x10]
+0000000000147728	add	x29, sp, #0x10
+000000000014772c	mov	x19, x0
+0000000000147730	adrp	x8, 2170 ; 0x9c1000
+0000000000147734	add	x8, x8, #0x7c0
+0000000000147738	add	x8, x8, #0x10
+000000000014773c	str	x8, [x0, #0x58]
+0000000000147740	add	x0, x0, #0x60
+0000000000147744	bl	__ZN5ccSetD1Ev
+0000000000147748	adrp	x8, 2170 ; 0x9c1000
+000000000014774c	add	x8, x8, #0x320
+0000000000147750	str	x8, [x19]
+0000000000147754	ldr	x0, [x19, #0x40]
+0000000000147758	cbz	x0, 0x147768
+000000000014775c	ldr	x8, [x0]
+0000000000147760	ldr	x8, [x8, #0x8]
+0000000000147764	blr	x8
+0000000000147768	str	xzr, [x19, #0x40]
+000000000014776c	mov	x0, x19
+0000000000147770	ldp	x29, x30, [sp, #0x10]
+0000000000147774	ldp	x20, x19, [sp], #0x20
+0000000000147778	ret
+```
+
+### `ccStereo_Planar_Cumulenyl::~ccStereo_Planar_Cumulenyl()`
+
+- **符号原名**：`__ZN25ccStereo_Planar_CumulenylD0Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：5 行
+
+```asm
+0000000000147120	stp	x29, x30, [sp, #-0x10]!
+0000000000147124	mov	x29, sp
+0000000000147128	bl	__ZN25ccStereo_Planar_CumulenylD2Ev
+000000000014712c	ldp	x29, x30, [sp], #0x10
+0000000000147130	b	0x889280 ; symbol stub for: __ZdlPv
+```
+

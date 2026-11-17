@@ -1,0 +1,138 @@
+# 类反汇编规范：`FragmentCDXWriter`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`ChemDrawBase`
+- **方法总数**：3
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `FragmentCDXWriter::operator()(CDObjectSet<CDObject>&)` | 113 | Complex |
+| `FragmentCDXWriter::~FragmentCDXWriter()` | 1 | Trivial/Inline |
+| `FragmentCDXWriter::~FragmentCDXWriter()` | 1 | Trivial/Inline |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `FragmentCDXWriter::operator()(CDObjectSet<CDObject>&)`
+
+- **符号原名**：`__ZN17FragmentCDXWriterclER11CDObjectSetI8CDObjectE`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：113 行
+
+```asm
+0000000000412664	sub	sp, sp, #0x80
+0000000000412668	stp	x24, x23, [sp, #0x40]
+000000000041266c	stp	x22, x21, [sp, #0x50]
+0000000000412670	stp	x20, x19, [sp, #0x60]
+0000000000412674	stp	x29, x30, [sp, #0x70]
+0000000000412678	add	x29, sp, #0x70
+000000000041267c	mov	x19, x0
+0000000000412680	add	x0, sp, #0x20
+0000000000412684	bl	__ZNSt3__13setIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEEC2B8ue170006ERKS7_
+0000000000412688	add	x8, sp, #0x8
+000000000041268c	add	x21, x8, #0x8
+0000000000412690	stp	xzr, xzr, [sp, #0x10]
+0000000000412694	str	x21, [sp, #0x8]
+0000000000412698	ldr	x8, [x19, #0x18]
+000000000041269c	ldr	x23, [x8], #0x8
+00000000004126a0	cmp	x23, x8
+00000000004126a4	b.eq	0x412724
+00000000004126a8	add	x8, sp, #0x20
+00000000004126ac	add	x22, x8, #0x8
+00000000004126b0	mov	x20, x23
+00000000004126b4	ldr	x8, [x20, #0x20]!
+00000000004126b8	str	x8, [sp, #0x38]
+00000000004126bc	cbz	x8, 0x4126e4
+00000000004126c0	add	x0, sp, #0x20
+00000000004126c4	add	x1, sp, #0x38
+00000000004126c8	bl	__ZNKSt3__16__treeIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE4findIPKS1_EENS_21__tree_const_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEERKT_
+00000000004126cc	cmp	x22, x0
+00000000004126d0	b.eq	0x4126e4
+00000000004126d4	add	x0, sp, #0x8
+00000000004126d8	mov	x1, x20
+00000000004126dc	mov	x2, x20
+00000000004126e0	bl	__ZNSt3__16__treeIP8CDObject6CDlessNS_9allocatorIS2_EEE25__emplace_unique_key_argsIS2_JRKS2_EEENS_4pairINS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+00000000004126e4	ldr	x9, [x23, #0x8]
+00000000004126e8	cbz	x9, 0x4126fc
+00000000004126ec	mov	x8, x9
+00000000004126f0	ldr	x9, [x9]
+00000000004126f4	cbnz	x9, 0x4126ec
+00000000004126f8	b	0x412710
+00000000004126fc	ldr	x8, [x23, #0x10]
+0000000000412700	ldr	x9, [x8]
+0000000000412704	cmp	x9, x23
+0000000000412708	mov	x23, x8
+000000000041270c	b.ne	0x4126fc
+0000000000412710	ldr	x9, [x19, #0x18]
+0000000000412714	add	x9, x9, #0x8
+0000000000412718	mov	x23, x8
+000000000041271c	cmp	x8, x9
+0000000000412720	b.ne	0x4126b0
+0000000000412724	ldp	x0, x1, [x19, #0x28]
+0000000000412728	ldr	x2, [x19, #0x8]
+000000000041272c	ldr	x4, [x19, #0x20]
+0000000000412730	add	x3, sp, #0x8
+0000000000412734	bl	__Z17WriteCDXObjectSetRK11CdSelectionRiP9CDXObjectRKNSt3__13setIP8CDObject6CDlessNS5_9allocatorIS8_EEEEPK16CDGroupLikeThingPNS5_3mapIP6CDAtomP6CDBondNS5_4lessISK_EENSA_INS5_4pairIKSK_SM_EEEEEE
+0000000000412738	ldr	x20, [sp, #0x8]
+000000000041273c	cmp	x20, x21
+0000000000412740	b.eq	0x412794
+0000000000412744	ldr	x0, [x19, #0x10]
+0000000000412748	ldr	x8, [x20, #0x20]
+000000000041274c	str	x8, [sp, #0x38]
+0000000000412750	add	x1, sp, #0x38
+0000000000412754	add	x2, sp, #0x38
+0000000000412758	bl	__ZNSt3__16__treeIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE25__emplace_unique_key_argsIS2_JRKS2_EEENS_4pairINS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+000000000041275c	ldr	x9, [x20, #0x8]
+0000000000412760	cbz	x9, 0x412774
+0000000000412764	mov	x8, x9
+0000000000412768	ldr	x9, [x9]
+000000000041276c	cbnz	x9, 0x412764
+0000000000412770	b	0x412788
+0000000000412774	ldr	x8, [x20, #0x10]
+0000000000412778	ldr	x9, [x8]
+000000000041277c	cmp	x9, x20
+0000000000412780	mov	x20, x8
+0000000000412784	b.ne	0x412774
+0000000000412788	mov	x20, x8
+000000000041278c	cmp	x8, x21
+0000000000412790	b.ne	0x412744
+0000000000412794	ldr	x1, [sp, #0x10]
+0000000000412798	add	x0, sp, #0x8
+000000000041279c	bl	__ZNSt3__16__treeIP8CDObject6CDlessNS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+00000000004127a0	ldr	x1, [sp, #0x28]
+00000000004127a4	add	x0, sp, #0x20
+00000000004127a8	bl	__ZNSt3__16__treeIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+00000000004127ac	mov	w19, #0x0
+00000000004127b0	sxth	w0, w19
+00000000004127b4	ldp	x29, x30, [sp, #0x70]
+00000000004127b8	ldp	x20, x19, [sp, #0x60]
+00000000004127bc	ldp	x22, x21, [sp, #0x50]
+00000000004127c0	ldp	x24, x23, [sp, #0x40]
+00000000004127c4	add	sp, sp, #0x80
+00000000004127c8	ret
+00000000004127cc	b	0x4127e0
+00000000004127d0	mov	x19, x1
+00000000004127d4	mov	x20, x0
+00000000004127d8	b	0x412800
+00000000004127dc	b	0x4127e0
+00000000004127e0	mov	x19, x1
+00000000004127e4	mov	x20, x0
+00000000004127e8	ldr	x1, [sp, #0x10]
+00000000004127ec	add	x0, sp, #0x8
+00000000004127f0	bl	__ZNSt3__16__treeIP8CDObject6CDlessNS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+00000000004127f4	ldr	x1, [sp, #0x28]
+00000000004127f8	add	x0, sp, #0x20
+00000000004127fc	bl	__ZNSt3__16__treeIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+0000000000412800	mov	x0, x20
+0000000000412804	bl	0x5759f8 ; symbol stub for: ___cxa_begin_catch
+0000000000412808	cmp	w19, #0x2
+000000000041280c	b.ne	0x41281c
+0000000000412810	ldrh	w19, [x0]
+0000000000412814	bl	0x575a04 ; symbol stub for: ___cxa_end_catch
+0000000000412818	b	0x4127b0
+000000000041281c	bl	0x575a04 ; symbol stub for: ___cxa_end_catch
+0000000000412820	mov	w19, #0xff94
+0000000000412824	b	0x4127b0
+```
+

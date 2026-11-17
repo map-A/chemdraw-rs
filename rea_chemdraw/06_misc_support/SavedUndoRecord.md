@@ -1,0 +1,386 @@
+# 类反汇编规范：`SavedUndoRecord`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`ChemDrawBase`
+- **方法总数**：5
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `SavedUndoRecord::SavedUndoRecord(DocumentMac*, unsigned int)` | 87 | Complex |
+| `SavedUndoRecord::SavedUndoRecord(DocumentMac*, unsigned int)` | 1 | Trivial/Inline |
+| `SavedUndoRecord::~SavedUndoRecord()` | 35 | Complex |
+| `SavedUndoRecord::~SavedUndoRecord()` | 1 | Trivial/Inline |
+| `SavedUndoRecord::Perform(DocumentMac*)` | 219 | Complex |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `SavedUndoRecord::Perform(DocumentMac*)`
+
+- **符号原名**：`__ZN15SavedUndoRecord7PerformEP11DocumentMac`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：219 行
+
+```asm
+000000000046f0a4	sub	sp, sp, #0xa0
+000000000046f0a8	stp	x24, x23, [sp, #0x60]
+000000000046f0ac	stp	x22, x21, [sp, #0x70]
+000000000046f0b0	stp	x20, x19, [sp, #0x80]
+000000000046f0b4	stp	x29, x30, [sp, #0x90]
+000000000046f0b8	add	x29, sp, #0x90
+000000000046f0bc	mov	x19, x1
+000000000046f0c0	mov	x20, x0
+000000000046f0c4	ldur	q0, [x0, #0x68]
+000000000046f0c8	stur	q0, [x29, #-0x40]
+000000000046f0cc	mov	x0, x1
+000000000046f0d0	bl	__ZNK12DocumentBase10AllObjectsEv
+000000000046f0d4	bl	__ZNK11CdSelection6GetTerEv
+000000000046f0d8	cbz	x0, 0x46f110
+000000000046f0dc	mov	x0, x19
+000000000046f0e0	bl	__ZNK12DocumentBase10AllObjectsEv
+000000000046f0e4	bl	__ZNK11CdSelection6GetTerEv
+000000000046f0e8	ldr	x8, [x0]
+000000000046f0ec	ldr	x9, [x8, #0xf8]
+000000000046f0f0	add	x8, sp, #0x8
+000000000046f0f4	blr	x9
+000000000046f0f8	add	x8, sp, #0x20
+000000000046f0fc	sub	x0, x29, #0x40
+000000000046f100	add	x1, sp, #0x8
+000000000046f104	bl	__ZN2csorERKNS_12RectTemplateIiEES3_
+000000000046f108	ldr	q0, [sp, #0x20]
+000000000046f10c	b	0x46f168
+000000000046f110	mov	x0, x19
+000000000046f114	bl	__ZNK12DocumentBase11LassoedOnlyEv
+000000000046f118	bl	__ZNK13CdLassoedOnly18GetNumItemsLassoedEv
+000000000046f11c	cmp	w0, #0x1
+000000000046f120	b.lt	0x46f3c4
+000000000046f124	mov	x0, x19
+000000000046f128	bl	__ZNK12DocumentBase11LassoedOnlyEv
+000000000046f12c	bl	__ZNK13CdLassoedOnly14GetPageOfLassoEv
+000000000046f130	ldr	x21, [x0, #0x2b0]
+000000000046f134	mov	x0, x19
+000000000046f138	bl	__ZNK12DocumentBase11LassoedOnlyEv
+000000000046f13c	add	x8, sp, #0x20
+000000000046f140	bl	__ZNK13CdLassoedOnly12GetLassoRectEv
+000000000046f144	add	x8, sp, #0x40
+000000000046f148	add	x1, sp, #0x20
+000000000046f14c	mov	x0, x21
+000000000046f150	bl	__ZNK8DocScale15InternToCurRectERKN2cs12RectTemplateIdEE
+000000000046f154	add	x8, sp, #0x8
+000000000046f158	sub	x0, x29, #0x40
+000000000046f15c	add	x1, sp, #0x40
+000000000046f160	bl	__ZN2csorERKNS_12RectTemplateIiEES3_
+000000000046f164	ldur	q0, [sp, #0x8]
+000000000046f168	stur	q0, [x29, #-0x40]
+000000000046f16c	mov	w22, #0x1
+000000000046f170	mov	w21, #0x1
+000000000046f174	add	x0, sp, #0x20
+000000000046f178	mov	w1, #0x1
+000000000046f17c	bl	__ZN16WatchCursorTimerC1El
+000000000046f180	adrp	x23, 669 ; 0x70c000
+000000000046f184	add	x23, x23, #0x768
+000000000046f188	strb	w21, [x19, #0x270]
+000000000046f18c	ldrh	w8, [x23]
+000000000046f190	add	w8, w8, #0x1
+000000000046f194	strh	w8, [x23]
+000000000046f198	add	x8, sp, #0x8
+000000000046f19c	add	x8, x8, #0x8
+000000000046f1a0	stp	xzr, xzr, [sp, #0x10]
+000000000046f1a4	str	x8, [sp, #0x8]
+000000000046f1a8	ldp	x9, x8, [x20, #0x8]
+000000000046f1ac	cmp	x9, x8
+000000000046f1b0	b.eq	0x46f208
+000000000046f1b4	ldr	x21, [x8, #-0x8]!
+000000000046f1b8	str	x8, [x20, #0x10]
+000000000046f1bc	ldr	x8, [x21]
+000000000046f1c0	ldr	x8, [x8, #0x10]
+000000000046f1c4	mov	x0, x21
+000000000046f1c8	blr	x8
+000000000046f1cc	ldr	x8, [x21]
+000000000046f1d0	ldr	x8, [x8, #0x18]
+000000000046f1d4	mov	x0, x21
+000000000046f1d8	blr	x8
+000000000046f1dc	cbz	x0, 0x46f1f4
+000000000046f1e0	str	x0, [sp, #0x40]
+000000000046f1e4	add	x0, sp, #0x8
+000000000046f1e8	add	x1, sp, #0x40
+000000000046f1ec	add	x2, sp, #0x40
+000000000046f1f0	bl	__ZNSt3__16__treeIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE25__emplace_unique_key_argsIS2_JRKS2_EEENS_4pairINS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+000000000046f1f4	ldr	x8, [x21]
+000000000046f1f8	ldr	x8, [x8, #0x8]
+000000000046f1fc	mov	x0, x21
+000000000046f200	blr	x8
+000000000046f204	b	0x46f1a8
+000000000046f208	mov	x0, x19
+000000000046f20c	bl	__ZN12DocumentBase14NothingLassoedEv
+000000000046f210	ldr	x24, [x20, #0x38]
+000000000046f214	add	x21, x20, #0x40
+000000000046f218	cmp	x24, x21
+000000000046f21c	b.eq	0x46f274
+000000000046f220	ldr	x0, [x24, #0x20]
+000000000046f224	ldrb	w8, [x0, #0x38]
+000000000046f228	cbnz	w8, 0x46f23c
+000000000046f22c	ldr	x8, [x0]
+000000000046f230	ldr	x8, [x8, #0x10]
+000000000046f234	mov	w1, #0x1
+000000000046f238	blr	x8
+000000000046f23c	ldr	x9, [x24, #0x8]
+000000000046f240	cbz	x9, 0x46f254
+000000000046f244	mov	x8, x9
+000000000046f248	ldr	x9, [x9]
+000000000046f24c	cbnz	x9, 0x46f244
+000000000046f250	b	0x46f268
+000000000046f254	ldr	x8, [x24, #0x10]
+000000000046f258	ldr	x9, [x8]
+000000000046f25c	cmp	x9, x24
+000000000046f260	mov	x24, x8
+000000000046f264	b.ne	0x46f254
+000000000046f268	mov	x24, x8
+000000000046f26c	cmp	x8, x21
+000000000046f270	b.ne	0x46f220
+000000000046f274	add	x0, x20, #0x50
+000000000046f278	bl	__Z27RestoreLassoedSubselectionsRNSt3__13setINS_4pairIP8CDObjectiEENS_4lessIS4_EENS_9allocatorIS4_EEEE
+000000000046f27c	mov	x0, x19
+000000000046f280	bl	__ZNK12DocumentBase11LassoedOnlyEv
+000000000046f284	bl	__ZNK13CdLassoedOnly18GetNumItemsLassoedEv
+000000000046f288	cmp	w0, #0x1
+000000000046f28c	b.lt	0x46f2b4
+000000000046f290	bl	__Z14GetCurrentToolv
+000000000046f294	cmp	w0, #0x6
+000000000046f298	b.eq	0x46f2b4
+000000000046f29c	ldr	x8, [x19]
+000000000046f2a0	ldr	x8, [x8, #0x220]
+000000000046f2a4	mov	x0, x19
+000000000046f2a8	mov	w1, #0x6
+000000000046f2ac	mov	w2, #-0x1
+000000000046f2b0	blr	x8
+000000000046f2b4	mov	x0, x19
+000000000046f2b8	bl	__ZNK12DocumentBase15GetHotKeyObjectEv
+000000000046f2bc	ldr	x1, [x20, #0x80]
+000000000046f2c0	cmp	x0, x1
+000000000046f2c4	b.eq	0x46f2d0
+000000000046f2c8	mov	x0, x19
+000000000046f2cc	bl	__ZN12DocumentBase15SetHotKeyObjectEP8CDObject
+000000000046f2d0	ldr	x8, [x20, #0x98]
+000000000046f2d4	cmp	x8, #0x2
+000000000046f2d8	b.lo	0x46f2ec
+000000000046f2dc	ldr	x0, [x19, #0x260]
+000000000046f2e0	bl	__ZNK15SequenceHandler21GetBiopolymerEditModeEv
+000000000046f2e4	cmp	w0, #0x1
+000000000046f2e8	b.ne	0x46f2f8
+000000000046f2ec	add	x1, x20, #0x88
+000000000046f2f0	ldr	x0, [x19, #0x260]
+000000000046f2f4	bl	__ZN15SequenceHandler14SetActiveAtomsERKNSt3__13setIP6CDAtomNS0_4lessIS3_EENS0_9allocatorIS3_EEEE
+000000000046f2f8	strb	wzr, [x19, #0x270]
+000000000046f2fc	ldr	x1, [sp, #0x10]
+000000000046f300	add	x0, sp, #0x8
+000000000046f304	bl	__ZNSt3__16__treeIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+000000000046f308	ldrh	w8, [x23]
+000000000046f30c	sub	w8, w8, #0x1
+000000000046f310	strh	w8, [x23]
+000000000046f314	adrp	x0, 422 ; 0x615000
+000000000046f318	add	x0, x0, #0x2ed ; literal pool for: "tolerance"
+000000000046f31c	bl	__Z14GetPrefIntegerPKc
+000000000046f320	mov	x1, x19
+000000000046f324	ldr	q0, [x1, #0x90]!
+000000000046f328	dup.4s	v1, w0
+000000000046f32c	sub.4s	v2, v0, v1
+000000000046f330	add.4s	v0, v0, v1
+000000000046f334	mov.d	v2[1], v0[1]
+000000000046f338	str	q2, [x1]
+000000000046f33c	ldr	x8, [x19]
+000000000046f340	ldr	x8, [x8, #0x40]
+000000000046f344	mov	x0, x19
+000000000046f348	blr	x8
+000000000046f34c	cbz	w22, 0x46f364
+000000000046f350	ldr	x8, [x19]
+000000000046f354	ldr	x8, [x8, #0x40]
+000000000046f358	sub	x1, x29, #0x40
+000000000046f35c	mov	x0, x19
+000000000046f360	blr	x8
+000000000046f364	mov	x0, x19
+000000000046f368	bl	__ZNK12DocumentBase10AllObjectsEv
+000000000046f36c	bl	__ZNK11CdSelection6GetTerEv
+000000000046f370	cbz	x0, 0x46f3a4
+000000000046f374	mov	x0, x19
+000000000046f378	bl	__ZNK12DocumentBase10AllObjectsEv
+000000000046f37c	bl	__ZNK11CdSelection6GetTerEv
+000000000046f380	ldr	x8, [x0]
+000000000046f384	ldr	x9, [x8, #0xf8]
+000000000046f388	add	x8, sp, #0x8
+000000000046f38c	blr	x9
+000000000046f390	ldr	x8, [x19]
+000000000046f394	ldr	x8, [x8, #0x40]
+000000000046f398	add	x1, sp, #0x8
+000000000046f39c	mov	x0, x19
+000000000046f3a0	blr	x8
+000000000046f3a4	add	x0, sp, #0x20
+000000000046f3a8	bl	__ZN16WatchCursorTimerD1Ev
+000000000046f3ac	ldp	x29, x30, [sp, #0x90]
+000000000046f3b0	ldp	x20, x19, [sp, #0x80]
+000000000046f3b4	ldp	x22, x21, [sp, #0x70]
+000000000046f3b8	ldp	x24, x23, [sp, #0x60]
+000000000046f3bc	add	sp, sp, #0xa0
+000000000046f3c0	ret
+000000000046f3c4	mov	w22, #0x0
+000000000046f3c8	b	0x46f170
+000000000046f3cc	b	0x46f3d0
+000000000046f3d0	mov	x19, x0
+000000000046f3d4	b	0x46f400
+000000000046f3d8	b	0x46f3e4
+000000000046f3dc	b	0x46f3e4
+000000000046f3e0	b	0x46f3e4
+000000000046f3e4	mov	x19, x0
+000000000046f3e8	ldr	x1, [sp, #0x10]
+000000000046f3ec	add	x0, sp, #0x8
+000000000046f3f0	bl	__ZNSt3__16__treeIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+000000000046f3f4	ldrh	w8, [x23]
+000000000046f3f8	sub	w8, w8, #0x1
+000000000046f3fc	strh	w8, [x23]
+000000000046f400	add	x0, sp, #0x20
+000000000046f404	bl	__ZN16WatchCursorTimerD1Ev
+000000000046f408	mov	x0, x19
+000000000046f40c	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `SavedUndoRecord::SavedUndoRecord(DocumentMac*, unsigned int)`
+
+- **符号原名**：`__ZN15SavedUndoRecordC2EP11DocumentMacj`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：87 行
+
+```asm
+0000000000209d6c	stp	x26, x25, [sp, #-0x50]!
+0000000000209d70	stp	x24, x23, [sp, #0x10]
+0000000000209d74	stp	x22, x21, [sp, #0x20]
+0000000000209d78	stp	x20, x19, [sp, #0x30]
+0000000000209d7c	stp	x29, x30, [sp, #0x40]
+0000000000209d80	add	x29, sp, #0x40
+0000000000209d84	mov	x22, x1
+0000000000209d88	mov	x19, x0
+0000000000209d8c	str	w2, [x0]
+0000000000209d90	mov	x25, x0
+0000000000209d94	str	xzr, [x25, #0x8]!
+0000000000209d98	stp	xzr, xzr, [x0, #0x10]
+0000000000209d9c	mov	x26, x0
+0000000000209da0	str	xzr, [x26, #0x28]!
+0000000000209da4	mov	x20, x0
+0000000000209da8	str	x26, [x20, #0x20]!
+0000000000209dac	str	xzr, [x0, #0x30]
+0000000000209db0	mov	x0, x1
+0000000000209db4	bl	__ZNK12DocumentBase11LassoedOnlyEv
+0000000000209db8	ldr	x8, [x0]
+0000000000209dbc	ldr	x8, [x8, #0x10]
+0000000000209dc0	blr	x8
+0000000000209dc4	mov	x1, x0
+0000000000209dc8	add	x21, x19, #0x38
+0000000000209dcc	mov	x0, x21
+0000000000209dd0	bl	__ZNSt3__13setIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEEC2B8ue170006ERKS7_
+0000000000209dd4	mov	x8, x19
+0000000000209dd8	str	xzr, [x8, #0x58]!
+0000000000209ddc	stp	xzr, xzr, [x19, #0x68]
+0000000000209de0	str	xzr, [x19, #0x60]
+0000000000209de4	ldr	w9, [x22, #0x2f8]
+0000000000209de8	mov	x23, x19
+0000000000209dec	str	xzr, [x23, #0x90]!
+0000000000209df0	mov	w10, #0xc8
+0000000000209df4	stp	w9, w10, [x23, #-0x18]
+0000000000209df8	sub	x24, x23, #0x8
+0000000000209dfc	str	xzr, [x23, #0x8]
+0000000000209e00	stp	xzr, x23, [x23, #-0x10]
+0000000000209e04	ldur	x9, [x23, #-0x48]
+0000000000209e08	str	x8, [x23, #-0x40]!
+0000000000209e0c	cbz	x9, 0x209e28
+0000000000209e10	ldr	x8, [x21]
+0000000000209e14	ldr	x8, [x8, #0x20]
+0000000000209e18	ldr	x1, [x8, #0x70]
+0000000000209e1c	mov	x0, x23
+0000000000209e20	mov	w2, #0x0
+0000000000209e24	bl	__Z24SaveLassoedSubselectionsRNSt3__13setINS_4pairIP8CDObjectiEENS_4lessIS4_EENS_9allocatorIS4_EEEEP4Pageb
+0000000000209e28	mov	x0, x22
+0000000000209e2c	bl	__ZNK12DocumentBase15GetHotKeyObjectEv
+0000000000209e30	str	x0, [x19, #0x80]
+0000000000209e34	ldr	x8, [x22, #0x260]
+0000000000209e38	add	x9, x8, #0x10
+0000000000209e3c	cmp	x24, x9
+0000000000209e40	b.eq	0x209e54
+0000000000209e44	ldr	x1, [x8, #0x10]
+0000000000209e48	add	x2, x8, #0x18
+0000000000209e4c	mov	x0, x24
+0000000000209e50	bl	__ZNSt3__16__treeIP6CDAtomNS_4lessIS2_EENS_9allocatorIS2_EEE14__assign_multiINS_21__tree_const_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEEEvT_SF_
+0000000000209e54	mov	x0, x19
+0000000000209e58	ldp	x29, x30, [sp, #0x40]
+0000000000209e5c	ldp	x20, x19, [sp, #0x30]
+0000000000209e60	ldp	x22, x21, [sp, #0x20]
+0000000000209e64	ldp	x24, x23, [sp, #0x10]
+0000000000209e68	ldp	x26, x25, [sp], #0x50
+0000000000209e6c	ret
+0000000000209e70	b	0x209e74
+0000000000209e74	mov	x22, x0
+0000000000209e78	ldr	x1, [x19, #0x90]
+0000000000209e7c	mov	x0, x24
+0000000000209e80	bl	__ZNSt3__16__treeIP6CDAtomNS_4lessIS2_EENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+0000000000209e84	ldr	x1, [x19, #0x58]
+0000000000209e88	mov	x0, x23
+0000000000209e8c	bl	__ZNSt3__16__treeINS_4pairIP8CDObjectiEENS_4lessIS4_EENS_9allocatorIS4_EEE7destroyEPNS_11__tree_nodeIS4_PvEE
+0000000000209e90	ldr	x1, [x19, #0x40]
+0000000000209e94	mov	x0, x21
+0000000000209e98	bl	__ZNSt3__16__treeIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+0000000000209e9c	b	0x209ea4
+0000000000209ea0	mov	x22, x0
+0000000000209ea4	ldr	x1, [x26]
+0000000000209ea8	mov	x0, x20
+0000000000209eac	bl	__ZNSt3__16__treeIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+0000000000209eb0	ldr	x0, [x25]
+0000000000209eb4	cbz	x0, 0x209ec0
+0000000000209eb8	str	x0, [x19, #0x10]
+0000000000209ebc	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000209ec0	mov	x0, x22
+0000000000209ec4	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `SavedUndoRecord::~SavedUndoRecord()`
+
+- **符号原名**：`__ZN15SavedUndoRecordD2Ev`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：35 行
+
+```asm
+0000000000209ecc	stp	x20, x19, [sp, #-0x20]!
+0000000000209ed0	stp	x29, x30, [sp, #0x10]
+0000000000209ed4	add	x29, sp, #0x10
+0000000000209ed8	mov	x19, x0
+0000000000209edc	ldp	x20, x8, [x0, #0x8]
+0000000000209ee0	cmp	x20, x8
+0000000000209ee4	b.eq	0x209f08
+0000000000209ee8	ldr	x0, [x20]
+0000000000209eec	cbz	x0, 0x209f00
+0000000000209ef0	ldr	x8, [x0]
+0000000000209ef4	ldr	x8, [x8, #0x8]
+0000000000209ef8	blr	x8
+0000000000209efc	ldr	x8, [x19, #0x10]
+0000000000209f00	add	x20, x20, #0x8
+0000000000209f04	b	0x209ee0
+0000000000209f08	add	x0, x19, #0x88
+0000000000209f0c	ldr	x1, [x19, #0x90]
+0000000000209f10	bl	__ZNSt3__16__treeIP6CDAtomNS_4lessIS2_EENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+0000000000209f14	add	x0, x19, #0x50
+0000000000209f18	ldr	x1, [x19, #0x58]
+0000000000209f1c	bl	__ZNSt3__16__treeINS_4pairIP8CDObjectiEENS_4lessIS4_EENS_9allocatorIS4_EEE7destroyEPNS_11__tree_nodeIS4_PvEE
+0000000000209f20	add	x0, x19, #0x38
+0000000000209f24	ldr	x1, [x19, #0x40]
+0000000000209f28	bl	__ZNSt3__16__treeIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+0000000000209f2c	add	x0, x19, #0x20
+0000000000209f30	ldr	x1, [x19, #0x28]
+0000000000209f34	bl	__ZNSt3__16__treeIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+0000000000209f38	ldr	x0, [x19, #0x8]
+0000000000209f3c	cbz	x0, 0x209f48
+0000000000209f40	str	x0, [x19, #0x10]
+0000000000209f44	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000209f48	mov	x0, x19
+0000000000209f4c	ldp	x29, x30, [sp, #0x10]
+0000000000209f50	ldp	x20, x19, [sp], #0x20
+0000000000209f54	ret
+```
+

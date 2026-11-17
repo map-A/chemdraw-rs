@@ -1,0 +1,2380 @@
+# 类反汇编规范：`MonomerDrawer`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`ChemDrawBase`
+- **方法总数**：40
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `MonomerDrawer::MonomerDrawer(CDAtom const&)` | 4 | Trivial/Inline |
+| `MonomerDrawer::MonomerDrawer(CDAtom const&)` | 4 | Trivial/Inline |
+| `MonomerDrawer::WillHandleDrawing() const` | 57 | Complex |
+| `MonomerDrawer::Draw(CwPortBase&) const` | 98 | Complex |
+| `MonomerDrawer::GetShapeColor() const` | 29 | Medium |
+| `MonomerDrawer::IsShapeBoundingCircle() const` | 8 | Medium |
+| `MonomerDrawer::GetBaseBounds() const` | 26 | Medium |
+| `MonomerDrawer::GetPolygon() const` | 60 | Complex |
+| `MonomerDrawer::DrawLabel(CwPortBase&) const` | 287 | Complex |
+| `MonomerDrawer::DrawORCollectionMembersCount(CwPortBase&, cs::RectTemplate<double> const&) const` | 152 | Complex |
+| `MonomerDrawer::DrawAnnotationIndicator(CwPortBase&, cs::RectTemplate<double> const&) const` | 97 | Complex |
+| `MonomerDrawer::GetOwnBounds() const` | 25 | Medium |
+| `MonomerDrawer::ClipOutShape(CwPortBase&) const` | 84 | Complex |
+| `MonomerDrawer::HoverHighlight(ObjectHighlighterBase const&) const` | 19 | Medium |
+| `MonomerDrawer::InvalidateHoverHighlight(CwPortBase&) const` | 49 | Complex |
+| `MonomerDrawer::CalculateDesiredDistanceToAtom(CDAtom const&) const` | 41 | Complex |
+| `MonomerDrawer::Near(cs::PointTemplate3D<double> const&) const` | 38 | Complex |
+| `MonomerDrawer::GetResidueIDOffset() const` | 28 | Medium |
+| `MonomerDrawer::GetInsertionCaretRect() const` | 42 | Complex |
+| `MonomerDrawer::GetBoundsInflation() const` | 19 | Medium |
+| `MonomerDrawer::GetInflatedBounds(double, double) const` | 25 | Medium |
+| `MonomerDrawer::GetShapeScale() const` | 16 | Medium |
+| `MonomerDrawer::GetWidthAtYPosition(double) const` | 81 | Complex |
+| `MonomerDrawer::GetLabelColor() const` | 29 | Medium |
+| `MonomerDrawer::GetTextMetrics(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, CwFontMeasurerBase const&) const` | 77 | Complex |
+| `MonomerDrawer::GetTextBoundsPadding() const` | 18 | Medium |
+| `MonomerDrawer::GetPolymerType() const` | 2 | Trivial/Inline |
+| `MonomerDrawer::GetConnectionPointForBond(CDBond const&) const` | 30 | Medium |
+| `MonomerDrawer::GetConnectionPointForPolylineBond(CDBond const&, cs::PointTemplate3D<double> const&) const` | 132 | Complex |
+| `MonomerDrawer::GetConnectionPointInsetForBond(CDBond const&) const` | 15 | Medium |
+| `MonomerDrawer::GetChemPolygon() const` | 1 | Trivial/Inline |
+| `MonomerDrawer::GetBlobPolygon() const` | 31 | Medium |
+| `MonomerDrawer::GetNaturalAnalog() const` | 2 | Trivial/Inline |
+| `MonomerDrawer::GetRNARibosePolygon() const` | 31 | Medium |
+| `MonomerDrawer::GetRNAPhosphatePolygon() const` | 31 | Medium |
+| `MonomerDrawer::GetRNABasePolygon() const` | 122 | Complex |
+| `MonomerDrawer::GetSquarePolygon() const` | 29 | Medium |
+| `MonomerDrawer::AngleOfBackbone() const` | 240 | Complex |
+| `MonomerDrawer::~MonomerDrawer()` | 1 | Trivial/Inline |
+| `MonomerDrawer::~MonomerDrawer()` | 1 | Trivial/Inline |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `MonomerDrawer::DrawLabel(CwPortBase&) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer9DrawLabelER10CwPortBase`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：287 行
+
+```asm
+00000000001636d0	sub	sp, sp, #0x1b0
+00000000001636d4	stp	d13, d12, [sp, #0x120]
+00000000001636d8	stp	d11, d10, [sp, #0x130]
+00000000001636dc	stp	d9, d8, [sp, #0x140]
+00000000001636e0	stp	x28, x27, [sp, #0x150]
+00000000001636e4	stp	x26, x25, [sp, #0x160]
+00000000001636e8	stp	x24, x23, [sp, #0x170]
+00000000001636ec	stp	x22, x21, [sp, #0x180]
+00000000001636f0	stp	x20, x19, [sp, #0x190]
+00000000001636f4	stp	x29, x30, [sp, #0x1a0]
+00000000001636f8	add	x29, sp, #0x1a0
+00000000001636fc	mov	x20, x1
+0000000000163700	mov	x21, x0
+0000000000163704	mov	x19, x8
+0000000000163708	ldr	x8, [x0, #0x8]
+000000000016370c	ldr	x22, [x8, #0xf8]
+0000000000163710	ldr	x8, [x22]
+0000000000163714	ldr	x9, [x8, #0x478]
+0000000000163718	sub	x8, x29, #0xa8
+000000000016371c	mov	x0, x22
+0000000000163720	blr	x9
+0000000000163724	ldp	x23, x8, [x29, #-0xa8]
+0000000000163728	cmp	x23, x8
+000000000016372c	b.eq	0x1637b8
+0000000000163730	add	x1, x23, #0x14
+0000000000163734	sub	x0, x29, #0xc0
+0000000000163738	bl	__ZN7CDColorC1ERKS_
+000000000016373c	ldr	x0, [x21, #0x8]
+0000000000163740	bl	__ZNK6CDAtom19HasCustomLabelColorEv
+0000000000163744	add	x24, sp, #0xc0
+0000000000163748	tbnz	w0, #0x0, 0x163768
+000000000016374c	mov	x0, x21
+0000000000163750	bl	__ZNK13MonomerDrawer13GetLabelColorEv
+0000000000163754	mov	x1, x0
+0000000000163758	add	x0, sp, #0x70
+000000000016375c	bl	__ZN7CDColorC1ERK8RGBColor
+0000000000163760	ldr	q0, [sp, #0x70]
+0000000000163764	str	q0, [x24, #0x20]
+0000000000163768	ldr	x8, [x21, #0x8]
+000000000016376c	ldrb	w2, [x8, #0x3b]
+0000000000163770	sub	x1, x29, #0xc0
+0000000000163774	mov	x0, x20
+0000000000163778	bl	__ZN10CwPortBase14ChoosePenColorERK7CDColorb
+000000000016377c	mov	x0, x22
+0000000000163780	bl	__ZNK8CDObject14GetPropLineWidEv
+0000000000163784	fcvtzu	w1, d0
+0000000000163788	ldr	x8, [x20]
+000000000016378c	ldr	x8, [x8, #0x38]
+0000000000163790	mov	x0, x20
+0000000000163794	blr	x8
+0000000000163798	ldrsb	w8, [x22, #0x107]
+000000000016379c	tbnz	w8, #0x1f, 0x1637c8
+00000000001637a0	add	x8, x22, #0xf0
+00000000001637a4	ldr	q0, [x8]
+00000000001637a8	str	q0, [x24]
+00000000001637ac	ldr	x8, [x8, #0x10]
+00000000001637b0	str	x8, [sp, #0xd0]
+00000000001637b4	b	0x1637d4
+00000000001637b8	movi.2d	v0, #0000000000000000
+00000000001637bc	stp	q0, q0, [x19]
+00000000001637c0	cbnz	x23, 0x163a88
+00000000001637c4	b	0x163a94
+00000000001637c8	ldp	x1, x2, [x22, #0xf0]
+00000000001637cc	add	x0, sp, #0xc0
+00000000001637d0	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE25__init_copy_ctor_externalEPKcm
+00000000001637d4	str	x19, [sp, #0x10]
+00000000001637d8	ldr	x0, [x21, #0x8]
+00000000001637dc	bl	__ZNK8CDObject8GetScaleEv
+00000000001637e0	mov	x25, #0x0
+00000000001637e4	mov	x26, #0x0
+00000000001637e8	ldr	d0, [x23, #0x8]
+00000000001637ec	fcmp	d0, #0.0
+00000000001637f0	fmov	d1, #-0.50000000
+00000000001637f4	fmov	d2, #0.50000000
+00000000001637f8	fcsel	d1, d2, d1, ge
+00000000001637fc	ldr	d2, [x0, #0x8]
+0000000000163800	fcmp	d2, #0.0
+0000000000163804	fmov	d3, #1.00000000
+0000000000163808	fcsel	d2, d3, d2, eq
+000000000016380c	fdiv	d0, d0, d2
+0000000000163810	fadd	d0, d1, d0
+0000000000163814	fcvtzs	w24, d0
+0000000000163818	stp	xzr, xzr, [sp, #0xb0]
+000000000016381c	add	x8, sp, #0xb0
+0000000000163820	add	x9, x8, #0x8
+0000000000163824	str	xzr, [sp, #0xa0]
+0000000000163828	movi.2d	v0, #0000000000000000
+000000000016382c	stp	q0, q0, [sp, #0x80]
+0000000000163830	str	q0, [sp, #0x70]
+0000000000163834	add	x8, sp, #0x70
+0000000000163838	add	x8, x8, #0x20
+000000000016383c	stp	x0, x8, [sp]
+0000000000163840	add	x8, sp, #0x28
+0000000000163844	add	x8, x8, #0x8
+0000000000163848	stp	x9, x8, [sp, #0x18]
+000000000016384c	add	x8, sp, #0x60
+0000000000163850	add	x28, x8, #0x8
+0000000000163854	ldrsh	w1, [x23, #0x2]
+0000000000163858	scvtf	d0, w24
+000000000016385c	ldrb	w2, [x23, #0x10]
+0000000000163860	ldr	x8, [x20]
+0000000000163864	ldr	x8, [x8, #0x2c0]
+0000000000163868	mov	x0, x20
+000000000016386c	blr	x8
+0000000000163870	add	x8, sp, #0x60
+0000000000163874	mov	x0, x20
+0000000000163878	bl	__ZNK10CwPortBase16MakeFontMeasurerEv
+000000000016387c	ldp	x27, x19, [sp, #0x60]
+0000000000163880	stp	xzr, xzr, [sp, #0x60]
+0000000000163884	stp	x27, x19, [sp, #0xb0]
+0000000000163888	stp	x26, x25, [sp, #0x28]
+000000000016388c	ldr	x0, [sp, #0x20]
+0000000000163890	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000163894	mov	x0, x28
+0000000000163898	bl	__ZN5boost6detail12shared_countD2Ev
+000000000016389c	add	x8, sp, #0x28
+00000000001638a0	add	x1, sp, #0xc0
+00000000001638a4	mov	x0, x21
+00000000001638a8	mov	x2, x27
+00000000001638ac	bl	__ZNK13MonomerDrawer14GetTextMetricsERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERK18CwFontMeasurerBase
+00000000001638b0	ldur	q0, [sp, #0x28]
+00000000001638b4	ldur	q1, [sp, #0x38]
+00000000001638b8	stp	q0, q1, [sp, #0x70]
+00000000001638bc	ldur	q0, [sp, #0x48]
+00000000001638c0	str	q0, [sp, #0x90]
+00000000001638c4	ldr	d0, [sp, #0x58]
+00000000001638c8	str	d0, [sp, #0xa0]
+00000000001638cc	ldr	x0, [x21, #0x8]
+00000000001638d0	bl	__ZNK6CDAtom18GetHELMPolymerTypeEv
+00000000001638d4	cmp	w0, #0x4
+00000000001638d8	b.ne	0x163934
+00000000001638dc	ldp	d10, d9, [sp, #0x70]
+00000000001638e0	ldp	d12, d11, [sp, #0x80]
+00000000001638e4	mov	x0, x21
+00000000001638e8	bl	__ZNK13MonomerDrawer18GetBoundsInflationEv
+00000000001638ec	fmov	d8, d0
+00000000001638f0	ldr	x0, [x21, #0x8]
+00000000001638f4	ldr	x8, [x0]
+00000000001638f8	ldr	x9, [x8, #0x1f8]
+00000000001638fc	add	x8, sp, #0x28
+0000000000163900	blr	x9
+0000000000163904	fsub	d0, d11, d9
+0000000000163908	fsub	d1, d12, d10
+000000000016390c	fmul	d1, d1, d1
+0000000000163910	fmadd	d0, d0, d0, d1
+0000000000163914	fsqrt	d0, d0
+0000000000163918	ldr	d1, [sp, #0x28]
+000000000016391c	fsub	d2, d1, d8
+0000000000163920	fadd	d1, d8, d1
+0000000000163924	fsub	d1, d1, d2
+0000000000163928	fcmp	d0, d1
+000000000016392c	cset	w22, mi
+0000000000163930	b	0x163960
+0000000000163934	add	x8, sp, #0x28
+0000000000163938	mov	x0, x21
+000000000016393c	bl	__ZNK13MonomerDrawer10GetPolygonEv
+0000000000163940	add	x0, sp, #0x28
+0000000000163944	add	x1, sp, #0x70
+0000000000163948	bl	__ZNK6CwPoly8IsInsideERKN2cs12RectTemplateIdEE
+000000000016394c	mov	x22, x0
+0000000000163950	ldr	x0, [sp, #0x28]
+0000000000163954	cbz	x0, 0x163960
+0000000000163958	str	x0, [sp, #0x30]
+000000000016395c	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000163960	cbnz	w22, 0x16397c
+0000000000163964	sub	w8, w24, #0x1
+0000000000163968	mov	x25, x19
+000000000016396c	mov	x26, x27
+0000000000163970	cmp	w24, #0x5
+0000000000163974	mov	x24, x8
+0000000000163978	b.gt	0x163854
+000000000016397c	ldr	x19, [sp, #0x10]
+0000000000163980	tbnz	w22, #0x0, 0x163a44
+0000000000163984	mov	x0, x21
+0000000000163988	bl	__ZNK13MonomerDrawer20GetTextBoundsPaddingEv
+000000000016398c	fmov	d8, d0
+0000000000163990	ldr	d0, [sp, #0x70]
+0000000000163994	mov	x0, x21
+0000000000163998	bl	__ZNK13MonomerDrawer19GetWidthAtYPositionEd
+000000000016399c	fmov	d9, d0
+00000000001639a0	ldr	d0, [sp, #0x80]
+00000000001639a4	mov	x0, x21
+00000000001639a8	bl	__ZNK13MonomerDrawer19GetWidthAtYPositionEd
+00000000001639ac	fadd	d1, d8, d8
+00000000001639b0	fsub	d2, d9, d1
+00000000001639b4	fsub	d0, d0, d1
+00000000001639b8	fcmp	d0, d2
+00000000001639bc	fcsel	d0, d0, d2, mi
+00000000001639c0	ldr	x8, [sp]
+00000000001639c4	ldr	d1, [x8, #0x8]
+00000000001639c8	fcmp	d1, #0.0
+00000000001639cc	fmov	d2, #1.00000000
+00000000001639d0	fcsel	d1, d2, d1, eq
+00000000001639d4	fdiv	d0, d0, d1
+00000000001639d8	ldr	x8, [x27]
+00000000001639dc	ldr	x9, [x8, #0x48]
+00000000001639e0	add	x8, sp, #0x28
+00000000001639e4	add	x1, sp, #0xc0
+00000000001639e8	mov	x0, x27
+00000000001639ec	blr	x9
+00000000001639f0	ldrsb	w8, [sp, #0xd7]
+00000000001639f4	tbz	w8, #0x1f, 0x163a00
+00000000001639f8	ldr	x0, [sp, #0xc0]
+00000000001639fc	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000163a00	ldur	q0, [sp, #0x28]
+0000000000163a04	add	x8, sp, #0xc0
+0000000000163a08	str	q0, [x8]
+0000000000163a0c	ldr	x8, [sp, #0x38]
+0000000000163a10	str	x8, [sp, #0xd0]
+0000000000163a14	add	x8, sp, #0x28
+0000000000163a18	add	x1, sp, #0xc0
+0000000000163a1c	mov	x0, x21
+0000000000163a20	mov	x2, x27
+0000000000163a24	bl	__ZNK13MonomerDrawer14GetTextMetricsERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERK18CwFontMeasurerBase
+0000000000163a28	ldur	q0, [sp, #0x28]
+0000000000163a2c	ldur	q1, [sp, #0x38]
+0000000000163a30	stp	q0, q1, [sp, #0x70]
+0000000000163a34	ldur	q0, [sp, #0x48]
+0000000000163a38	str	q0, [sp, #0x90]
+0000000000163a3c	ldr	d0, [sp, #0x58]
+0000000000163a40	str	d0, [sp, #0xa0]
+0000000000163a44	ldr	x8, [x20]
+0000000000163a48	ldr	x8, [x8, #0x1a8]
+0000000000163a4c	add	x1, sp, #0xc0
+0000000000163a50	movi	d0, #0000000000000000
+0000000000163a54	mov	x0, x20
+0000000000163a58	ldr	x2, [sp, #0x8]
+0000000000163a5c	blr	x8
+0000000000163a60	ldp	q0, q1, [sp, #0x70]
+0000000000163a64	stp	q0, q1, [x19]
+0000000000163a68	ldr	x0, [sp, #0x18]
+0000000000163a6c	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000163a70	ldrsb	w8, [sp, #0xd7]
+0000000000163a74	tbz	w8, #0x1f, 0x163a80
+0000000000163a78	ldr	x0, [sp, #0xc0]
+0000000000163a7c	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000163a80	ldur	x23, [x29, #-0xa8]
+0000000000163a84	cbz	x23, 0x163a94
+0000000000163a88	stur	x23, [x29, #-0xa0]
+0000000000163a8c	mov	x0, x23
+0000000000163a90	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000163a94	ldp	x29, x30, [sp, #0x1a0]
+0000000000163a98	ldp	x20, x19, [sp, #0x190]
+0000000000163a9c	ldp	x22, x21, [sp, #0x180]
+0000000000163aa0	ldp	x24, x23, [sp, #0x170]
+0000000000163aa4	ldp	x26, x25, [sp, #0x160]
+0000000000163aa8	ldp	x28, x27, [sp, #0x150]
+0000000000163aac	ldp	d9, d8, [sp, #0x140]
+0000000000163ab0	ldp	d11, d10, [sp, #0x130]
+0000000000163ab4	ldp	d13, d12, [sp, #0x120]
+; ... (truncated 37 instructions)
+```
+
+### `MonomerDrawer::AngleOfBackbone() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer15AngleOfBackboneEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：240 行
+
+```asm
+0000000000164fdc	sub	sp, sp, #0x90
+0000000000164fe0	stp	d11, d10, [sp, #0x30]
+0000000000164fe4	stp	d9, d8, [sp, #0x40]
+0000000000164fe8	stp	x24, x23, [sp, #0x50]
+0000000000164fec	stp	x22, x21, [sp, #0x60]
+0000000000164ff0	stp	x20, x19, [sp, #0x70]
+0000000000164ff4	stp	x29, x30, [sp, #0x80]
+0000000000164ff8	add	x29, sp, #0x80
+0000000000164ffc	mov	x19, x0
+0000000000165000	ldr	x0, [x0, #0x8]
+0000000000165004	bl	__ZNK6CDAtom16GetChemicalBondsEv
+0000000000165008	ldp	x22, x23, [x0]
+000000000016500c	cmp	x22, x23
+0000000000165010	b.eq	0x165110
+0000000000165014	mov	w24, #0x0
+0000000000165018	mov	w21, #0x0
+000000000016501c	movi	d8, #0000000000000000
+0000000000165020	ldr	x20, [x22]
+0000000000165024	mov	x0, x20
+0000000000165028	bl	__ZNK6CDBond15GetConnectivityEv
+000000000016502c	cmp	w0, #0x1
+0000000000165030	b.eq	0x165050
+0000000000165034	ldr	w8, [x20, #0x10c]
+0000000000165038	cmp	w8, #0x1
+000000000016503c	b.ne	0x165050
+0000000000165040	ldrb	w8, [x20, #0x108]
+0000000000165044	cmp	w8, #0x1
+0000000000165048	cset	w8, eq
+000000000016504c	b	0x165054
+0000000000165050	mov	w8, #0x0
+0000000000165054	ldrb	w9, [x20, #0x128]
+0000000000165058	cbnz	w9, 0x1650ec
+000000000016505c	tbnz	w8, #0x0, 0x1650ec
+0000000000165060	ldr	x8, [x19, #0x8]
+0000000000165064	ldp	x9, x10, [x20, #0xf0]
+0000000000165068	cmp	x10, x8
+000000000016506c	csel	x11, x9, xzr, eq
+0000000000165070	cmp	x9, x8
+0000000000165074	csel	x20, x10, x11, eq
+0000000000165078	cbz	x20, 0x165200
+000000000016507c	mov	x0, x20
+0000000000165080	bl	__ZNK6CDAtom18GetHELMMonomerTypeEv
+0000000000165084	cmp	w0, #0x2
+0000000000165088	b.ne	0x1650ec
+000000000016508c	ldr	x0, [x19, #0x8]
+0000000000165090	ldr	x8, [x0]
+0000000000165094	ldr	x9, [x8, #0x1f8]
+0000000000165098	add	x8, sp, #0x18
+000000000016509c	blr	x9
+00000000001650a0	ldr	x8, [x20]
+00000000001650a4	ldr	x9, [x8, #0x1f8]
+00000000001650a8	mov	x8, sp
+00000000001650ac	mov	x0, x20
+00000000001650b0	blr	x9
+00000000001650b4	ldp	d0, d2, [sp, #0x18]
+00000000001650b8	ldp	d1, d3, [sp]
+00000000001650bc	fsub	d1, d0, d1
+00000000001650c0	fsub	d0, d2, d3
+00000000001650c4	fmul	d2, d0, d0
+00000000001650c8	fmadd	d2, d1, d1, d2
+00000000001650cc	fsqrt	d2, d2
+00000000001650d0	fcmp	d2, #0.0
+00000000001650d4	b.eq	0x1650ec
+00000000001650d8	bl	0x575b54 ; symbol stub for: _atan2
+00000000001650dc	cbz	w24, 0x165104
+00000000001650e0	add	w24, w24, #0x1
+00000000001650e4	cmp	w24, #0x2
+00000000001650e8	b.eq	0x165140
+00000000001650ec	fmov	d0, d8
+00000000001650f0	add	x22, x22, #0x8
+00000000001650f4	fmov	d8, d0
+00000000001650f8	cmp	x22, x23
+00000000001650fc	b.ne	0x165020
+0000000000165100	b	0x165118
+0000000000165104	mov	w21, #0x1
+0000000000165108	mov	w24, #0x1
+000000000016510c	b	0x1650f0
+0000000000165110	mov	w21, #0x0
+0000000000165114	movi	d0, #0000000000000000
+0000000000165118	fmov	x0, d0
+000000000016511c	mov	w1, w21
+0000000000165120	ldp	x29, x30, [sp, #0x80]
+0000000000165124	ldp	x20, x19, [sp, #0x70]
+0000000000165128	ldp	x22, x21, [sp, #0x60]
+000000000016512c	ldp	x24, x23, [sp, #0x50]
+0000000000165130	ldp	d9, d8, [sp, #0x40]
+0000000000165134	ldp	d11, d10, [sp, #0x30]
+0000000000165138	add	sp, sp, #0x90
+000000000016513c	ret
+0000000000165140	bl	0x575aac ; symbol stub for: ___sincos_stret
+0000000000165144	cbz	w21, 0x165264
+0000000000165148	fmov	d9, d0
+000000000016514c	fmov	d10, d1
+0000000000165150	fmov	d0, d8
+0000000000165154	bl	0x575aac ; symbol stub for: ___sincos_stret
+0000000000165158	fcmp	d1, d10
+000000000016515c	b.ne	0x165168
+0000000000165160	fabd	d2, d0, d9
+0000000000165164	b	0x16518c
+0000000000165168	fcmp	d0, d9
+000000000016516c	b.ne	0x165178
+0000000000165170	fabd	d2, d1, d10
+0000000000165174	b	0x16518c
+0000000000165178	fsub	d2, d10, d1
+000000000016517c	fsub	d3, d9, d0
+0000000000165180	fmul	d3, d3, d3
+0000000000165184	fmadd	d2, d2, d2, d3
+0000000000165188	fsqrt	d2, d2
+000000000016518c	fneg	d4, d10
+0000000000165190	fneg	d3, d9
+0000000000165194	fcmp	d1, d4
+0000000000165198	b.ne	0x1651a4
+000000000016519c	fadd	d5, d0, d9
+00000000001651a0	b	0x1651b0
+00000000001651a4	fcmp	d0, d3
+00000000001651a8	b.ne	0x1651e8
+00000000001651ac	fadd	d5, d1, d10
+00000000001651b0	fabs	d5, d5
+00000000001651b4	fcmp	d2, d5
+00000000001651b8	fcsel	d2, d4, d10, gt
+00000000001651bc	fadd	d1, d1, d2
+00000000001651c0	fcsel	d2, d3, d9, gt
+00000000001651c4	fadd	d0, d0, d2
+00000000001651c8	fmul	d2, d0, d0
+00000000001651cc	fmadd	d2, d1, d1, d2
+00000000001651d0	fsqrt	d2, d2
+00000000001651d4	fcmp	d2, #0.0
+00000000001651d8	b.eq	0x1652c8
+00000000001651dc	bl	0x575b54 ; symbol stub for: _atan2
+00000000001651e0	mov	w21, #0x1
+00000000001651e4	b	0x165118
+00000000001651e8	fsub	d5, d4, d1
+00000000001651ec	fsub	d6, d3, d0
+00000000001651f0	fmul	d6, d6, d6
+00000000001651f4	fmadd	d5, d5, d5, d6
+00000000001651f8	fsqrt	d5, d5
+00000000001651fc	b	0x1651b4
+0000000000165200	mov	w0, #0x20
+0000000000165204	bl	0x5759d4 ; symbol stub for: ___cxa_allocate_exception
+0000000000165208	mov	x19, x0
+000000000016520c	adrp	x1, 1205 ; 0x61a000
+0000000000165210	add	x1, x1, #0xa13 ; literal pool for: "otherAtom"
+0000000000165214	add	x0, sp, #0x18
+0000000000165218	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+000000000016521c	adrp	x1, 1205 ; 0x61a000
+0000000000165220	add	x1, x1, #0xa1d ; literal pool for: "/Users/jenkins/workspace/DSK/develop/ChemDrawMac/source/ChemDraw/DLLs/ChemDrawBase/X-Platform/MonomerDrawer.cpp"
+0000000000165224	mov	x0, sp
+0000000000165228	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+000000000016522c	mov	w21, #0x1
+0000000000165230	add	x1, sp, #0x18
+0000000000165234	mov	x2, sp
+0000000000165238	mov	x0, x19
+000000000016523c	mov	w3, #0x33d
+0000000000165240	bl	0x574060 ; symbol stub for: __ZN22InternalErrorExceptionC1ERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEES8_i
+0000000000165244	mov	w21, #0x0
+0000000000165248	adrp	x1, 1301 ; 0x67a000
+000000000016524c	ldr	x1, [x1, #0x878] ; literal pool symbol address: __ZTI22InternalErrorException
+0000000000165250	adrp	x2, 1300 ; 0x679000
+0000000000165254	ldr	x2, [x2, #0x3a0] ; literal pool symbol address: __ZN22InternalErrorExceptionD1Ev
+0000000000165258	mov	x0, x19
+000000000016525c	bl	0x575a58 ; symbol stub for: ___cxa_throw
+0000000000165260	b	0x165328
+0000000000165264	mov	w0, #0x20
+0000000000165268	bl	0x5759d4 ; symbol stub for: ___cxa_allocate_exception
+000000000016526c	mov	x19, x0
+0000000000165270	adrp	x1, 1201 ; 0x616000
+0000000000165274	add	x1, x1, #0x3c1 ; literal pool for: "angle"
+0000000000165278	add	x0, sp, #0x18
+000000000016527c	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+0000000000165280	adrp	x1, 1205 ; 0x61a000
+0000000000165284	add	x1, x1, #0xa1d ; literal pool for: "/Users/jenkins/workspace/DSK/develop/ChemDrawMac/source/ChemDraw/DLLs/ChemDrawBase/X-Platform/MonomerDrawer.cpp"
+0000000000165288	mov	x0, sp
+000000000016528c	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+0000000000165290	mov	w21, #0x1
+0000000000165294	add	x1, sp, #0x18
+0000000000165298	mov	x2, sp
+000000000016529c	mov	x0, x19
+00000000001652a0	mov	w3, #0x35a
+00000000001652a4	bl	0x574060 ; symbol stub for: __ZN22InternalErrorExceptionC1ERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEES8_i
+00000000001652a8	mov	w21, #0x0
+00000000001652ac	adrp	x1, 1301 ; 0x67a000
+00000000001652b0	ldr	x1, [x1, #0x878] ; literal pool symbol address: __ZTI22InternalErrorException
+00000000001652b4	adrp	x2, 1300 ; 0x679000
+00000000001652b8	ldr	x2, [x2, #0x3a0] ; literal pool symbol address: __ZN22InternalErrorExceptionD1Ev
+00000000001652bc	mov	x0, x19
+00000000001652c0	bl	0x575a58 ; symbol stub for: ___cxa_throw
+00000000001652c4	b	0x165328
+00000000001652c8	mov	w0, #0x20
+00000000001652cc	bl	0x5759d4 ; symbol stub for: ___cxa_allocate_exception
+00000000001652d0	mov	x19, x0
+00000000001652d4	adrp	x1, 1205 ; 0x61a000
+00000000001652d8	add	x1, x1, #0xa8d ; literal pool for: "directionVector.Length2D() != 0"
+00000000001652dc	add	x0, sp, #0x18
+00000000001652e0	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+00000000001652e4	adrp	x1, 1205 ; 0x61a000
+00000000001652e8	add	x1, x1, #0xa1d ; literal pool for: "/Users/jenkins/workspace/DSK/develop/ChemDrawMac/source/ChemDraw/DLLs/ChemDrawBase/X-Platform/MonomerDrawer.cpp"
+00000000001652ec	mov	x0, sp
+00000000001652f0	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+00000000001652f4	mov	w21, #0x1
+00000000001652f8	add	x1, sp, #0x18
+00000000001652fc	mov	x2, sp
+0000000000165300	mov	x0, x19
+0000000000165304	mov	w3, #0x36a
+0000000000165308	bl	0x574060 ; symbol stub for: __ZN22InternalErrorExceptionC1ERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEES8_i
+000000000016530c	mov	w21, #0x0
+0000000000165310	adrp	x1, 1301 ; 0x67a000
+0000000000165314	ldr	x1, [x1, #0x878] ; literal pool symbol address: __ZTI22InternalErrorException
+0000000000165318	adrp	x2, 1300 ; 0x679000
+000000000016531c	ldr	x2, [x2, #0x3a0] ; literal pool symbol address: __ZN22InternalErrorExceptionD1Ev
+0000000000165320	mov	x0, x19
+0000000000165324	bl	0x575a58 ; symbol stub for: ___cxa_throw
+0000000000165328	brk	#0x1
+000000000016532c	b	0x165344
+0000000000165330	b	0x165370
+0000000000165334	b	0x165344
+0000000000165338	b	0x165370
+000000000016533c	b	0x165388
+0000000000165340	b	0x165388
+0000000000165344	mov	x20, x0
+0000000000165348	ldrsb	w8, [sp, #0x17]
+000000000016534c	tbz	w8, #0x1f, 0x165358
+0000000000165350	ldr	x0, [sp]
+0000000000165354	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000165358	ldrsb	w8, [sp, #0x2f]
+000000000016535c	tbz	w8, #0x1f, 0x165368
+0000000000165360	ldr	x0, [sp, #0x18]
+0000000000165364	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000165368	tbnz	w21, #0x0, 0x16538c
+000000000016536c	b	0x165394
+0000000000165370	mov	x20, x0
+0000000000165374	ldrsb	w8, [sp, #0x2f]
+0000000000165378	tbz	w8, #0x1f, 0x16538c
+000000000016537c	ldr	x0, [sp, #0x18]
+0000000000165380	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000165384	b	0x16538c
+0000000000165388	mov	x20, x0
+000000000016538c	mov	x0, x19
+0000000000165390	bl	0x575a10 ; symbol stub for: ___cxa_free_exception
+0000000000165394	mov	x0, x20
+0000000000165398	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `MonomerDrawer::DrawORCollectionMembersCount(CwPortBase&, cs::RectTemplate<double> const&) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer28DrawORCollectionMembersCountER10CwPortBaseRKN2cs12RectTemplateIdEE`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：152 行
+
+```asm
+0000000000163b4c	sub	sp, sp, #0x110
+0000000000163b50	stp	d15, d14, [sp, #0x90]
+0000000000163b54	stp	d13, d12, [sp, #0xa0]
+0000000000163b58	stp	d11, d10, [sp, #0xb0]
+0000000000163b5c	stp	d9, d8, [sp, #0xc0]
+0000000000163b60	stp	x24, x23, [sp, #0xd0]
+0000000000163b64	stp	x22, x21, [sp, #0xe0]
+0000000000163b68	stp	x20, x19, [sp, #0xf0]
+0000000000163b6c	stp	x29, x30, [sp, #0x100]
+0000000000163b70	add	x29, sp, #0x100
+0000000000163b74	mov	x20, x2
+0000000000163b78	mov	x19, x1
+0000000000163b7c	mov	x21, x0
+0000000000163b80	ldr	x0, [x0, #0x8]
+0000000000163b84	add	x23, sp, #0x80
+0000000000163b88	add	x8, sp, #0x80
+0000000000163b8c	bl	__ZNK6CDAtom18GetMonomerTemplateEv
+0000000000163b90	ldr	x8, [sp, #0x80]
+0000000000163b94	cbz	x8, 0x163d18
+0000000000163b98	ldr	w8, [x8, #0x20]
+0000000000163b9c	cmp	w8, #0x1
+0000000000163ba0	b.ne	0x163d18
+0000000000163ba4	ldr	x8, [x19]
+0000000000163ba8	ldr	x8, [x8, #0x300]
+0000000000163bac	mov	x0, x19
+0000000000163bb0	blr	x8
+0000000000163bb4	fmov	d8, d0
+0000000000163bb8	adrp	x8, 1065 ; 0x58c000
+0000000000163bbc	ldr	d0, [x8, #0xd40]
+0000000000163bc0	fmul	d0, d8, d0
+0000000000163bc4	ldr	x8, [x19]
+0000000000163bc8	ldr	x8, [x8, #0x2c8]
+0000000000163bcc	mov	x0, x19
+0000000000163bd0	blr	x8
+0000000000163bd4	ldr	x8, [sp, #0x80]
+0000000000163bd8	ldp	x8, x9, [x8, #0x28]
+0000000000163bdc	sub	x8, x9, x8
+0000000000163be0	asr	x0, x8, #5
+0000000000163be4	add	x8, sp, #0x68
+0000000000163be8	bl	0x575908 ; symbol stub for: __ZNSt3__19to_stringEm
+0000000000163bec	add	x8, sp, #0x58
+0000000000163bf0	mov	x0, x19
+0000000000163bf4	bl	__ZNK10CwPortBase16MakeFontMeasurerEv
+0000000000163bf8	ldr	x0, [x21, #0x8]
+0000000000163bfc	bl	__ZNK8CDObject8GetScaleEv
+0000000000163c00	mov	x22, x0
+0000000000163c04	ldr	x0, [sp, #0x58]
+0000000000163c08	ldr	x8, [x0]
+0000000000163c0c	ldr	x8, [x8, #0x28]
+0000000000163c10	add	x1, sp, #0x68
+0000000000163c14	blr	x8
+0000000000163c18	fmov	d9, d0
+0000000000163c1c	ldr	d12, [x22, #0x8]
+0000000000163c20	ldr	x0, [sp, #0x58]
+0000000000163c24	ldr	x8, [x0]
+0000000000163c28	ldr	x8, [x8, #0x38]
+0000000000163c2c	add	x1, sp, #0x68
+0000000000163c30	blr	x8
+0000000000163c34	fmov	d10, d0
+0000000000163c38	ldr	d13, [x22, #0x8]
+0000000000163c3c	ldr	x0, [sp, #0x58]
+0000000000163c40	ldr	x8, [x0]
+0000000000163c44	ldr	x8, [x8, #0x40]
+0000000000163c48	add	x1, sp, #0x68
+0000000000163c4c	blr	x8
+0000000000163c50	fmov	d11, d0
+0000000000163c54	ldr	d14, [x22, #0x8]
+0000000000163c58	ldr	x0, [x21, #0x8]
+0000000000163c5c	ldr	x8, [x0]
+0000000000163c60	ldr	x9, [x8, #0x1f8]
+0000000000163c64	add	x8, sp, #0x40
+0000000000163c68	blr	x9
+0000000000163c6c	ldr	x8, [x21]
+0000000000163c70	ldr	x9, [x8, #0x20]
+0000000000163c74	add	x8, sp, #0x20
+0000000000163c78	mov	x0, x21
+0000000000163c7c	blr	x9
+0000000000163c80	fmul	d0, d9, d12
+0000000000163c84	fmul	d1, d10, d13
+0000000000163c88	fabs	d2, d11
+0000000000163c8c	fmul	d2, d2, d14
+0000000000163c90	fadd	d1, d1, d2
+0000000000163c94	ldr	d3, [x20, #0x10]
+0000000000163c98	ldr	d4, [sp, #0x30]
+0000000000163c9c	fadd	d3, d3, d4
+0000000000163ca0	fmov	d4, #0.50000000
+0000000000163ca4	fmul	d3, d3, d4
+0000000000163ca8	str	d3, [sp, #0x48]
+0000000000163cac	ldr	d5, [sp, #0x40]
+0000000000163cb0	fmul	d0, d0, d4
+0000000000163cb4	fmul	d1, d1, d4
+0000000000163cb8	fsub	d0, d5, d0
+0000000000163cbc	fadd	d1, d1, d3
+0000000000163cc0	fsub	d1, d1, d2
+0000000000163cc4	stp	d0, d1, [sp, #0x8]
+0000000000163cc8	str	xzr, [sp, #0x18]
+0000000000163ccc	ldr	x8, [x19]
+0000000000163cd0	ldr	x8, [x8, #0x1a8]
+0000000000163cd4	add	x1, sp, #0x68
+0000000000163cd8	add	x2, sp, #0x8
+0000000000163cdc	movi	d0, #0000000000000000
+0000000000163ce0	mov	x0, x19
+0000000000163ce4	blr	x8
+0000000000163ce8	ldr	x8, [x19]
+0000000000163cec	ldr	x8, [x8, #0x2c8]
+0000000000163cf0	mov	x0, x19
+0000000000163cf4	fmov	d0, d8
+0000000000163cf8	blr	x8
+0000000000163cfc	add	x8, sp, #0x58
+0000000000163d00	add	x0, x8, #0x8
+0000000000163d04	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000163d08	ldrsb	w8, [sp, #0x7f]
+0000000000163d0c	tbz	w8, #0x1f, 0x163d18
+0000000000163d10	ldr	x0, [sp, #0x68]
+0000000000163d14	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000163d18	add	x0, x23, #0x8
+0000000000163d1c	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000163d20	ldp	x29, x30, [sp, #0x100]
+0000000000163d24	ldp	x20, x19, [sp, #0xf0]
+0000000000163d28	ldp	x22, x21, [sp, #0xe0]
+0000000000163d2c	ldp	x24, x23, [sp, #0xd0]
+0000000000163d30	ldp	d9, d8, [sp, #0xc0]
+0000000000163d34	ldp	d11, d10, [sp, #0xb0]
+0000000000163d38	ldp	d13, d12, [sp, #0xa0]
+0000000000163d3c	ldp	d15, d14, [sp, #0x90]
+0000000000163d40	add	sp, sp, #0x110
+0000000000163d44	ret
+0000000000163d48	b	0x163d78
+0000000000163d4c	b	0x163d78
+0000000000163d50	b	0x163d78
+0000000000163d54	b	0x163d78
+0000000000163d58	b	0x163d78
+0000000000163d5c	b	0x163d78
+0000000000163d60	mov	x19, x0
+0000000000163d64	b	0x163d88
+0000000000163d68	b	0x163d70
+0000000000163d6c	b	0x163d70
+0000000000163d70	mov	x19, x0
+0000000000163d74	b	0x163d98
+0000000000163d78	mov	x19, x0
+0000000000163d7c	add	x8, sp, #0x58
+0000000000163d80	add	x0, x8, #0x8
+0000000000163d84	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000163d88	ldrsb	w8, [sp, #0x7f]
+0000000000163d8c	tbz	w8, #0x1f, 0x163d98
+0000000000163d90	ldr	x0, [sp, #0x68]
+0000000000163d94	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000163d98	add	x8, sp, #0x80
+0000000000163d9c	add	x0, x8, #0x8
+0000000000163da0	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000163da4	mov	x0, x19
+0000000000163da8	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `MonomerDrawer::GetConnectionPointForPolylineBond(CDBond const&, cs::PointTemplate3D<double> const&) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer33GetConnectionPointForPolylineBondERK6CDBondRKN2cs15PointTemplate3DIdEE`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：132 行
+
+```asm
+00000000001648ec	sub	sp, sp, #0xe0
+00000000001648f0	stp	d9, d8, [sp, #0xa0]
+00000000001648f4	stp	x22, x21, [sp, #0xb0]
+00000000001648f8	stp	x20, x19, [sp, #0xc0]
+00000000001648fc	stp	x29, x30, [sp, #0xd0]
+0000000000164900	add	x29, sp, #0xd0
+0000000000164904	mov	x20, x2
+0000000000164908	mov	x21, x0
+000000000016490c	mov	x19, x8
+0000000000164910	ldr	w8, [x1, #0x10c]
+0000000000164914	movi	d8, #0000000000000000
+0000000000164918	cmp	w8, #0x1
+000000000016491c	b.ne	0x16493c
+0000000000164920	ldrsb	w8, [x1, #0x108]
+0000000000164924	sub	w8, w8, #0x3
+0000000000164928	cmp	w8, #0x2
+000000000016492c	b.hi	0x16493c
+0000000000164930	mov	x0, x1
+0000000000164934	bl	__ZNK8CDObject14GetPropLineWidEv
+0000000000164938	fneg	d8, d0
+000000000016493c	ldr	x0, [x21, #0x8]
+0000000000164940	bl	__ZNK6CDAtom18GetHELMPolymerTypeEv
+0000000000164944	cmp	w0, #0x4
+0000000000164948	b.ne	0x164a20
+000000000016494c	ldr	x0, [x21, #0x8]
+0000000000164950	ldr	x8, [x0]
+0000000000164954	ldr	x9, [x8, #0x1f8]
+0000000000164958	add	x8, sp, #0x28
+000000000016495c	blr	x9
+0000000000164960	mov	x0, x21
+0000000000164964	bl	__ZNK13MonomerDrawer18GetBoundsInflationEv
+0000000000164968	fsub	d0, d0, d8
+000000000016496c	stp	xzr, xzr, [sp, #0x8]
+0000000000164970	str	xzr, [sp, #0x18]
+0000000000164974	add	x8, sp, #0x8
+0000000000164978	add	x21, x8, #0x10
+000000000016497c	stp	xzr, xzr, [x29, #-0x48]
+0000000000164980	stur	xzr, [x29, #-0x38]
+0000000000164984	sub	x8, x29, #0x48
+0000000000164988	add	x22, x8, #0x10
+000000000016498c	ldp	d1, d2, [sp, #0x28]
+0000000000164990	stp	d1, d2, [x29, #-0x60]
+0000000000164994	ldr	d3, [sp, #0x38]
+0000000000164998	stur	d3, [x29, #-0x50]
+000000000016499c	stp	d1, d2, [sp, #0x58]
+00000000001649a0	str	d3, [sp, #0x68]
+00000000001649a4	ldr	q1, [x20]
+00000000001649a8	str	q1, [sp, #0x40]
+00000000001649ac	ldr	d1, [x20, #0x10]
+00000000001649b0	str	d1, [sp, #0x50]
+00000000001649b4	sub	x0, x29, #0x60
+00000000001649b8	add	x1, sp, #0x58
+00000000001649bc	add	x2, sp, #0x40
+00000000001649c0	add	x3, sp, #0x8
+00000000001649c4	sub	x4, x29, #0x48
+00000000001649c8	bl	__ZN2cs22CircleIntersectsLine2DINS_15PointTemplate3DIdEEEEiT_dS3_S3_PS3_S4_
+00000000001649cc	ldp	d0, d1, [sp, #0x8]
+00000000001649d0	ldp	d2, d3, [x20]
+00000000001649d4	fsub	d4, d0, d2
+00000000001649d8	fsub	d5, d1, d3
+00000000001649dc	fmul	d5, d5, d5
+00000000001649e0	fmadd	d4, d4, d4, d5
+00000000001649e4	fsqrt	d4, d4
+00000000001649e8	ldp	d5, d6, [x29, #-0x48]
+00000000001649ec	fsub	d2, d5, d2
+00000000001649f0	fsub	d3, d6, d3
+00000000001649f4	fmul	d3, d3, d3
+00000000001649f8	fmadd	d2, d2, d2, d3
+00000000001649fc	fsqrt	d2, d2
+0000000000164a00	fcmp	d4, d2
+0000000000164a04	fcsel	d0, d0, d5, mi
+0000000000164a08	str	d0, [x19]
+0000000000164a0c	csel	x8, x21, x22, mi
+0000000000164a10	ldr	d0, [x8]
+0000000000164a14	fcsel	d1, d1, d6, mi
+0000000000164a18	stp	d1, d0, [x19, #0x8]
+0000000000164a1c	b	0x164ac4
+0000000000164a20	add	x8, sp, #0x8
+0000000000164a24	mov	x0, x21
+0000000000164a28	bl	__ZNK13MonomerDrawer10GetPolygonEv
+0000000000164a2c	add	x0, sp, #0x8
+0000000000164a30	fmov	d0, d8
+0000000000164a34	fmov	d1, d8
+0000000000164a38	bl	__ZN6CwPoly7DeflateEdd
+0000000000164a3c	ldr	x0, [x21, #0x8]
+0000000000164a40	ldr	x8, [x0]
+0000000000164a44	ldr	x9, [x8, #0x1f8]
+0000000000164a48	sub	x8, x29, #0x60
+0000000000164a4c	blr	x9
+0000000000164a50	sub	x8, x29, #0x48
+0000000000164a54	add	x0, sp, #0x8
+0000000000164a58	sub	x1, x29, #0x60
+0000000000164a5c	mov	x2, x20
+0000000000164a60	bl	__ZNK6CwPoly25FindIntersectionsWithLineERKN2cs15PointTemplate3DIdEES4_
+0000000000164a64	ldp	x0, x9, [x29, #-0x48]
+0000000000164a68	cmp	x9, x0
+0000000000164a6c	b.eq	0x164a84
+0000000000164a70	ldr	q0, [x0]
+0000000000164a74	str	q0, [x19]
+0000000000164a78	ldr	d0, [x0, #0x10]
+0000000000164a7c	str	d0, [x19, #0x10]
+0000000000164a80	b	0x164aa8
+0000000000164a84	ldr	x8, [sp, #0x8]
+0000000000164a88	ldr	q0, [x8]
+0000000000164a8c	ldur	q1, [x8, #0x18]
+0000000000164a90	fadd.2d	v0, v0, v1
+0000000000164a94	fmov.2d	v1, #0.50000000
+0000000000164a98	fmul.2d	v0, v0, v1
+0000000000164a9c	str	q0, [x19]
+0000000000164aa0	str	xzr, [x19, #0x10]
+0000000000164aa4	cbz	x9, 0x164ab8
+0000000000164aa8	stur	x0, [x29, #-0x40]
+0000000000164aac	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000164ab0	ldr	x8, [sp, #0x8]
+0000000000164ab4	cbz	x8, 0x164ac4
+0000000000164ab8	str	x8, [sp, #0x10]
+0000000000164abc	mov	x0, x8
+0000000000164ac0	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000164ac4	ldp	x29, x30, [sp, #0xd0]
+0000000000164ac8	ldp	x20, x19, [sp, #0xc0]
+0000000000164acc	ldp	x22, x21, [sp, #0xb0]
+0000000000164ad0	ldp	d9, d8, [sp, #0xa0]
+0000000000164ad4	add	sp, sp, #0xe0
+0000000000164ad8	ret
+0000000000164adc	b	0x164ae0
+0000000000164ae0	mov	x19, x0
+0000000000164ae4	ldr	x0, [sp, #0x8]
+0000000000164ae8	cbz	x0, 0x164af4
+0000000000164aec	str	x0, [sp, #0x10]
+0000000000164af0	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000164af4	mov	x0, x19
+0000000000164af8	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `MonomerDrawer::GetRNABasePolygon() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer17GetRNABasePolygonEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：122 行
+
+```asm
+0000000000164cb8	sub	sp, sp, #0x120
+0000000000164cbc	stp	d15, d14, [sp, #0xb0]
+0000000000164cc0	stp	d13, d12, [sp, #0xc0]
+0000000000164cc4	stp	d11, d10, [sp, #0xd0]
+0000000000164cc8	stp	d9, d8, [sp, #0xe0]
+0000000000164ccc	stp	x22, x21, [sp, #0xf0]
+0000000000164cd0	stp	x20, x19, [sp, #0x100]
+0000000000164cd4	stp	x29, x30, [sp, #0x110]
+0000000000164cd8	add	x29, sp, #0x110
+0000000000164cdc	mov	x20, x0
+0000000000164ce0	mov	x19, x8
+0000000000164ce4	ldr	x0, [x0, #0x8]
+0000000000164ce8	ldr	x8, [x0]
+0000000000164cec	ldr	x9, [x8, #0x1f8]
+0000000000164cf0	add	x8, sp, #0x10
+0000000000164cf4	blr	x9
+0000000000164cf8	mov	x0, x20
+0000000000164cfc	bl	__ZNK13MonomerDrawer18GetBoundsInflationEv
+0000000000164d00	fadd	d8, d0, d0
+0000000000164d04	mov	x0, x20
+0000000000164d08	bl	__ZNK13MonomerDrawer15AngleOfBackboneEv
+0000000000164d0c	fmov	d0, x0
+0000000000164d10	tst	x1, #0xff
+0000000000164d14	adrp	x8, 1063 ; 0x58b000
+0000000000164d18	ldr	d1, [x8, #0x6f8]
+0000000000164d1c	fcsel	d0, d1, d0, eq
+0000000000164d20	fmov	d1, #0.50000000
+0000000000164d24	fmul	d2, d8, d1
+0000000000164d28	fmov	d3, #0.75000000
+0000000000164d2c	fmul	d3, d8, d3
+0000000000164d30	fmov	d4, #-0.50000000
+0000000000164d34	fmul	d5, d3, d4
+0000000000164d38	fmul	d6, d2, d1
+0000000000164d3c	stp	d5, d6, [sp, #0x50]
+0000000000164d40	str	xzr, [sp, #0x60]
+0000000000164d44	fmul	d6, d2, d4
+0000000000164d48	stp	d5, d6, [sp, #0x68]
+0000000000164d4c	str	xzr, [sp, #0x78]
+0000000000164d50	fmul	d1, d3, d1
+0000000000164d54	fmul	d3, d8, d4
+0000000000164d58	stp	d1, d3, [sp, #0x80]
+0000000000164d5c	str	xzr, [sp, #0x90]
+0000000000164d60	stp	d1, d2, [sp, #0x98]
+0000000000164d64	str	xzr, [sp, #0xa8]
+0000000000164d68	adrp	x8, 1062 ; 0x58a000
+0000000000164d6c	ldr	d1, [x8, #0xa90]
+0000000000164d70	fcmp	d0, d1
+0000000000164d74	b.le	0x164d8c
+0000000000164d78	adrp	x8, 1062 ; 0x58a000
+0000000000164d7c	ldr	d2, [x8, #0xd30]
+0000000000164d80	fadd	d0, d0, d2
+0000000000164d84	fcmp	d0, d1
+0000000000164d88	b.gt	0x164d80
+0000000000164d8c	adrp	x8, 1062 ; 0x58a000
+0000000000164d90	ldr	d1, [x8, #0xd28]
+0000000000164d94	fcmp	d0, d1
+0000000000164d98	b.pl	0x164db0
+0000000000164d9c	adrp	x8, 1060 ; 0x588000
+0000000000164da0	ldr	d2, [x8, #0x538]
+0000000000164da4	fadd	d0, d0, d2
+0000000000164da8	fcmp	d0, d1
+0000000000164dac	b.mi	0x164da4
+0000000000164db0	bl	0x575aac ; symbol stub for: ___sincos_stret
+0000000000164db4	mov	x8, #-0x8000000000000000
+0000000000164db8	fmov	d2, x8
+0000000000164dbc	fmul	d2, d0, d2
+0000000000164dc0	fadd	d8, d1, d2
+0000000000164dc4	movi	d9, #0000000000000000
+0000000000164dc8	fmadd	d10, d1, d9, d0
+0000000000164dcc	fnmsub	d11, d1, d9, d0
+0000000000164dd0	fmul	d0, d0, d9
+0000000000164dd4	fadd	d12, d1, d0
+0000000000164dd8	fmadd	d13, d1, d9, d2
+0000000000164ddc	fmadd	d14, d1, d9, d0
+0000000000164de0	ldr	q0, [sp, #0x10]
+0000000000164de4	movi.2d	v1, #0000000000000000
+0000000000164de8	fadd.2d	v0, v0, v1
+0000000000164dec	str	q0, [sp]
+0000000000164df0	mov	x0, x19
+0000000000164df4	mov	x1, #0x0
+0000000000164df8	bl	__ZN6CwPolyC1EPK8DocScale
+0000000000164dfc	mov	x20, #0x0
+0000000000164e00	add	x21, sp, #0x50
+0000000000164e04	add	x8, x21, x20
+0000000000164e08	ldp	d0, d1, [x8]
+0000000000164e0c	fmul	d2, d11, d1
+0000000000164e10	fmadd	d2, d8, d0, d2
+0000000000164e14	fadd	d2, d13, d2
+0000000000164e18	fmul	d1, d12, d1
+0000000000164e1c	fmadd	d0, d10, d0, d1
+0000000000164e20	fadd	d0, d14, d0
+0000000000164e24	ldr	d1, [x8, #0x10]
+0000000000164e28	fmul	d3, d0, d9
+0000000000164e2c	fadd	d3, d2, d3
+0000000000164e30	fmadd	d0, d2, d9, d0
+0000000000164e34	mov.d	v3[1], v0[0]
+0000000000164e38	ldr	q0, [sp]
+0000000000164e3c	fadd.2d	v0, v0, v3
+0000000000164e40	str	q0, [sp, #0x30]
+0000000000164e44	str	d1, [sp, #0x40]
+0000000000164e48	add	x1, sp, #0x30
+0000000000164e4c	mov	x0, x19
+0000000000164e50	bl	__ZN6CwPoly3AddERKN2cs15PointTemplate3DIdEE
+0000000000164e54	add	x20, x20, #0x18
+0000000000164e58	cmp	x20, #0x60
+0000000000164e5c	b.ne	0x164e04
+0000000000164e60	ldp	x29, x30, [sp, #0x110]
+0000000000164e64	ldp	x20, x19, [sp, #0x100]
+0000000000164e68	ldp	x22, x21, [sp, #0xf0]
+0000000000164e6c	ldp	d9, d8, [sp, #0xe0]
+0000000000164e70	ldp	d11, d10, [sp, #0xd0]
+0000000000164e74	ldp	d13, d12, [sp, #0xc0]
+0000000000164e78	ldp	d15, d14, [sp, #0xb0]
+0000000000164e7c	add	sp, sp, #0x120
+0000000000164e80	ret
+0000000000164e84	mov	x20, x0
+0000000000164e88	ldr	x0, [x19]
+0000000000164e8c	cbz	x0, 0x164e98
+0000000000164e90	str	x0, [x19, #0x8]
+0000000000164e94	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000164e98	mov	x0, x20
+0000000000164e9c	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `MonomerDrawer::Draw(CwPortBase&) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer4DrawER10CwPortBase`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：98 行
+
+```asm
+000000000016335c	sub	sp, sp, #0x80
+0000000000163360	stp	d9, d8, [sp, #0x50]
+0000000000163364	stp	x20, x19, [sp, #0x60]
+0000000000163368	stp	x29, x30, [sp, #0x70]
+000000000016336c	add	x29, sp, #0x70
+0000000000163370	mov	x19, x1
+0000000000163374	mov	x20, x0
+0000000000163378	ldr	x8, [x1]
+000000000016337c	ldr	x8, [x8, #0xf8]
+0000000000163380	mov	x0, x1
+0000000000163384	blr	x8
+0000000000163388	mov	x0, x20
+000000000016338c	bl	__ZNK13MonomerDrawer13GetShapeColorEv
+0000000000163390	mov	x1, x0
+0000000000163394	add	x0, sp, #0x28
+0000000000163398	bl	__ZN7CDColorC1ERK8RGBColor
+000000000016339c	ldr	x8, [x20, #0x8]
+00000000001633a0	ldrb	w2, [x8, #0x3b]
+00000000001633a4	add	x1, sp, #0x28
+00000000001633a8	mov	x0, x19
+00000000001633ac	bl	__ZN10CwPortBase14ChoosePenColorERK7CDColorb
+00000000001633b0	ldr	x0, [x20, #0x8]
+00000000001633b4	bl	__ZNK6CDAtom18GetHELMPolymerTypeEv
+00000000001633b8	cmp	w0, #0x4
+00000000001633bc	b.ne	0x163414
+00000000001633c0	mov	x0, x20
+00000000001633c4	bl	__ZNK13MonomerDrawer18GetBoundsInflationEv
+00000000001633c8	fmov	d8, d0
+00000000001633cc	ldr	x0, [x20, #0x8]
+00000000001633d0	ldr	x8, [x0]
+00000000001633d4	ldr	x9, [x8, #0x1f8]
+00000000001633d8	add	x8, sp, #0x38
+00000000001633dc	blr	x9
+00000000001633e0	ldp	d0, d1, [sp, #0x38]
+00000000001633e4	fsub	d2, d0, d8
+00000000001633e8	fsub	d3, d1, d8
+00000000001633ec	stp	d3, d2, [sp, #0x8]
+00000000001633f0	fadd	d0, d8, d0
+00000000001633f4	fadd	d1, d8, d1
+00000000001633f8	stp	d1, d0, [sp, #0x18]
+00000000001633fc	ldr	x8, [x19]
+0000000000163400	ldr	x8, [x8, #0x228]
+0000000000163404	add	x1, sp, #0x8
+0000000000163408	mov	x0, x19
+000000000016340c	blr	x8
+0000000000163410	b	0x16343c
+0000000000163414	add	x8, sp, #0x8
+0000000000163418	mov	x0, x20
+000000000016341c	bl	__ZNK13MonomerDrawer10GetPolygonEv
+0000000000163420	add	x1, sp, #0x8
+0000000000163424	mov	x0, x19
+0000000000163428	bl	__ZN10CwPortBase9PaintPolyERK6CwPoly
+000000000016342c	ldr	x0, [sp, #0x8]
+0000000000163430	cbz	x0, 0x16343c
+0000000000163434	str	x0, [sp, #0x10]
+0000000000163438	bl	0x5759a4 ; symbol stub for: __ZdlPv
+000000000016343c	add	x8, sp, #0x8
+0000000000163440	mov	x0, x20
+0000000000163444	mov	x1, x19
+0000000000163448	bl	__ZNK13MonomerDrawer9DrawLabelER10CwPortBase
+000000000016344c	ldr	d0, [sp, #0x20]
+0000000000163450	ldr	d1, [sp, #0x10]
+0000000000163454	fsub	d0, d0, d1
+0000000000163458	fneg	d1, d0
+000000000016345c	fcmp	d0, #0.0
+0000000000163460	fcsel	d1, d1, d0, mi
+0000000000163464	adrp	x8, 1061 ; 0x588000
+0000000000163468	ldr	d0, [x8, #0x3a0]
+000000000016346c	fcmp	d1, d0
+0000000000163470	b.ls	0x1634b4
+0000000000163474	ldr	d1, [sp, #0x18]
+0000000000163478	ldr	d2, [sp, #0x8]
+000000000016347c	fsub	d1, d1, d2
+0000000000163480	fneg	d2, d1
+0000000000163484	fcmp	d1, #0.0
+0000000000163488	fcsel	d1, d2, d1, mi
+000000000016348c	fcmp	d1, d0
+0000000000163490	b.ls	0x1634b4
+0000000000163494	add	x2, sp, #0x8
+0000000000163498	mov	x0, x20
+000000000016349c	mov	x1, x19
+00000000001634a0	bl	__ZNK13MonomerDrawer28DrawORCollectionMembersCountER10CwPortBaseRKN2cs12RectTemplateIdEE
+00000000001634a4	add	x2, sp, #0x8
+00000000001634a8	mov	x0, x20
+00000000001634ac	mov	x1, x19
+00000000001634b0	bl	__ZNK13MonomerDrawer23DrawAnnotationIndicatorER10CwPortBaseRKN2cs12RectTemplateIdEE
+00000000001634b4	ldp	x29, x30, [sp, #0x70]
+00000000001634b8	ldp	x20, x19, [sp, #0x60]
+00000000001634bc	ldp	d9, d8, [sp, #0x50]
+00000000001634c0	add	sp, sp, #0x80
+00000000001634c4	ret
+00000000001634c8	mov	x19, x0
+00000000001634cc	ldr	x0, [sp, #0x8]
+00000000001634d0	cbz	x0, 0x1634dc
+00000000001634d4	str	x0, [sp, #0x10]
+00000000001634d8	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000001634dc	mov	x0, x19
+00000000001634e0	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `MonomerDrawer::DrawAnnotationIndicator(CwPortBase&, cs::RectTemplate<double> const&) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer23DrawAnnotationIndicatorER10CwPortBaseRKN2cs12RectTemplateIdEE`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：97 行
+
+```asm
+0000000000163dac	sub	sp, sp, #0xb0
+0000000000163db0	stp	x22, x21, [sp, #0x80]
+0000000000163db4	stp	x20, x19, [sp, #0x90]
+0000000000163db8	stp	x29, x30, [sp, #0xa0]
+0000000000163dbc	add	x29, sp, #0xa0
+0000000000163dc0	mov	x20, x2
+0000000000163dc4	mov	x19, x1
+0000000000163dc8	mov	x21, x0
+0000000000163dcc	ldr	x0, [x0, #0x8]
+0000000000163dd0	add	x8, sp, #0x40
+0000000000163dd4	bl	__ZNK6CDAtom24GetHELMMonomerAnnotationEv
+0000000000163dd8	ldrsb	w8, [sp, #0x57]
+0000000000163ddc	tbnz	w8, #0x1f, 0x163f20
+0000000000163de0	cbz	w8, 0x163f0c
+0000000000163de4	ldr	x0, [x21, #0x8]
+0000000000163de8	ldr	x8, [x0]
+0000000000163dec	ldr	x9, [x8, #0x1f8]
+0000000000163df0	sub	x8, x29, #0x38
+0000000000163df4	blr	x9
+0000000000163df8	ldr	x8, [x21]
+0000000000163dfc	ldr	x9, [x8, #0x20]
+0000000000163e00	add	x8, sp, #0x40
+0000000000163e04	mov	x0, x21
+0000000000163e08	blr	x9
+0000000000163e0c	ldr	d0, [x20]
+0000000000163e10	ldp	q1, q2, [sp, #0x40]
+0000000000163e14	fadd	d0, d0, d1
+0000000000163e18	fmov	d3, #0.50000000
+0000000000163e1c	fmul	d0, d0, d3
+0000000000163e20	stur	d0, [x29, #-0x30]
+0000000000163e24	fsub.2d	v1, v2, v1
+0000000000163e28	mov	d2, v1[1]
+0000000000163e2c	fcmp	d2, d1
+0000000000163e30	fcsel	d1, d1, d2, mi
+0000000000163e34	adrp	x8, 1065 ; 0x58c000
+0000000000163e38	ldr	d2, [x8, #0xd48]
+0000000000163e3c	fmul	d1, d1, d2
+0000000000163e40	ldur	d2, [x29, #-0x38]
+0000000000163e44	fmul	d1, d1, d3
+0000000000163e48	fsub	d3, d2, d1
+0000000000163e4c	fsub	d4, d0, d1
+0000000000163e50	stp	d4, d3, [sp, #0x20]
+0000000000163e54	fadd	d2, d2, d1
+0000000000163e58	fadd	d0, d0, d1
+0000000000163e5c	stp	d0, d2, [sp, #0x30]
+0000000000163e60	ldr	x8, [x19]
+0000000000163e64	ldr	x8, [x8, #0x38]
+0000000000163e68	mov	x0, x19
+0000000000163e6c	mov	w1, #0x1
+0000000000163e70	blr	x8
+0000000000163e74	add	x0, sp, #0x8
+0000000000163e78	bl	__ZNK16MonomerColorizer27GetAnnotationIndicatorColorEv
+0000000000163e7c	ldrh	w8, [x0, #0x4]
+0000000000163e80	ldr	w9, [x0]
+0000000000163e84	str	w9, [sp, #0x18]
+0000000000163e88	strh	w8, [sp, #0x1c]
+0000000000163e8c	add	x0, sp, #0x8
+0000000000163e90	add	x1, sp, #0x18
+0000000000163e94	bl	__ZN7CDColorC1ERK8RGBColor
+0000000000163e98	ldr	x8, [x19]
+0000000000163e9c	ldr	x8, [x8, #0x30]
+0000000000163ea0	add	x1, sp, #0x8
+0000000000163ea4	mov	x0, x19
+0000000000163ea8	blr	x8
+0000000000163eac	ldr	x8, [x19]
+0000000000163eb0	ldr	x8, [x8, #0x228]
+0000000000163eb4	add	x1, sp, #0x20
+0000000000163eb8	mov	x0, x19
+0000000000163ebc	blr	x8
+0000000000163ec0	add	x0, sp, #0x8
+0000000000163ec4	bl	__ZNK16MonomerColorizer34GetAnnotationIndicatorOutlineColorEv
+0000000000163ec8	ldrh	w8, [x0, #0x4]
+0000000000163ecc	ldr	w9, [x0]
+0000000000163ed0	str	w9, [sp]
+0000000000163ed4	strh	w8, [sp, #0x4]
+0000000000163ed8	add	x0, sp, #0x8
+0000000000163edc	mov	x1, sp
+0000000000163ee0	bl	__ZN7CDColorC1ERK8RGBColor
+0000000000163ee4	ldr	x8, [x19]
+0000000000163ee8	ldr	x8, [x8, #0x30]
+0000000000163eec	add	x1, sp, #0x8
+0000000000163ef0	mov	x0, x19
+0000000000163ef4	blr	x8
+0000000000163ef8	ldr	x8, [x19]
+0000000000163efc	ldr	x8, [x8, #0x220]
+0000000000163f00	add	x1, sp, #0x20
+0000000000163f04	mov	x0, x19
+0000000000163f08	blr	x8
+0000000000163f0c	ldp	x29, x30, [sp, #0xa0]
+0000000000163f10	ldp	x20, x19, [sp, #0x90]
+0000000000163f14	ldp	x22, x21, [sp, #0x80]
+0000000000163f18	add	sp, sp, #0xb0
+0000000000163f1c	ret
+0000000000163f20	ldp	x0, x22, [sp, #0x40]
+0000000000163f24	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000163f28	cbnz	x22, 0x163de4
+0000000000163f2c	b	0x163f0c
+```
+
+### `MonomerDrawer::ClipOutShape(CwPortBase&) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer12ClipOutShapeER10CwPortBase`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：84 行
+
+```asm
+0000000000163f94	sub	sp, sp, #0x90
+0000000000163f98	stp	d9, d8, [sp, #0x60]
+0000000000163f9c	stp	x20, x19, [sp, #0x70]
+0000000000163fa0	stp	x29, x30, [sp, #0x80]
+0000000000163fa4	add	x29, sp, #0x80
+0000000000163fa8	mov	x19, x1
+0000000000163fac	mov	x20, x0
+0000000000163fb0	ldr	x8, [x1]
+0000000000163fb4	ldr	x8, [x8, #0x68]
+0000000000163fb8	mov	x0, x1
+0000000000163fbc	blr	x8
+0000000000163fc0	ldr	x8, [x20, #0x8]
+0000000000163fc4	ldr	x0, [x8, #0x70]
+0000000000163fc8	add	x8, sp, #0x20
+0000000000163fcc	bl	__ZNK4Page28GetPageInternRectInOwnCoordsEv
+0000000000163fd0	ldr	x8, [x20, #0x8]
+0000000000163fd4	ldr	x8, [x8, #0x70]
+0000000000163fd8	add	x0, x8, #0x518
+0000000000163fdc	mov	x8, sp
+0000000000163fe0	bl	__ZNK11CdSelection23GetObjectsLogicalBoundsEv
+0000000000163fe4	add	x8, sp, #0x40
+0000000000163fe8	add	x0, sp, #0x20
+0000000000163fec	mov	x1, sp
+0000000000163ff0	bl	__ZN2csorERKNS_12RectTemplateIdEES3_
+0000000000163ff4	ldp	q0, q1, [sp, #0x40]
+0000000000163ff8	stp	q0, q1, [sp, #0x20]
+0000000000163ffc	ldr	x8, [x19]
+0000000000164000	ldr	x8, [x8, #0x78]
+0000000000164004	add	x1, sp, #0x20
+0000000000164008	mov	x0, x19
+000000000016400c	blr	x8
+0000000000164010	ldr	x0, [x20, #0x8]
+0000000000164014	bl	__ZNK6CDAtom18GetHELMPolymerTypeEv
+0000000000164018	cmp	w0, #0x4
+000000000016401c	b.ne	0x164074
+0000000000164020	mov	x0, x20
+0000000000164024	bl	__ZNK13MonomerDrawer18GetBoundsInflationEv
+0000000000164028	fmov	d8, d0
+000000000016402c	ldr	x0, [x20, #0x8]
+0000000000164030	ldr	x8, [x0]
+0000000000164034	ldr	x9, [x8, #0x1f8]
+0000000000164038	mov	x8, sp
+000000000016403c	blr	x9
+0000000000164040	ldp	d0, d1, [sp]
+0000000000164044	fsub	d2, d0, d8
+0000000000164048	fsub	d3, d1, d8
+000000000016404c	stp	d3, d2, [sp, #0x40]
+0000000000164050	fadd	d0, d8, d0
+0000000000164054	fadd	d1, d8, d1
+0000000000164058	stp	d1, d0, [sp, #0x50]
+000000000016405c	ldr	x8, [x19]
+0000000000164060	ldr	x8, [x8, #0x88]
+0000000000164064	add	x1, sp, #0x40
+0000000000164068	mov	x0, x19
+000000000016406c	blr	x8
+0000000000164070	b	0x1640a4
+0000000000164074	add	x8, sp, #0x40
+0000000000164078	mov	x0, x20
+000000000016407c	bl	__ZNK13MonomerDrawer10GetPolygonEv
+0000000000164080	ldr	x8, [x19]
+0000000000164084	ldr	x8, [x8, #0x80]
+0000000000164088	add	x1, sp, #0x40
+000000000016408c	mov	x0, x19
+0000000000164090	blr	x8
+0000000000164094	ldr	x0, [sp, #0x40]
+0000000000164098	cbz	x0, 0x1640a4
+000000000016409c	str	x0, [sp, #0x48]
+00000000001640a0	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000001640a4	ldr	x8, [x19]
+00000000001640a8	ldr	x8, [x8, #0xa0]
+00000000001640ac	mov	x0, x19
+00000000001640b0	blr	x8
+00000000001640b4	ldp	x29, x30, [sp, #0x80]
+00000000001640b8	ldp	x20, x19, [sp, #0x70]
+00000000001640bc	ldp	d9, d8, [sp, #0x60]
+00000000001640c0	add	sp, sp, #0x90
+00000000001640c4	ret
+00000000001640c8	mov	x19, x0
+00000000001640cc	ldr	x0, [sp, #0x40]
+00000000001640d0	cbz	x0, 0x1640dc
+00000000001640d4	str	x0, [sp, #0x48]
+00000000001640d8	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000001640dc	mov	x0, x19
+00000000001640e0	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `MonomerDrawer::GetWidthAtYPosition(double) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer19GetWidthAtYPositionEd`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：81 行
+
+```asm
+0000000000164538	sub	sp, sp, #0xa0
+000000000016453c	stp	d9, d8, [sp, #0x70]
+0000000000164540	stp	x20, x19, [sp, #0x80]
+0000000000164544	stp	x29, x30, [sp, #0x90]
+0000000000164548	add	x29, sp, #0x90
+000000000016454c	fmov	d8, d0
+0000000000164550	mov	x19, x0
+0000000000164554	ldr	x0, [x0, #0x8]
+0000000000164558	bl	__ZNK6CDAtom18GetHELMPolymerTypeEv
+000000000016455c	cmp	w0, #0x4
+0000000000164560	b.ne	0x1645ac
+0000000000164564	ldr	x0, [x19, #0x8]
+0000000000164568	ldr	x8, [x0]
+000000000016456c	ldr	x9, [x8, #0x1f8]
+0000000000164570	add	x8, sp, #0x8
+0000000000164574	blr	x9
+0000000000164578	ldr	d9, [sp, #0x10]
+000000000016457c	mov	x0, x19
+0000000000164580	bl	__ZNK13MonomerDrawer18GetBoundsInflationEv
+0000000000164584	fsub	d1, d8, d9
+0000000000164588	movi	d8, #0000000000000000
+000000000016458c	fcmp	d1, d0
+0000000000164590	b.pl	0x164648
+0000000000164594	fneg	d2, d1
+0000000000164598	fmul	d1, d1, d2
+000000000016459c	fmadd	d0, d0, d0, d1
+00000000001645a0	fsqrt	d0, d0
+00000000001645a4	fadd	d8, d0, d0
+00000000001645a8	b	0x164648
+00000000001645ac	mov	x8, #-0x3e20000000000000
+00000000001645b0	stur	x8, [x29, #-0x38]
+00000000001645b4	stur	d8, [x29, #-0x30]
+00000000001645b8	stur	xzr, [x29, #-0x28]
+00000000001645bc	mov	x8, #0xffffffc00000
+00000000001645c0	movk	x8, #0x41df, lsl #48
+00000000001645c4	str	x8, [sp, #0x40]
+00000000001645c8	str	d8, [sp, #0x48]
+00000000001645cc	str	xzr, [sp, #0x50]
+00000000001645d0	add	x8, sp, #0x8
+00000000001645d4	mov	x0, x19
+00000000001645d8	bl	__ZNK13MonomerDrawer10GetPolygonEv
+00000000001645dc	add	x8, sp, #0x28
+00000000001645e0	add	x0, sp, #0x8
+00000000001645e4	sub	x1, x29, #0x38
+00000000001645e8	add	x2, sp, #0x40
+00000000001645ec	bl	__ZNK6CwPoly25FindIntersectionsWithLineERKN2cs15PointTemplate3DIdEES4_
+00000000001645f0	ldr	x0, [sp, #0x8]
+00000000001645f4	cbz	x0, 0x164600
+00000000001645f8	str	x0, [sp, #0x10]
+00000000001645fc	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000164600	ldp	x0, x8, [sp, #0x28]
+0000000000164604	sub	x9, x8, x0
+0000000000164608	cmp	x9, #0x30
+000000000016460c	b.ne	0x164638
+0000000000164610	ldp	d0, d1, [x8, #-0x18]
+0000000000164614	ldp	d2, d3, [x0]
+0000000000164618	fsub	d0, d0, d2
+000000000016461c	fsub	d1, d1, d3
+0000000000164620	fmul	d1, d1, d1
+0000000000164624	fmadd	d0, d0, d0, d1
+0000000000164628	fsqrt	d8, d0
+000000000016462c	str	x0, [sp, #0x30]
+0000000000164630	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000164634	b	0x164648
+0000000000164638	cbz	x0, 0x164644
+000000000016463c	str	x0, [sp, #0x30]
+0000000000164640	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000164644	movi	d8, #0000000000000000
+0000000000164648	fmov	d0, d8
+000000000016464c	ldp	x29, x30, [sp, #0x90]
+0000000000164650	ldp	x20, x19, [sp, #0x80]
+0000000000164654	ldp	d9, d8, [sp, #0x70]
+0000000000164658	add	sp, sp, #0xa0
+000000000016465c	ret
+0000000000164660	mov	x19, x0
+0000000000164664	ldr	x0, [sp, #0x8]
+0000000000164668	cbz	x0, 0x164674
+000000000016466c	str	x0, [sp, #0x10]
+0000000000164670	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000164674	mov	x0, x19
+0000000000164678	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `MonomerDrawer::GetTextMetrics(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, CwFontMeasurerBase const&) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer14GetTextMetricsERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERK18CwFontMeasurerBase`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：77 行
+
+```asm
+00000000001646f0	sub	sp, sp, #0x90
+00000000001646f4	stp	d13, d12, [sp, #0x20]
+00000000001646f8	stp	d11, d10, [sp, #0x30]
+00000000001646fc	stp	d9, d8, [sp, #0x40]
+0000000000164700	stp	x24, x23, [sp, #0x50]
+0000000000164704	stp	x22, x21, [sp, #0x60]
+0000000000164708	stp	x20, x19, [sp, #0x70]
+000000000016470c	stp	x29, x30, [sp, #0x80]
+0000000000164710	add	x29, sp, #0x80
+0000000000164714	mov	x21, x2
+0000000000164718	mov	x22, x1
+000000000016471c	mov	x20, x0
+0000000000164720	mov	x19, x8
+0000000000164724	ldr	x0, [x0, #0x8]
+0000000000164728	bl	__ZNK8CDObject8GetScaleEv
+000000000016472c	mov	x23, x0
+0000000000164730	ldr	x8, [x21]
+0000000000164734	ldr	x8, [x8, #0x28]
+0000000000164738	mov	x0, x21
+000000000016473c	mov	x1, x22
+0000000000164740	blr	x8
+0000000000164744	ldr	d1, [x23, #0x8]
+0000000000164748	fmul	d8, d0, d1
+000000000016474c	ldr	x8, [x21]
+0000000000164750	ldr	x8, [x8, #0x38]
+0000000000164754	mov	x0, x21
+0000000000164758	mov	x1, x22
+000000000016475c	blr	x8
+0000000000164760	ldr	d1, [x23, #0x8]
+0000000000164764	fmul	d9, d0, d1
+0000000000164768	ldr	x8, [x21]
+000000000016476c	ldr	x8, [x8, #0x40]
+0000000000164770	mov	x0, x21
+0000000000164774	mov	x1, x22
+0000000000164778	blr	x8
+000000000016477c	fabs	d0, d0
+0000000000164780	ldr	d1, [x23, #0x8]
+0000000000164784	fmul	d10, d1, d0
+0000000000164788	fadd	d0, d9, d10
+000000000016478c	fmov	d9, #0.50000000
+0000000000164790	fmul	d8, d8, d9
+0000000000164794	fmul	d11, d0, d9
+0000000000164798	ldr	x0, [x20, #0x8]
+000000000016479c	ldr	x8, [x0]
+00000000001647a0	ldr	x9, [x8, #0x1f8]
+00000000001647a4	add	x8, sp, #0x8
+00000000001647a8	blr	x9
+00000000001647ac	ldp	d0, d1, [sp, #0x8]
+00000000001647b0	fsub	d2, d0, d8
+00000000001647b4	fsub	d3, d1, d11
+00000000001647b8	fadd	d0, d8, d0
+00000000001647bc	fadd	d1, d11, d1
+00000000001647c0	fmul	d4, d10, d9
+00000000001647c4	movi	d8, #0000000000000000
+00000000001647c8	fadd	d9, d2, d8
+00000000001647cc	fadd	d11, d4, d3
+00000000001647d0	fadd	d12, d0, d8
+00000000001647d4	fadd	d13, d4, d1
+00000000001647d8	fsub	d10, d13, d10
+00000000001647dc	mov	x0, x20
+00000000001647e0	bl	__ZNK13MonomerDrawer20GetTextBoundsPaddingEv
+00000000001647e4	fsub	d1, d9, d0
+00000000001647e8	fadd	d0, d12, d0
+00000000001647ec	stp	d11, d1, [x19]
+00000000001647f0	fadd	d1, d13, d8
+00000000001647f4	stp	d1, d0, [x19, #0x10]
+00000000001647f8	stp	d9, d10, [x19, #0x20]
+00000000001647fc	str	xzr, [x19, #0x30]
+0000000000164800	ldp	x29, x30, [sp, #0x80]
+0000000000164804	ldp	x20, x19, [sp, #0x70]
+0000000000164808	ldp	x22, x21, [sp, #0x60]
+000000000016480c	ldp	x24, x23, [sp, #0x50]
+0000000000164810	ldp	d9, d8, [sp, #0x40]
+0000000000164814	ldp	d11, d10, [sp, #0x30]
+0000000000164818	ldp	d13, d12, [sp, #0x20]
+000000000016481c	add	sp, sp, #0x90
+0000000000164820	ret
+```
+
+### `MonomerDrawer::GetPolygon() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer10GetPolygonEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：60 行
+
+```asm
+00000000001635e0	sub	sp, sp, #0x40
+00000000001635e4	stp	x20, x19, [sp, #0x20]
+00000000001635e8	stp	x29, x30, [sp, #0x30]
+00000000001635ec	add	x29, sp, #0x30
+00000000001635f0	mov	x19, x0
+00000000001635f4	mov	x20, x8
+00000000001635f8	ldr	x0, [x0, #0x8]
+00000000001635fc	bl	__ZNK6CDAtom18GetHELMPolymerTypeEv
+0000000000163600	cmp	w0, #0x8
+0000000000163604	b.eq	0x16362c
+0000000000163608	cmp	w0, #0x20
+000000000016360c	b.eq	0x163654
+0000000000163610	cmp	w0, #0x10
+0000000000163614	mov	x8, x20
+0000000000163618	mov	x0, x19
+000000000016361c	ldp	x29, x30, [sp, #0x30]
+0000000000163620	ldp	x20, x19, [sp, #0x20]
+0000000000163624	add	sp, sp, #0x40
+0000000000163628	b	__ZNK13MonomerDrawer16GetSquarePolygonEv
+000000000016362c	ldr	x0, [x19, #0x8]
+0000000000163630	add	x8, sp, #0x8
+0000000000163634	bl	__ZNK6CDAtom20GetHELMNaturalAnalogEv
+0000000000163638	add	x0, sp, #0x8
+000000000016363c	bl	0x573e2c ; symbol stub for: __ZN18cceMonomerTemplate21IsNaturalAnalogRiboseERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+0000000000163640	cbz	w0, 0x16366c
+0000000000163644	mov	x8, x20
+0000000000163648	mov	x0, x19
+000000000016364c	bl	__ZNK13MonomerDrawer19GetRNARibosePolygonEv
+0000000000163650	b	0x163694
+0000000000163654	mov	x8, x20
+0000000000163658	mov	x0, x19
+000000000016365c	ldp	x29, x30, [sp, #0x30]
+0000000000163660	ldp	x20, x19, [sp, #0x20]
+0000000000163664	add	sp, sp, #0x40
+0000000000163668	b	__ZNK13MonomerDrawer14GetBlobPolygonEv
+000000000016366c	add	x0, sp, #0x8
+0000000000163670	bl	0x573e44 ; symbol stub for: __ZN18cceMonomerTemplate24IsNaturalAnalogPhosphateERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+0000000000163674	cbz	w0, 0x163688
+0000000000163678	mov	x8, x20
+000000000016367c	mov	x0, x19
+0000000000163680	bl	__ZNK13MonomerDrawer22GetRNAPhosphatePolygonEv
+0000000000163684	b	0x163694
+0000000000163688	mov	x8, x20
+000000000016368c	mov	x0, x19
+0000000000163690	bl	__ZNK13MonomerDrawer17GetRNABasePolygonEv
+0000000000163694	ldrsb	w8, [sp, #0x1f]
+0000000000163698	tbz	w8, #0x1f, 0x1636a4
+000000000016369c	ldr	x0, [sp, #0x8]
+00000000001636a0	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000001636a4	ldp	x29, x30, [sp, #0x30]
+00000000001636a8	ldp	x20, x19, [sp, #0x20]
+00000000001636ac	add	sp, sp, #0x40
+00000000001636b0	ret
+00000000001636b4	mov	x19, x0
+00000000001636b8	ldrsb	w8, [sp, #0x1f]
+00000000001636bc	tbz	w8, #0x1f, 0x1636c8
+00000000001636c0	ldr	x0, [sp, #0x8]
+00000000001636c4	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000001636c8	mov	x0, x19
+00000000001636cc	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `MonomerDrawer::WillHandleDrawing() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer17WillHandleDrawingEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：57 行
+
+```asm
+0000000000163278	sub	sp, sp, #0x40
+000000000016327c	stp	x20, x19, [sp, #0x20]
+0000000000163280	stp	x29, x30, [sp, #0x30]
+0000000000163284	add	x29, sp, #0x30
+0000000000163288	mov	x19, x0
+000000000016328c	ldr	x0, [x0, #0x8]
+0000000000163290	bl	__ZNK6CDAtom13IsHELMMonomerEv
+0000000000163294	cbz	w0, 0x1632f4
+0000000000163298	ldr	x0, [x19, #0x8]
+000000000016329c	ldr	x8, [x0]
+00000000001632a0	ldr	x8, [x8, #0x50]
+00000000001632a4	mov	w1, #0x833
+00000000001632a8	blr	x8
+00000000001632ac	add	x8, sp, #0x8
+00000000001632b0	bl	__ZNK9CDVariant8AsStringEv
+00000000001632b4	ldrsb	w8, [sp, #0x1f]
+00000000001632b8	tbnz	w8, #0x1f, 0x1632fc
+00000000001632bc	cmp	w8, #0x7
+00000000001632c0	b.ne	0x1632f4
+00000000001632c4	ldr	w8, [sp, #0x8]
+00000000001632c8	mov	w9, #0x7267
+00000000001632cc	movk	w9, #0x7061, lsl #16
+00000000001632d0	eor	w8, w8, w9
+00000000001632d4	ldur	w9, [sp, #0xb]
+00000000001632d8	mov	w10, #0x6870
+00000000001632dc	movk	w10, #0x6369, lsl #16
+00000000001632e0	eor	w9, w9, w10
+00000000001632e4	orr	w8, w8, w9
+00000000001632e8	cmp	w8, #0x0
+00000000001632ec	cset	w19, eq
+00000000001632f0	b	0x163348
+00000000001632f4	mov	w19, #0x0
+00000000001632f8	b	0x163348
+00000000001632fc	ldr	x8, [sp, #0x10]
+0000000000163300	cmp	x8, #0x7
+0000000000163304	b.ne	0x16333c
+0000000000163308	ldr	x8, [sp, #0x8]
+000000000016330c	ldr	w9, [x8]
+0000000000163310	mov	w10, #0x7267
+0000000000163314	movk	w10, #0x7061, lsl #16
+0000000000163318	eor	w9, w9, w10
+000000000016331c	ldur	w8, [x8, #0x3]
+0000000000163320	mov	w10, #0x6870
+0000000000163324	movk	w10, #0x6369, lsl #16
+0000000000163328	eor	w8, w8, w10
+000000000016332c	orr	w8, w9, w8
+0000000000163330	cmp	w8, #0x0
+0000000000163334	cset	w19, eq
+0000000000163338	b	0x163340
+000000000016333c	mov	w19, #0x0
+0000000000163340	ldr	x0, [sp, #0x8]
+0000000000163344	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000163348	mov	x0, x19
+000000000016334c	ldp	x29, x30, [sp, #0x30]
+0000000000163350	ldp	x20, x19, [sp, #0x20]
+0000000000163354	add	sp, sp, #0x40
+0000000000163358	ret
+```
+
+### `MonomerDrawer::InvalidateHoverHighlight(CwPortBase&) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer24InvalidateHoverHighlightER10CwPortBase`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：49 行
+
+```asm
+0000000000164130	sub	sp, sp, #0x50
+0000000000164134	stp	d9, d8, [sp, #0x10]
+0000000000164138	stp	x22, x21, [sp, #0x20]
+000000000016413c	stp	x20, x19, [sp, #0x30]
+0000000000164140	stp	x29, x30, [sp, #0x40]
+0000000000164144	add	x29, sp, #0x40
+0000000000164148	mov	x19, x1
+000000000016414c	mov	x20, x0
+0000000000164150	ldr	x0, [x0, #0x8]
+0000000000164154	mov	x8, sp
+0000000000164158	bl	__ZNK8CDObject19GetCurLogicalBoundsEv
+000000000016415c	ldr	x0, [x20, #0x8]
+0000000000164160	bl	__ZNK8CDObject8GetScaleEv
+0000000000164164	mov	x21, x0
+0000000000164168	ldr	x0, [x20, #0x8]
+000000000016416c	bl	__ZNK8CDObject14GetPropLineWidEv
+0000000000164170	fmov	d8, d0
+0000000000164174	ldr	x0, [x20, #0x8]
+0000000000164178	bl	__ZNK8CDObject18GetInternToleranceEv
+000000000016417c	fmov	d1, #2.00000000
+0000000000164180	fmadd	d0, d0, d1, d8
+0000000000164184	fcmp	d0, #0.0
+0000000000164188	fmov	d1, #-0.50000000
+000000000016418c	fmov	d2, #0.50000000
+0000000000164190	fcsel	d1, d2, d1, ge
+0000000000164194	ldr	d2, [x21, #0x8]
+0000000000164198	fcmp	d2, #0.0
+000000000016419c	fmov	d3, #1.00000000
+00000000001641a0	fcsel	d2, d3, d2, eq
+00000000001641a4	fdiv	d0, d0, d2
+00000000001641a8	fadd	d0, d1, d0
+00000000001641ac	fcvtzs	w8, d0
+00000000001641b0	ldr	q0, [sp]
+00000000001641b4	dup.4s	v1, w8
+00000000001641b8	sub.4s	v2, v0, v1
+00000000001641bc	add.4s	v0, v0, v1
+00000000001641c0	mov.d	v2[1], v0[1]
+00000000001641c4	str	q2, [sp]
+00000000001641c8	ldr	x8, [x19]
+00000000001641cc	ldr	x8, [x8, #0xb0]
+00000000001641d0	mov	x1, sp
+00000000001641d4	mov	x0, x19
+00000000001641d8	blr	x8
+00000000001641dc	ldp	x29, x30, [sp, #0x40]
+00000000001641e0	ldp	x20, x19, [sp, #0x30]
+00000000001641e4	ldp	x22, x21, [sp, #0x20]
+00000000001641e8	ldp	d9, d8, [sp, #0x10]
+00000000001641ec	add	sp, sp, #0x50
+00000000001641f0	ret
+```
+
+### `MonomerDrawer::GetInsertionCaretRect() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer21GetInsertionCaretRectEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：42 行
+
+```asm
+00000000001643a0	sub	sp, sp, #0x60
+00000000001643a4	stp	x20, x19, [sp, #0x40]
+00000000001643a8	stp	x29, x30, [sp, #0x50]
+00000000001643ac	add	x29, sp, #0x50
+00000000001643b0	mov	x19, x8
+00000000001643b4	mov	x8, sp
+00000000001643b8	bl	__ZNK13MonomerDrawer10GetPolygonEv
+00000000001643bc	add	x8, sp, #0x20
+00000000001643c0	mov	x0, sp
+00000000001643c4	bl	__ZNK6CwPoly9GetBoundsEv
+00000000001643c8	ldr	x0, [sp]
+00000000001643cc	cbz	x0, 0x1643d8
+00000000001643d0	str	x0, [sp, #0x8]
+00000000001643d4	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000001643d8	ldp	d0, d1, [sp, #0x20]
+00000000001643dc	ldp	d2, d3, [sp, #0x30]
+00000000001643e0	fsub	d4, d2, d0
+00000000001643e4	adrp	x8, 1059 ; 0x587000
+00000000001643e8	ldr	d5, [x8, #0x6e8]
+00000000001643ec	fmul	d4, d4, d5
+00000000001643f0	movi	d5, #0000000000000000
+00000000001643f4	fadd	d1, d1, d5
+00000000001643f8	fadd	d0, d0, d4
+00000000001643fc	fsub	d2, d2, d4
+0000000000164400	fsub	d4, d3, d1
+0000000000164404	fadd	d1, d1, d4
+0000000000164408	fadd	d0, d0, d5
+000000000016440c	fadd	d3, d3, d4
+0000000000164410	stp	d0, d1, [x19]
+0000000000164414	fadd	d0, d2, d5
+0000000000164418	stp	d0, d3, [x19, #0x10]
+000000000016441c	ldp	x29, x30, [sp, #0x50]
+0000000000164420	ldp	x20, x19, [sp, #0x40]
+0000000000164424	add	sp, sp, #0x60
+0000000000164428	ret
+000000000016442c	mov	x19, x0
+0000000000164430	ldr	x0, [sp]
+0000000000164434	cbz	x0, 0x164440
+0000000000164438	str	x0, [sp, #0x8]
+000000000016443c	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000164440	mov	x0, x19
+0000000000164444	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `MonomerDrawer::CalculateDesiredDistanceToAtom(CDAtom const&) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer30CalculateDesiredDistanceToAtomERK6CDAtom`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：41 行
+
+```asm
+00000000001641f4	sub	sp, sp, #0x80
+00000000001641f8	stp	d11, d10, [sp, #0x40]
+00000000001641fc	stp	d9, d8, [sp, #0x50]
+0000000000164200	stp	x20, x19, [sp, #0x60]
+0000000000164204	stp	x29, x30, [sp, #0x70]
+0000000000164208	add	x29, sp, #0x70
+000000000016420c	mov	x19, x1
+0000000000164210	mov	x20, x0
+0000000000164214	ldr	x8, [x0, #0x8]
+0000000000164218	ldr	x0, [x8, #0x70]
+000000000016421c	mov	w1, #0x805
+0000000000164220	bl	__ZNK4Page14GetDrawSettingE10CDXDatumID
+0000000000164224	bl	__ZNK9CDVariant8AsDoubleEv
+0000000000164228	fmov	d8, d0
+000000000016422c	ldr	x8, [x20]
+0000000000164230	ldr	x9, [x8, #0x20]
+0000000000164234	add	x8, sp, #0x20
+0000000000164238	mov	x0, x20
+000000000016423c	blr	x9
+0000000000164240	ldr	d0, [sp, #0x30]
+0000000000164244	ldr	d1, [sp, #0x20]
+0000000000164248	fsub	d0, d0, d1
+000000000016424c	fmov	d9, #0.50000000
+0000000000164250	fmul	d10, d0, d9
+0000000000164254	ldr	x8, [x19]
+0000000000164258	ldr	x9, [x8, #0x1d8]
+000000000016425c	mov	x8, sp
+0000000000164260	mov	x0, x19
+0000000000164264	blr	x9
+0000000000164268	ldr	d0, [sp, #0x10]
+000000000016426c	ldr	d1, [sp]
+0000000000164270	fsub	d0, d0, d1
+0000000000164274	fmul	d0, d0, d9
+0000000000164278	fadd	d0, d10, d0
+000000000016427c	fadd	d0, d8, d0
+0000000000164280	ldp	x29, x30, [sp, #0x70]
+0000000000164284	ldp	x20, x19, [sp, #0x60]
+0000000000164288	ldp	d9, d8, [sp, #0x50]
+000000000016428c	ldp	d11, d10, [sp, #0x40]
+0000000000164290	add	sp, sp, #0x80
+0000000000164294	ret
+```
+
+### `MonomerDrawer::Near(cs::PointTemplate3D<double> const&) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer4NearERKN2cs15PointTemplate3DIdEE`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：38 行
+
+```asm
+0000000000164298	sub	sp, sp, #0x40
+000000000016429c	stp	x20, x19, [sp, #0x20]
+00000000001642a0	stp	x29, x30, [sp, #0x30]
+00000000001642a4	add	x29, sp, #0x30
+00000000001642a8	mov	x19, x1
+00000000001642ac	mov	x20, x0
+00000000001642b0	ldr	x8, [x0]
+00000000001642b4	ldr	x9, [x8, #0x20]
+00000000001642b8	mov	x8, sp
+00000000001642bc	blr	x9
+00000000001642c0	ldr	x0, [x20, #0x8]
+00000000001642c4	bl	__ZNK8CDObject18GetInternToleranceEv
+00000000001642c8	ldp	d2, d1, [sp]
+00000000001642cc	fsub	d3, d1, d0
+00000000001642d0	fsub	d4, d2, d0
+00000000001642d4	ldr	d1, [sp, #0x18]
+00000000001642d8	fadd	d5, d0, d1
+00000000001642dc	ldp	d6, d1, [x19]
+00000000001642e0	adrp	x8, 1060 ; 0x588000
+00000000001642e4	ldr	d2, [x8, #0x3a0]
+00000000001642e8	fadd	d7, d6, d2
+00000000001642ec	fadd	d5, d5, d2
+00000000001642f0	fadd	d16, d1, d2
+00000000001642f4	fcmp	d3, d7
+00000000001642f8	fccmp	d5, d6, #0x4, ls
+00000000001642fc	fccmp	d4, d16, #0x2, gt
+0000000000164300	b.ls	0x16430c
+0000000000164304	mov	w0, #0x0
+0000000000164308	b	0x164320
+000000000016430c	ldr	d3, [sp, #0x10]
+0000000000164310	fadd	d0, d0, d3
+0000000000164314	fadd	d0, d0, d2
+0000000000164318	fcmp	d0, d1
+000000000016431c	cset	w0, gt
+0000000000164320	ldp	x29, x30, [sp, #0x30]
+0000000000164324	ldp	x20, x19, [sp, #0x20]
+0000000000164328	add	sp, sp, #0x40
+000000000016432c	ret
+```
+
+### `MonomerDrawer::GetBlobPolygon() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer14GetBlobPolygonEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：31 行
+
+```asm
+0000000000164b3c	sub	sp, sp, #0x70
+0000000000164b40	stp	d9, d8, [sp, #0x40]
+0000000000164b44	stp	x20, x19, [sp, #0x50]
+0000000000164b48	stp	x29, x30, [sp, #0x60]
+0000000000164b4c	add	x29, sp, #0x60
+0000000000164b50	mov	x19, x0
+0000000000164b54	mov	x20, x8
+0000000000164b58	bl	__ZNK13MonomerDrawer18GetBoundsInflationEv
+0000000000164b5c	fmov	d8, d0
+0000000000164b60	fmov	d0, #0.75000000
+0000000000164b64	fmul	d9, d8, d0
+0000000000164b68	ldr	x0, [x19, #0x8]
+0000000000164b6c	ldr	x8, [x0]
+0000000000164b70	ldr	x9, [x8, #0x1f8]
+0000000000164b74	add	x8, sp, #0x28
+0000000000164b78	blr	x9
+0000000000164b7c	ldp	d0, d1, [sp, #0x28]
+0000000000164b80	fsub	d2, d0, d8
+0000000000164b84	fsub	d3, d1, d9
+0000000000164b88	stp	d3, d2, [sp, #0x8]
+0000000000164b8c	fadd	d0, d8, d0
+0000000000164b90	fadd	d1, d9, d1
+0000000000164b94	stp	d1, d0, [sp, #0x18]
+0000000000164b98	add	x0, sp, #0x8
+0000000000164b9c	mov	x8, x20
+0000000000164ba0	bl	__ZN12_GLOBAL__N_115PolygonFromRectERKN2cs12RectTemplateIdEE
+0000000000164ba4	ldp	x29, x30, [sp, #0x60]
+0000000000164ba8	ldp	x20, x19, [sp, #0x50]
+0000000000164bac	ldp	d9, d8, [sp, #0x40]
+0000000000164bb0	add	sp, sp, #0x70
+0000000000164bb4	ret
+```
+
+### `MonomerDrawer::GetRNARibosePolygon() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer19GetRNARibosePolygonEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：31 行
+
+```asm
+0000000000164bc0	sub	sp, sp, #0x50
+0000000000164bc4	stp	d9, d8, [sp, #0x20]
+0000000000164bc8	stp	x20, x19, [sp, #0x30]
+0000000000164bcc	stp	x29, x30, [sp, #0x40]
+0000000000164bd0	add	x29, sp, #0x40
+0000000000164bd4	mov	x19, x0
+0000000000164bd8	mov	x20, x8
+0000000000164bdc	ldr	x0, [x0, #0x8]
+0000000000164be0	ldr	x8, [x0]
+0000000000164be4	ldr	x9, [x8, #0x1f8]
+0000000000164be8	add	x8, sp, #0x8
+0000000000164bec	blr	x9
+0000000000164bf0	mov	x0, x19
+0000000000164bf4	bl	__ZNK13MonomerDrawer18GetBoundsInflationEv
+0000000000164bf8	fmov	d8, d0
+0000000000164bfc	mov	x0, x19
+0000000000164c00	bl	__ZNK13MonomerDrawer15AngleOfBackboneEv
+0000000000164c04	fmov	d0, x0
+0000000000164c08	tst	x1, #0xff
+0000000000164c0c	movi	d1, #0000000000000000
+0000000000164c10	fcsel	d1, d1, d0, eq
+0000000000164c14	add	x1, sp, #0x8
+0000000000164c18	mov	x8, x20
+0000000000164c1c	mov	w0, #0x8
+0000000000164c20	fmov	d0, d8
+0000000000164c24	bl	__ZN12_GLOBAL__N_128CreatePolygonFromVertexCountEmRKN2cs15PointTemplate3DIdEEdd
+0000000000164c28	ldp	x29, x30, [sp, #0x40]
+0000000000164c2c	ldp	x20, x19, [sp, #0x30]
+0000000000164c30	ldp	d9, d8, [sp, #0x20]
+0000000000164c34	add	sp, sp, #0x50
+0000000000164c38	ret
+```
+
+### `MonomerDrawer::GetRNAPhosphatePolygon() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer22GetRNAPhosphatePolygonEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：31 行
+
+```asm
+0000000000164c3c	sub	sp, sp, #0x50
+0000000000164c40	stp	d9, d8, [sp, #0x20]
+0000000000164c44	stp	x20, x19, [sp, #0x30]
+0000000000164c48	stp	x29, x30, [sp, #0x40]
+0000000000164c4c	add	x29, sp, #0x40
+0000000000164c50	mov	x19, x0
+0000000000164c54	mov	x20, x8
+0000000000164c58	ldr	x0, [x0, #0x8]
+0000000000164c5c	ldr	x8, [x0]
+0000000000164c60	ldr	x9, [x8, #0x1f8]
+0000000000164c64	add	x8, sp, #0x8
+0000000000164c68	blr	x9
+0000000000164c6c	mov	x0, x19
+0000000000164c70	bl	__ZNK13MonomerDrawer18GetBoundsInflationEv
+0000000000164c74	fmov	d8, d0
+0000000000164c78	mov	x0, x19
+0000000000164c7c	bl	__ZNK13MonomerDrawer15AngleOfBackboneEv
+0000000000164c80	fmov	d0, x0
+0000000000164c84	tst	x1, #0xff
+0000000000164c88	movi	d1, #0000000000000000
+0000000000164c8c	fcsel	d1, d1, d0, eq
+0000000000164c90	add	x1, sp, #0x8
+0000000000164c94	mov	x8, x20
+0000000000164c98	mov	w0, #0x4
+0000000000164c9c	fmov	d0, d8
+0000000000164ca0	bl	__ZN12_GLOBAL__N_128CreatePolygonFromVertexCountEmRKN2cs15PointTemplate3DIdEEdd
+0000000000164ca4	ldp	x29, x30, [sp, #0x40]
+0000000000164ca8	ldp	x20, x19, [sp, #0x30]
+0000000000164cac	ldp	d9, d8, [sp, #0x20]
+0000000000164cb0	add	sp, sp, #0x50
+0000000000164cb4	ret
+```
+
+### `MonomerDrawer::GetConnectionPointForBond(CDBond const&) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer25GetConnectionPointForBondERK6CDBond`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：30 行
+
+```asm
+0000000000164874	sub	sp, sp, #0x50
+0000000000164878	stp	x22, x21, [sp, #0x20]
+000000000016487c	stp	x20, x19, [sp, #0x30]
+0000000000164880	stp	x29, x30, [sp, #0x40]
+0000000000164884	add	x29, sp, #0x40
+0000000000164888	mov	x19, x1
+000000000016488c	mov	x20, x0
+0000000000164890	mov	x21, x8
+0000000000164894	ldr	x8, [x0, #0x8]
+0000000000164898	ldp	x9, x10, [x1, #0xf0]
+000000000016489c	cmp	x10, x8
+00000000001648a0	csel	x11, x9, xzr, eq
+00000000001648a4	cmp	x9, x8
+00000000001648a8	csel	x0, x10, x11, eq
+00000000001648ac	ldr	x8, [x0]
+00000000001648b0	ldr	x9, [x8, #0x1f8]
+00000000001648b4	add	x8, sp, #0x8
+00000000001648b8	blr	x9
+00000000001648bc	ldr	x8, [x20]
+00000000001648c0	ldr	x9, [x8, #0x30]
+00000000001648c4	add	x2, sp, #0x8
+00000000001648c8	mov	x8, x21
+00000000001648cc	mov	x0, x20
+00000000001648d0	mov	x1, x19
+00000000001648d4	blr	x9
+00000000001648d8	ldp	x29, x30, [sp, #0x40]
+00000000001648dc	ldp	x20, x19, [sp, #0x30]
+00000000001648e0	ldp	x22, x21, [sp, #0x20]
+00000000001648e4	add	sp, sp, #0x50
+00000000001648e8	ret
+```
+
+### `MonomerDrawer::GetShapeColor() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer13GetShapeColorEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：29 行
+
+```asm
+00000000001634e4	sub	sp, sp, #0x40
+00000000001634e8	stp	x20, x19, [sp, #0x20]
+00000000001634ec	stp	x29, x30, [sp, #0x30]
+00000000001634f0	add	x29, sp, #0x30
+00000000001634f4	ldr	x0, [x0, #0x8]
+00000000001634f8	add	x20, sp, #0x10
+00000000001634fc	add	x8, sp, #0x10
+0000000000163500	bl	__ZNK6CDAtom18GetMonomerTemplateEv
+0000000000163504	ldr	x1, [sp, #0x10]
+0000000000163508	cbz	x1, 0x16351c
+000000000016350c	add	x0, sp, #0x8
+0000000000163510	bl	__ZNK16MonomerColorizer13GetShapeColorERK18cceMonomerTemplate
+0000000000163514	mov	x19, x0
+0000000000163518	b	0x163524
+000000000016351c	adrp	x19, 1065 ; 0x58c000
+0000000000163520	add	x19, x19, #0xd50
+0000000000163524	add	x0, x20, #0x8
+0000000000163528	bl	__ZN5boost6detail12shared_countD2Ev
+000000000016352c	mov	x0, x19
+0000000000163530	ldp	x29, x30, [sp, #0x30]
+0000000000163534	ldp	x20, x19, [sp, #0x20]
+0000000000163538	add	sp, sp, #0x40
+000000000016353c	ret
+0000000000163540	mov	x19, x0
+0000000000163544	add	x8, sp, #0x10
+0000000000163548	add	x0, x8, #0x8
+000000000016354c	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000163550	mov	x0, x19
+0000000000163554	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `MonomerDrawer::GetLabelColor() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer13GetLabelColorEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：29 行
+
+```asm
+000000000016467c	sub	sp, sp, #0x40
+0000000000164680	stp	x20, x19, [sp, #0x20]
+0000000000164684	stp	x29, x30, [sp, #0x30]
+0000000000164688	add	x29, sp, #0x30
+000000000016468c	ldr	x0, [x0, #0x8]
+0000000000164690	add	x20, sp, #0x10
+0000000000164694	add	x8, sp, #0x10
+0000000000164698	bl	__ZNK6CDAtom18GetMonomerTemplateEv
+000000000016469c	ldr	x1, [sp, #0x10]
+00000000001646a0	cbz	x1, 0x1646b4
+00000000001646a4	add	x0, sp, #0x8
+00000000001646a8	bl	__ZNK16MonomerColorizer13GetLabelColorERK18cceMonomerTemplate
+00000000001646ac	mov	x19, x0
+00000000001646b0	b	0x1646bc
+00000000001646b4	adrp	x19, 1064 ; 0x58c000
+00000000001646b8	add	x19, x19, #0xd50
+00000000001646bc	add	x0, x20, #0x8
+00000000001646c0	bl	__ZN5boost6detail12shared_countD2Ev
+00000000001646c4	mov	x0, x19
+00000000001646c8	ldp	x29, x30, [sp, #0x30]
+00000000001646cc	ldp	x20, x19, [sp, #0x20]
+00000000001646d0	add	sp, sp, #0x40
+00000000001646d4	ret
+00000000001646d8	mov	x19, x0
+00000000001646dc	add	x8, sp, #0x10
+00000000001646e0	add	x0, x8, #0x8
+00000000001646e4	bl	__ZN5boost6detail12shared_countD2Ev
+00000000001646e8	mov	x0, x19
+00000000001646ec	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `MonomerDrawer::GetSquarePolygon() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer16GetSquarePolygonEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：29 行
+
+```asm
+0000000000164ea0	sub	sp, sp, #0x70
+0000000000164ea4	stp	d9, d8, [sp, #0x40]
+0000000000164ea8	stp	x20, x19, [sp, #0x50]
+0000000000164eac	stp	x29, x30, [sp, #0x60]
+0000000000164eb0	add	x29, sp, #0x60
+0000000000164eb4	mov	x19, x0
+0000000000164eb8	mov	x20, x8
+0000000000164ebc	bl	__ZNK13MonomerDrawer18GetBoundsInflationEv
+0000000000164ec0	fmov	d8, d0
+0000000000164ec4	ldr	x0, [x19, #0x8]
+0000000000164ec8	ldr	x8, [x0]
+0000000000164ecc	ldr	x9, [x8, #0x1f8]
+0000000000164ed0	add	x8, sp, #0x28
+0000000000164ed4	blr	x9
+0000000000164ed8	ldp	d0, d1, [sp, #0x28]
+0000000000164edc	fsub	d2, d0, d8
+0000000000164ee0	fsub	d3, d1, d8
+0000000000164ee4	stp	d3, d2, [sp, #0x8]
+0000000000164ee8	fadd	d0, d8, d0
+0000000000164eec	fadd	d1, d8, d1
+0000000000164ef0	stp	d1, d0, [sp, #0x18]
+0000000000164ef4	add	x0, sp, #0x8
+0000000000164ef8	mov	x8, x20
+0000000000164efc	bl	__ZN12_GLOBAL__N_115PolygonFromRectERKN2cs12RectTemplateIdEE
+0000000000164f00	ldp	x29, x30, [sp, #0x60]
+0000000000164f04	ldp	x20, x19, [sp, #0x50]
+0000000000164f08	ldp	d9, d8, [sp, #0x40]
+0000000000164f0c	add	sp, sp, #0x70
+0000000000164f10	ret
+```
+
+### `MonomerDrawer::GetResidueIDOffset() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer18GetResidueIDOffsetEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：28 行
+
+```asm
+0000000000164330	sub	sp, sp, #0x40
+0000000000164334	stp	x20, x19, [sp, #0x20]
+0000000000164338	stp	x29, x30, [sp, #0x30]
+000000000016433c	add	x29, sp, #0x30
+0000000000164340	mov	x19, x8
+0000000000164344	ldr	x8, [x0]
+0000000000164348	ldr	x9, [x8, #0x20]
+000000000016434c	mov	x8, sp
+0000000000164350	blr	x9
+0000000000164354	ldp	d1, d0, [sp, #0x10]
+0000000000164358	ldp	d3, d2, [sp]
+000000000016435c	fsub	d0, d0, d2
+0000000000164360	fmov	d2, #0.25000000
+0000000000164364	fmul	d0, d0, d2
+0000000000164368	fsub	d1, d1, d3
+000000000016436c	fmov	d2, #0.50000000
+0000000000164370	fmul	d1, d1, d2
+0000000000164374	adrp	x8, 1382 ; 0x6ca000
+0000000000164378	add	x8, x8, #0xb18
+000000000016437c	ldr	d2, [x8]
+0000000000164380	fadd	d1, d2, d1
+0000000000164384	fneg	d1, d1
+0000000000164388	stp	d0, d1, [x19]
+000000000016438c	str	xzr, [x19, #0x10]
+0000000000164390	ldp	x29, x30, [sp, #0x30]
+0000000000164394	ldp	x20, x19, [sp, #0x20]
+0000000000164398	add	sp, sp, #0x40
+000000000016439c	ret
+```
+
+### `MonomerDrawer::GetBaseBounds() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer13GetBaseBoundsEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：26 行
+
+```asm
+0000000000163578	sub	sp, sp, #0x50
+000000000016357c	stp	d9, d8, [sp, #0x20]
+0000000000163580	stp	x20, x19, [sp, #0x30]
+0000000000163584	stp	x29, x30, [sp, #0x40]
+0000000000163588	add	x29, sp, #0x40
+000000000016358c	mov	x19, x0
+0000000000163590	mov	x20, x8
+0000000000163594	bl	__ZNK13MonomerDrawer18GetBoundsInflationEv
+0000000000163598	fmov	d8, d0
+000000000016359c	ldr	x0, [x19, #0x8]
+00000000001635a0	ldr	x8, [x0]
+00000000001635a4	ldr	x9, [x8, #0x1f8]
+00000000001635a8	add	x8, sp, #0x8
+00000000001635ac	blr	x9
+00000000001635b0	ldp	d0, d1, [sp, #0x8]
+00000000001635b4	fsub	d2, d0, d8
+00000000001635b8	fsub	d3, d1, d8
+00000000001635bc	stp	d3, d2, [x20]
+00000000001635c0	fadd	d0, d8, d0
+00000000001635c4	fadd	d1, d8, d1
+00000000001635c8	stp	d1, d0, [x20, #0x10]
+00000000001635cc	ldp	x29, x30, [sp, #0x40]
+00000000001635d0	ldp	x20, x19, [sp, #0x30]
+00000000001635d4	ldp	d9, d8, [sp, #0x20]
+00000000001635d8	add	sp, sp, #0x50
+00000000001635dc	ret
+```
+
+### `MonomerDrawer::GetOwnBounds() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer12GetOwnBoundsEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：25 行
+
+```asm
+0000000000163f30	sub	sp, sp, #0x40
+0000000000163f34	stp	x20, x19, [sp, #0x20]
+0000000000163f38	stp	x29, x30, [sp, #0x30]
+0000000000163f3c	add	x29, sp, #0x30
+0000000000163f40	mov	x19, x8
+0000000000163f44	mov	x8, sp
+0000000000163f48	bl	__ZNK13MonomerDrawer10GetPolygonEv
+0000000000163f4c	mov	x0, sp
+0000000000163f50	mov	x8, x19
+0000000000163f54	bl	__ZNK6CwPoly9GetBoundsEv
+0000000000163f58	ldr	x0, [sp]
+0000000000163f5c	cbz	x0, 0x163f68
+0000000000163f60	str	x0, [sp, #0x8]
+0000000000163f64	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000163f68	ldp	x29, x30, [sp, #0x30]
+0000000000163f6c	ldp	x20, x19, [sp, #0x20]
+0000000000163f70	add	sp, sp, #0x40
+0000000000163f74	ret
+0000000000163f78	mov	x19, x0
+0000000000163f7c	ldr	x0, [sp]
+0000000000163f80	cbz	x0, 0x163f8c
+0000000000163f84	str	x0, [sp, #0x8]
+0000000000163f88	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000163f8c	mov	x0, x19
+0000000000163f90	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `MonomerDrawer::GetInflatedBounds(double, double) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer17GetInflatedBoundsEdd`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：25 行
+
+```asm
+0000000000164494	sub	sp, sp, #0x50
+0000000000164498	stp	d9, d8, [sp, #0x20]
+000000000016449c	stp	x20, x19, [sp, #0x30]
+00000000001644a0	stp	x29, x30, [sp, #0x40]
+00000000001644a4	add	x29, sp, #0x40
+00000000001644a8	fmov	d8, d1
+00000000001644ac	fmov	d9, d0
+00000000001644b0	mov	x19, x8
+00000000001644b4	ldr	x0, [x0, #0x8]
+00000000001644b8	ldr	x8, [x0]
+00000000001644bc	ldr	x9, [x8, #0x1f8]
+00000000001644c0	add	x8, sp, #0x8
+00000000001644c4	blr	x9
+00000000001644c8	ldp	d0, d1, [sp, #0x8]
+00000000001644cc	fsub	d2, d0, d9
+00000000001644d0	fsub	d3, d1, d8
+00000000001644d4	stp	d3, d2, [x19]
+00000000001644d8	fadd	d0, d0, d9
+00000000001644dc	fadd	d1, d1, d8
+00000000001644e0	stp	d1, d0, [x19, #0x10]
+00000000001644e4	ldp	x29, x30, [sp, #0x40]
+00000000001644e8	ldp	x20, x19, [sp, #0x30]
+00000000001644ec	ldp	d9, d8, [sp, #0x20]
+00000000001644f0	add	sp, sp, #0x50
+00000000001644f4	ret
+```
+
+### `MonomerDrawer::HoverHighlight(ObjectHighlighterBase const&) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer14HoverHighlightERK21ObjectHighlighterBase`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：19 行
+
+```asm
+00000000001640e4	sub	sp, sp, #0x40
+00000000001640e8	stp	x20, x19, [sp, #0x20]
+00000000001640ec	stp	x29, x30, [sp, #0x30]
+00000000001640f0	add	x29, sp, #0x30
+00000000001640f4	mov	x19, x1
+00000000001640f8	ldr	x0, [x0, #0x8]
+00000000001640fc	ldr	x8, [x0]
+0000000000164100	ldr	x9, [x8, #0x1d0]
+0000000000164104	mov	x8, sp
+0000000000164108	blr	x9
+000000000016410c	ldr	x8, [x19]
+0000000000164110	ldr	x8, [x8, #0x60]
+0000000000164114	mov	x1, sp
+0000000000164118	mov	x0, x19
+000000000016411c	blr	x8
+0000000000164120	ldp	x29, x30, [sp, #0x30]
+0000000000164124	ldp	x20, x19, [sp, #0x20]
+0000000000164128	add	sp, sp, #0x40
+000000000016412c	ret
+```
+
+### `MonomerDrawer::GetBoundsInflation() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer18GetBoundsInflationEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：19 行
+
+```asm
+0000000000164448	stp	x29, x30, [sp, #-0x10]!
+000000000016444c	mov	x29, sp
+0000000000164450	ldr	x8, [x0, #0x8]
+0000000000164454	ldr	x8, [x8, #0x70]
+0000000000164458	ldr	x0, [x8, #0x8]
+000000000016445c	mov	w1, #0x81c
+0000000000164460	bl	__ZNK12DocumentBase14GetDrawSettingE10CDXDatumID
+0000000000164464	bl	__ZNK9CDVariant8AsDoubleEv
+0000000000164468	adrp	x8, 1382 ; 0x6ca000
+000000000016446c	add	x8, x8, #0xb18
+0000000000164470	ldr	d1, [x8]
+0000000000164474	fmov	d2, #10.00000000
+0000000000164478	fmul	d1, d1, d2
+000000000016447c	fdiv	d0, d0, d1
+0000000000164480	mov	x8, #0x4074000000000000
+0000000000164484	fmov	d1, x8
+0000000000164488	fmul	d0, d0, d1
+000000000016448c	ldp	x29, x30, [sp], #0x10
+0000000000164490	ret
+```
+
+### `MonomerDrawer::GetTextBoundsPadding() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer20GetTextBoundsPaddingEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：18 行
+
+```asm
+0000000000164824	stp	x29, x30, [sp, #-0x10]!
+0000000000164828	mov	x29, sp
+000000000016482c	ldr	x8, [x0, #0x8]
+0000000000164830	ldr	x8, [x8, #0x70]
+0000000000164834	ldr	x0, [x8, #0x8]
+0000000000164838	mov	w1, #0x81c
+000000000016483c	bl	__ZNK12DocumentBase14GetDrawSettingE10CDXDatumID
+0000000000164840	bl	__ZNK9CDVariant8AsDoubleEv
+0000000000164844	adrp	x8, 1382 ; 0x6ca000
+0000000000164848	add	x8, x8, #0xb18
+000000000016484c	ldr	d1, [x8]
+0000000000164850	fmov	d2, #10.00000000
+0000000000164854	fmul	d1, d1, d2
+0000000000164858	fdiv	d0, d0, d1
+000000000016485c	fmov	d1, #20.00000000
+0000000000164860	fmul	d0, d0, d1
+0000000000164864	ldp	x29, x30, [sp], #0x10
+0000000000164868	ret
+```
+
+### `MonomerDrawer::GetShapeScale() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer13GetShapeScaleEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：16 行
+
+```asm
+00000000001644f8	stp	x29, x30, [sp, #-0x10]!
+00000000001644fc	mov	x29, sp
+0000000000164500	ldr	x8, [x0, #0x8]
+0000000000164504	ldr	x8, [x8, #0x70]
+0000000000164508	ldr	x0, [x8, #0x8]
+000000000016450c	mov	w1, #0x81c
+0000000000164510	bl	__ZNK12DocumentBase14GetDrawSettingE10CDXDatumID
+0000000000164514	bl	__ZNK9CDVariant8AsDoubleEv
+0000000000164518	adrp	x8, 1382 ; 0x6ca000
+000000000016451c	add	x8, x8, #0xb18
+0000000000164520	ldr	d1, [x8]
+0000000000164524	fmov	d2, #10.00000000
+0000000000164528	fmul	d1, d1, d2
+000000000016452c	fdiv	d0, d0, d1
+0000000000164530	ldp	x29, x30, [sp], #0x10
+0000000000164534	ret
+```
+
+### `MonomerDrawer::GetConnectionPointInsetForBond(CDBond const&) const`
+
+- **符号原名**：`__ZNK13MonomerDrawer30GetConnectionPointInsetForBondERK6CDBond`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：15 行
+
+```asm
+0000000000164afc	stp	x29, x30, [sp, #-0x10]!
+0000000000164b00	mov	x29, sp
+0000000000164b04	ldr	w8, [x1, #0x10c]
+0000000000164b08	movi	d0, #0000000000000000
+0000000000164b0c	cmp	w8, #0x1
+0000000000164b10	b.ne	0x164b30
+0000000000164b14	ldrsb	w8, [x1, #0x108]
+0000000000164b18	sub	w8, w8, #0x3
+0000000000164b1c	cmp	w8, #0x2
+0000000000164b20	b.hi	0x164b30
+0000000000164b24	mov	x0, x1
+0000000000164b28	bl	__ZNK8CDObject14GetPropLineWidEv
+0000000000164b2c	fneg	d0, d0
+0000000000164b30	ldp	x29, x30, [sp], #0x10
+0000000000164b34	ret
+```
+
+### `MonomerDrawer::IsShapeBoundingCircle() const`
+
+- **符号原名**：`__ZNK13MonomerDrawer21IsShapeBoundingCircleEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：8 行
+
+```asm
+0000000000163558	stp	x29, x30, [sp, #-0x10]!
+000000000016355c	mov	x29, sp
+0000000000163560	ldr	x0, [x0, #0x8]
+0000000000163564	bl	__ZNK6CDAtom18GetHELMPolymerTypeEv
+0000000000163568	cmp	w0, #0x4
+000000000016356c	cset	w0, eq
+0000000000163570	ldp	x29, x30, [sp], #0x10
+0000000000163574	ret
+```
+

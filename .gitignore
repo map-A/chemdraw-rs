@@ -1,0 +1,27 @@
+# Build targets & symlinks
+target
+target/
+**/target/
+dist/
+**/dist/
+
+# Dependencies
+node_modules
+node_modules/
+**/node_modules/
+
+# OS and Editor metadata
+.DS_Store
+**/.DS_Store
+.vscode/
+.idea/
+
+# Local environments
+.env.local
+*.log
+
+# Test & golden visual regression output artifacts
+tests/golden/chemdraw_rs/
+tests/golden/diff/
+tests/golden/golden_diff_report.html
+tests/golden_nicknames/chemdraw_rs/

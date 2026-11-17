@@ -1,0 +1,936 @@
+# 类反汇编规范：`ccConstraint`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`CoreChemistry`
+- **方法总数**：14
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `ccConstraint::~ccConstraint()` | 1 | Trivial/Inline |
+| `ccConstraint::~ccConstraint()` | 18 | Medium |
+| `ccConstraint::~ccConstraint()` | 5 | Medium |
+| `ccConstraint::ObjType() const` | 2 | Trivial/Inline |
+| `ccConstraint::OnChangeExternalAtomNumbering(std::__1::vector<int, std::__1::allocator<int>> const&)` | 66 | Complex |
+| `ccConstraint::OnChangeExternalAtomNumbering(std::__1::map<int, int, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, int>>> const&)` | 91 | Complex |
+| `ccConstraint::OnChangeExternalAtomNumbering(int, ccSet const&)` | 73 | Complex |
+| `ccConstraint::Validate(ccValidationPacket&)` | 279 | Complex |
+| `ccConstraint::NumAtomsDefined(ccConstraint::ConstraintType)` | 9 | Medium |
+| `ccConstraint::ccConstraint(ccConstraint::ConstraintType)` | 30 | Medium |
+| `ccConstraint::ccConstraint(ccConstraint::ConstraintType)` | 1 | Trivial/Inline |
+| `ccConstraint::MightChangeExternalAtomNumbering(std::__1::vector<int, std::__1::allocator<int>> const&) const` | 62 | Complex |
+| `ccConstraint::FindAtomsReferenced() const` | 49 | Complex |
+| `ccConstraint::RangeString() const` | 156 | Complex |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `ccConstraint::Validate(ccValidationPacket&)`
+
+- **符号原名**：`__ZN12ccConstraint8ValidateER18ccValidationPacket`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：279 行
+
+```asm
+00000000006b30b8	sub	sp, sp, #0xb0
+00000000006b30bc	stp	d9, d8, [sp, #0x40]
+00000000006b30c0	stp	x28, x27, [sp, #0x50]
+00000000006b30c4	stp	x26, x25, [sp, #0x60]
+00000000006b30c8	stp	x24, x23, [sp, #0x70]
+00000000006b30cc	stp	x22, x21, [sp, #0x80]
+00000000006b30d0	stp	x20, x19, [sp, #0x90]
+00000000006b30d4	stp	x29, x30, [sp, #0xa0]
+00000000006b30d8	add	x29, sp, #0xa0
+00000000006b30dc	mov	x19, x1
+00000000006b30e0	adrp	x8, 753 ; 0x9a4000
+00000000006b30e4	ldr	x8, [x8, #0xc18] ; literal pool symbol address: ___stack_chk_guard
+00000000006b30e8	ldr	x8, [x8]
+00000000006b30ec	str	x8, [sp, #0x38]
+00000000006b30f0	ldr	w21, [x0, #0x14]
+00000000006b30f4	add	w8, w21, #0x12
+00000000006b30f8	cmp	w8, #0xa
+00000000006b30fc	b.hs	0x6b3150
+00000000006b3100	mov	x20, x0
+00000000006b3104	ldp	d8, d9, [x0, #0x18]
+00000000006b3108	fcmp	d8, d9
+00000000006b310c	b.le	0x6b31b0
+00000000006b3110	mov	w0, #0x60
+00000000006b3114	bl	0x889298 ; symbol stub for: __Znwm
+00000000006b3118	mov	x21, x0
+00000000006b311c	stp	d8, d9, [sp]
+00000000006b3120	adrp	x1, 649 ; 0x93c000
+00000000006b3124	add	x1, x1, #0x838 ; literal pool for: "Constraint's range was inverted: %lf - %lf"
+00000000006b3128	bl	__ZN5ccErrC1EPKcz
+00000000006b312c	add	x0, x19, #0x18
+00000000006b3130	mov	x1, x21
+00000000006b3134	bl	__Z6SetFREPP5ccErrS0_
+00000000006b3138	ldrb	w8, [x19, #0x10]
+00000000006b313c	cbz	w8, 0x6b3254
+00000000006b3140	ldur	q0, [x20, #0x18]
+00000000006b3144	ext.16b	v0, v0, v0, #0x8
+00000000006b3148	stur	q0, [x20, #0x18]
+00000000006b314c	b	0x6b3478
+00000000006b3150	mov	w0, #0x60
+00000000006b3154	bl	0x889298 ; symbol stub for: __Znwm
+00000000006b3158	mov	x20, x0
+00000000006b315c	str	x21, [sp]
+00000000006b3160	adrp	x1, 649 ; 0x93c000
+00000000006b3164	add	x1, x1, #0x815 ; literal pool for: "Constraint has nonsensical type %d"
+00000000006b3168	bl	__ZN5ccErrC1EPKcz
+00000000006b316c	ldr	x8, [sp, #0x38]
+00000000006b3170	adrp	x9, 753 ; 0x9a4000
+00000000006b3174	ldr	x9, [x9, #0xc18] ; literal pool symbol address: ___stack_chk_guard
+00000000006b3178	ldr	x9, [x9]
+00000000006b317c	cmp	x9, x8
+00000000006b3180	b.ne	0x6b34e8
+00000000006b3184	add	x0, x19, #0x18
+00000000006b3188	mov	x1, x20
+00000000006b318c	ldp	x29, x30, [sp, #0xa0]
+00000000006b3190	ldp	x20, x19, [sp, #0x90]
+00000000006b3194	ldp	x22, x21, [sp, #0x80]
+00000000006b3198	ldp	x24, x23, [sp, #0x70]
+00000000006b319c	ldp	x26, x25, [sp, #0x60]
+00000000006b31a0	ldp	x28, x27, [sp, #0x50]
+00000000006b31a4	ldp	d9, d8, [sp, #0x40]
+00000000006b31a8	add	sp, sp, #0xb0
+00000000006b31ac	b	__Z6SetFREPP5ccErrS0_
+00000000006b31b0	ldr	x9, [x19, #0x8]
+00000000006b31b4	cbz	x9, 0x6b3478
+00000000006b31b8	cmp	w8, #0x2
+00000000006b31bc	b.lo	0x6b325c
+00000000006b31c0	mov	x24, #0x0
+00000000006b31c4	adrp	x9, 694 ; 0x969000
+00000000006b31c8	add	x9, x9, #0xff8
+00000000006b31cc	ldr	w8, [x9, w8, uxtw #2]
+00000000006b31d0	add	x26, x20, #0x28
+00000000006b31d4	cmp	w8, #0x1
+00000000006b31d8	csinc	w25, w8, wzr, gt
+00000000006b31dc	add	x27, sp, #0x18
+00000000006b31e0	adrp	x21, 802 ; 0x9d5000
+00000000006b31e4	add	x21, x21, #0x808
+00000000006b31e8	adrp	x22, 802 ; 0x9d5000
+00000000006b31ec	add	x22, x22, #0x990
+00000000006b31f0	ldr	w23, [x26, x24, lsl #2]
+00000000006b31f4	tbnz	w23, #0x1f, 0x6b3328
+00000000006b31f8	ldr	x0, [x19, #0x8]
+00000000006b31fc	ldr	x8, [x0]
+00000000006b3200	ldr	x8, [x8, #0x130]
+00000000006b3204	blr	x8
+00000000006b3208	cmp	w0, w23
+00000000006b320c	b.le	0x6b3328
+00000000006b3210	ldr	x0, [x19, #0x8]
+00000000006b3214	ldr	x8, [x0]
+00000000006b3218	ldr	x8, [x8, #0x190]
+00000000006b321c	mov	x1, x23
+00000000006b3220	blr	x8
+00000000006b3224	cbz	x0, 0x6b3238
+00000000006b3228	mov	x1, x21
+00000000006b322c	mov	x2, x22
+00000000006b3230	mov	x3, #0x0
+00000000006b3234	bl	0x889340 ; symbol stub for: ___dynamic_cast
+00000000006b3238	str	x0, [x27, x24, lsl #3]
+00000000006b323c	add	x24, x24, #0x1
+00000000006b3240	cmp	x25, x24
+00000000006b3244	b.ne	0x6b31f0
+00000000006b3248	cmp	w25, #0x3
+00000000006b324c	b.ls	0x6b3260
+00000000006b3250	b	0x6b327c
+00000000006b3254	mov	w0, #0x0
+00000000006b3258	b	0x6b347c
+00000000006b325c	mov	w25, #0x0
+00000000006b3260	add	x8, sp, #0x18
+00000000006b3264	add	x0, x8, w25, uxtw #3
+00000000006b3268	mov	w8, #0x3
+00000000006b326c	sub	w8, w8, w25
+00000000006b3270	ubfiz	x8, x8, #3, #32
+00000000006b3274	add	x1, x8, #0x8
+00000000006b3278	bl	0x889454 ; symbol stub for: _bzero
+00000000006b327c	ldr	w8, [x20, #0x14]
+00000000006b3280	add	w9, w8, #0x12
+00000000006b3284	cmp	w9, #0x2
+00000000006b3288	b.hi	0x6b32e0
+00000000006b328c	add	x22, x20, #0x38
+00000000006b3290	mov	x0, x22
+00000000006b3294	mov	w1, #-0x1
+00000000006b3298	bl	__ZNK5ccSet7NextMemEi
+00000000006b329c	cmn	w0, #0x1
+00000000006b32a0	b.eq	0x6b32dc
+00000000006b32a4	mov	x21, x0
+00000000006b32a8	tbnz	w21, #0x1f, 0x6b334c
+00000000006b32ac	ldr	x0, [x19, #0x8]
+00000000006b32b0	ldr	x8, [x0]
+00000000006b32b4	ldr	x8, [x8, #0x130]
+00000000006b32b8	blr	x8
+00000000006b32bc	cmp	w0, w21
+00000000006b32c0	b.le	0x6b334c
+00000000006b32c4	mov	x0, x22
+00000000006b32c8	mov	x1, x21
+00000000006b32cc	bl	__ZNK5ccSet7NextMemEi
+00000000006b32d0	mov	x21, x0
+00000000006b32d4	cmn	w0, #0x1
+00000000006b32d8	b.ne	0x6b32a8
+00000000006b32dc	ldr	w8, [x20, #0x14]
+00000000006b32e0	add	w8, w8, #0xe
+00000000006b32e4	cmp	w8, #0x5
+00000000006b32e8	b.hi	0x6b3478
+00000000006b32ec	adrp	x9, 694 ; 0x969000
+00000000006b32f0	add	x9, x9, #0xfca
+00000000006b32f4	adr	x10, #16
+00000000006b32f8	ldrb	w11, [x9, x8]
+00000000006b32fc	add	x10, x10, x11, lsl #2
+00000000006b3300	br	x10
+00000000006b3304	ldr	x8, [sp, #0x18]
+00000000006b3308	cbz	x8, 0x6b331c
+00000000006b330c	ldr	w8, [x8, #0x60]
+00000000006b3310	and	w8, w8, #0xfffffffe
+00000000006b3314	cmn	w8, #0x6
+00000000006b3318	b.eq	0x6b33c4
+00000000006b331c	adrp	x3, 649 ; 0x93c000
+00000000006b3320	add	x3, x3, #0x80f ; literal pool for: "plane"
+00000000006b3324	b	0x6b34c0
+00000000006b3328	mov	w0, #0x60
+00000000006b332c	bl	0x889298 ; symbol stub for: __Znwm
+00000000006b3330	mov	x20, x0
+00000000006b3334	add	x8, x24, #0x1
+00000000006b3338	stp	x8, x23, [sp]
+00000000006b333c	adrp	x1, 649 ; 0x93c000
+00000000006b3340	add	x1, x1, #0x863 ; literal pool for: "Constraint's %d'th atom number [%d] is non-existent"
+00000000006b3344	bl	__ZN5ccErrC1EPKcz
+00000000006b3348	b	0x6b3368
+00000000006b334c	mov	w0, #0x60
+00000000006b3350	bl	0x889298 ; symbol stub for: __Znwm
+00000000006b3354	mov	x20, x0
+00000000006b3358	str	x21, [sp]
+00000000006b335c	adrp	x1, 649 ; 0x93c000
+00000000006b3360	add	x1, x1, #0x897 ; literal pool for: "Constraint references non-existent atom number %d"
+00000000006b3364	bl	__ZN5ccErrC1EPKcz
+00000000006b3368	add	x0, x19, #0x18
+00000000006b336c	mov	x1, x20
+00000000006b3370	bl	__Z6SetFREPP5ccErrS0_
+00000000006b3374	b	0x6b347c
+00000000006b3378	ldr	x8, [sp, #0x18]
+00000000006b337c	cbz	x8, 0x6b338c
+00000000006b3380	ldr	w8, [x8, #0x60]
+00000000006b3384	cmn	w8, #0x4
+00000000006b3388	b.eq	0x6b3414
+00000000006b338c	adrp	x3, 613 ; 0x918000
+00000000006b3390	add	x3, x3, #0x2dc ; literal pool for: "line"
+00000000006b3394	b	0x6b34c0
+00000000006b3398	ldr	x8, [sp, #0x18]
+00000000006b339c	cbz	x8, 0x6b33c4
+00000000006b33a0	ldr	w8, [x8, #0x60]
+00000000006b33a4	add	w8, w8, #0x7
+00000000006b33a8	cmp	w8, #0x6
+00000000006b33ac	mov	w9, #0x1
+00000000006b33b0	lsl	w8, w9, w8
+00000000006b33b4	mov	w9, #0x71
+00000000006b33b8	and	w8, w8, w9
+00000000006b33bc	ccmp	w8, #0x0, #0x4, ls
+00000000006b33c0	b.eq	0x6b34b8
+00000000006b33c4	ldr	x8, [sp, #0x20]
+00000000006b33c8	cbz	x8, 0x6b33dc
+00000000006b33cc	ldr	w8, [x8, #0x60]
+00000000006b33d0	and	w8, w8, #0xfffffffe
+00000000006b33d4	cmn	w8, #0x6
+00000000006b33d8	b.eq	0x6b3478
+00000000006b33dc	adrp	x3, 649 ; 0x93c000
+00000000006b33e0	add	x3, x3, #0x80f ; literal pool for: "plane"
+00000000006b33e4	b	0x6b3430
+00000000006b33e8	ldr	x8, [sp, #0x18]
+00000000006b33ec	cbz	x8, 0x6b3414
+00000000006b33f0	ldr	w8, [x8, #0x60]
+00000000006b33f4	add	w8, w8, #0x7
+00000000006b33f8	cmp	w8, #0x6
+00000000006b33fc	mov	w9, #0x1
+00000000006b3400	lsl	w8, w9, w8
+00000000006b3404	mov	w9, #0x71
+00000000006b3408	and	w8, w8, w9
+00000000006b340c	ccmp	w8, #0x0, #0x4, ls
+00000000006b3410	b.eq	0x6b34b8
+00000000006b3414	ldr	x8, [sp, #0x20]
+00000000006b3418	cbz	x8, 0x6b3428
+00000000006b341c	ldr	w8, [x8, #0x60]
+00000000006b3420	cmn	w8, #0x4
+00000000006b3424	b.eq	0x6b3478
+00000000006b3428	adrp	x3, 613 ; 0x918000
+00000000006b342c	add	x3, x3, #0x2dc ; literal pool for: "line"
+00000000006b3430	mov	x0, x19
+00000000006b3434	mov	x1, x20
+00000000006b3438	mov	w2, #0x1
+00000000006b343c	b	0x6b34cc
+00000000006b3440	mov	x2, #0x0
+00000000006b3444	mov	w10, #0x1
+00000000006b3448	add	x8, sp, #0x18
+00000000006b344c	mov	x9, x10
+00000000006b3450	ldr	x10, [x8, x2, lsl #3]
+00000000006b3454	cbz	x10, 0x6b346c
+00000000006b3458	ldr	w10, [x10, #0x60]
+00000000006b345c	add	w11, w10, #0x3
+00000000006b3460	cmp	w11, #0x3
+00000000006b3464	ccmn	w10, #0x7, #0x4, hs
+00000000006b3468	b.ne	0x6b34d4
+00000000006b346c	mov	w10, #0x0
+00000000006b3470	mov	w2, #0x1
+00000000006b3474	tbnz	w9, #0x0, 0x6b344c
+00000000006b3478	mov	w0, #0x1
+00000000006b347c	ldr	x8, [sp, #0x38]
+00000000006b3480	adrp	x9, 753 ; 0x9a4000
+00000000006b3484	ldr	x9, [x9, #0xc18] ; literal pool symbol address: ___stack_chk_guard
+00000000006b3488	ldr	x9, [x9]
+00000000006b348c	cmp	x9, x8
+00000000006b3490	b.ne	0x6b34e8
+00000000006b3494	ldp	x29, x30, [sp, #0xa0]
+00000000006b3498	ldp	x20, x19, [sp, #0x90]
+00000000006b349c	ldp	x22, x21, [sp, #0x80]
+; ... (truncated 29 instructions)
+```
+
+### `ccConstraint::RangeString() const`
+
+- **符号原名**：`__ZNK12ccConstraint11RangeStringEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：156 行
+
+```asm
+00000000006b457c	sub	sp, sp, #0xb0
+00000000006b4580	stp	d11, d10, [sp, #0x60]
+00000000006b4584	stp	d9, d8, [sp, #0x70]
+00000000006b4588	stp	x22, x21, [sp, #0x80]
+00000000006b458c	stp	x20, x19, [sp, #0x90]
+00000000006b4590	stp	x29, x30, [sp, #0xa0]
+00000000006b4594	add	x29, sp, #0xa0
+00000000006b4598	mov	x19, x8
+00000000006b459c	stp	xzr, xzr, [sp, #0x40]
+00000000006b45a0	str	xzr, [sp, #0x50]
+00000000006b45a4	stp	xzr, xzr, [sp, #0x20]
+00000000006b45a8	str	xzr, [sp, #0x30]
+00000000006b45ac	ldr	w8, [x0, #0x14]
+00000000006b45b0	add	w8, w8, #0x12
+00000000006b45b4	cmp	w8, #0x9
+00000000006b45b8	b.hi	0x6b4690
+00000000006b45bc	mov	x20, x0
+00000000006b45c0	mov	w9, #0x1
+00000000006b45c4	lsl	w8, w9, w8
+00000000006b45c8	tst	w8, #0x78
+00000000006b45cc	b.ne	0x6b4610
+00000000006b45d0	mov	w9, #0x384
+00000000006b45d4	tst	w8, w9
+00000000006b45d8	b.eq	0x6b4764
+00000000006b45dc	add	x0, x20, #0x18
+00000000006b45e0	add	x8, sp, #0x8
+00000000006b45e4	mov	x1, #0x0
+00000000006b45e8	bl	__ZN2cs8NumToStrERKdPKc
+00000000006b45ec	ldur	q0, [sp, #0x8]
+00000000006b45f0	str	q0, [sp, #0x40]
+00000000006b45f4	ldr	x8, [sp, #0x18]
+00000000006b45f8	str	x8, [sp, #0x50]
+00000000006b45fc	add	x0, x20, #0x20
+00000000006b4600	add	x8, sp, #0x8
+00000000006b4604	mov	x1, #0x0
+00000000006b4608	bl	__ZN2cs8NumToStrERKdPKc
+00000000006b460c	b	0x6b4680
+00000000006b4610	adrp	x8, 677 ; 0x959000
+00000000006b4614	ldr	d8, [x8, #0x478]
+00000000006b4618	ldp	d0, d10, [x20, #0x18]
+00000000006b461c	fmul	d0, d0, d8
+00000000006b4620	fcmp	d0, #0.0
+00000000006b4624	fmov	d9, #-0.50000000
+00000000006b4628	fmov	d11, #0.50000000
+00000000006b462c	fcsel	d1, d11, d9, gt
+00000000006b4630	fadd	d0, d0, d1
+00000000006b4634	fcvtzs	w8, d0
+00000000006b4638	add	w9, w8, #0x168
+00000000006b463c	cmp	w8, #0x0
+00000000006b4640	csel	w0, w9, w8, lt
+00000000006b4644	add	x8, sp, #0x8
+00000000006b4648	mov	x1, #0x0
+00000000006b464c	bl	__ZN2cs8NumToStrEiPKc
+00000000006b4650	fmul	d0, d10, d8
+00000000006b4654	fcmp	d0, #0.0
+00000000006b4658	fcsel	d1, d11, d9, gt
+00000000006b465c	fadd	d0, d0, d1
+00000000006b4660	fcvtzs	w0, d0
+00000000006b4664	ldur	q0, [sp, #0x8]
+00000000006b4668	str	q0, [sp, #0x40]
+00000000006b466c	ldr	x8, [sp, #0x18]
+00000000006b4670	str	x8, [sp, #0x50]
+00000000006b4674	add	x8, sp, #0x8
+00000000006b4678	mov	x1, #0x0
+00000000006b467c	bl	__ZN2cs8NumToStrEiPKc
+00000000006b4680	ldur	q0, [sp, #0x8]
+00000000006b4684	str	q0, [sp, #0x20]
+00000000006b4688	ldr	x8, [sp, #0x18]
+00000000006b468c	str	x8, [sp, #0x30]
+00000000006b4690	ldrb	w8, [sp, #0x57]
+00000000006b4694	sxtb	w22, w8
+00000000006b4698	ldr	x9, [sp, #0x48]
+00000000006b469c	cmp	w22, #0x0
+00000000006b46a0	csel	x20, x9, x8, lt
+00000000006b46a4	add	x1, x20, #0x1
+00000000006b46a8	add	x21, sp, #0x8
+00000000006b46ac	add	x0, sp, #0x8
+00000000006b46b0	sub	x2, x29, #0x48
+00000000006b46b4	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ENS_24__uninitialized_size_tagEmRKS4_
+00000000006b46b8	ldrsb	w8, [sp, #0x1f]
+00000000006b46bc	ldr	x9, [sp, #0x8]
+00000000006b46c0	cmp	w8, #0x0
+00000000006b46c4	csel	x21, x9, x21, lt
+00000000006b46c8	cbz	x20, 0x6b46e8
+00000000006b46cc	ldr	x8, [sp, #0x40]
+00000000006b46d0	cmp	w22, #0x0
+00000000006b46d4	add	x9, sp, #0x40
+00000000006b46d8	csel	x1, x8, x9, lt
+00000000006b46dc	mov	x0, x21
+00000000006b46e0	mov	x2, x20
+00000000006b46e4	bl	0x889694 ; symbol stub for: _memmove
+00000000006b46e8	mov	w8, #0x2d
+00000000006b46ec	strh	w8, [x21, x20]
+00000000006b46f0	ldrb	w8, [sp, #0x37]
+00000000006b46f4	sxtb	w9, w8
+00000000006b46f8	ldp	x10, x11, [sp, #0x20]
+00000000006b46fc	cmp	w9, #0x0
+00000000006b4700	add	x9, sp, #0x20
+00000000006b4704	csel	x1, x10, x9, lt
+00000000006b4708	csel	x2, x11, x8, lt
+00000000006b470c	add	x0, sp, #0x8
+00000000006b4710	bl	0x888ce0 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKcm
+00000000006b4714	ldr	q0, [x0]
+00000000006b4718	ldr	x8, [x0, #0x10]
+00000000006b471c	str	x8, [x19, #0x10]
+00000000006b4720	str	q0, [x19]
+00000000006b4724	stp	xzr, xzr, [x0, #0x8]
+00000000006b4728	str	xzr, [x0]
+00000000006b472c	ldrsb	w8, [sp, #0x1f]
+00000000006b4730	tbz	w8, #0x1f, 0x6b473c
+00000000006b4734	ldr	x0, [sp, #0x8]
+00000000006b4738	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000006b473c	ldrsb	w8, [sp, #0x37]
+00000000006b4740	tbnz	w8, #0x1f, 0x6b474c
+00000000006b4744	tbz	w22, #0x1f, 0x6b4774
+00000000006b4748	b	0x6b4758
+00000000006b474c	ldr	x0, [sp, #0x20]
+00000000006b4750	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000006b4754	tbz	w22, #0x1f, 0x6b4774
+00000000006b4758	ldr	x0, [sp, #0x40]
+00000000006b475c	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000006b4760	b	0x6b4774
+00000000006b4764	adrp	x1, 609 ; 0x915000
+00000000006b4768	add	x1, x1, #0x2f9 ; literal pool for: ""
+00000000006b476c	mov	x0, x19
+00000000006b4770	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+00000000006b4774	ldp	x29, x30, [sp, #0xa0]
+00000000006b4778	ldp	x20, x19, [sp, #0x90]
+00000000006b477c	ldp	x22, x21, [sp, #0x80]
+00000000006b4780	ldp	d9, d8, [sp, #0x70]
+00000000006b4784	ldp	d11, d10, [sp, #0x60]
+00000000006b4788	add	sp, sp, #0xb0
+00000000006b478c	ret
+00000000006b4790	b	0x6b47a0
+00000000006b4794	b	0x6b47a0
+00000000006b4798	b	0x6b47a0
+00000000006b479c	b	0x6b47a0
+00000000006b47a0	mov	x19, x0
+00000000006b47a4	b	0x6b47d4
+00000000006b47a8	mov	x19, x0
+00000000006b47ac	ldrsb	w8, [sp, #0x1f]
+00000000006b47b0	tbz	w8, #0x1f, 0x6b47c4
+00000000006b47b4	ldr	x0, [sp, #0x8]
+00000000006b47b8	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000006b47bc	b	0x6b47c4
+00000000006b47c0	mov	x19, x0
+00000000006b47c4	ldrsb	w8, [sp, #0x37]
+00000000006b47c8	tbz	w8, #0x1f, 0x6b47d4
+00000000006b47cc	ldr	x0, [sp, #0x20]
+00000000006b47d0	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000006b47d4	ldrsb	w8, [sp, #0x57]
+00000000006b47d8	tbz	w8, #0x1f, 0x6b47e4
+00000000006b47dc	ldr	x0, [sp, #0x40]
+00000000006b47e0	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000006b47e4	mov	x0, x19
+00000000006b47e8	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ccConstraint::OnChangeExternalAtomNumbering(std::__1::map<int, int, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, int>>> const&)`
+
+- **符号原名**：`__ZN12ccConstraint29OnChangeExternalAtomNumberingERKNSt3__13mapIiiNS0_4lessIiEENS0_9allocatorINS0_4pairIKiiEEEEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：91 行
+
+```asm
+00000000006afb28	stp	x29, x30, [sp, #-0x10]!
+00000000006afb2c	mov	x29, sp
+00000000006afb30	ldr	w8, [x0, #0x28]
+00000000006afb34	cmn	w8, #0x1
+00000000006afb38	b.eq	0x6afb84
+00000000006afb3c	mov	x10, x1
+00000000006afb40	ldr	x11, [x10, #0x8]!
+00000000006afb44	cbz	x11, 0x6afb84
+00000000006afb48	mov	x9, x10
+00000000006afb4c	ldr	w12, [x11, #0x1c]
+00000000006afb50	add	x13, x11, #0x8
+00000000006afb54	cmp	w12, w8
+00000000006afb58	csel	x12, x13, x11, lt
+00000000006afb5c	csel	x9, x9, x11, lt
+00000000006afb60	ldr	x11, [x12]
+00000000006afb64	cbnz	x11, 0x6afb4c
+00000000006afb68	cmp	x9, x10
+00000000006afb6c	b.eq	0x6afb84
+00000000006afb70	ldr	w10, [x9, #0x1c]
+00000000006afb74	cmp	w8, w10
+00000000006afb78	b.lt	0x6afb84
+00000000006afb7c	ldr	w8, [x9, #0x20]
+00000000006afb80	str	w8, [x0, #0x28]
+00000000006afb84	ldr	w8, [x0, #0x2c]
+00000000006afb88	cmn	w8, #0x1
+00000000006afb8c	b.eq	0x6afbd8
+00000000006afb90	mov	x10, x1
+00000000006afb94	ldr	x11, [x10, #0x8]!
+00000000006afb98	cbz	x11, 0x6afbd8
+00000000006afb9c	mov	x9, x10
+00000000006afba0	ldr	w12, [x11, #0x1c]
+00000000006afba4	add	x13, x11, #0x8
+00000000006afba8	cmp	w12, w8
+00000000006afbac	csel	x12, x13, x11, lt
+00000000006afbb0	csel	x9, x9, x11, lt
+00000000006afbb4	ldr	x11, [x12]
+00000000006afbb8	cbnz	x11, 0x6afba0
+00000000006afbbc	cmp	x9, x10
+00000000006afbc0	b.eq	0x6afbd8
+00000000006afbc4	ldr	w10, [x9, #0x1c]
+00000000006afbc8	cmp	w8, w10
+00000000006afbcc	b.lt	0x6afbd8
+00000000006afbd0	ldr	w8, [x9, #0x20]
+00000000006afbd4	str	w8, [x0, #0x2c]
+00000000006afbd8	ldr	w8, [x0, #0x30]
+00000000006afbdc	cmn	w8, #0x1
+00000000006afbe0	b.eq	0x6afc2c
+00000000006afbe4	mov	x10, x1
+00000000006afbe8	ldr	x11, [x10, #0x8]!
+00000000006afbec	cbz	x11, 0x6afc2c
+00000000006afbf0	mov	x9, x10
+00000000006afbf4	ldr	w12, [x11, #0x1c]
+00000000006afbf8	add	x13, x11, #0x8
+00000000006afbfc	cmp	w12, w8
+00000000006afc00	csel	x12, x13, x11, lt
+00000000006afc04	csel	x9, x9, x11, lt
+00000000006afc08	ldr	x11, [x12]
+00000000006afc0c	cbnz	x11, 0x6afbf4
+00000000006afc10	cmp	x9, x10
+00000000006afc14	b.eq	0x6afc2c
+00000000006afc18	ldr	w10, [x9, #0x1c]
+00000000006afc1c	cmp	w8, w10
+00000000006afc20	b.lt	0x6afc2c
+00000000006afc24	ldr	w8, [x9, #0x20]
+00000000006afc28	str	w8, [x0, #0x30]
+00000000006afc2c	ldr	w8, [x0, #0x34]
+00000000006afc30	cmn	w8, #0x1
+00000000006afc34	b.eq	0x6afc80
+00000000006afc38	mov	x10, x1
+00000000006afc3c	ldr	x11, [x10, #0x8]!
+00000000006afc40	cbz	x11, 0x6afc80
+00000000006afc44	mov	x9, x10
+00000000006afc48	ldr	w12, [x11, #0x1c]
+00000000006afc4c	add	x13, x11, #0x8
+00000000006afc50	cmp	w12, w8
+00000000006afc54	csel	x12, x13, x11, lt
+00000000006afc58	csel	x9, x9, x11, lt
+00000000006afc5c	ldr	x11, [x12]
+00000000006afc60	cbnz	x11, 0x6afc48
+00000000006afc64	cmp	x9, x10
+00000000006afc68	b.eq	0x6afc80
+00000000006afc6c	ldr	w10, [x9, #0x1c]
+00000000006afc70	cmp	w8, w10
+00000000006afc74	b.lt	0x6afc80
+00000000006afc78	ldr	w8, [x9, #0x20]
+00000000006afc7c	str	w8, [x0, #0x34]
+00000000006afc80	add	x0, x0, #0x38
+00000000006afc84	bl	__Z8RemapSetR5ccSetRKNSt3__13mapIiiNS1_4lessIiEENS1_9allocatorINS1_4pairIKiiEEEEEE
+00000000006afc88	mov	w0, #0x1
+00000000006afc8c	ldp	x29, x30, [sp], #0x10
+00000000006afc90	ret
+```
+
+### `ccConstraint::OnChangeExternalAtomNumbering(int, ccSet const&)`
+
+- **符号原名**：`__ZN12ccConstraint29OnChangeExternalAtomNumberingEiRK5ccSet`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：73 行
+
+```asm
+00000000006afda4	stp	x26, x25, [sp, #-0x50]!
+00000000006afda8	stp	x24, x23, [sp, #0x10]
+00000000006afdac	stp	x22, x21, [sp, #0x20]
+00000000006afdb0	stp	x20, x19, [sp, #0x30]
+00000000006afdb4	stp	x29, x30, [sp, #0x40]
+00000000006afdb8	add	x29, sp, #0x40
+00000000006afdbc	mov	x19, x2
+00000000006afdc0	mov	x20, x1
+00000000006afdc4	mov	x21, x0
+00000000006afdc8	ldp	w25, w24, [x0, #0x28]
+00000000006afdcc	ldp	w23, w22, [x0, #0x30]
+00000000006afdd0	cmp	w25, w1
+00000000006afdd4	ccmp	w24, w1, #0x4, ne
+00000000006afdd8	ccmp	w23, w1, #0x4, ne
+00000000006afddc	ccmp	w22, w1, #0x4, ne
+00000000006afde0	b.ne	0x6afe0c
+00000000006afde4	mov	x0, x19
+00000000006afde8	mov	w1, #-0x1
+00000000006afdec	bl	__ZNK5ccSet7NextMemEi
+00000000006afdf0	cmp	w25, w20
+00000000006afdf4	b.ne	0x6afe04
+00000000006afdf8	ldr	w8, [x21, #0x28]
+00000000006afdfc	cmp	w8, w0
+00000000006afe00	b.ne	0x6afe14
+00000000006afe04	mov	w8, #0x0
+00000000006afe08	b	0x6afe1c
+00000000006afe0c	mov	w22, #0x0
+00000000006afe10	b	0x6afe78
+00000000006afe14	str	w0, [x21, #0x28]
+00000000006afe18	mov	w8, #0x1
+00000000006afe1c	cmp	w24, w20
+00000000006afe20	b.ne	0x6afe38
+00000000006afe24	ldr	w9, [x21, #0x2c]
+00000000006afe28	cmp	w9, w0
+00000000006afe2c	b.eq	0x6afe38
+00000000006afe30	str	w0, [x21, #0x2c]
+00000000006afe34	mov	w8, #0x1
+00000000006afe38	cmp	w23, w20
+00000000006afe3c	b.ne	0x6afe54
+00000000006afe40	ldr	w9, [x21, #0x30]
+00000000006afe44	cmp	w9, w0
+00000000006afe48	b.eq	0x6afe54
+00000000006afe4c	str	w0, [x21, #0x30]
+00000000006afe50	mov	w8, #0x1
+00000000006afe54	cmp	w22, w20
+00000000006afe58	b.ne	0x6afe70
+00000000006afe5c	ldr	w9, [x21, #0x30]
+00000000006afe60	cmp	w9, w0
+00000000006afe64	b.eq	0x6afe70
+00000000006afe68	str	w0, [x21, #0x34]
+00000000006afe6c	mov	w8, #0x1
+00000000006afe70	cmp	w8, #0x0
+00000000006afe74	cset	w22, ne
+00000000006afe78	add	x21, x21, #0x38
+00000000006afe7c	mov	x0, x21
+00000000006afe80	mov	x1, x20
+00000000006afe84	bl	__ZNK5ccSet5IsMemEi
+00000000006afe88	cbz	w0, 0x6afeac
+00000000006afe8c	mov	x0, x21
+00000000006afe90	mov	x1, x20
+00000000006afe94	mov	w2, #0x0
+00000000006afe98	bl	__ZN5ccSet6SetMemEib
+00000000006afe9c	mov	x0, x21
+00000000006afea0	mov	x1, x19
+00000000006afea4	bl	__ZN5ccSetpLERKS_
+00000000006afea8	mov	w22, #0x1
+00000000006afeac	mov	x0, x22
+00000000006afeb0	ldp	x29, x30, [sp, #0x40]
+00000000006afeb4	ldp	x20, x19, [sp, #0x30]
+00000000006afeb8	ldp	x22, x21, [sp, #0x20]
+00000000006afebc	ldp	x24, x23, [sp, #0x10]
+00000000006afec0	ldp	x26, x25, [sp], #0x50
+00000000006afec4	ret
+```
+
+### `ccConstraint::OnChangeExternalAtomNumbering(std::__1::vector<int, std::__1::allocator<int>> const&)`
+
+- **符号原名**：`__ZN12ccConstraint29OnChangeExternalAtomNumberingERKNSt3__16vectorIiNS0_9allocatorIiEEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：66 行
+
+```asm
+00000000006af924	sub	sp, sp, #0x90
+00000000006af928	stp	x22, x21, [sp, #0x60]
+00000000006af92c	stp	x20, x19, [sp, #0x70]
+00000000006af930	stp	x29, x30, [sp, #0x80]
+00000000006af934	add	x29, sp, #0x80
+00000000006af938	mov	x20, x1
+00000000006af93c	mov	x21, x0
+00000000006af940	bl	__ZNK12ccConstraint32MightChangeExternalAtomNumberingERKNSt3__16vectorIiNS0_9allocatorIiEEEE
+00000000006af944	mov	x19, x0
+00000000006af948	ldrsw	x8, [x21, #0x28]
+00000000006af94c	cmn	w8, #0x1
+00000000006af950	b.eq	0x6af968
+00000000006af954	ldr	x9, [x20]
+00000000006af958	ldr	w9, [x9, x8, lsl #2]
+00000000006af95c	cmp	w8, w9
+00000000006af960	b.eq	0x6af968
+00000000006af964	str	w9, [x21, #0x28]
+00000000006af968	ldrsw	x8, [x21, #0x2c]
+00000000006af96c	cmn	w8, #0x1
+00000000006af970	b.eq	0x6af988
+00000000006af974	ldr	x9, [x20]
+00000000006af978	ldr	w9, [x9, x8, lsl #2]
+00000000006af97c	cmp	w8, w9
+00000000006af980	b.eq	0x6af988
+00000000006af984	str	w9, [x21, #0x2c]
+00000000006af988	ldrsw	x8, [x21, #0x30]
+00000000006af98c	cmn	w8, #0x1
+00000000006af990	b.eq	0x6af9a8
+00000000006af994	ldr	x9, [x20]
+00000000006af998	ldr	w9, [x9, x8, lsl #2]
+00000000006af99c	cmp	w8, w9
+00000000006af9a0	b.eq	0x6af9a8
+00000000006af9a4	str	w9, [x21, #0x30]
+00000000006af9a8	ldrsw	x8, [x21, #0x34]
+00000000006af9ac	cmn	w8, #0x1
+00000000006af9b0	b.eq	0x6af9c8
+00000000006af9b4	ldr	x9, [x20]
+00000000006af9b8	ldr	w9, [x9, x8, lsl #2]
+00000000006af9bc	cmp	w8, w9
+00000000006af9c0	b.eq	0x6af9c8
+00000000006af9c4	str	w9, [x21, #0x34]
+00000000006af9c8	ldr	w8, [x21, #0x88]
+00000000006af9cc	cmn	w8, #0x1
+00000000006af9d0	b.eq	0x6afa00
+00000000006af9d4	add	x21, x21, #0x38
+00000000006af9d8	add	x8, sp, #0x8
+00000000006af9dc	mov	x0, x21
+00000000006af9e0	mov	x1, x20
+00000000006af9e4	mov	w2, #-0x1
+00000000006af9e8	bl	__Z15ccApplyMapToSetIiE5ccSetRKS0_RKNSt3__16vectorIT_NS3_9allocatorIS5_EEEEi
+00000000006af9ec	add	x1, sp, #0x8
+00000000006af9f0	mov	x0, x21
+00000000006af9f4	bl	__ZN5ccSetaSERKS_
+00000000006af9f8	add	x0, sp, #0x8
+00000000006af9fc	bl	__ZN5ccSetD1Ev
+00000000006afa00	mov	x0, x19
+00000000006afa04	ldp	x29, x30, [sp, #0x80]
+00000000006afa08	ldp	x20, x19, [sp, #0x70]
+00000000006afa0c	ldp	x22, x21, [sp, #0x60]
+00000000006afa10	add	sp, sp, #0x90
+00000000006afa14	ret
+00000000006afa18	mov	x19, x0
+00000000006afa1c	add	x0, sp, #0x8
+00000000006afa20	bl	__ZN5ccSetD1Ev
+00000000006afa24	mov	x0, x19
+00000000006afa28	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ccConstraint::MightChangeExternalAtomNumbering(std::__1::vector<int, std::__1::allocator<int>> const&) const`
+
+- **符号原名**：`__ZNK12ccConstraint32MightChangeExternalAtomNumberingERKNSt3__16vectorIiNS0_9allocatorIiEEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：62 行
+
+```asm
+00000000006b43c0	stp	x22, x21, [sp, #-0x30]!
+00000000006b43c4	stp	x20, x19, [sp, #0x10]
+00000000006b43c8	stp	x29, x30, [sp, #0x20]
+00000000006b43cc	add	x29, sp, #0x20
+00000000006b43d0	mov	x19, x1
+00000000006b43d4	ldrsw	x8, [x0, #0x28]
+00000000006b43d8	cmn	w8, #0x1
+00000000006b43dc	b.eq	0x6b43f0
+00000000006b43e0	ldr	x9, [x19]
+00000000006b43e4	ldr	w9, [x9, x8, lsl #2]
+00000000006b43e8	cmp	w8, w9
+00000000006b43ec	b.ne	0x6b449c
+00000000006b43f0	ldrsw	x8, [x0, #0x2c]
+00000000006b43f4	cmn	w8, #0x1
+00000000006b43f8	b.eq	0x6b440c
+00000000006b43fc	ldr	x9, [x19]
+00000000006b4400	ldr	w9, [x9, x8, lsl #2]
+00000000006b4404	cmp	w8, w9
+00000000006b4408	b.ne	0x6b449c
+00000000006b440c	ldrsw	x8, [x0, #0x30]
+00000000006b4410	cmn	w8, #0x1
+00000000006b4414	b.eq	0x6b4428
+00000000006b4418	ldr	x9, [x19]
+00000000006b441c	ldr	w9, [x9, x8, lsl #2]
+00000000006b4420	cmp	w8, w9
+00000000006b4424	b.ne	0x6b449c
+00000000006b4428	ldrsw	x8, [x0, #0x34]
+00000000006b442c	cmn	w8, #0x1
+00000000006b4430	b.eq	0x6b4444
+00000000006b4434	ldr	x9, [x19]
+00000000006b4438	ldr	w9, [x9, x8, lsl #2]
+00000000006b443c	cmp	w8, w9
+00000000006b4440	b.ne	0x6b449c
+00000000006b4444	ldr	w8, [x0, #0x88]
+00000000006b4448	cmn	w8, #0x1
+00000000006b444c	b.eq	0x6b44b0
+00000000006b4450	add	x20, x0, #0x38
+00000000006b4454	mov	x0, x20
+00000000006b4458	mov	w1, #-0x1
+00000000006b445c	bl	__ZNK5ccSet7NextMemEi
+00000000006b4460	cmn	w0, #0x1
+00000000006b4464	b.eq	0x6b44b0
+00000000006b4468	mov	x21, x0
+00000000006b446c	ldr	x8, [x19]
+00000000006b4470	ldr	w22, [x8, w0, sxtw #2]
+00000000006b4474	cmp	w0, w22
+00000000006b4478	b.ne	0x6b4490
+00000000006b447c	mov	x0, x20
+00000000006b4480	mov	x1, x21
+00000000006b4484	bl	__ZNK5ccSet7NextMemEi
+00000000006b4488	cmn	w0, #0x1
+00000000006b448c	b.ne	0x6b4468
+00000000006b4490	cmp	w21, w22
+00000000006b4494	cset	w0, ne
+00000000006b4498	b	0x6b44a0
+00000000006b449c	mov	w0, #0x1
+00000000006b44a0	ldp	x29, x30, [sp, #0x20]
+00000000006b44a4	ldp	x20, x19, [sp, #0x10]
+00000000006b44a8	ldp	x22, x21, [sp], #0x30
+00000000006b44ac	ret
+00000000006b44b0	mov	w0, #0x0
+00000000006b44b4	b	0x6b44a0
+```
+
+### `ccConstraint::FindAtomsReferenced() const`
+
+- **符号原名**：`__ZNK12ccConstraint19FindAtomsReferencedEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：49 行
+
+```asm
+00000000006b44b8	stp	x22, x21, [sp, #-0x30]!
+00000000006b44bc	stp	x20, x19, [sp, #0x10]
+00000000006b44c0	stp	x29, x30, [sp, #0x20]
+00000000006b44c4	add	x29, sp, #0x20
+00000000006b44c8	mov	x20, x0
+00000000006b44cc	mov	x19, x8
+00000000006b44d0	add	x1, x0, #0x38
+00000000006b44d4	mov	x0, x8
+00000000006b44d8	bl	__ZN5ccSetC1ERKS_
+00000000006b44dc	ldr	w22, [x20, #0x14]
+00000000006b44e0	add	w21, w22, #0x12
+00000000006b44e4	cmp	w21, #0x9
+00000000006b44e8	ccmp	w21, #0x2, #0x0, ls
+00000000006b44ec	b.hs	0x6b4500
+00000000006b44f0	ldp	x29, x30, [sp, #0x20]
+00000000006b44f4	ldp	x20, x19, [sp, #0x10]
+00000000006b44f8	ldp	x22, x21, [sp], #0x30
+00000000006b44fc	ret
+00000000006b4500	ldr	w1, [x20, #0x28]
+00000000006b4504	mov	x0, x19
+00000000006b4508	mov	w2, #0x1
+00000000006b450c	bl	__ZN5ccSet6SetMemEib
+00000000006b4510	sub	x8, x21, #0x3
+00000000006b4514	cmp	x8, #0x6
+00000000006b4518	b.hi	0x6b44f0
+00000000006b451c	ldr	w1, [x20, #0x2c]
+00000000006b4520	mov	x0, x19
+00000000006b4524	mov	w2, #0x1
+00000000006b4528	bl	__ZN5ccSet6SetMemEib
+00000000006b452c	cmn	w22, #0xc
+00000000006b4530	b.eq	0x6b453c
+00000000006b4534	cmn	w22, #0xf
+00000000006b4538	b.ne	0x6b44f0
+00000000006b453c	ldr	w1, [x20, #0x30]
+00000000006b4540	mov	x0, x19
+00000000006b4544	mov	w2, #0x1
+00000000006b4548	bl	__ZN5ccSet6SetMemEib
+00000000006b454c	cmp	w21, #0x3
+00000000006b4550	b.ne	0x6b44f0
+00000000006b4554	ldr	w1, [x20, #0x34]
+00000000006b4558	mov	x0, x19
+00000000006b455c	mov	w2, #0x1
+00000000006b4560	bl	__ZN5ccSet6SetMemEib
+00000000006b4564	b	0x6b44f0
+00000000006b4568	mov	x20, x0
+00000000006b456c	mov	x0, x19
+00000000006b4570	bl	__ZN5ccSetD1Ev
+00000000006b4574	mov	x0, x20
+00000000006b4578	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ccConstraint::ccConstraint(ccConstraint::ConstraintType)`
+
+- **符号原名**：`__ZN12ccConstraintC2ENS_14ConstraintTypeE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：30 行
+
+```asm
+00000000006b4344	stp	x20, x19, [sp, #-0x20]!
+00000000006b4348	stp	x29, x30, [sp, #0x10]
+00000000006b434c	add	x29, sp, #0x10
+00000000006b4350	mov	x20, x1
+00000000006b4354	mov	x19, x0
+00000000006b4358	bl	__ZN8ccObjectC2Ev
+00000000006b435c	adrp	x8, 777 ; 0x9bd000
+00000000006b4360	add	x8, x8, #0x9d8
+00000000006b4364	add	x8, x8, #0x10
+00000000006b4368	str	x8, [x0]
+00000000006b436c	str	w20, [x0, #0x14]
+00000000006b4370	stp	xzr, xzr, [x0, #0x18]
+00000000006b4374	add	x0, x0, #0x38
+00000000006b4378	mov	x8, #-0x1
+00000000006b437c	stp	x8, x8, [x19, #0x28]
+00000000006b4380	mov	w1, #-0x1
+00000000006b4384	bl	__ZN5ccSetC1Ei
+00000000006b4388	stp	xzr, xzr, [x19, #0x90]
+00000000006b438c	str	xzr, [x19, #0xa0]
+00000000006b4390	mov	w8, #0x1
+00000000006b4394	strb	w8, [x19, #0xa8]
+00000000006b4398	mov	x0, x19
+00000000006b439c	ldp	x29, x30, [sp, #0x10]
+00000000006b43a0	ldp	x20, x19, [sp], #0x20
+00000000006b43a4	ret
+00000000006b43a8	mov	x20, x0
+00000000006b43ac	mov	x0, x19
+00000000006b43b0	bl	__ZN8ccObjectD2Ev
+00000000006b43b4	mov	x0, x20
+00000000006b43b8	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ccConstraint::~ccConstraint()`
+
+- **符号原名**：`__ZN12ccConstraintD2Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：18 行
+
+```asm
+0000000000070f94	stp	x20, x19, [sp, #-0x20]!
+0000000000070f98	stp	x29, x30, [sp, #0x10]
+0000000000070f9c	add	x29, sp, #0x10
+0000000000070fa0	mov	x19, x0
+0000000000070fa4	adrp	x8, 2381 ; 0x9bd000
+0000000000070fa8	add	x8, x8, #0x9d8
+0000000000070fac	add	x8, x8, #0x10
+0000000000070fb0	str	x8, [x0]
+0000000000070fb4	ldrsb	w8, [x0, #0xa7]
+0000000000070fb8	tbz	w8, #0x1f, 0x70fc4
+0000000000070fbc	ldr	x0, [x19, #0x90]
+0000000000070fc0	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000070fc4	add	x0, x19, #0x38
+0000000000070fc8	bl	__ZN5ccSetD1Ev
+0000000000070fcc	mov	x0, x19
+0000000000070fd0	ldp	x29, x30, [sp, #0x10]
+0000000000070fd4	ldp	x20, x19, [sp], #0x20
+0000000000070fd8	b	__ZN8ccObjectD2Ev
+```
+
+### `ccConstraint::NumAtomsDefined(ccConstraint::ConstraintType)`
+
+- **符号原名**：`__ZN12ccConstraint15NumAtomsDefinedENS_14ConstraintTypeE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：9 行
+
+```asm
+00000000006b3514	add	w8, w0, #0x12
+00000000006b3518	cmp	w8, #0x9
+00000000006b351c	b.hi	0x6b3530
+00000000006b3520	adrp	x9, 694 ; 0x969000
+00000000006b3524	add	x9, x9, #0xff8
+00000000006b3528	ldr	w0, [x9, w8, uxtw #2]
+00000000006b352c	ret
+00000000006b3530	mov	w0, #0x0
+00000000006b3534	ret
+```
+
+### `ccConstraint::~ccConstraint()`
+
+- **符号原名**：`__ZN12ccConstraintD0Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：5 行
+
+```asm
+0000000000070fdc	stp	x29, x30, [sp, #-0x10]!
+0000000000070fe0	mov	x29, sp
+0000000000070fe4	bl	__ZN12ccConstraintD2Ev
+0000000000070fe8	ldp	x29, x30, [sp], #0x10
+0000000000070fec	b	0x889280 ; symbol stub for: __ZdlPv
+```
+

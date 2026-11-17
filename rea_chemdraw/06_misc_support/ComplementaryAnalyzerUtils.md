@@ -1,0 +1,554 @@
+# 类反汇编规范：`ComplementaryAnalyzerUtils`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`ChemDrawBase`
+- **方法总数**：5
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `ComplementaryAnalyzerUtils::GetAllHydrogenBondsFromMonomer(CDAtom const&)` | 89 | Complex |
+| `ComplementaryAnalyzerUtils::AreComplementary(CDAtom const&, CDAtom const&)` | 12 | Medium |
+| `ComplementaryAnalyzerUtils::HasSharedHydrogenBondsBetweenMonomers(CDAtom const&, CDAtom const&)` | 56 | Complex |
+| `ComplementaryAnalyzerUtils::FindBestPairingBetweenTwoLists(std::__1::vector<CDAtom*, std::__1::allocator<CDAtom*>> const&, std::__1::vector<CDAtom*, std::__1::allocator<CDAtom*>> const&)` | 83 | Complex |
+| `ComplementaryAnalyzerUtils::SaturateBasePairsBetweenTwoLists(std::__1::vector<std::__1::pair<CDAtom*, CDAtom*>, std::__1::allocator<std::__1::pair<CDAtom*, CDAtom*>>> const&, std::__1::vector<CDAtom*, std::__1::allocator<CDAtom*>> const&, std::__1::vector<CDAtom*, std::__1::allocator<CDAtom*>> const&)` | 458 | Complex |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `ComplementaryAnalyzerUtils::SaturateBasePairsBetweenTwoLists(std::__1::vector<std::__1::pair<CDAtom*, CDAtom*>, std::__1::allocator<std::__1::pair<CDAtom*, CDAtom*>>> const&, std::__1::vector<CDAtom*, std::__1::allocator<CDAtom*>> const&, std::__1::vector<CDAtom*, std::__1::allocator<CDAtom*>> const&)`
+
+- **符号原名**：`__ZN26ComplementaryAnalyzerUtils32SaturateBasePairsBetweenTwoListsERKNSt3__16vectorINS0_4pairIP6CDAtomS4_EENS0_9allocatorIS5_EEEERKNS1_IS4_NS6_IS4_EEEESE_`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：458 行
+
+```asm
+0000000000023e84	sub	sp, sp, #0xe0
+0000000000023e88	stp	x28, x27, [sp, #0x80]
+0000000000023e8c	stp	x26, x25, [sp, #0x90]
+0000000000023e90	stp	x24, x23, [sp, #0xa0]
+0000000000023e94	stp	x22, x21, [sp, #0xb0]
+0000000000023e98	stp	x20, x19, [sp, #0xc0]
+0000000000023e9c	stp	x29, x30, [sp, #0xd0]
+0000000000023ea0	add	x29, sp, #0xd0
+0000000000023ea4	mov	x19, x8
+0000000000023ea8	ldp	x23, x8, [x0]
+0000000000023eac	cmp	x23, x8
+0000000000023eb0	b.eq	0x24434
+0000000000023eb4	mov	x20, x1
+0000000000023eb8	ldp	x8, x9, [x1]
+0000000000023ebc	cmp	x8, x9
+0000000000023ec0	b.eq	0x24434
+0000000000023ec4	ldp	x1, x2, [x2]
+0000000000023ec8	cmp	x1, x2
+0000000000023ecc	b.eq	0x24434
+0000000000023ed0	mov	x21, x0
+0000000000023ed4	sub	x8, x2, x1
+0000000000023ed8	asr	x3, x8, #3
+0000000000023edc	stp	xzr, xzr, [sp, #0x38]
+0000000000023ee0	str	xzr, [sp, #0x48]
+0000000000023ee4	add	x0, sp, #0x38
+0000000000023ee8	bl	__ZNSt3__16vectorIP6CDAtomNS_9allocatorIS2_EEE16__init_with_sizeB8ue170006INS_11__wrap_iterIPKS2_EESA_EEvT_T0_m
+0000000000023eec	ldp	x9, x8, [sp, #0x38]
+0000000000023ef0	cmp	x9, x8
+0000000000023ef4	b.eq	0x23f28
+0000000000023ef8	sub	x8, x8, #0x8
+0000000000023efc	cmp	x8, x9
+0000000000023f00	b.ls	0x23f28
+0000000000023f04	add	x9, x9, #0x8
+0000000000023f08	ldur	x10, [x9, #-0x8]
+0000000000023f0c	ldr	x11, [x8]
+0000000000023f10	stur	x11, [x9, #-0x8]
+0000000000023f14	str	x10, [x8], #-0x8
+0000000000023f18	add	x10, x9, #0x8
+0000000000023f1c	cmp	x9, x8
+0000000000023f20	mov	x9, x10
+0000000000023f24	b.lo	0x23f08
+0000000000023f28	add	x8, sp, #0x20
+0000000000023f2c	add	x24, x8, #0x8
+0000000000023f30	stp	xzr, xzr, [sp, #0x28]
+0000000000023f34	stp	xzr, x24, [sp, #0x18]
+0000000000023f38	add	x8, sp, #0x8
+0000000000023f3c	add	x25, x8, #0x8
+0000000000023f40	stp	x25, xzr, [sp, #0x8]
+0000000000023f44	ldp	x8, x9, [x20]
+0000000000023f48	cmp	x9, x8
+0000000000023f4c	b.eq	0x23f98
+0000000000023f50	mov	x26, #0x0
+0000000000023f54	mov	x27, #0x0
+0000000000023f58	adrp	x22, 1623 ; 0x67a000
+0000000000023f5c	ldr	x22, [x22, #0x558] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+0000000000023f60	add	x1, x8, x26
+0000000000023f64	str	x1, [sp, #0x68]
+0000000000023f68	add	x0, sp, #0x20
+0000000000023f6c	add	x3, sp, #0x68
+0000000000023f70	add	x4, sp, #0x50
+0000000000023f74	mov	x2, x22
+0000000000023f78	bl	__ZNSt3__16__treeINS_12__value_typeIP6CDAtommEENS_19__map_value_compareIS3_S4_NS_4lessIS3_EELb1EEENS_9allocatorIS4_EEE25__emplace_unique_key_argsIS3_JRKNS_21piecewise_construct_tENS_5tupleIJRKS3_EEENSG_IJEEEEEENS_4pairINS_15__tree_iteratorIS4_PNS_11__tree_nodeIS4_PvEElEEbEERKT_DpOT0_
+0000000000023f7c	str	x27, [x0, #0x28]
+0000000000023f80	add	x27, x27, #0x1
+0000000000023f84	ldp	x8, x9, [x20]
+0000000000023f88	sub	x9, x9, x8
+0000000000023f8c	add	x26, x26, #0x8
+0000000000023f90	cmp	x27, x9, asr #3
+0000000000023f94	b.lo	0x23f60
+0000000000023f98	ldp	x8, x9, [sp, #0x38]
+0000000000023f9c	cmp	x9, x8
+0000000000023fa0	b.eq	0x23fec
+0000000000023fa4	mov	x26, #0x0
+0000000000023fa8	mov	x27, #0x0
+0000000000023fac	adrp	x22, 1623 ; 0x67a000
+0000000000023fb0	ldr	x22, [x22, #0x558] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+0000000000023fb4	add	x1, x8, x26
+0000000000023fb8	str	x1, [sp, #0x68]
+0000000000023fbc	add	x0, sp, #0x8
+0000000000023fc0	add	x3, sp, #0x68
+0000000000023fc4	add	x4, sp, #0x50
+0000000000023fc8	mov	x2, x22
+0000000000023fcc	bl	__ZNSt3__16__treeINS_12__value_typeIP6CDAtommEENS_19__map_value_compareIS3_S4_NS_4lessIS3_EELb1EEENS_9allocatorIS4_EEE25__emplace_unique_key_argsIS3_JRKNS_21piecewise_construct_tENS_5tupleIJRKS3_EEENSG_IJEEEEEENS_4pairINS_15__tree_iteratorIS4_PNS_11__tree_nodeIS4_PvEElEEbEERKT_DpOT0_
+0000000000023fd0	str	x27, [x0, #0x28]
+0000000000023fd4	add	x27, x27, #0x1
+0000000000023fd8	ldp	x8, x9, [sp, #0x38]
+0000000000023fdc	sub	x9, x9, x8
+0000000000023fe0	add	x26, x26, #0x8
+0000000000023fe4	cmp	x27, x9, asr #3
+0000000000023fe8	b.lo	0x23fb4
+0000000000023fec	ldr	x9, [sp, #0x28]
+0000000000023ff0	cbz	x9, 0x24040
+0000000000023ff4	ldr	x10, [x23]
+0000000000023ff8	mov	x8, x24
+0000000000023ffc	mov	x14, x9
+0000000000024000	mov	x11, x14
+0000000000024004	mov	x12, x8
+0000000000024008	ldr	x13, [x14, #0x20]
+000000000002400c	add	x8, x14, #0x8
+0000000000024010	cmp	x13, x10
+0000000000024014	csel	x14, x8, x14, lo
+0000000000024018	csel	x8, x12, x11, lo
+000000000002401c	ldr	x14, [x14]
+0000000000024020	cbnz	x14, 0x24000
+0000000000024024	cmp	x8, x24
+0000000000024028	b.eq	0x24040
+000000000002402c	cmp	x13, x10
+0000000000024030	csel	x11, x12, x11, lo
+0000000000024034	ldr	x11, [x11, #0x20]
+0000000000024038	cmp	x10, x11
+000000000002403c	b.hs	0x24044
+0000000000024040	mov	x8, x24
+0000000000024044	ldr	x12, [sp, #0x10]
+0000000000024048	cbz	x12, 0x24098
+000000000002404c	ldr	x11, [x23, #0x8]
+0000000000024050	mov	x10, x25
+0000000000024054	mov	x16, x12
+0000000000024058	mov	x13, x16
+000000000002405c	mov	x14, x10
+0000000000024060	ldr	x15, [x16, #0x20]
+0000000000024064	add	x10, x16, #0x8
+0000000000024068	cmp	x15, x11
+000000000002406c	csel	x16, x10, x16, lo
+0000000000024070	csel	x10, x14, x13, lo
+0000000000024074	ldr	x16, [x16]
+0000000000024078	cbnz	x16, 0x24058
+000000000002407c	cmp	x10, x25
+0000000000024080	b.eq	0x24098
+0000000000024084	cmp	x15, x11
+0000000000024088	csel	x13, x14, x13, lo
+000000000002408c	ldr	x13, [x13, #0x20]
+0000000000024090	cmp	x11, x13
+0000000000024094	b.hs	0x2409c
+0000000000024098	mov	x10, x25
+000000000002409c	cbz	x12, 0x240e8
+00000000000240a0	ldr	x13, [x23]
+00000000000240a4	mov	x11, x25
+00000000000240a8	mov	x14, x12
+00000000000240ac	mov	x15, x11
+00000000000240b0	ldr	x16, [x12, #0x20]
+00000000000240b4	add	x11, x12, #0x8
+00000000000240b8	cmp	x16, x13
+00000000000240bc	csel	x12, x11, x12, lo
+00000000000240c0	csel	x11, x15, x14, lo
+00000000000240c4	ldr	x12, [x12]
+00000000000240c8	cbnz	x12, 0x240a8
+00000000000240cc	cmp	x11, x25
+00000000000240d0	b.eq	0x240e8
+00000000000240d4	cmp	x16, x13
+00000000000240d8	csel	x12, x15, x14, lo
+00000000000240dc	ldr	x12, [x12, #0x20]
+00000000000240e0	cmp	x13, x12
+00000000000240e4	b.hs	0x240ec
+00000000000240e8	mov	x11, x25
+00000000000240ec	cbz	x9, 0x24138
+00000000000240f0	ldr	x13, [x23, #0x8]
+00000000000240f4	mov	x12, x24
+00000000000240f8	mov	x14, x9
+00000000000240fc	mov	x15, x12
+0000000000024100	ldr	x16, [x9, #0x20]
+0000000000024104	add	x9, x9, #0x8
+0000000000024108	cmp	x16, x13
+000000000002410c	csel	x9, x9, x14, lo
+0000000000024110	csel	x12, x12, x14, lo
+0000000000024114	ldr	x9, [x9]
+0000000000024118	cbnz	x9, 0x240f8
+000000000002411c	cmp	x12, x24
+0000000000024120	b.eq	0x24138
+0000000000024124	cmp	x16, x13
+0000000000024128	csel	x9, x15, x14, lo
+000000000002412c	ldr	x9, [x9, #0x20]
+0000000000024130	cmp	x13, x9
+0000000000024134	b.hs	0x2413c
+0000000000024138	mov	x12, x24
+000000000002413c	cmp	x8, x24
+0000000000024140	ccmp	x10, x25, #0x4, ne
+0000000000024144	cset	w9, ne
+0000000000024148	cmp	x11, x25
+000000000002414c	ccmp	x12, x24, #0x4, ne
+0000000000024150	cset	w13, ne
+0000000000024154	tbnz	w9, #0x0, 0x2415c
+0000000000024158	tbz	w13, #0x0, 0x24468
+000000000002415c	cmp	w9, #0x0
+0000000000024160	csel	x9, x10, x11, ne
+0000000000024164	ldr	w22, [x9, #0x28]
+0000000000024168	csel	x8, x8, x12, ne
+000000000002416c	ldr	w23, [x8, #0x28]
+0000000000024170	ldp	x1, x2, [x21]
+0000000000024174	add	x0, sp, #0x68
+0000000000024178	add	x3, sp, #0x50
+000000000002417c	bl	__ZNSt3__13setINS_4pairIP6CDAtomS3_EENS_4lessIS4_EENS_9allocatorIS4_EEEC2B8ue170006INS_11__wrap_iterIPKS4_EEEET_SF_RKS6_
+0000000000024180	stp	xzr, xzr, [x19]
+0000000000024184	str	xzr, [x19, #0x10]
+0000000000024188	ldp	x9, x8, [x21]
+000000000002418c	sub	x8, x8, x9
+0000000000024190	ldp	x10, x9, [x20]
+0000000000024194	sub	x9, x9, x10
+0000000000024198	asr	x9, x9, #3
+000000000002419c	add	x1, x9, x8, asr #4
+00000000000241a0	mov	x0, x19
+00000000000241a4	bl	__ZNSt3__16vectorINS_4pairIP6CDAtomS3_EENS_9allocatorIS4_EEE7reserveEm
+00000000000241a8	ldp	x24, x25, [x21]
+00000000000241ac	cmp	x24, x25
+00000000000241b0	b.eq	0x24280
+00000000000241b4	add	x21, x19, #0x10
+00000000000241b8	mov	x26, #0x7ffffffffffffff0
+00000000000241bc	mov	x27, #0xfffffffffffffff
+00000000000241c0	ldp	x8, x9, [x19, #0x8]
+00000000000241c4	cmp	x8, x9
+00000000000241c8	b.eq	0x241dc
+00000000000241cc	ldr	q0, [x24]
+00000000000241d0	str	q0, [x8], #0x10
+00000000000241d4	str	x8, [x19, #0x8]
+00000000000241d8	b	0x24274
+00000000000241dc	ldr	x9, [x19]
+00000000000241e0	sub	x8, x8, x9
+00000000000241e4	asr	x28, x8, #4
+00000000000241e8	add	x9, x28, #0x1
+00000000000241ec	lsr	x10, x9, #60
+00000000000241f0	cbnz	x10, 0x2445c
+00000000000241f4	asr	x10, x8, #3
+00000000000241f8	cmp	x10, x9
+00000000000241fc	csel	x9, x10, x9, hi
+0000000000024200	cmp	x8, x26
+0000000000024204	csel	x1, x9, x27, lo
+0000000000024208	cbz	x1, 0x24218
+000000000002420c	mov	x0, x21
+0000000000024210	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorINS_4pairIP6CDAtomS4_EEEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS9_m
+0000000000024214	b	0x2421c
+0000000000024218	mov	x0, #0x0
+000000000002421c	add	x9, x0, x28, lsl #4
+0000000000024220	ldr	q0, [x24]
+0000000000024224	str	q0, [x9]
+0000000000024228	ldp	x11, x8, [x19]
+000000000002422c	mov	x10, x9
+0000000000024230	cmp	x8, x11
+0000000000024234	b.eq	0x24258
+0000000000024238	ldur	q0, [x8, #-0x10]
+000000000002423c	stur	q0, [x10, #-0x10]
+0000000000024240	sub	x10, x10, #0x10
+0000000000024244	sub	x12, x8, #0x10
+0000000000024248	mov	x8, x12
+000000000002424c	cmp	x12, x11
+0000000000024250	b.ne	0x24238
+0000000000024254	ldr	x8, [x19]
+0000000000024258	add	x11, x0, x1, lsl #4
+000000000002425c	add	x9, x9, #0x10
+0000000000024260	stp	x10, x9, [x19]
+0000000000024264	str	x11, [x19, #0x10]
+0000000000024268	cbz	x8, 0x24274
+; ... (truncated 208 instructions)
+```
+
+### `ComplementaryAnalyzerUtils::GetAllHydrogenBondsFromMonomer(CDAtom const&)`
+
+- **符号原名**：`__ZN26ComplementaryAnalyzerUtils30GetAllHydrogenBondsFromMonomerERK6CDAtom`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：89 行
+
+```asm
+00000000000235f0	sub	sp, sp, #0x60
+00000000000235f4	stp	x24, x23, [sp, #0x20]
+00000000000235f8	stp	x22, x21, [sp, #0x30]
+00000000000235fc	stp	x20, x19, [sp, #0x40]
+0000000000023600	stp	x29, x30, [sp, #0x50]
+0000000000023604	add	x29, sp, #0x50
+0000000000023608	mov	x20, x0
+000000000002360c	mov	x19, x8
+0000000000023610	str	xzr, [x8, #0x10]
+0000000000023614	str	xzr, [x8, #0x8]!
+0000000000023618	str	x8, [x19]
+000000000002361c	bl	__ZNK6CDAtom23IsInExpandedHELMMonomerEv
+0000000000023620	cbz	w0, 0x236e4
+0000000000023624	add	x8, sp, #0x8
+0000000000023628	stp	xzr, xzr, [sp, #0x10]
+000000000002362c	add	x21, x8, #0x8
+0000000000023630	str	x21, [sp, #0x8]
+0000000000023634	mov	x0, x20
+0000000000023638	bl	__ZNK6CDAtom18GetExpandedResidueEv
+000000000002363c	add	x1, x0, #0x10
+0000000000023640	add	x0, sp, #0x8
+0000000000023644	bl	__ZN11CDObjectSetI6CDAtomE5UnionERKS_I8CDObjectE
+0000000000023648	ldr	x20, [sp, #0x8]
+000000000002364c	cmp	x20, x21
+0000000000023650	b.eq	0x236c0
+0000000000023654	ldr	x0, [x20, #0x20]
+0000000000023658	bl	__ZNK6CDAtom16GetHydrogenBondsEv
+000000000002365c	ldp	x22, x23, [x0]
+0000000000023660	cmp	x22, x23
+0000000000023664	b.eq	0x23688
+0000000000023668	ldr	x8, [x22]
+000000000002366c	str	x8, [sp]
+0000000000023670	mov	x1, sp
+0000000000023674	mov	x2, sp
+0000000000023678	mov	x0, x19
+000000000002367c	bl	__ZNSt3__16__treeIP6CDBondNS_4lessIS2_EENS_9allocatorIS2_EEE25__emplace_unique_key_argsIS2_JRKS2_EEENS_4pairINS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+0000000000023680	add	x22, x22, #0x8
+0000000000023684	b	0x23660
+0000000000023688	ldr	x9, [x20, #0x8]
+000000000002368c	cbz	x9, 0x236a0
+0000000000023690	mov	x8, x9
+0000000000023694	ldr	x9, [x9]
+0000000000023698	cbnz	x9, 0x23690
+000000000002369c	b	0x236b4
+00000000000236a0	ldr	x8, [x20, #0x10]
+00000000000236a4	ldr	x9, [x8]
+00000000000236a8	cmp	x9, x20
+00000000000236ac	mov	x20, x8
+00000000000236b0	b.ne	0x236a0
+00000000000236b4	mov	x20, x8
+00000000000236b8	cmp	x8, x21
+00000000000236bc	b.ne	0x23654
+00000000000236c0	ldr	x1, [sp, #0x10]
+00000000000236c4	add	x0, sp, #0x8
+00000000000236c8	bl	__ZNSt3__16__treeIP6CDAtom16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+00000000000236cc	ldp	x29, x30, [sp, #0x50]
+00000000000236d0	ldp	x20, x19, [sp, #0x40]
+00000000000236d4	ldp	x22, x21, [sp, #0x30]
+00000000000236d8	ldp	x24, x23, [sp, #0x20]
+00000000000236dc	add	sp, sp, #0x60
+00000000000236e0	ret
+00000000000236e4	mov	x0, x20
+00000000000236e8	bl	__ZNK6CDAtom16GetHydrogenBondsEv
+00000000000236ec	ldp	x20, x21, [x0]
+00000000000236f0	cmp	x20, x21
+00000000000236f4	b.eq	0x236cc
+00000000000236f8	ldr	x8, [x20]
+00000000000236fc	str	x8, [sp, #0x8]
+0000000000023700	add	x1, sp, #0x8
+0000000000023704	add	x2, sp, #0x8
+0000000000023708	mov	x0, x19
+000000000002370c	bl	__ZNSt3__16__treeIP6CDBondNS_4lessIS2_EENS_9allocatorIS2_EEE25__emplace_unique_key_argsIS2_JRKS2_EEENS_4pairINS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+0000000000023710	add	x20, x20, #0x8
+0000000000023714	b	0x236f0
+0000000000023718	b	0x23724
+000000000002371c	b	0x23730
+0000000000023720	b	0x23724
+0000000000023724	mov	x20, x0
+0000000000023728	b	0x23740
+000000000002372c	b	0x23730
+0000000000023730	mov	x20, x0
+0000000000023734	ldr	x1, [sp, #0x10]
+0000000000023738	add	x0, sp, #0x8
+000000000002373c	bl	__ZNSt3__16__treeIP6CDAtom16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+0000000000023740	ldr	x1, [x19, #0x8]
+0000000000023744	mov	x0, x19
+0000000000023748	bl	__ZNSt3__16__treeIP6CDBondNS_4lessIS2_EENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+000000000002374c	mov	x0, x20
+0000000000023750	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `ComplementaryAnalyzerUtils::FindBestPairingBetweenTwoLists(std::__1::vector<CDAtom*, std::__1::allocator<CDAtom*>> const&, std::__1::vector<CDAtom*, std::__1::allocator<CDAtom*>> const&)`
+
+- **符号原名**：`__ZN26ComplementaryAnalyzerUtils30FindBestPairingBetweenTwoListsERKNSt3__16vectorIP6CDAtomNS0_9allocatorIS3_EEEES8_`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：83 行
+
+```asm
+0000000000023920	sub	sp, sp, #0x50
+0000000000023924	stp	x20, x19, [sp, #0x30]
+0000000000023928	stp	x29, x30, [sp, #0x40]
+000000000002392c	add	x29, sp, #0x40
+0000000000023930	mov	x19, x8
+0000000000023934	ldp	x8, x10, [x0]
+0000000000023938	cmp	x8, x10
+000000000002393c	b.eq	0x23a20
+0000000000023940	mov	x9, x1
+0000000000023944	ldr	x1, [x1]
+0000000000023948	ldr	x2, [x9, #0x8]
+000000000002394c	cmp	x1, x2
+0000000000023950	b.eq	0x23a20
+0000000000023954	mov	x20, x0
+0000000000023958	sub	x8, x2, x1
+000000000002395c	asr	x3, x8, #3
+0000000000023960	stp	xzr, xzr, [sp, #0x18]
+0000000000023964	str	xzr, [sp, #0x28]
+0000000000023968	add	x0, sp, #0x18
+000000000002396c	bl	__ZNSt3__16vectorIP6CDAtomNS_9allocatorIS2_EEE16__init_with_sizeB8ue170006INS_11__wrap_iterIPKS2_EESA_EEvT_T0_m
+0000000000023970	ldp	x9, x10, [sp, #0x18]
+0000000000023974	sub	x8, x10, #0x8
+0000000000023978	cmp	x9, x10
+000000000002397c	ccmp	x8, x9, #0x0, ne
+0000000000023980	b.ls	0x239a8
+0000000000023984	add	x9, x9, #0x8
+0000000000023988	ldur	x10, [x9, #-0x8]
+000000000002398c	ldr	x11, [x8]
+0000000000023990	stur	x11, [x9, #-0x8]
+0000000000023994	str	x10, [x8], #-0x8
+0000000000023998	add	x10, x9, #0x8
+000000000002399c	cmp	x9, x8
+00000000000239a0	mov	x9, x10
+00000000000239a4	b.lo	0x23988
+00000000000239a8	adrp	x2, 0 ; 0x23000
+00000000000239ac	add	x2, x2, #0x840
+00000000000239b0	add	x1, sp, #0x18
+00000000000239b4	mov	x8, x19
+00000000000239b8	mov	x0, x20
+00000000000239bc	bl	__ZN12_GLOBAL__N_161BestWindowOfComplementarityBetweenTwoListsWithCustomPredicateERKNSt3__16vectorIP6CDAtomNS0_9allocatorIS3_EEEES8_PFbRKS2_SA_ESC_
+00000000000239c0	ldp	x8, x9, [x19]
+00000000000239c4	cmp	x8, x9
+00000000000239c8	b.ne	0x23a0c
+00000000000239cc	adrp	x2, 0 ; 0x23000
+00000000000239d0	add	x2, x2, #0x810
+00000000000239d4	mov	x8, sp
+00000000000239d8	add	x1, sp, #0x18
+00000000000239dc	mov	x0, x20
+00000000000239e0	bl	__ZN12_GLOBAL__N_161BestWindowOfComplementarityBetweenTwoListsWithCustomPredicateERKNSt3__16vectorIP6CDAtomNS0_9allocatorIS3_EEEES8_PFbRKS2_SA_ESC_
+00000000000239e4	ldr	x0, [x19]
+00000000000239e8	cbz	x0, 0x239fc
+00000000000239ec	str	x0, [x19, #0x8]
+00000000000239f0	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000000239f4	stp	xzr, xzr, [x19]
+00000000000239f8	str	xzr, [x19, #0x10]
+00000000000239fc	ldr	q0, [sp]
+0000000000023a00	str	q0, [x19]
+0000000000023a04	ldr	x8, [sp, #0x10]
+0000000000023a08	str	x8, [x19, #0x10]
+0000000000023a0c	ldr	x0, [sp, #0x18]
+0000000000023a10	cbz	x0, 0x23a28
+0000000000023a14	str	x0, [sp, #0x20]
+0000000000023a18	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000023a1c	b	0x23a28
+0000000000023a20	stp	xzr, xzr, [x19]
+0000000000023a24	str	xzr, [x19, #0x10]
+0000000000023a28	ldp	x29, x30, [sp, #0x40]
+0000000000023a2c	ldp	x20, x19, [sp, #0x30]
+0000000000023a30	add	sp, sp, #0x50
+0000000000023a34	ret
+0000000000023a38	mov	x20, x0
+0000000000023a3c	ldr	x0, [x19]
+0000000000023a40	cbz	x0, 0x23a54
+0000000000023a44	str	x0, [x19, #0x8]
+0000000000023a48	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000023a4c	b	0x23a54
+0000000000023a50	mov	x20, x0
+0000000000023a54	ldr	x0, [sp, #0x18]
+0000000000023a58	cbz	x0, 0x23a64
+0000000000023a5c	str	x0, [sp, #0x20]
+0000000000023a60	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000023a64	mov	x0, x20
+0000000000023a68	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `ComplementaryAnalyzerUtils::HasSharedHydrogenBondsBetweenMonomers(CDAtom const&, CDAtom const&)`
+
+- **符号原名**：`__ZN26ComplementaryAnalyzerUtils37HasSharedHydrogenBondsBetweenMonomersERK6CDAtomS2_`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：56 行
+
+```asm
+0000000000023840	sub	sp, sp, #0xa0
+0000000000023844	stp	x22, x21, [sp, #0x70]
+0000000000023848	stp	x20, x19, [sp, #0x80]
+000000000002384c	stp	x29, x30, [sp, #0x90]
+0000000000023850	add	x29, sp, #0x90
+0000000000023854	mov	x19, x1
+0000000000023858	add	x20, sp, #0x30
+000000000002385c	add	x8, sp, #0x30
+0000000000023860	bl	__ZN26ComplementaryAnalyzerUtils30GetAllHydrogenBondsFromMonomerERK6CDAtom
+0000000000023864	add	x21, sp, #0x18
+0000000000023868	add	x8, sp, #0x18
+000000000002386c	mov	x0, x19
+0000000000023870	bl	__ZN26ComplementaryAnalyzerUtils30GetAllHydrogenBondsFromMonomerERK6CDAtom
+0000000000023874	mov	x8, sp
+0000000000023878	add	x5, x8, #0x8
+000000000002387c	stp	xzr, xzr, [sp, #0x8]
+0000000000023880	str	x5, [sp]
+0000000000023884	ldr	x0, [sp, #0x30]
+0000000000023888	add	x1, x20, #0x8
+000000000002388c	ldr	x2, [sp, #0x18]
+0000000000023890	add	x3, x21, #0x8
+0000000000023894	sub	x8, x29, #0x40
+0000000000023898	mov	x4, sp
+000000000002389c	add	x6, sp, #0x48
+00000000000238a0	bl	__ZNSt3__118__set_intersectionB8ue170006INS_17_ClassicAlgPolicyENS_6__lessIvvEENS_21__tree_const_iteratorIP6CDBondPNS_11__tree_nodeIS6_PvEElEESB_SB_SB_NS_15insert_iteratorINS_3setIS6_NS_4lessIS6_EENS_9allocatorIS6_EEEEEEEENS_25__set_intersection_resultIT1_T3_T5_EESL_T2_SM_T4_SN_OT0_
+00000000000238a4	ldp	x1, x8, [sp, #0x8]
+00000000000238a8	cmp	x8, #0x0
+00000000000238ac	cset	w19, ne
+00000000000238b0	mov	x0, sp
+00000000000238b4	bl	__ZNSt3__16__treeIP6CDBondNS_4lessIS2_EENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+00000000000238b8	ldr	x1, [sp, #0x20]
+00000000000238bc	add	x0, sp, #0x18
+00000000000238c0	bl	__ZNSt3__16__treeIP6CDBondNS_4lessIS2_EENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+00000000000238c4	ldr	x1, [sp, #0x38]
+00000000000238c8	add	x0, sp, #0x30
+00000000000238cc	bl	__ZNSt3__16__treeIP6CDBondNS_4lessIS2_EENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+00000000000238d0	mov	x0, x19
+00000000000238d4	ldp	x29, x30, [sp, #0x90]
+00000000000238d8	ldp	x20, x19, [sp, #0x80]
+00000000000238dc	ldp	x22, x21, [sp, #0x70]
+00000000000238e0	add	sp, sp, #0xa0
+00000000000238e4	ret
+00000000000238e8	mov	x19, x0
+00000000000238ec	ldr	x1, [sp, #0x8]
+00000000000238f0	mov	x0, sp
+00000000000238f4	bl	__ZNSt3__16__treeIP6CDBondNS_4lessIS2_EENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+00000000000238f8	ldr	x1, [sp, #0x20]
+00000000000238fc	add	x0, sp, #0x18
+0000000000023900	bl	__ZNSt3__16__treeIP6CDBondNS_4lessIS2_EENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+0000000000023904	b	0x2390c
+0000000000023908	mov	x19, x0
+000000000002390c	ldr	x1, [sp, #0x38]
+0000000000023910	add	x0, sp, #0x30
+0000000000023914	bl	__ZNSt3__16__treeIP6CDBondNS_4lessIS2_EENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+0000000000023918	mov	x0, x19
+000000000002391c	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `ComplementaryAnalyzerUtils::AreComplementary(CDAtom const&, CDAtom const&)`
+
+- **符号原名**：`__ZN26ComplementaryAnalyzerUtils16AreComplementaryERK6CDAtomS2_`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：12 行
+
+```asm
+0000000000023810	sub	sp, sp, #0x20
+0000000000023814	stp	x29, x30, [sp, #0x10]
+0000000000023818	add	x29, sp, #0x10
+000000000002381c	mov	x2, x1
+0000000000023820	mov	x1, x0
+0000000000023824	add	x0, sp, #0x8
+0000000000023828	bl	__ZN25MonomerHydrogenBondJoiner27CountPotentialHydrogenBondsERK6CDAtomS2_
+000000000002382c	cmp	x0, #0x0
+0000000000023830	cset	w0, ne
+0000000000023834	ldp	x29, x30, [sp, #0x10]
+0000000000023838	add	sp, sp, #0x20
+000000000002383c	ret
+```
+

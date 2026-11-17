@@ -1,0 +1,271 @@
+# 类反汇编规范：`StartupTask`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`ChemDrawBase`
+- **方法总数**：7
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `StartupTask::StartupTask(std::__1::function<void ()> const&)` | 32 | Medium |
+| `StartupTask::StartupTask(std::__1::function<void ()> const&)` | 1 | Trivial/Inline |
+| `StartupTask::~StartupTask()` | 89 | Complex |
+| `StartupTask::~StartupTask()` | 1 | Trivial/Inline |
+| `StartupTask::Run()` | 9 | Medium |
+| `StartupTask::RunAllTasks()` | 44 | Complex |
+| `StartupTask::ClearAllTasks()` | 32 | Medium |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `StartupTask::~StartupTask()`
+
+- **符号原名**：`__ZN11StartupTaskD2Ev`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：89 行
+
+```asm
+0000000000212f90	stp	x24, x23, [sp, #-0x40]!
+0000000000212f94	stp	x22, x21, [sp, #0x10]
+0000000000212f98	stp	x20, x19, [sp, #0x20]
+0000000000212f9c	stp	x29, x30, [sp, #0x30]
+0000000000212fa0	add	x29, sp, #0x30
+0000000000212fa4	mov	x19, x0
+0000000000212fa8	bl	__ZN12_GLOBAL__N_18GetQueueEv
+0000000000212fac	adrp	x22, 1214 ; 0x6d0000
+0000000000212fb0	add	x22, x22, #0xb30
+0000000000212fb4	ldr	x8, [x22, #0x18]
+0000000000212fb8	lsr	x9, x8, #6
+0000000000212fbc	and	x9, x9, #0x3fffffffffffff8
+0000000000212fc0	ldp	x10, x11, [x22]
+0000000000212fc4	add	x20, x10, x9
+0000000000212fc8	cmp	x11, x10
+0000000000212fcc	b.eq	0x212fe0
+0000000000212fd0	ldr	x9, [x20]
+0000000000212fd4	and	x8, x8, #0x1ff
+0000000000212fd8	add	x21, x9, x8, lsl #3
+0000000000212fdc	b	0x212fe4
+0000000000212fe0	mov	x21, #0x0
+0000000000212fe4	bl	__ZN12_GLOBAL__N_18GetQueueEv
+0000000000212fe8	ldp	x8, x9, [x22]
+0000000000212fec	adrp	x23, 1214 ; 0x6d0000
+0000000000212ff0	add	x23, x23, #0xb48
+0000000000212ff4	cmp	x9, x8
+0000000000212ff8	b.eq	0x21301c
+0000000000212ffc	ldp	x9, x10, [x23]
+0000000000213000	add	x9, x10, x9
+0000000000213004	lsr	x10, x9, #6
+0000000000213008	and	x10, x10, #0x3fffffffffffff8
+000000000021300c	ldr	x8, [x8, x10]
+0000000000213010	and	x9, x9, #0x1ff
+0000000000213014	add	x8, x8, x9, lsl #3
+0000000000213018	b	0x213020
+000000000021301c	mov	x8, #0x0
+0000000000213020	cmp	x21, x8
+0000000000213024	b.eq	0x213058
+0000000000213028	ldr	x9, [x21]
+000000000021302c	cmp	x9, x19
+0000000000213030	b.eq	0x213058
+0000000000213034	add	x21, x21, #0x8
+0000000000213038	ldr	x9, [x20]
+000000000021303c	sub	x9, x21, x9
+0000000000213040	cmp	x9, #0x1, lsl #12
+0000000000213044	b.ne	0x21304c
+0000000000213048	ldr	x21, [x20, #0x8]!
+000000000021304c	cmp	x21, x8
+0000000000213050	b.ne	0x213028
+0000000000213054	mov	x21, x8
+0000000000213058	bl	__ZN12_GLOBAL__N_18GetQueueEv
+000000000021305c	ldp	x8, x9, [x22]
+0000000000213060	cmp	x9, x8
+0000000000213064	b.eq	0x213088
+0000000000213068	ldp	x9, x10, [x23]
+000000000021306c	add	x9, x10, x9
+0000000000213070	lsr	x10, x9, #6
+0000000000213074	and	x10, x10, #0x3fffffffffffff8
+0000000000213078	ldr	x8, [x8, x10]
+000000000021307c	and	x9, x9, #0x1ff
+0000000000213080	add	x8, x8, x9, lsl #3
+0000000000213084	b	0x21308c
+0000000000213088	mov	x8, #0x0
+000000000021308c	cmp	x21, x8
+0000000000213090	b.eq	0x2130ac
+0000000000213094	bl	__ZN12_GLOBAL__N_18GetQueueEv
+0000000000213098	adrp	x0, 1213 ; 0x6d0000
+000000000021309c	add	x0, x0, #0xb28
+00000000002130a0	mov	x1, x20
+00000000002130a4	mov	x2, x21
+00000000002130a8	bl	__ZNSt3__15dequeIP11StartupTaskNS_9allocatorIS2_EEE5eraseENS_16__deque_iteratorIS2_PKS2_RS7_PKS8_lLl512EEE
+00000000002130ac	ldr	x0, [x19, #0x18]
+00000000002130b0	cmp	x0, x19
+00000000002130b4	b.eq	0x2130c4
+00000000002130b8	cbz	x0, 0x2130d8
+00000000002130bc	mov	w8, #0x5
+00000000002130c0	b	0x2130cc
+00000000002130c4	mov	w8, #0x4
+00000000002130c8	mov	x0, x19
+00000000002130cc	ldr	x9, [x0]
+00000000002130d0	ldr	x8, [x9, x8, lsl #3]
+00000000002130d4	blr	x8
+00000000002130d8	mov	x0, x19
+00000000002130dc	ldp	x29, x30, [sp, #0x30]
+00000000002130e0	ldp	x20, x19, [sp, #0x20]
+00000000002130e4	ldp	x22, x21, [sp, #0x10]
+00000000002130e8	ldp	x24, x23, [sp], #0x40
+00000000002130ec	ret
+00000000002130f0	bl	___clang_call_terminate
+```
+
+### `StartupTask::RunAllTasks()`
+
+- **符号原名**：`__ZN11StartupTask11RunAllTasksEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：44 行
+
+```asm
+0000000000213348	sub	sp, sp, #0x40
+000000000021334c	stp	x22, x21, [sp, #0x10]
+0000000000213350	stp	x20, x19, [sp, #0x20]
+0000000000213354	stp	x29, x30, [sp, #0x30]
+0000000000213358	add	x29, sp, #0x30
+000000000021335c	bl	__ZN12_GLOBAL__N_18GetQueueEv
+0000000000213360	adrp	x20, 1213 ; 0x6d0000
+0000000000213364	ldr	x8, [x20, #0xb50]
+0000000000213368	cbz	x8, 0x2133e0
+000000000021336c	adrp	x19, 1213 ; 0x6d0000
+0000000000213370	add	x19, x19, #0xb28
+0000000000213374	adrp	x8, 887 ; 0x58a000
+0000000000213378	ldr	q0, [x8, #0xe90]
+000000000021337c	str	q0, [sp]
+0000000000213380	bl	__ZN12_GLOBAL__N_18GetQueueEv
+0000000000213384	ldr	x8, [x19, #0x8]
+0000000000213388	ldr	x9, [x19, #0x20]
+000000000021338c	lsr	x10, x9, #6
+0000000000213390	and	x10, x10, #0x3fffffffffffff8
+0000000000213394	ldr	x8, [x8, x10]
+0000000000213398	and	x9, x9, #0x1ff
+000000000021339c	ldr	x21, [x8, x9, lsl #3]
+00000000002133a0	bl	__ZN12_GLOBAL__N_18GetQueueEv
+00000000002133a4	ldr	q0, [x19, #0x20]
+00000000002133a8	ldr	q1, [sp]
+00000000002133ac	add.2d	v0, v0, v1
+00000000002133b0	str	q0, [x19, #0x20]
+00000000002133b4	mov	x0, x19
+00000000002133b8	mov	w1, #0x1
+00000000002133bc	bl	__ZNSt3__15dequeIP11StartupTaskNS_9allocatorIS2_EEE26__maybe_remove_front_spareB8ue170006Eb
+00000000002133c0	ldr	x0, [x21, #0x18]
+00000000002133c4	cbz	x0, 0x2133f4
+00000000002133c8	ldr	x8, [x0]
+00000000002133cc	ldr	x8, [x8, #0x30]
+00000000002133d0	blr	x8
+00000000002133d4	bl	__ZN12_GLOBAL__N_18GetQueueEv
+00000000002133d8	ldr	x8, [x20, #0xb50]
+00000000002133dc	cbnz	x8, 0x213380
+00000000002133e0	ldp	x29, x30, [sp, #0x30]
+00000000002133e4	ldp	x20, x19, [sp, #0x20]
+00000000002133e8	ldp	x22, x21, [sp, #0x10]
+00000000002133ec	add	sp, sp, #0x40
+00000000002133f0	ret
+00000000002133f4	bl	__ZNSt3__125__throw_bad_function_callB8ue170006Ev
+```
+
+### `StartupTask::StartupTask(std::__1::function<void ()> const&)`
+
+- **符号原名**：`__ZN11StartupTaskC2ERKNSt3__18functionIFvvEEE`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：32 行
+
+```asm
+0000000000212e28	sub	sp, sp, #0x30
+0000000000212e2c	stp	x20, x19, [sp, #0x10]
+0000000000212e30	stp	x29, x30, [sp, #0x20]
+0000000000212e34	add	x29, sp, #0x20
+0000000000212e38	mov	x19, x0
+0000000000212e3c	bl	__ZNSt3__110__function12__value_funcIFvvEEC2B8ue170006ERKS3_
+0000000000212e40	bl	__ZN12_GLOBAL__N_18GetQueueEv
+0000000000212e44	str	x19, [sp, #0x8]
+0000000000212e48	adrp	x0, 1214 ; 0x6d0000
+0000000000212e4c	add	x0, x0, #0xb28
+0000000000212e50	add	x1, sp, #0x8
+0000000000212e54	bl	__ZNSt3__15dequeIP11StartupTaskNS_9allocatorIS2_EEE9push_backEOS2_
+0000000000212e58	mov	x0, x19
+0000000000212e5c	ldp	x29, x30, [sp, #0x20]
+0000000000212e60	ldp	x20, x19, [sp, #0x10]
+0000000000212e64	add	sp, sp, #0x30
+0000000000212e68	ret
+0000000000212e6c	mov	x20, x0
+0000000000212e70	ldr	x9, [x19, #0x18]
+0000000000212e74	cmp	x9, x19
+0000000000212e78	b.ne	0x212e84
+0000000000212e7c	mov	w8, #0x4
+0000000000212e80	b	0x212e90
+0000000000212e84	cbz	x9, 0x212ea0
+0000000000212e88	mov	w8, #0x5
+0000000000212e8c	mov	x19, x9
+0000000000212e90	ldr	x9, [x19]
+0000000000212e94	ldr	x8, [x9, x8, lsl #3]
+0000000000212e98	mov	x0, x19
+0000000000212e9c	blr	x8
+0000000000212ea0	mov	x0, x20
+0000000000212ea4	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `StartupTask::ClearAllTasks()`
+
+- **符号原名**：`__ZN11StartupTask13ClearAllTasksEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：32 行
+
+```asm
+00000000002133f8	stp	x20, x19, [sp, #-0x20]!
+00000000002133fc	stp	x29, x30, [sp, #0x10]
+0000000000213400	add	x29, sp, #0x10
+0000000000213404	bl	__ZN12_GLOBAL__N_18GetQueueEv
+0000000000213408	adrp	x19, 1213 ; 0x6d0000
+000000000021340c	add	x19, x19, #0xb30
+0000000000213410	ldp	x8, x9, [x19]
+0000000000213414	str	xzr, [x19, #0x20]
+0000000000213418	sub	x9, x9, x8
+000000000021341c	cmp	x9, #0x11
+0000000000213420	b.lo	0x213444
+0000000000213424	ldr	x0, [x8]
+0000000000213428	bl	0x5759a4 ; symbol stub for: __ZdlPv
+000000000021342c	ldp	x8, x9, [x19]
+0000000000213430	add	x8, x8, #0x8
+0000000000213434	str	x8, [x19]
+0000000000213438	sub	x9, x9, x8
+000000000021343c	cmp	x9, #0x10
+0000000000213440	b.hi	0x213424
+0000000000213444	lsr	x8, x9, #3
+0000000000213448	cmp	x8, #0x1
+000000000021344c	b.eq	0x213460
+0000000000213450	cmp	x8, #0x2
+0000000000213454	b.ne	0x21346c
+0000000000213458	mov	w8, #0x200
+000000000021345c	b	0x213464
+0000000000213460	mov	w8, #0x100
+0000000000213464	adrp	x9, 1213 ; 0x6d0000
+0000000000213468	str	x8, [x9, #0xb48]
+000000000021346c	ldp	x29, x30, [sp, #0x10]
+0000000000213470	ldp	x20, x19, [sp], #0x20
+0000000000213474	ret
+```
+
+### `StartupTask::Run()`
+
+- **符号原名**：`__ZN11StartupTask3RunEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：9 行
+
+```asm
+0000000000213324	stp	x29, x30, [sp, #-0x10]!
+0000000000213328	mov	x29, sp
+000000000021332c	ldr	x0, [x0, #0x18]
+0000000000213330	cbz	x0, 0x213344
+0000000000213334	ldr	x8, [x0]
+0000000000213338	ldr	x1, [x8, #0x30]
+000000000021333c	ldp	x29, x30, [sp], #0x10
+0000000000213340	br	x1
+0000000000213344	bl	__ZNSt3__125__throw_bad_function_callB8ue170006Ev
+```
+

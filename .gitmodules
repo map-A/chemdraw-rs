@@ -1,0 +1,6 @@
+[submodule "chem-bridge"]
+	path = chem-bridge
+	url = ./chem-bridge
+[submodule "ChemDraw-tauri"]
+	path = ChemDraw-tauri
+	url = ./ChemDraw-tauri

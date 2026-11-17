@@ -1,0 +1,310 @@
+# 类反汇编规范：`HELMCDModelAnalysis`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`ChemDrawBase`
+- **方法总数**：2
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `HELMCDModelAnalysis::GetRNumFromExternalConnection(CDBond const&, CDAtom const&) const` | 26 | Medium |
+| `HELMCDModelAnalysis::AnalyseExternalConnectionBonds(CDObjectSet<CDObject> const&) const` | 287 | Complex |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `HELMCDModelAnalysis::AnalyseExternalConnectionBonds(CDObjectSet<CDObject> const&) const`
+
+- **符号原名**：`__ZNK19HELMCDModelAnalysis30AnalyseExternalConnectionBondsERK11CDObjectSetI8CDObjectE`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：287 行
+
+```asm
+0000000000104dd4	sub	sp, sp, #0x140
+0000000000104dd8	stp	x28, x27, [sp, #0xe0]
+0000000000104ddc	stp	x26, x25, [sp, #0xf0]
+0000000000104de0	stp	x24, x23, [sp, #0x100]
+0000000000104de4	stp	x22, x21, [sp, #0x110]
+0000000000104de8	stp	x20, x19, [sp, #0x120]
+0000000000104dec	stp	x29, x30, [sp, #0x130]
+0000000000104df0	add	x29, sp, #0x130
+0000000000104df4	mov	x20, x1
+0000000000104df8	add	x22, sp, #0x90
+0000000000104dfc	str	xzr, [x8, #0x10]
+0000000000104e00	mov	x9, x8
+0000000000104e04	str	xzr, [x9, #0x8]!
+0000000000104e08	str	x8, [sp, #0x8]
+0000000000104e0c	str	x9, [x8]
+0000000000104e10	sub	x8, x29, #0x80
+0000000000104e14	add	x19, x8, #0x8
+0000000000104e18	stp	xzr, xzr, [x22, #0x28]
+0000000000104e1c	str	x19, [x22, #0x20]
+0000000000104e20	sub	x0, x29, #0x80
+0000000000104e24	bl	__ZN11CDObjectSetI6CDAtomE5UnionERKS_I8CDObjectE
+0000000000104e28	add	x24, x22, #0x8
+0000000000104e2c	stp	xzr, xzr, [x22, #0x8]
+0000000000104e30	strb	wzr, [sp, #0xa8]
+0000000000104e34	str	x24, [sp, #0x90]
+0000000000104e38	ldr	x26, [x22, #0x20]
+0000000000104e3c	cmp	x26, x19
+0000000000104e40	b.eq	0x104f78
+0000000000104e44	add	x25, x20, #0x8
+0000000000104e48	str	x19, [sp]
+0000000000104e4c	ldr	x21, [x26, #0x20]
+0000000000104e50	mov	x0, x21
+0000000000104e54	bl	__ZNK6CDAtom16GetChemicalBondsEv
+0000000000104e58	ldr	x27, [x0]
+0000000000104e5c	mov	x0, x21
+0000000000104e60	bl	__ZNK6CDAtom16GetChemicalBondsEv
+0000000000104e64	ldr	x8, [x0, #0x8]
+0000000000104e68	cmp	x27, x8
+0000000000104e6c	b.eq	0x104f3c
+0000000000104e70	ldr	x28, [x27]
+0000000000104e74	ldp	x8, x9, [x28, #0xf0]
+0000000000104e78	cmp	x9, x21
+0000000000104e7c	csel	x10, x8, xzr, eq
+0000000000104e80	cmp	x8, x21
+0000000000104e84	csel	x8, x9, x10, eq
+0000000000104e88	str	x8, [sp, #0x38]
+0000000000104e8c	cbz	x8, 0x104ea4
+0000000000104e90	add	x1, sp, #0x38
+0000000000104e94	mov	x0, x20
+0000000000104e98	bl	__ZNKSt3__16__treeIP8CDObject16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE4findIPKS1_EENS_21__tree_const_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEERKT_
+0000000000104e9c	cmp	x25, x0
+0000000000104ea0	b.ne	0x104f34
+0000000000104ea4	ldr	x9, [x22, #0x8]
+0000000000104ea8	mov	x19, x24
+0000000000104eac	mov	x23, x24
+0000000000104eb0	cbz	x9, 0x104ef0
+0000000000104eb4	ldr	w8, [x28, #0x28]
+0000000000104eb8	mov	x23, x9
+0000000000104ebc	ldr	x9, [x9, #0x20]
+0000000000104ec0	ldr	w9, [x9, #0x28]
+0000000000104ec4	cmp	w8, w9
+0000000000104ec8	b.ge	0x104edc
+0000000000104ecc	ldr	x9, [x23]
+0000000000104ed0	mov	x19, x23
+0000000000104ed4	cbnz	x9, 0x104eb8
+0000000000104ed8	b	0x104ef0
+0000000000104edc	cmp	w9, w8
+0000000000104ee0	b.ge	0x104f34
+0000000000104ee4	ldr	x9, [x23, #0x8]
+0000000000104ee8	cbnz	x9, 0x104eb8
+0000000000104eec	add	x19, x23, #0x8
+0000000000104ef0	mov	w0, #0x30
+0000000000104ef4	bl	0x5759bc ; symbol stub for: __Znwm
+0000000000104ef8	mov	x1, x0
+0000000000104efc	stp	x28, x21, [x1, #0x20]
+0000000000104f00	stp	xzr, xzr, [x1]
+0000000000104f04	str	x23, [x1, #0x10]
+0000000000104f08	str	x1, [x19]
+0000000000104f0c	ldr	x8, [sp, #0x90]
+0000000000104f10	ldr	x8, [x8]
+0000000000104f14	cbz	x8, 0x104f20
+0000000000104f18	str	x8, [sp, #0x90]
+0000000000104f1c	ldr	x1, [x19]
+0000000000104f20	ldr	x0, [x22, #0x8]
+0000000000104f24	bl	__ZNSt3__127__tree_balance_after_insertB8ue170006IPNS_16__tree_node_baseIPvEEEEvT_S5_
+0000000000104f28	ldr	x8, [x22, #0x10]
+0000000000104f2c	add	x8, x8, #0x1
+0000000000104f30	str	x8, [x22, #0x10]
+0000000000104f34	add	x27, x27, #0x8
+0000000000104f38	b	0x104e5c
+0000000000104f3c	ldr	x9, [x26, #0x8]
+0000000000104f40	cbz	x9, 0x104f54
+0000000000104f44	mov	x8, x9
+0000000000104f48	ldr	x9, [x9]
+0000000000104f4c	cbnz	x9, 0x104f44
+0000000000104f50	b	0x104f68
+0000000000104f54	ldr	x8, [x26, #0x10]
+0000000000104f58	ldr	x9, [x8]
+0000000000104f5c	cmp	x9, x26
+0000000000104f60	mov	x26, x8
+0000000000104f64	b.ne	0x104f54
+0000000000104f68	mov	x26, x8
+0000000000104f6c	ldr	x19, [sp]
+0000000000104f70	cmp	x8, x19
+0000000000104f74	b.ne	0x104e4c
+0000000000104f78	add	x0, sp, #0x38
+0000000000104f7c	mov	w1, #-0x1
+0000000000104f80	bl	0x5746e4 ; symbol stub for: __ZN5ccSetC1Ei
+0000000000104f84	add	x0, sp, #0x38
+0000000000104f88	mov	w1, #0x100
+0000000000104f8c	mov	w2, #0x0
+0000000000104f90	mov	w3, #0x1
+0000000000104f94	bl	0x5746b4 ; symbol stub for: __ZN5ccSet6ResizeEibb
+0000000000104f98	add	x0, sp, #0x38
+0000000000104f9c	mov	w1, #0x0
+0000000000104fa0	mov	w2, #0x1
+0000000000104fa4	bl	0x5746c0 ; symbol stub for: __ZN5ccSet6SetMemEib
+0000000000104fa8	add	x8, sp, #0x18
+0000000000104fac	add	x21, x8, #0x8
+0000000000104fb0	stp	xzr, xzr, [sp, #0x20]
+0000000000104fb4	strb	wzr, [sp, #0x30]
+0000000000104fb8	str	x21, [sp, #0x18]
+0000000000104fbc	ldr	x25, [sp, #0x90]
+0000000000104fc0	cmp	x25, x24
+0000000000104fc4	b.eq	0x1051a4
+0000000000104fc8	add	x19, sp, #0x14
+0000000000104fcc	adrp	x20, 1398 ; 0x67a000
+0000000000104fd0	ldr	x20, [x20, #0x558] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+0000000000104fd4	mov	x26, x25
+0000000000104fd8	ldp	x1, x2, [x26, #0x20]!
+0000000000104fdc	bl	__ZNK19HELMCDModelAnalysis29GetRNumFromExternalConnectionERK6CDBondRK6CDAtom
+0000000000104fe0	str	w0, [sp, #0x14]
+0000000000104fe4	cbnz	w0, 0x105094
+0000000000104fe8	add	x0, sp, #0x38
+0000000000104fec	mov	w1, #0x0
+0000000000104ff0	bl	0x57517c ; symbol stub for: __ZNK5ccSet5IsMemEi
+0000000000104ff4	cbz	w0, 0x105094
+0000000000104ff8	ldr	x9, [sp, #0x20]
+0000000000104ffc	mov	x27, x21
+0000000000105000	mov	x23, x21
+0000000000105004	cbz	x9, 0x105048
+0000000000105008	ldr	x8, [x26]
+000000000010500c	ldr	w8, [x8, #0x28]
+0000000000105010	mov	x23, x9
+0000000000105014	ldr	x9, [x9, #0x20]
+0000000000105018	ldr	w9, [x9, #0x28]
+000000000010501c	cmp	w8, w9
+0000000000105020	b.ge	0x105034
+0000000000105024	ldr	x9, [x23]
+0000000000105028	mov	x27, x23
+000000000010502c	cbnz	x9, 0x105010
+0000000000105030	b	0x105048
+0000000000105034	cmp	w9, w8
+0000000000105038	b.ge	0x1050d0
+000000000010503c	ldr	x9, [x23, #0x8]
+0000000000105040	cbnz	x9, 0x105010
+0000000000105044	add	x27, x23, #0x8
+0000000000105048	mov	w0, #0x30
+000000000010504c	bl	0x5759bc ; symbol stub for: __Znwm
+0000000000105050	mov	x1, x0
+0000000000105054	ldr	q0, [x26]
+0000000000105058	str	q0, [x1, #0x20]
+000000000010505c	stp	xzr, xzr, [x1]
+0000000000105060	str	x23, [x1, #0x10]
+0000000000105064	str	x1, [x27]
+0000000000105068	ldr	x8, [sp, #0x18]
+000000000010506c	ldr	x8, [x8]
+0000000000105070	cbz	x8, 0x10507c
+0000000000105074	str	x8, [sp, #0x18]
+0000000000105078	ldr	x1, [x27]
+000000000010507c	ldr	x0, [sp, #0x20]
+0000000000105080	bl	__ZNSt3__127__tree_balance_after_insertB8ue170006IPNS_16__tree_node_baseIPvEEEEvT_S5_
+0000000000105084	ldr	x8, [sp, #0x28]
+0000000000105088	add	x8, x8, #0x1
+000000000010508c	str	x8, [sp, #0x28]
+0000000000105090	b	0x1050d0
+0000000000105094	str	x19, [x22, #0x40]
+0000000000105098	add	x1, sp, #0x14
+000000000010509c	sub	x3, x29, #0x60
+00000000001050a0	sub	x4, x29, #0x68
+00000000001050a4	ldr	x0, [sp, #0x8]
+00000000001050a8	mov	x2, x20
+00000000001050ac	bl	__ZNSt3__16__treeINS_12__value_typeIiNS_4pairIP6CDBondP6CDAtomEEEENS_19__map_value_compareIiS8_NS_4lessIiEELb1EEENS_9allocatorIS8_EEE25__emplace_unique_key_argsIiJRKNS_21piecewise_construct_tENS_5tupleIJRKiEEENSK_IJEEEEEENS2_INS_15__tree_iteratorIS8_PNS_11__tree_nodeIS8_PvEElEEbEERKT_DpOT0_
+00000000001050b0	ldr	x8, [x25, #0x20]
+00000000001050b4	str	x8, [x0, #0x28]
+00000000001050b8	ldr	x8, [x25, #0x28]
+00000000001050bc	str	x8, [x0, #0x30]
+00000000001050c0	ldr	w1, [sp, #0x14]
+00000000001050c4	add	x0, sp, #0x38
+00000000001050c8	mov	w2, #0x1
+00000000001050cc	bl	0x5746c0 ; symbol stub for: __ZN5ccSet6SetMemEib
+00000000001050d0	ldr	x9, [x25, #0x8]
+00000000001050d4	cbz	x9, 0x1050e8
+00000000001050d8	mov	x8, x9
+00000000001050dc	ldr	x9, [x9]
+00000000001050e0	cbnz	x9, 0x1050d8
+00000000001050e4	b	0x1050fc
+00000000001050e8	ldr	x8, [x25, #0x10]
+00000000001050ec	ldr	x9, [x8]
+00000000001050f0	cmp	x9, x25
+00000000001050f4	mov	x25, x8
+00000000001050f8	b.ne	0x1050e8
+00000000001050fc	mov	x25, x8
+0000000000105100	cmp	x8, x24
+0000000000105104	b.ne	0x104fd4
+0000000000105108	ldr	x24, [sp, #0x18]
+000000000010510c	cmp	x24, x21
+0000000000105110	b.eq	0x1051a4
+0000000000105114	add	x23, sp, #0x14
+0000000000105118	adrp	x20, 1397 ; 0x67a000
+000000000010511c	ldr	x20, [x20, #0x558] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+0000000000105120	add	x0, sp, #0x38
+0000000000105124	mov	w1, #0x0
+0000000000105128	bl	0x575164 ; symbol stub for: __ZNK5ccSet13FirstClearMemEi
+000000000010512c	str	w0, [sp, #0x14]
+0000000000105130	str	x23, [x22, #0x40]
+0000000000105134	add	x1, sp, #0x14
+0000000000105138	sub	x3, x29, #0x60
+000000000010513c	sub	x4, x29, #0x68
+0000000000105140	ldr	x0, [sp, #0x8]
+0000000000105144	mov	x2, x20
+0000000000105148	bl	__ZNSt3__16__treeINS_12__value_typeIiNS_4pairIP6CDBondP6CDAtomEEEENS_19__map_value_compareIiS8_NS_4lessIiEELb1EEENS_9allocatorIS8_EEE25__emplace_unique_key_argsIiJRKNS_21piecewise_construct_tENS_5tupleIJRKiEEENSK_IJEEEEEENS2_INS_15__tree_iteratorIS8_PNS_11__tree_nodeIS8_PvEElEEbEERKT_DpOT0_
+000000000010514c	ldr	x8, [x24, #0x20]
+0000000000105150	str	x8, [x0, #0x28]
+0000000000105154	ldr	x8, [x24, #0x28]
+0000000000105158	str	x8, [x0, #0x30]
+000000000010515c	ldr	w1, [sp, #0x14]
+0000000000105160	add	x0, sp, #0x38
+0000000000105164	mov	w2, #0x1
+0000000000105168	bl	0x5746c0 ; symbol stub for: __ZN5ccSet6SetMemEib
+000000000010516c	ldr	x9, [x24, #0x8]
+0000000000105170	cbz	x9, 0x105184
+0000000000105174	mov	x8, x9
+0000000000105178	ldr	x9, [x9]
+000000000010517c	cbnz	x9, 0x105174
+0000000000105180	b	0x105198
+0000000000105184	ldr	x8, [x24, #0x10]
+0000000000105188	ldr	x9, [x8]
+000000000010518c	cmp	x9, x24
+0000000000105190	mov	x24, x8
+0000000000105194	b.ne	0x105184
+0000000000105198	mov	x24, x8
+000000000010519c	cmp	x8, x21
+00000000001051a0	b.ne	0x105120
+00000000001051a4	ldr	x0, [sp, #0x20]
+00000000001051a8	bl	__ZNSt3__16__treeINS_4pairIP6CDBondP6CDAtomEEN12_GLOBAL__N_116BondAtomPairLessENS_9allocatorIS6_EEE7destroyEPNS_11__tree_nodeIS6_PvEE
+00000000001051ac	add	x0, sp, #0x38
+00000000001051b0	bl	0x5746f0 ; symbol stub for: __ZN5ccSetD1Ev
+00000000001051b4	ldr	x0, [x22, #0x8]
+00000000001051b8	bl	__ZNSt3__16__treeINS_4pairIP6CDBondP6CDAtomEEN12_GLOBAL__N_116BondAtomPairLessENS_9allocatorIS6_EEE7destroyEPNS_11__tree_nodeIS6_PvEE
+; ... (truncated 37 instructions)
+```
+
+### `HELMCDModelAnalysis::GetRNumFromExternalConnection(CDBond const&, CDAtom const&) const`
+
+- **符号原名**：`__ZNK19HELMCDModelAnalysis29GetRNumFromExternalConnectionERK6CDBondRK6CDAtom`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：26 行
+
+```asm
+0000000000104d6c	stp	x20, x19, [sp, #-0x20]!
+0000000000104d70	stp	x29, x30, [sp, #0x10]
+0000000000104d74	add	x29, sp, #0x10
+0000000000104d78	mov	x19, x2
+0000000000104d7c	mov	x20, x1
+0000000000104d80	mov	x0, x2
+0000000000104d84	bl	__ZNK6CDAtom9IsResidueEv
+0000000000104d88	cbz	w0, 0x104da8
+0000000000104d8c	mov	x0, x19
+0000000000104d90	mov	x1, x20
+0000000000104d94	mov	x2, #0x0
+0000000000104d98	bl	__ZNK6CDAtom41GetInternalAttachmentPointForExternalBondEPK6CDBondPm
+0000000000104d9c	cbz	x0, 0x104dc8
+0000000000104da0	ldr	w0, [x0, #0x13c]
+0000000000104da4	b	0x104dc8
+0000000000104da8	mov	x0, x19
+0000000000104dac	bl	__ZNK6CDAtom18GetExpandedResidueEv
+0000000000104db0	cbz	x0, 0x104dc8
+0000000000104db4	mov	x0, x20
+0000000000104db8	mov	x1, x19
+0000000000104dbc	ldp	x29, x30, [sp, #0x10]
+0000000000104dc0	ldp	x20, x19, [sp], #0x20
+0000000000104dc4	b	__ZNK6CDBond24GetAttachmentPointNumberERK6CDAtom
+0000000000104dc8	ldp	x29, x30, [sp, #0x10]
+0000000000104dcc	ldp	x20, x19, [sp], #0x20
+0000000000104dd0	ret
+```
+

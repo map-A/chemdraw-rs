@@ -1,0 +1,1793 @@
+# 类反汇编规范：`ScreenStat`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`CoreChemistry`
+- **方法总数**：21
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `ScreenStat::ScreenStat(ScreenParameters const&, bool, bool)` | 1 | Trivial/Inline |
+| `ScreenStat::ReportStamp(ScreenStat::KeyAndValue&)` | 97 | Complex |
+| `ScreenStat::KeyAndValue::KeyAndValue(ScreenParameters::SegmentType, ScreenStat::StampTypes, unsigned int, int, int, int, char const*, unsigned int)` | 3 | Trivial/Inline |
+| `ScreenStat::DumpGeneration() const` | 385 | Complex |
+| `ScreenStat::DumpStatistics() const` | 475 | Complex |
+| `ScreenStat::ScreenStat(ScreenParameters const&, bool, bool)` | 42 | Complex |
+| `ScreenStat::Segment::~Segment()` | 21 | Medium |
+| `ScreenStat::ClearStats()` | 35 | Complex |
+| `ScreenStat::KeyAndValue::KeyAndValue(ScreenParameters::SegmentType, ScreenStat::StampTypes, unsigned int, int, int, int, char const*, unsigned int)` | 32 | Medium |
+| `ScreenStat::KeyAndValue::operator=(ScreenStat::KeyAndValue const&)` | 40 | Complex |
+| `ScreenStat::Analyze_Priv()` | 196 | Complex |
+| `ScreenStat::CalculateStatisticallyExpectedCollisions(int, int)` | 17 | Medium |
+| `ScreenStat::DumpBitscreenDiffs(char const*, ccSet const&, ccSet const&) const` | 89 | Complex |
+| `ScreenStat::DescribeCauseOfBitstamp(int, bool, bool) const` | 173 | Complex |
+| `ScreenStat::KeyAndValue::DescribeProvenance(bool, bool) const` | 66 | Complex |
+| `ScreenStat::QualitiesString(ScreenParameters::SegmentType, int) const` | 26 | Medium |
+| `ScreenStat::FormatFeText(ScreenParameters::SegmentType, int) const` | 36 | Complex |
+| `ScreenStat::~ScreenStat()` | 35 | Complex |
+| `ScreenStat::~ScreenStat()` | 36 | Complex |
+| `ScreenStat::ScreenStat(ScreenStat const&)` | 113 | Complex |
+| `ScreenStat::KeyAndValue* std::__1::__uninitialized_allocator_copy_impl[abi:ue170006]<std::__1::allocator<ScreenStat::KeyAndValue>, ScreenStat::KeyAndValue*, ScreenStat::KeyAndValue*, ScreenStat::KeyAndValue*>(std::__1::allocator<ScreenStat::KeyAndValue>&, ScreenStat::KeyAndValue*, ScreenStat::KeyAndValue*, ScreenStat::KeyAndValue*)` | 32 | Medium |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `ScreenStat::DumpStatistics() const`
+
+- **符号原名**：`__ZNK10ScreenStat14DumpStatisticsEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：475 行
+
+```asm
+00000000003546a4	sub	sp, sp, #0x110
+00000000003546a8	stp	x28, x27, [sp, #0xb0]
+00000000003546ac	stp	x26, x25, [sp, #0xc0]
+00000000003546b0	stp	x24, x23, [sp, #0xd0]
+00000000003546b4	stp	x22, x21, [sp, #0xe0]
+00000000003546b8	stp	x20, x19, [sp, #0xf0]
+00000000003546bc	stp	x29, x30, [sp, #0x100]
+00000000003546c0	add	x29, sp, #0x100
+00000000003546c4	mov	x23, x0
+00000000003546c8	ldrb	w8, [x0, #0x271]
+00000000003546cc	cbz	w8, 0x354744
+00000000003546d0	adrp	x0, 1697 ; 0x9f5000
+00000000003546d4	add	x0, x0, #0x968
+00000000003546d8	adrp	x1, 1490 ; 0x926000
+00000000003546dc	add	x1, x1, #0x4ae ; literal pool for: "Timed out (ring perception)"
+00000000003546e0	bl	__ZN8ccOutputlsEPKc
+00000000003546e4	ldr	w8, [x0, #0x74]
+00000000003546e8	cbnz	w8, 0x354744
+00000000003546ec	mov	x20, x0
+00000000003546f0	ldr	x8, [x20, #0x78]!
+00000000003546f4	ldur	x8, [x8, #-0x18]
+00000000003546f8	add	x0, x20, x8
+00000000003546fc	sub	x8, x29, #0x78
+0000000000354700	bl	0x888b84 ; symbol stub for: __ZNKSt3__18ios_base6getlocEv
+0000000000354704	adrp	x1, 1616 ; 0x9a4000
+0000000000354708	ldr	x1, [x1, #0x768] ; literal pool symbol address: __ZNSt3__15ctypeIcE2idE
+000000000035470c	sub	x0, x29, #0x78
+0000000000354710	bl	0x888b78 ; symbol stub for: __ZNKSt3__16locale9use_facetERNS0_2idE
+0000000000354714	ldr	x8, [x0]
+0000000000354718	ldr	x8, [x8, #0x38]
+000000000035471c	mov	w1, #0xa
+0000000000354720	blr	x8
+0000000000354724	mov	x19, x0
+0000000000354728	sub	x0, x29, #0x78
+000000000035472c	bl	0x889148 ; symbol stub for: __ZNSt3__16localeD1Ev
+0000000000354730	mov	x0, x20
+0000000000354734	mov	x1, x19
+0000000000354738	bl	0x888efc ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE3putEc
+000000000035473c	mov	x0, x20
+0000000000354740	bl	0x888f08 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE5flushEv
+0000000000354744	ldrb	w8, [x23, #0x272]
+0000000000354748	cbz	w8, 0x3547c0
+000000000035474c	adrp	x0, 1697 ; 0x9f5000
+0000000000354750	add	x0, x0, #0x968
+0000000000354754	adrp	x1, 1490 ; 0x926000
+0000000000354758	add	x1, x1, #0x4ca ; literal pool for: "Timed out (FE enumeration)"
+000000000035475c	bl	__ZN8ccOutputlsEPKc
+0000000000354760	ldr	w8, [x0, #0x74]
+0000000000354764	cbnz	w8, 0x3547c0
+0000000000354768	mov	x20, x0
+000000000035476c	ldr	x8, [x20, #0x78]!
+0000000000354770	ldur	x8, [x8, #-0x18]
+0000000000354774	add	x0, x20, x8
+0000000000354778	sub	x8, x29, #0x78
+000000000035477c	bl	0x888b84 ; symbol stub for: __ZNKSt3__18ios_base6getlocEv
+0000000000354780	adrp	x1, 1616 ; 0x9a4000
+0000000000354784	ldr	x1, [x1, #0x768] ; literal pool symbol address: __ZNSt3__15ctypeIcE2idE
+0000000000354788	sub	x0, x29, #0x78
+000000000035478c	bl	0x888b78 ; symbol stub for: __ZNKSt3__16locale9use_facetERNS0_2idE
+0000000000354790	ldr	x8, [x0]
+0000000000354794	ldr	x8, [x8, #0x38]
+0000000000354798	mov	w1, #0xa
+000000000035479c	blr	x8
+00000000003547a0	mov	x19, x0
+00000000003547a4	sub	x0, x29, #0x78
+00000000003547a8	bl	0x889148 ; symbol stub for: __ZNSt3__16localeD1Ev
+00000000003547ac	mov	x0, x20
+00000000003547b0	mov	x1, x19
+00000000003547b4	bl	0x888efc ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE3putEc
+00000000003547b8	mov	x0, x20
+00000000003547bc	bl	0x888f08 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE5flushEv
+00000000003547c0	ldrb	w8, [x23, #0x273]
+00000000003547c4	cbz	w8, 0x35483c
+00000000003547c8	adrp	x0, 1697 ; 0x9f5000
+00000000003547cc	add	x0, x0, #0x968
+00000000003547d0	adrp	x1, 1490 ; 0x926000
+00000000003547d4	add	x1, x1, #0x4e5 ; literal pool for: "Timed out (Alkyl)"
+00000000003547d8	bl	__ZN8ccOutputlsEPKc
+00000000003547dc	ldr	w8, [x0, #0x74]
+00000000003547e0	cbnz	w8, 0x35483c
+00000000003547e4	mov	x20, x0
+00000000003547e8	ldr	x8, [x20, #0x78]!
+00000000003547ec	ldur	x8, [x8, #-0x18]
+00000000003547f0	add	x0, x20, x8
+00000000003547f4	sub	x8, x29, #0x78
+00000000003547f8	bl	0x888b84 ; symbol stub for: __ZNKSt3__18ios_base6getlocEv
+00000000003547fc	adrp	x1, 1616 ; 0x9a4000
+0000000000354800	ldr	x1, [x1, #0x768] ; literal pool symbol address: __ZNSt3__15ctypeIcE2idE
+0000000000354804	sub	x0, x29, #0x78
+0000000000354808	bl	0x888b78 ; symbol stub for: __ZNKSt3__16locale9use_facetERNS0_2idE
+000000000035480c	ldr	x8, [x0]
+0000000000354810	ldr	x8, [x8, #0x38]
+0000000000354814	mov	w1, #0xa
+0000000000354818	blr	x8
+000000000035481c	mov	x19, x0
+0000000000354820	sub	x0, x29, #0x78
+0000000000354824	bl	0x889148 ; symbol stub for: __ZNSt3__16localeD1Ev
+0000000000354828	mov	x0, x20
+000000000035482c	mov	x1, x19
+0000000000354830	bl	0x888efc ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE3putEc
+0000000000354834	mov	x0, x20
+0000000000354838	bl	0x888f08 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE5flushEv
+000000000035483c	ldr	x1, [x23, #0x268]
+0000000000354840	adrp	x20, 1697 ; 0x9f5000
+0000000000354844	add	x20, x20, #0x968
+0000000000354848	mov	x0, x20
+000000000035484c	bl	__ZN8ccOutputlsEm
+0000000000354850	adrp	x1, 1490 ; 0x926000
+0000000000354854	add	x1, x1, #0x4f7 ; literal pool for: " stamps were made."
+0000000000354858	bl	__ZN8ccOutputlsEPKc
+000000000035485c	ldr	w8, [x0, #0x74]
+0000000000354860	cbnz	w8, 0x3548bc
+0000000000354864	mov	x21, x0
+0000000000354868	ldr	x8, [x21, #0x78]!
+000000000035486c	ldur	x8, [x8, #-0x18]
+0000000000354870	add	x0, x21, x8
+0000000000354874	sub	x8, x29, #0x78
+0000000000354878	bl	0x888b84 ; symbol stub for: __ZNKSt3__18ios_base6getlocEv
+000000000035487c	adrp	x1, 1616 ; 0x9a4000
+0000000000354880	ldr	x1, [x1, #0x768] ; literal pool symbol address: __ZNSt3__15ctypeIcE2idE
+0000000000354884	sub	x0, x29, #0x78
+0000000000354888	bl	0x888b78 ; symbol stub for: __ZNKSt3__16locale9use_facetERNS0_2idE
+000000000035488c	ldr	x8, [x0]
+0000000000354890	ldr	x8, [x8, #0x38]
+0000000000354894	mov	w1, #0xa
+0000000000354898	blr	x8
+000000000035489c	mov	x19, x0
+00000000003548a0	sub	x0, x29, #0x78
+00000000003548a4	bl	0x889148 ; symbol stub for: __ZNSt3__16localeD1Ev
+00000000003548a8	mov	x0, x21
+00000000003548ac	mov	x1, x19
+00000000003548b0	bl	0x888efc ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE3putEc
+00000000003548b4	mov	x0, x21
+00000000003548b8	bl	0x888f08 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE5flushEv
+00000000003548bc	mov	x24, #0x0
+00000000003548c0	add	x9, x23, #0x260
+00000000003548c4	add	x8, x23, #0x258
+00000000003548c8	stp	x8, x9, [sp, #0x38]
+00000000003548cc	adrp	x8, 1652 ; 0x9c8000
+00000000003548d0	add	x8, x8, #0xec0
+00000000003548d4	ldr	x8, [x8, #0x20]
+00000000003548d8	stp	x8, x23, [sp, #0x48]
+00000000003548dc	mov	w21, #0x28
+00000000003548e0	adrp	x28, 1475 ; 0x917000
+00000000003548e4	add	x28, x28, #0x857 ; literal pool for: "]"
+00000000003548e8	mov	w8, #0x68
+00000000003548ec	madd	x19, x24, x8, x23
+00000000003548f0	ldr	w8, [x19, #0x4c]!
+00000000003548f4	cbz	w8, 0x354d4c
+00000000003548f8	sub	x0, x29, #0x78
+00000000003548fc	mov	w1, #0x3
+0000000000354900	mov	x2, x20
+0000000000354904	bl	__ZN10ccIndenterC1EiR8ccOutput
+0000000000354908	add	x8, sp, #0x70
+000000000035490c	mov	x0, x24
+0000000000354910	bl	__ZN16ScreenParameters14GetSegmentNameENS_11SegmentTypeE
+0000000000354914	ldrsb	w8, [sp, #0x87]
+0000000000354918	ldr	x9, [sp, #0x70]
+000000000035491c	cmp	w8, #0x0
+0000000000354920	add	x8, sp, #0x70
+0000000000354924	csel	x1, x9, x8, lt
+0000000000354928	mov	x0, x20
+000000000035492c	bl	__ZN8ccOutputlsEPKc
+0000000000354930	adrp	x1, 1475 ; 0x917000
+0000000000354934	add	x1, x1, #0x12b ; literal pool for: " ("
+0000000000354938	bl	__ZN8ccOutputlsEPKc
+000000000035493c	ldr	w1, [x19]
+0000000000354940	bl	__ZN8ccOutputlsEi
+0000000000354944	adrp	x1, 1490 ; 0x926000
+0000000000354948	add	x1, x1, #0x50a ; literal pool for: " bits) received "
+000000000035494c	bl	__ZN8ccOutputlsEPKc
+0000000000354950	mov	w8, #0x68
+0000000000354954	madd	x22, x24, x8, x23
+0000000000354958	ldr	w1, [x22, #0x48]!
+000000000035495c	bl	__ZN8ccOutputlsEi
+0000000000354960	adrp	x1, 1490 ; 0x926000
+0000000000354964	add	x1, x1, #0x51b ; literal pool for: " stamps"
+0000000000354968	bl	__ZN8ccOutputlsEPKc
+000000000035496c	ldrsb	w8, [sp, #0x87]
+0000000000354970	tbz	w8, #0x1f, 0x35497c
+0000000000354974	ldr	x0, [sp, #0x70]
+0000000000354978	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000035497c	str	x24, [sp, #0x58]
+0000000000354980	cbz	x24, 0x354aa4
+0000000000354984	ldr	w8, [x22]
+0000000000354988	cbz	w8, 0x354aa4
+000000000035498c	mov	x0, x20
+0000000000354990	adrp	x1, 1490 ; 0x926000
+0000000000354994	add	x1, x1, #0x523 ; literal pool for: " -> "
+0000000000354998	bl	__ZN8ccOutputlsEPKc
+000000000035499c	ldp	x8, x9, [sp, #0x50]
+00000000003549a0	mov	w10, #0x68
+00000000003549a4	madd	x22, x9, x10, x8
+00000000003549a8	ldr	w1, [x22, #0x50]!
+00000000003549ac	bl	__ZN8ccOutputlsEi
+00000000003549b0	adrp	x1, 1490 ; 0x926000
+00000000003549b4	add	x1, x1, #0x528 ; literal pool for: " unique env -> "
+00000000003549b8	bl	__ZN8ccOutputlsEPKc
+00000000003549bc	ldp	x8, x9, [sp, #0x50]
+00000000003549c0	mov	w10, #0x68
+00000000003549c4	madd	x8, x9, x10, x8
+00000000003549c8	ldr	w1, [x8, #0x5c]
+00000000003549cc	bl	__ZN8ccOutputlsEi
+00000000003549d0	adrp	x1, 1490 ; 0x926000
+00000000003549d4	add	x1, x1, #0x538 ; literal pool for: " bits set + "
+00000000003549d8	bl	__ZN8ccOutputlsEPKc
+00000000003549dc	ldp	x8, x9, [sp, #0x50]
+00000000003549e0	mov	w10, #0x68
+00000000003549e4	madd	x23, x9, x10, x8
+00000000003549e8	ldr	w1, [x23, #0x54]!
+00000000003549ec	bl	__ZN8ccOutputlsEi
+00000000003549f0	adrp	x1, 1490 ; 0x926000
+00000000003549f4	add	x1, x1, #0x545 ; literal pool for: " coll."
+00000000003549f8	bl	__ZN8ccOutputlsEPKc
+00000000003549fc	ldp	x8, x9, [sp, #0x50]
+0000000000354a00	mov	w10, #0x68
+0000000000354a04	madd	x24, x9, x10, x8
+0000000000354a08	ldr	w8, [x24, #0x58]!
+0000000000354a0c	cbz	w8, 0x354a34
+0000000000354a10	mov	x0, x20
+0000000000354a14	adrp	x1, 1490 ; 0x926000
+0000000000354a18	add	x1, x1, #0x54c ; literal pool for: " + "
+0000000000354a1c	bl	__ZN8ccOutputlsEPKc
+0000000000354a20	ldr	w1, [x24]
+0000000000354a24	bl	__ZN8ccOutputlsEi
+0000000000354a28	adrp	x1, 1490 ; 0x926000
+0000000000354a2c	add	x1, x1, #0x550 ; literal pool for: " ignored"
+0000000000354a30	bl	__ZN8ccOutputlsEPKc
+0000000000354a34	ldp	x8, x9, [sp, #0x50]
+0000000000354a38	mov	w10, #0x68
+0000000000354a3c	madd	x8, x9, x10, x8
+0000000000354a40	ldr	d0, [x8, #0x78]
+0000000000354a44	str	d0, [sp]
+0000000000354a48	mov	x0, x20
+0000000000354a4c	adrp	x1, 1490 ; 0x926000
+0000000000354a50	add	x1, x1, #0x559 ; literal pool for: " (Stat. expected = %3.1lf)\n"
+0000000000354a54	bl	__ZN8ccOutput6FormatEPKcz
+0000000000354a58	ldr	x8, [sp, #0x58]
+0000000000354a5c	cmp	w8, #0x4
+0000000000354a60	b.eq	0x354b14
+0000000000354a64	cmp	w8, #0x3
+0000000000354a68	b.eq	0x354b24
+0000000000354a6c	cmp	w8, #0x1
+0000000000354a70	b.ne	0x354b40
+0000000000354a74	ldr	x8, [sp, #0x50]
+0000000000354a78	ldp	q0, q1, [x8, #0x220]
+0000000000354a7c	ldr	q2, [x8, #0x240]
+0000000000354a80	ldr	x8, [x8, #0x250]
+0000000000354a84	str	x8, [sp, #0x30]
+0000000000354a88	stp	q1, q2, [sp, #0x10]
+; ... (truncated 225 instructions)
+```
+
+### `ScreenStat::DumpGeneration() const`
+
+- **符号原名**：`__ZNK10ScreenStat14DumpGenerationEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：385 行
+
+```asm
+00000000003540a0	sub	sp, sp, #0xa0
+00000000003540a4	stp	x28, x27, [sp, #0x40]
+00000000003540a8	stp	x26, x25, [sp, #0x50]
+00000000003540ac	stp	x24, x23, [sp, #0x60]
+00000000003540b0	stp	x22, x21, [sp, #0x70]
+00000000003540b4	stp	x20, x19, [sp, #0x80]
+00000000003540b8	stp	x29, x30, [sp, #0x90]
+00000000003540bc	add	x29, sp, #0x90
+00000000003540c0	mov	x19, x0
+00000000003540c4	adrp	x21, 1697 ; 0x9f5000
+00000000003540c8	add	x21, x21, #0x968
+00000000003540cc	ldr	w8, [x21, #0x74]
+00000000003540d0	cbnz	w8, 0x354130
+00000000003540d4	mov	x8, x21
+00000000003540d8	ldr	x9, [x8, #0x78]!
+00000000003540dc	ldur	x9, [x9, #-0x18]
+00000000003540e0	add	x0, x8, x9
+00000000003540e4	add	x8, sp, #0x28
+00000000003540e8	bl	0x888b84 ; symbol stub for: __ZNKSt3__18ios_base6getlocEv
+00000000003540ec	adrp	x1, 1616 ; 0x9a4000
+00000000003540f0	ldr	x1, [x1, #0x768] ; literal pool symbol address: __ZNSt3__15ctypeIcE2idE
+00000000003540f4	add	x0, sp, #0x28
+00000000003540f8	bl	0x888b78 ; symbol stub for: __ZNKSt3__16locale9use_facetERNS0_2idE
+00000000003540fc	ldr	x8, [x0]
+0000000000354100	ldr	x8, [x8, #0x38]
+0000000000354104	mov	w1, #0xa
+0000000000354108	blr	x8
+000000000035410c	mov	x20, x0
+0000000000354110	add	x0, sp, #0x28
+0000000000354114	bl	0x889148 ; symbol stub for: __ZNSt3__16localeD1Ev
+0000000000354118	add	x21, x21, #0x78
+000000000035411c	mov	x0, x21
+0000000000354120	mov	x1, x20
+0000000000354124	bl	0x888efc ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE3putEc
+0000000000354128	mov	x0, x21
+000000000035412c	bl	0x888f08 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE5flushEv
+0000000000354130	adrp	x0, 1697 ; 0x9f5000
+0000000000354134	add	x0, x0, #0x968
+0000000000354138	adrp	x1, 1490 ; 0x926000
+000000000035413c	add	x1, x1, #0x300 ; literal pool for: "A \".\" indicates an environment identical to an earlier one."
+0000000000354140	bl	__ZN8ccOutputlsEPKc
+0000000000354144	ldr	w8, [x0, #0x74]
+0000000000354148	cbnz	w8, 0x3541a4
+000000000035414c	mov	x20, x0
+0000000000354150	ldr	x8, [x20, #0x78]!
+0000000000354154	ldur	x8, [x8, #-0x18]
+0000000000354158	add	x0, x20, x8
+000000000035415c	add	x8, sp, #0x28
+0000000000354160	bl	0x888b84 ; symbol stub for: __ZNKSt3__18ios_base6getlocEv
+0000000000354164	adrp	x1, 1616 ; 0x9a4000
+0000000000354168	ldr	x1, [x1, #0x768] ; literal pool symbol address: __ZNSt3__15ctypeIcE2idE
+000000000035416c	add	x0, sp, #0x28
+0000000000354170	bl	0x888b78 ; symbol stub for: __ZNKSt3__16locale9use_facetERNS0_2idE
+0000000000354174	ldr	x8, [x0]
+0000000000354178	ldr	x8, [x8, #0x38]
+000000000035417c	mov	w1, #0xa
+0000000000354180	blr	x8
+0000000000354184	mov	x21, x0
+0000000000354188	add	x0, sp, #0x28
+000000000035418c	bl	0x889148 ; symbol stub for: __ZNSt3__16localeD1Ev
+0000000000354190	mov	x0, x20
+0000000000354194	mov	x1, x21
+0000000000354198	bl	0x888efc ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE3putEc
+000000000035419c	mov	x0, x20
+00000000003541a0	bl	0x888f08 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE5flushEv
+00000000003541a4	adrp	x20, 1697 ; 0x9f5000
+00000000003541a8	add	x20, x20, #0x968
+00000000003541ac	adrp	x1, 1490 ; 0x926000
+00000000003541b0	add	x1, x1, #0x33c ; literal pool for: "A \"*\" indicates a collision: a novel environment hashing to to a different environment's.\n"
+00000000003541b4	mov	x0, x20
+00000000003541b8	bl	__ZN8ccOutputlsEPKc
+00000000003541bc	adrp	x1, 1490 ; 0x926000
+00000000003541c0	add	x1, x1, #0x397 ; literal pool for: "A \"p\" indicates a pyrrole-like fixed bond substitution.\n"
+00000000003541c4	mov	x0, x20
+00000000003541c8	bl	__ZN8ccOutputlsEPKc
+00000000003541cc	adrp	x1, 1490 ; 0x926000
+00000000003541d0	add	x1, x1, #0x3d0 ; literal pool for: "A \"r\" indicates a supplemental ring imprint.  \"R\" is a complete ring.\n"
+00000000003541d4	mov	x0, x20
+00000000003541d8	bl	__ZN8ccOutputlsEPKc
+00000000003541dc	adrp	x1, 1490 ; 0x926000
+00000000003541e0	add	x1, x1, #0x417 ; literal pool for: "A \"s\" indicates a similarity-smeared screen.\n"
+00000000003541e4	mov	x0, x20
+00000000003541e8	bl	__ZN8ccOutputlsEPKc
+00000000003541ec	ldr	x8, [x19, #0x2d8]
+00000000003541f0	ldr	x8, [x8, #0x20]
+00000000003541f4	cbz	x8, 0x35420c
+00000000003541f8	adrp	x0, 1697 ; 0x9f5000
+00000000003541fc	add	x0, x0, #0x968
+0000000000354200	adrp	x1, 1490 ; 0x926000
+0000000000354204	add	x1, x1, #0x445 ; literal pool for: "A \"i\" indicates an ignored key (due to condensed map).\n"
+0000000000354208	bl	__ZN8ccOutputlsEPKc
+000000000035420c	mov	x21, #0x0
+0000000000354210	mov	w22, #0x68
+0000000000354214	add	x24, sp, #0x28
+0000000000354218	madd	x27, x21, x22, x19
+000000000035421c	ldp	x8, x9, [x27, #0x18]!
+0000000000354220	cmp	x8, x9
+0000000000354224	b.ne	0x354238
+0000000000354228	madd	x8, x21, x22, x19
+000000000035422c	ldp	x9, x8, [x8, #0x30]
+0000000000354230	cmp	x9, x8
+0000000000354234	b.eq	0x354608
+0000000000354238	ldr	w8, [x20, #0x74]
+000000000035423c	cbnz	w8, 0x35429c
+0000000000354240	mov	x8, x20
+0000000000354244	ldr	x9, [x8, #0x78]!
+0000000000354248	ldur	x9, [x9, #-0x18]
+000000000035424c	add	x0, x8, x9
+0000000000354250	add	x8, sp, #0x28
+0000000000354254	bl	0x888b84 ; symbol stub for: __ZNKSt3__18ios_base6getlocEv
+0000000000354258	add	x0, sp, #0x28
+000000000035425c	adrp	x1, 1616 ; 0x9a4000
+0000000000354260	ldr	x1, [x1, #0x768] ; literal pool symbol address: __ZNSt3__15ctypeIcE2idE
+0000000000354264	bl	0x888b78 ; symbol stub for: __ZNKSt3__16locale9use_facetERNS0_2idE
+0000000000354268	ldr	x8, [x0]
+000000000035426c	ldr	x8, [x8, #0x38]
+0000000000354270	mov	w1, #0xa
+0000000000354274	blr	x8
+0000000000354278	mov	x26, x0
+000000000035427c	add	x0, sp, #0x28
+0000000000354280	bl	0x889148 ; symbol stub for: __ZNSt3__16localeD1Ev
+0000000000354284	add	x23, x20, #0x78
+0000000000354288	mov	x0, x23
+000000000035428c	mov	x1, x26
+0000000000354290	bl	0x888efc ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE3putEc
+0000000000354294	mov	x0, x23
+0000000000354298	bl	0x888f08 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE5flushEv
+000000000035429c	mov	x0, x20
+00000000003542a0	adrp	x1, 1490 ; 0x926000
+00000000003542a4	add	x1, x1, #0x47d ; literal pool for: "======  Segment "
+00000000003542a8	bl	__ZN8ccOutputlsEPKc
+00000000003542ac	mov	x23, x0
+00000000003542b0	add	x8, sp, #0x28
+00000000003542b4	mov	x0, x21
+00000000003542b8	bl	__ZN16ScreenParameters14GetSegmentNameENS_11SegmentTypeE
+00000000003542bc	ldrsb	w8, [sp, #0x3f]
+00000000003542c0	ldr	x9, [sp, #0x28]
+00000000003542c4	cmp	w8, #0x0
+00000000003542c8	csel	x1, x9, x24, lt
+00000000003542cc	mov	x0, x23
+00000000003542d0	bl	__ZN8ccOutputlsEPKc
+00000000003542d4	adrp	x1, 1490 ; 0x926000
+00000000003542d8	add	x1, x1, #0x48e ; literal pool for: "  ====="
+00000000003542dc	bl	__ZN8ccOutputlsEPKc
+00000000003542e0	mov	x28, x0
+00000000003542e4	ldr	w8, [x0, #0x74]
+00000000003542e8	cbnz	w8, 0x354340
+00000000003542ec	ldr	x8, [x28, #0x78]!
+00000000003542f0	ldur	x8, [x8, #-0x18]
+00000000003542f4	add	x0, x28, x8
+00000000003542f8	add	x8, sp, #0x10
+00000000003542fc	bl	0x888b84 ; symbol stub for: __ZNKSt3__18ios_base6getlocEv
+0000000000354300	add	x0, sp, #0x10
+0000000000354304	adrp	x1, 1616 ; 0x9a4000
+0000000000354308	ldr	x1, [x1, #0x768] ; literal pool symbol address: __ZNSt3__15ctypeIcE2idE
+000000000035430c	bl	0x888b78 ; symbol stub for: __ZNKSt3__16locale9use_facetERNS0_2idE
+0000000000354310	ldr	x8, [x0]
+0000000000354314	ldr	x8, [x8, #0x38]
+0000000000354318	mov	w1, #0xa
+000000000035431c	blr	x8
+0000000000354320	mov	x26, x0
+0000000000354324	add	x0, sp, #0x10
+0000000000354328	bl	0x889148 ; symbol stub for: __ZNSt3__16localeD1Ev
+000000000035432c	mov	x0, x28
+0000000000354330	mov	x1, x26
+0000000000354334	bl	0x888efc ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE3putEc
+0000000000354338	mov	x0, x28
+000000000035433c	bl	0x888f08 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE5flushEv
+0000000000354340	ldrsb	w8, [sp, #0x3f]
+0000000000354344	tbz	w8, #0x1f, 0x354350
+0000000000354348	ldr	x0, [sp, #0x28]
+000000000035434c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000354350	madd	x23, x21, x22, x19
+0000000000354354	ldr	x9, [x23, #0x38]!
+0000000000354358	mov	x25, x23
+000000000035435c	ldr	x8, [x25, #-0x8]!
+0000000000354360	cmp	x9, x8
+0000000000354364	b.eq	0x354418
+0000000000354368	mov	x22, #0x0
+000000000035436c	mov	x24, #0x0
+0000000000354370	add	x8, x8, x22
+0000000000354374	ldrsb	w9, [x8, #0x17]
+0000000000354378	ldr	x10, [x8]
+000000000035437c	cmp	w9, #0x0
+0000000000354380	csel	x1, x10, x8, lt
+0000000000354384	mov	x0, x20
+0000000000354388	bl	__ZN8ccOutputlsEPKc
+000000000035438c	ldr	w8, [x0, #0x74]
+0000000000354390	cbnz	w8, 0x3543ec
+0000000000354394	mov	x28, x0
+0000000000354398	ldr	x8, [x28, #0x78]!
+000000000035439c	ldur	x8, [x8, #-0x18]
+00000000003543a0	add	x0, x28, x8
+00000000003543a4	add	x8, sp, #0x28
+00000000003543a8	bl	0x888b84 ; symbol stub for: __ZNKSt3__18ios_base6getlocEv
+00000000003543ac	add	x0, sp, #0x28
+00000000003543b0	adrp	x1, 1616 ; 0x9a4000
+00000000003543b4	ldr	x1, [x1, #0x768] ; literal pool symbol address: __ZNSt3__15ctypeIcE2idE
+00000000003543b8	bl	0x888b78 ; symbol stub for: __ZNKSt3__16locale9use_facetERNS0_2idE
+00000000003543bc	ldr	x8, [x0]
+00000000003543c0	ldr	x8, [x8, #0x38]
+00000000003543c4	mov	w1, #0xa
+00000000003543c8	blr	x8
+00000000003543cc	mov	x26, x0
+00000000003543d0	add	x0, sp, #0x28
+00000000003543d4	bl	0x889148 ; symbol stub for: __ZNSt3__16localeD1Ev
+00000000003543d8	mov	x0, x28
+00000000003543dc	mov	x1, x26
+00000000003543e0	bl	0x888efc ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE3putEc
+00000000003543e4	mov	x0, x28
+00000000003543e8	bl	0x888f08 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE5flushEv
+00000000003543ec	add	x24, x24, #0x1
+00000000003543f0	ldr	x9, [x23]
+00000000003543f4	ldr	x8, [x25]
+00000000003543f8	sub	x9, x9, x8
+00000000003543fc	asr	x9, x9, #3
+0000000000354400	mov	x10, #-0x5555555555555556
+0000000000354404	movk	x10, #0xaaab
+0000000000354408	mul	x9, x9, x10
+000000000035440c	add	x22, x22, #0x18
+0000000000354410	cmp	x9, x24
+0000000000354414	b.hi	0x354370
+0000000000354418	ldr	x0, [x19, #0x2d8]
+000000000035441c	bl	__ZNK16ScreenParameters20GetTotalWidthInBytesEv
+0000000000354420	cmp	w0, #0x1
+0000000000354424	mov	w8, #0x1
+0000000000354428	cinc	w8, w8, gt
+000000000035442c	cmp	w0, #0xc
+0000000000354430	mov	w9, #0x3
+0000000000354434	csel	w8, w9, w8, gt
+0000000000354438	cmp	w0, #0x7d
+000000000035443c	mov	w9, #0x4
+0000000000354440	csel	w8, w9, w8, gt
+0000000000354444	cmp	w0, #0x4e2
+0000000000354448	mov	w9, #0x5
+000000000035444c	csel	w8, w9, w8, gt
+0000000000354450	mov	w9, #0x30d4
+0000000000354454	cmp	w0, w9
+0000000000354458	mov	w9, #0x6
+000000000035445c	csel	w8, w9, w8, gt
+0000000000354460	mov	w9, #0xe848
+0000000000354464	movk	w9, #0x1, lsl #16
+0000000000354468	cmp	w0, w9
+000000000035446c	mov	w9, #0x7
+0000000000354470	csel	w0, w9, w8, gt
+0000000000354474	add	x8, sp, #0x28
+0000000000354478	adrp	x1, 1490 ; 0x926000
+000000000035447c	add	x1, x1, #0x6b4 ; literal pool for: "%%%dd"
+0000000000354480	bl	__ZN2cs8NumToStrEiPKc
+0000000000354484	ldp	x23, x8, [x27]
+; ... (truncated 135 instructions)
+```
+
+### `ScreenStat::Analyze_Priv()`
+
+- **符号原名**：`__ZN10ScreenStat12Analyze_PrivEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：196 行
+
+```asm
+0000000000355378	sub	sp, sp, #0x110
+000000000035537c	stp	d9, d8, [sp, #0xa0]
+0000000000355380	stp	x28, x27, [sp, #0xb0]
+0000000000355384	stp	x26, x25, [sp, #0xc0]
+0000000000355388	stp	x24, x23, [sp, #0xd0]
+000000000035538c	stp	x22, x21, [sp, #0xe0]
+0000000000355390	stp	x20, x19, [sp, #0xf0]
+0000000000355394	stp	x29, x30, [sp, #0x100]
+0000000000355398	add	x29, sp, #0x100
+000000000035539c	ldrb	w8, [x0, #0x2d0]
+00000000003553a0	cbnz	w8, 0x355628
+00000000003553a4	mov	x19, x0
+00000000003553a8	mov	x20, #0x0
+00000000003553ac	mov	w22, #0x1
+00000000003553b0	strb	w22, [x0, #0x2d0]
+00000000003553b4	fmov	d8, #1.00000000
+00000000003553b8	mov	x27, #-0x3333333333333334
+00000000003553bc	movk	x27, #0xcccd
+00000000003553c0	mov	w28, #0x28
+00000000003553c4	str	x0, [sp]
+00000000003553c8	mov	w8, #0x68
+00000000003553cc	madd	x26, x20, x8, x19
+00000000003553d0	ldr	x0, [x19, #0x2d8]
+00000000003553d4	mov	x1, x20
+00000000003553d8	bl	__ZNK16ScreenParameters15GetSegmentWidthENS_11SegmentTypeE
+00000000003553dc	mov	x24, x26
+00000000003553e0	str	w0, [x24, #0x4c]!
+00000000003553e4	mov	x21, x26
+00000000003553e8	str	xzr, [x21, #0x50]!
+00000000003553ec	mov	x23, x26
+00000000003553f0	str	xzr, [x23, #0x58]!
+00000000003553f4	bl	__ZN5ccSet10MaxSetSizeEv
+00000000003553f8	mov	x1, x0
+00000000003553fc	sub	x0, x29, #0x70
+0000000000355400	bl	__ZN22ExtendCCSetLimitAccessC1Ei
+0000000000355404	ldp	x8, x9, [x26, #0x18]!
+0000000000355408	str	xzr, [x23]
+000000000035540c	str	xzr, [x21]
+0000000000355410	cmp	x8, x9
+0000000000355414	b.eq	0x3555a8
+0000000000355418	str	x24, [sp, #0x18]
+000000000035541c	stp	xzr, xzr, [sp, #0x78]
+0000000000355420	str	xzr, [sp, #0x88]
+0000000000355424	add	x1, sp, #0x78
+0000000000355428	mov	x0, x26
+000000000035542c	bl	__Z15csCreateSortMapIN10ScreenStat11KeyAndValueENSt3__16vectorIS1_NS2_9allocatorIS1_EEEE28CompareKeyValueByBitnum_ctedEvRKT0_RNS3_IiNS4_IiEEEE
+0000000000355430	add	x24, x26, #0x44
+0000000000355434	str	w22, [x21]
+0000000000355438	ldr	x8, [x26]
+000000000035543c	ldr	w9, [x8, #0x14]
+0000000000355440	cmn	w9, #0x1
+0000000000355444	cset	w9, eq
+0000000000355448	cset	w10, ne
+000000000035544c	str	w10, [x24]
+0000000000355450	str	w9, [x23]
+0000000000355454	mov	w9, #0x4
+0000000000355458	csinc	w9, w9, wzr, eq
+000000000035545c	str	w9, [x8, #0x24]
+0000000000355460	ldr	x9, [x26, #0x8]
+0000000000355464	sub	x10, x9, x8
+0000000000355468	asr	x10, x10, #3
+000000000035546c	mul	x10, x10, x27
+0000000000355470	cmp	x10, #0x2
+0000000000355474	b.lo	0x35558c
+0000000000355478	mov	x19, #0x0
+000000000035547c	add	x22, x26, #0x3c
+0000000000355480	ldr	x10, [sp]
+0000000000355484	mov	w11, #0x68
+0000000000355488	madd	x10, x20, x11, x10
+000000000035548c	add	x11, x10, #0x60
+0000000000355490	add	x10, x10, #0x68
+0000000000355494	stp	x11, x10, [sp, #0x8]
+0000000000355498	mov	w10, #-0x1
+000000000035549c	ldr	x11, [sp, #0x78]
+00000000003554a0	add	x11, x11, x19, lsl #2
+00000000003554a4	ldpsw	x0, x1, [x11]
+00000000003554a8	smaddl	x25, w1, w28, x8
+00000000003554ac	ldr	w11, [x25, #0x14]!
+00000000003554b0	smaddl	x12, w0, w28, x8
+00000000003554b4	ldr	w12, [x12, #0x14]
+00000000003554b8	cmp	w11, w12
+00000000003554bc	b.ne	0x355518
+00000000003554c0	smaddl	x12, w1, w28, x8
+00000000003554c4	ldr	w12, [x12, #0x8]
+00000000003554c8	smaddl	x13, w0, w28, x8
+00000000003554cc	ldr	w13, [x13, #0x8]
+00000000003554d0	cmp	w12, w13
+00000000003554d4	b.eq	0x355570
+00000000003554d8	ldr	w8, [x21]
+00000000003554dc	add	w8, w8, #0x1
+00000000003554e0	str	w8, [x21]
+00000000003554e4	cmn	w11, #0x1
+00000000003554e8	b.eq	0x35553c
+00000000003554ec	ldr	w8, [x22]
+00000000003554f0	add	w8, w8, #0x1
+00000000003554f4	str	w8, [x22]
+00000000003554f8	cmp	w11, w10
+00000000003554fc	b.ne	0x35554c
+0000000000355500	ldr	x8, [sp, #0x10]
+0000000000355504	ldr	x8, [x8]
+0000000000355508	sub	x0, x8, #0x58
+000000000035550c	mov	w2, #0x1
+0000000000355510	bl	__ZN5ccSet6SetMemEib
+0000000000355514	b	0x355568
+0000000000355518	cmn	w11, #0x1
+000000000035551c	b.eq	0x355570
+0000000000355520	ldr	w11, [x24]
+0000000000355524	add	w11, w11, #0x1
+0000000000355528	str	w11, [x24]
+000000000035552c	ldr	w11, [x21]
+0000000000355530	add	w11, w11, #0x1
+0000000000355534	str	w11, [x21]
+0000000000355538	b	0x355570
+000000000035553c	ldr	w8, [x23]
+0000000000355540	add	w8, w8, #0x1
+0000000000355544	str	w8, [x23]
+0000000000355548	b	0x355568
+000000000035554c	add	x8, sp, #0x20
+0000000000355550	bl	__Z9ccMakeSetii
+0000000000355554	add	x1, sp, #0x20
+0000000000355558	ldr	x0, [sp, #0x8]
+000000000035555c	bl	__ZNSt3__16vectorI5ccSetNS_9allocatorIS1_EEE9push_backB8ue170006EOS1_
+0000000000355560	add	x0, sp, #0x20
+0000000000355564	bl	__ZN5ccSetD1Ev
+0000000000355568	ldr	w10, [x25]
+000000000035556c	ldp	x8, x9, [x26]
+0000000000355570	sub	x11, x9, x8
+0000000000355574	asr	x11, x11, #3
+0000000000355578	mul	x11, x11, x27
+000000000035557c	add	x12, x19, #0x2
+0000000000355580	add	x19, x19, #0x1
+0000000000355584	cmp	x11, x12
+0000000000355588	b.hi	0x35549c
+000000000035558c	ldr	x0, [sp, #0x78]
+0000000000355590	ldr	x24, [sp, #0x18]
+0000000000355594	cbz	x0, 0x3555a0
+0000000000355598	str	x0, [sp, #0x80]
+000000000035559c	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000003555a0	ldr	x19, [sp]
+00000000003555a4	mov	w22, #0x1
+00000000003555a8	cmp	w20, #0x4
+00000000003555ac	b.hi	0x355614
+00000000003555b0	lsl	w8, w22, w20
+00000000003555b4	mov	w9, #0x1a
+00000000003555b8	tst	w8, w9
+00000000003555bc	b.eq	0x355614
+00000000003555c0	ldr	w9, [x24]
+00000000003555c4	cbz	w9, 0x355614
+00000000003555c8	ldr	w8, [x21]
+00000000003555cc	scvtf	d0, w9
+00000000003555d0	fmov	d1, d0
+00000000003555d4	cmp	w8, #0x1
+00000000003555d8	b.lt	0x3555fc
+00000000003555dc	mov	x9, x8
+00000000003555e0	fmov	d1, d0
+00000000003555e4	fsub	d2, d0, d1
+00000000003555e8	fdiv	d2, d2, d0
+00000000003555ec	fsub	d2, d8, d2
+00000000003555f0	fsub	d1, d1, d2
+00000000003555f4	subs	w9, w9, #0x1
+00000000003555f8	b.ne	0x3555e4
+00000000003555fc	scvtf	d2, w8
+0000000000355600	fsub	d0, d1, d0
+0000000000355604	fadd	d0, d0, d2
+0000000000355608	mov	w8, #0x68
+000000000035560c	madd	x8, x20, x8, x19
+0000000000355610	str	d0, [x8, #0x78]
+0000000000355614	sub	x0, x29, #0x70
+0000000000355618	bl	__ZN22ExtendCCSetLimitAccessD1Ev
+000000000035561c	add	x20, x20, #0x1
+0000000000355620	cmp	x20, #0x5
+0000000000355624	b.ne	0x3553c8
+0000000000355628	ldp	x29, x30, [sp, #0x100]
+000000000035562c	ldp	x20, x19, [sp, #0xf0]
+0000000000355630	ldp	x22, x21, [sp, #0xe0]
+0000000000355634	ldp	x24, x23, [sp, #0xd0]
+0000000000355638	ldp	x26, x25, [sp, #0xc0]
+000000000035563c	ldp	x28, x27, [sp, #0xb0]
+0000000000355640	ldp	d9, d8, [sp, #0xa0]
+0000000000355644	add	sp, sp, #0x110
+0000000000355648	ret
+000000000035564c	b	0x355664
+0000000000355650	mov	x19, x0
+0000000000355654	add	x0, sp, #0x20
+0000000000355658	bl	__ZN5ccSetD1Ev
+000000000035565c	b	0x355668
+0000000000355660	b	0x355664
+0000000000355664	mov	x19, x0
+0000000000355668	ldr	x0, [sp, #0x78]
+000000000035566c	cbz	x0, 0x355678
+0000000000355670	str	x0, [sp, #0x80]
+0000000000355674	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000355678	sub	x0, x29, #0x70
+000000000035567c	bl	__ZN22ExtendCCSetLimitAccessD1Ev
+0000000000355680	mov	x0, x19
+0000000000355684	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ScreenStat::DescribeCauseOfBitstamp(int, bool, bool) const`
+
+- **符号原名**：`__ZNK10ScreenStat23DescribeCauseOfBitstampEibb`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：173 行
+
+```asm
+0000000000355954	sub	sp, sp, #0xd0
+0000000000355958	stp	x28, x27, [sp, #0x70]
+000000000035595c	stp	x26, x25, [sp, #0x80]
+0000000000355960	stp	x24, x23, [sp, #0x90]
+0000000000355964	stp	x22, x21, [sp, #0xa0]
+0000000000355968	stp	x20, x19, [sp, #0xb0]
+000000000035596c	stp	x29, x30, [sp, #0xc0]
+0000000000355970	add	x29, sp, #0xc0
+0000000000355974	mov	x21, x3
+0000000000355978	mov	x22, x2
+000000000035597c	mov	x20, x1
+0000000000355980	mov	x19, x8
+0000000000355984	stp	xzr, xzr, [x8]
+0000000000355988	str	xzr, [x8, #0x10]
+000000000035598c	str	x0, [sp, #0x10]
+0000000000355990	ldr	x0, [x0, #0x2d8]
+0000000000355994	bl	__ZNK16ScreenParameters17WhatIsBitsSegmentEi
+0000000000355998	mov	x8, x0
+000000000035599c	cmn	w0, #0x1
+00000000003559a0	b.eq	0x3559f4
+00000000003559a4	cbnz	w8, 0x355a04
+00000000003559a8	ldr	x8, [sp, #0x10]
+00000000003559ac	ldr	x0, [x8, #0x2d8]
+00000000003559b0	add	x21, sp, #0x50
+00000000003559b4	add	x8, sp, #0x50
+00000000003559b8	mov	x1, x20
+00000000003559bc	bl	__ZNK16ScreenParameters11DescribeBitEi
+00000000003559c0	ldrb	w8, [sp, #0x67]
+00000000003559c4	sxtb	w9, w8
+00000000003559c8	ldp	x10, x11, [sp, #0x50]
+00000000003559cc	cmp	w9, #0x0
+00000000003559d0	csel	x1, x10, x21, lt
+00000000003559d4	csel	x2, x11, x8, lt
+00000000003559d8	mov	x0, x19
+00000000003559dc	bl	0x888ce0 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKcm
+00000000003559e0	ldrsb	w8, [sp, #0x67]
+00000000003559e4	tbz	w8, #0x1f, 0x355b64
+00000000003559e8	ldr	x0, [sp, #0x50]
+00000000003559ec	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000003559f0	b	0x355b64
+00000000003559f4	mov	x23, #0x0
+00000000003559f8	mov	w8, #0x5
+00000000003559fc	str	w8, [sp, #0xc]
+0000000000355a00	b	0x355a10
+0000000000355a04	add	w9, w8, #0x1
+0000000000355a08	str	w9, [sp, #0xc]
+0000000000355a0c	sxtw	x23, w8
+0000000000355a10	mov	x28, #-0x3333333333333334
+0000000000355a14	movk	x28, #0xcccd
+0000000000355a18	ldr	x8, [sp, #0x10]
+0000000000355a1c	mov	w9, #0x68
+0000000000355a20	madd	x24, x23, x9, x8
+0000000000355a24	ldp	x9, x8, [x24, #0x18]!
+0000000000355a28	cmp	x8, x9
+0000000000355a2c	b.eq	0x355b54
+0000000000355a30	mov	x26, #0x0
+0000000000355a34	mov	x25, #0x0
+0000000000355a38	add	x27, x9, x26
+0000000000355a3c	ldr	w10, [x27, #0x14]
+0000000000355a40	ldr	w11, [x27, #0x24]
+0000000000355a44	cmp	w10, w20
+0000000000355a48	ccmp	w11, #0x2, #0x4, eq
+0000000000355a4c	b.eq	0x355b38
+0000000000355a50	ldrb	w8, [x19, #0x17]
+0000000000355a54	sxtb	w9, w8
+0000000000355a58	ldr	x10, [x19, #0x8]
+0000000000355a5c	cmp	w9, #0x0
+0000000000355a60	csel	x8, x10, x8, lt
+0000000000355a64	cbz	x8, 0x355a78
+0000000000355a68	mov	x0, x19
+0000000000355a6c	adrp	x1, 1472 ; 0x915000
+0000000000355a70	add	x1, x1, #0x8d3 ; literal pool for: ", "
+0000000000355a74	bl	0x888cd4 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKc
+0000000000355a78	add	x8, sp, #0x18
+0000000000355a7c	mov	x0, x27
+0000000000355a80	mov	x1, x22
+0000000000355a84	mov	x2, x21
+0000000000355a88	bl	__ZNK10ScreenStat11KeyAndValue18DescribeProvenanceEbb
+0000000000355a8c	add	x0, sp, #0x18
+0000000000355a90	mov	x1, #0x0
+0000000000355a94	adrp	x2, 1474 ; 0x917000
+0000000000355a98	add	x2, x2, #0x84f ; literal pool for: "["
+0000000000355a9c	bl	0x888d28 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertEmPKc
+0000000000355aa0	ldr	q0, [x0]
+0000000000355aa4	ldr	x8, [x0, #0x10]
+0000000000355aa8	str	x8, [sp, #0x40]
+0000000000355aac	str	q0, [sp, #0x30]
+0000000000355ab0	stp	xzr, xzr, [x0, #0x8]
+0000000000355ab4	str	xzr, [x0]
+0000000000355ab8	add	x0, sp, #0x30
+0000000000355abc	adrp	x1, 1474 ; 0x917000
+0000000000355ac0	add	x1, x1, #0x857 ; literal pool for: "]"
+0000000000355ac4	bl	0x888cd4 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKc
+0000000000355ac8	ldr	q0, [x0]
+0000000000355acc	ldr	x8, [x0, #0x10]
+0000000000355ad0	str	x8, [sp, #0x60]
+0000000000355ad4	str	q0, [sp, #0x50]
+0000000000355ad8	stp	xzr, xzr, [x0, #0x8]
+0000000000355adc	str	xzr, [x0]
+0000000000355ae0	ldrb	w8, [sp, #0x67]
+0000000000355ae4	sxtb	w9, w8
+0000000000355ae8	ldp	x10, x11, [sp, #0x50]
+0000000000355aec	cmp	w9, #0x0
+0000000000355af0	add	x9, sp, #0x50
+0000000000355af4	csel	x1, x10, x9, lt
+0000000000355af8	csel	x2, x11, x8, lt
+0000000000355afc	mov	x0, x19
+0000000000355b00	bl	0x888ce0 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKcm
+0000000000355b04	ldrsb	w8, [sp, #0x67]
+0000000000355b08	tbz	w8, #0x1f, 0x355b14
+0000000000355b0c	ldr	x0, [sp, #0x50]
+0000000000355b10	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000355b14	ldrsb	w8, [sp, #0x47]
+0000000000355b18	tbz	w8, #0x1f, 0x355b24
+0000000000355b1c	ldr	x0, [sp, #0x30]
+0000000000355b20	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000355b24	ldrsb	w8, [sp, #0x2f]
+0000000000355b28	tbz	w8, #0x1f, 0x355b34
+0000000000355b2c	ldr	x0, [sp, #0x18]
+0000000000355b30	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000355b34	ldp	x9, x8, [x24]
+0000000000355b38	add	x25, x25, #0x1
+0000000000355b3c	sub	x10, x8, x9
+0000000000355b40	asr	x10, x10, #3
+0000000000355b44	mul	x10, x10, x28
+0000000000355b48	add	x26, x26, #0x28
+0000000000355b4c	cmp	x10, x25
+0000000000355b50	b.hi	0x355a38
+0000000000355b54	add	x23, x23, #0x1
+0000000000355b58	ldr	w8, [sp, #0xc]
+0000000000355b5c	cmp	w8, w23
+0000000000355b60	b.ne	0x355a18
+0000000000355b64	ldp	x29, x30, [sp, #0xc0]
+0000000000355b68	ldp	x20, x19, [sp, #0xb0]
+0000000000355b6c	ldp	x22, x21, [sp, #0xa0]
+0000000000355b70	ldp	x24, x23, [sp, #0x90]
+0000000000355b74	ldp	x26, x25, [sp, #0x80]
+0000000000355b78	ldp	x28, x27, [sp, #0x70]
+0000000000355b7c	add	sp, sp, #0xd0
+0000000000355b80	ret
+0000000000355b84	mov	x20, x0
+0000000000355b88	ldrsb	w8, [sp, #0x67]
+0000000000355b8c	tbz	w8, #0x1f, 0x355bf0
+0000000000355b90	ldr	x0, [sp, #0x50]
+0000000000355b94	b	0x355be4
+0000000000355b98	b	0x355bec
+0000000000355b9c	b	0x355bec
+0000000000355ba0	b	0x355bec
+0000000000355ba4	mov	x20, x0
+0000000000355ba8	ldrsb	w8, [sp, #0x67]
+0000000000355bac	tbz	w8, #0x1f, 0x355bc0
+0000000000355bb0	ldr	x0, [sp, #0x50]
+0000000000355bb4	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000355bb8	b	0x355bc0
+0000000000355bbc	mov	x20, x0
+0000000000355bc0	ldrsb	w8, [sp, #0x47]
+0000000000355bc4	tbz	w8, #0x1f, 0x355bd8
+0000000000355bc8	ldr	x0, [sp, #0x30]
+0000000000355bcc	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000355bd0	b	0x355bd8
+0000000000355bd4	mov	x20, x0
+0000000000355bd8	ldrsb	w8, [sp, #0x2f]
+0000000000355bdc	tbz	w8, #0x1f, 0x355bf0
+0000000000355be0	ldr	x0, [sp, #0x18]
+0000000000355be4	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000355be8	b	0x355bf0
+0000000000355bec	mov	x20, x0
+0000000000355bf0	ldrsb	w8, [x19, #0x17]
+0000000000355bf4	tbz	w8, #0x1f, 0x355c00
+0000000000355bf8	ldr	x0, [x19]
+0000000000355bfc	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000355c00	mov	x0, x20
+0000000000355c04	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ScreenStat::ScreenStat(ScreenStat const&)`
+
+- **符号原名**：`__ZN10ScreenStatC2ERKS_`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：113 行
+
+```asm
+00000000003567f8	sub	sp, sp, #0x60
+00000000003567fc	stp	x26, x25, [sp, #0x10]
+0000000000356800	stp	x24, x23, [sp, #0x20]
+0000000000356804	stp	x22, x21, [sp, #0x30]
+0000000000356808	stp	x20, x19, [sp, #0x40]
+000000000035680c	stp	x29, x30, [sp, #0x50]
+0000000000356810	add	x29, sp, #0x50
+0000000000356814	mov	x20, x1
+0000000000356818	mov	x19, x0
+000000000035681c	bl	__ZN8ccObjectC2ERKS_
+0000000000356820	mov	x22, #0x0
+0000000000356824	adrp	x8, 1648 ; 0x9c6000
+0000000000356828	add	x8, x8, #0x898
+000000000035682c	add	x8, x8, #0x10
+0000000000356830	str	x8, [x0]
+0000000000356834	mov	x23, #-0x3333333333333334
+0000000000356838	movk	x23, #0xcccd
+000000000035683c	mov	x24, #-0x5555555555555556
+0000000000356840	movk	x24, #0xaaab
+0000000000356844	mov	x25, #0x8ba3
+0000000000356848	movk	x25, #0xba2e, lsl #16
+000000000035684c	movk	x25, #0xa2e8, lsl #32
+0000000000356850	movk	x25, #0x2e8b, lsl #48
+0000000000356854	add	x21, x19, x22
+0000000000356858	add	x26, x20, x22
+000000000035685c	mov	x0, x21
+0000000000356860	str	xzr, [x0, #0x18]!
+0000000000356864	stp	xzr, xzr, [x0, #0x8]
+0000000000356868	ldp	x1, x2, [x26, #0x18]
+000000000035686c	sub	x8, x2, x1
+0000000000356870	asr	x8, x8, #3
+0000000000356874	mul	x3, x8, x23
+0000000000356878	bl	__ZNSt3__16vectorIN10ScreenStat11KeyAndValueENS_9allocatorIS2_EEE16__init_with_sizeB8ue170006IPS2_S7_EEvT_T0_m
+000000000035687c	str	xzr, [x21, #0x30]!
+0000000000356880	stp	xzr, xzr, [x21, #0x8]
+0000000000356884	ldp	x1, x2, [x26, #0x30]
+0000000000356888	sub	x8, x2, x1
+000000000035688c	asr	x8, x8, #3
+0000000000356890	mul	x3, x8, x24
+0000000000356894	mov	x0, x21
+0000000000356898	bl	__ZNSt3__16vectorINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS4_IS6_EEE16__init_with_sizeB8ue170006IPS6_SA_EEvT_T0_m
+000000000035689c	add	x21, x19, x22
+00000000003568a0	add	x26, x20, x22
+00000000003568a4	ldur	q0, [x26, #0x48]
+00000000003568a8	ldr	x8, [x26, #0x58]
+00000000003568ac	mov	x0, x21
+00000000003568b0	str	xzr, [x0, #0x60]!
+00000000003568b4	stur	x8, [x0, #-0x8]
+00000000003568b8	stur	q0, [x0, #-0x18]
+00000000003568bc	stp	xzr, xzr, [x0, #0x8]
+00000000003568c0	ldp	x1, x2, [x26, #0x60]
+00000000003568c4	sub	x8, x2, x1
+00000000003568c8	asr	x8, x8, #3
+00000000003568cc	mul	x3, x8, x25
+00000000003568d0	bl	__ZNSt3__16vectorI5ccSetNS_9allocatorIS1_EEE16__init_with_sizeB8ue170006IPS1_S6_EEvT_T0_m
+00000000003568d4	ldr	d0, [x26, #0x78]
+00000000003568d8	str	d0, [x21, #0x78]
+00000000003568dc	add	x22, x22, #0x68
+00000000003568e0	cmp	x22, #0x208
+00000000003568e4	b.ne	0x356854
+00000000003568e8	ldp	q0, q1, [x20, #0x220]
+00000000003568ec	stp	q0, q1, [x19, #0x220]
+00000000003568f0	ldp	q0, q1, [x20, #0x240]
+00000000003568f4	ldr	q2, [x20, #0x260]
+00000000003568f8	ldr	w8, [x20, #0x270]
+00000000003568fc	str	w8, [x19, #0x270]
+0000000000356900	stp	q1, q2, [x19, #0x250]
+0000000000356904	str	q0, [x19, #0x240]
+0000000000356908	add	x0, x19, #0x278
+000000000035690c	add	x1, x20, #0x278
+0000000000356910	bl	__ZN5ccSetC1ERKS_
+0000000000356914	ldr	q0, [x20, #0x2d0]
+0000000000356918	str	q0, [x19, #0x2d0]
+000000000035691c	mov	x0, x19
+0000000000356920	ldp	x29, x30, [sp, #0x50]
+0000000000356924	ldp	x20, x19, [sp, #0x40]
+0000000000356928	ldp	x22, x21, [sp, #0x30]
+000000000035692c	ldp	x24, x23, [sp, #0x20]
+0000000000356930	ldp	x26, x25, [sp, #0x10]
+0000000000356934	add	sp, sp, #0x60
+0000000000356938	ret
+000000000035693c	mov	x20, x0
+0000000000356940	mov	w21, #0x1b8
+0000000000356944	add	x0, x19, x21
+0000000000356948	bl	__ZN10ScreenStat7SegmentD1Ev
+000000000035694c	sub	x21, x21, #0x68
+0000000000356950	cmn	x21, #0x50
+0000000000356954	b.ne	0x356944
+0000000000356958	b	0x3569ac
+000000000035695c	mov	x20, x0
+0000000000356960	add	x8, x21, #0x30
+0000000000356964	str	x8, [sp, #0x8]
+0000000000356968	add	x0, sp, #0x8
+000000000035696c	bl	__ZNSt3__16vectorINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS4_IS6_EEE16__destroy_vectorclB8ue170006Ev
+0000000000356970	b	0x356978
+0000000000356974	mov	x20, x0
+0000000000356978	add	x8, x19, x22
+000000000035697c	add	x8, x8, #0x18
+0000000000356980	str	x8, [sp, #0x8]
+0000000000356984	add	x0, sp, #0x8
+0000000000356988	bl	__ZNSt3__16vectorIN10ScreenStat11KeyAndValueENS_9allocatorIS2_EEE16__destroy_vectorclB8ue170006Ev
+000000000035698c	b	0x356994
+0000000000356990	mov	x20, x0
+0000000000356994	cbz	x22, 0x3569ac
+0000000000356998	sub	x21, x19, #0x50
+000000000035699c	add	x0, x21, x22
+00000000003569a0	bl	__ZN10ScreenStat7SegmentD1Ev
+00000000003569a4	subs	x22, x22, #0x68
+00000000003569a8	b.ne	0x35699c
+00000000003569ac	mov	x0, x19
+00000000003569b0	bl	__ZN8ccObjectD2Ev
+00000000003569b4	mov	x0, x20
+00000000003569b8	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ScreenStat::ReportStamp(ScreenStat::KeyAndValue&)`
+
+- **符号原名**：`__ZN10ScreenStat11ReportStampERNS_11KeyAndValueE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：97 行
+
+```asm
+0000000000351db0	stp	x22, x21, [sp, #-0x30]!
+0000000000351db4	stp	x20, x19, [sp, #0x10]
+0000000000351db8	stp	x29, x30, [sp, #0x20]
+0000000000351dbc	add	x29, sp, #0x20
+0000000000351dc0	ldrsw	x9, [x1]
+0000000000351dc4	mov	w8, #0x68
+0000000000351dc8	smaddl	x21, w9, w8, x0
+0000000000351dcc	ldp	x8, x11, [x21, #0x18]!
+0000000000351dd0	sub	x10, x11, x8
+0000000000351dd4	asr	x10, x10, #3
+0000000000351dd8	mov	x12, #-0x3333333333333334
+0000000000351ddc	movk	x12, #0xcccd
+0000000000351de0	mul	x10, x10, x12
+0000000000351de4	mov	w12, #0x9681
+0000000000351de8	movk	w12, #0x98, lsl #16
+0000000000351dec	cmp	x10, x12
+0000000000351df0	b.hs	0x351ef0
+0000000000351df4	mov	x20, x1
+0000000000351df8	mov	x19, x0
+0000000000351dfc	ldr	w1, [x1, #0x14]
+0000000000351e00	ldr	x12, [x0, #0x268]
+0000000000351e04	add	x12, x12, #0x1
+0000000000351e08	str	x12, [x0, #0x268]
+0000000000351e0c	mov	w12, #0x68
+0000000000351e10	smaddl	x12, w9, w12, x0
+0000000000351e14	ldr	w13, [x12, #0x48]
+0000000000351e18	add	w13, w13, #0x1
+0000000000351e1c	str	w13, [x12, #0x48]
+0000000000351e20	cmn	w1, #0x1
+0000000000351e24	b.eq	0x351e74
+0000000000351e28	mov	w11, #0x1
+0000000000351e2c	str	w11, [x20, #0x24]
+0000000000351e30	cbz	w10, 0x351eb8
+0000000000351e34	ldr	w11, [x20, #0x8]
+0000000000351e38	mov	w12, #0x3
+0000000000351e3c	ldr	w13, [x8]
+0000000000351e40	cmp	w13, w9
+0000000000351e44	b.ne	0x351e64
+0000000000351e48	ldr	w13, [x8, #0x8]
+0000000000351e4c	cmp	w13, w11
+0000000000351e50	b.eq	0x351eb0
+0000000000351e54	ldr	w13, [x8, #0x14]
+0000000000351e58	cmp	w13, w1
+0000000000351e5c	b.ne	0x351e64
+0000000000351e60	str	w12, [x20, #0x24]
+0000000000351e64	add	x8, x8, #0x28
+0000000000351e68	subs	x10, x10, #0x1
+0000000000351e6c	b.ne	0x351e3c
+0000000000351e70	b	0x351eb8
+0000000000351e74	mov	w9, #0x4
+0000000000351e78	str	w9, [x20, #0x24]
+0000000000351e7c	cmp	x11, x8
+0000000000351e80	b.eq	0x351ec4
+0000000000351e84	ldr	w9, [x20, #0x8]
+0000000000351e88	cmp	x10, #0x1
+0000000000351e8c	csinc	x10, x10, xzr, hi
+0000000000351e90	add	x8, x8, #0x8
+0000000000351e94	ldr	w11, [x8]
+0000000000351e98	cmp	w11, w9
+0000000000351e9c	b.eq	0x351ee4
+0000000000351ea0	add	x8, x8, #0x28
+0000000000351ea4	subs	x10, x10, #0x1
+0000000000351ea8	b.ne	0x351e94
+0000000000351eac	b	0x351ec4
+0000000000351eb0	mov	w8, #0x2
+0000000000351eb4	str	w8, [x20, #0x24]
+0000000000351eb8	add	x0, x19, #0x278
+0000000000351ebc	mov	w2, #0x1
+0000000000351ec0	bl	__ZN5ccSet6SetMemEib
+0000000000351ec4	mov	x0, x21
+0000000000351ec8	mov	x1, x20
+0000000000351ecc	bl	__ZNSt3__16vectorIN10ScreenStat11KeyAndValueENS_9allocatorIS2_EEE9push_backB8ue170006ERKS2_
+0000000000351ed0	strb	wzr, [x19, #0x2d0]
+0000000000351ed4	ldp	x29, x30, [sp, #0x20]
+0000000000351ed8	ldp	x20, x19, [sp, #0x10]
+0000000000351edc	ldp	x22, x21, [sp], #0x30
+0000000000351ee0	ret
+0000000000351ee4	mov	w8, #0x2
+0000000000351ee8	str	w8, [x20, #0x24]
+0000000000351eec	b	0x351ec4
+0000000000351ef0	mov	w0, #0x10
+0000000000351ef4	bl	0x8892b0 ; symbol stub for: ___cxa_allocate_exception
+0000000000351ef8	mov	x19, x0
+0000000000351efc	adrp	x1, 1493 ; 0x926000
+0000000000351f00	add	x1, x1, #0x2e5 ; literal pool for: "Memory overflow in screens"
+0000000000351f04	bl	0x888c2c ; symbol stub for: __ZNSt13runtime_errorC1EPKc
+0000000000351f08	adrp	x1, 1619 ; 0x9a4000
+0000000000351f0c	ldr	x1, [x1, #0x9c8] ; literal pool symbol address: __ZTISt13runtime_error
+0000000000351f10	adrp	x2, 1619 ; 0x9a4000
+0000000000351f14	ldr	x2, [x2, #0x460] ; literal pool symbol address: __ZNSt13runtime_errorD1Ev
+0000000000351f18	mov	x0, x19
+0000000000351f1c	bl	0x889334 ; symbol stub for: ___cxa_throw
+0000000000351f20	mov	x20, x0
+0000000000351f24	mov	x0, x19
+0000000000351f28	bl	0x8892ec ; symbol stub for: ___cxa_free_exception
+0000000000351f2c	mov	x0, x20
+0000000000351f30	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ScreenStat::DumpBitscreenDiffs(char const*, ccSet const&, ccSet const&) const`
+
+- **符号原名**：`__ZNK10ScreenStat18DumpBitscreenDiffsEPKcRK5ccSetS4_`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：89 行
+
+```asm
+00000000003557f0	sub	sp, sp, #0xe0
+00000000003557f4	stp	x26, x25, [sp, #0x90]
+00000000003557f8	stp	x24, x23, [sp, #0xa0]
+00000000003557fc	stp	x22, x21, [sp, #0xb0]
+0000000000355800	stp	x20, x19, [sp, #0xc0]
+0000000000355804	stp	x29, x30, [sp, #0xd0]
+0000000000355808	add	x29, sp, #0xd0
+000000000035580c	mov	x19, x1
+0000000000355810	mov	x20, x0
+0000000000355814	add	x8, sp, #0x38
+0000000000355818	mov	x0, x2
+000000000035581c	mov	x1, x3
+0000000000355820	bl	__ZNK5ccSetmiERKS_
+0000000000355824	ldr	w0, [sp, #0x8c]
+0000000000355828	tbz	w0, #0x1f, 0x355838
+000000000035582c	add	x0, sp, #0x38
+0000000000355830	bl	__ZNK5ccSet14CountTotalBitsEv
+0000000000355834	str	w0, [sp, #0x8c]
+0000000000355838	cmp	w0, #0xb
+000000000035583c	b.lt	0x355860
+0000000000355840	str	x19, [sp]
+0000000000355844	adrp	x0, 1696 ; 0x9f5000
+0000000000355848	add	x0, x0, #0x968
+000000000035584c	adrp	x1, 1489 ; 0x926000
+0000000000355850	add	x1, x1, #0x2b6 ; literal pool for: "%s (more than 10). Bits are:"
+0000000000355854	bl	__ZN8ccOutput6FormatEPKcz
+0000000000355858	add	x0, sp, #0x38
+000000000035585c	bl	__ZNK5ccSet4DumpEv
+0000000000355860	add	x0, sp, #0x38
+0000000000355864	mov	w1, #-0x1
+0000000000355868	bl	__ZNK5ccSet7NextMemEi
+000000000035586c	mov	x21, x0
+0000000000355870	mov	w24, #0xc
+0000000000355874	add	x25, sp, #0x20
+0000000000355878	adrp	x22, 1696 ; 0x9f5000
+000000000035587c	add	x22, x22, #0x968
+0000000000355880	adrp	x23, 1489 ; 0x926000
+0000000000355884	add	x23, x23, #0x2d3 ; literal pool for: "%s %3d: %s\n"
+0000000000355888	cmn	w21, #0x1
+000000000035588c	b.eq	0x3558f8
+0000000000355890	add	x8, sp, #0x20
+0000000000355894	mov	x0, x20
+0000000000355898	mov	x1, x21
+000000000035589c	mov	w2, #0x0
+00000000003558a0	mov	w3, #0x1
+00000000003558a4	bl	__ZNK10ScreenStat23DescribeCauseOfBitstampEibb
+00000000003558a8	ldrsb	w8, [sp, #0x37]
+00000000003558ac	ldr	x9, [sp, #0x20]
+00000000003558b0	cmp	w8, #0x0
+00000000003558b4	csel	x8, x9, x25, lt
+00000000003558b8	stp	x21, x8, [sp, #0x8]
+00000000003558bc	str	x19, [sp]
+00000000003558c0	mov	x0, x22
+00000000003558c4	mov	x1, x23
+00000000003558c8	bl	__ZN8ccOutput6FormatEPKcz
+00000000003558cc	ldrsb	w8, [sp, #0x37]
+00000000003558d0	tbz	w8, #0x1f, 0x3558dc
+00000000003558d4	ldr	x0, [sp, #0x20]
+00000000003558d8	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000003558dc	subs	w24, w24, #0x1
+00000000003558e0	b.eq	0x3558f8
+00000000003558e4	add	x0, sp, #0x38
+00000000003558e8	mov	x1, x21
+00000000003558ec	bl	__ZNK5ccSet7NextMemEi
+00000000003558f0	mov	x21, x0
+00000000003558f4	b	0x355888
+00000000003558f8	add	x0, sp, #0x38
+00000000003558fc	bl	__ZN5ccSetD1Ev
+0000000000355900	ldp	x29, x30, [sp, #0xd0]
+0000000000355904	ldp	x20, x19, [sp, #0xc0]
+0000000000355908	ldp	x22, x21, [sp, #0xb0]
+000000000035590c	ldp	x24, x23, [sp, #0xa0]
+0000000000355910	ldp	x26, x25, [sp, #0x90]
+0000000000355914	add	sp, sp, #0xe0
+0000000000355918	ret
+000000000035591c	b	0x355940
+0000000000355920	b	0x355940
+0000000000355924	b	0x355940
+0000000000355928	mov	x19, x0
+000000000035592c	ldrsb	w8, [sp, #0x37]
+0000000000355930	tbz	w8, #0x1f, 0x355944
+0000000000355934	ldr	x0, [sp, #0x20]
+0000000000355938	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000035593c	b	0x355944
+0000000000355940	mov	x19, x0
+0000000000355944	add	x0, sp, #0x38
+0000000000355948	bl	__ZN5ccSetD1Ev
+000000000035594c	mov	x0, x19
+0000000000355950	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ScreenStat::KeyAndValue::DescribeProvenance(bool, bool) const`
+
+- **符号原名**：`__ZNK10ScreenStat11KeyAndValue18DescribeProvenanceEbb`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：66 行
+
+```asm
+0000000000355c08	stp	x20, x19, [sp, #-0x20]!
+0000000000355c0c	stp	x29, x30, [sp, #0x10]
+0000000000355c10	add	x29, sp, #0x10
+0000000000355c14	mov	x9, x0
+0000000000355c18	mov	x19, x8
+0000000000355c1c	ldr	x0, [x0, #0x18]
+0000000000355c20	cbz	x0, 0x355c60
+0000000000355c24	ldrsb	w10, [x0, #0x17]
+0000000000355c28	and	x8, x10, #0xff
+0000000000355c2c	tbnz	w10, #0x1f, 0x355c58
+0000000000355c30	mov	x10, x8
+0000000000355c34	cbz	x10, 0x355c60
+0000000000355c38	tbz	w1, #0x0, 0x355c78
+0000000000355c3c	tbz	w2, #0x0, 0x355c8c
+0000000000355c40	tbnz	w8, #0x7, 0x355ca4
+0000000000355c44	ldr	q0, [x0]
+0000000000355c48	ldr	x8, [x0, #0x10]
+0000000000355c4c	str	x8, [x19, #0x10]
+0000000000355c50	str	q0, [x19]
+0000000000355c54	b	0x355cb0
+0000000000355c58	ldr	x10, [x0, #0x8]
+0000000000355c5c	cbnz	x10, 0x355c38
+0000000000355c60	ldr	w0, [x9, #0x8]
+0000000000355c64	mov	x8, x19
+0000000000355c68	mov	x1, #0x0
+0000000000355c6c	ldp	x29, x30, [sp, #0x10]
+0000000000355c70	ldp	x20, x19, [sp], #0x20
+0000000000355c74	b	__ZN2cs8NumToStrEjPKc
+0000000000355c78	mov	x8, x19
+0000000000355c7c	mov	w1, #0x1
+0000000000355c80	ldp	x29, x30, [sp, #0x10]
+0000000000355c84	ldp	x20, x19, [sp], #0x20
+0000000000355c88	b	__ZN34FragmentEnvironmentScreenGenerator16SimplifyFeStringERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEb
+0000000000355c8c	tbnz	w8, #0x7, 0x355ce0
+0000000000355c90	ldr	q0, [x0]
+0000000000355c94	ldr	x8, [x0, #0x10]
+0000000000355c98	str	x8, [x19, #0x10]
+0000000000355c9c	str	q0, [x19]
+0000000000355ca0	b	0x355cd4
+0000000000355ca4	ldp	x1, x2, [x0]
+0000000000355ca8	mov	x0, x19
+0000000000355cac	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE25__init_copy_ctor_externalEPKcm
+0000000000355cb0	mov	x0, x19
+0000000000355cb4	mov	w1, #0x20
+0000000000355cb8	bl	__ZN2cs21str_removeExtraSpacesERNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEc
+0000000000355cbc	mov	x0, x19
+0000000000355cc0	mov	x1, #0x0
+0000000000355cc4	bl	__ZN2cs12str_trimLeftERNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEPKc
+0000000000355cc8	mov	x0, x19
+0000000000355ccc	mov	x1, #0x0
+0000000000355cd0	bl	__ZN2cs13str_trimRightERNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEPKc
+0000000000355cd4	ldp	x29, x30, [sp, #0x10]
+0000000000355cd8	ldp	x20, x19, [sp], #0x20
+0000000000355cdc	ret
+0000000000355ce0	ldp	x1, x2, [x0]
+0000000000355ce4	mov	x0, x19
+0000000000355ce8	ldp	x29, x30, [sp, #0x10]
+0000000000355cec	ldp	x20, x19, [sp], #0x20
+0000000000355cf0	b	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE25__init_copy_ctor_externalEPKcm
+0000000000355cf4	mov	x20, x0
+0000000000355cf8	ldrsb	w8, [x19, #0x17]
+0000000000355cfc	tbz	w8, #0x1f, 0x355d08
+0000000000355d00	ldr	x0, [x19]
+0000000000355d04	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000355d08	mov	x0, x20
+0000000000355d0c	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ScreenStat::ScreenStat(ScreenParameters const&, bool, bool)`
+
+- **符号原名**：`__ZN10ScreenStatC2ERK16ScreenParametersbb`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：42 行
+
+```asm
+00000000003550d0	stp	x22, x21, [sp, #-0x30]!
+00000000003550d4	stp	x20, x19, [sp, #0x10]
+00000000003550d8	stp	x29, x30, [sp, #0x20]
+00000000003550dc	add	x29, sp, #0x20
+00000000003550e0	mov	x22, x3
+00000000003550e4	mov	x21, x2
+00000000003550e8	mov	x20, x1
+00000000003550ec	mov	x19, x0
+00000000003550f0	bl	__ZN8ccObjectC2Ev
+00000000003550f4	adrp	x8, 1649 ; 0x9c6000
+00000000003550f8	add	x8, x8, #0x898
+00000000003550fc	add	x8, x8, #0x10
+0000000000355100	str	x8, [x0], #0x18
+0000000000355104	mov	w1, #0x208
+0000000000355108	bl	0x889454 ; symbol stub for: _bzero
+000000000035510c	mov	x0, x20
+0000000000355110	bl	__ZNK16ScreenParameters20GetTotalWidthInBytesEv
+0000000000355114	add	x8, x19, #0x278
+0000000000355118	lsl	w1, w0, #3
+000000000035511c	mov	x0, x8
+0000000000355120	bl	__ZN5ccSetC1Ei
+0000000000355124	strb	w22, [x19, #0x2d1]
+0000000000355128	strb	w21, [x19, #0x2d2]
+000000000035512c	str	x20, [x19, #0x2d8]
+0000000000355130	mov	x0, x19
+0000000000355134	bl	__ZN10ScreenStat10ClearStatsEv
+0000000000355138	mov	x0, x19
+000000000035513c	ldp	x29, x30, [sp, #0x20]
+0000000000355140	ldp	x20, x19, [sp, #0x10]
+0000000000355144	ldp	x22, x21, [sp], #0x30
+0000000000355148	ret
+000000000035514c	mov	x20, x0
+0000000000355150	mov	w21, #0x1b8
+0000000000355154	add	x0, x19, x21
+0000000000355158	bl	__ZN10ScreenStat7SegmentD1Ev
+000000000035515c	sub	x21, x21, #0x68
+0000000000355160	cmn	x21, #0x50
+0000000000355164	b.ne	0x355154
+0000000000355168	mov	x0, x19
+000000000035516c	bl	__ZN8ccObjectD2Ev
+0000000000355170	mov	x0, x20
+0000000000355174	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ScreenStat::KeyAndValue::operator=(ScreenStat::KeyAndValue const&)`
+
+- **符号原名**：`__ZN10ScreenStat11KeyAndValueaSERKS0_`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：40 行
+
+```asm
+00000000003552d8	stp	x22, x21, [sp, #-0x30]!
+00000000003552dc	stp	x20, x19, [sp, #0x10]
+00000000003552e0	stp	x29, x30, [sp, #0x20]
+00000000003552e4	add	x29, sp, #0x20
+00000000003552e8	mov	x20, x1
+00000000003552ec	mov	x19, x0
+00000000003552f0	ldr	q0, [x1]
+00000000003552f4	str	q0, [x0]
+00000000003552f8	ldr	d0, [x1, #0x10]
+00000000003552fc	str	d0, [x0, #0x10]
+0000000000355300	ldr	x22, [x1, #0x18]
+0000000000355304	cbz	x22, 0x355330
+0000000000355308	mov	w0, #0x18
+000000000035530c	bl	0x889298 ; symbol stub for: __Znwm
+0000000000355310	mov	x21, x0
+0000000000355314	ldrsb	w8, [x22, #0x17]
+0000000000355318	tbnz	w8, #0x1f, 0x355338
+000000000035531c	ldr	q0, [x22]
+0000000000355320	ldr	x8, [x22, #0x10]
+0000000000355324	str	x8, [x21, #0x10]
+0000000000355328	str	q0, [x21]
+000000000035532c	b	0x355344
+0000000000355330	mov	x21, #0x0
+0000000000355334	b	0x355344
+0000000000355338	ldp	x1, x2, [x22]
+000000000035533c	mov	x0, x21
+0000000000355340	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE25__init_copy_ctor_externalEPKcm
+0000000000355344	str	x21, [x19, #0x18]
+0000000000355348	ldr	d0, [x20, #0x20]
+000000000035534c	str	d0, [x19, #0x20]
+0000000000355350	mov	x0, x19
+0000000000355354	ldp	x29, x30, [sp, #0x20]
+0000000000355358	ldp	x20, x19, [sp, #0x10]
+000000000035535c	ldp	x22, x21, [sp], #0x30
+0000000000355360	ret
+0000000000355364	mov	x19, x0
+0000000000355368	mov	x0, x21
+000000000035536c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000355370	mov	x0, x19
+0000000000355374	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ScreenStat::FormatFeText(ScreenParameters::SegmentType, int) const`
+
+- **符号原名**：`__ZNK10ScreenStat12FormatFeTextEN16ScreenParameters11SegmentTypeEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：36 行
+
+```asm
+0000000000355d78	stp	x20, x19, [sp, #-0x20]!
+0000000000355d7c	stp	x29, x30, [sp, #0x10]
+0000000000355d80	add	x29, sp, #0x10
+0000000000355d84	mov	x19, x8
+0000000000355d88	mov	w8, #0x68
+0000000000355d8c	smaddl	x8, w1, w8, x0
+0000000000355d90	ldr	x8, [x8, #0x18]
+0000000000355d94	mov	w9, #0x28
+0000000000355d98	smaddl	x20, w2, w9, x8
+0000000000355d9c	ldr	w0, [x20, #0x8]
+0000000000355da0	adrp	x1, 1489 ; 0x926000
+0000000000355da4	add	x1, x1, #0x2df ; literal pool for: "%10lu"
+0000000000355da8	mov	x8, x19
+0000000000355dac	bl	__ZN2cs8NumToStrEjPKc
+0000000000355db0	ldr	w8, [x20, #0x24]
+0000000000355db4	lsl	x9, x8, #3
+0000000000355db8	mov	x10, #0x2020
+0000000000355dbc	movk	x10, #0x2a2e, lsl #16
+0000000000355dc0	movk	x10, #0x69, lsl #32
+0000000000355dc4	lsr	x9, x10, x9
+0000000000355dc8	cmp	x8, #0x5
+0000000000355dcc	mov	w8, #0x20
+0000000000355dd0	csel	w8, w9, w8, lo
+0000000000355dd4	sxtb	w1, w8
+0000000000355dd8	mov	x0, x19
+0000000000355ddc	bl	0x888d94 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE9push_backEc
+0000000000355de0	ldp	x29, x30, [sp, #0x10]
+0000000000355de4	ldp	x20, x19, [sp], #0x20
+0000000000355de8	ret
+0000000000355dec	mov	x20, x0
+0000000000355df0	ldrsb	w8, [x19, #0x17]
+0000000000355df4	tbz	w8, #0x1f, 0x355e00
+0000000000355df8	ldr	x0, [x19]
+0000000000355dfc	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000355e00	mov	x0, x20
+0000000000355e04	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ScreenStat::~ScreenStat()`
+
+- **符号原名**：`__ZN10ScreenStatD0Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：36 行
+
+```asm
+0000000000356768	sub	sp, sp, #0x40
+000000000035676c	stp	x22, x21, [sp, #0x10]
+0000000000356770	stp	x20, x19, [sp, #0x20]
+0000000000356774	stp	x29, x30, [sp, #0x30]
+0000000000356778	add	x29, sp, #0x30
+000000000035677c	mov	x19, x0
+0000000000356780	adrp	x8, 1648 ; 0x9c6000
+0000000000356784	add	x8, x8, #0x898
+0000000000356788	add	x8, x8, #0x10
+000000000035678c	str	x8, [x0]
+0000000000356790	add	x0, x0, #0x278
+0000000000356794	bl	__ZN5ccSetD1Ev
+0000000000356798	mov	w20, #0x208
+000000000035679c	add	x21, x19, x20
+00000000003567a0	sub	x22, x21, #0x50
+00000000003567a4	sub	x8, x21, #0x8
+00000000003567a8	str	x8, [sp, #0x8]
+00000000003567ac	add	x0, sp, #0x8
+00000000003567b0	bl	__ZNSt3__16vectorI5ccSetNS_9allocatorIS1_EEE16__destroy_vectorclB8ue170006Ev
+00000000003567b4	sub	x8, x21, #0x38
+00000000003567b8	str	x8, [sp, #0x8]
+00000000003567bc	add	x0, sp, #0x8
+00000000003567c0	bl	__ZNSt3__16vectorINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS4_IS6_EEE16__destroy_vectorclB8ue170006Ev
+00000000003567c4	str	x22, [sp, #0x8]
+00000000003567c8	add	x0, sp, #0x8
+00000000003567cc	bl	__ZNSt3__16vectorIN10ScreenStat11KeyAndValueENS_9allocatorIS2_EEE16__destroy_vectorclB8ue170006Ev
+00000000003567d0	subs	x20, x20, #0x68
+00000000003567d4	b.ne	0x35679c
+00000000003567d8	mov	x0, x19
+00000000003567dc	bl	__ZN8ccObjectD2Ev
+00000000003567e0	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000003567e4	ldp	x29, x30, [sp, #0x30]
+00000000003567e8	ldp	x20, x19, [sp, #0x20]
+00000000003567ec	ldp	x22, x21, [sp, #0x10]
+00000000003567f0	add	sp, sp, #0x40
+00000000003567f4	ret
+```
+
+### `ScreenStat::ClearStats()`
+
+- **符号原名**：`__ZN10ScreenStat10ClearStatsEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：35 行
+
+```asm
+00000000003551cc	stp	x24, x23, [sp, #-0x40]!
+00000000003551d0	stp	x22, x21, [sp, #0x10]
+00000000003551d4	stp	x20, x19, [sp, #0x20]
+00000000003551d8	stp	x29, x30, [sp, #0x30]
+00000000003551dc	add	x29, sp, #0x30
+00000000003551e0	mov	x19, x0
+00000000003551e4	mov	x20, #0x0
+00000000003551e8	movi.2d	v0, #0000000000000000
+00000000003551ec	stp	q0, q0, [x0, #0x250]
+00000000003551f0	stp	q0, q0, [x0, #0x230]
+00000000003551f4	str	q0, [x0, #0x220]
+00000000003551f8	mov	w21, #0x68
+00000000003551fc	madd	x22, x20, x21, x19
+0000000000355200	ldp	x23, x8, [x22, #0x18]!
+0000000000355204	cmp	x8, x23
+0000000000355208	b.eq	0x355224
+000000000035520c	sub	x24, x8, #0x28
+0000000000355210	sub	x0, x8, #0x10
+0000000000355214	bl	__Z13DeleteAndNullINSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEEvRPT_
+0000000000355218	mov	x8, x24
+000000000035521c	cmp	x24, x23
+0000000000355220	b.ne	0x35520c
+0000000000355224	str	x23, [x22, #0x8]
+0000000000355228	madd	x8, x20, x21, x19
+000000000035522c	str	wzr, [x8, #0x48]
+0000000000355230	add	x20, x20, #0x1
+0000000000355234	cmp	x20, #0x5
+0000000000355238	b.ne	0x3551fc
+000000000035523c	strb	wzr, [x19, #0x2d0]
+0000000000355240	str	wzr, [x19, #0x270]
+0000000000355244	ldp	x29, x30, [sp, #0x30]
+0000000000355248	ldp	x20, x19, [sp, #0x20]
+000000000035524c	ldp	x22, x21, [sp, #0x10]
+0000000000355250	ldp	x24, x23, [sp], #0x40
+0000000000355254	ret
+```
+
+### `ScreenStat::~ScreenStat()`
+
+- **符号原名**：`__ZN10ScreenStatD1Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：35 行
+
+```asm
+00000000003566dc	sub	sp, sp, #0x40
+00000000003566e0	stp	x22, x21, [sp, #0x10]
+00000000003566e4	stp	x20, x19, [sp, #0x20]
+00000000003566e8	stp	x29, x30, [sp, #0x30]
+00000000003566ec	add	x29, sp, #0x30
+00000000003566f0	mov	x19, x0
+00000000003566f4	adrp	x8, 1648 ; 0x9c6000
+00000000003566f8	add	x8, x8, #0x898
+00000000003566fc	add	x8, x8, #0x10
+0000000000356700	str	x8, [x0]
+0000000000356704	add	x0, x0, #0x278
+0000000000356708	bl	__ZN5ccSetD1Ev
+000000000035670c	mov	w20, #0x208
+0000000000356710	add	x21, x19, x20
+0000000000356714	sub	x22, x21, #0x50
+0000000000356718	sub	x8, x21, #0x8
+000000000035671c	str	x8, [sp, #0x8]
+0000000000356720	add	x0, sp, #0x8
+0000000000356724	bl	__ZNSt3__16vectorI5ccSetNS_9allocatorIS1_EEE16__destroy_vectorclB8ue170006Ev
+0000000000356728	sub	x8, x21, #0x38
+000000000035672c	str	x8, [sp, #0x8]
+0000000000356730	add	x0, sp, #0x8
+0000000000356734	bl	__ZNSt3__16vectorINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS4_IS6_EEE16__destroy_vectorclB8ue170006Ev
+0000000000356738	str	x22, [sp, #0x8]
+000000000035673c	add	x0, sp, #0x8
+0000000000356740	bl	__ZNSt3__16vectorIN10ScreenStat11KeyAndValueENS_9allocatorIS2_EEE16__destroy_vectorclB8ue170006Ev
+0000000000356744	subs	x20, x20, #0x68
+0000000000356748	b.ne	0x356710
+000000000035674c	mov	x0, x19
+0000000000356750	bl	__ZN8ccObjectD2Ev
+0000000000356754	ldp	x29, x30, [sp, #0x30]
+0000000000356758	ldp	x20, x19, [sp, #0x20]
+000000000035675c	ldp	x22, x21, [sp, #0x10]
+0000000000356760	add	sp, sp, #0x40
+0000000000356764	ret
+```
+
+### `ScreenStat::KeyAndValue::KeyAndValue(ScreenParameters::SegmentType, ScreenStat::StampTypes, unsigned int, int, int, int, char const*, unsigned int)`
+
+- **符号原名**：`__ZN10ScreenStat11KeyAndValueC2EN16ScreenParameters11SegmentTypeENS_10StampTypesEjiiiPKcj`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：32 行
+
+```asm
+0000000000355258	stp	x22, x21, [sp, #-0x30]!
+000000000035525c	stp	x20, x19, [sp, #0x10]
+0000000000355260	stp	x29, x30, [sp, #0x20]
+0000000000355264	add	x29, sp, #0x20
+0000000000355268	mov	x19, x0
+000000000035526c	stp	w1, w2, [x0]
+0000000000355270	stp	w3, w4, [x0, #0x8]
+0000000000355274	stp	w5, w6, [x0, #0x10]
+0000000000355278	cbz	x7, 0x3552a0
+000000000035527c	mov	x20, x7
+0000000000355280	ldrb	w8, [x7]
+0000000000355284	cbz	w8, 0x3552a0
+0000000000355288	mov	w0, #0x18
+000000000035528c	bl	0x889298 ; symbol stub for: __Znwm
+0000000000355290	mov	x21, x0
+0000000000355294	mov	x1, x20
+0000000000355298	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+000000000035529c	b	0x3552a4
+00000000003552a0	mov	x21, #0x0
+00000000003552a4	ldr	w8, [x29, #0x10]
+00000000003552a8	str	x21, [x19, #0x18]
+00000000003552ac	stp	w8, wzr, [x19, #0x20]
+00000000003552b0	mov	x0, x19
+00000000003552b4	ldp	x29, x30, [sp, #0x20]
+00000000003552b8	ldp	x20, x19, [sp, #0x10]
+00000000003552bc	ldp	x22, x21, [sp], #0x30
+00000000003552c0	ret
+00000000003552c4	mov	x19, x0
+00000000003552c8	mov	x0, x21
+00000000003552cc	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000003552d0	mov	x0, x19
+00000000003552d4	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ScreenStat::KeyAndValue* std::__1::__uninitialized_allocator_copy_impl[abi:ue170006]<std::__1::allocator<ScreenStat::KeyAndValue>, ScreenStat::KeyAndValue*, ScreenStat::KeyAndValue*, ScreenStat::KeyAndValue*>(std::__1::allocator<ScreenStat::KeyAndValue>&, ScreenStat::KeyAndValue*, ScreenStat::KeyAndValue*, ScreenStat::KeyAndValue*)`
+
+- **符号原名**：`__ZNSt3__135__uninitialized_allocator_copy_implB8ue170006INS_9allocatorIN10ScreenStat11KeyAndValueEEEPS3_S5_S5_EET2_RT_T0_T1_S6_`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：32 行
+
+```asm
+0000000000356ae8	stp	x22, x21, [sp, #-0x30]!
+0000000000356aec	stp	x20, x19, [sp, #0x10]
+0000000000356af0	stp	x29, x30, [sp, #0x20]
+0000000000356af4	add	x29, sp, #0x20
+0000000000356af8	mov	x19, x3
+0000000000356afc	cmp	x1, x2
+0000000000356b00	b.eq	0x356b30
+0000000000356b04	mov	x20, x2
+0000000000356b08	mov	x21, x1
+0000000000356b0c	mov	x22, #0x0
+0000000000356b10	add	x1, x21, x22
+0000000000356b14	add	x0, x19, x22
+0000000000356b18	bl	__ZN10ScreenStat11KeyAndValueaSERKS0_
+0000000000356b1c	add	x22, x22, #0x28
+0000000000356b20	add	x8, x21, x22
+0000000000356b24	cmp	x8, x20
+0000000000356b28	b.ne	0x356b10
+0000000000356b2c	add	x19, x19, x22
+0000000000356b30	mov	x0, x19
+0000000000356b34	ldp	x29, x30, [sp, #0x20]
+0000000000356b38	ldp	x20, x19, [sp, #0x10]
+0000000000356b3c	ldp	x22, x21, [sp], #0x30
+0000000000356b40	ret
+0000000000356b44	mov	x20, x0
+0000000000356b48	cbz	x22, 0x356b60
+0000000000356b4c	sub	x19, x19, #0x10
+0000000000356b50	add	x0, x19, x22
+0000000000356b54	bl	__Z13DeleteAndNullINSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEEvRPT_
+0000000000356b58	subs	x22, x22, #0x28
+0000000000356b5c	b.ne	0x356b50
+0000000000356b60	mov	x0, x20
+0000000000356b64	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ScreenStat::QualitiesString(ScreenParameters::SegmentType, int) const`
+
+- **符号原名**：`__ZNK10ScreenStat15QualitiesStringEN16ScreenParameters11SegmentTypeEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：26 行
+
+```asm
+0000000000355d10	mov	w9, #0x68
+0000000000355d14	smaddl	x9, w1, w9, x0
+0000000000355d18	ldr	x9, [x9, #0x18]
+0000000000355d1c	mov	w10, #0x28
+0000000000355d20	smull	x10, w2, w10
+0000000000355d24	ldr	w10, [x9, x10]
+0000000000355d28	cmp	w10, #0x4
+0000000000355d2c	mov	w11, #0x1
+0000000000355d30	lsl	w10, w11, w10
+0000000000355d34	mov	w11, #0x1a
+0000000000355d38	and	w10, w10, w11
+0000000000355d3c	ccmp	w10, #0x0, #0x4, ls
+0000000000355d40	b.eq	0x355d48
+0000000000355d44	b	__ZNK10ScreenStat12FormatFeTextEN16ScreenParameters11SegmentTypeEi
+0000000000355d48	sxtw	x10, w2
+0000000000355d4c	mov	w11, #0x28
+0000000000355d50	smaddl	x9, w10, w11, x9
+0000000000355d54	ldr	w9, [x9, #0x20]
+0000000000355d58	adrp	x10, 1488 ; 0x925000
+0000000000355d5c	add	x10, x10, #0xf41 ; literal pool for: "s "
+0000000000355d60	adrp	x11, 1478 ; 0x91b000
+0000000000355d64	add	x11, x11, #0xbf0 ; literal pool for: "  "
+0000000000355d68	tst	w9, #0x1
+0000000000355d6c	csel	x1, x11, x10, eq
+0000000000355d70	mov	x0, x8
+0000000000355d74	b	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+```
+
+### `ScreenStat::Segment::~Segment()`
+
+- **符号原名**：`__ZN10ScreenStat7SegmentD1Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：21 行
+
+```asm
+0000000000355178	sub	sp, sp, #0x30
+000000000035517c	stp	x20, x19, [sp, #0x10]
+0000000000355180	stp	x29, x30, [sp, #0x20]
+0000000000355184	add	x29, sp, #0x20
+0000000000355188	mov	x19, x0
+000000000035518c	add	x8, x0, #0x48
+0000000000355190	str	x8, [sp, #0x8]
+0000000000355194	add	x0, sp, #0x8
+0000000000355198	bl	__ZNSt3__16vectorI5ccSetNS_9allocatorIS1_EEE16__destroy_vectorclB8ue170006Ev
+000000000035519c	add	x8, x19, #0x18
+00000000003551a0	str	x8, [sp, #0x8]
+00000000003551a4	add	x0, sp, #0x8
+00000000003551a8	bl	__ZNSt3__16vectorINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS4_IS6_EEE16__destroy_vectorclB8ue170006Ev
+00000000003551ac	str	x19, [sp, #0x8]
+00000000003551b0	add	x0, sp, #0x8
+00000000003551b4	bl	__ZNSt3__16vectorIN10ScreenStat11KeyAndValueENS_9allocatorIS2_EEE16__destroy_vectorclB8ue170006Ev
+00000000003551b8	mov	x0, x19
+00000000003551bc	ldp	x29, x30, [sp, #0x20]
+00000000003551c0	ldp	x20, x19, [sp, #0x10]
+00000000003551c4	add	sp, sp, #0x30
+00000000003551c8	ret
+```
+
+### `ScreenStat::CalculateStatisticallyExpectedCollisions(int, int)`
+
+- **符号原名**：`__ZN10ScreenStat40CalculateStatisticallyExpectedCollisionsEii`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：17 行
+
+```asm
+00000000003557ac	scvtf	d0, w1
+00000000003557b0	fmov	d1, d0
+00000000003557b4	cmp	w0, #0x1
+00000000003557b8	b.lt	0x3557e0
+00000000003557bc	fmov	d2, #1.00000000
+00000000003557c0	mov	x8, x0
+00000000003557c4	fmov	d1, d0
+00000000003557c8	fsub	d3, d0, d1
+00000000003557cc	fdiv	d3, d3, d0
+00000000003557d0	fsub	d3, d2, d3
+00000000003557d4	fsub	d1, d1, d3
+00000000003557d8	subs	w8, w8, #0x1
+00000000003557dc	b.ne	0x3557c8
+00000000003557e0	scvtf	d2, w0
+00000000003557e4	fsub	d0, d1, d0
+00000000003557e8	fadd	d0, d0, d2
+00000000003557ec	ret
+```
+

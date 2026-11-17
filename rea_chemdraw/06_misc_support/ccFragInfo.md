@@ -1,0 +1,704 @@
+# 类反汇编规范：`ccFragInfo`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`ChemDrawBase/CoreChemistry`
+- **方法总数**：15
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `ccFragInfo::GetAtomsFragNum(int) const` | 27 | Medium |
+| `ccFragInfo::GetAtomsStoichiometry(int) const` | 19 | Medium |
+| `ccFragInfo::GetAtomsFragNum(int) const` | 27 | Medium |
+| `ccFragInfo::GetBondsStoichiometry(int) const` | 19 | Medium |
+| `ccFragInfo::GetBondsFragNum(int) const` | 27 | Medium |
+| `ccFragInfo::GetAtomsFragNums(ccSet const&) const` | 40 | Complex |
+| `ccFragInfo::ccFragInfo(ccAdj const&)` | 163 | Complex |
+| `ccFragInfo::TallyStoichiometry(std::__1::vector<ccMoleculeProperty*, std::__1::allocator<ccMoleculeProperty*>> const&, std::__1::vector<double, std::__1::allocator<double>>&)` | 127 | Complex |
+| `ccFragInfo::ccFragInfo(ccAdj const&)` | 1 | Trivial/Inline |
+| `ccFragInfo::ccFragInfo(ccFragInfo const&)` | 56 | Complex |
+| `ccFragInfo::ccFragInfo(ccFragInfo const&)` | 1 | Trivial/Inline |
+| `ccFragInfo::~ccFragInfo()` | 18 | Medium |
+| `ccFragInfo::~ccFragInfo()` | 1 | Trivial/Inline |
+| `ccFragInfo::~ccFragInfo()` | 5 | Medium |
+| `ccFragInfo::GetBondsFragNums(ccSet const&) const` | 40 | Complex |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `ccFragInfo::ccFragInfo(ccAdj const&)`
+
+- **符号原名**：`__ZN10ccFragInfoC2ERK5ccAdj`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：163 行
+
+```asm
+00000000003a72e8	sub	sp, sp, #0x170
+00000000003a72ec	stp	x28, x27, [sp, #0x110]
+00000000003a72f0	stp	x26, x25, [sp, #0x120]
+00000000003a72f4	stp	x24, x23, [sp, #0x130]
+00000000003a72f8	stp	x22, x21, [sp, #0x140]
+00000000003a72fc	stp	x20, x19, [sp, #0x150]
+00000000003a7300	stp	x29, x30, [sp, #0x160]
+00000000003a7304	add	x29, sp, #0x160
+00000000003a7308	mov	x22, x1
+00000000003a730c	mov	x19, x0
+00000000003a7310	bl	__ZN8ccObjectC2Ev
+00000000003a7314	adrp	x8, 1568 ; 0x9c7000
+00000000003a7318	add	x8, x8, #0xb18
+00000000003a731c	mov	x20, x0
+00000000003a7320	str	x8, [x20], #0x18
+00000000003a7324	ldr	w2, [x22, #0x20]
+00000000003a7328	mov	x0, x20
+00000000003a732c	mov	w1, #0x0
+00000000003a7330	bl	__ZN10ccSetArrayC1Eii
+00000000003a7334	add	x21, x19, #0x50
+00000000003a7338	ldr	w2, [x22, #0x24]
+00000000003a733c	mov	x0, x21
+00000000003a7340	mov	w1, #0x0
+00000000003a7344	bl	__ZN10ccSetArrayC1Eii
+00000000003a7348	str	xzr, [x19, #0x88]
+00000000003a734c	ldr	w1, [x22, #0x20]
+00000000003a7350	sub	x0, x29, #0xa8
+00000000003a7354	bl	__ZN5ccSetC1Ei
+00000000003a7358	sub	x0, x29, #0xa8
+00000000003a735c	mov	w1, #-0x1
+00000000003a7360	bl	__ZN5ccSet4FillEi
+00000000003a7364	ldr	w1, [x22, #0x20]
+00000000003a7368	add	x0, sp, #0x60
+00000000003a736c	bl	__ZN5ccSetC1Ei
+00000000003a7370	ldur	w8, [x29, #-0x58]
+00000000003a7374	cmn	w8, #0x1
+00000000003a7378	b.eq	0x3a746c
+00000000003a737c	mov	w24, #0x38
+00000000003a7380	sub	x0, x29, #0xa8
+00000000003a7384	mov	w1, #-0x1
+00000000003a7388	bl	__ZNK5ccSet7NextMemEi
+00000000003a738c	mov	x1, x0
+00000000003a7390	add	x8, sp, #0x8
+00000000003a7394	mov	x0, x22
+00000000003a7398	bl	__ZNK5ccAdj7Path_AAEi
+00000000003a739c	add	x0, sp, #0x60
+00000000003a73a0	add	x1, sp, #0x8
+00000000003a73a4	bl	__ZN5ccSetaSERKS_
+00000000003a73a8	add	x0, sp, #0x8
+00000000003a73ac	bl	__ZN5ccSetD1Ev
+00000000003a73b0	sub	x0, x29, #0xa8
+00000000003a73b4	add	x1, sp, #0x60
+00000000003a73b8	bl	__ZN5ccSetmIERKS_
+00000000003a73bc	ldr	w1, [x19, #0x48]
+00000000003a73c0	add	x2, sp, #0x60
+00000000003a73c4	mov	x0, x20
+00000000003a73c8	bl	__ZN10ccSetArray6InsertEiRK5ccSet
+00000000003a73cc	ldr	w1, [x22, #0x24]
+00000000003a73d0	add	x0, sp, #0x8
+00000000003a73d4	bl	__ZN5ccSetC1Ei
+00000000003a73d8	add	x0, sp, #0x60
+00000000003a73dc	mov	w1, #-0x1
+00000000003a73e0	bl	__ZNK5ccSet7NextMemEi
+00000000003a73e4	mov	x23, x0
+00000000003a73e8	cmn	w23, #0x1
+00000000003a73ec	b.eq	0x3a7448
+00000000003a73f0	sxtw	x25, w23
+00000000003a73f4	ldr	x8, [x22, #0x38]
+00000000003a73f8	smull	x9, w23, w24
+00000000003a73fc	ldr	w8, [x8, x9]
+00000000003a7400	cmp	w8, #0x0
+00000000003a7404	b.le	0x3a7434
+00000000003a7408	sub	x26, x8, #0x1
+00000000003a740c	ldr	x9, [x22, #0x38]
+00000000003a7410	smaddl	x9, w25, w24, x9
+00000000003a7414	ldr	x9, [x9, #0x30]
+00000000003a7418	add	x8, x9, x8, lsl #2
+00000000003a741c	ldur	w1, [x8, #-0x4]
+00000000003a7420	add	x0, sp, #0x8
+00000000003a7424	mov	w2, #0x1
+00000000003a7428	bl	__ZN5ccSet6SetMemEib
+00000000003a742c	mov	x8, x26
+00000000003a7430	b	0x3a7400
+00000000003a7434	add	x0, sp, #0x60
+00000000003a7438	mov	x1, x23
+00000000003a743c	bl	__ZNK5ccSet7NextMemEi
+00000000003a7440	mov	x23, x0
+00000000003a7444	b	0x3a73e8
+00000000003a7448	ldr	w1, [x19, #0x80]
+00000000003a744c	add	x2, sp, #0x8
+00000000003a7450	mov	x0, x21
+00000000003a7454	bl	__ZN10ccSetArray6InsertEiRK5ccSet
+00000000003a7458	add	x0, sp, #0x8
+00000000003a745c	bl	__ZN5ccSetD1Ev
+00000000003a7460	ldur	w8, [x29, #-0x58]
+00000000003a7464	cmn	w8, #0x1
+00000000003a7468	b.ne	0x3a7380
+00000000003a746c	ldr	x22, [x22, #0x18]
+00000000003a7470	mov	x0, x22
+00000000003a7474	bl	__ZNK10ccMolecule16HasStoichiometryEv
+00000000003a7478	cbz	w0, 0x3a74b0
+00000000003a747c	mov	w0, #0x18
+00000000003a7480	bl	0x889298 ; symbol stub for: __Znwm
+00000000003a7484	mov	x23, x0
+00000000003a7488	ldrsw	x1, [x19, #0x48]
+00000000003a748c	mov	x8, #0x3ff0000000000000
+00000000003a7490	str	x8, [sp, #0x8]
+00000000003a7494	add	x2, sp, #0x8
+00000000003a7498	bl	__ZNSt3__16vectorIdNS_9allocatorIdEEEC2EmRKd
+00000000003a749c	str	x23, [x19, #0x88]
+00000000003a74a0	add	x1, x22, #0x90
+00000000003a74a4	mov	x0, x19
+00000000003a74a8	mov	x2, x23
+00000000003a74ac	bl	__ZN10ccFragInfo18TallyStoichiometryERKNSt3__16vectorIP18ccMoleculePropertyNS0_9allocatorIS3_EEEERNS1_IdNS4_IdEEEE
+00000000003a74b0	add	x0, sp, #0x60
+00000000003a74b4	bl	__ZN5ccSetD1Ev
+00000000003a74b8	sub	x0, x29, #0xa8
+00000000003a74bc	bl	__ZN5ccSetD1Ev
+00000000003a74c0	mov	x0, x19
+00000000003a74c4	ldp	x29, x30, [sp, #0x160]
+00000000003a74c8	ldp	x20, x19, [sp, #0x150]
+00000000003a74cc	ldp	x22, x21, [sp, #0x140]
+00000000003a74d0	ldp	x24, x23, [sp, #0x130]
+00000000003a74d4	ldp	x26, x25, [sp, #0x120]
+00000000003a74d8	ldp	x28, x27, [sp, #0x110]
+00000000003a74dc	add	sp, sp, #0x170
+00000000003a74e0	ret
+00000000003a74e4	mov	x22, x0
+00000000003a74e8	mov	x0, x23
+00000000003a74ec	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000003a74f0	b	0x3a7544
+00000000003a74f4	b	0x3a74f8
+00000000003a74f8	mov	x22, x0
+00000000003a74fc	b	0x3a754c
+00000000003a7500	mov	x22, x0
+00000000003a7504	b	0x3a7554
+00000000003a7508	mov	x22, x0
+00000000003a750c	b	0x3a755c
+00000000003a7510	mov	x22, x0
+00000000003a7514	b	0x3a7564
+00000000003a7518	b	0x3a752c
+00000000003a751c	b	0x3a752c
+00000000003a7520	b	0x3a7538
+00000000003a7524	b	0x3a7538
+00000000003a7528	b	0x3a752c
+00000000003a752c	mov	x22, x0
+00000000003a7530	b	0x3a7544
+00000000003a7534	b	0x3a7538
+00000000003a7538	mov	x22, x0
+00000000003a753c	add	x0, sp, #0x8
+00000000003a7540	bl	__ZN5ccSetD1Ev
+00000000003a7544	add	x0, sp, #0x60
+00000000003a7548	bl	__ZN5ccSetD1Ev
+00000000003a754c	sub	x0, x29, #0xa8
+00000000003a7550	bl	__ZN5ccSetD1Ev
+00000000003a7554	mov	x0, x21
+00000000003a7558	bl	__ZN10ccSetArrayD1Ev
+00000000003a755c	mov	x0, x20
+00000000003a7560	bl	__ZN10ccSetArrayD1Ev
+00000000003a7564	mov	x0, x19
+00000000003a7568	bl	__ZN8ccObjectD2Ev
+00000000003a756c	mov	x0, x22
+00000000003a7570	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ccFragInfo::TallyStoichiometry(std::__1::vector<ccMoleculeProperty*, std::__1::allocator<ccMoleculeProperty*>> const&, std::__1::vector<double, std::__1::allocator<double>>&)`
+
+- **符号原名**：`__ZN10ccFragInfo18TallyStoichiometryERKNSt3__16vectorIP18ccMoleculePropertyNS0_9allocatorIS3_EEEERNS1_IdNS4_IdEEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：127 行
+
+```asm
+00000000003a770c	sub	sp, sp, #0x110
+00000000003a7710	stp	d9, d8, [sp, #0xb0]
+00000000003a7714	stp	x26, x25, [sp, #0xc0]
+00000000003a7718	stp	x24, x23, [sp, #0xd0]
+00000000003a771c	stp	x22, x21, [sp, #0xe0]
+00000000003a7720	stp	x20, x19, [sp, #0xf0]
+00000000003a7724	stp	x29, x30, [sp, #0x100]
+00000000003a7728	add	x29, sp, #0x100
+00000000003a772c	ldp	x25, x8, [x1]
+00000000003a7730	cmp	x25, x8
+00000000003a7734	b.eq	0x3a78c0
+00000000003a7738	mov	x19, x2
+00000000003a773c	mov	x20, x1
+00000000003a7740	mov	x21, x0
+00000000003a7744	add	x22, x0, #0x18
+00000000003a7748	add	x23, x0, #0x50
+00000000003a774c	ldr	x8, [x25]
+00000000003a7750	add	x1, x8, #0xc0
+00000000003a7754	mov	x0, x21
+00000000003a7758	mov	x2, x19
+00000000003a775c	bl	__ZN10ccFragInfo18TallyStoichiometryERKNSt3__16vectorIP18ccMoleculePropertyNS0_9allocatorIS3_EEEERNS1_IdNS4_IdEEEE
+00000000003a7760	ldr	x8, [x25]
+00000000003a7764	ldr	w9, [x8, #0x8]
+00000000003a7768	cmp	w9, #0x10
+00000000003a776c	b.ne	0x3a78b0
+00000000003a7770	add	x1, x8, #0x10
+00000000003a7774	add	x0, sp, #0x58
+00000000003a7778	bl	__ZN5ccSetC1ERKS_
+00000000003a777c	ldr	x8, [x25]
+00000000003a7780	add	x1, x8, #0x68
+00000000003a7784	mov	x0, sp
+00000000003a7788	bl	__ZN5ccSetC1ERKS_
+00000000003a778c	ldr	x8, [x25]
+00000000003a7790	ldr	d8, [x8, #0xd8]
+00000000003a7794	ldr	w8, [sp, #0xa8]
+00000000003a7798	cmn	w8, #0x1
+00000000003a779c	b.eq	0x3a7894
+00000000003a77a0	add	x0, sp, #0x58
+00000000003a77a4	mov	w1, #-0x1
+00000000003a77a8	bl	__ZNK5ccSet7NextMemEi
+00000000003a77ac	mov	x1, x0
+00000000003a77b0	mov	x0, x21
+00000000003a77b4	bl	__ZNK10ccFragInfo15GetAtomsFragNumEi
+00000000003a77b8	mov	x24, x0
+00000000003a77bc	cmn	w0, #0x1
+00000000003a77c0	b.eq	0x3a780c
+00000000003a77c4	ldr	x8, [x21, #0x88]
+00000000003a77c8	ldr	x8, [x8]
+00000000003a77cc	ldr	d0, [x8, w24, sxtw #3]
+00000000003a77d0	fmul	d0, d8, d0
+00000000003a77d4	str	d0, [x8, w24, sxtw #3]
+00000000003a77d8	mov	x0, x22
+00000000003a77dc	mov	x1, x24
+00000000003a77e0	bl	__ZNK10ccSetArrayixEi
+00000000003a77e4	mov	x1, x0
+00000000003a77e8	add	x0, sp, #0x58
+00000000003a77ec	bl	__ZN5ccSetmIERKS_
+00000000003a77f0	mov	x0, x23
+00000000003a77f4	mov	x1, x24
+00000000003a77f8	bl	__ZNK10ccSetArrayixEi
+00000000003a77fc	mov	x1, x0
+00000000003a7800	mov	x0, sp
+00000000003a7804	bl	__ZN5ccSetmIERKS_
+00000000003a7808	b	0x3a7794
+00000000003a780c	add	x0, sp, #0x58
+00000000003a7810	mov	w1, #-0x1
+00000000003a7814	bl	__ZNK5ccSet7NextMemEi
+00000000003a7818	mov	x1, x0
+00000000003a781c	add	x0, sp, #0x58
+00000000003a7820	mov	w2, #0x0
+00000000003a7824	bl	__ZN5ccSet6SetMemEib
+00000000003a7828	b	0x3a7794
+00000000003a782c	mov	x0, sp
+00000000003a7830	mov	w1, #-0x1
+00000000003a7834	bl	__ZNK5ccSet7NextMemEi
+00000000003a7838	mov	x1, x0
+00000000003a783c	mov	x0, x21
+00000000003a7840	bl	__ZNK10ccFragInfo15GetBondsFragNumEi
+00000000003a7844	mov	x1, x0
+00000000003a7848	cmn	w1, #0x1
+00000000003a784c	b.eq	0x3a787c
+00000000003a7850	ldr	x8, [x21, #0x88]
+00000000003a7854	ldr	x8, [x8]
+00000000003a7858	ldr	d0, [x8, w1, sxtw #3]
+00000000003a785c	fmul	d0, d8, d0
+00000000003a7860	str	d0, [x8, w1, sxtw #3]
+00000000003a7864	mov	x0, x23
+00000000003a7868	bl	__ZNK10ccSetArrayixEi
+00000000003a786c	mov	x1, x0
+00000000003a7870	mov	x0, sp
+00000000003a7874	bl	__ZN5ccSetmIERKS_
+00000000003a7878	b	0x3a7894
+00000000003a787c	mov	x0, sp
+00000000003a7880	bl	__ZNK5ccSet7NextMemEi
+00000000003a7884	mov	x1, x0
+00000000003a7888	mov	x0, sp
+00000000003a788c	mov	w2, #0x0
+00000000003a7890	bl	__ZN5ccSet6SetMemEib
+00000000003a7894	ldr	w8, [sp, #0x50]
+00000000003a7898	cmn	w8, #0x1
+00000000003a789c	b.ne	0x3a782c
+00000000003a78a0	mov	x0, sp
+00000000003a78a4	bl	__ZN5ccSetD1Ev
+00000000003a78a8	add	x0, sp, #0x58
+00000000003a78ac	bl	__ZN5ccSetD1Ev
+00000000003a78b0	add	x25, x25, #0x8
+00000000003a78b4	ldr	x8, [x20, #0x8]
+00000000003a78b8	cmp	x25, x8
+00000000003a78bc	b.ne	0x3a774c
+00000000003a78c0	ldp	x29, x30, [sp, #0x100]
+00000000003a78c4	ldp	x20, x19, [sp, #0xf0]
+00000000003a78c8	ldp	x22, x21, [sp, #0xe0]
+00000000003a78cc	ldp	x24, x23, [sp, #0xd0]
+00000000003a78d0	ldp	x26, x25, [sp, #0xc0]
+00000000003a78d4	ldp	d9, d8, [sp, #0xb0]
+00000000003a78d8	add	sp, sp, #0x110
+00000000003a78dc	ret
+00000000003a78e0	mov	x19, x0
+00000000003a78e4	b	0x3a78f8
+00000000003a78e8	b	0x3a78ec
+00000000003a78ec	mov	x19, x0
+00000000003a78f0	mov	x0, sp
+00000000003a78f4	bl	__ZN5ccSetD1Ev
+00000000003a78f8	add	x0, sp, #0x58
+00000000003a78fc	bl	__ZN5ccSetD1Ev
+00000000003a7900	mov	x0, x19
+00000000003a7904	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ccFragInfo::ccFragInfo(ccFragInfo const&)`
+
+- **符号原名**：`__ZN10ccFragInfoC2ERKS_`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：56 行
+
+```asm
+00000000003a790c	stp	x24, x23, [sp, #-0x40]!
+00000000003a7910	stp	x22, x21, [sp, #0x10]
+00000000003a7914	stp	x20, x19, [sp, #0x20]
+00000000003a7918	stp	x29, x30, [sp, #0x30]
+00000000003a791c	add	x29, sp, #0x30
+00000000003a7920	mov	x22, x1
+00000000003a7924	mov	x19, x0
+00000000003a7928	bl	__ZN8ccObjectC2Ev
+00000000003a792c	adrp	x8, 1568 ; 0x9c7000
+00000000003a7930	add	x8, x8, #0xb18
+00000000003a7934	mov	x20, x0
+00000000003a7938	str	x8, [x20], #0x18
+00000000003a793c	add	x1, x22, #0x18
+00000000003a7940	mov	x0, x20
+00000000003a7944	bl	__ZN10ccSetArrayC1ERKS_
+00000000003a7948	add	x21, x19, #0x50
+00000000003a794c	add	x1, x22, #0x50
+00000000003a7950	mov	x0, x21
+00000000003a7954	bl	__ZN10ccSetArrayC1ERKS_
+00000000003a7958	str	xzr, [x19, #0x88]
+00000000003a795c	ldr	x23, [x22, #0x88]
+00000000003a7960	cbz	x23, 0x3a798c
+00000000003a7964	mov	w0, #0x18
+00000000003a7968	bl	0x889298 ; symbol stub for: __Znwm
+00000000003a796c	mov	x22, x0
+00000000003a7970	stp	xzr, xzr, [x0, #0x8]
+00000000003a7974	str	xzr, [x0]
+00000000003a7978	ldp	x1, x2, [x23]
+00000000003a797c	sub	x8, x2, x1
+00000000003a7980	asr	x3, x8, #3
+00000000003a7984	bl	__ZNSt3__16vectorIdNS_9allocatorIdEEE16__init_with_sizeB8ue170006IPdS5_EEvT_T0_m
+00000000003a7988	str	x22, [x19, #0x88]
+00000000003a798c	mov	x0, x19
+00000000003a7990	ldp	x29, x30, [sp, #0x30]
+00000000003a7994	ldp	x20, x19, [sp, #0x20]
+00000000003a7998	ldp	x22, x21, [sp, #0x10]
+00000000003a799c	ldp	x24, x23, [sp], #0x40
+00000000003a79a0	ret
+00000000003a79a4	mov	x8, x22
+00000000003a79a8	mov	x22, x0
+00000000003a79ac	mov	x0, x8
+00000000003a79b0	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000003a79b4	b	0x3a79bc
+00000000003a79b8	mov	x22, x0
+00000000003a79bc	mov	x0, x21
+00000000003a79c0	bl	__ZN10ccSetArrayD1Ev
+00000000003a79c4	b	0x3a79cc
+00000000003a79c8	mov	x22, x0
+00000000003a79cc	mov	x0, x20
+00000000003a79d0	bl	__ZN10ccSetArrayD1Ev
+00000000003a79d4	b	0x3a79dc
+00000000003a79d8	mov	x22, x0
+00000000003a79dc	mov	x0, x19
+00000000003a79e0	bl	__ZN8ccObjectD2Ev
+00000000003a79e4	mov	x0, x22
+00000000003a79e8	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ccFragInfo::GetAtomsFragNums(ccSet const&) const`
+
+- **符号原名**：`__ZNK10ccFragInfo16GetAtomsFragNumsERK5ccSet`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：40 行
+
+```asm
+000000000029d418	stp	x24, x23, [sp, #-0x40]!
+000000000029d41c	stp	x22, x21, [sp, #0x10]
+000000000029d420	stp	x20, x19, [sp, #0x20]
+000000000029d424	stp	x29, x30, [sp, #0x30]
+000000000029d428	add	x29, sp, #0x30
+000000000029d42c	mov	x20, x1
+000000000029d430	mov	x21, x0
+000000000029d434	mov	x19, x8
+000000000029d438	ldr	w1, [x0, #0x48]
+000000000029d43c	mov	x0, x8
+000000000029d440	bl	__ZN5ccSetC1Ei
+000000000029d444	ldr	w8, [x21, #0x48]
+000000000029d448	cmp	w8, #0x1
+000000000029d44c	b.lt	0x29d490
+000000000029d450	mov	w22, #0x0
+000000000029d454	add	x23, x21, #0x18
+000000000029d458	mov	x0, x23
+000000000029d45c	mov	x1, x22
+000000000029d460	bl	__ZNK10ccSetArrayixEi
+000000000029d464	mov	x1, x20
+000000000029d468	bl	__ZNK5ccSet10IntersectsERKS_
+000000000029d46c	cbz	w0, 0x29d480
+000000000029d470	mov	x0, x19
+000000000029d474	mov	x1, x22
+000000000029d478	mov	w2, #0x1
+000000000029d47c	bl	__ZN5ccSet6SetMemEib
+000000000029d480	add	w22, w22, #0x1
+000000000029d484	ldr	w8, [x21, #0x48]
+000000000029d488	cmp	w22, w8
+000000000029d48c	b.lt	0x29d458
+000000000029d490	ldp	x29, x30, [sp, #0x30]
+000000000029d494	ldp	x20, x19, [sp, #0x20]
+000000000029d498	ldp	x22, x21, [sp, #0x10]
+000000000029d49c	ldp	x24, x23, [sp], #0x40
+000000000029d4a0	ret
+000000000029d4a4	mov	x20, x0
+000000000029d4a8	mov	x0, x19
+000000000029d4ac	bl	__ZN5ccSetD1Ev
+000000000029d4b0	mov	x0, x20
+000000000029d4b4	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ccFragInfo::GetBondsFragNums(ccSet const&) const`
+
+- **符号原名**：`__ZNK10ccFragInfo16GetBondsFragNumsERK5ccSet`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：40 行
+
+```asm
+0000000000509c74	stp	x24, x23, [sp, #-0x40]!
+0000000000509c78	stp	x22, x21, [sp, #0x10]
+0000000000509c7c	stp	x20, x19, [sp, #0x20]
+0000000000509c80	stp	x29, x30, [sp, #0x30]
+0000000000509c84	add	x29, sp, #0x30
+0000000000509c88	mov	x20, x1
+0000000000509c8c	mov	x21, x0
+0000000000509c90	mov	x19, x8
+0000000000509c94	ldr	w1, [x0, #0x48]
+0000000000509c98	mov	x0, x8
+0000000000509c9c	bl	__ZN5ccSetC1Ei
+0000000000509ca0	ldr	w8, [x21, #0x48]
+0000000000509ca4	cmp	w8, #0x1
+0000000000509ca8	b.lt	0x509cec
+0000000000509cac	mov	w22, #0x0
+0000000000509cb0	add	x23, x21, #0x50
+0000000000509cb4	mov	x0, x23
+0000000000509cb8	mov	x1, x22
+0000000000509cbc	bl	__ZNK10ccSetArrayixEi
+0000000000509cc0	mov	x1, x20
+0000000000509cc4	bl	__ZNK5ccSet10IntersectsERKS_
+0000000000509cc8	cbz	w0, 0x509cdc
+0000000000509ccc	mov	x0, x19
+0000000000509cd0	mov	x1, x22
+0000000000509cd4	mov	w2, #0x1
+0000000000509cd8	bl	__ZN5ccSet6SetMemEib
+0000000000509cdc	add	w22, w22, #0x1
+0000000000509ce0	ldr	w8, [x21, #0x48]
+0000000000509ce4	cmp	w22, w8
+0000000000509ce8	b.lt	0x509cb4
+0000000000509cec	ldp	x29, x30, [sp, #0x30]
+0000000000509cf0	ldp	x20, x19, [sp, #0x20]
+0000000000509cf4	ldp	x22, x21, [sp, #0x10]
+0000000000509cf8	ldp	x24, x23, [sp], #0x40
+0000000000509cfc	ret
+0000000000509d00	mov	x20, x0
+0000000000509d04	mov	x0, x19
+0000000000509d08	bl	__ZN5ccSetD1Ev
+0000000000509d0c	mov	x0, x20
+0000000000509d10	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `ccFragInfo::GetAtomsFragNum(int) const`
+
+- **符号原名**：`__ZNK10ccFragInfo15GetAtomsFragNumEi`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：27 行
+
+```asm
+000000000047c91c	stp	x22, x21, [sp, #-0x30]!
+000000000047c920	stp	x20, x19, [sp, #0x10]
+000000000047c924	stp	x29, x30, [sp, #0x20]
+000000000047c928	add	x29, sp, #0x20
+000000000047c92c	ldr	w8, [x0, #0x48]
+000000000047c930	cmp	w8, #0x1
+000000000047c934	b.lt	0x47c970
+000000000047c938	mov	x20, x1
+000000000047c93c	mov	x21, x0
+000000000047c940	mov	w19, #0x0
+000000000047c944	add	x22, x0, #0x18
+000000000047c948	mov	x0, x22
+000000000047c94c	mov	x1, x19
+000000000047c950	bl	__ZNK10ccSetArrayixEi
+000000000047c954	mov	x1, x20
+000000000047c958	bl	0x57517c ; symbol stub for: __ZNK5ccSet5IsMemEi
+000000000047c95c	tbnz	w0, #0x0, 0x47c974
+000000000047c960	add	w19, w19, #0x1
+000000000047c964	ldr	w8, [x21, #0x48]
+000000000047c968	cmp	w19, w8
+000000000047c96c	b.lt	0x47c948
+000000000047c970	mov	w19, #-0x1
+000000000047c974	mov	x0, x19
+000000000047c978	ldp	x29, x30, [sp, #0x20]
+000000000047c97c	ldp	x20, x19, [sp, #0x10]
+000000000047c980	ldp	x22, x21, [sp], #0x30
+000000000047c984	ret
+```
+
+### `ccFragInfo::GetAtomsFragNum(int) const`
+
+- **符号原名**：`__ZNK10ccFragInfo15GetAtomsFragNumEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：27 行
+
+```asm
+0000000000023c8c	stp	x22, x21, [sp, #-0x30]!
+0000000000023c90	stp	x20, x19, [sp, #0x10]
+0000000000023c94	stp	x29, x30, [sp, #0x20]
+0000000000023c98	add	x29, sp, #0x20
+0000000000023c9c	ldr	w8, [x0, #0x48]
+0000000000023ca0	cmp	w8, #0x1
+0000000000023ca4	b.lt	0x23ce0
+0000000000023ca8	mov	x20, x1
+0000000000023cac	mov	x21, x0
+0000000000023cb0	mov	w19, #0x0
+0000000000023cb4	add	x22, x0, #0x18
+0000000000023cb8	mov	x0, x22
+0000000000023cbc	mov	x1, x19
+0000000000023cc0	bl	__ZNK10ccSetArrayixEi
+0000000000023cc4	mov	x1, x20
+0000000000023cc8	bl	__ZNK5ccSet5IsMemEi
+0000000000023ccc	tbnz	w0, #0x0, 0x23ce4
+0000000000023cd0	add	w19, w19, #0x1
+0000000000023cd4	ldr	w8, [x21, #0x48]
+0000000000023cd8	cmp	w19, w8
+0000000000023cdc	b.lt	0x23cb8
+0000000000023ce0	mov	w19, #-0x1
+0000000000023ce4	mov	x0, x19
+0000000000023ce8	ldp	x29, x30, [sp, #0x20]
+0000000000023cec	ldp	x20, x19, [sp, #0x10]
+0000000000023cf0	ldp	x22, x21, [sp], #0x30
+0000000000023cf4	ret
+```
+
+### `ccFragInfo::GetBondsFragNum(int) const`
+
+- **符号原名**：`__ZNK10ccFragInfo15GetBondsFragNumEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：27 行
+
+```asm
+0000000000023d44	stp	x22, x21, [sp, #-0x30]!
+0000000000023d48	stp	x20, x19, [sp, #0x10]
+0000000000023d4c	stp	x29, x30, [sp, #0x20]
+0000000000023d50	add	x29, sp, #0x20
+0000000000023d54	ldr	w8, [x0, #0x48]
+0000000000023d58	cmp	w8, #0x1
+0000000000023d5c	b.lt	0x23d98
+0000000000023d60	mov	x20, x1
+0000000000023d64	mov	x21, x0
+0000000000023d68	mov	w19, #0x0
+0000000000023d6c	add	x22, x0, #0x50
+0000000000023d70	mov	x0, x22
+0000000000023d74	mov	x1, x19
+0000000000023d78	bl	__ZNK10ccSetArrayixEi
+0000000000023d7c	mov	x1, x20
+0000000000023d80	bl	__ZNK5ccSet5IsMemEi
+0000000000023d84	tbnz	w0, #0x0, 0x23d9c
+0000000000023d88	add	w19, w19, #0x1
+0000000000023d8c	ldr	w8, [x21, #0x48]
+0000000000023d90	cmp	w19, w8
+0000000000023d94	b.lt	0x23d70
+0000000000023d98	mov	w19, #-0x1
+0000000000023d9c	mov	x0, x19
+0000000000023da0	ldp	x29, x30, [sp, #0x20]
+0000000000023da4	ldp	x20, x19, [sp, #0x10]
+0000000000023da8	ldp	x22, x21, [sp], #0x30
+0000000000023dac	ret
+```
+
+### `ccFragInfo::GetAtomsStoichiometry(int) const`
+
+- **符号原名**：`__ZNK10ccFragInfo21GetAtomsStoichiometryEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：19 行
+
+```asm
+0000000000023c40	stp	x20, x19, [sp, #-0x20]!
+0000000000023c44	stp	x29, x30, [sp, #0x10]
+0000000000023c48	add	x29, sp, #0x10
+0000000000023c4c	mov	x19, x0
+0000000000023c50	bl	__ZNK10ccFragInfo15GetAtomsFragNumEi
+0000000000023c54	ldr	x8, [x19, #0x88]
+0000000000023c58	fmov	d0, #1.00000000
+0000000000023c5c	cbz	x8, 0x23c80
+0000000000023c60	tbnz	w0, #0x1f, 0x23c80
+0000000000023c64	ldp	x8, x9, [x8]
+0000000000023c68	sub	x9, x9, x8
+0000000000023c6c	asr	x10, x9, #3
+0000000000023c70	sxtw	x9, w0
+0000000000023c74	cmp	x10, x9
+0000000000023c78	b.lo	0x23c80
+0000000000023c7c	ldr	d0, [x8, x9, lsl #3]
+0000000000023c80	ldp	x29, x30, [sp, #0x10]
+0000000000023c84	ldp	x20, x19, [sp], #0x20
+0000000000023c88	ret
+```
+
+### `ccFragInfo::GetBondsStoichiometry(int) const`
+
+- **符号原名**：`__ZNK10ccFragInfo21GetBondsStoichiometryEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：19 行
+
+```asm
+0000000000023cf8	stp	x20, x19, [sp, #-0x20]!
+0000000000023cfc	stp	x29, x30, [sp, #0x10]
+0000000000023d00	add	x29, sp, #0x10
+0000000000023d04	mov	x19, x0
+0000000000023d08	bl	__ZNK10ccFragInfo15GetBondsFragNumEi
+0000000000023d0c	ldr	x8, [x19, #0x88]
+0000000000023d10	fmov	d0, #1.00000000
+0000000000023d14	cbz	x8, 0x23d38
+0000000000023d18	tbnz	w0, #0x1f, 0x23d38
+0000000000023d1c	ldp	x8, x9, [x8]
+0000000000023d20	sub	x9, x9, x8
+0000000000023d24	asr	x10, x9, #3
+0000000000023d28	sxtw	x9, w0
+0000000000023d2c	cmp	x10, x9
+0000000000023d30	b.lo	0x23d38
+0000000000023d34	ldr	d0, [x8, x9, lsl #3]
+0000000000023d38	ldp	x29, x30, [sp, #0x10]
+0000000000023d3c	ldp	x20, x19, [sp], #0x20
+0000000000023d40	ret
+```
+
+### `ccFragInfo::~ccFragInfo()`
+
+- **符号原名**：`__ZN10ccFragInfoD2Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：18 行
+
+```asm
+00000000003a79f0	stp	x20, x19, [sp, #-0x20]!
+00000000003a79f4	stp	x29, x30, [sp, #0x10]
+00000000003a79f8	add	x29, sp, #0x10
+00000000003a79fc	mov	x19, x0
+00000000003a7a00	adrp	x8, 1568 ; 0x9c7000
+00000000003a7a04	add	x8, x8, #0xb18
+00000000003a7a08	mov	x20, x0
+00000000003a7a0c	str	x8, [x20], #0x18
+00000000003a7a10	add	x0, x0, #0x88
+00000000003a7a14	bl	__Z13DeleteAndNullINSt3__16vectorIdNS0_9allocatorIdEEEEEvRPT_
+00000000003a7a18	add	x0, x19, #0x50
+00000000003a7a1c	bl	__ZN10ccSetArrayD1Ev
+00000000003a7a20	mov	x0, x20
+00000000003a7a24	bl	__ZN10ccSetArrayD1Ev
+00000000003a7a28	mov	x0, x19
+00000000003a7a2c	ldp	x29, x30, [sp, #0x10]
+00000000003a7a30	ldp	x20, x19, [sp], #0x20
+00000000003a7a34	b	__ZN8ccObjectD2Ev
+```
+
+### `ccFragInfo::~ccFragInfo()`
+
+- **符号原名**：`__ZN10ccFragInfoD0Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：5 行
+
+```asm
+00000000003a7a7c	stp	x29, x30, [sp, #-0x10]!
+00000000003a7a80	mov	x29, sp
+00000000003a7a84	bl	__ZN10ccFragInfoD2Ev
+00000000003a7a88	ldp	x29, x30, [sp], #0x10
+00000000003a7a8c	b	0x889280 ; symbol stub for: __ZdlPv
+```
+

@@ -1,0 +1,238 @@
+# 类反汇编规范：`MenuWinType`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`ChemDrawBase`
+- **方法总数**：2
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `MenuWinType::GetMenuFileType() const` | 83 | Complex |
+| `MenuWinType::operator<(MenuWinType const&) const` | 122 | Complex |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `MenuWinType::operator<(MenuWinType const&) const`
+
+- **符号原名**：`__ZNK11MenuWinTypeltERKS_`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：122 行
+
+```asm
+000000000047e03c	sub	sp, sp, #0xb0
+000000000047e040	stp	x22, x21, [sp, #0x80]
+000000000047e044	stp	x20, x19, [sp, #0x90]
+000000000047e048	stp	x29, x30, [sp, #0xa0]
+000000000047e04c	add	x29, sp, #0xa0
+000000000047e050	mov	x21, x1
+000000000047e054	mov	x22, x0
+000000000047e058	bl	__ZNK11MenuWinType15GetMenuFileTypeEv
+000000000047e05c	mov	x19, x0
+000000000047e060	mov	x0, x21
+000000000047e064	bl	__ZNK11MenuWinType15GetMenuFileTypeEv
+000000000047e068	cmp	w19, w0
+000000000047e06c	b.ne	0x47e178
+000000000047e070	sub	x8, x29, #0x48
+000000000047e074	add	x19, x8, #0x8
+000000000047e078	ldp	x0, x8, [x22]
+000000000047e07c	stp	x0, x8, [x29, #-0x48]
+000000000047e080	cbz	x8, 0x47e090
+000000000047e084	add	x8, x8, #0x8
+000000000047e088	mov	w9, #0x1
+000000000047e08c	ldadd	w9, w8, [x8]
+000000000047e090	ldr	x8, [x0]
+000000000047e094	ldr	x9, [x8, #0x18]
+000000000047e098	sub	x8, x29, #0x38
+000000000047e09c	blr	x9
+000000000047e0a0	ldurb	w9, [x29, #-0x21]
+000000000047e0a4	sxtb	w8, w9
+000000000047e0a8	ldur	x10, [x29, #-0x30]
+000000000047e0ac	cmp	w8, #0x0
+000000000047e0b0	csel	x9, x10, x9, lt
+000000000047e0b4	cbz	x9, 0x47e1ac
+000000000047e0b8	add	x8, sp, #0x30
+000000000047e0bc	add	x20, x8, #0x8
+000000000047e0c0	ldp	x0, x8, [x22]
+000000000047e0c4	stp	x0, x8, [sp, #0x30]
+000000000047e0c8	cbz	x8, 0x47e0d8
+000000000047e0cc	add	x8, x8, #0x8
+000000000047e0d0	mov	w9, #0x1
+000000000047e0d4	ldadd	w9, w8, [x8]
+000000000047e0d8	ldr	x8, [x0]
+000000000047e0dc	ldr	x9, [x8, #0x18]
+000000000047e0e0	add	x8, sp, #0x40
+000000000047e0e4	blr	x9
+000000000047e0e8	add	x8, sp, #0x8
+000000000047e0ec	add	x22, x8, #0x8
+000000000047e0f0	ldp	x0, x8, [x21]
+000000000047e0f4	stp	x0, x8, [sp, #0x8]
+000000000047e0f8	cbz	x8, 0x47e108
+000000000047e0fc	add	x8, x8, #0x8
+000000000047e100	mov	w9, #0x1
+000000000047e104	ldadd	w9, w8, [x8]
+000000000047e108	ldr	x8, [x0]
+000000000047e10c	ldr	x9, [x8, #0x18]
+000000000047e110	add	x8, sp, #0x18
+000000000047e114	blr	x9
+000000000047e118	add	x0, sp, #0x40
+000000000047e11c	add	x1, sp, #0x18
+000000000047e120	bl	__Z10IU_stricmpRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES7_
+000000000047e124	mov	x21, x0
+000000000047e128	ldrsb	w8, [sp, #0x2f]
+000000000047e12c	tbz	w8, #0x1f, 0x47e138
+000000000047e130	ldr	x0, [sp, #0x18]
+000000000047e134	bl	0x5759a4 ; symbol stub for: __ZdlPv
+000000000047e138	lsr	w21, w21, #31
+000000000047e13c	mov	x0, x22
+000000000047e140	bl	__ZN5boost6detail12shared_countD2Ev
+000000000047e144	ldrsb	w8, [sp, #0x57]
+000000000047e148	tbz	w8, #0x1f, 0x47e154
+000000000047e14c	ldr	x0, [sp, #0x40]
+000000000047e150	bl	0x5759a4 ; symbol stub for: __ZdlPv
+000000000047e154	mov	x0, x20
+000000000047e158	bl	__ZN5boost6detail12shared_countD2Ev
+000000000047e15c	ldurb	w8, [x29, #-0x21]
+000000000047e160	tbz	w8, #0x7, 0x47e16c
+000000000047e164	ldur	x0, [x29, #-0x38]
+000000000047e168	bl	0x5759a4 ; symbol stub for: __ZdlPv
+000000000047e16c	mov	x0, x19
+000000000047e170	bl	__ZN5boost6detail12shared_countD2Ev
+000000000047e174	b	0x47e194
+000000000047e178	mov	x0, x22
+000000000047e17c	bl	__ZNK11MenuWinType15GetMenuFileTypeEv
+000000000047e180	mov	x19, x0
+000000000047e184	mov	x0, x21
+000000000047e188	bl	__ZNK11MenuWinType15GetMenuFileTypeEv
+000000000047e18c	cmp	w19, w0
+000000000047e190	cset	w21, lt
+000000000047e194	mov	x0, x21
+000000000047e198	ldp	x29, x30, [sp, #0xa0]
+000000000047e19c	ldp	x20, x19, [sp, #0x90]
+000000000047e1a0	ldp	x22, x21, [sp, #0x80]
+000000000047e1a4	add	sp, sp, #0xb0
+000000000047e1a8	ret
+000000000047e1ac	mov	w21, #0x1
+000000000047e1b0	tbz	w8, #0x7, 0x47e16c
+000000000047e1b4	b	0x47e164
+000000000047e1b8	mov	x21, x0
+000000000047e1bc	ldrsb	w8, [sp, #0x2f]
+000000000047e1c0	tbz	w8, #0x1f, 0x47e1d4
+000000000047e1c4	ldr	x0, [sp, #0x18]
+000000000047e1c8	bl	0x5759a4 ; symbol stub for: __ZdlPv
+000000000047e1cc	b	0x47e1d4
+000000000047e1d0	mov	x21, x0
+000000000047e1d4	mov	x0, x22
+000000000047e1d8	bl	__ZN5boost6detail12shared_countD2Ev
+000000000047e1dc	ldrsb	w8, [sp, #0x57]
+000000000047e1e0	tbz	w8, #0x1f, 0x47e1f4
+000000000047e1e4	ldr	x0, [sp, #0x40]
+000000000047e1e8	bl	0x5759a4 ; symbol stub for: __ZdlPv
+000000000047e1ec	b	0x47e1f4
+000000000047e1f0	mov	x21, x0
+000000000047e1f4	mov	x0, x20
+000000000047e1f8	bl	__ZN5boost6detail12shared_countD2Ev
+000000000047e1fc	ldursb	w8, [x29, #-0x21]
+000000000047e200	tbz	w8, #0x1f, 0x47e214
+000000000047e204	ldur	x0, [x29, #-0x38]
+000000000047e208	bl	0x5759a4 ; symbol stub for: __ZdlPv
+000000000047e20c	b	0x47e214
+000000000047e210	mov	x21, x0
+000000000047e214	mov	x0, x19
+000000000047e218	bl	__ZN5boost6detail12shared_countD2Ev
+000000000047e21c	mov	x0, x21
+000000000047e220	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `MenuWinType::GetMenuFileType() const`
+
+- **符号原名**：`__ZNK11MenuWinType15GetMenuFileTypeEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：83 行
+
+```asm
+000000000047def0	sub	sp, sp, #0x40
+000000000047def4	stp	x22, x21, [sp, #0x10]
+000000000047def8	stp	x20, x19, [sp, #0x20]
+000000000047defc	stp	x29, x30, [sp, #0x30]
+000000000047df00	add	x29, sp, #0x30
+000000000047df04	mov	x19, x0
+000000000047df08	mov	x8, sp
+000000000047df0c	add	x0, x8, #0x8
+000000000047df10	ldp	x20, x8, [x19]
+000000000047df14	stp	x20, x8, [sp]
+000000000047df18	cbz	x8, 0x47df28
+000000000047df1c	add	x8, x8, #0x8
+000000000047df20	mov	w9, #0x1
+000000000047df24	ldadd	w9, w8, [x8]
+000000000047df28	bl	__ZN5boost6detail12shared_countD2Ev
+000000000047df2c	cbz	x20, 0x47df84
+000000000047df30	ldr	x0, [x19, #0x10]
+000000000047df34	cbz	x0, 0x47df48
+000000000047df38	ldr	x8, [x0]
+000000000047df3c	ldr	x8, [x8, #0x1d8]
+000000000047df40	blr	x8
+000000000047df44	tbz	w0, #0x0, 0x47df6c
+000000000047df48	mov	w0, #0x1d
+000000000047df4c	bl	__Z18IsFeatureAvailable7Feature
+000000000047df50	cbz	w0, 0x47df8c
+000000000047df54	ldr	x0, [x19, #0x10]
+000000000047df58	cbz	x0, 0x47df8c
+000000000047df5c	ldr	x8, [x0]
+000000000047df60	ldr	x8, [x8, #0x1d8]
+000000000047df64	blr	x8
+000000000047df68	cbz	w0, 0x47df8c
+000000000047df6c	ldr	x0, [x19, #0x10]
+000000000047df70	bl	__ZN12DocumentBase18SIsDocumentVisibleEPKS_
+000000000047df74	cmp	w0, #0x0
+000000000047df78	mov	w8, #0x3
+000000000047df7c	csinc	w0, w8, wzr, eq
+000000000047df80	b	0x47e010
+000000000047df84	mov	w0, #0x0
+000000000047df88	b	0x47e010
+000000000047df8c	mov	w0, #0x1d
+000000000047df90	bl	__Z18IsFeatureAvailable7Feature
+000000000047df94	cbz	w0, 0x47dfd4
+000000000047df98	mov	x8, sp
+000000000047df9c	add	x20, x8, #0x8
+000000000047dfa0	ldp	x0, x8, [x19]
+000000000047dfa4	stp	x0, x8, [sp]
+000000000047dfa8	cbz	x8, 0x47dfb8
+000000000047dfac	add	x8, x8, #0x8
+000000000047dfb0	mov	w9, #0x1
+000000000047dfb4	ldadd	w9, w8, [x8]
+000000000047dfb8	bl	__ZNK13FileInterface6IsOpenEv
+000000000047dfbc	mov	x21, x0
+000000000047dfc0	mov	x0, x20
+000000000047dfc4	bl	__ZN5boost6detail12shared_countD2Ev
+000000000047dfc8	tbz	w21, #0x0, 0x47dfd4
+000000000047dfcc	mov	w0, #0x1
+000000000047dfd0	b	0x47e010
+000000000047dfd4	mov	x8, sp
+000000000047dfd8	add	x20, x8, #0x8
+000000000047dfdc	ldp	x0, x8, [x19]
+000000000047dfe0	stp	x0, x8, [sp]
+000000000047dfe4	cbz	x8, 0x47dff4
+000000000047dfe8	add	x8, x8, #0x8
+000000000047dfec	mov	w9, #0x1
+000000000047dff0	ldadd	w9, w8, [x8]
+000000000047dff4	bl	__ZNK13FileInterface12IsStationeryEv
+000000000047dff8	mov	x19, x0
+000000000047dffc	mov	x0, x20
+000000000047e000	bl	__ZN5boost6detail12shared_countD2Ev
+000000000047e004	cmp	w19, #0x0
+000000000047e008	mov	w8, #0x2
+000000000047e00c	cinc	w0, w8, eq
+000000000047e010	ldp	x29, x30, [sp, #0x30]
+000000000047e014	ldp	x20, x19, [sp, #0x20]
+000000000047e018	ldp	x22, x21, [sp, #0x10]
+000000000047e01c	add	sp, sp, #0x40
+000000000047e020	ret
+000000000047e024	b	0x47e028
+000000000047e028	mov	x19, x0
+000000000047e02c	mov	x0, x20
+000000000047e030	bl	__ZN5boost6detail12shared_countD2Ev
+000000000047e034	mov	x0, x19
+000000000047e038	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+

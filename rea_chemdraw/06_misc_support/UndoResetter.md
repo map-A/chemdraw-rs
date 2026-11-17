@@ -1,0 +1,150 @@
+# 类反汇编规范：`UndoResetter`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`ChemDrawBase`
+- **方法总数**：4
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `UndoResetter::UndoResetter(DocumentBase*)` | 66 | Complex |
+| `UndoResetter::UndoResetter(DocumentBase*)` | 1 | Trivial/Inline |
+| `UndoResetter::~UndoResetter()` | 49 | Complex |
+| `UndoResetter::~UndoResetter()` | 1 | Trivial/Inline |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `UndoResetter::UndoResetter(DocumentBase*)`
+
+- **符号原名**：`__ZN12UndoResetterC2EP12DocumentBase`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：66 行
+
+```asm
+0000000000209174	sub	sp, sp, #0x30
+0000000000209178	stp	x20, x19, [sp, #0x10]
+000000000020917c	stp	x29, x30, [sp, #0x20]
+0000000000209180	add	x29, sp, #0x20
+0000000000209184	mov	x19, x0
+0000000000209188	stp	xzr, x1, [x0]
+000000000020918c	strh	wzr, [x0, #0x10]
+0000000000209190	str	wzr, [x0, #0x14]
+0000000000209194	ldr	x8, [x1, #0x100]
+0000000000209198	cbz	x8, 0x2091b4
+000000000020919c	ldr	w8, [x1, #0x274]
+00000000002091a0	cmp	w8, #0x1
+00000000002091a4	b.lt	0x20924c
+00000000002091a8	str	w8, [x19, #0x14]
+00000000002091ac	str	wzr, [x1, #0x274]
+00000000002091b0	b	0x20924c
+00000000002091b4	mov	x0, x1
+00000000002091b8	bl	__ZN12DocumentBase12PopRedoStackEv
+00000000002091bc	cbz	x0, 0x2091cc
+00000000002091c0	mov	w8, #0x1
+00000000002091c4	strb	w8, [x19, #0x11]
+00000000002091c8	b	0x2091e0
+00000000002091cc	ldr	x0, [x19, #0x8]
+00000000002091d0	bl	__ZN12DocumentBase12PopUndoStackEv
+00000000002091d4	cbz	x0, 0x209208
+00000000002091d8	mov	w8, #0x1
+00000000002091dc	strb	w8, [x19, #0x10]
+00000000002091e0	ldr	x8, [x19, #0x8]
+00000000002091e4	str	x0, [x8, #0x100]
+00000000002091e8	ldr	w9, [x8, #0x274]
+00000000002091ec	cmp	w9, #0x1
+00000000002091f0	b.lt	0x20924c
+00000000002091f4	ldr	w10, [x19, #0x14]
+00000000002091f8	add	w9, w9, w10
+00000000002091fc	str	w9, [x19, #0x14]
+0000000000209200	str	wzr, [x8, #0x274]
+0000000000209204	b	0x20924c
+0000000000209208	mov	w0, #0x10
+000000000020920c	bl	0x5759bc ; symbol stub for: __Znwm
+0000000000209210	mov	x1, x0
+0000000000209214	ldr	x8, [x19, #0x8]
+0000000000209218	str	x8, [x1]
+000000000020921c	mov	w9, #0x1
+0000000000209220	strb	w9, [x1, #0x8]
+0000000000209224	cbz	x8, 0x209234
+0000000000209228	ldr	w9, [x8, #0x274]
+000000000020922c	add	w9, w9, #0x1
+0000000000209230	str	w9, [x8, #0x274]
+0000000000209234	str	xzr, [sp, #0x8]
+0000000000209238	mov	x0, x19
+000000000020923c	bl	__ZNSt3__110unique_ptrI12UndoDisablerNS_14default_deleteIS1_EEE5resetB8ue170006EPS1_
+0000000000209240	add	x0, sp, #0x8
+0000000000209244	mov	x1, #0x0
+0000000000209248	bl	__ZNSt3__110unique_ptrI12UndoDisablerNS_14default_deleteIS1_EEE5resetB8ue170006EPS1_
+000000000020924c	mov	x0, x19
+0000000000209250	ldp	x29, x30, [sp, #0x20]
+0000000000209254	ldp	x20, x19, [sp, #0x10]
+0000000000209258	add	sp, sp, #0x30
+000000000020925c	ret
+0000000000209260	b	0x209264
+0000000000209264	mov	x20, x0
+0000000000209268	mov	x0, x19
+000000000020926c	mov	x1, #0x0
+0000000000209270	bl	__ZNSt3__110unique_ptrI12UndoDisablerNS_14default_deleteIS1_EEE5resetB8ue170006EPS1_
+0000000000209274	mov	x0, x20
+0000000000209278	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `UndoResetter::~UndoResetter()`
+
+- **符号原名**：`__ZN12UndoResetterD2Ev`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：49 行
+
+```asm
+0000000000209348	sub	sp, sp, #0x30
+000000000020934c	stp	x20, x19, [sp, #0x10]
+0000000000209350	stp	x29, x30, [sp, #0x20]
+0000000000209354	add	x29, sp, #0x20
+0000000000209358	mov	x19, x0
+000000000020935c	ldrb	w8, [x0, #0x11]
+0000000000209360	cbnz	w8, 0x20936c
+0000000000209364	ldrb	w8, [x19, #0x10]
+0000000000209368	cbz	w8, 0x2093c4
+000000000020936c	ldr	x8, [x19, #0x8]
+0000000000209370	add	x1, x8, #0x90
+0000000000209374	ldr	x8, [x8, #0x100]
+0000000000209378	add	x20, x8, #0x68
+000000000020937c	mov	x8, sp
+0000000000209380	mov	x0, x20
+0000000000209384	bl	__ZN2csorERKNS_12RectTemplateIiEES3_
+0000000000209388	ldr	q0, [sp]
+000000000020938c	str	q0, [x20]
+0000000000209390	ldrb	w8, [x19, #0x11]
+0000000000209394	cbz	w8, 0x2093a4
+0000000000209398	ldr	x8, [x19, #0x8]
+000000000020939c	add	x0, x8, #0xd0
+00000000002093a0	b	0x2093b4
+00000000002093a4	ldrb	w8, [x19, #0x10]
+00000000002093a8	cbz	w8, 0x2093bc
+00000000002093ac	ldr	x8, [x19, #0x8]
+00000000002093b0	add	x0, x8, #0xa0
+00000000002093b4	add	x1, x8, #0x100
+00000000002093b8	bl	__ZNSt3__15dequeIP15SavedUndoRecordNS_9allocatorIS2_EEE9push_backERKS2_
+00000000002093bc	ldr	x8, [x19, #0x8]
+00000000002093c0	str	xzr, [x8, #0x100]
+00000000002093c4	ldr	w9, [x19, #0x14]
+00000000002093c8	subs	w8, w9, #0x1
+00000000002093cc	b.lt	0x2093e4
+00000000002093d0	ldr	x8, [x19, #0x8]
+00000000002093d4	ldr	w10, [x8, #0x274]
+00000000002093d8	add	w9, w9, w10
+00000000002093dc	str	w9, [x8, #0x274]
+00000000002093e0	mov	w8, #-0x1
+00000000002093e4	str	w8, [x19, #0x14]
+00000000002093e8	mov	x0, x19
+00000000002093ec	mov	x1, #0x0
+00000000002093f0	bl	__ZNSt3__110unique_ptrI12UndoDisablerNS_14default_deleteIS1_EEE5resetB8ue170006EPS1_
+00000000002093f4	mov	x0, x19
+00000000002093f8	ldp	x29, x30, [sp, #0x20]
+00000000002093fc	ldp	x20, x19, [sp, #0x10]
+0000000000209400	add	sp, sp, #0x30
+0000000000209404	ret
+0000000000209408	bl	___clang_call_terminate
+```
+

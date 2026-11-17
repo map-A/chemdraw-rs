@@ -1,0 +1,444 @@
+# 类反汇编规范：`BondDrawerBridged`
+
+- **所属子系统**：`01_rendering_geometry`
+- **二进制来源**：`ChemDrawBase`
+- **方法总数**：6
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `BondDrawerBridged::BondDrawerBridged(CDBond const&)` | 8 | Medium |
+| `BondDrawerBridged::BondDrawerBridged(CDBond const&)` | 8 | Medium |
+| `BondDrawerBridged::GenerateBondPartsSelf(bool, bool) const` | 385 | Complex |
+| `BondDrawerBridged::GenerateSigmoidBondParts(bool, bool) const` | 122 | Complex |
+| `BondDrawerBridged::~BondDrawerBridged()` | 1 | Trivial/Inline |
+| `BondDrawerBridged::~BondDrawerBridged()` | 1 | Trivial/Inline |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `BondDrawerBridged::GenerateBondPartsSelf(bool, bool) const`
+
+- **符号原名**：`__ZNK17BondDrawerBridged21GenerateBondPartsSelfEbb`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：385 行
+
+```asm
+00000000002c64d4	sub	sp, sp, #0x160
+00000000002c64d8	stp	d15, d14, [sp, #0xd0]
+00000000002c64dc	stp	d13, d12, [sp, #0xe0]
+00000000002c64e0	stp	d11, d10, [sp, #0xf0]
+00000000002c64e4	stp	d9, d8, [sp, #0x100]
+00000000002c64e8	stp	x26, x25, [sp, #0x110]
+00000000002c64ec	stp	x24, x23, [sp, #0x120]
+00000000002c64f0	stp	x22, x21, [sp, #0x130]
+00000000002c64f4	stp	x20, x19, [sp, #0x140]
+00000000002c64f8	stp	x29, x30, [sp, #0x150]
+00000000002c64fc	add	x29, sp, #0x150
+00000000002c6500	mov	x21, x2
+00000000002c6504	mov	x22, x1
+00000000002c6508	mov	x20, x0
+00000000002c650c	mov	x19, x8
+00000000002c6510	stp	xzr, xzr, [x29, #-0x98]
+00000000002c6514	stur	xzr, [x29, #-0x88]
+00000000002c6518	ldr	x8, [x0, #0x8]
+00000000002c651c	ldp	x24, x23, [x8, #0xf0]
+00000000002c6520	ldr	x8, [x24]
+00000000002c6524	ldr	x9, [x8, #0x1f8]
+00000000002c6528	add	x8, sp, #0xa0
+00000000002c652c	mov	x0, x24
+00000000002c6530	blr	x9
+00000000002c6534	ldr	x8, [x23]
+00000000002c6538	ldr	x9, [x8, #0x1f8]
+00000000002c653c	add	x8, sp, #0x88
+00000000002c6540	mov	x0, x23
+00000000002c6544	blr	x9
+00000000002c6548	ldp	d0, d1, [sp, #0x88]
+00000000002c654c	ldp	d2, d3, [sp, #0xa0]
+00000000002c6550	fsub	d9, d0, d2
+00000000002c6554	fsub	d8, d1, d3
+00000000002c6558	fmov	d0, d8
+00000000002c655c	fmov	d1, d9
+00000000002c6560	bl	0x575b54 ; symbol stub for: _atan2
+00000000002c6564	fmov	d10, d0
+00000000002c6568	mov	x0, x24
+00000000002c656c	bl	__ZNK6CDAtom9IsLabeledEv
+00000000002c6570	adrp	x8, 706 ; 0x588000
+00000000002c6574	ldr	d0, [x8, #0x578]
+00000000002c6578	fmul	d0, d10, d0
+00000000002c657c	fcvtzs	w8, d0
+00000000002c6580	cbz	w0, 0x2c6590
+00000000002c6584	ldr	x9, [x24, #0xf8]
+00000000002c6588	ldrsh	w9, [x9, #0x198]
+00000000002c658c	b	0x2c6594
+00000000002c6590	mov	w9, #0x0
+00000000002c6594	subs	w8, w8, w9
+00000000002c6598	cneg	w8, w8, mi
+00000000002c659c	mov	w9, #0x7391
+00000000002c65a0	movk	w9, #0x5d9f, lsl #16
+00000000002c65a4	umull	x9, w8, w9
+00000000002c65a8	lsr	x9, x9, #38
+00000000002c65ac	mov	w10, #0xaf
+00000000002c65b0	msub	w8, w9, w10, w8
+00000000002c65b4	cmp	w8, #0x9
+00000000002c65b8	b.hi	0x2c6930
+00000000002c65bc	fneg	d0, d9
+00000000002c65c0	fneg	d1, d8
+00000000002c65c4	fcmp	d9, #0.0
+00000000002c65c8	fcsel	d9, d0, d9, gt
+00000000002c65cc	fcsel	d8, d8, d1, gt
+00000000002c65d0	stp	xzr, xzr, [sp, #0x70]
+00000000002c65d4	str	xzr, [sp, #0x80]
+00000000002c65d8	add	x0, sp, #0x70
+00000000002c65dc	mov	w1, #0x4
+00000000002c65e0	bl	__ZNSt3__16vectorIN2cs15PointTemplate3DIdEENS_9allocatorIS3_EEE6resizeEm
+00000000002c65e4	ldr	x8, [x24]
+00000000002c65e8	ldr	x9, [x8, #0x1f8]
+00000000002c65ec	add	x8, sp, #0x58
+00000000002c65f0	mov	x0, x24
+00000000002c65f4	blr	x9
+00000000002c65f8	ldr	d12, [sp, #0x60]
+00000000002c65fc	ldr	x8, [x24]
+00000000002c6600	ldr	x9, [x8, #0x1d0]
+00000000002c6604	add	x8, sp, #0x30
+00000000002c6608	mov	x0, x24
+00000000002c660c	blr	x9
+00000000002c6610	fmul	d0, d9, d9
+00000000002c6614	fmadd	d0, d8, d8, d0
+00000000002c6618	movi	d10, #0000000000000000
+00000000002c661c	fadd	d0, d0, d10
+00000000002c6620	fsqrt	d0, d0
+00000000002c6624	adrp	x8, 706 ; 0x588000
+00000000002c6628	ldr	d11, [x8, #0x3a0]
+00000000002c662c	fcmp	d0, d11
+00000000002c6630	b.le	0x2c6654
+00000000002c6634	ldr	d1, [sp, #0x30]
+00000000002c6638	fsub	d1, d12, d1
+00000000002c663c	fadd	d1, d1, d1
+00000000002c6640	fdiv	d0, d1, d0
+00000000002c6644	fmul	d8, d8, d0
+00000000002c6648	fmul	d9, d9, d0
+00000000002c664c	movi	d1, #0000000000000000
+00000000002c6650	fmul	d10, d0, d1
+00000000002c6654	ldr	x8, [x24]
+00000000002c6658	ldr	x9, [x8, #0x1f8]
+00000000002c665c	add	x8, sp, #0x30
+00000000002c6660	mov	x0, x24
+00000000002c6664	blr	x9
+00000000002c6668	ldp	d0, d1, [sp, #0x30]
+00000000002c666c	fadd	d0, d8, d0
+00000000002c6670	fadd	d1, d9, d1
+00000000002c6674	ldr	d2, [sp, #0x40]
+00000000002c6678	fadd	d2, d10, d2
+00000000002c667c	stp	d0, d1, [sp, #0x58]
+00000000002c6680	str	d2, [sp, #0x68]
+00000000002c6684	ldr	x1, [x20, #0x8]
+00000000002c6688	add	x8, sp, #0x30
+00000000002c668c	add	x2, sp, #0x58
+00000000002c6690	mov	x0, x24
+00000000002c6694	bl	__ZNK6CDAtom33GetConnectionPointForPolylineBondERK6CDBondRKN2cs15PointTemplate3DIdEE
+00000000002c6698	ldr	x8, [sp, #0x70]
+00000000002c669c	ldr	q0, [sp, #0x30]
+00000000002c66a0	str	q0, [x8]
+00000000002c66a4	ldr	d0, [sp, #0x40]
+00000000002c66a8	str	d0, [x8, #0x10]
+00000000002c66ac	ldr	x8, [x23]
+00000000002c66b0	ldr	x9, [x8, #0x1f8]
+00000000002c66b4	add	x8, sp, #0x18
+00000000002c66b8	mov	x0, x23
+00000000002c66bc	blr	x9
+00000000002c66c0	ldr	d12, [sp, #0x20]
+00000000002c66c4	ldr	x8, [x23]
+00000000002c66c8	ldr	x9, [x8, #0x1d0]
+00000000002c66cc	add	x8, sp, #0x30
+00000000002c66d0	mov	x0, x23
+00000000002c66d4	blr	x9
+00000000002c66d8	fmul	d0, d9, d9
+00000000002c66dc	fmadd	d0, d8, d8, d0
+00000000002c66e0	fmadd	d0, d10, d10, d0
+00000000002c66e4	fsqrt	d0, d0
+00000000002c66e8	fcmp	d0, d11
+00000000002c66ec	b.le	0x2c670c
+00000000002c66f0	ldr	d1, [sp, #0x30]
+00000000002c66f4	fsub	d1, d12, d1
+00000000002c66f8	fadd	d1, d1, d1
+00000000002c66fc	fdiv	d0, d1, d0
+00000000002c6700	fmul	d8, d8, d0
+00000000002c6704	fmul	d9, d9, d0
+00000000002c6708	fmul	d10, d10, d0
+00000000002c670c	ldr	x8, [x23]
+00000000002c6710	ldr	x9, [x8, #0x1f8]
+00000000002c6714	add	x8, sp, #0x30
+00000000002c6718	mov	x0, x23
+00000000002c671c	blr	x9
+00000000002c6720	ldp	d0, d1, [sp, #0x30]
+00000000002c6724	fadd	d0, d8, d0
+00000000002c6728	fadd	d1, d9, d1
+00000000002c672c	ldr	d2, [sp, #0x40]
+00000000002c6730	fadd	d2, d10, d2
+00000000002c6734	stp	d0, d1, [sp, #0x18]
+00000000002c6738	str	d2, [sp, #0x28]
+00000000002c673c	ldr	x1, [x20, #0x8]
+00000000002c6740	add	x8, sp, #0x30
+00000000002c6744	add	x2, sp, #0x18
+00000000002c6748	mov	x0, x23
+00000000002c674c	bl	__ZNK6CDAtom33GetConnectionPointForPolylineBondERK6CDBondRKN2cs15PointTemplate3DIdEE
+00000000002c6750	ldr	x8, [sp, #0x70]
+00000000002c6754	ldr	q0, [sp, #0x30]
+00000000002c6758	stur	q0, [x8, #0x48]
+00000000002c675c	ldr	d0, [sp, #0x40]
+00000000002c6760	str	d0, [x8, #0x58]
+00000000002c6764	mov	x0, x24
+00000000002c6768	bl	__ZNK8CDObject11GetFragmentEv
+00000000002c676c	add	x25, x0, #0x480
+00000000002c6770	ldrb	w8, [x0, #0x488]
+00000000002c6774	cbnz	w8, 0x2c6780
+00000000002c6778	mov	x0, x25
+00000000002c677c	bl	__ZNK9LazyValueIdE11RecalculateEv
+00000000002c6780	ldr	d12, [x25]
+00000000002c6784	ldr	x0, [x20, #0x8]
+00000000002c6788	ldr	x8, [x0]
+00000000002c678c	ldr	x8, [x8, #0x50]
+00000000002c6790	mov	w1, #0x809
+00000000002c6794	blr	x8
+00000000002c6798	bl	__ZNK9CDVariant8AsDoubleEv
+00000000002c679c	fmov	d1, #0.50000000
+00000000002c67a0	fmul	d1, d12, d1
+00000000002c67a4	fabs	d2, d0
+00000000002c67a8	fcmp	d2, d1
+00000000002c67ac	fcsel	d12, d1, d0, mi
+00000000002c67b0	ldr	x8, [x24, #0xf8]
+00000000002c67b4	fmov	d13, d12
+00000000002c67b8	cbz	x8, 0x2c67f4
+00000000002c67bc	ldr	x8, [x24]
+00000000002c67c0	ldr	x9, [x8, #0x1f8]
+00000000002c67c4	mov	x8, sp
+00000000002c67c8	mov	x0, x24
+00000000002c67cc	blr	x9
+00000000002c67d0	ldr	d13, [sp, #0x8]
+00000000002c67d4	ldr	x0, [x24, #0xf8]
+00000000002c67d8	ldr	x8, [x0]
+00000000002c67dc	ldr	x9, [x8, #0x1d0]
+00000000002c67e0	add	x8, sp, #0x30
+00000000002c67e4	blr	x9
+00000000002c67e8	ldr	d0, [sp, #0x30]
+00000000002c67ec	fsub	d0, d13, d0
+00000000002c67f0	fsub	d13, d12, d0
+00000000002c67f4	ldr	x8, [x23, #0xf8]
+00000000002c67f8	cbz	x8, 0x2c6834
+00000000002c67fc	ldr	x8, [x23]
+00000000002c6800	ldr	x9, [x8, #0x1f8]
+00000000002c6804	mov	x8, sp
+00000000002c6808	mov	x0, x23
+00000000002c680c	blr	x9
+00000000002c6810	ldr	d14, [sp, #0x8]
+00000000002c6814	ldr	x0, [x23, #0xf8]
+00000000002c6818	ldr	x8, [x0]
+00000000002c681c	ldr	x9, [x8, #0x1d0]
+00000000002c6820	add	x8, sp, #0x30
+00000000002c6824	blr	x9
+00000000002c6828	ldr	d0, [sp, #0x30]
+00000000002c682c	fsub	d0, d14, d0
+00000000002c6830	fsub	d12, d12, d0
+00000000002c6834	fmul	d0, d9, d9
+00000000002c6838	fmadd	d0, d8, d8, d0
+00000000002c683c	fmadd	d0, d10, d10, d0
+00000000002c6840	fsqrt	d3, d0
+00000000002c6844	fcmp	d3, d11
+00000000002c6848	b.le	0x2c686c
+00000000002c684c	fdiv	d0, d13, d3
+00000000002c6850	fmul	d8, d8, d0
+00000000002c6854	fmul	d9, d9, d0
+00000000002c6858	fmul	d10, d10, d0
+00000000002c685c	fmul	d0, d9, d9
+00000000002c6860	fmadd	d0, d8, d8, d0
+00000000002c6864	fmadd	d0, d10, d10, d0
+00000000002c6868	fsqrt	d3, d0
+00000000002c686c	ldr	x8, [sp, #0x70]
+00000000002c6870	ldp	d0, d2, [x8]
+00000000002c6874	fadd	d1, d8, d0
+00000000002c6878	fadd	d2, d9, d2
+00000000002c687c	ldr	d0, [x8, #0x10]
+00000000002c6880	fadd	d0, d10, d0
+00000000002c6884	stp	d1, d2, [x8, #0x18]
+00000000002c6888	str	d0, [x8, #0x28]
+00000000002c688c	fcmp	d3, d11
+00000000002c6890	b.le	0x2c68a4
+00000000002c6894	fdiv	d3, d12, d3
+00000000002c6898	fmul	d8, d8, d3
+00000000002c689c	fmul	d9, d9, d3
+00000000002c68a0	fmul	d10, d10, d3
+00000000002c68a4	ldp	d3, d4, [x8, #0x48]
+00000000002c68a8	fadd	d16, d8, d3
+00000000002c68ac	fadd	d18, d9, d4
+00000000002c68b0	ldr	d3, [x8, #0x58]
+00000000002c68b4	fadd	d3, d10, d3
+00000000002c68b8	stp	d16, d18, [x8, #0x30]
+; ... (truncated 135 instructions)
+```
+
+### `BondDrawerBridged::GenerateSigmoidBondParts(bool, bool) const`
+
+- **符号原名**：`__ZNK17BondDrawerBridged24GenerateSigmoidBondPartsEbb`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：122 行
+
+```asm
+00000000002c6ad8	sub	sp, sp, #0xc0
+00000000002c6adc	stp	d9, d8, [sp, #0x60]
+00000000002c6ae0	stp	x26, x25, [sp, #0x70]
+00000000002c6ae4	stp	x24, x23, [sp, #0x80]
+00000000002c6ae8	stp	x22, x21, [sp, #0x90]
+00000000002c6aec	stp	x20, x19, [sp, #0xa0]
+00000000002c6af0	stp	x29, x30, [sp, #0xb0]
+00000000002c6af4	add	x29, sp, #0xb0
+00000000002c6af8	mov	x21, x2
+00000000002c6afc	mov	x23, x1
+00000000002c6b00	mov	x20, x0
+00000000002c6b04	mov	x19, x8
+00000000002c6b08	stp	xzr, xzr, [x8, #0x8]
+00000000002c6b0c	str	xzr, [x8]
+00000000002c6b10	ldr	x8, [x0, #0x8]
+00000000002c6b14	ldp	x22, x25, [x8, #0xf0]
+00000000002c6b18	ldr	x8, [x22]
+00000000002c6b1c	ldr	x9, [x8, #0x1f8]
+00000000002c6b20	add	x8, sp, #0x48
+00000000002c6b24	mov	x0, x22
+00000000002c6b28	blr	x9
+00000000002c6b2c	ldr	x8, [x25]
+00000000002c6b30	ldr	x9, [x8, #0x1f8]
+00000000002c6b34	add	x8, sp, #0x30
+00000000002c6b38	mov	x0, x25
+00000000002c6b3c	blr	x9
+00000000002c6b40	ldr	d8, [sp, #0x50]
+00000000002c6b44	ldr	d9, [sp, #0x38]
+00000000002c6b48	fcmp	d8, d9
+00000000002c6b4c	csel	x24, x22, x25, mi
+00000000002c6b50	csel	x22, x25, x22, mi
+00000000002c6b54	stp	xzr, xzr, [sp, #0x18]
+00000000002c6b58	str	xzr, [sp, #0x28]
+00000000002c6b5c	add	x0, sp, #0x18
+00000000002c6b60	mov	w1, #0x4
+00000000002c6b64	bl	__ZNSt3__16vectorIN2cs15PointTemplate3DIdEENS_9allocatorIS3_EEE6resizeEm
+00000000002c6b68	ldr	x8, [x24]
+00000000002c6b6c	ldr	x9, [x8, #0x1f8]
+00000000002c6b70	mov	x8, sp
+00000000002c6b74	mov	x0, x24
+00000000002c6b78	blr	x9
+00000000002c6b7c	fadd	d0, d8, d9
+00000000002c6b80	fmov	d1, #0.50000000
+00000000002c6b84	fmul	d8, d0, d1
+00000000002c6b88	ldr	d0, [sp]
+00000000002c6b8c	ldr	x2, [sp, #0x18]
+00000000002c6b90	stp	d0, d8, [x2, #0x18]!
+00000000002c6b94	ldr	x1, [x20, #0x8]
+00000000002c6b98	mov	x8, sp
+00000000002c6b9c	mov	x0, x24
+00000000002c6ba0	bl	__ZNK6CDAtom33GetConnectionPointForPolylineBondERK6CDBondRKN2cs15PointTemplate3DIdEE
+00000000002c6ba4	ldr	x8, [sp, #0x18]
+00000000002c6ba8	ldr	q0, [sp]
+00000000002c6bac	str	q0, [x8]
+00000000002c6bb0	ldr	d0, [sp, #0x10]
+00000000002c6bb4	str	d0, [x8, #0x10]
+00000000002c6bb8	cbz	w23, 0x2c6bd8
+00000000002c6bbc	ldr	x0, [x20, #0x8]
+00000000002c6bc0	bl	__ZNK8CDObject14GetPropLineWidEv
+00000000002c6bc4	ldr	x8, [sp, #0x18]
+00000000002c6bc8	ldr	d1, [x8, #0x8]
+00000000002c6bcc	fmov	d2, #-2.00000000
+00000000002c6bd0	fmadd	d0, d0, d2, d1
+00000000002c6bd4	str	d0, [x8, #0x8]
+00000000002c6bd8	ldr	x8, [x22]
+00000000002c6bdc	ldr	x9, [x8, #0x1f8]
+00000000002c6be0	mov	x8, sp
+00000000002c6be4	mov	x0, x22
+00000000002c6be8	blr	x9
+00000000002c6bec	ldr	d0, [sp]
+00000000002c6bf0	ldr	x2, [sp, #0x18]
+00000000002c6bf4	stp	d0, d8, [x2, #0x30]!
+00000000002c6bf8	ldr	x1, [x20, #0x8]
+00000000002c6bfc	mov	x8, sp
+00000000002c6c00	mov	x0, x22
+00000000002c6c04	bl	__ZNK6CDAtom33GetConnectionPointForPolylineBondERK6CDBondRKN2cs15PointTemplate3DIdEE
+00000000002c6c08	ldr	x8, [sp, #0x18]
+00000000002c6c0c	ldr	q0, [sp]
+00000000002c6c10	stur	q0, [x8, #0x48]
+00000000002c6c14	ldr	d0, [sp, #0x10]
+00000000002c6c18	str	d0, [x8, #0x58]
+00000000002c6c1c	cbz	w21, 0x2c6c3c
+00000000002c6c20	ldr	x0, [x20, #0x8]
+00000000002c6c24	bl	__ZNK8CDObject14GetPropLineWidEv
+00000000002c6c28	ldr	x8, [sp, #0x18]
+00000000002c6c2c	ldr	d1, [x8, #0x50]
+00000000002c6c30	fmov	d2, #2.00000000
+00000000002c6c34	fmadd	d0, d0, d2, d1
+00000000002c6c38	str	d0, [x8, #0x50]
+00000000002c6c3c	add	x1, sp, #0x18
+00000000002c6c40	mov	x0, x20
+00000000002c6c44	mov	x2, x19
+00000000002c6c48	bl	__ZNK10BondDrawer11AddBondPartERKNSt3__16vectorIN2cs15PointTemplate3DIdEENS0_9allocatorIS4_EEEERNS1_I8BondPartNS5_ISA_EEEE
+00000000002c6c4c	ldr	x0, [sp, #0x18]
+00000000002c6c50	cbz	x0, 0x2c6c5c
+00000000002c6c54	str	x0, [sp, #0x20]
+00000000002c6c58	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000002c6c5c	ldp	x29, x30, [sp, #0xb0]
+00000000002c6c60	ldp	x20, x19, [sp, #0xa0]
+00000000002c6c64	ldp	x22, x21, [sp, #0x90]
+00000000002c6c68	ldp	x24, x23, [sp, #0x80]
+00000000002c6c6c	ldp	x26, x25, [sp, #0x70]
+00000000002c6c70	ldp	d9, d8, [sp, #0x60]
+00000000002c6c74	add	sp, sp, #0xc0
+00000000002c6c78	ret
+00000000002c6c7c	b	0x2c6c98
+00000000002c6c80	b	0x2c6c98
+00000000002c6c84	b	0x2c6c98
+00000000002c6c88	b	0x2c6c98
+00000000002c6c8c	b	0x2c6c90
+00000000002c6c90	mov	x20, x0
+00000000002c6c94	b	0x2c6cac
+00000000002c6c98	mov	x20, x0
+00000000002c6c9c	ldr	x0, [sp, #0x18]
+00000000002c6ca0	cbz	x0, 0x2c6cac
+00000000002c6ca4	str	x0, [sp, #0x20]
+00000000002c6ca8	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000002c6cac	str	x19, [sp, #0x48]
+00000000002c6cb0	add	x0, sp, #0x48
+00000000002c6cb4	bl	__ZNSt3__16vectorI8BondPartNS_9allocatorIS1_EEE16__destroy_vectorclB8ue170006Ev
+00000000002c6cb8	mov	x0, x20
+00000000002c6cbc	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `BondDrawerBridged::BondDrawerBridged(CDBond const&)`
+
+- **符号原名**：`__ZN17BondDrawerBridgedC2ERK6CDBond`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：8 行
+
+```asm
+00000000002c6494	stp	x29, x30, [sp, #-0x10]!
+00000000002c6498	mov	x29, sp
+00000000002c649c	bl	__ZN19BondDrawerStaggeredC2ERK6CDBond
+00000000002c64a0	adrp	x8, 981 ; 0x69b000
+00000000002c64a4	add	x8, x8, #0x7e8
+00000000002c64a8	str	x8, [x0]
+00000000002c64ac	ldp	x29, x30, [sp], #0x10
+00000000002c64b0	ret
+```
+
+### `BondDrawerBridged::BondDrawerBridged(CDBond const&)`
+
+- **符号原名**：`__ZN17BondDrawerBridgedC1ERK6CDBond`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：8 行
+
+```asm
+00000000002c64b4	stp	x29, x30, [sp, #-0x10]!
+00000000002c64b8	mov	x29, sp
+00000000002c64bc	bl	__ZN19BondDrawerStaggeredC2ERK6CDBond
+00000000002c64c0	adrp	x8, 981 ; 0x69b000
+00000000002c64c4	add	x8, x8, #0x7e8
+00000000002c64c8	str	x8, [x0]
+00000000002c64cc	ldp	x29, x30, [sp], #0x10
+00000000002c64d0	ret
+```
+

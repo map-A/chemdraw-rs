@@ -1,0 +1,1524 @@
+# 类反汇编规范：`PerceptionData`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`CoreChemistry`
+- **方法总数**：18
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `PerceptionData::PerceptionData(ccReaction const&, ccReactionStep const&, ccGestalt const&, ccGestalt const&, unsigned short)` | 355 | Complex |
+| `PerceptionData::ExtractKpmFromSourceRxn(ccReaction const&, ccReactionStep const&)` | 182 | Complex |
+| `PerceptionData::CreateKnownPartialPath()` | 67 | Complex |
+| `PerceptionData::PerceptionData(ccReaction const&, ccReactionStep const&, ccGestalt const&, ccGestalt const&, unsigned short)` | 1 | Trivial/Inline |
+| `PerceptionData::ConvertPathToGestaltMap(ccAAMapper_Path const&, std::__1::vector<ccSimplePair, std::__1::allocator<ccSimplePair>>&) const` | 37 | Complex |
+| `PerceptionData::ConvertPathToRxnGestaltMap(std::__1::vector<ccSimplePair, std::__1::allocator<ccSimplePair>> const&, std::__1::vector<ccSimpleAtomPair, std::__1::allocator<ccSimpleAtomPair>>&) const` | 83 | Complex |
+| `PerceptionData::SimpleMapToPath(std::__1::vector<ccSimplePair, std::__1::allocator<ccSimplePair>> const&, ccAAMapper_Path&) const` | 122 | Complex |
+| `PerceptionData::CheckMapByRxn(ccReactionStep const&, std::__1::vector<ccSimpleAtomPair, std::__1::allocator<ccSimpleAtomPair>> const&, ccErr**)` | 130 | Complex |
+| `PerceptionData::ConvertMapByRxnToGestalt(std::__1::vector<ccSimpleAtomPair, std::__1::allocator<ccSimpleAtomPair>> const&, std::__1::vector<ccSimplePair, std::__1::allocator<ccSimplePair>>&, ccErr**) const` | 169 | Complex |
+| `PerceptionData::R_to_P_bond(ccAAMapper_Path const&, int) const` | 44 | Complex |
+| `PerceptionData::P_to_R_bond(ccAAMapper_Path const&, int) const` | 45 | Complex |
+| `PerceptionData::GetBondDirections_R() const` | 24 | Medium |
+| `PerceptionData::GetBondDirections_P() const` | 24 | Medium |
+| `PerceptionData::GetDihedrals_R() const` | 22 | Medium |
+| `PerceptionData::GetDihedrals_P() const` | 22 | Medium |
+| `PerceptionData::~PerceptionData()` | 74 | Complex |
+| `PerceptionData::GetBondVectors_R() const` | 22 | Medium |
+| `PerceptionData::GetBondVectors_P() const` | 22 | Medium |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `PerceptionData::PerceptionData(ccReaction const&, ccReactionStep const&, ccGestalt const&, ccGestalt const&, unsigned short)`
+
+- **符号原名**：`__ZN14PerceptionDataC2ERK10ccReactionRK14ccReactionStepRK9ccGestaltS8_t`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：355 行
+
+```asm
+0000000000031fd4	sub	sp, sp, #0x120
+0000000000031fd8	stp	x28, x27, [sp, #0xc0]
+0000000000031fdc	stp	x26, x25, [sp, #0xd0]
+0000000000031fe0	stp	x24, x23, [sp, #0xe0]
+0000000000031fe4	stp	x22, x21, [sp, #0xf0]
+0000000000031fe8	stp	x20, x19, [sp, #0x100]
+0000000000031fec	stp	x29, x30, [sp, #0x110]
+0000000000031ff0	add	x29, sp, #0x110
+0000000000031ff4	mov	x20, x4
+0000000000031ff8	mov	x21, x3
+0000000000031ffc	mov	x23, x2
+0000000000032000	mov	x27, x1
+0000000000032004	mov	x19, x0
+0000000000032008	stp	x3, x4, [x0]
+000000000003200c	strh	w5, [x0, #0x10]
+0000000000032010	add	x22, x3, #0x58
+0000000000032014	mov	x0, x22
+0000000000032018	mov	w1, #0x20
+000000000003201c	mov	w2, #0x10
+0000000000032020	mov	w3, #0x0
+0000000000032024	mov	x4, #0x0
+0000000000032028	bl	__ZNK10ccMolecule10GetAdjInfoEPP5ccErrS2_NS_9CtOptionsEPb
+000000000003202c	str	x0, [x19, #0x18]
+0000000000032030	add	x20, x20, #0x58
+0000000000032034	mov	x0, x20
+0000000000032038	mov	w1, #0x20
+000000000003203c	mov	w2, #0x10
+0000000000032040	mov	w3, #0x0
+0000000000032044	mov	x4, #0x0
+0000000000032048	bl	__ZNK10ccMolecule10GetAdjInfoEPP5ccErrS2_NS_9CtOptionsEPb
+000000000003204c	str	x0, [x19, #0x20]
+0000000000032050	mov	x0, x22
+0000000000032054	bl	__ZNK10ccMolecule12GetAlphaSetsEv
+0000000000032058	str	x0, [x19, #0x28]
+000000000003205c	mov	x0, x20
+0000000000032060	bl	__ZNK10ccMolecule12GetAlphaSetsEv
+0000000000032064	movi.2d	v0, #0000000000000000
+0000000000032068	mov	x24, x19
+000000000003206c	str	q0, [x24, #0x38]!
+0000000000032070	stur	x0, [x24, #-0x8]
+0000000000032074	stp	q0, q0, [x24, #0x10]
+0000000000032078	ldr	x8, [x21, #0x58]
+000000000003207c	ldr	x8, [x8, #0x130]
+0000000000032080	mov	x0, x22
+0000000000032084	blr	x8
+0000000000032088	mov	x21, x0
+000000000003208c	ldr	x8, [x20]
+0000000000032090	ldr	x8, [x8, #0x130]
+0000000000032094	mov	x0, x20
+0000000000032098	blr	x8
+000000000003209c	mov	x2, x0
+00000000000320a0	add	x25, x24, #0x30
+00000000000320a4	mov	x0, x25
+00000000000320a8	mov	x1, x21
+00000000000320ac	mov	w3, #0x0
+00000000000320b0	bl	__ZN15ccAAMapper_PathC2Eiii
+00000000000320b4	str	x23, [sp, #0x10]
+00000000000320b8	add	x21, x19, #0x168
+00000000000320bc	mov	x0, x21
+00000000000320c0	bl	__ZN10ccSetArrayC1Ev
+00000000000320c4	stp	x25, x24, [sp]
+00000000000320c8	movi.2d	v0, #0000000000000000
+00000000000320cc	stp	q0, q0, [x19, #0x1b0]
+00000000000320d0	add	x22, x19, #0x1a0
+00000000000320d4	add	x23, x19, #0x1b8
+00000000000320d8	add	x24, x19, #0x1d0
+00000000000320dc	str	q0, [x19, #0x1a0]
+00000000000320e0	mov	x0, x24
+00000000000320e4	mov	w1, #-0x1
+00000000000320e8	bl	__ZN5ccSetC1Ei
+00000000000320ec	add	x25, x19, #0x228
+00000000000320f0	mov	x0, x25
+00000000000320f4	mov	w1, #-0x1
+00000000000320f8	bl	__ZN5ccSetC1Ei
+00000000000320fc	movi.2d	v0, #0000000000000000
+0000000000032100	stp	q0, q0, [x19, #0x2f0]
+0000000000032104	add	x9, x19, #0x280
+0000000000032108	add	x10, x19, #0x298
+000000000003210c	add	x8, x19, #0x2b0
+0000000000032110	stp	x8, x9, [sp, #0x30]
+0000000000032114	add	x8, x19, #0x2c8
+0000000000032118	stp	x8, x10, [sp, #0x20]
+000000000003211c	stp	q0, q0, [x19, #0x2d0]
+0000000000032120	stp	q0, q0, [x19, #0x2b0]
+0000000000032124	stp	q0, q0, [x19, #0x290]
+0000000000032128	str	q0, [x19, #0x280]
+000000000003212c	ldr	x0, [x19, #0x18]
+0000000000032130	bl	__ZNK5ccAdj11GetFragInfoEv
+0000000000032134	ldrsw	x26, [x0, #0x48]
+0000000000032138	ldr	x0, [x19]
+000000000003213c	ldr	x8, [x0, #0x58]!
+0000000000032140	ldr	x8, [x8, #0x130]
+0000000000032144	blr	x8
+0000000000032148	mov	x2, x0
+000000000003214c	mov	x0, x21
+0000000000032150	mov	x1, x26
+0000000000032154	mov	w3, #0x1
+0000000000032158	bl	__ZN10ccSetArray6ResizeEiib
+000000000003215c	str	x27, [sp, #0x18]
+0000000000032160	and	x27, x26, #0xffffffff
+0000000000032164	cmp	w27, #0x1
+0000000000032168	b.ne	0x321a4
+000000000003216c	ldr	x0, [x19, #0x18]
+0000000000032170	bl	__ZNK5ccAdj11GetFragInfoEv
+0000000000032174	ldr	x27, [sp, #0x18]
+0000000000032178	ldp	x20, x8, [x0, #0x30]
+000000000003217c	cmp	x20, x8
+0000000000032180	b.ne	0x3218c
+0000000000032184	bl	__ZN5ccSet11GetKNullSetEv
+0000000000032188	mov	x20, x0
+000000000003218c	mov	x0, x21
+0000000000032190	mov	w1, #0x0
+0000000000032194	bl	__ZN10ccSetArrayixEi
+0000000000032198	mov	x1, x20
+000000000003219c	bl	__ZN5ccSetaSERKS_
+00000000000321a0	b	0x32280
+00000000000321a4	sub	x0, x29, #0x70
+00000000000321a8	mov	x1, x26
+00000000000321ac	bl	__ZNSt3__16vectorIiNS_9allocatorIiEEEC2Em
+00000000000321b0	ldur	x20, [x29, #-0x70]
+00000000000321b4	cmp	w27, #0x1
+00000000000321b8	b.lt	0x321d0
+00000000000321bc	mov	x8, #0x0
+00000000000321c0	str	w8, [x20, x8, lsl #2]
+00000000000321c4	add	x8, x8, #0x1
+00000000000321c8	cmp	x27, x8
+00000000000321cc	b.ne	0x321c0
+00000000000321d0	ldur	x28, [x29, #-0x68]
+00000000000321d4	ldr	x1, [x19, #0x18]
+00000000000321d8	add	x0, sp, #0x40
+00000000000321dc	bl	__ZN30FragNumCompareBySizeDescendingC2ERK5ccAdj
+00000000000321e0	subs	x8, x28, x20
+00000000000321e4	asr	x8, x8, #2
+00000000000321e8	clz	x8, x8
+00000000000321ec	mov	w9, #0x7e
+00000000000321f0	sub	x8, x9, x8, lsl #1
+00000000000321f4	cmp	x28, x20
+00000000000321f8	csel	x3, xzr, x8, eq
+00000000000321fc	add	x2, sp, #0x40
+0000000000032200	mov	x0, x20
+0000000000032204	mov	x1, x28
+0000000000032208	mov	w4, #0x1
+000000000003220c	bl	__ZNSt3__111__introsortINS_17_ClassicAlgPolicyER30FragNumCompareBySizeDescendingPiLb0EEEvT1_S5_T0_NS_15iterator_traitsIS5_E15difference_typeEb
+0000000000032210	add	x8, sp, #0x40
+0000000000032214	add	x0, x8, #0x8
+0000000000032218	bl	__ZN5ccSetD1Ev
+000000000003221c	cmp	w27, #0x1
+0000000000032220	b.lt	0x3226c
+0000000000032224	mov	x20, #0x0
+0000000000032228	and	x27, x26, #0xffffffff
+000000000003222c	ldr	x0, [x19, #0x18]
+0000000000032230	ldur	x8, [x29, #-0x70]
+0000000000032234	ldr	w26, [x8, x20, lsl #2]
+0000000000032238	bl	__ZNK5ccAdj11GetFragInfoEv
+000000000003223c	add	x0, x0, #0x18
+0000000000032240	mov	x1, x26
+0000000000032244	bl	__ZNK10ccSetArrayixEi
+0000000000032248	mov	x26, x0
+000000000003224c	mov	x0, x21
+0000000000032250	mov	x1, x20
+0000000000032254	bl	__ZN10ccSetArrayixEi
+0000000000032258	mov	x1, x26
+000000000003225c	bl	__ZN5ccSetaSERKS_
+0000000000032260	add	x20, x20, #0x1
+0000000000032264	cmp	x27, x20
+0000000000032268	b.ne	0x3222c
+000000000003226c	ldur	x0, [x29, #-0x70]
+0000000000032270	cbz	x0, 0x3227c
+0000000000032274	stur	x0, [x29, #-0x68]
+0000000000032278	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003227c	ldr	x27, [sp, #0x18]
+0000000000032280	ldr	x0, [x19]
+0000000000032284	ldr	x8, [x0, #0x58]!
+0000000000032288	ldr	x8, [x8, #0x138]
+000000000003228c	blr	x8
+0000000000032290	sxtw	x1, w0
+0000000000032294	mov	x0, x22
+0000000000032298	bl	__ZNSt3__16vectorI10ccBondCodeNS_9allocatorIS1_EEE6resizeEm
+000000000003229c	mov	x26, #0x0
+00000000000322a0	mov	w28, #0x6
+00000000000322a4	ldr	x0, [x19]
+00000000000322a8	ldr	x8, [x0, #0x58]!
+00000000000322ac	ldr	x8, [x8, #0x138]
+00000000000322b0	blr	x8
+00000000000322b4	cmp	x26, w0, sxtw
+00000000000322b8	b.ge	0x32324
+00000000000322bc	ldr	x0, [x19]
+00000000000322c0	ldr	x8, [x0, #0x58]!
+00000000000322c4	ldr	x8, [x8, #0x1a8]
+00000000000322c8	mov	x1, x26
+00000000000322cc	blr	x8
+00000000000322d0	mov	x20, x0
+00000000000322d4	ldr	w8, [x0, #0x1c]
+00000000000322d8	ldr	x9, [x19, #0x1a0]
+00000000000322dc	str	w8, [x9, x26, lsl #2]
+00000000000322e0	ldr	x8, [x19]
+00000000000322e4	add	x0, x8, #0x58
+00000000000322e8	mov	x1, x26
+00000000000322ec	bl	__ZNK10ccMolecule27IsBondCyclicallyAlternatingEi
+00000000000322f0	cbz	w0, 0x3231c
+00000000000322f4	ldr	x8, [x22]
+00000000000322f8	str	w28, [x8, x26, lsl #2]
+00000000000322fc	ldr	w1, [x20, #0x14]
+0000000000032300	mov	x0, x24
+0000000000032304	mov	w2, #0x1
+0000000000032308	bl	__ZN5ccSet6SetMemEib
+000000000003230c	ldr	w1, [x20, #0x18]
+0000000000032310	mov	x0, x24
+0000000000032314	mov	w2, #0x1
+0000000000032318	bl	__ZN5ccSet6SetMemEib
+000000000003231c	add	x26, x26, #0x1
+0000000000032320	b	0x322a4
+0000000000032324	ldr	x0, [x19, #0x8]
+0000000000032328	ldr	x8, [x0, #0x58]!
+000000000003232c	ldr	x8, [x8, #0x138]
+0000000000032330	blr	x8
+0000000000032334	sxtw	x1, w0
+0000000000032338	mov	x0, x23
+000000000003233c	bl	__ZNSt3__16vectorI10ccBondCodeNS_9allocatorIS1_EEE6resizeEm
+0000000000032340	mov	x26, #0x0
+0000000000032344	mov	w28, #0x6
+0000000000032348	ldr	x0, [x19, #0x8]
+000000000003234c	ldr	x8, [x0, #0x58]!
+0000000000032350	ldr	x8, [x8, #0x138]
+0000000000032354	blr	x8
+0000000000032358	cmp	x26, w0, sxtw
+000000000003235c	b.ge	0x323c8
+0000000000032360	ldr	x0, [x19, #0x8]
+0000000000032364	ldr	x8, [x0, #0x58]!
+0000000000032368	ldr	x8, [x8, #0x1a8]
+000000000003236c	mov	x1, x26
+0000000000032370	blr	x8
+0000000000032374	mov	x20, x0
+0000000000032378	ldr	w8, [x0, #0x1c]
+000000000003237c	ldr	x9, [x19, #0x1b8]
+0000000000032380	str	w8, [x9, x26, lsl #2]
+0000000000032384	ldr	x8, [x19, #0x8]
+0000000000032388	add	x0, x8, #0x58
+000000000003238c	mov	x1, x26
+0000000000032390	bl	__ZNK10ccMolecule27IsBondCyclicallyAlternatingEi
+0000000000032394	cbz	w0, 0x323c0
+0000000000032398	ldr	x8, [x23]
+000000000003239c	str	w28, [x8, x26, lsl #2]
+00000000000323a0	ldr	w1, [x20, #0x14]
+00000000000323a4	mov	x0, x25
+00000000000323a8	mov	w2, #0x1
+00000000000323ac	bl	__ZN5ccSet6SetMemEib
+00000000000323b0	ldr	w1, [x20, #0x18]
+00000000000323b4	mov	x0, x25
+00000000000323b8	mov	w2, #0x1
+; ... (truncated 105 instructions)
+```
+
+### `PerceptionData::ExtractKpmFromSourceRxn(ccReaction const&, ccReactionStep const&)`
+
+- **符号原名**：`__ZN14PerceptionData23ExtractKpmFromSourceRxnERK10ccReactionRK14ccReactionStep`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：182 行
+
+```asm
+0000000000032670	sub	sp, sp, #0xc0
+0000000000032674	stp	x28, x27, [sp, #0x60]
+0000000000032678	stp	x26, x25, [sp, #0x70]
+000000000003267c	stp	x24, x23, [sp, #0x80]
+0000000000032680	stp	x22, x21, [sp, #0x90]
+0000000000032684	stp	x20, x19, [sp, #0xa0]
+0000000000032688	stp	x29, x30, [sp, #0xb0]
+000000000003268c	add	x29, sp, #0xb0
+0000000000032690	mov	x22, x2
+0000000000032694	mov	x23, x1
+0000000000032698	mov	x19, x0
+000000000003269c	mov	w11, #0x0
+00000000000326a0	mov	x20, x0
+00000000000326a4	ldr	x8, [x20, #0x38]!
+00000000000326a8	mov	x10, x20
+00000000000326ac	ldr	x9, [x10, #0x18]!
+00000000000326b0	str	x8, [x20, #0x8]
+00000000000326b4	str	x9, [x20, #0x20]
+00000000000326b8	str	xzr, [sp, #0x50]
+00000000000326bc	mov	w8, #-0x1
+00000000000326c0	add	x9, x2, #0x8
+00000000000326c4	str	x9, [sp, #0x18]
+00000000000326c8	add	x9, x2, #0x10
+00000000000326cc	stp	x10, x9, [sp, #0x8]
+00000000000326d0	add	x9, sp, #0x30
+00000000000326d4	str	w8, [sp, #0x58]
+00000000000326d8	add	x28, x9, #0x10
+00000000000326dc	add	x24, x20, #0x10
+00000000000326e0	cmp	w11, #0x1
+00000000000326e4	ldp	x9, x8, [sp, #0x10]
+00000000000326e8	csel	x8, x9, x8, ne
+00000000000326ec	str	w11, [sp, #0x24]
+00000000000326f0	cmp	w11, #0x0
+00000000000326f4	csel	x8, x22, x8, eq
+00000000000326f8	ldr	x8, [x8]
+00000000000326fc	str	x8, [sp, #0x28]
+0000000000032700	cbz	x8, 0x328d0
+0000000000032704	ldr	x8, [sp, #0x28]
+0000000000032708	ldr	x21, [x8]
+000000000003270c	ldr	x8, [x8, #0x8]
+0000000000032710	cmp	x21, x8
+0000000000032714	b.eq	0x328d0
+0000000000032718	ldr	x8, [x21]
+000000000003271c	str	x8, [sp, #0x50]
+0000000000032720	str	wzr, [sp, #0x58]
+0000000000032724	ldr	x0, [x21]
+0000000000032728	ldr	x8, [x0]
+000000000003272c	ldr	x8, [x8, #0x130]
+0000000000032730	blr	x8
+0000000000032734	cmp	w0, #0x1
+0000000000032738	b.lt	0x328c4
+000000000003273c	add	x1, sp, #0x50
+0000000000032740	mov	x0, x23
+0000000000032744	bl	__ZNK10ccReaction10GetAtomMapERK15ccComponentAtom
+0000000000032748	mov	x25, x0
+000000000003274c	ldr	x27, [x25], #0x8
+0000000000032750	cmp	x27, x25
+0000000000032754	b.eq	0x328a0
+0000000000032758	add	x26, x27, #0x20
+000000000003275c	mov	x0, x26
+0000000000032760	bl	__ZNK15ccComponentAtom7IsLegalEv
+0000000000032764	cbz	w0, 0x32868
+0000000000032768	ldr	x9, [x22, #0x18]
+000000000003276c	cbz	x9, 0x32868
+0000000000032770	ldp	x8, x9, [x9]
+0000000000032774	cmp	x8, x9
+0000000000032778	b.eq	0x32868
+000000000003277c	ldr	x10, [x26]
+0000000000032780	ldr	x11, [x8]
+0000000000032784	cmp	x11, x10
+0000000000032788	b.eq	0x3279c
+000000000003278c	add	x8, x8, #0x8
+0000000000032790	cmp	x8, x9
+0000000000032794	b.ne	0x32780
+0000000000032798	b	0x32868
+000000000003279c	ldr	q0, [sp, #0x50]
+00000000000327a0	str	q0, [sp, #0x30]
+00000000000327a4	ldr	q0, [x26]
+00000000000327a8	str	q0, [x28]
+00000000000327ac	ldp	x8, x9, [x19, #0x40]
+00000000000327b0	cmp	x8, x9
+00000000000327b4	b.hs	0x327c8
+00000000000327b8	ldp	q0, q1, [sp, #0x30]
+00000000000327bc	stp	q0, q1, [x8], #0x20
+00000000000327c0	str	x8, [x19, #0x40]
+00000000000327c4	b	0x32868
+00000000000327c8	ldr	x10, [x20]
+00000000000327cc	sub	x8, x8, x10
+00000000000327d0	asr	x26, x8, #5
+00000000000327d4	add	x8, x26, #0x1
+00000000000327d8	lsr	x11, x8, #59
+00000000000327dc	cbnz	x11, 0x32940
+00000000000327e0	sub	x9, x9, x10
+00000000000327e4	asr	x10, x9, #4
+00000000000327e8	cmp	x10, x8
+00000000000327ec	csel	x8, x10, x8, hi
+00000000000327f0	mov	x10, #0x7fffffffffffffe0
+00000000000327f4	cmp	x9, x10
+00000000000327f8	mov	x9, #0x7ffffffffffffff
+00000000000327fc	csel	x1, x8, x9, lo
+0000000000032800	cbz	x1, 0x32810
+0000000000032804	mov	x0, x24
+0000000000032808	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorI16ccSimpleAtomPairEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS6_m
+000000000003280c	b	0x32814
+0000000000032810	mov	x0, #0x0
+0000000000032814	add	x9, x0, x26, lsl #5
+0000000000032818	ldp	q0, q1, [sp, #0x30]
+000000000003281c	stp	q0, q1, [x9]
+0000000000032820	ldp	x10, x8, [x19, #0x38]
+0000000000032824	mov	x11, x9
+0000000000032828	cmp	x8, x10
+000000000003282c	b.eq	0x3284c
+0000000000032830	ldp	q0, q1, [x8, #-0x20]
+0000000000032834	stp	q0, q1, [x11, #-0x20]!
+0000000000032838	sub	x12, x8, #0x20
+000000000003283c	mov	x8, x12
+0000000000032840	cmp	x12, x10
+0000000000032844	b.ne	0x32830
+0000000000032848	ldr	x8, [x20]
+000000000003284c	add	x10, x0, x1, lsl #5
+0000000000032850	add	x9, x9, #0x20
+0000000000032854	stp	x11, x9, [x19, #0x38]
+0000000000032858	str	x10, [x19, #0x48]
+000000000003285c	cbz	x8, 0x32868
+0000000000032860	mov	x0, x8
+0000000000032864	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000032868	ldr	x9, [x27, #0x8]
+000000000003286c	cbz	x9, 0x32880
+0000000000032870	mov	x8, x9
+0000000000032874	ldr	x9, [x9]
+0000000000032878	cbnz	x9, 0x32870
+000000000003287c	b	0x32894
+0000000000032880	ldr	x8, [x27, #0x10]
+0000000000032884	ldr	x9, [x8]
+0000000000032888	cmp	x9, x27
+000000000003288c	mov	x27, x8
+0000000000032890	b.ne	0x32880
+0000000000032894	mov	x27, x8
+0000000000032898	cmp	x8, x25
+000000000003289c	b.ne	0x32758
+00000000000328a0	ldr	w8, [sp, #0x58]
+00000000000328a4	add	w25, w8, #0x1
+00000000000328a8	str	w25, [sp, #0x58]
+00000000000328ac	ldr	x0, [x21]
+00000000000328b0	ldr	x8, [x0]
+00000000000328b4	ldr	x8, [x8, #0x130]
+00000000000328b8	blr	x8
+00000000000328bc	cmp	w25, w0
+00000000000328c0	b.lt	0x3273c
+00000000000328c4	add	x21, x21, #0x8
+00000000000328c8	ldr	x8, [sp, #0x28]
+00000000000328cc	b	0x3270c
+00000000000328d0	ldr	w11, [sp, #0x24]
+00000000000328d4	add	w11, w11, #0x1
+00000000000328d8	cmp	w11, #0x3
+00000000000328dc	b.ne	0x326e0
+00000000000328e0	ldp	x8, x9, [x19, #0x38]
+00000000000328e4	cmp	x8, x9
+00000000000328e8	b.eq	0x32914
+00000000000328ec	mov	x1, x22
+00000000000328f0	mov	x2, x20
+00000000000328f4	mov	x3, #0x0
+00000000000328f8	bl	__ZN14PerceptionData13CheckMapByRxnERK14ccReactionStepRKNSt3__16vectorI16ccSimpleAtomPairNS3_9allocatorIS5_EEEEPP5ccErr
+00000000000328fc	mov	x0, x19
+0000000000032900	mov	x1, x20
+0000000000032904	ldr	x2, [sp, #0x8]
+0000000000032908	bl	__ZNK14PerceptionData24ConvertMapByRxnToGestaltERKNSt3__16vectorI16ccSimpleAtomPairNS0_9allocatorIS2_EEEERNS1_I12ccSimplePairNS3_IS8_EEEEPP5ccErr
+000000000003290c	ldp	x9, x8, [x19, #0x38]
+0000000000032910	b	0x32918
+0000000000032914	mov	x9, x8
+0000000000032918	cmp	x9, x8
+000000000003291c	cset	w0, ne
+0000000000032920	ldp	x29, x30, [sp, #0xb0]
+0000000000032924	ldp	x20, x19, [sp, #0xa0]
+0000000000032928	ldp	x22, x21, [sp, #0x90]
+000000000003292c	ldp	x24, x23, [sp, #0x80]
+0000000000032930	ldp	x26, x25, [sp, #0x70]
+0000000000032934	ldp	x28, x27, [sp, #0x60]
+0000000000032938	add	sp, sp, #0xc0
+000000000003293c	ret
+0000000000032940	mov	x0, x20
+0000000000032944	bl	__ZNKSt3__16vectorI16ccSimpleAtomPairNS_9allocatorIS1_EEE20__throw_length_errorB8ue170006Ev
+```
+
+### `PerceptionData::ConvertMapByRxnToGestalt(std::__1::vector<ccSimpleAtomPair, std::__1::allocator<ccSimpleAtomPair>> const&, std::__1::vector<ccSimplePair, std::__1::allocator<ccSimplePair>>&, ccErr**) const`
+
+- **符号原名**：`__ZNK14PerceptionData24ConvertMapByRxnToGestaltERKNSt3__16vectorI16ccSimpleAtomPairNS0_9allocatorIS2_EEEERNS1_I12ccSimplePairNS3_IS8_EEEEPP5ccErr`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：169 行
+
+```asm
+0000000000033328	sub	sp, sp, #0xb0
+000000000003332c	stp	x28, x27, [sp, #0x50]
+0000000000033330	stp	x26, x25, [sp, #0x60]
+0000000000033334	stp	x24, x23, [sp, #0x70]
+0000000000033338	stp	x22, x21, [sp, #0x80]
+000000000003333c	stp	x20, x19, [sp, #0x90]
+0000000000033340	stp	x29, x30, [sp, #0xa0]
+0000000000033344	add	x29, sp, #0xa0
+0000000000033348	ldr	x8, [x2]
+000000000003334c	str	x8, [x2, #0x8]
+0000000000033350	ldp	x8, x9, [x1]
+0000000000033354	str	x1, [sp]
+0000000000033358	cmp	x8, x9
+000000000003335c	b.eq	0x3355c
+0000000000033360	mov	x19, x2
+0000000000033364	mov	x21, x0
+0000000000033368	add	x8, sp, #0x28
+000000000003336c	add	x8, x8, #0x8
+0000000000033370	stp	xzr, xzr, [sp, #0x30]
+0000000000033374	stp	xzr, x8, [sp, #0x20]
+0000000000033378	add	x8, sp, #0x10
+000000000003337c	add	x8, x8, #0x8
+0000000000033380	stp	x8, xzr, [sp, #0x10]
+0000000000033384	ldr	x0, [x0]
+0000000000033388	add	x1, sp, #0x28
+000000000003338c	bl	__ZNK9ccGestalt28GetMapComponentAtomToGestaltERNSt3__13mapI15ccComponentAtom5ccSetNS0_4lessIS2_EENS0_9allocatorINS0_4pairIKS2_S3_EEEEEE
+0000000000033390	ldr	x0, [x21, #0x8]
+0000000000033394	add	x1, sp, #0x10
+0000000000033398	bl	__ZNK9ccGestalt28GetMapComponentAtomToGestaltERNSt3__13mapI15ccComponentAtom5ccSetNS0_4lessIS2_EENS0_9allocatorINS0_4pairIKS2_S3_EEEEEE
+000000000003339c	ldr	x8, [sp]
+00000000000333a0	ldp	x8, x9, [x8]
+00000000000333a4	cmp	x9, x8
+00000000000333a8	b.eq	0x33544
+00000000000333ac	mov	x20, #0x0
+00000000000333b0	add	x21, x19, #0x10
+00000000000333b4	adrp	x2, 2417 ; 0x9a4000
+00000000000333b8	ldr	x2, [x2, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+00000000000333bc	mov	x28, #0x7ffffffffffffff8
+00000000000333c0	mov	x22, #0x1fffffffffffffff
+00000000000333c4	add	x24, x8, x20, lsl #5
+00000000000333c8	str	x24, [sp, #0x48]
+00000000000333cc	add	x0, sp, #0x28
+00000000000333d0	add	x3, sp, #0x48
+00000000000333d4	add	x4, sp, #0x40
+00000000000333d8	mov	x1, x24
+00000000000333dc	mov	x25, x2
+00000000000333e0	bl	__ZNSt3__16__treeINS_12__value_typeI15ccComponentAtom5ccSetEENS_19__map_value_compareIS2_S4_NS_4lessIS2_EELb1EEENS_9allocatorIS4_EEE25__emplace_unique_key_argsIS2_JRKNS_21piecewise_construct_tENS_5tupleIJRKS2_EEENSG_IJEEEEEENS_4pairINS_15__tree_iteratorIS4_PNS_11__tree_nodeIS4_PvEElEEbEERKT_DpOT0_
+00000000000333e4	mov	x23, x0
+00000000000333e8	add	x1, x24, #0x10
+00000000000333ec	str	x1, [sp, #0x48]
+00000000000333f0	add	x0, sp, #0x10
+00000000000333f4	add	x3, sp, #0x48
+00000000000333f8	add	x4, sp, #0x40
+00000000000333fc	mov	x2, x25
+0000000000033400	bl	__ZNSt3__16__treeINS_12__value_typeI15ccComponentAtom5ccSetEENS_19__map_value_compareIS2_S4_NS_4lessIS2_EELb1EEENS_9allocatorIS4_EEE25__emplace_unique_key_argsIS2_JRKNS_21piecewise_construct_tENS_5tupleIJRKS2_EEENSG_IJEEEEEENS_4pairINS_15__tree_iteratorIS4_PNS_11__tree_nodeIS4_PvEElEEbEERKT_DpOT0_
+0000000000033404	mov	x25, x0
+0000000000033408	add	x0, x23, #0x30
+000000000003340c	str	x0, [sp, #0x8]
+0000000000033410	mov	w1, #-0x1
+0000000000033414	bl	__ZNK5ccSet7NextMemEi
+0000000000033418	mov	x24, x0
+000000000003341c	add	x25, x25, #0x30
+0000000000033420	cmn	w24, #0x1
+0000000000033424	b.eq	0x33524
+0000000000033428	mov	x0, x25
+000000000003342c	mov	w1, #-0x1
+0000000000033430	bl	__ZNK5ccSet7NextMemEi
+0000000000033434	mov	x26, x0
+0000000000033438	mov	x23, x20
+000000000003343c	mov	w20, w24
+0000000000033440	cmn	w26, #0x1
+0000000000033444	b.eq	0x3350c
+0000000000033448	ldp	x8, x9, [x19, #0x8]
+000000000003344c	cmp	x8, x9
+0000000000033450	b.eq	0x3346c
+0000000000033454	mov	x9, x26
+0000000000033458	mov	x10, x20
+000000000003345c	bfi	x10, x9, #32, #32
+0000000000033460	str	x10, [x8], #0x8
+0000000000033464	str	x8, [x19, #0x8]
+0000000000033468	b	0x334f8
+000000000003346c	ldr	x9, [x19]
+0000000000033470	sub	x8, x8, x9
+0000000000033474	asr	x27, x8, #3
+0000000000033478	add	x9, x27, #0x1
+000000000003347c	lsr	x10, x9, #61
+0000000000033480	cbnz	x10, 0x33580
+0000000000033484	asr	x10, x8, #2
+0000000000033488	cmp	x10, x9
+000000000003348c	csel	x9, x10, x9, hi
+0000000000033490	cmp	x8, x28
+0000000000033494	csel	x1, x9, x22, lo
+0000000000033498	cbz	x1, 0x334a8
+000000000003349c	mov	x0, x21
+00000000000334a0	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorI12ccSimplePairEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS6_m
+00000000000334a4	b	0x334ac
+00000000000334a8	mov	x0, #0x0
+00000000000334ac	add	x9, x0, x27, lsl #3
+00000000000334b0	mov	x8, x20
+00000000000334b4	bfi	x8, x26, #32, #32
+00000000000334b8	mov	x10, x9
+00000000000334bc	str	x8, [x10], #0x8
+00000000000334c0	ldp	x11, x8, [x19]
+00000000000334c4	cmp	x8, x11
+00000000000334c8	b.eq	0x334e0
+00000000000334cc	ldr	x12, [x8, #-0x8]!
+00000000000334d0	str	x12, [x9, #-0x8]!
+00000000000334d4	cmp	x8, x11
+00000000000334d8	b.ne	0x334cc
+00000000000334dc	ldr	x8, [x19]
+00000000000334e0	add	x11, x0, x1, lsl #3
+00000000000334e4	stp	x9, x10, [x19]
+00000000000334e8	str	x11, [x19, #0x10]
+00000000000334ec	cbz	x8, 0x334f8
+00000000000334f0	mov	x0, x8
+00000000000334f4	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000000334f8	mov	x0, x25
+00000000000334fc	mov	x1, x26
+0000000000033500	bl	__ZNK5ccSet7NextMemEi
+0000000000033504	mov	x26, x0
+0000000000033508	b	0x33440
+000000000003350c	ldr	x0, [sp, #0x8]
+0000000000033510	mov	x1, x24
+0000000000033514	bl	__ZNK5ccSet7NextMemEi
+0000000000033518	mov	x24, x0
+000000000003351c	mov	x20, x23
+0000000000033520	b	0x33420
+0000000000033524	add	x20, x20, #0x1
+0000000000033528	ldr	x8, [sp]
+000000000003352c	ldp	x8, x9, [x8]
+0000000000033530	sub	x9, x9, x8
+0000000000033534	cmp	x20, x9, asr #5
+0000000000033538	adrp	x2, 2417 ; 0x9a4000
+000000000003353c	ldr	x2, [x2, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+0000000000033540	b.lo	0x333c4
+0000000000033544	ldr	x1, [sp, #0x18]
+0000000000033548	add	x0, sp, #0x10
+000000000003354c	bl	__ZNSt3__16__treeINS_12__value_typeI15ccComponentAtom5ccSetEENS_19__map_value_compareIS2_S4_NS_4lessIS2_EELb1EEENS_9allocatorIS4_EEE7destroyEPNS_11__tree_nodeIS4_PvEE
+0000000000033550	ldr	x1, [sp, #0x30]
+0000000000033554	add	x0, sp, #0x28
+0000000000033558	bl	__ZNSt3__16__treeINS_12__value_typeI15ccComponentAtom5ccSetEENS_19__map_value_compareIS2_S4_NS_4lessIS2_EELb1EEENS_9allocatorIS4_EEE7destroyEPNS_11__tree_nodeIS4_PvEE
+000000000003355c	mov	w0, #0x1
+0000000000033560	ldp	x29, x30, [sp, #0xa0]
+0000000000033564	ldp	x20, x19, [sp, #0x90]
+0000000000033568	ldp	x22, x21, [sp, #0x80]
+000000000003356c	ldp	x24, x23, [sp, #0x70]
+0000000000033570	ldp	x26, x25, [sp, #0x60]
+0000000000033574	ldp	x28, x27, [sp, #0x50]
+0000000000033578	add	sp, sp, #0xb0
+000000000003357c	ret
+0000000000033580	mov	x0, x19
+0000000000033584	bl	__ZNKSt3__16vectorI12ccSimplePairNS_9allocatorIS1_EEE20__throw_length_errorB8ue170006Ev
+0000000000033588	brk	#0x1
+000000000003358c	b	0x335a8
+0000000000033590	b	0x335a8
+0000000000033594	b	0x335a8
+0000000000033598	b	0x335a8
+000000000003359c	b	0x335a8
+00000000000335a0	b	0x335a8
+00000000000335a4	b	0x335a8
+00000000000335a8	mov	x19, x0
+00000000000335ac	ldr	x1, [sp, #0x18]
+00000000000335b0	add	x0, sp, #0x10
+00000000000335b4	bl	__ZNSt3__16__treeINS_12__value_typeI15ccComponentAtom5ccSetEENS_19__map_value_compareIS2_S4_NS_4lessIS2_EELb1EEENS_9allocatorIS4_EEE7destroyEPNS_11__tree_nodeIS4_PvEE
+00000000000335b8	ldr	x1, [sp, #0x30]
+00000000000335bc	add	x0, sp, #0x28
+00000000000335c0	bl	__ZNSt3__16__treeINS_12__value_typeI15ccComponentAtom5ccSetEENS_19__map_value_compareIS2_S4_NS_4lessIS2_EELb1EEENS_9allocatorIS4_EEE7destroyEPNS_11__tree_nodeIS4_PvEE
+00000000000335c4	mov	x0, x19
+00000000000335c8	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `PerceptionData::CheckMapByRxn(ccReactionStep const&, std::__1::vector<ccSimpleAtomPair, std::__1::allocator<ccSimpleAtomPair>> const&, ccErr**)`
+
+- **符号原名**：`__ZN14PerceptionData13CheckMapByRxnERK14ccReactionStepRKNSt3__16vectorI16ccSimpleAtomPairNS3_9allocatorIS5_EEEEPP5ccErr`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：130 行
+
+```asm
+0000000000033120	sub	sp, sp, #0x80
+0000000000033124	stp	x26, x25, [sp, #0x30]
+0000000000033128	stp	x24, x23, [sp, #0x40]
+000000000003312c	stp	x22, x21, [sp, #0x50]
+0000000000033130	stp	x20, x19, [sp, #0x60]
+0000000000033134	stp	x29, x30, [sp, #0x70]
+0000000000033138	add	x29, sp, #0x70
+000000000003313c	ldp	x8, x9, [x2]
+0000000000033140	cmp	x8, x9
+0000000000033144	b.eq	0x33284
+0000000000033148	mov	x19, x3
+000000000003314c	mov	x20, x2
+0000000000033150	mov	x21, x1
+0000000000033154	mov	x24, #0x0
+0000000000033158	add	x9, sp, #0x18
+000000000003315c	add	x25, x9, #0x8
+0000000000033160	stp	xzr, xzr, [sp, #0x20]
+0000000000033164	stp	xzr, x25, [sp, #0x10]
+0000000000033168	mov	x9, sp
+000000000003316c	add	x26, x9, #0x8
+0000000000033170	stp	x26, xzr, [sp]
+0000000000033174	add	x22, x8, x24, lsl #5
+0000000000033178	add	x0, sp, #0x18
+000000000003317c	mov	x1, x22
+0000000000033180	bl	__ZNSt3__16__treeI15ccComponentAtomNS_4lessIS1_EENS_9allocatorIS1_EEE4findIS1_EENS_15__tree_iteratorIS1_PNS_11__tree_nodeIS1_PvEElEERKT_
+0000000000033184	cmp	x25, x0
+0000000000033188	b.ne	0x332a8
+000000000003318c	add	x23, x22, #0x10
+0000000000033190	mov	x0, sp
+0000000000033194	mov	x1, x23
+0000000000033198	bl	__ZNSt3__16__treeI15ccComponentAtomNS_4lessIS1_EENS_9allocatorIS1_EEE4findIS1_EENS_15__tree_iteratorIS1_PNS_11__tree_nodeIS1_PvEElEERKT_
+000000000003319c	cmp	x26, x0
+00000000000331a0	b.ne	0x332a8
+00000000000331a4	mov	x0, x22
+00000000000331a8	bl	__ZNK15ccComponentAtom7IsLegalEv
+00000000000331ac	cbz	w0, 0x332c4
+00000000000331b0	mov	x0, x23
+00000000000331b4	bl	__ZNK15ccComponentAtom7IsLegalEv
+00000000000331b8	tbz	w0, #0x0, 0x332c4
+00000000000331bc	ldr	x1, [x22]
+00000000000331c0	mov	x0, x21
+00000000000331c4	bl	__ZNK14ccReactionStep10IsReactantEPK10ccMolecule
+00000000000331c8	cbz	w0, 0x3323c
+00000000000331cc	ldr	x9, [x21, #0x18]
+00000000000331d0	cbz	x9, 0x3323c
+00000000000331d4	ldp	x8, x9, [x9]
+00000000000331d8	cmp	x8, x9
+00000000000331dc	b.eq	0x3323c
+00000000000331e0	ldr	x10, [x23]
+00000000000331e4	ldr	x11, [x8]
+00000000000331e8	cmp	x11, x10
+00000000000331ec	b.eq	0x33200
+00000000000331f0	add	x8, x8, #0x8
+00000000000331f4	cmp	x8, x9
+00000000000331f8	b.ne	0x331e4
+00000000000331fc	b	0x3323c
+0000000000033200	add	x0, sp, #0x18
+0000000000033204	mov	x1, x22
+0000000000033208	mov	x2, x22
+000000000003320c	bl	__ZNSt3__16__treeI15ccComponentAtomNS_4lessIS1_EENS_9allocatorIS1_EEE25__emplace_unique_key_argsIS1_JRKS1_EEENS_4pairINS_15__tree_iteratorIS1_PNS_11__tree_nodeIS1_PvEElEEbEERKT_DpOT0_
+0000000000033210	mov	x0, sp
+0000000000033214	mov	x1, x23
+0000000000033218	mov	x2, x23
+000000000003321c	bl	__ZNSt3__16__treeI15ccComponentAtomNS_4lessIS1_EENS_9allocatorIS1_EEE25__emplace_unique_key_argsIS1_JRKS1_EEENS_4pairINS_15__tree_iteratorIS1_PNS_11__tree_nodeIS1_PvEElEEbEERKT_DpOT0_
+0000000000033220	add	x24, x24, #0x1
+0000000000033224	ldp	x8, x9, [x20]
+0000000000033228	sub	x9, x9, x8
+000000000003322c	cmp	x24, x9, asr #5
+0000000000033230	b.lo	0x33174
+0000000000033234	mov	w20, #0x0
+0000000000033238	b	0x33268
+000000000003323c	mov	w0, #0x60
+0000000000033240	bl	0x889298 ; symbol stub for: __Znwm
+0000000000033244	mov	x20, x0
+0000000000033248	adrp	x1, 2275 ; 0x916000
+000000000003324c	add	x1, x1, #0x3a ; literal pool for: "KPM contains nonsensical reactant/product pair"
+0000000000033250	bl	__ZN5ccErrC1EPKcz
+0000000000033254	mov	x0, x19
+0000000000033258	mov	x1, x20
+000000000003325c	bl	__Z6SetFREPP5ccErrS0_
+0000000000033260	mov	x19, x0
+0000000000033264	mov	w20, #0x1
+0000000000033268	ldr	x1, [sp, #0x8]
+000000000003326c	mov	x0, sp
+0000000000033270	bl	__ZNSt3__16__treeI15ccComponentAtomNS_4lessIS1_EENS_9allocatorIS1_EEE7destroyEPNS_11__tree_nodeIS1_PvEE
+0000000000033274	ldr	x1, [sp, #0x20]
+0000000000033278	add	x0, sp, #0x18
+000000000003327c	bl	__ZNSt3__16__treeI15ccComponentAtomNS_4lessIS1_EENS_9allocatorIS1_EEE7destroyEPNS_11__tree_nodeIS1_PvEE
+0000000000033280	tbnz	w20, #0x0, 0x33288
+0000000000033284	mov	w19, #0x1
+0000000000033288	and	w0, w19, #0x1
+000000000003328c	ldp	x29, x30, [sp, #0x70]
+0000000000033290	ldp	x20, x19, [sp, #0x60]
+0000000000033294	ldp	x22, x21, [sp, #0x50]
+0000000000033298	ldp	x24, x23, [sp, #0x40]
+000000000003329c	ldp	x26, x25, [sp, #0x30]
+00000000000332a0	add	sp, sp, #0x80
+00000000000332a4	ret
+00000000000332a8	mov	w0, #0x60
+00000000000332ac	bl	0x889298 ; symbol stub for: __Znwm
+00000000000332b0	mov	x20, x0
+00000000000332b4	adrp	x1, 2274 ; 0x915000
+00000000000332b8	add	x1, x1, #0xff5 ; literal pool for: "KPM contains redundant entries"
+00000000000332bc	bl	__ZN5ccErrC1EPKcz
+00000000000332c0	b	0x33254
+00000000000332c4	mov	w0, #0x60
+00000000000332c8	bl	0x889298 ; symbol stub for: __Znwm
+00000000000332cc	mov	x20, x0
+00000000000332d0	adrp	x1, 2275 ; 0x916000
+00000000000332d4	add	x1, x1, #0x14 ; literal pool for: "KPM contains nonsensical atom numbers"
+00000000000332d8	bl	__ZN5ccErrC1EPKcz
+00000000000332dc	b	0x33254
+00000000000332e0	b	0x332e8
+00000000000332e4	b	0x332e8
+00000000000332e8	mov	x19, x0
+00000000000332ec	mov	x0, x20
+00000000000332f0	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000000332f4	b	0x33308
+00000000000332f8	b	0x33304
+00000000000332fc	b	0x33304
+0000000000033300	b	0x33304
+0000000000033304	mov	x19, x0
+0000000000033308	ldr	x1, [sp, #0x8]
+000000000003330c	mov	x0, sp
+0000000000033310	bl	__ZNSt3__16__treeI15ccComponentAtomNS_4lessIS1_EENS_9allocatorIS1_EEE7destroyEPNS_11__tree_nodeIS1_PvEE
+0000000000033314	ldr	x1, [sp, #0x20]
+0000000000033318	add	x0, sp, #0x18
+000000000003331c	bl	__ZNSt3__16__treeI15ccComponentAtomNS_4lessIS1_EENS_9allocatorIS1_EEE7destroyEPNS_11__tree_nodeIS1_PvEE
+0000000000033320	mov	x0, x19
+0000000000033324	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `PerceptionData::SimpleMapToPath(std::__1::vector<ccSimplePair, std::__1::allocator<ccSimplePair>> const&, ccAAMapper_Path&) const`
+
+- **符号原名**：`__ZNK14PerceptionData15SimpleMapToPathERKNSt3__16vectorI12ccSimplePairNS0_9allocatorIS2_EEEER15ccAAMapper_Path`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：122 行
+
+```asm
+0000000000032cf0	sub	sp, sp, #0x130
+0000000000032cf4	stp	x28, x27, [sp, #0xd0]
+0000000000032cf8	stp	x26, x25, [sp, #0xe0]
+0000000000032cfc	stp	x24, x23, [sp, #0xf0]
+0000000000032d00	stp	x22, x21, [sp, #0x100]
+0000000000032d04	stp	x20, x19, [sp, #0x110]
+0000000000032d08	stp	x29, x30, [sp, #0x120]
+0000000000032d0c	add	x29, sp, #0x120
+0000000000032d10	mov	x19, x2
+0000000000032d14	mov	x20, x1
+0000000000032d18	mov	x21, x0
+0000000000032d1c	ldr	x0, [x0]
+0000000000032d20	ldr	x8, [x0, #0x58]!
+0000000000032d24	ldr	x8, [x8, #0x130]
+0000000000032d28	blr	x8
+0000000000032d2c	mov	x22, x0
+0000000000032d30	ldr	x0, [x21, #0x8]
+0000000000032d34	ldr	x8, [x0, #0x58]!
+0000000000032d38	ldr	x8, [x8, #0x130]
+0000000000032d3c	blr	x8
+0000000000032d40	mov	x2, x0
+0000000000032d44	mov	x0, x19
+0000000000032d48	mov	x1, x22
+0000000000032d4c	bl	__ZN15ccAAMapper_Path8SetNumAtEii
+0000000000032d50	ldr	x0, [x21]
+0000000000032d54	ldr	x8, [x0, #0x58]!
+0000000000032d58	ldr	x8, [x8, #0x130]
+0000000000032d5c	blr	x8
+0000000000032d60	mov	x1, x0
+0000000000032d64	add	x0, sp, #0x78
+0000000000032d68	bl	__ZN5ccSetC1Ei
+0000000000032d6c	ldp	x8, x9, [x20]
+0000000000032d70	cmp	x9, x8
+0000000000032d74	b.eq	0x32e7c
+0000000000032d78	mov	x26, #0x0
+0000000000032d7c	mov	w27, #0x1
+0000000000032d80	add	x8, x8, x26, lsl #3
+0000000000032d84	ldp	w22, w23, [x8]
+0000000000032d88	ldr	x8, [x21, #0x28]
+0000000000032d8c	add	x0, x8, #0x38
+0000000000032d90	mov	x1, x22
+0000000000032d94	bl	__ZNK10ccSetArrayixEi
+0000000000032d98	add	x8, sp, #0x20
+0000000000032d9c	add	x1, sp, #0x78
+0000000000032da0	bl	__ZNK5ccSetanERKS_
+0000000000032da4	add	x0, sp, #0x20
+0000000000032da8	mov	w1, #-0x1
+0000000000032dac	bl	__ZNK5ccSet7NextMemEi
+0000000000032db0	mov	x24, x0
+0000000000032db4	cmn	w24, #0x1
+0000000000032db8	b.eq	0x32e30
+0000000000032dbc	ldr	x8, [x21, #0x28]
+0000000000032dc0	ldr	x0, [x8, #0x18]
+0000000000032dc4	mov	x1, x22
+0000000000032dc8	mov	x2, x24
+0000000000032dcc	bl	__ZNK5ccAdj8FindBondEii
+0000000000032dd0	mov	x25, x0
+0000000000032dd4	ldp	x8, x9, [x19, #0x20]
+0000000000032dd8	mov	w2, #-0x1
+0000000000032ddc	cmp	x8, x9
+0000000000032de0	b.eq	0x32e04
+0000000000032de4	tbnz	w24, #0x1f, 0x32e04
+0000000000032de8	sub	x9, x9, x8
+0000000000032dec	asr	x9, x9, #2
+0000000000032df0	sub	x10, x9, #0x1
+0000000000032df4	sxtw	x9, w24
+0000000000032df8	cmp	x10, x9
+0000000000032dfc	b.lo	0x32e04
+0000000000032e00	ldr	w2, [x8, x9, lsl #2]
+0000000000032e04	ldr	x8, [x21, #0x30]
+0000000000032e08	ldr	x0, [x8, #0x18]
+0000000000032e0c	mov	x1, x23
+0000000000032e10	bl	__ZNK5ccAdj8FindBondEii
+0000000000032e14	cmn	w0, #0x1
+0000000000032e18	b.ne	0x32e38
+0000000000032e1c	add	x0, sp, #0x20
+0000000000032e20	mov	x1, x24
+0000000000032e24	bl	__ZNK5ccSet7NextMemEi
+0000000000032e28	mov	x24, x0
+0000000000032e2c	b	0x32db4
+0000000000032e30	mov	w0, #-0x1
+0000000000032e34	mov	w25, #-0x1
+0000000000032e38	stp	w22, w23, [sp, #0x8]
+0000000000032e3c	stp	w25, w0, [sp, #0x10]
+0000000000032e40	strb	w27, [sp, #0x18]
+0000000000032e44	add	x1, sp, #0x8
+0000000000032e48	mov	x0, x19
+0000000000032e4c	bl	__ZN15ccAAMapper_Path3AddERK9PathEntry
+0000000000032e50	add	x0, sp, #0x78
+0000000000032e54	mov	x1, x22
+0000000000032e58	mov	w2, #0x1
+0000000000032e5c	bl	__ZN5ccSet6SetMemEib
+0000000000032e60	add	x0, sp, #0x20
+0000000000032e64	bl	__ZN5ccSetD1Ev
+0000000000032e68	add	x26, x26, #0x1
+0000000000032e6c	ldp	x8, x9, [x20]
+0000000000032e70	sub	x9, x9, x8
+0000000000032e74	cmp	x26, x9, asr #3
+0000000000032e78	b.lo	0x32d80
+0000000000032e7c	add	x0, sp, #0x78
+0000000000032e80	bl	__ZN5ccSetD1Ev
+0000000000032e84	ldp	x29, x30, [sp, #0x120]
+0000000000032e88	ldp	x20, x19, [sp, #0x110]
+0000000000032e8c	ldp	x22, x21, [sp, #0x100]
+0000000000032e90	ldp	x24, x23, [sp, #0xf0]
+0000000000032e94	ldp	x26, x25, [sp, #0xe0]
+0000000000032e98	ldp	x28, x27, [sp, #0xd0]
+0000000000032e9c	add	sp, sp, #0x130
+0000000000032ea0	ret
+0000000000032ea4	b	0x32ebc
+0000000000032ea8	b	0x32ebc
+0000000000032eac	mov	x19, x0
+0000000000032eb0	b	0x32ec8
+0000000000032eb4	b	0x32ebc
+0000000000032eb8	b	0x32ebc
+0000000000032ebc	mov	x19, x0
+0000000000032ec0	add	x0, sp, #0x20
+0000000000032ec4	bl	__ZN5ccSetD1Ev
+0000000000032ec8	add	x0, sp, #0x78
+0000000000032ecc	bl	__ZN5ccSetD1Ev
+0000000000032ed0	mov	x0, x19
+0000000000032ed4	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `PerceptionData::ConvertPathToRxnGestaltMap(std::__1::vector<ccSimplePair, std::__1::allocator<ccSimplePair>> const&, std::__1::vector<ccSimpleAtomPair, std::__1::allocator<ccSimpleAtomPair>>&) const`
+
+- **符号原名**：`__ZNK14PerceptionData26ConvertPathToRxnGestaltMapERKNSt3__16vectorI12ccSimplePairNS0_9allocatorIS2_EEEERNS1_I16ccSimpleAtomPairNS3_IS8_EEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：83 行
+
+```asm
+0000000000032b78	sub	sp, sp, #0x70
+0000000000032b7c	stp	x26, x25, [sp, #0x20]
+0000000000032b80	stp	x24, x23, [sp, #0x30]
+0000000000032b84	stp	x22, x21, [sp, #0x40]
+0000000000032b88	stp	x20, x19, [sp, #0x50]
+0000000000032b8c	stp	x29, x30, [sp, #0x60]
+0000000000032b90	add	x29, sp, #0x60
+0000000000032b94	mov	x19, x2
+0000000000032b98	mov	x20, x1
+0000000000032b9c	mov	x21, x0
+0000000000032ba0	ldp	x9, x8, [x1]
+0000000000032ba4	sub	x8, x8, x9
+0000000000032ba8	asr	x1, x8, #3
+0000000000032bac	mov	x0, x2
+0000000000032bb0	bl	__ZNSt3__16vectorI16ccSimpleAtomPairNS_9allocatorIS1_EEE6resizeEm
+0000000000032bb4	ldp	x8, x9, [x20]
+0000000000032bb8	cmp	x9, x8
+0000000000032bbc	b.eq	0x32c7c
+0000000000032bc0	mov	x23, #0x0
+0000000000032bc4	mov	x24, #0x0
+0000000000032bc8	mov	x25, #0x0
+0000000000032bcc	add	x26, sp, #0xc
+0000000000032bd0	adrp	x22, 2418 ; 0x9a4000
+0000000000032bd4	ldr	x22, [x22, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+0000000000032bd8	ldr	x9, [x21]
+0000000000032bdc	ldr	w8, [x8, x23]
+0000000000032be0	str	w8, [sp, #0xc]
+0000000000032be4	add	x0, x9, #0x170
+0000000000032be8	str	x26, [sp, #0x18]
+0000000000032bec	add	x1, sp, #0xc
+0000000000032bf0	add	x3, sp, #0x18
+0000000000032bf4	add	x4, sp, #0x10
+0000000000032bf8	mov	x2, x22
+0000000000032bfc	bl	__ZNSt3__16__treeINS_12__value_typeIi15ccComponentAtomEENS_19__map_value_compareIiS3_NS_4lessIiEELb1EEENS_9allocatorIS3_EEE25__emplace_unique_key_argsIiJRKNS_21piecewise_construct_tENS_5tupleIJRKiEEENSF_IJEEEEEENS_4pairINS_15__tree_iteratorIS3_PNS_11__tree_nodeIS3_PvEElEEbEERKT_DpOT0_
+0000000000032c00	ldr	x8, [x19]
+0000000000032c04	add	x8, x8, x24
+0000000000032c08	ldr	x9, [x0, #0x28]
+0000000000032c0c	ldr	w10, [x0, #0x30]
+0000000000032c10	str	w10, [x8, #0x8]
+0000000000032c14	str	x9, [x8]
+0000000000032c18	ldr	x8, [x21, #0x8]
+0000000000032c1c	ldr	x9, [x20]
+0000000000032c20	add	x9, x9, x23
+0000000000032c24	ldr	w9, [x9, #0x4]
+0000000000032c28	str	w9, [sp, #0xc]
+0000000000032c2c	add	x0, x8, #0x170
+0000000000032c30	str	x26, [sp, #0x18]
+0000000000032c34	add	x1, sp, #0xc
+0000000000032c38	add	x3, sp, #0x18
+0000000000032c3c	add	x4, sp, #0x10
+0000000000032c40	mov	x2, x22
+0000000000032c44	bl	__ZNSt3__16__treeINS_12__value_typeIi15ccComponentAtomEENS_19__map_value_compareIiS3_NS_4lessIiEELb1EEENS_9allocatorIS3_EEE25__emplace_unique_key_argsIiJRKNS_21piecewise_construct_tENS_5tupleIJRKiEEENSF_IJEEEEEENS_4pairINS_15__tree_iteratorIS3_PNS_11__tree_nodeIS3_PvEElEEbEERKT_DpOT0_
+0000000000032c48	ldr	x8, [x19]
+0000000000032c4c	add	x8, x8, x24
+0000000000032c50	ldr	x9, [x0, #0x28]
+0000000000032c54	ldr	w10, [x0, #0x30]
+0000000000032c58	str	w10, [x8, #0x18]
+0000000000032c5c	str	x9, [x8, #0x10]
+0000000000032c60	add	x25, x25, #0x1
+0000000000032c64	ldp	x8, x9, [x20]
+0000000000032c68	sub	x9, x9, x8
+0000000000032c6c	add	x24, x24, #0x20
+0000000000032c70	add	x23, x23, #0x8
+0000000000032c74	cmp	x25, x9, asr #3
+0000000000032c78	b.lo	0x32bd8
+0000000000032c7c	ldp	x0, x1, [x19]
+0000000000032c80	subs	x8, x1, x0
+0000000000032c84	asr	x8, x8, #5
+0000000000032c88	clz	x8, x8
+0000000000032c8c	mov	w9, #0x7e
+0000000000032c90	sub	x8, x9, x8, lsl #1
+0000000000032c94	cmp	x1, x0
+0000000000032c98	csel	x3, xzr, x8, eq
+0000000000032c9c	add	x2, sp, #0x18
+0000000000032ca0	mov	w4, #0x1
+0000000000032ca4	bl	__ZNSt3__111__introsortINS_17_ClassicAlgPolicyERNS_6__lessIvvEEP16ccSimpleAtomPairLb0EEEvT1_S7_T0_NS_15iterator_traitsIS7_E15difference_typeEb
+0000000000032ca8	ldp	x29, x30, [sp, #0x60]
+0000000000032cac	ldp	x20, x19, [sp, #0x50]
+0000000000032cb0	ldp	x22, x21, [sp, #0x40]
+0000000000032cb4	ldp	x24, x23, [sp, #0x30]
+0000000000032cb8	ldp	x26, x25, [sp, #0x20]
+0000000000032cbc	add	sp, sp, #0x70
+0000000000032cc0	ret
+```
+
+### `PerceptionData::~PerceptionData()`
+
+- **符号原名**：`__ZN14PerceptionDataD2Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：74 行
+
+```asm
+000000000003d0c0	stp	x20, x19, [sp, #-0x20]!
+000000000003d0c4	stp	x29, x30, [sp, #0x10]
+000000000003d0c8	add	x29, sp, #0x10
+000000000003d0cc	mov	x19, x0
+000000000003d0d0	add	x0, x0, #0x2e0
+000000000003d0d4	bl	__Z13DeleteAndNullI11BondVectorsEvRPT_
+000000000003d0d8	add	x0, x19, #0x2e8
+000000000003d0dc	bl	__Z13DeleteAndNullI11BondVectorsEvRPT_
+000000000003d0e0	add	x0, x19, #0x2f0
+000000000003d0e4	bl	__Z13DeleteAndNullI14BondDirectionsEvRPT_
+000000000003d0e8	add	x0, x19, #0x2f8
+000000000003d0ec	bl	__Z13DeleteAndNullI14BondDirectionsEvRPT_
+000000000003d0f0	add	x0, x19, #0x300
+000000000003d0f4	bl	__Z13DeleteAndNullI9DihedralsEvRPT_
+000000000003d0f8	add	x0, x19, #0x308
+000000000003d0fc	bl	__Z13DeleteAndNullI9DihedralsEvRPT_
+000000000003d100	ldr	x0, [x19, #0x2c8]
+000000000003d104	cbz	x0, 0x3d110
+000000000003d108	str	x0, [x19, #0x2d0]
+000000000003d10c	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003d110	ldr	x0, [x19, #0x2b0]
+000000000003d114	cbz	x0, 0x3d120
+000000000003d118	str	x0, [x19, #0x2b8]
+000000000003d11c	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003d120	ldr	x0, [x19, #0x298]
+000000000003d124	cbz	x0, 0x3d130
+000000000003d128	str	x0, [x19, #0x2a0]
+000000000003d12c	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003d130	ldr	x0, [x19, #0x280]
+000000000003d134	cbz	x0, 0x3d140
+000000000003d138	str	x0, [x19, #0x288]
+000000000003d13c	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003d140	add	x0, x19, #0x228
+000000000003d144	bl	__ZN5ccSetD1Ev
+000000000003d148	add	x0, x19, #0x1d0
+000000000003d14c	bl	__ZN5ccSetD1Ev
+000000000003d150	ldr	x0, [x19, #0x1b8]
+000000000003d154	cbz	x0, 0x3d160
+000000000003d158	str	x0, [x19, #0x1c0]
+000000000003d15c	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003d160	ldr	x0, [x19, #0x1a0]
+000000000003d164	cbz	x0, 0x3d170
+000000000003d168	str	x0, [x19, #0x1a8]
+000000000003d16c	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003d170	add	x0, x19, #0x168
+000000000003d174	bl	__ZN10ccSetArrayD1Ev
+000000000003d178	add	x0, x19, #0x110
+000000000003d17c	bl	__ZN5ccSetD1Ev
+000000000003d180	add	x0, x19, #0xb8
+000000000003d184	bl	__ZN5ccSetD1Ev
+000000000003d188	ldr	x0, [x19, #0xa0]
+000000000003d18c	cbz	x0, 0x3d198
+000000000003d190	str	x0, [x19, #0xa8]
+000000000003d194	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003d198	ldr	x0, [x19, #0x88]
+000000000003d19c	cbz	x0, 0x3d1a8
+000000000003d1a0	str	x0, [x19, #0x90]
+000000000003d1a4	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003d1a8	ldr	x0, [x19, #0x70]
+000000000003d1ac	cbz	x0, 0x3d1b8
+000000000003d1b0	str	x0, [x19, #0x78]
+000000000003d1b4	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003d1b8	ldr	x0, [x19, #0x50]
+000000000003d1bc	cbz	x0, 0x3d1c8
+000000000003d1c0	str	x0, [x19, #0x58]
+000000000003d1c4	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003d1c8	ldr	x0, [x19, #0x38]
+000000000003d1cc	cbz	x0, 0x3d1d8
+000000000003d1d0	str	x0, [x19, #0x40]
+000000000003d1d4	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003d1d8	mov	x0, x19
+000000000003d1dc	ldp	x29, x30, [sp, #0x10]
+000000000003d1e0	ldp	x20, x19, [sp], #0x20
+000000000003d1e4	ret
+```
+
+### `PerceptionData::CreateKnownPartialPath()`
+
+- **符号原名**：`__ZN14PerceptionData22CreateKnownPartialPathEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：67 行
+
+```asm
+0000000000032948	sub	sp, sp, #0x70
+000000000003294c	stp	x26, x25, [sp, #0x20]
+0000000000032950	stp	x24, x23, [sp, #0x30]
+0000000000032954	stp	x22, x21, [sp, #0x40]
+0000000000032958	stp	x20, x19, [sp, #0x50]
+000000000003295c	stp	x29, x30, [sp, #0x60]
+0000000000032960	add	x29, sp, #0x60
+0000000000032964	mov	x19, x0
+0000000000032968	add	x20, x0, #0x68
+000000000003296c	mov	x0, x20
+0000000000032970	bl	__ZN15ccAAMapper_Path5EmptyEv
+0000000000032974	mov	x8, #-0x1
+0000000000032978	stp	x8, x8, [sp, #0x8]
+000000000003297c	strb	wzr, [sp, #0x18]
+0000000000032980	ldp	x8, x9, [x19, #0x50]
+0000000000032984	cmp	x9, x8
+0000000000032988	b.eq	0x32a38
+000000000003298c	mov	x24, #0x0
+0000000000032990	mov	w25, #0x14
+0000000000032994	ldr	d0, [x8, x24, lsl #3]
+0000000000032998	movi.2d	v1, #0xffffffffffffffff
+000000000003299c	stp	d0, d1, [sp, #0x8]
+00000000000329a0	ldr	x8, [x19, #0x28]
+00000000000329a4	add	x0, x8, #0x38
+00000000000329a8	fmov	w1, s0
+00000000000329ac	bl	__ZNK10ccSetArrayixEi
+00000000000329b0	cbz	x24, 0x32a18
+00000000000329b4	mov	x21, x0
+00000000000329b8	ldr	x26, [x19, #0x70]
+00000000000329bc	ldr	w22, [x26]
+00000000000329c0	mov	x0, x21
+00000000000329c4	mov	x1, x22
+00000000000329c8	bl	__ZNK5ccSet5IsMemEi
+00000000000329cc	cbz	w0, 0x329e8
+00000000000329d0	ldr	w2, [x26, #0x4]
+00000000000329d4	ldr	x0, [x19, #0x20]
+00000000000329d8	ldr	w1, [sp, #0xc]
+00000000000329dc	bl	__ZNK5ccAdj8FindBondEii
+00000000000329e0	cmn	w0, #0x1
+00000000000329e4	b.ne	0x32a00
+00000000000329e8	add	x26, x26, #0x14
+00000000000329ec	ldr	x8, [x19, #0x70]
+00000000000329f0	madd	x8, x24, x25, x8
+00000000000329f4	cmp	x26, x8
+00000000000329f8	b.ne	0x329bc
+00000000000329fc	b	0x32a18
+0000000000032a00	mov	x23, x0
+0000000000032a04	ldr	x0, [x19, #0x18]
+0000000000032a08	ldr	w1, [sp, #0x8]
+0000000000032a0c	mov	x2, x22
+0000000000032a10	bl	__ZNK5ccAdj8FindBondEii
+0000000000032a14	stp	w0, w23, [sp, #0x10]
+0000000000032a18	add	x1, sp, #0x8
+0000000000032a1c	mov	x0, x20
+0000000000032a20	bl	__ZN15ccAAMapper_Path3AddERK9PathEntry
+0000000000032a24	add	x24, x24, #0x1
+0000000000032a28	ldp	x8, x9, [x19, #0x50]
+0000000000032a2c	sub	x9, x9, x8
+0000000000032a30	cmp	x24, x9, asr #3
+0000000000032a34	b.lo	0x32994
+0000000000032a38	ldp	x29, x30, [sp, #0x60]
+0000000000032a3c	ldp	x20, x19, [sp, #0x50]
+0000000000032a40	ldp	x22, x21, [sp, #0x40]
+0000000000032a44	ldp	x24, x23, [sp, #0x30]
+0000000000032a48	ldp	x26, x25, [sp, #0x20]
+0000000000032a4c	add	sp, sp, #0x70
+0000000000032a50	ret
+```
+
+### `PerceptionData::P_to_R_bond(ccAAMapper_Path const&, int) const`
+
+- **符号原名**：`__ZNK14PerceptionData11P_to_R_bondERK15ccAAMapper_Pathi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：45 行
+
+```asm
+000000000003386c	stp	x20, x19, [sp, #-0x20]!
+0000000000033870	stp	x29, x30, [sp, #0x10]
+0000000000033874	add	x29, sp, #0x10
+0000000000033878	mov	x20, x1
+000000000003387c	mov	x19, x0
+0000000000033880	ldr	x8, [x0, #0x20]
+0000000000033884	ldr	x0, [x8, #0x18]
+0000000000033888	ldr	x8, [x0]
+000000000003388c	ldr	x8, [x8, #0x1a8]
+0000000000033890	mov	x1, x2
+0000000000033894	blr	x8
+0000000000033898	ldp	w10, w8, [x0, #0x14]
+000000000003389c	sxtw	x10, w10
+00000000000338a0	cmn	w10, #0x1
+00000000000338a4	ccmn	w8, #0x1, #0x4, ne
+00000000000338a8	b.eq	0x33910
+00000000000338ac	ldp	x9, x11, [x20, #0x20]
+00000000000338b0	cmp	x9, x11
+00000000000338b4	b.eq	0x33910
+00000000000338b8	sxtw	x8, w8
+00000000000338bc	ldp	x9, x11, [x20, #0x38]
+00000000000338c0	sub	x11, x11, x9
+00000000000338c4	asr	x11, x11, #2
+00000000000338c8	sub	x11, x11, #0x1
+00000000000338cc	mov	w1, #-0x1
+00000000000338d0	tbnz	w10, #0x1f, 0x338e0
+00000000000338d4	cmp	x11, x10
+00000000000338d8	b.lo	0x338e0
+00000000000338dc	ldr	w1, [x9, x10, lsl #2]
+00000000000338e0	tbnz	w8, #0x1f, 0x33910
+00000000000338e4	cmp	x11, x8
+00000000000338e8	b.lo	0x33910
+00000000000338ec	cmn	w1, #0x1
+00000000000338f0	b.eq	0x33910
+00000000000338f4	ldr	w2, [x9, x8, lsl #2]
+00000000000338f8	cmn	w2, #0x1
+00000000000338fc	b.eq	0x33910
+0000000000033900	ldr	x0, [x19, #0x18]
+0000000000033904	ldp	x29, x30, [sp, #0x10]
+0000000000033908	ldp	x20, x19, [sp], #0x20
+000000000003390c	b	__ZNK5ccAdj8FindBondEii
+0000000000033910	mov	w0, #-0x1
+0000000000033914	ldp	x29, x30, [sp, #0x10]
+0000000000033918	ldp	x20, x19, [sp], #0x20
+000000000003391c	ret
+```
+
+### `PerceptionData::R_to_P_bond(ccAAMapper_Path const&, int) const`
+
+- **符号原名**：`__ZNK14PerceptionData11R_to_P_bondERK15ccAAMapper_Pathi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：44 行
+
+```asm
+00000000000337bc	stp	x20, x19, [sp, #-0x20]!
+00000000000337c0	stp	x29, x30, [sp, #0x10]
+00000000000337c4	add	x29, sp, #0x10
+00000000000337c8	mov	x20, x1
+00000000000337cc	mov	x19, x0
+00000000000337d0	ldr	x8, [x0, #0x18]
+00000000000337d4	ldr	x0, [x8, #0x18]
+00000000000337d8	ldr	x8, [x0]
+00000000000337dc	ldr	x8, [x8, #0x1a8]
+00000000000337e0	mov	x1, x2
+00000000000337e4	blr	x8
+00000000000337e8	ldp	w10, w9, [x0, #0x14]
+00000000000337ec	sxtw	x10, w10
+00000000000337f0	cmn	w10, #0x1
+00000000000337f4	ccmn	w9, #0x1, #0x4, ne
+00000000000337f8	b.eq	0x3385c
+00000000000337fc	ldp	x8, x11, [x20, #0x20]
+0000000000033800	cmp	x8, x11
+0000000000033804	b.eq	0x3385c
+0000000000033808	sxtw	x9, w9
+000000000003380c	sub	x11, x11, x8
+0000000000033810	asr	x11, x11, #2
+0000000000033814	sub	x11, x11, #0x1
+0000000000033818	mov	w1, #-0x1
+000000000003381c	tbnz	w10, #0x1f, 0x3382c
+0000000000033820	cmp	x11, x10
+0000000000033824	b.lo	0x3382c
+0000000000033828	ldr	w1, [x8, x10, lsl #2]
+000000000003382c	tbnz	w9, #0x1f, 0x3385c
+0000000000033830	cmp	x11, x9
+0000000000033834	b.lo	0x3385c
+0000000000033838	cmn	w1, #0x1
+000000000003383c	b.eq	0x3385c
+0000000000033840	ldr	w2, [x8, x9, lsl #2]
+0000000000033844	cmn	w2, #0x1
+0000000000033848	b.eq	0x3385c
+000000000003384c	ldr	x0, [x19, #0x20]
+0000000000033850	ldp	x29, x30, [sp, #0x10]
+0000000000033854	ldp	x20, x19, [sp], #0x20
+0000000000033858	b	__ZNK5ccAdj8FindBondEii
+000000000003385c	mov	w0, #-0x1
+0000000000033860	ldp	x29, x30, [sp, #0x10]
+0000000000033864	ldp	x20, x19, [sp], #0x20
+0000000000033868	ret
+```
+
+### `PerceptionData::ConvertPathToGestaltMap(ccAAMapper_Path const&, std::__1::vector<ccSimplePair, std::__1::allocator<ccSimplePair>>&) const`
+
+- **符号原名**：`__ZNK14PerceptionData23ConvertPathToGestaltMapERK15ccAAMapper_PathRNSt3__16vectorI12ccSimplePairNS3_9allocatorIS5_EEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：37 行
+
+```asm
+0000000000032ab8	sub	sp, sp, #0x80
+0000000000032abc	stp	x20, x19, [sp, #0x60]
+0000000000032ac0	stp	x29, x30, [sp, #0x70]
+0000000000032ac4	add	x29, sp, #0x70
+0000000000032ac8	mov	x19, x2
+0000000000032acc	mov	x20, x1
+0000000000032ad0	add	x0, x1, #0x50
+0000000000032ad4	add	x8, sp, #0x8
+0000000000032ad8	bl	__ZNK5ccSetcoEv
+0000000000032adc	ldp	x9, x8, [x20, #0x8]
+0000000000032ae0	sub	x8, x8, x9
+0000000000032ae4	lsr	x8, x8, #2
+0000000000032ae8	mov	w9, #0xcccd
+0000000000032aec	movk	w9, #0xcccc, lsl #16
+0000000000032af0	mul	w8, w8, w9
+0000000000032af4	sxtw	x1, w8
+0000000000032af8	mov	x0, x19
+0000000000032afc	bl	__ZNSt3__16vectorI12ccSimplePairNS_9allocatorIS1_EEE6resizeEm
+0000000000032b00	ldp	x8, x9, [x20, #0x8]
+0000000000032b04	cmp	x8, x9
+0000000000032b08	b.eq	0x32b20
+0000000000032b0c	ldr	x10, [x19]
+0000000000032b10	ldr	d0, [x8], #0x14
+0000000000032b14	str	d0, [x10], #0x8
+0000000000032b18	cmp	x8, x9
+0000000000032b1c	b.ne	0x32b10
+0000000000032b20	add	x0, sp, #0x8
+0000000000032b24	bl	__ZN5ccSetD1Ev
+0000000000032b28	ldp	x29, x30, [sp, #0x70]
+0000000000032b2c	ldp	x20, x19, [sp, #0x60]
+0000000000032b30	add	sp, sp, #0x80
+0000000000032b34	ret
+0000000000032b38	mov	x19, x0
+0000000000032b3c	add	x0, sp, #0x8
+0000000000032b40	bl	__ZN5ccSetD1Ev
+0000000000032b44	mov	x0, x19
+0000000000032b48	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `PerceptionData::GetBondDirections_R() const`
+
+- **符号原名**：`__ZNK14PerceptionData19GetBondDirections_REv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：24 行
+
+```asm
+0000000000039a3c	stp	x20, x19, [sp, #-0x20]!
+0000000000039a40	stp	x29, x30, [sp, #0x10]
+0000000000039a44	add	x29, sp, #0x10
+0000000000039a48	ldr	x19, [x0, #0x2f0]
+0000000000039a4c	cbnz	x19, 0x39a78
+0000000000039a50	mov	x20, x0
+0000000000039a54	mov	w0, #0x18
+0000000000039a58	bl	0x889298 ; symbol stub for: __Znwm
+0000000000039a5c	mov	x19, x0
+0000000000039a60	mov	x0, x20
+0000000000039a64	bl	__ZNK14PerceptionData16GetBondVectors_REv
+0000000000039a68	mov	x1, x0
+0000000000039a6c	mov	x0, x19
+0000000000039a70	bl	__ZN14BondDirectionsC2ERK11BondVectors
+0000000000039a74	str	x19, [x20, #0x2f0]
+0000000000039a78	mov	x0, x19
+0000000000039a7c	ldp	x29, x30, [sp, #0x10]
+0000000000039a80	ldp	x20, x19, [sp], #0x20
+0000000000039a84	ret
+0000000000039a88	mov	x20, x0
+0000000000039a8c	mov	x0, x19
+0000000000039a90	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000039a94	mov	x0, x20
+0000000000039a98	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `PerceptionData::GetBondDirections_P() const`
+
+- **符号原名**：`__ZNK14PerceptionData19GetBondDirections_PEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：24 行
+
+```asm
+0000000000039a9c	stp	x20, x19, [sp, #-0x20]!
+0000000000039aa0	stp	x29, x30, [sp, #0x10]
+0000000000039aa4	add	x29, sp, #0x10
+0000000000039aa8	ldr	x19, [x0, #0x2f8]
+0000000000039aac	cbnz	x19, 0x39ad8
+0000000000039ab0	mov	x20, x0
+0000000000039ab4	mov	w0, #0x18
+0000000000039ab8	bl	0x889298 ; symbol stub for: __Znwm
+0000000000039abc	mov	x19, x0
+0000000000039ac0	mov	x0, x20
+0000000000039ac4	bl	__ZNK14PerceptionData16GetBondVectors_PEv
+0000000000039ac8	mov	x1, x0
+0000000000039acc	mov	x0, x19
+0000000000039ad0	bl	__ZN14BondDirectionsC2ERK11BondVectors
+0000000000039ad4	str	x19, [x20, #0x2f8]
+0000000000039ad8	mov	x0, x19
+0000000000039adc	ldp	x29, x30, [sp, #0x10]
+0000000000039ae0	ldp	x20, x19, [sp], #0x20
+0000000000039ae4	ret
+0000000000039ae8	mov	x20, x0
+0000000000039aec	mov	x0, x19
+0000000000039af0	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000039af4	mov	x0, x20
+0000000000039af8	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `PerceptionData::GetDihedrals_R() const`
+
+- **符号原名**：`__ZNK14PerceptionData14GetDihedrals_REv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：22 行
+
+```asm
+000000000003c5d4	stp	x20, x19, [sp, #-0x20]!
+000000000003c5d8	stp	x29, x30, [sp, #0x10]
+000000000003c5dc	add	x29, sp, #0x10
+000000000003c5e0	ldr	x19, [x0, #0x300]
+000000000003c5e4	cbnz	x19, 0x3c608
+000000000003c5e8	mov	x20, x0
+000000000003c5ec	mov	w0, #0x88
+000000000003c5f0	bl	0x889298 ; symbol stub for: __Znwm
+000000000003c5f4	mov	x19, x0
+000000000003c5f8	ldr	x8, [x20]
+000000000003c5fc	add	x1, x8, #0x58
+000000000003c600	bl	__ZN9DihedralsC2ERK10ccMolecule
+000000000003c604	str	x19, [x20, #0x300]
+000000000003c608	mov	x0, x19
+000000000003c60c	ldp	x29, x30, [sp, #0x10]
+000000000003c610	ldp	x20, x19, [sp], #0x20
+000000000003c614	ret
+000000000003c618	mov	x20, x0
+000000000003c61c	mov	x0, x19
+000000000003c620	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003c624	mov	x0, x20
+000000000003c628	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `PerceptionData::GetDihedrals_P() const`
+
+- **符号原名**：`__ZNK14PerceptionData14GetDihedrals_PEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：22 行
+
+```asm
+000000000003c62c	stp	x20, x19, [sp, #-0x20]!
+000000000003c630	stp	x29, x30, [sp, #0x10]
+000000000003c634	add	x29, sp, #0x10
+000000000003c638	ldr	x19, [x0, #0x308]
+000000000003c63c	cbnz	x19, 0x3c660
+000000000003c640	mov	x20, x0
+000000000003c644	mov	w0, #0x88
+000000000003c648	bl	0x889298 ; symbol stub for: __Znwm
+000000000003c64c	mov	x19, x0
+000000000003c650	ldr	x8, [x20, #0x8]
+000000000003c654	add	x1, x8, #0x58
+000000000003c658	bl	__ZN9DihedralsC2ERK10ccMolecule
+000000000003c65c	str	x19, [x20, #0x308]
+000000000003c660	mov	x0, x19
+000000000003c664	ldp	x29, x30, [sp, #0x10]
+000000000003c668	ldp	x20, x19, [sp], #0x20
+000000000003c66c	ret
+000000000003c670	mov	x20, x0
+000000000003c674	mov	x0, x19
+000000000003c678	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003c67c	mov	x0, x20
+000000000003c680	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `PerceptionData::GetBondVectors_R() const`
+
+- **符号原名**：`__ZNK14PerceptionData16GetBondVectors_REv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：22 行
+
+```asm
+000000000003d784	stp	x20, x19, [sp, #-0x20]!
+000000000003d788	stp	x29, x30, [sp, #0x10]
+000000000003d78c	add	x29, sp, #0x10
+000000000003d790	ldr	x19, [x0, #0x2e0]
+000000000003d794	cbnz	x19, 0x3d7b8
+000000000003d798	mov	x20, x0
+000000000003d79c	mov	w0, #0x18
+000000000003d7a0	bl	0x889298 ; symbol stub for: __Znwm
+000000000003d7a4	mov	x19, x0
+000000000003d7a8	ldr	x8, [x20]
+000000000003d7ac	add	x1, x8, #0x58
+000000000003d7b0	bl	__ZN11BondVectorsC2ERK10ccMolecule
+000000000003d7b4	str	x19, [x20, #0x2e0]
+000000000003d7b8	mov	x0, x19
+000000000003d7bc	ldp	x29, x30, [sp, #0x10]
+000000000003d7c0	ldp	x20, x19, [sp], #0x20
+000000000003d7c4	ret
+000000000003d7c8	mov	x20, x0
+000000000003d7cc	mov	x0, x19
+000000000003d7d0	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003d7d4	mov	x0, x20
+000000000003d7d8	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `PerceptionData::GetBondVectors_P() const`
+
+- **符号原名**：`__ZNK14PerceptionData16GetBondVectors_PEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：22 行
+
+```asm
+000000000003db18	stp	x20, x19, [sp, #-0x20]!
+000000000003db1c	stp	x29, x30, [sp, #0x10]
+000000000003db20	add	x29, sp, #0x10
+000000000003db24	ldr	x19, [x0, #0x2e8]
+000000000003db28	cbnz	x19, 0x3db4c
+000000000003db2c	mov	x20, x0
+000000000003db30	mov	w0, #0x18
+000000000003db34	bl	0x889298 ; symbol stub for: __Znwm
+000000000003db38	mov	x19, x0
+000000000003db3c	ldr	x8, [x20, #0x8]
+000000000003db40	add	x1, x8, #0x58
+000000000003db44	bl	__ZN11BondVectorsC2ERK10ccMolecule
+000000000003db48	str	x19, [x20, #0x2e8]
+000000000003db4c	mov	x0, x19
+000000000003db50	ldp	x29, x30, [sp, #0x10]
+000000000003db54	ldp	x20, x19, [sp], #0x20
+000000000003db58	ret
+000000000003db5c	mov	x20, x0
+000000000003db60	mov	x0, x19
+000000000003db64	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000003db68	mov	x0, x20
+000000000003db6c	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+

@@ -1,0 +1,1000 @@
+# 类反汇编规范：`CDXBioShape`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`CoreChemistry`
+- **方法总数**：14
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `CDXBioShape::CDXBioShape(int)` | 19 | Medium |
+| `CDXBioShape::CDXBioShape(int)` | 19 | Medium |
+| `CDXBioShape::CDXBioShape(CDXBioShape const&)` | 37 | Complex |
+| `CDXBioShape::CDXBioShape(CDXBioShape const&)` | 1 | Trivial/Inline |
+| `CDXBioShape::StoreAttribute(CDXDataSource&, unsigned short, unsigned long)` | 171 | Complex |
+| `CDXBioShape::XMLStoreAttribute(unsigned short, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)` | 230 | Complex |
+| `CDXBioShape::WriteAttributesTo(CDXDataSink&) const` | 142 | Complex |
+| `CDXBioShape::XMLWriteAttributes(XMLDataSink&) const` | 330 | Complex |
+| `CDXBioShape::XMLObjectName() const` | 4 | Trivial/Inline |
+| `CDXBioShape::Clone() const` | 18 | Medium |
+| `CDXBioShape::~CDXBioShape()` | 1 | Trivial/Inline |
+| `CDXBioShape::~CDXBioShape()` | 1 | Trivial/Inline |
+| `CDXBioShape::~CDXBioShape()` | 5 | Medium |
+| `CDXBioShape::GetTag() const` | 2 | Trivial/Inline |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `CDXBioShape::XMLWriteAttributes(XMLDataSink&) const`
+
+- **符号原名**：`__ZNK11CDXBioShape18XMLWriteAttributesER11XMLDataSink`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：330 行
+
+```asm
+000000000002ef14	sub	sp, sp, #0x40
+000000000002ef18	stp	x20, x19, [sp, #0x20]
+000000000002ef1c	stp	x29, x30, [sp, #0x30]
+000000000002ef20	add	x29, sp, #0x30
+000000000002ef24	mov	x19, x1
+000000000002ef28	mov	x20, x0
+000000000002ef2c	bl	__ZNK16CDXGraphicObject18XMLWriteAttributesER11XMLDataSink
+000000000002ef30	ldr	w8, [x20, #0x138]
+000000000002ef34	cbz	w8, 0x2ef48
+000000000002ef38	add	x2, x20, #0x138
+000000000002ef3c	mov	x0, x19
+000000000002ef40	mov	w1, #0xac0
+000000000002ef44	bl	__Z17CDXMLPutAttributeI15CDXBioShapeTypeEvR11XMLDataSinktRKT_
+000000000002ef48	ldr	w8, [x20, #0x194]
+000000000002ef4c	tbnz	w8, #0x0, 0x2ef98
+000000000002ef50	tbnz	w8, #0x1, 0x2efb0
+000000000002ef54	tbnz	w8, #0x17, 0x2efc8
+000000000002ef58	tbnz	w8, #0x2, 0x2efe0
+000000000002ef5c	tbnz	w8, #0x3, 0x2f028
+000000000002ef60	tbnz	w8, #0x6, 0x2f070
+000000000002ef64	tbnz	w8, #0x9, 0x2f0b8
+000000000002ef68	tbnz	w8, #0xc, 0x2f100
+000000000002ef6c	tbnz	w8, #0xd, 0x2f130
+000000000002ef70	tbnz	w8, #0xe, 0x2f160
+000000000002ef74	tbnz	w8, #0xf, 0x2f1a8
+000000000002ef78	tbnz	w8, #0x10, 0x2f1f0
+000000000002ef7c	tbnz	w8, #0x11, 0x2f238
+000000000002ef80	tbnz	w8, #0x12, 0x2f280
+000000000002ef84	tbnz	w8, #0x13, 0x2f2c8
+000000000002ef88	tbnz	w8, #0x14, 0x2f310
+000000000002ef8c	tbnz	w8, #0x15, 0x2f358
+000000000002ef90	tbnz	w8, #0x16, 0x2f3a0
+000000000002ef94	b	0x2f3e0
+000000000002ef98	add	x2, x20, #0x13c
+000000000002ef9c	mov	x0, x19
+000000000002efa0	mov	w1, #0x20e
+000000000002efa4	bl	__Z17CDXMLPutAttributeI10CDXPoint3DEvR11XMLDataSinktRKT_
+000000000002efa8	ldr	w8, [x20, #0x194]
+000000000002efac	tbz	w8, #0x1, 0x2ef54
+000000000002efb0	add	x2, x20, #0x148
+000000000002efb4	mov	x0, x19
+000000000002efb8	mov	w1, #0x20f
+000000000002efbc	bl	__Z17CDXMLPutAttributeI10CDXPoint3DEvR11XMLDataSinktRKT_
+000000000002efc0	ldr	w8, [x20, #0x194]
+000000000002efc4	tbz	w8, #0x17, 0x2ef58
+000000000002efc8	add	x2, x20, #0x154
+000000000002efcc	mov	x0, x19
+000000000002efd0	mov	w1, #0x303
+000000000002efd4	bl	__Z17CDXMLPutAttributeIsEvR11XMLDataSinktRKT_
+000000000002efd8	ldr	w8, [x20, #0x194]
+000000000002efdc	tbz	w8, #0x2, 0x2ef5c
+000000000002efe0	ldr	w8, [x20, #0x158]
+000000000002efe4	scvtf	d0, w8
+000000000002efe8	mov	x8, #0x3ef0000000000000
+000000000002efec	fmov	d1, x8
+000000000002eff0	fmul	d0, d0, d1
+000000000002eff4	add	x8, sp, #0x8
+000000000002eff8	mov	w0, #0x2
+000000000002effc	bl	__Z16CDXValueToStringdi
+000000000002f000	add	x2, sp, #0x8
+000000000002f004	mov	x0, x19
+000000000002f008	mov	w1, #0xac1
+000000000002f00c	bl	__Z17CDXMLPutAttributeINSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEEvR11XMLDataSinktRKT_
+000000000002f010	ldrsb	w8, [sp, #0x1f]
+000000000002f014	tbz	w8, #0x1f, 0x2f020
+000000000002f018	ldr	x0, [sp, #0x8]
+000000000002f01c	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000002f020	ldr	w8, [x20, #0x194]
+000000000002f024	tbz	w8, #0x3, 0x2ef60
+000000000002f028	ldr	w8, [x20, #0x15c]
+000000000002f02c	scvtf	d0, w8
+000000000002f030	mov	x8, #0x3ef0000000000000
+000000000002f034	fmov	d1, x8
+000000000002f038	fmul	d0, d0, d1
+000000000002f03c	add	x8, sp, #0x8
+000000000002f040	mov	w0, #0x2
+000000000002f044	bl	__Z16CDXValueToStringdi
+000000000002f048	add	x2, sp, #0x8
+000000000002f04c	mov	x0, x19
+000000000002f050	mov	w1, #0xac2
+000000000002f054	bl	__Z17CDXMLPutAttributeINSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEEvR11XMLDataSinktRKT_
+000000000002f058	ldrsb	w8, [sp, #0x1f]
+000000000002f05c	tbz	w8, #0x1f, 0x2f068
+000000000002f060	ldr	x0, [sp, #0x8]
+000000000002f064	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000002f068	ldr	w8, [x20, #0x194]
+000000000002f06c	tbz	w8, #0x6, 0x2ef64
+000000000002f070	ldr	w8, [x20, #0x160]
+000000000002f074	scvtf	d0, w8
+000000000002f078	mov	x8, #0x3ef0000000000000
+000000000002f07c	fmov	d1, x8
+000000000002f080	fmul	d0, d0, d1
+000000000002f084	add	x8, sp, #0x8
+000000000002f088	mov	w0, #0x2
+000000000002f08c	bl	__Z16CDXValueToStringdi
+000000000002f090	add	x2, sp, #0x8
+000000000002f094	mov	x0, x19
+000000000002f098	mov	w1, #0xacf
+000000000002f09c	bl	__Z17CDXMLPutAttributeINSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEEvR11XMLDataSinktRKT_
+000000000002f0a0	ldrsb	w8, [sp, #0x1f]
+000000000002f0a4	tbz	w8, #0x1f, 0x2f0b0
+000000000002f0a8	ldr	x0, [sp, #0x8]
+000000000002f0ac	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000002f0b0	ldr	w8, [x20, #0x194]
+000000000002f0b4	tbz	w8, #0x9, 0x2ef68
+000000000002f0b8	ldr	w8, [x20, #0x164]
+000000000002f0bc	scvtf	d0, w8
+000000000002f0c0	mov	x8, #0x3ef0000000000000
+000000000002f0c4	fmov	d1, x8
+000000000002f0c8	fmul	d0, d0, d1
+000000000002f0cc	add	x8, sp, #0x8
+000000000002f0d0	mov	w0, #0x2
+000000000002f0d4	bl	__Z16CDXValueToStringdi
+000000000002f0d8	add	x2, sp, #0x8
+000000000002f0dc	mov	x0, x19
+000000000002f0e0	mov	w1, #0xac8
+000000000002f0e4	bl	__Z17CDXMLPutAttributeINSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEEvR11XMLDataSinktRKT_
+000000000002f0e8	ldrsb	w8, [sp, #0x1f]
+000000000002f0ec	tbz	w8, #0x1f, 0x2f0f8
+000000000002f0f0	ldr	x0, [sp, #0x8]
+000000000002f0f4	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000002f0f8	ldr	w8, [x20, #0x194]
+000000000002f0fc	tbz	w8, #0xc, 0x2ef6c
+000000000002f100	ldr	w8, [x20, #0x168]
+000000000002f104	scvtf	d0, w8
+000000000002f108	mov	x8, #0x3ef0000000000000
+000000000002f10c	fmov	d1, x8
+000000000002f110	fmul	d0, d0, d1
+000000000002f114	str	d0, [sp, #0x8]
+000000000002f118	add	x2, sp, #0x8
+000000000002f11c	mov	x0, x19
+000000000002f120	mov	w1, #0xac9
+000000000002f124	bl	__Z17CDXMLPutAttributeIdEvR11XMLDataSinktRKT_
+000000000002f128	ldr	w8, [x20, #0x194]
+000000000002f12c	tbz	w8, #0xd, 0x2ef70
+000000000002f130	ldr	w8, [x20, #0x16c]
+000000000002f134	scvtf	d0, w8
+000000000002f138	mov	x8, #0x3ef0000000000000
+000000000002f13c	fmov	d1, x8
+000000000002f140	fmul	d0, d0, d1
+000000000002f144	str	d0, [sp, #0x8]
+000000000002f148	add	x2, sp, #0x8
+000000000002f14c	mov	x0, x19
+000000000002f150	mov	w1, #0xaca
+000000000002f154	bl	__Z17CDXMLPutAttributeIdEvR11XMLDataSinktRKT_
+000000000002f158	ldr	w8, [x20, #0x194]
+000000000002f15c	tbz	w8, #0xe, 0x2ef74
+000000000002f160	ldr	w8, [x20, #0x170]
+000000000002f164	scvtf	d0, w8
+000000000002f168	mov	x8, #0x3ef0000000000000
+000000000002f16c	fmov	d1, x8
+000000000002f170	fmul	d0, d0, d1
+000000000002f174	add	x8, sp, #0x8
+000000000002f178	mov	w0, #0x2
+000000000002f17c	bl	__Z16CDXValueToStringdi
+000000000002f180	add	x2, sp, #0x8
+000000000002f184	mov	x0, x19
+000000000002f188	mov	w1, #0xace
+000000000002f18c	bl	__Z17CDXMLPutAttributeINSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEEvR11XMLDataSinktRKT_
+000000000002f190	ldrsb	w8, [sp, #0x1f]
+000000000002f194	tbz	w8, #0x1f, 0x2f1a0
+000000000002f198	ldr	x0, [sp, #0x8]
+000000000002f19c	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000002f1a0	ldr	w8, [x20, #0x194]
+000000000002f1a4	tbz	w8, #0xf, 0x2ef78
+000000000002f1a8	ldr	w8, [x20, #0x174]
+000000000002f1ac	scvtf	d0, w8
+000000000002f1b0	mov	x8, #0x3ef0000000000000
+000000000002f1b4	fmov	d1, x8
+000000000002f1b8	fmul	d0, d0, d1
+000000000002f1bc	add	x8, sp, #0x8
+000000000002f1c0	mov	w0, #0x2
+000000000002f1c4	bl	__Z16CDXValueToStringdi
+000000000002f1c8	add	x2, sp, #0x8
+000000000002f1cc	mov	x0, x19
+000000000002f1d0	mov	w1, #0xacb
+000000000002f1d4	bl	__Z17CDXMLPutAttributeINSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEEvR11XMLDataSinktRKT_
+000000000002f1d8	ldrsb	w8, [sp, #0x1f]
+000000000002f1dc	tbz	w8, #0x1f, 0x2f1e8
+000000000002f1e0	ldr	x0, [sp, #0x8]
+000000000002f1e4	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000002f1e8	ldr	w8, [x20, #0x194]
+000000000002f1ec	tbz	w8, #0x10, 0x2ef7c
+000000000002f1f0	ldr	w8, [x20, #0x178]
+000000000002f1f4	scvtf	d0, w8
+000000000002f1f8	mov	x8, #0x3ef0000000000000
+000000000002f1fc	fmov	d1, x8
+000000000002f200	fmul	d0, d0, d1
+000000000002f204	add	x8, sp, #0x8
+000000000002f208	mov	w0, #0x2
+000000000002f20c	bl	__Z16CDXValueToStringdi
+000000000002f210	add	x2, sp, #0x8
+000000000002f214	mov	x0, x19
+000000000002f218	mov	w1, #0xacc
+000000000002f21c	bl	__Z17CDXMLPutAttributeINSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEEvR11XMLDataSinktRKT_
+000000000002f220	ldrsb	w8, [sp, #0x1f]
+000000000002f224	tbz	w8, #0x1f, 0x2f230
+000000000002f228	ldr	x0, [sp, #0x8]
+000000000002f22c	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000002f230	ldr	w8, [x20, #0x194]
+000000000002f234	tbz	w8, #0x11, 0x2ef80
+000000000002f238	ldr	w8, [x20, #0x17c]
+000000000002f23c	scvtf	d0, w8
+000000000002f240	mov	x8, #0x3ef0000000000000
+000000000002f244	fmov	d1, x8
+000000000002f248	fmul	d0, d0, d1
+000000000002f24c	add	x8, sp, #0x8
+000000000002f250	mov	w0, #0x2
+000000000002f254	bl	__Z16CDXValueToStringdi
+000000000002f258	add	x2, sp, #0x8
+000000000002f25c	mov	x0, x19
+000000000002f260	mov	w1, #0xacd
+000000000002f264	bl	__Z17CDXMLPutAttributeINSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEEvR11XMLDataSinktRKT_
+000000000002f268	ldrsb	w8, [sp, #0x1f]
+000000000002f26c	tbz	w8, #0x1f, 0x2f278
+000000000002f270	ldr	x0, [sp, #0x8]
+000000000002f274	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000002f278	ldr	w8, [x20, #0x194]
+000000000002f27c	tbz	w8, #0x12, 0x2ef84
+000000000002f280	ldr	w8, [x20, #0x180]
+000000000002f284	scvtf	d0, w8
+000000000002f288	mov	x8, #0x3ef0000000000000
+000000000002f28c	fmov	d1, x8
+000000000002f290	fmul	d0, d0, d1
+000000000002f294	add	x8, sp, #0x8
+000000000002f298	mov	w0, #0x2
+000000000002f29c	bl	__Z16CDXValueToStringdi
+000000000002f2a0	add	x2, sp, #0x8
+000000000002f2a4	mov	x0, x19
+000000000002f2a8	mov	w1, #0xac3
+000000000002f2ac	bl	__Z17CDXMLPutAttributeINSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEEvR11XMLDataSinktRKT_
+000000000002f2b0	ldrsb	w8, [sp, #0x1f]
+000000000002f2b4	tbz	w8, #0x1f, 0x2f2c0
+000000000002f2b8	ldr	x0, [sp, #0x8]
+000000000002f2bc	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000002f2c0	ldr	w8, [x20, #0x194]
+000000000002f2c4	tbz	w8, #0x13, 0x2ef88
+000000000002f2c8	ldr	w8, [x20, #0x184]
+000000000002f2cc	scvtf	d0, w8
+000000000002f2d0	mov	x8, #0x3ef0000000000000
+000000000002f2d4	fmov	d1, x8
+000000000002f2d8	fmul	d0, d0, d1
+000000000002f2dc	add	x8, sp, #0x8
+000000000002f2e0	mov	w0, #0x2
+000000000002f2e4	bl	__Z16CDXValueToStringdi
+000000000002f2e8	add	x2, sp, #0x8
+000000000002f2ec	mov	x0, x19
+000000000002f2f0	mov	w1, #0xac4
+000000000002f2f4	bl	__Z17CDXMLPutAttributeINSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEEvR11XMLDataSinktRKT_
+000000000002f2f8	ldrsb	w8, [sp, #0x1f]
+; ... (truncated 80 instructions)
+```
+
+### `CDXBioShape::XMLStoreAttribute(unsigned short, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)`
+
+- **符号原名**：`__ZN11CDXBioShape17XMLStoreAttributeEtRKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：230 行
+
+```asm
+000000000002e818	stp	x20, x19, [sp, #-0x20]!
+000000000002e81c	stp	x29, x30, [sp, #0x10]
+000000000002e820	add	x29, sp, #0x10
+000000000002e824	mov	x19, x0
+000000000002e828	cmp	w1, #0xabf
+000000000002e82c	b.le	0x2e86c
+000000000002e830	sub	w8, w1, #0xac0
+000000000002e834	cmp	w8, #0xf
+000000000002e838	b.hi	0x2eafc
+000000000002e83c	adrp	x9, 2346 ; 0x958000
+000000000002e840	add	x9, x9, #0x806
+000000000002e844	adr	x10, #16
+000000000002e848	ldrb	w11, [x9, x8]
+000000000002e84c	add	x10, x10, x11, lsl #2
+000000000002e850	br	x10
+000000000002e854	adrp	x0, 2482 ; 0x9e0000
+000000000002e858	add	x0, x0, #0x400
+000000000002e85c	mov	x1, x2
+000000000002e860	bl	__ZN10XMLPutEnumI15CDXBioShapeTypeE6lookupERKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE
+000000000002e864	str	w0, [x19, #0x138]
+000000000002e868	b	0x2eba4
+000000000002e86c	cmp	w1, #0x20e
+000000000002e870	b.eq	0x2eadc
+000000000002e874	cmp	w1, #0x20f
+000000000002e878	b.eq	0x2eb88
+000000000002e87c	cmp	w1, #0x303
+000000000002e880	b.ne	0x2eafc
+000000000002e884	ldrsb	w8, [x2, #0x17]
+000000000002e888	ldr	x9, [x2]
+000000000002e88c	cmp	w8, #0x0
+000000000002e890	csel	x0, x9, x2, lt
+000000000002e894	bl	0x88943c ; symbol stub for: _atoi
+000000000002e898	strh	w0, [x19, #0x154]
+000000000002e89c	ldr	w8, [x19, #0x194]
+000000000002e8a0	orr	w8, w8, #0x800000
+000000000002e8a4	b	0x2eba0
+000000000002e8a8	ldrsb	w8, [x2, #0x17]
+000000000002e8ac	ldr	x9, [x2]
+000000000002e8b0	cmp	w8, #0x0
+000000000002e8b4	csel	x0, x9, x2, lt
+000000000002e8b8	bl	0x889430 ; symbol stub for: _atof
+000000000002e8bc	fcvtzs	w8, d0, #0x10
+000000000002e8c0	str	w8, [x19, #0x158]
+000000000002e8c4	ldr	w8, [x19, #0x194]
+000000000002e8c8	orr	w8, w8, #0x4
+000000000002e8cc	b	0x2eba0
+000000000002e8d0	ldrsb	w8, [x2, #0x17]
+000000000002e8d4	ldr	x9, [x2]
+000000000002e8d8	cmp	w8, #0x0
+000000000002e8dc	csel	x0, x9, x2, lt
+000000000002e8e0	bl	0x889430 ; symbol stub for: _atof
+000000000002e8e4	fcvtzs	w8, d0, #0x10
+000000000002e8e8	str	w8, [x19, #0x15c]
+000000000002e8ec	ldr	w8, [x19, #0x194]
+000000000002e8f0	orr	w8, w8, #0x8
+000000000002e8f4	b	0x2eba0
+000000000002e8f8	ldrsb	w8, [x2, #0x17]
+000000000002e8fc	ldr	x9, [x2]
+000000000002e900	cmp	w8, #0x0
+000000000002e904	csel	x0, x9, x2, lt
+000000000002e908	bl	0x889430 ; symbol stub for: _atof
+000000000002e90c	fcvtzs	w8, d0, #0x10
+000000000002e910	str	w8, [x19, #0x180]
+000000000002e914	ldr	w8, [x19, #0x194]
+000000000002e918	orr	w8, w8, #0x40000
+000000000002e91c	b	0x2eba0
+000000000002e920	ldrsb	w8, [x2, #0x17]
+000000000002e924	ldr	x9, [x2]
+000000000002e928	cmp	w8, #0x0
+000000000002e92c	csel	x0, x9, x2, lt
+000000000002e930	bl	0x889430 ; symbol stub for: _atof
+000000000002e934	fcvtzs	w8, d0, #0x10
+000000000002e938	str	w8, [x19, #0x184]
+000000000002e93c	ldr	w8, [x19, #0x194]
+000000000002e940	orr	w8, w8, #0x80000
+000000000002e944	b	0x2eba0
+000000000002e948	ldrsb	w8, [x2, #0x17]
+000000000002e94c	ldr	x9, [x2]
+000000000002e950	cmp	w8, #0x0
+000000000002e954	csel	x0, x9, x2, lt
+000000000002e958	bl	0x889430 ; symbol stub for: _atof
+000000000002e95c	fcvtzs	w8, d0, #0x10
+000000000002e960	str	w8, [x19, #0x188]
+000000000002e964	ldr	w8, [x19, #0x194]
+000000000002e968	orr	w8, w8, #0x100000
+000000000002e96c	b	0x2eba0
+000000000002e970	ldrsb	w8, [x2, #0x17]
+000000000002e974	ldr	x9, [x2]
+000000000002e978	cmp	w8, #0x0
+000000000002e97c	csel	x0, x9, x2, lt
+000000000002e980	bl	0x889430 ; symbol stub for: _atof
+000000000002e984	fcvtzs	w8, d0, #0x10
+000000000002e988	str	w8, [x19, #0x18c]
+000000000002e98c	ldr	w8, [x19, #0x194]
+000000000002e990	orr	w8, w8, #0x200000
+000000000002e994	b	0x2eba0
+000000000002e998	ldrsb	w8, [x2, #0x17]
+000000000002e99c	ldr	x9, [x2]
+000000000002e9a0	cmp	w8, #0x0
+000000000002e9a4	csel	x0, x9, x2, lt
+000000000002e9a8	bl	0x889430 ; symbol stub for: _atof
+000000000002e9ac	fcvtzs	w8, d0, #0x10
+000000000002e9b0	str	w8, [x19, #0x190]
+000000000002e9b4	ldr	w8, [x19, #0x194]
+000000000002e9b8	orr	w8, w8, #0x400000
+000000000002e9bc	b	0x2eba0
+000000000002e9c0	ldrsb	w8, [x2, #0x17]
+000000000002e9c4	ldr	x9, [x2]
+000000000002e9c8	cmp	w8, #0x0
+000000000002e9cc	csel	x0, x9, x2, lt
+000000000002e9d0	bl	0x889430 ; symbol stub for: _atof
+000000000002e9d4	fcmp	d0, #0.0
+000000000002e9d8	b.pl	0x2e9f0
+000000000002e9dc	adrp	x8, 2346 ; 0x958000
+000000000002e9e0	ldr	d1, [x8, #0x828]
+000000000002e9e4	fadd	d0, d0, d1
+000000000002e9e8	fcmp	d0, #0.0
+000000000002e9ec	b.mi	0x2e9e4
+000000000002e9f0	mov	x8, #0x40f0000000000000
+000000000002e9f4	fmov	d1, x8
+000000000002e9f8	fmov	d2, #0.50000000
+000000000002e9fc	fmadd	d0, d0, d1, d2
+000000000002ea00	fcvtzs	w8, d0
+000000000002ea04	str	w8, [x19, #0x168]
+000000000002ea08	ldr	w8, [x19, #0x194]
+000000000002ea0c	orr	w8, w8, #0x1000
+000000000002ea10	b	0x2eba0
+000000000002ea14	ldrsb	w8, [x2, #0x17]
+000000000002ea18	ldr	x9, [x2]
+000000000002ea1c	cmp	w8, #0x0
+000000000002ea20	csel	x0, x9, x2, lt
+000000000002ea24	bl	0x889430 ; symbol stub for: _atof
+000000000002ea28	fcvtzs	w8, d0, #0x10
+000000000002ea2c	str	w8, [x19, #0x174]
+000000000002ea30	ldr	w8, [x19, #0x194]
+000000000002ea34	orr	w8, w8, #0x8000
+000000000002ea38	b	0x2eba0
+000000000002ea3c	ldrsb	w8, [x2, #0x17]
+000000000002ea40	ldr	x9, [x2]
+000000000002ea44	cmp	w8, #0x0
+000000000002ea48	csel	x0, x9, x2, lt
+000000000002ea4c	bl	0x889430 ; symbol stub for: _atof
+000000000002ea50	fcvtzs	w8, d0, #0x10
+000000000002ea54	str	w8, [x19, #0x178]
+000000000002ea58	ldr	w8, [x19, #0x194]
+000000000002ea5c	orr	w8, w8, #0x10000
+000000000002ea60	b	0x2eba0
+000000000002ea64	ldrsb	w8, [x2, #0x17]
+000000000002ea68	ldr	x9, [x2]
+000000000002ea6c	cmp	w8, #0x0
+000000000002ea70	csel	x0, x9, x2, lt
+000000000002ea74	bl	0x889430 ; symbol stub for: _atof
+000000000002ea78	fcvtzs	w8, d0, #0x10
+000000000002ea7c	str	w8, [x19, #0x17c]
+000000000002ea80	ldr	w8, [x19, #0x194]
+000000000002ea84	orr	w8, w8, #0x20000
+000000000002ea88	b	0x2eba0
+000000000002ea8c	ldrsb	w8, [x2, #0x17]
+000000000002ea90	ldr	x9, [x2]
+000000000002ea94	cmp	w8, #0x0
+000000000002ea98	csel	x0, x9, x2, lt
+000000000002ea9c	bl	0x889430 ; symbol stub for: _atof
+000000000002eaa0	fcvtzs	w8, d0, #0x10
+000000000002eaa4	str	w8, [x19, #0x170]
+000000000002eaa8	ldr	w8, [x19, #0x194]
+000000000002eaac	orr	w8, w8, #0x4000
+000000000002eab0	b	0x2eba0
+000000000002eab4	ldrsb	w8, [x2, #0x17]
+000000000002eab8	ldr	x9, [x2]
+000000000002eabc	cmp	w8, #0x0
+000000000002eac0	csel	x0, x9, x2, lt
+000000000002eac4	bl	0x889430 ; symbol stub for: _atof
+000000000002eac8	fcvtzs	w8, d0, #0x10
+000000000002eacc	str	w8, [x19, #0x160]
+000000000002ead0	ldr	w8, [x19, #0x194]
+000000000002ead4	orr	w8, w8, #0x40
+000000000002ead8	b	0x2eba0
+000000000002eadc	mov	x0, x2
+000000000002eae0	bl	__Z18StringToCDXPoint3DRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE
+000000000002eae4	add	x8, x19, #0x13c
+000000000002eae8	str	x0, [x8]
+000000000002eaec	str	w1, [x19, #0x144]
+000000000002eaf0	ldr	w8, [x19, #0x194]
+000000000002eaf4	orr	w8, w8, #0x1
+000000000002eaf8	b	0x2eba0
+000000000002eafc	mov	x0, x19
+000000000002eb00	ldp	x29, x30, [sp, #0x10]
+000000000002eb04	ldp	x20, x19, [sp], #0x20
+000000000002eb08	b	__ZN16CDXGraphicObject17XMLStoreAttributeEtRKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+000000000002eb0c	ldrsb	w8, [x2, #0x17]
+000000000002eb10	ldr	x9, [x2]
+000000000002eb14	cmp	w8, #0x0
+000000000002eb18	csel	x0, x9, x2, lt
+000000000002eb1c	bl	0x889430 ; symbol stub for: _atof
+000000000002eb20	fcvtzs	w8, d0, #0x10
+000000000002eb24	str	w8, [x19, #0x164]
+000000000002eb28	ldr	w8, [x19, #0x194]
+000000000002eb2c	orr	w8, w8, #0x200
+000000000002eb30	b	0x2eba0
+000000000002eb34	ldrsb	w8, [x2, #0x17]
+000000000002eb38	ldr	x9, [x2]
+000000000002eb3c	cmp	w8, #0x0
+000000000002eb40	csel	x0, x9, x2, lt
+000000000002eb44	bl	0x889430 ; symbol stub for: _atof
+000000000002eb48	fcmp	d0, #0.0
+000000000002eb4c	b.pl	0x2eb64
+000000000002eb50	adrp	x8, 2346 ; 0x958000
+000000000002eb54	ldr	d1, [x8, #0x828]
+000000000002eb58	fadd	d0, d0, d1
+000000000002eb5c	fcmp	d0, #0.0
+000000000002eb60	b.mi	0x2eb58
+000000000002eb64	mov	x8, #0x40f0000000000000
+000000000002eb68	fmov	d1, x8
+000000000002eb6c	fmov	d2, #0.50000000
+000000000002eb70	fmadd	d0, d0, d1, d2
+000000000002eb74	fcvtzs	w8, d0
+000000000002eb78	str	w8, [x19, #0x16c]
+000000000002eb7c	ldr	w8, [x19, #0x194]
+000000000002eb80	orr	w8, w8, #0x2000
+000000000002eb84	b	0x2eba0
+000000000002eb88	mov	x0, x2
+000000000002eb8c	bl	__Z18StringToCDXPoint3DRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE
+000000000002eb90	str	x0, [x19, #0x148]
+000000000002eb94	str	w1, [x19, #0x150]
+000000000002eb98	ldr	w8, [x19, #0x194]
+000000000002eb9c	orr	w8, w8, #0x2
+000000000002eba0	str	w8, [x19, #0x194]
+000000000002eba4	ldp	x29, x30, [sp, #0x10]
+000000000002eba8	ldp	x20, x19, [sp], #0x20
+000000000002ebac	ret
+```
+
+### `CDXBioShape::StoreAttribute(CDXDataSource&, unsigned short, unsigned long)`
+
+- **符号原名**：`__ZN11CDXBioShape14StoreAttributeER13CDXDataSourcetm`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：171 行
+
+```asm
+000000000002e56c	stp	x20, x19, [sp, #-0x20]!
+000000000002e570	stp	x29, x30, [sp, #0x10]
+000000000002e574	add	x29, sp, #0x10
+000000000002e578	mov	x20, x1
+000000000002e57c	mov	x19, x0
+000000000002e580	cmp	w2, #0xabf
+000000000002e584	b.le	0x2e5c0
+000000000002e588	sub	w8, w2, #0xac0
+000000000002e58c	cmp	w8, #0xf
+000000000002e590	b.hi	0x2e804
+000000000002e594	adrp	x9, 2346 ; 0x958000
+000000000002e598	add	x9, x9, #0x7f6
+000000000002e59c	adr	x10, #16
+000000000002e5a0	ldrb	w11, [x9, x8]
+000000000002e5a4	add	x10, x10, x11, lsl #2
+000000000002e5a8	br	x10
+000000000002e5ac	mov	x0, x20
+000000000002e5b0	mov	x1, x3
+000000000002e5b4	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e5b8	str	w0, [x19, #0x138]
+000000000002e5bc	b	0x2e7f8
+000000000002e5c0	cmp	w2, #0x20e
+000000000002e5c4	b.eq	0x2e798
+000000000002e5c8	cmp	w2, #0x20f
+000000000002e5cc	b.eq	0x2e7c8
+000000000002e5d0	cmp	w2, #0x303
+000000000002e5d4	b.ne	0x2e804
+000000000002e5d8	mov	x0, x20
+000000000002e5dc	mov	x1, x3
+000000000002e5e0	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e5e4	strh	w0, [x19, #0x154]
+000000000002e5e8	ldr	w8, [x19, #0x194]
+000000000002e5ec	orr	w8, w8, #0x800000
+000000000002e5f0	b	0x2e7f4
+000000000002e5f4	mov	x0, x20
+000000000002e5f8	mov	x1, x3
+000000000002e5fc	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e600	str	w0, [x19, #0x158]
+000000000002e604	ldr	w8, [x19, #0x194]
+000000000002e608	orr	w8, w8, #0x4
+000000000002e60c	b	0x2e7f4
+000000000002e610	mov	x0, x20
+000000000002e614	mov	x1, x3
+000000000002e618	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e61c	str	w0, [x19, #0x15c]
+000000000002e620	ldr	w8, [x19, #0x194]
+000000000002e624	orr	w8, w8, #0x8
+000000000002e628	b	0x2e7f4
+000000000002e62c	mov	x0, x20
+000000000002e630	mov	x1, x3
+000000000002e634	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e638	str	w0, [x19, #0x180]
+000000000002e63c	ldr	w8, [x19, #0x194]
+000000000002e640	orr	w8, w8, #0x40000
+000000000002e644	b	0x2e7f4
+000000000002e648	mov	x0, x20
+000000000002e64c	mov	x1, x3
+000000000002e650	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e654	str	w0, [x19, #0x184]
+000000000002e658	ldr	w8, [x19, #0x194]
+000000000002e65c	orr	w8, w8, #0x80000
+000000000002e660	b	0x2e7f4
+000000000002e664	mov	x0, x20
+000000000002e668	mov	x1, x3
+000000000002e66c	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e670	str	w0, [x19, #0x188]
+000000000002e674	ldr	w8, [x19, #0x194]
+000000000002e678	orr	w8, w8, #0x100000
+000000000002e67c	b	0x2e7f4
+000000000002e680	mov	x0, x20
+000000000002e684	mov	x1, x3
+000000000002e688	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e68c	str	w0, [x19, #0x18c]
+000000000002e690	ldr	w8, [x19, #0x194]
+000000000002e694	orr	w8, w8, #0x200000
+000000000002e698	b	0x2e7f4
+000000000002e69c	mov	x0, x20
+000000000002e6a0	mov	x1, x3
+000000000002e6a4	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e6a8	str	w0, [x19, #0x190]
+000000000002e6ac	ldr	w8, [x19, #0x194]
+000000000002e6b0	orr	w8, w8, #0x400000
+000000000002e6b4	b	0x2e7f4
+000000000002e6b8	mov	x0, x20
+000000000002e6bc	mov	x1, x3
+000000000002e6c0	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e6c4	str	w0, [x19, #0x164]
+000000000002e6c8	ldr	w8, [x19, #0x194]
+000000000002e6cc	orr	w8, w8, #0x200
+000000000002e6d0	b	0x2e7f4
+000000000002e6d4	mov	x0, x20
+000000000002e6d8	mov	x1, x3
+000000000002e6dc	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e6e0	str	w0, [x19, #0x168]
+000000000002e6e4	ldr	w8, [x19, #0x194]
+000000000002e6e8	orr	w8, w8, #0x1000
+000000000002e6ec	b	0x2e7f4
+000000000002e6f0	mov	x0, x20
+000000000002e6f4	mov	x1, x3
+000000000002e6f8	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e6fc	str	w0, [x19, #0x16c]
+000000000002e700	ldr	w8, [x19, #0x194]
+000000000002e704	orr	w8, w8, #0x2000
+000000000002e708	b	0x2e7f4
+000000000002e70c	mov	x0, x20
+000000000002e710	mov	x1, x3
+000000000002e714	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e718	str	w0, [x19, #0x174]
+000000000002e71c	ldr	w8, [x19, #0x194]
+000000000002e720	orr	w8, w8, #0x8000
+000000000002e724	b	0x2e7f4
+000000000002e728	mov	x0, x20
+000000000002e72c	mov	x1, x3
+000000000002e730	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e734	str	w0, [x19, #0x178]
+000000000002e738	ldr	w8, [x19, #0x194]
+000000000002e73c	orr	w8, w8, #0x10000
+000000000002e740	b	0x2e7f4
+000000000002e744	mov	x0, x20
+000000000002e748	mov	x1, x3
+000000000002e74c	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e750	str	w0, [x19, #0x17c]
+000000000002e754	ldr	w8, [x19, #0x194]
+000000000002e758	orr	w8, w8, #0x20000
+000000000002e75c	b	0x2e7f4
+000000000002e760	mov	x0, x20
+000000000002e764	mov	x1, x3
+000000000002e768	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e76c	str	w0, [x19, #0x170]
+000000000002e770	ldr	w8, [x19, #0x194]
+000000000002e774	orr	w8, w8, #0x4000
+000000000002e778	b	0x2e7f4
+000000000002e77c	mov	x0, x20
+000000000002e780	mov	x1, x3
+000000000002e784	bl	__ZN13CDXDataSource7GetUINTEm
+000000000002e788	str	w0, [x19, #0x160]
+000000000002e78c	ldr	w8, [x19, #0x194]
+000000000002e790	orr	w8, w8, #0x40
+000000000002e794	b	0x2e7f4
+000000000002e798	mov	x0, x20
+000000000002e79c	bl	__ZN13CDXDataSource9GetUINT32Ev
+000000000002e7a0	str	w0, [x19, #0x13c]
+000000000002e7a4	mov	x0, x20
+000000000002e7a8	bl	__ZN13CDXDataSource9GetUINT32Ev
+000000000002e7ac	str	w0, [x19, #0x140]
+000000000002e7b0	mov	x0, x20
+000000000002e7b4	bl	__ZN13CDXDataSource9GetUINT32Ev
+000000000002e7b8	str	w0, [x19, #0x144]
+000000000002e7bc	ldr	w8, [x19, #0x194]
+000000000002e7c0	orr	w8, w8, #0x1
+000000000002e7c4	b	0x2e7f4
+000000000002e7c8	mov	x0, x20
+000000000002e7cc	bl	__ZN13CDXDataSource9GetUINT32Ev
+000000000002e7d0	str	w0, [x19, #0x148]
+000000000002e7d4	mov	x0, x20
+000000000002e7d8	bl	__ZN13CDXDataSource9GetUINT32Ev
+000000000002e7dc	str	w0, [x19, #0x14c]
+000000000002e7e0	mov	x0, x20
+000000000002e7e4	bl	__ZN13CDXDataSource9GetUINT32Ev
+000000000002e7e8	str	w0, [x19, #0x150]
+000000000002e7ec	ldr	w8, [x19, #0x194]
+000000000002e7f0	orr	w8, w8, #0x2
+000000000002e7f4	str	w8, [x19, #0x194]
+000000000002e7f8	ldp	x29, x30, [sp, #0x10]
+000000000002e7fc	ldp	x20, x19, [sp], #0x20
+000000000002e800	ret
+000000000002e804	mov	x0, x19
+000000000002e808	mov	x1, x20
+000000000002e80c	ldp	x29, x30, [sp, #0x10]
+000000000002e810	ldp	x20, x19, [sp], #0x20
+000000000002e814	b	__ZN16CDXGraphicObject14StoreAttributeER13CDXDataSourcetm
+```
+
+### `CDXBioShape::WriteAttributesTo(CDXDataSink&) const`
+
+- **符号原名**：`__ZNK11CDXBioShape17WriteAttributesToER11CDXDataSink`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：142 行
+
+```asm
+000000000002ec6c	stp	x20, x19, [sp, #-0x20]!
+000000000002ec70	stp	x29, x30, [sp, #0x10]
+000000000002ec74	add	x29, sp, #0x10
+000000000002ec78	mov	x19, x1
+000000000002ec7c	mov	x20, x0
+000000000002ec80	bl	__ZNK16CDXGraphicObject17WriteAttributesToER11CDXDataSink
+000000000002ec84	ldr	w8, [x20, #0x138]
+000000000002ec88	cbz	w8, 0x2ec9c
+000000000002ec8c	sxth	w2, w8
+000000000002ec90	mov	x0, x19
+000000000002ec94	mov	w1, #0xac0
+000000000002ec98	bl	__ZN11CDXDataSink12PutAttributeEts
+000000000002ec9c	ldr	w8, [x20, #0x194]
+000000000002eca0	tbnz	w8, #0x0, 0x2ecf4
+000000000002eca4	tbnz	w8, #0x1, 0x2ed0c
+000000000002eca8	tbnz	w8, #0x17, 0x2ed24
+000000000002ecac	tbnz	w8, #0x2, 0x2ed3c
+000000000002ecb0	tbnz	w8, #0x3, 0x2ed54
+000000000002ecb4	tbnz	w8, #0x6, 0x2ed6c
+000000000002ecb8	tbnz	w8, #0x9, 0x2ed84
+000000000002ecbc	tbnz	w8, #0xc, 0x2ed9c
+000000000002ecc0	tbnz	w8, #0xd, 0x2edb4
+000000000002ecc4	tbnz	w8, #0xe, 0x2edcc
+000000000002ecc8	tbnz	w8, #0xf, 0x2ede4
+000000000002eccc	tbnz	w8, #0x10, 0x2edfc
+000000000002ecd0	tbnz	w8, #0x11, 0x2ee14
+000000000002ecd4	tbnz	w8, #0x12, 0x2ee2c
+000000000002ecd8	tbnz	w8, #0x13, 0x2ee44
+000000000002ecdc	tbnz	w8, #0x14, 0x2ee5c
+000000000002ece0	tbnz	w8, #0x15, 0x2ee74
+000000000002ece4	tbnz	w8, #0x16, 0x2ee8c
+000000000002ece8	ldp	x29, x30, [sp, #0x10]
+000000000002ecec	ldp	x20, x19, [sp], #0x20
+000000000002ecf0	ret
+000000000002ecf4	add	x2, x20, #0x13c
+000000000002ecf8	mov	x0, x19
+000000000002ecfc	mov	w1, #0x20e
+000000000002ed00	bl	__ZN11CDXDataSink12PutAttributeEtRK10CDXPoint3D
+000000000002ed04	ldr	w8, [x20, #0x194]
+000000000002ed08	tbz	w8, #0x1, 0x2eca8
+000000000002ed0c	add	x2, x20, #0x148
+000000000002ed10	mov	x0, x19
+000000000002ed14	mov	w1, #0x20f
+000000000002ed18	bl	__ZN11CDXDataSink12PutAttributeEtRK10CDXPoint3D
+000000000002ed1c	ldr	w8, [x20, #0x194]
+000000000002ed20	tbz	w8, #0x17, 0x2ecac
+000000000002ed24	ldrsh	w2, [x20, #0x154]
+000000000002ed28	mov	x0, x19
+000000000002ed2c	mov	w1, #0x303
+000000000002ed30	bl	__ZN11CDXDataSink12PutAttributeEts
+000000000002ed34	ldr	w8, [x20, #0x194]
+000000000002ed38	tbz	w8, #0x2, 0x2ecb0
+000000000002ed3c	ldr	w2, [x20, #0x158]
+000000000002ed40	mov	x0, x19
+000000000002ed44	mov	w1, #0xac1
+000000000002ed48	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002ed4c	ldr	w8, [x20, #0x194]
+000000000002ed50	tbz	w8, #0x3, 0x2ecb4
+000000000002ed54	ldr	w2, [x20, #0x15c]
+000000000002ed58	mov	x0, x19
+000000000002ed5c	mov	w1, #0xac2
+000000000002ed60	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002ed64	ldr	w8, [x20, #0x194]
+000000000002ed68	tbz	w8, #0x6, 0x2ecb8
+000000000002ed6c	ldr	w2, [x20, #0x160]
+000000000002ed70	mov	x0, x19
+000000000002ed74	mov	w1, #0xacf
+000000000002ed78	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002ed7c	ldr	w8, [x20, #0x194]
+000000000002ed80	tbz	w8, #0x9, 0x2ecbc
+000000000002ed84	ldr	w2, [x20, #0x164]
+000000000002ed88	mov	x0, x19
+000000000002ed8c	mov	w1, #0xac8
+000000000002ed90	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002ed94	ldr	w8, [x20, #0x194]
+000000000002ed98	tbz	w8, #0xc, 0x2ecc0
+000000000002ed9c	ldr	w2, [x20, #0x168]
+000000000002eda0	mov	x0, x19
+000000000002eda4	mov	w1, #0xac9
+000000000002eda8	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002edac	ldr	w8, [x20, #0x194]
+000000000002edb0	tbz	w8, #0xd, 0x2ecc4
+000000000002edb4	ldr	w2, [x20, #0x16c]
+000000000002edb8	mov	x0, x19
+000000000002edbc	mov	w1, #0xaca
+000000000002edc0	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002edc4	ldr	w8, [x20, #0x194]
+000000000002edc8	tbz	w8, #0xe, 0x2ecc8
+000000000002edcc	ldr	w2, [x20, #0x170]
+000000000002edd0	mov	x0, x19
+000000000002edd4	mov	w1, #0xace
+000000000002edd8	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002eddc	ldr	w8, [x20, #0x194]
+000000000002ede0	tbz	w8, #0xf, 0x2eccc
+000000000002ede4	ldr	w2, [x20, #0x174]
+000000000002ede8	mov	x0, x19
+000000000002edec	mov	w1, #0xacb
+000000000002edf0	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002edf4	ldr	w8, [x20, #0x194]
+000000000002edf8	tbz	w8, #0x10, 0x2ecd0
+000000000002edfc	ldr	w2, [x20, #0x178]
+000000000002ee00	mov	x0, x19
+000000000002ee04	mov	w1, #0xacc
+000000000002ee08	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002ee0c	ldr	w8, [x20, #0x194]
+000000000002ee10	tbz	w8, #0x11, 0x2ecd4
+000000000002ee14	ldr	w2, [x20, #0x17c]
+000000000002ee18	mov	x0, x19
+000000000002ee1c	mov	w1, #0xacd
+000000000002ee20	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002ee24	ldr	w8, [x20, #0x194]
+000000000002ee28	tbz	w8, #0x12, 0x2ecd8
+000000000002ee2c	ldr	w2, [x20, #0x180]
+000000000002ee30	mov	x0, x19
+000000000002ee34	mov	w1, #0xac3
+000000000002ee38	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002ee3c	ldr	w8, [x20, #0x194]
+000000000002ee40	tbz	w8, #0x13, 0x2ecdc
+000000000002ee44	ldr	w2, [x20, #0x184]
+000000000002ee48	mov	x0, x19
+000000000002ee4c	mov	w1, #0xac4
+000000000002ee50	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002ee54	ldr	w8, [x20, #0x194]
+000000000002ee58	tbz	w8, #0x14, 0x2ece0
+000000000002ee5c	ldr	w2, [x20, #0x188]
+000000000002ee60	mov	x0, x19
+000000000002ee64	mov	w1, #0xac5
+000000000002ee68	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002ee6c	ldr	w8, [x20, #0x194]
+000000000002ee70	tbz	w8, #0x15, 0x2ece4
+000000000002ee74	ldr	w2, [x20, #0x18c]
+000000000002ee78	mov	x0, x19
+000000000002ee7c	mov	w1, #0xac6
+000000000002ee80	bl	__ZN11CDXDataSink12PutAttributeEti
+000000000002ee84	ldr	w8, [x20, #0x194]
+000000000002ee88	tbz	w8, #0x16, 0x2ece8
+000000000002ee8c	ldr	w2, [x20, #0x190]
+000000000002ee90	mov	x0, x19
+000000000002ee94	mov	w1, #0xac7
+000000000002ee98	ldp	x29, x30, [sp, #0x10]
+000000000002ee9c	ldp	x20, x19, [sp], #0x20
+000000000002eea0	b	__ZN11CDXDataSink12PutAttributeEti
+```
+
+### `CDXBioShape::CDXBioShape(CDXBioShape const&)`
+
+- **符号原名**：`__ZN11CDXBioShapeC2ERKS_`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：37 行
+
+```asm
+000000000002e4d4	stp	x22, x21, [sp, #-0x30]!
+000000000002e4d8	stp	x20, x19, [sp, #0x10]
+000000000002e4dc	stp	x29, x30, [sp, #0x20]
+000000000002e4e0	add	x29, sp, #0x20
+000000000002e4e4	mov	x19, x1
+000000000002e4e8	add	x20, x0, #0x158
+000000000002e4ec	add	x21, x1, #0x158
+000000000002e4f0	bl	__ZN16CDXGraphicObjectC2ERKS_
+000000000002e4f4	adrp	x8, 2423 ; 0x9a5000
+000000000002e4f8	add	x8, x8, #0xc48
+000000000002e4fc	str	x8, [x0]
+000000000002e500	ldr	w8, [x19, #0x138]
+000000000002e504	str	w8, [x0, #0x138]
+000000000002e508	add	x8, x0, #0x13c
+000000000002e50c	add	x9, x19, #0x13c
+000000000002e510	ldr	x9, [x9]
+000000000002e514	ldr	w10, [x19, #0x144]
+000000000002e518	str	w10, [x0, #0x144]
+000000000002e51c	str	x9, [x8]
+000000000002e520	ldr	x8, [x19, #0x148]
+000000000002e524	ldr	w9, [x19, #0x150]
+000000000002e528	str	w9, [x0, #0x150]
+000000000002e52c	str	x8, [x0, #0x148]
+000000000002e530	ldrh	w8, [x19, #0x154]
+000000000002e534	strh	w8, [x0, #0x154]
+000000000002e538	ldr	q0, [x21]
+000000000002e53c	str	q0, [x20]
+000000000002e540	ldr	q0, [x21, #0x10]
+000000000002e544	str	q0, [x20, #0x10]
+000000000002e548	ldr	q0, [x21, #0x20]
+000000000002e54c	str	q0, [x20, #0x20]
+000000000002e550	ldr	q0, [x21, #0x30]
+000000000002e554	str	q0, [x20, #0x30]
+000000000002e558	ldp	x29, x30, [sp, #0x20]
+000000000002e55c	ldp	x20, x19, [sp, #0x10]
+000000000002e560	ldp	x22, x21, [sp], #0x30
+000000000002e564	ret
+```
+
+### `CDXBioShape::CDXBioShape(int)`
+
+- **符号原名**：`__ZN11CDXBioShapeC2Ei`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：19 行
+
+```asm
+000000000002e43c	stp	x29, x30, [sp, #-0x10]!
+000000000002e440	mov	x29, sp
+000000000002e444	mov	x2, x1
+000000000002e448	mov	w1, #0x8025
+000000000002e44c	bl	__ZN16CDXGraphicObjectC2Eti
+000000000002e450	adrp	x8, 2423 ; 0x9a5000
+000000000002e454	add	x8, x8, #0xc48
+000000000002e458	str	x8, [x0]
+000000000002e45c	stp	xzr, xzr, [x0, #0x140]
+000000000002e460	str	xzr, [x0, #0x138]
+000000000002e464	str	wzr, [x0, #0x150]
+000000000002e468	mov	w8, #0x3e8
+000000000002e46c	strh	w8, [x0, #0x154]
+000000000002e470	add	x8, x0, #0x158
+000000000002e474	movi.2d	v0, #0000000000000000
+000000000002e478	stp	q0, q0, [x8]
+000000000002e47c	stp	q0, q0, [x8, #0x20]
+000000000002e480	ldp	x29, x30, [sp], #0x10
+000000000002e484	ret
+```
+
+### `CDXBioShape::CDXBioShape(int)`
+
+- **符号原名**：`__ZN11CDXBioShapeC1Ei`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：19 行
+
+```asm
+000000000002e488	stp	x29, x30, [sp, #-0x10]!
+000000000002e48c	mov	x29, sp
+000000000002e490	mov	x2, x1
+000000000002e494	mov	w1, #0x8025
+000000000002e498	bl	__ZN16CDXGraphicObjectC2Eti
+000000000002e49c	adrp	x8, 2423 ; 0x9a5000
+000000000002e4a0	add	x8, x8, #0xc48
+000000000002e4a4	str	x8, [x0]
+000000000002e4a8	stp	xzr, xzr, [x0, #0x140]
+000000000002e4ac	str	xzr, [x0, #0x138]
+000000000002e4b0	str	wzr, [x0, #0x150]
+000000000002e4b4	mov	w8, #0x3e8
+000000000002e4b8	strh	w8, [x0, #0x154]
+000000000002e4bc	add	x8, x0, #0x158
+000000000002e4c0	movi.2d	v0, #0000000000000000
+000000000002e4c4	stp	q0, q0, [x8]
+000000000002e4c8	stp	q0, q0, [x8, #0x20]
+000000000002e4cc	ldp	x29, x30, [sp], #0x10
+000000000002e4d0	ret
+```
+
+### `CDXBioShape::Clone() const`
+
+- **符号原名**：`__ZNK11CDXBioShape5CloneEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：18 行
+
+```asm
+000000000002f84c	stp	x20, x19, [sp, #-0x20]!
+000000000002f850	stp	x29, x30, [sp, #0x10]
+000000000002f854	add	x29, sp, #0x10
+000000000002f858	mov	x20, x0
+000000000002f85c	mov	w0, #0x198
+000000000002f860	bl	0x889298 ; symbol stub for: __Znwm
+000000000002f864	mov	x19, x0
+000000000002f868	mov	x1, x20
+000000000002f86c	bl	__ZN11CDXBioShapeC2ERKS_
+000000000002f870	mov	x0, x19
+000000000002f874	ldp	x29, x30, [sp, #0x10]
+000000000002f878	ldp	x20, x19, [sp], #0x20
+000000000002f87c	ret
+000000000002f880	mov	x20, x0
+000000000002f884	mov	x0, x19
+000000000002f888	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000002f88c	mov	x0, x20
+000000000002f890	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `CDXBioShape::~CDXBioShape()`
+
+- **符号原名**：`__ZN11CDXBioShapeD0Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：5 行
+
+```asm
+000000000002f89c	stp	x29, x30, [sp, #-0x10]!
+000000000002f8a0	mov	x29, sp
+000000000002f8a4	bl	__ZN16CDXGraphicObjectD2Ev
+000000000002f8a8	ldp	x29, x30, [sp], #0x10
+000000000002f8ac	b	0x889280 ; symbol stub for: __ZdlPv
+```
+

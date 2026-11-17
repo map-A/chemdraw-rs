@@ -1,0 +1,445 @@
+# 类反汇编规范：`ImageStriperMac`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`ChemDrawBase`
+- **方法总数**：11
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `ImageStriperMac::ImageStriperMac(CwPortBase*, double, unsigned long, ImageStriper::colorOption, CdSelection const&)` | 1 | Trivial/Inline |
+| `ImageStriperMac::ImageStriperMac(CwPortBase*, double, unsigned long, ImageStriper::colorOption, CdSelection const&)` | 115 | Complex |
+| `ImageStriperMac::~ImageStriperMac()` | 21 | Medium |
+| `ImageStriperMac::~ImageStriperMac()` | 1 | Trivial/Inline |
+| `ImageStriperMac::~ImageStriperMac()` | 5 | Medium |
+| `ImageStriperMac::DeinitGWorld()` | 25 | Medium |
+| `ImageStriperMac::ImageRowCreateGWorld()` | 1 | Trivial/Inline |
+| `ImageStriperMac::GetBytesPerPixel() const` | 2 | Trivial/Inline |
+| `ImageStriperMac::ImageRow(unsigned long)` | 28 | Medium |
+| `ImageStriperMac::MonochromeImageRow(unsigned long)` | 137 | Complex |
+| `ImageStriperMac::ColorAtPixel(unsigned char*) const` | 27 | Medium |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `ImageStriperMac::MonochromeImageRow(unsigned long)`
+
+- **符号原名**：`__ZN15ImageStriperMac18MonochromeImageRowEm`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：137 行
+
+```asm
+00000000001130fc	sub	sp, sp, #0x80
+0000000000113100	stp	x28, x27, [sp, #0x20]
+0000000000113104	stp	x26, x25, [sp, #0x30]
+0000000000113108	stp	x24, x23, [sp, #0x40]
+000000000011310c	stp	x22, x21, [sp, #0x50]
+0000000000113110	stp	x20, x19, [sp, #0x60]
+0000000000113114	stp	x29, x30, [sp, #0x70]
+0000000000113118	add	x29, sp, #0x70
+000000000011311c	mov	x19, x0
+0000000000113120	ldr	x8, [x0]
+0000000000113124	ldr	x8, [x8, #0x20]
+0000000000113128	blr	x8
+000000000011312c	cbz	x0, 0x113300
+0000000000113130	mov	x20, x0
+0000000000113134	ldr	x0, [x19, #0x4a8]
+0000000000113138	cbnz	x0, 0x113164
+000000000011313c	ldrsw	x8, [x19, #0x43c]
+0000000000113140	ldrsw	x9, [x19, #0x434]
+0000000000113144	sub	x8, x8, x9
+0000000000113148	add	x1, x8, #0x1
+000000000011314c	adrp	x8, 1383 ; 0x67a000
+0000000000113150	ldr	x8, [x8, #0xfd8] ; literal pool symbol address: _kCFAllocatorDefault
+0000000000113154	ldr	x0, [x8]
+0000000000113158	bl	0x572800 ; symbol stub for: _CFDataCreateMutable
+000000000011315c	str	x0, [x19, #0x4a8]
+0000000000113160	cbz	x0, 0x113300
+0000000000113164	bl	0x572824 ; symbol stub for: _CFDataGetMutableBytePtr
+0000000000113168	ldr	w8, [x19, #0x43c]
+000000000011316c	ldr	w9, [x19, #0x434]
+0000000000113170	cmp	w8, w9
+0000000000113174	b.ne	0x113184
+0000000000113178	mov	w23, #0x0
+000000000011317c	mov	x8, x0
+0000000000113180	b	0x1132fc
+0000000000113184	mov	w24, #0x0
+0000000000113188	mov	w23, #0x0
+000000000011318c	mov	x21, #0x0
+0000000000113190	stp	xzr, xzr, [sp, #0x10]
+0000000000113194	mov	w27, #0x0
+0000000000113198	mov	w26, #0x7
+000000000011319c	stp	x0, x0, [sp]
+00000000001131a0	ldr	x8, [x19]
+00000000001131a4	ldr	x8, [x8, #0x30]
+00000000001131a8	mov	x0, x19
+00000000001131ac	mov	x1, x20
+00000000001131b0	blr	x8
+00000000001131b4	mov	x22, x0
+00000000001131b8	lsr	w25, w0, #8
+00000000001131bc	lsr	w28, w0, #16
+00000000001131c0	ldr	x8, [x19]
+00000000001131c4	ldr	x8, [x8, #0x38]
+00000000001131c8	mov	x0, x19
+00000000001131cc	blr	x8
+00000000001131d0	and	w8, w27, #0xff
+00000000001131d4	cmp	w8, w22, uxtb
+00000000001131d8	b.ne	0x1131fc
+00000000001131dc	ldr	w8, [sp, #0x1c]
+00000000001131e0	and	w8, w8, #0xff
+00000000001131e4	cmp	w8, w25, uxtb
+00000000001131e8	b.ne	0x1131fc
+00000000001131ec	ldr	w8, [sp, #0x18]
+00000000001131f0	and	w8, w8, #0xff
+00000000001131f4	cmp	w8, w28, uxtb
+00000000001131f8	b.eq	0x113284
+00000000001131fc	ubfx	w9, w22, #16, #8
+0000000000113200	ubfx	w10, w22, #8, #8
+0000000000113204	and	w11, w22, #0xff
+0000000000113208	cmp	w10, w28, uxtb
+000000000011320c	csel	w8, w10, w9, hi
+0000000000113210	cmp	w8, w22, uxtb
+0000000000113214	csel	w12, w8, w11, hi
+0000000000113218	mov	x8, x12
+000000000011321c	bfi	x8, x12, #8, #8
+0000000000113220	cmp	w9, w25, uxtb
+0000000000113224	csel	w9, w9, w10, lo
+0000000000113228	cmp	w9, w22, uxtb
+000000000011322c	csel	w11, w9, w11, lo
+0000000000113230	mov	x10, x11
+0000000000113234	bfi	x10, x11, #8, #8
+0000000000113238	add	x9, x8, x10
+000000000011323c	lsr	x21, x9, #1
+0000000000113240	cmp	w12, w11
+0000000000113244	b.ne	0x113258
+0000000000113248	str	xzr, [sp, #0x10]
+000000000011324c	mov	x27, x22
+0000000000113250	stp	w28, w25, [sp, #0x18]
+0000000000113254	b	0x113284
+0000000000113258	sub	x8, x8, x10
+000000000011325c	lsl	x8, x8, #16
+0000000000113260	subs	x10, x9, #0x10, lsl #12
+0000000000113264	mov	w11, #0x10000
+0000000000113268	sub	x9, x11, x9
+000000000011326c	csel	x9, x10, x9, pl
+0000000000113270	sub	x9, x11, x9
+0000000000113274	mov	x27, x22
+0000000000113278	stp	w28, w25, [sp, #0x18]
+000000000011327c	sdiv	x8, x8, x9
+0000000000113280	str	x8, [sp, #0x10]
+0000000000113284	mov	w8, #0x1999
+0000000000113288	cmp	x21, x8
+000000000011328c	b.lt	0x1132a8
+0000000000113290	ldr	x8, [sp, #0x10]
+0000000000113294	cmp	x8, #0x8, lsl #12
+0000000000113298	b.le	0x1132b4
+000000000011329c	mov	w8, #0x9998
+00000000001132a0	cmp	x21, x8
+00000000001132a4	b.hi	0x1132b4
+00000000001132a8	mov	w8, #0x1
+00000000001132ac	lsl	w8, w8, w26
+00000000001132b0	orr	w23, w23, w8
+00000000001132b4	cmp	w26, #0x0
+00000000001132b8	b.le	0x1132c4
+00000000001132bc	sub	w26, w26, #0x1
+00000000001132c0	b	0x1132d8
+00000000001132c4	ldr	x8, [sp, #0x8]
+00000000001132c8	strb	w23, [x8], #0x1
+00000000001132cc	str	x8, [sp, #0x8]
+00000000001132d0	mov	w26, #0x7
+00000000001132d4	mov	w23, #0x0
+00000000001132d8	add	x20, x20, x0
+00000000001132dc	add	w24, w24, #0x1
+00000000001132e0	ldr	w8, [x19, #0x43c]
+00000000001132e4	ldr	w9, [x19, #0x434]
+00000000001132e8	sub	w8, w8, w9
+00000000001132ec	cmp	w8, w24
+00000000001132f0	b.hi	0x1131a0
+00000000001132f4	ldp	x0, x8, [sp]
+00000000001132f8	cbz	w26, 0x113300
+00000000001132fc	strb	w23, [x8]
+0000000000113300	ldp	x29, x30, [sp, #0x70]
+0000000000113304	ldp	x20, x19, [sp, #0x60]
+0000000000113308	ldp	x22, x21, [sp, #0x50]
+000000000011330c	ldp	x24, x23, [sp, #0x40]
+0000000000113310	ldp	x26, x25, [sp, #0x30]
+0000000000113314	ldp	x28, x27, [sp, #0x20]
+0000000000113318	add	sp, sp, #0x80
+000000000011331c	ret
+```
+
+### `ImageStriperMac::ImageStriperMac(CwPortBase*, double, unsigned long, ImageStriper::colorOption, CdSelection const&)`
+
+- **符号原名**：`__ZN15ImageStriperMacC2EP10CwPortBasedmN12ImageStriper11colorOptionERK11CdSelection`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：115 行
+
+```asm
+0000000000112de4	sub	sp, sp, #0x60
+0000000000112de8	stp	x24, x23, [sp, #0x20]
+0000000000112dec	stp	x22, x21, [sp, #0x30]
+0000000000112df0	stp	x20, x19, [sp, #0x40]
+0000000000112df4	stp	x29, x30, [sp, #0x50]
+0000000000112df8	add	x29, sp, #0x50
+0000000000112dfc	mov	x21, x3
+0000000000112e00	mov	x20, x1
+0000000000112e04	mov	x19, x0
+0000000000112e08	bl	__ZN12ImageStriperC2EP10CwPortBasedmNS_11colorOptionERK11CdSelection
+0000000000112e0c	adrp	x8, 1394 ; 0x684000
+0000000000112e10	add	x8, x8, #0xb00
+0000000000112e14	str	x8, [x0]
+0000000000112e18	add	x0, x0, #0x488
+0000000000112e1c	movi.2d	v0, #0000000000000000
+0000000000112e20	stp	q0, q0, [x0]
+0000000000112e24	str	xzr, [x19, #0x4a8]
+0000000000112e28	add	x1, x19, #0x468
+0000000000112e2c	mov	x23, sp
+0000000000112e30	mov	x8, sp
+0000000000112e34	bl	__ZN11RasterImage17SRecreateIfNeededERKN5boost10shared_ptrIS_EERKN2cs12RectTemplateIiEE
+0000000000112e38	add	x8, sp, #0x10
+0000000000112e3c	add	x22, x8, #0x8
+0000000000112e40	add	x23, x23, #0x8
+0000000000112e44	ldp	x8, x9, [sp]
+0000000000112e48	stp	xzr, xzr, [sp]
+0000000000112e4c	ldr	x10, [x19, #0x488]
+0000000000112e50	str	x8, [x19, #0x488]
+0000000000112e54	ldr	x8, [x19, #0x490]
+0000000000112e58	str	x9, [x19, #0x490]
+0000000000112e5c	stp	x10, x8, [sp, #0x10]
+0000000000112e60	mov	x0, x22
+0000000000112e64	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000112e68	mov	x0, x23
+0000000000112e6c	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000112e70	ldr	x0, [x19, #0x488]
+0000000000112e74	ldr	x8, [x0]
+0000000000112e78	ldr	x9, [x8, #0x10]
+0000000000112e7c	mov	x23, sp
+0000000000112e80	mov	x8, sp
+0000000000112e84	blr	x9
+0000000000112e88	add	x23, x23, #0x8
+0000000000112e8c	ldp	x8, x9, [sp]
+0000000000112e90	stp	xzr, xzr, [sp]
+0000000000112e94	ldr	x10, [x19, #0x498]
+0000000000112e98	str	x8, [x19, #0x498]
+0000000000112e9c	ldr	x8, [x19, #0x4a0]
+0000000000112ea0	str	x9, [x19, #0x4a0]
+0000000000112ea4	stp	x10, x8, [sp, #0x10]
+0000000000112ea8	mov	x0, x22
+0000000000112eac	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000112eb0	mov	x0, x23
+0000000000112eb4	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000112eb8	ldr	x22, [x19, #0x498]
+0000000000112ebc	str	x22, [x19, #0x428]
+0000000000112ec0	cbz	w21, 0x112efc
+0000000000112ec4	add	x8, sp, #0x10
+0000000000112ec8	mov	x0, x20
+0000000000112ecc	bl	__ZNK10CwPortBase17GetDefaultFGColorEv
+0000000000112ed0	add	x1, sp, #0x10
+0000000000112ed4	mov	x0, x22
+0000000000112ed8	bl	__ZN10CwPortBase17SetDefaultFGColorERK7CDColor
+0000000000112edc	ldr	x21, [x19, #0x428]
+0000000000112ee0	add	x8, sp, #0x10
+0000000000112ee4	mov	x0, x20
+0000000000112ee8	bl	__ZNK10CwPortBase17GetDefaultBGColorEv
+0000000000112eec	add	x1, sp, #0x10
+0000000000112ef0	mov	x0, x21
+0000000000112ef4	bl	__ZN10CwPortBase17SetDefaultBGColorERK7CDColor
+0000000000112ef8	b	0x112f48
+0000000000112efc	adrp	x1, 1145 ; 0x58b000
+0000000000112f00	add	x1, x1, #0xbfa
+0000000000112f04	add	x0, sp, #0x10
+0000000000112f08	bl	__ZN7CDColorC1ERK8RGBColor
+0000000000112f0c	ldr	x8, [x22]
+0000000000112f10	ldr	x8, [x8, #0x30]
+0000000000112f14	add	x1, sp, #0x10
+0000000000112f18	mov	x0, x22
+0000000000112f1c	blr	x8
+0000000000112f20	ldr	x20, [x19, #0x428]
+0000000000112f24	adrp	x1, 1145 ; 0x58b000
+0000000000112f28	add	x1, x1, #0xc00
+0000000000112f2c	add	x0, sp, #0x10
+0000000000112f30	bl	__ZN7CDColorC1ERK8RGBColor
+0000000000112f34	ldr	x8, [x20]
+0000000000112f38	ldr	x8, [x8, #0x180]
+0000000000112f3c	add	x1, sp, #0x10
+0000000000112f40	mov	x0, x20
+0000000000112f44	blr	x8
+0000000000112f48	mov	x0, x19
+0000000000112f4c	ldp	x29, x30, [sp, #0x50]
+0000000000112f50	ldp	x20, x19, [sp, #0x40]
+0000000000112f54	ldp	x22, x21, [sp, #0x30]
+0000000000112f58	ldp	x24, x23, [sp, #0x20]
+0000000000112f5c	add	sp, sp, #0x60
+0000000000112f60	ret
+0000000000112f64	b	0x112f78
+0000000000112f68	b	0x112f78
+0000000000112f6c	b	0x112f78
+0000000000112f70	b	0x112f78
+0000000000112f74	b	0x112f78
+0000000000112f78	bl	0x5759f8 ; symbol stub for: ___cxa_begin_catch
+0000000000112f7c	mov	x0, x19
+0000000000112f80	bl	__ZN12ImageStriper6DeinitEv
+0000000000112f84	bl	0x575a4c ; symbol stub for: ___cxa_rethrow
+0000000000112f88	brk	#0x1
+0000000000112f8c	mov	x20, x0
+0000000000112f90	bl	0x575a04 ; symbol stub for: ___cxa_end_catch
+0000000000112f94	add	x0, x19, #0x4a0
+0000000000112f98	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000112f9c	add	x0, x19, #0x490
+0000000000112fa0	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000112fa4	mov	x0, x20
+0000000000112fa8	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+0000000000112fac	bl	___clang_call_terminate
+```
+
+### `ImageStriperMac::ImageRow(unsigned long)`
+
+- **符号原名**：`__ZN15ImageStriperMac8ImageRowEm`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：28 行
+
+```asm
+000000000011308c	stp	x20, x19, [sp, #-0x20]!
+0000000000113090	stp	x29, x30, [sp, #0x10]
+0000000000113094	add	x29, sp, #0x10
+0000000000113098	mov	x19, x1
+000000000011309c	mov	x20, x0
+00000000001130a0	ldr	x8, [x0, #0x440]
+00000000001130a4	cmp	x8, x1
+00000000001130a8	b.hi	0x1130b8
+00000000001130ac	ldr	x8, [x20, #0x448]
+00000000001130b0	cmp	x8, x19
+00000000001130b4	b.hi	0x1130d4
+00000000001130b8	mov	x0, x20
+00000000001130bc	mov	x1, x19
+00000000001130c0	bl	__ZN12ImageStriper8ImageRowEm
+00000000001130c4	ldr	x0, [x20, #0x498]
+00000000001130c8	ldr	x8, [x0]
+00000000001130cc	ldr	x8, [x8, #0x198]
+00000000001130d0	blr	x8
+00000000001130d4	mov	w0, #0x1
+00000000001130d8	bl	__Z13TickStatusBarl
+00000000001130dc	ldr	x0, [x20, #0x488]
+00000000001130e0	ldr	w8, [x20, #0x440]
+00000000001130e4	sub	w1, w19, w8
+00000000001130e8	ldr	x8, [x0]
+00000000001130ec	ldr	x2, [x8, #0x30]
+00000000001130f0	ldp	x29, x30, [sp, #0x10]
+00000000001130f4	ldp	x20, x19, [sp], #0x20
+00000000001130f8	br	x2
+```
+
+### `ImageStriperMac::ColorAtPixel(unsigned char*) const`
+
+- **符号原名**：`__ZNK15ImageStriperMac12ColorAtPixelEPh`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：27 行
+
+```asm
+0000000000113358	sub	sp, sp, #0x30
+000000000011335c	stp	x20, x19, [sp, #0x10]
+0000000000113360	stp	x29, x30, [sp, #0x20]
+0000000000113364	add	x29, sp, #0x20
+0000000000113368	mov	x19, x1
+000000000011336c	mov	x20, x0
+0000000000113370	mov	w8, #-0x1000000
+0000000000113374	str	w8, [sp, #0x8]
+0000000000113378	ldr	x8, [x0]
+000000000011337c	ldr	x8, [x8, #0x38]
+0000000000113380	blr	x8
+0000000000113384	cmp	x0, #0x4
+0000000000113388	b.eq	0x1133a4
+000000000011338c	cmp	x0, #0x1
+0000000000113390	b.ne	0x1133ac
+0000000000113394	ldrb	w8, [x19]
+0000000000113398	add	x8, x20, x8, lsl #2
+000000000011339c	add	x8, x8, #0x1c
+00000000001133a0	b	0x1133b0
+00000000001133a4	ldr	w8, [x19]
+00000000001133a8	str	w8, [sp, #0x8]
+00000000001133ac	add	x8, sp, #0x8
+00000000001133b0	ldr	w0, [x8]
+00000000001133b4	ldp	x29, x30, [sp, #0x20]
+00000000001133b8	ldp	x20, x19, [sp, #0x10]
+00000000001133bc	add	sp, sp, #0x30
+00000000001133c0	ret
+```
+
+### `ImageStriperMac::DeinitGWorld()`
+
+- **符号原名**：`__ZN15ImageStriperMac12DeinitGWorldEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：25 行
+
+```asm
+000000000011301c	sub	sp, sp, #0x30
+0000000000113020	stp	x20, x19, [sp, #0x10]
+0000000000113024	stp	x29, x30, [sp, #0x20]
+0000000000113028	add	x29, sp, #0x20
+000000000011302c	mov	x19, x0
+0000000000113030	add	x8, x0, #0x498
+0000000000113034	ldr	x9, [x0, #0x498]
+0000000000113038	ldr	x10, [x0, #0x4a0]
+000000000011303c	movi.2d	v0, #0000000000000000
+0000000000113040	str	q0, [x8]
+0000000000113044	mov	x8, sp
+0000000000113048	add	x0, x8, #0x8
+000000000011304c	stp	x9, x10, [sp]
+0000000000113050	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000113054	add	x8, x19, #0x488
+0000000000113058	ldr	x9, [x19, #0x488]
+000000000011305c	ldr	x10, [x19, #0x490]
+0000000000113060	movi.2d	v0, #0000000000000000
+0000000000113064	str	q0, [x8]
+0000000000113068	stp	x9, x10, [sp]
+000000000011306c	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000113070	ldp	x29, x30, [sp, #0x20]
+0000000000113074	ldp	x20, x19, [sp, #0x10]
+0000000000113078	add	sp, sp, #0x30
+000000000011307c	ret
+```
+
+### `ImageStriperMac::~ImageStriperMac()`
+
+- **符号原名**：`__ZN15ImageStriperMacD2Ev`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：21 行
+
+```asm
+0000000000112fb0	stp	x20, x19, [sp, #-0x20]!
+0000000000112fb4	stp	x29, x30, [sp, #0x10]
+0000000000112fb8	add	x29, sp, #0x10
+0000000000112fbc	mov	x19, x0
+0000000000112fc0	adrp	x8, 1394 ; 0x684000
+0000000000112fc4	add	x8, x8, #0xb00
+0000000000112fc8	str	x8, [x0]
+0000000000112fcc	ldr	x0, [x0, #0x4a8]
+0000000000112fd0	cbz	x0, 0x112fd8
+0000000000112fd4	bl	0x5728c0 ; symbol stub for: _CFRelease
+0000000000112fd8	mov	x0, x19
+0000000000112fdc	bl	__ZN12ImageStriper6DeinitEv
+0000000000112fe0	add	x0, x19, #0x4a0
+0000000000112fe4	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000112fe8	add	x0, x19, #0x490
+0000000000112fec	bl	__ZN5boost6detail12shared_countD2Ev
+0000000000112ff0	mov	x0, x19
+0000000000112ff4	ldp	x29, x30, [sp, #0x10]
+0000000000112ff8	ldp	x20, x19, [sp], #0x20
+0000000000112ffc	ret
+0000000000113000	bl	___clang_call_terminate
+```
+
+### `ImageStriperMac::~ImageStriperMac()`
+
+- **符号原名**：`__ZN15ImageStriperMacD0Ev`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：5 行
+
+```asm
+0000000000113008	stp	x29, x30, [sp, #-0x10]!
+000000000011300c	mov	x29, sp
+0000000000113010	bl	__ZN15ImageStriperMacD2Ev
+0000000000113014	ldp	x29, x30, [sp], #0x10
+0000000000113018	b	0x5759a4 ; symbol stub for: __ZdlPv
+```
+

@@ -1,0 +1,209 @@
+# 类反汇编规范：`CDXMLFontHandler`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`CoreChemistry`
+- **方法总数**：4
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `CDXMLFontHandler::CDXMLFontHandler(XMLParser*, char const**)` | 1 | Trivial/Inline |
+| `CDXMLFontHandler::CDXMLFontHandler(XMLParser*, char const**)` | 183 | Complex |
+| `CDXMLFontHandler::~CDXMLFontHandler()` | 1 | Trivial/Inline |
+| `CDXMLFontHandler::~CDXMLFontHandler()` | 1 | Trivial/Inline |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `CDXMLFontHandler::CDXMLFontHandler(XMLParser*, char const**)`
+
+- **符号原名**：`__ZN16CDXMLFontHandlerC2EP9XMLParserPPKc`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：183 行
+
+```asm
+0000000000366708	sub	sp, sp, #0xd0
+000000000036670c	stp	x28, x27, [sp, #0x70]
+0000000000366710	stp	x26, x25, [sp, #0x80]
+0000000000366714	stp	x24, x23, [sp, #0x90]
+0000000000366718	stp	x22, x21, [sp, #0xa0]
+000000000036671c	stp	x20, x19, [sp, #0xb0]
+0000000000366720	stp	x29, x30, [sp, #0xc0]
+0000000000366724	add	x29, sp, #0xc0
+0000000000366728	mov	x20, x1
+000000000036672c	mov	x19, x0
+0000000000366730	adrp	x8, 1632 ; 0x9c6000
+0000000000366734	add	x8, x8, #0xc88
+0000000000366738	add	x8, x8, #0x10
+000000000036673c	stp	x8, x1, [x0]
+0000000000366740	strh	wzr, [sp, #0x50]
+0000000000366744	stur	xzr, [sp, #0x54]
+0000000000366748	stur	xzr, [sp, #0x64]
+000000000036674c	stur	xzr, [sp, #0x5c]
+0000000000366750	str	wzr, [sp, #0x6c]
+0000000000366754	ldr	x27, [x2]
+0000000000366758	cbz	x27, 0x366910
+000000000036675c	add	x8, sp, #0x50
+0000000000366760	add	x21, x8, #0x8
+0000000000366764	adrp	x22, 1455 ; 0x915000
+0000000000366768	add	x22, x22, #0x6d2 ; literal pool for: "id"
+000000000036676c	adrp	x23, 1473 ; 0x927000
+0000000000366770	add	x23, x23, #0x248 ; literal pool for: "charset"
+0000000000366774	adrp	x24, 1664 ; 0x9e6000
+0000000000366778	add	x24, x24, #0x5d0
+000000000036677c	add	x28, x2, #0x8
+0000000000366780	adrp	x25, 1459 ; 0x919000
+0000000000366784	add	x25, x25, #0x10e ; literal pool for: "name"
+0000000000366788	adrp	x26, 1455 ; 0x915000
+000000000036678c	add	x26, x26, #0x2f9 ; literal pool for: ""
+0000000000366790	mov	x0, x27
+0000000000366794	mov	x1, x22
+0000000000366798	bl	0x889b5c ; symbol stub for: _strcmp
+000000000036679c	cbz	w0, 0x36688c
+00000000003667a0	mov	x0, x27
+00000000003667a4	mov	x1, x23
+00000000003667a8	bl	0x889b5c ; symbol stub for: _strcmp
+00000000003667ac	cbz	w0, 0x36689c
+00000000003667b0	mov	x0, x27
+00000000003667b4	mov	x1, x25
+00000000003667b8	bl	0x889b5c ; symbol stub for: _strcmp
+00000000003667bc	cbnz	w0, 0x3668c8
+00000000003667c0	ldr	x1, [x28]
+00000000003667c4	add	x0, sp, #0x20
+00000000003667c8	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+00000000003667cc	add	x8, sp, #0x38
+00000000003667d0	add	x0, sp, #0x20
+00000000003667d4	bl	__Z15UnicodeToStringRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE
+00000000003667d8	ldrsb	w8, [sp, #0x6f]
+00000000003667dc	tbz	w8, #0x1f, 0x3667e8
+00000000003667e0	ldr	x0, [sp, #0x58]
+00000000003667e4	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000003667e8	ldur	q0, [sp, #0x38]
+00000000003667ec	str	q0, [x21]
+00000000003667f0	ldr	x8, [sp, #0x48]
+00000000003667f4	str	x8, [x21, #0x10]
+00000000003667f8	strb	wzr, [sp, #0x4f]
+00000000003667fc	strb	wzr, [sp, #0x38]
+0000000000366800	ldrsb	w8, [sp, #0x37]
+0000000000366804	tbz	w8, #0x1f, 0x366810
+0000000000366808	ldr	x0, [sp, #0x20]
+000000000036680c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000366810	mov	x0, x21
+0000000000366814	bl	__ZL25ConvertUnreadableFontNameRNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE
+0000000000366818	tbnz	w0, #0x0, 0x3668c8
+000000000036681c	mov	w8, #0x4e4
+0000000000366820	str	w8, [sp, #0x1c]
+0000000000366824	add	x0, sp, #0x20
+0000000000366828	mov	x1, x26
+000000000036682c	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+0000000000366830	ldr	x1, [x28]
+0000000000366834	mov	x0, sp
+0000000000366838	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+000000000036683c	add	x8, sp, #0x38
+0000000000366840	add	x0, sp, #0x20
+0000000000366844	add	x1, sp, #0x1c
+0000000000366848	mov	x2, sp
+000000000036684c	bl	__Z15UnicodeToStringRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEP10CDXCharSetS7_
+0000000000366850	ldrsb	w8, [sp, #0x17]
+0000000000366854	tbz	w8, #0x1f, 0x366860
+0000000000366858	ldr	x0, [sp]
+000000000036685c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000366860	ldrsb	w8, [sp, #0x37]
+0000000000366864	tbz	w8, #0x1f, 0x366870
+0000000000366868	ldr	x0, [sp, #0x20]
+000000000036686c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000366870	add	x0, sp, #0x38
+0000000000366874	bl	__ZL25ConvertUnreadableFontNameRNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE
+0000000000366878	cbz	w0, 0x3668b8
+000000000036687c	add	x1, sp, #0x38
+0000000000366880	mov	x0, x21
+0000000000366884	bl	0x888dac ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSERKS5_
+0000000000366888	b	0x3668b8
+000000000036688c	ldr	x0, [x28]
+0000000000366890	bl	0x88943c ; symbol stub for: _atoi
+0000000000366894	strh	w0, [sp, #0x50]
+0000000000366898	b	0x3668c8
+000000000036689c	ldr	x1, [x28]
+00000000003668a0	add	x0, sp, #0x38
+00000000003668a4	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+00000000003668a8	add	x1, sp, #0x38
+00000000003668ac	mov	x0, x24
+00000000003668b0	bl	__ZN10XMLPutEnumI10CDXCharSetE6lookupERKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE
+00000000003668b4	str	w0, [sp, #0x54]
+00000000003668b8	ldrsb	w8, [sp, #0x4f]
+00000000003668bc	tbz	w8, #0x1f, 0x3668c8
+00000000003668c0	ldr	x0, [sp, #0x38]
+00000000003668c4	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000003668c8	ldr	x27, [x28, #0x8]
+00000000003668cc	add	x28, x28, #0x10
+00000000003668d0	cbnz	x27, 0x366790
+00000000003668d4	b	0x366910
+00000000003668d8	mov	x27, x0
+00000000003668dc	ldrsb	w8, [sp, #0x4f]
+00000000003668e0	tbz	w8, #0x1f, 0x3668f4
+00000000003668e4	ldr	x0, [sp, #0x38]
+00000000003668e8	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000003668ec	b	0x3668f4
+00000000003668f0	mov	x27, x0
+00000000003668f4	mov	x0, x27
+00000000003668f8	bl	0x8892d4 ; symbol stub for: ___cxa_begin_catch
+00000000003668fc	ldr	x0, [x28]
+0000000000366900	bl	0x88943c ; symbol stub for: _atoi
+0000000000366904	str	w0, [sp, #0x54]
+0000000000366908	bl	0x8892e0 ; symbol stub for: ___cxa_end_catch
+000000000036690c	b	0x3668c8
+0000000000366910	ldr	x0, [x20, #0x70]
+0000000000366914	cbz	x0, 0x366940
+0000000000366918	adrp	x1, 1647 ; 0x9d5000
+000000000036691c	add	x1, x1, #0x3e0
+0000000000366920	adrp	x2, 1640 ; 0x9ce000
+0000000000366924	add	x2, x2, #0x9f0
+0000000000366928	mov	x3, #0x0
+000000000036692c	bl	0x889340 ; symbol stub for: ___dynamic_cast
+0000000000366930	cbz	x0, 0x366940
+0000000000366934	add	x0, x0, #0x198
+0000000000366938	add	x1, sp, #0x50
+000000000036693c	bl	__ZN12CDXFontTable9push_backERK17CDXFontTableEntry
+0000000000366940	ldrsb	w8, [sp, #0x6f]
+0000000000366944	tbz	w8, #0x1f, 0x366950
+0000000000366948	ldr	x0, [sp, #0x58]
+000000000036694c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000366950	mov	x0, x19
+0000000000366954	ldp	x29, x30, [sp, #0xc0]
+0000000000366958	ldp	x20, x19, [sp, #0xb0]
+000000000036695c	ldp	x22, x21, [sp, #0xa0]
+0000000000366960	ldp	x24, x23, [sp, #0x90]
+0000000000366964	ldp	x26, x25, [sp, #0x80]
+0000000000366968	ldp	x28, x27, [sp, #0x70]
+000000000036696c	add	sp, sp, #0xd0
+0000000000366970	ret
+0000000000366974	b	0x3669c8
+0000000000366978	mov	x19, x0
+000000000036697c	ldrsb	w8, [sp, #0x17]
+0000000000366980	tbz	w8, #0x1f, 0x3669b4
+0000000000366984	ldr	x0, [sp]
+0000000000366988	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000036698c	b	0x3669b4
+0000000000366990	b	0x3669b0
+0000000000366994	b	0x3669c8
+0000000000366998	mov	x19, x0
+000000000036699c	ldrsb	w8, [sp, #0x4f]
+00000000003669a0	tbz	w8, #0x1f, 0x3669cc
+00000000003669a4	ldr	x0, [sp, #0x38]
+00000000003669a8	b	0x3669c0
+00000000003669ac	b	0x3669c8
+00000000003669b0	mov	x19, x0
+00000000003669b4	ldrsb	w8, [sp, #0x37]
+00000000003669b8	tbz	w8, #0x1f, 0x3669cc
+00000000003669bc	ldr	x0, [sp, #0x20]
+00000000003669c0	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000003669c4	b	0x3669cc
+00000000003669c8	mov	x19, x0
+00000000003669cc	ldrsb	w8, [sp, #0x6f]
+00000000003669d0	tbz	w8, #0x1f, 0x3669dc
+00000000003669d4	ldr	x0, [sp, #0x58]
+00000000003669d8	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000003669dc	mov	x0, x19
+00000000003669e0	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+

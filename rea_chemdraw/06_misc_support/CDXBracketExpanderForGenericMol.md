@@ -1,0 +1,531 @@
+# 类反汇编规范：`CDXBracketExpanderForGenericMol`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`CoreChemistry`
+- **方法总数**：7
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `CDXBracketExpanderForGenericMol::DuplicateAtom(int)` | 98 | Complex |
+| `CDXBracketExpanderForGenericMol::DuplicateBond(int, int, int)` | 119 | Complex |
+| `CDXBracketExpanderForGenericMol::DuplicateBonds(std::__1::map<int, int, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, int>>> const&)` | 152 | Complex |
+| `CDXBracketExpanderForGenericMol::GetAtoms(int, int&, int&)` | 42 | Complex |
+| `CDXBracketExpanderForGenericMol::SetAtoms(int, int, int)` | 41 | Complex |
+| `CDXBracketExpanderForGenericMol::~CDXBracketExpanderForGenericMol()` | 1 | Trivial/Inline |
+| `CDXBracketExpanderForGenericMol::~CDXBracketExpanderForGenericMol()` | 5 | Medium |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `CDXBracketExpanderForGenericMol::DuplicateBonds(std::__1::map<int, int, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, int>>> const&)`
+
+- **符号原名**：`__ZN31CDXBracketExpanderForGenericMol14DuplicateBondsERKNSt3__13mapIiiNS0_4lessIiEENS0_9allocatorINS0_4pairIKiiEEEEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：152 行
+
+```asm
+00000000002281d0	sub	sp, sp, #0x70
+00000000002281d4	stp	x28, x27, [sp, #0x10]
+00000000002281d8	stp	x26, x25, [sp, #0x20]
+00000000002281dc	stp	x24, x23, [sp, #0x30]
+00000000002281e0	stp	x22, x21, [sp, #0x40]
+00000000002281e4	stp	x20, x19, [sp, #0x50]
+00000000002281e8	stp	x29, x30, [sp, #0x60]
+00000000002281ec	add	x29, sp, #0x60
+00000000002281f0	ldr	x8, [x0, #0x80]
+00000000002281f4	ldp	x8, x9, [x8, #0x68]
+00000000002281f8	sub	x8, x9, x8
+00000000002281fc	lsr	x8, x8, #2
+0000000000228200	mov	w9, #0x6db7
+0000000000228204	movk	w9, #0xb6db, lsl #16
+0000000000228208	mul	w22, w8, w9
+000000000022820c	cmp	w22, #0x1
+0000000000228210	b.lt	0x228408
+0000000000228214	mov	x19, x0
+0000000000228218	add	x24, x1, #0x8
+000000000022821c	mov	w20, #0x1
+0000000000228220	ldr	x0, [x19, #0x80]
+0000000000228224	mov	x1, x20
+0000000000228228	bl	__ZNK10GenericMol4BondEi
+000000000022822c	ldr	x9, [x24]
+0000000000228230	cbz	x9, 0x228270
+0000000000228234	ldr	w10, [x0, #0x4]
+0000000000228238	mov	x8, x24
+000000000022823c	mov	x11, x9
+0000000000228240	ldr	w12, [x11, #0x1c]
+0000000000228244	add	x13, x11, #0x8
+0000000000228248	cmp	w12, w10
+000000000022824c	csel	x12, x13, x11, lt
+0000000000228250	csel	x8, x8, x11, lt
+0000000000228254	ldr	x11, [x12]
+0000000000228258	cbnz	x11, 0x228240
+000000000022825c	cmp	x8, x24
+0000000000228260	b.eq	0x228270
+0000000000228264	ldr	w11, [x8, #0x1c]
+0000000000228268	cmp	w10, w11
+000000000022826c	b.ge	0x228274
+0000000000228270	mov	x8, x24
+0000000000228274	cbz	x9, 0x2283f8
+0000000000228278	ldr	w11, [x0, #0x8]
+000000000022827c	mov	x10, x24
+0000000000228280	ldr	w12, [x9, #0x1c]
+0000000000228284	add	x13, x9, #0x8
+0000000000228288	cmp	w12, w11
+000000000022828c	csel	x12, x13, x9, lt
+0000000000228290	csel	x10, x10, x9, lt
+0000000000228294	ldr	x9, [x12]
+0000000000228298	cbnz	x9, 0x228280
+000000000022829c	cmp	x10, x24
+00000000002282a0	b.eq	0x2283f8
+00000000002282a4	ldr	w9, [x10, #0x1c]
+00000000002282a8	cmp	w11, w9
+00000000002282ac	ccmp	x8, x24, #0x4, ge
+00000000002282b0	ccmp	x10, x24, #0x4, ne
+00000000002282b4	b.eq	0x2283f8
+00000000002282b8	ldur	q0, [x0, #0xc]
+00000000002282bc	str	q0, [sp]
+00000000002282c0	ldr	x28, [x19, #0x80]
+00000000002282c4	mov	x21, x28
+00000000002282c8	ldr	x11, [x21, #0x68]!
+00000000002282cc	ldr	x9, [x28, #0x70]
+00000000002282d0	sub	x11, x9, x11
+00000000002282d4	mov	x12, #0x4925
+00000000002282d8	movk	x12, #0x2492, lsl #16
+00000000002282dc	movk	x12, #0x9249, lsl #32
+00000000002282e0	movk	x12, #0x4924, lsl #48
+00000000002282e4	smulh	x11, x11, x12
+00000000002282e8	asr	x12, x11, #3
+00000000002282ec	add	x25, x12, x11, lsr #63
+00000000002282f0	add	w23, w25, #0x1
+00000000002282f4	ldr	w27, [x8, #0x20]
+00000000002282f8	ldr	w26, [x10, #0x20]
+00000000002282fc	mov	x0, x28
+0000000000228300	ldr	x8, [x0, #0x78]!
+0000000000228304	cmp	x9, x8
+0000000000228308	b.eq	0x228328
+000000000022830c	stp	w23, w27, [x9]
+0000000000228310	str	w26, [x9, #0x8]
+0000000000228314	ldr	q0, [sp]
+0000000000228318	stur	q0, [x9, #0xc]
+000000000022831c	add	x8, x9, #0x1c
+0000000000228320	str	x8, [x28, #0x70]
+0000000000228324	b	0x2283e8
+0000000000228328	add	x8, x25, #0x1
+000000000022832c	mov	x10, #0x4924
+0000000000228330	movk	x10, #0x2492, lsl #16
+0000000000228334	movk	x10, #0x9249, lsl #32
+0000000000228338	movk	x10, #0x924, lsl #48
+000000000022833c	cmp	x8, x10
+0000000000228340	b.hi	0x228428
+0000000000228344	lsl	x9, x25, #1
+0000000000228348	cmp	x9, x8
+000000000022834c	csel	x8, x9, x8, hi
+0000000000228350	mov	x9, #0x2492
+0000000000228354	movk	x9, #0x9249, lsl #16
+0000000000228358	movk	x9, #0x4924, lsl #32
+000000000022835c	movk	x9, #0x492, lsl #48
+0000000000228360	cmp	x25, x9
+0000000000228364	csel	x1, x8, x10, lo
+0000000000228368	cbz	x1, 0x228374
+000000000022836c	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorI11GenericBondEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS6_m
+0000000000228370	b	0x228378
+0000000000228374	mov	x0, #0x0
+0000000000228378	mov	w8, #0x1c
+000000000022837c	madd	x9, x25, x8, x0
+0000000000228380	stp	w23, w27, [x9]
+0000000000228384	str	w26, [x9, #0x8]
+0000000000228388	ldr	q0, [sp]
+000000000022838c	stur	q0, [x9, #0xc]
+0000000000228390	ldp	x10, x8, [x28, #0x68]
+0000000000228394	mov	x11, x9
+0000000000228398	cmp	x8, x10
+000000000022839c	b.eq	0x2283c8
+00000000002283a0	ldur	q0, [x8, #-0x1c]
+00000000002283a4	ldur	q1, [x8, #-0x10]
+00000000002283a8	sub	x12, x8, #0x1c
+00000000002283ac	stur	q1, [x11, #-0x10]
+00000000002283b0	stur	q0, [x11, #-0x1c]
+00000000002283b4	sub	x11, x11, #0x1c
+00000000002283b8	mov	x8, x12
+00000000002283bc	cmp	x12, x10
+00000000002283c0	b.ne	0x2283a0
+00000000002283c4	ldr	x8, [x21]
+00000000002283c8	mov	w10, #0x1c
+00000000002283cc	madd	x10, x1, x10, x0
+00000000002283d0	add	x9, x9, #0x1c
+00000000002283d4	stp	x11, x9, [x28, #0x68]
+00000000002283d8	str	x10, [x28, #0x78]
+00000000002283dc	cbz	x8, 0x2283e8
+00000000002283e0	mov	x0, x8
+00000000002283e4	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000002283e8	ldr	x8, [x19, #0x80]
+00000000002283ec	ldr	x9, [x8, #0x48]
+00000000002283f0	add	x9, x9, #0x1
+00000000002283f4	str	x9, [x8, #0x48]
+00000000002283f8	add	w8, w20, #0x1
+00000000002283fc	cmp	w20, w22
+0000000000228400	mov	x20, x8
+0000000000228404	b.ne	0x228220
+0000000000228408	ldp	x29, x30, [sp, #0x60]
+000000000022840c	ldp	x20, x19, [sp, #0x50]
+0000000000228410	ldp	x22, x21, [sp, #0x40]
+0000000000228414	ldp	x24, x23, [sp, #0x30]
+0000000000228418	ldp	x26, x25, [sp, #0x20]
+000000000022841c	ldp	x28, x27, [sp, #0x10]
+0000000000228420	add	sp, sp, #0x70
+0000000000228424	ret
+0000000000228428	mov	x0, x21
+000000000022842c	bl	__ZNKSt3__16vectorI11GenericBondNS_9allocatorIS1_EEE20__throw_length_errorB8ue170006Ev
+```
+
+### `CDXBracketExpanderForGenericMol::DuplicateBond(int, int, int)`
+
+- **符号原名**：`__ZN31CDXBracketExpanderForGenericMol13DuplicateBondEiii`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：119 行
+
+```asm
+0000000000227f58	sub	sp, sp, #0x70
+0000000000227f5c	stp	x26, x25, [sp, #0x20]
+0000000000227f60	stp	x24, x23, [sp, #0x30]
+0000000000227f64	stp	x22, x21, [sp, #0x40]
+0000000000227f68	stp	x20, x19, [sp, #0x50]
+0000000000227f6c	stp	x29, x30, [sp, #0x60]
+0000000000227f70	add	x29, sp, #0x60
+0000000000227f74	mov	x20, x3
+0000000000227f78	mov	x21, x2
+0000000000227f7c	mov	x19, x0
+0000000000227f80	str	w1, [sp, #0x14]
+0000000000227f84	ldr	x0, [x0, #0x88]
+0000000000227f88	add	x8, sp, #0x14
+0000000000227f8c	str	x8, [sp]
+0000000000227f90	adrp	x2, 1917 ; 0x9a4000
+0000000000227f94	ldr	x2, [x2, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+0000000000227f98	add	x1, sp, #0x14
+0000000000227f9c	mov	x3, sp
+0000000000227fa0	add	x4, sp, #0x18
+0000000000227fa4	bl	__ZNSt3__16__treeINS_12__value_typeIiiEENS_19__map_value_compareIiS2_NS_4lessIiEELb1EEENS_9allocatorIS2_EEE25__emplace_unique_key_argsIiJRKNS_21piecewise_construct_tENS_5tupleIJRKiEEENSE_IJEEEEEENS_4pairINS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+0000000000227fa8	ldr	w1, [x0, #0x20]
+0000000000227fac	cmp	w1, #0x1
+0000000000227fb0	b.lt	0x228110
+0000000000227fb4	ldr	x0, [x19, #0x80]
+0000000000227fb8	ldp	x9, x8, [x0, #0x68]
+0000000000227fbc	sub	x8, x8, x9
+0000000000227fc0	asr	x8, x8, #2
+0000000000227fc4	mov	x9, #0x6db7
+0000000000227fc8	movk	x9, #0xb6db, lsl #16
+0000000000227fcc	movk	x9, #0xdb6d, lsl #32
+0000000000227fd0	movk	x9, #0x6db6, lsl #48
+0000000000227fd4	mul	x8, x8, x9
+0000000000227fd8	cmp	x8, x1
+0000000000227fdc	b.lo	0x228110
+0000000000227fe0	bl	__ZNK10GenericMol4BondEi
+0000000000227fe4	ldur	q0, [x0, #0xc]
+0000000000227fe8	ldr	x23, [x19, #0x80]
+0000000000227fec	mov	x22, x23
+0000000000227ff0	ldr	x9, [x22, #0x68]!
+0000000000227ff4	str	q0, [sp]
+0000000000227ff8	ldr	x8, [x23, #0x70]
+0000000000227ffc	sub	x9, x8, x9
+0000000000228000	mov	x10, #0x4925
+0000000000228004	movk	x10, #0x2492, lsl #16
+0000000000228008	movk	x10, #0x9249, lsl #32
+000000000022800c	movk	x10, #0x4924, lsl #48
+0000000000228010	smulh	x9, x9, x10
+0000000000228014	asr	x10, x9, #3
+0000000000228018	add	x25, x10, x9, lsr #63
+000000000022801c	add	w24, w25, #0x1
+0000000000228020	mov	x0, x23
+0000000000228024	ldr	x9, [x0, #0x78]!
+0000000000228028	cmp	x8, x9
+000000000022802c	b.eq	0x22804c
+0000000000228030	stp	w24, w21, [x8]
+0000000000228034	str	w20, [x8, #0x8]
+0000000000228038	ldr	q0, [sp]
+000000000022803c	stur	q0, [x8, #0xc]
+0000000000228040	add	x8, x8, #0x1c
+0000000000228044	str	x8, [x23, #0x70]
+0000000000228048	b	0x228100
+000000000022804c	mov	x8, #0x4924
+0000000000228050	movk	x8, #0x2492, lsl #16
+0000000000228054	movk	x8, #0x9249, lsl #32
+0000000000228058	movk	x8, #0x924, lsl #48
+000000000022805c	add	x9, x25, #0x1
+0000000000228060	cmp	x9, x8
+0000000000228064	b.hi	0x22812c
+0000000000228068	lsl	x10, x25, #1
+000000000022806c	cmp	x10, x9
+0000000000228070	csel	x9, x10, x9, hi
+0000000000228074	mov	x10, #0x2492
+0000000000228078	movk	x10, #0x9249, lsl #16
+000000000022807c	movk	x10, #0x4924, lsl #32
+0000000000228080	movk	x10, #0x492, lsl #48
+0000000000228084	cmp	x25, x10
+0000000000228088	csel	x1, x9, x8, lo
+000000000022808c	cbz	x1, 0x228098
+0000000000228090	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorI11GenericBondEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS6_m
+0000000000228094	b	0x22809c
+0000000000228098	mov	x0, #0x0
+000000000022809c	mov	w8, #0x1c
+00000000002280a0	madd	x10, x25, x8, x0
+00000000002280a4	madd	x8, x1, x8, x0
+00000000002280a8	stp	w24, w21, [x10]
+00000000002280ac	str	w20, [x10, #0x8]
+00000000002280b0	ldr	q0, [sp]
+00000000002280b4	stur	q0, [x10, #0xc]
+00000000002280b8	add	x9, x10, #0x1c
+00000000002280bc	ldp	x11, x0, [x23, #0x68]
+00000000002280c0	cmp	x0, x11
+00000000002280c4	b.eq	0x2280f0
+00000000002280c8	ldur	q0, [x0, #-0x1c]
+00000000002280cc	ldur	q1, [x0, #-0x10]
+00000000002280d0	sub	x12, x0, #0x1c
+00000000002280d4	stur	q1, [x10, #-0x10]
+00000000002280d8	stur	q0, [x10, #-0x1c]
+00000000002280dc	sub	x10, x10, #0x1c
+00000000002280e0	mov	x0, x12
+00000000002280e4	cmp	x12, x11
+00000000002280e8	b.ne	0x2280c8
+00000000002280ec	ldr	x0, [x22]
+00000000002280f0	stp	x10, x9, [x23, #0x68]
+00000000002280f4	str	x8, [x23, #0x78]
+00000000002280f8	cbz	x0, 0x228100
+00000000002280fc	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000228100	ldr	x8, [x19, #0x80]
+0000000000228104	ldr	x9, [x8, #0x48]
+0000000000228108	add	x9, x9, #0x1
+000000000022810c	str	x9, [x8, #0x48]
+0000000000228110	ldp	x29, x30, [sp, #0x60]
+0000000000228114	ldp	x20, x19, [sp, #0x50]
+0000000000228118	ldp	x22, x21, [sp, #0x40]
+000000000022811c	ldp	x24, x23, [sp, #0x30]
+0000000000228120	ldp	x26, x25, [sp, #0x20]
+0000000000228124	add	sp, sp, #0x70
+0000000000228128	ret
+000000000022812c	mov	x0, x22
+0000000000228130	bl	__ZNKSt3__16vectorI11GenericBondNS_9allocatorIS1_EEE20__throw_length_errorB8ue170006Ev
+```
+
+### `CDXBracketExpanderForGenericMol::DuplicateAtom(int)`
+
+- **符号原名**：`__ZN31CDXBracketExpanderForGenericMol13DuplicateAtomEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：98 行
+
+```asm
+0000000000227d14	sub	sp, sp, #0xa0
+0000000000227d18	stp	x22, x21, [sp, #0x70]
+0000000000227d1c	stp	x20, x19, [sp, #0x80]
+0000000000227d20	stp	x29, x30, [sp, #0x90]
+0000000000227d24	add	x29, sp, #0x90
+0000000000227d28	mov	x19, x0
+0000000000227d2c	ldr	x0, [x0, #0x80]
+0000000000227d30	bl	__ZNK10GenericMol4AtomEi
+0000000000227d34	mov	x20, x0
+0000000000227d38	ldp	q1, q0, [x0]
+0000000000227d3c	stp	q1, q0, [sp]
+0000000000227d40	mov	x8, sp
+0000000000227d44	add	x0, x8, #0x20
+0000000000227d48	ldrsb	w8, [x20, #0x37]
+0000000000227d4c	tbnz	w8, #0x1f, 0x227d68
+0000000000227d50	add	x8, x20, #0x20
+0000000000227d54	ldr	q0, [x8]
+0000000000227d58	ldr	x8, [x8, #0x10]
+0000000000227d5c	str	x8, [x0, #0x10]
+0000000000227d60	str	q0, [x0]
+0000000000227d64	b	0x227d70
+0000000000227d68	ldp	x1, x2, [x20, #0x20]
+0000000000227d6c	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE25__init_copy_ctor_externalEPKcm
+0000000000227d70	ldur	q0, [x20, #0x38]
+0000000000227d74	ldr	x8, [x20, #0x48]
+0000000000227d78	str	x8, [sp, #0x48]
+0000000000227d7c	stur	q0, [sp, #0x38]
+0000000000227d80	mov	x8, sp
+0000000000227d84	add	x0, x8, #0x50
+0000000000227d88	ldrsb	w8, [x20, #0x67]
+0000000000227d8c	tbnz	w8, #0x1f, 0x227da8
+0000000000227d90	add	x8, x20, #0x50
+0000000000227d94	ldr	q0, [x8]
+0000000000227d98	ldr	x8, [x8, #0x10]
+0000000000227d9c	str	x8, [x0, #0x10]
+0000000000227da0	str	q0, [x0]
+0000000000227da4	b	0x227db0
+0000000000227da8	ldp	x1, x2, [x20, #0x50]
+0000000000227dac	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE25__init_copy_ctor_externalEPKcm
+0000000000227db0	ldr	x8, [x20, #0x68]
+0000000000227db4	str	x8, [sp, #0x68]
+0000000000227db8	ldr	x21, [x19, #0x80]
+0000000000227dbc	mov	x0, x21
+0000000000227dc0	ldr	x8, [x0, #0x50]!
+0000000000227dc4	ldr	x20, [x21, #0x58]
+0000000000227dc8	sub	x8, x20, x8
+0000000000227dcc	lsr	x8, x8, #4
+0000000000227dd0	mov	w9, #0x6db7
+0000000000227dd4	movk	w9, #0xb6db, lsl #16
+0000000000227dd8	mov	w10, #0x1
+0000000000227ddc	madd	w8, w8, w9, w10
+0000000000227de0	str	w8, [sp]
+0000000000227de4	mov	x8, x21
+0000000000227de8	ldr	x9, [x8, #0x60]!
+0000000000227dec	cmp	x20, x9
+0000000000227df0	b.eq	0x227e10
+0000000000227df4	mov	x2, sp
+0000000000227df8	mov	x0, x8
+0000000000227dfc	mov	x1, x20
+0000000000227e00	bl	__ZNSt3__19allocatorI11GenericAtomE9constructB8ue170006IS1_JRKS1_EEEvPT_DpOT0_
+0000000000227e04	add	x8, x20, #0x70
+0000000000227e08	str	x8, [x21, #0x58]
+0000000000227e0c	b	0x227e18
+0000000000227e10	mov	x1, sp
+0000000000227e14	bl	__ZNSt3__16vectorI11GenericAtomNS_9allocatorIS1_EEE21__push_back_slow_pathIRKS1_EEvOT_
+0000000000227e18	ldr	x8, [x19, #0x80]
+0000000000227e1c	ldr	x9, [x8, #0x40]
+0000000000227e20	add	x9, x9, #0x1
+0000000000227e24	str	x9, [x8, #0x40]
+0000000000227e28	ldr	w19, [sp]
+0000000000227e2c	ldrsb	w8, [sp, #0x67]
+0000000000227e30	tbz	w8, #0x1f, 0x227e3c
+0000000000227e34	ldr	x0, [sp, #0x50]
+0000000000227e38	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000227e3c	ldrsb	w8, [sp, #0x37]
+0000000000227e40	tbz	w8, #0x1f, 0x227e4c
+0000000000227e44	ldr	x0, [sp, #0x20]
+0000000000227e48	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000227e4c	mov	x0, x19
+0000000000227e50	ldp	x29, x30, [sp, #0x90]
+0000000000227e54	ldp	x20, x19, [sp, #0x80]
+0000000000227e58	ldp	x22, x21, [sp, #0x70]
+0000000000227e5c	add	sp, sp, #0xa0
+0000000000227e60	ret
+0000000000227e64	mov	x19, x0
+0000000000227e68	b	0x227e8c
+0000000000227e6c	mov	x19, x0
+0000000000227e70	ldrsb	w8, [sp, #0x37]
+0000000000227e74	tbz	w8, #0x1f, 0x227e94
+0000000000227e78	ldr	x0, [sp, #0x20]
+0000000000227e7c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000227e80	b	0x227e94
+0000000000227e84	mov	x19, x0
+0000000000227e88	str	x20, [x21, #0x58]
+0000000000227e8c	mov	x0, sp
+0000000000227e90	bl	__ZN11GenericAtomD1Ev
+0000000000227e94	mov	x0, x19
+0000000000227e98	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `CDXBracketExpanderForGenericMol::GetAtoms(int, int&, int&)`
+
+- **符号原名**：`__ZN31CDXBracketExpanderForGenericMol8GetAtomsEiRiS0_`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：42 行
+
+```asm
+0000000000228430	sub	sp, sp, #0x50
+0000000000228434	stp	x22, x21, [sp, #0x20]
+0000000000228438	stp	x20, x19, [sp, #0x30]
+000000000022843c	stp	x29, x30, [sp, #0x40]
+0000000000228440	add	x29, sp, #0x40
+0000000000228444	mov	x19, x3
+0000000000228448	mov	x20, x2
+000000000022844c	mov	x21, x0
+0000000000228450	str	w1, [sp, #0xc]
+0000000000228454	ldr	x0, [x0, #0x88]
+0000000000228458	add	x8, sp, #0xc
+000000000022845c	str	x8, [sp, #0x18]
+0000000000228460	adrp	x2, 1916 ; 0x9a4000
+0000000000228464	ldr	x2, [x2, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+0000000000228468	add	x1, sp, #0xc
+000000000022846c	add	x3, sp, #0x18
+0000000000228470	add	x4, sp, #0x10
+0000000000228474	bl	__ZNSt3__16__treeINS_12__value_typeIiiEENS_19__map_value_compareIiS2_NS_4lessIiEELb1EEENS_9allocatorIS2_EEE25__emplace_unique_key_argsIiJRKNS_21piecewise_construct_tENS_5tupleIJRKiEEENSE_IJEEEEEENS_4pairINS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+0000000000228478	ldr	w1, [x0, #0x20]
+000000000022847c	cmp	w1, #0x1
+0000000000228480	b.lt	0x2284c4
+0000000000228484	ldr	x0, [x21, #0x80]
+0000000000228488	ldp	x9, x8, [x0, #0x68]
+000000000022848c	sub	x8, x8, x9
+0000000000228490	asr	x8, x8, #2
+0000000000228494	mov	x9, #0x6db7
+0000000000228498	movk	x9, #0xb6db, lsl #16
+000000000022849c	movk	x9, #0xdb6d, lsl #32
+00000000002284a0	movk	x9, #0x6db6, lsl #48
+00000000002284a4	mul	x8, x8, x9
+00000000002284a8	cmp	x8, x1
+00000000002284ac	b.lo	0x2284c4
+00000000002284b0	bl	__ZNK10GenericMol4BondEi
+00000000002284b4	ldr	w8, [x0, #0x4]
+00000000002284b8	str	w8, [x20]
+00000000002284bc	ldr	w8, [x0, #0x8]
+00000000002284c0	str	w8, [x19]
+00000000002284c4	ldp	x29, x30, [sp, #0x40]
+00000000002284c8	ldp	x20, x19, [sp, #0x30]
+00000000002284cc	ldp	x22, x21, [sp, #0x20]
+00000000002284d0	add	sp, sp, #0x50
+00000000002284d4	ret
+```
+
+### `CDXBracketExpanderForGenericMol::SetAtoms(int, int, int)`
+
+- **符号原名**：`__ZN31CDXBracketExpanderForGenericMol8SetAtomsEiii`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：41 行
+
+```asm
+00000000002284d8	sub	sp, sp, #0x50
+00000000002284dc	stp	x22, x21, [sp, #0x20]
+00000000002284e0	stp	x20, x19, [sp, #0x30]
+00000000002284e4	stp	x29, x30, [sp, #0x40]
+00000000002284e8	add	x29, sp, #0x40
+00000000002284ec	mov	x19, x3
+00000000002284f0	mov	x20, x2
+00000000002284f4	mov	x21, x0
+00000000002284f8	str	w1, [sp, #0xc]
+00000000002284fc	ldr	x0, [x0, #0x88]
+0000000000228500	add	x8, sp, #0xc
+0000000000228504	str	x8, [sp, #0x18]
+0000000000228508	adrp	x2, 1916 ; 0x9a4000
+000000000022850c	ldr	x2, [x2, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+0000000000228510	add	x1, sp, #0xc
+0000000000228514	add	x3, sp, #0x18
+0000000000228518	add	x4, sp, #0x10
+000000000022851c	bl	__ZNSt3__16__treeINS_12__value_typeIiiEENS_19__map_value_compareIiS2_NS_4lessIiEELb1EEENS_9allocatorIS2_EEE25__emplace_unique_key_argsIiJRKNS_21piecewise_construct_tENS_5tupleIJRKiEEENSE_IJEEEEEENS_4pairINS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+0000000000228520	ldr	w8, [x0, #0x20]
+0000000000228524	cmp	w8, #0x1
+0000000000228528	b.lt	0x228568
+000000000022852c	ldr	x9, [x21, #0x80]
+0000000000228530	ldp	x9, x10, [x9, #0x68]
+0000000000228534	sub	x10, x10, x9
+0000000000228538	asr	x10, x10, #2
+000000000022853c	mov	x11, #0x6db7
+0000000000228540	movk	x11, #0xb6db, lsl #16
+0000000000228544	movk	x11, #0xdb6d, lsl #32
+0000000000228548	movk	x11, #0x6db6, lsl #48
+000000000022854c	mul	x10, x10, x11
+0000000000228550	cmp	x10, x8
+0000000000228554	b.lo	0x228568
+0000000000228558	sub	w8, w8, #0x1
+000000000022855c	mov	w10, #0x1c
+0000000000228560	umaddl	x8, w8, w10, x9
+0000000000228564	stp	w20, w19, [x8, #0x4]
+0000000000228568	ldp	x29, x30, [sp, #0x40]
+000000000022856c	ldp	x20, x19, [sp, #0x30]
+0000000000228570	ldp	x22, x21, [sp, #0x20]
+0000000000228574	add	sp, sp, #0x50
+0000000000228578	ret
+```
+
+### `CDXBracketExpanderForGenericMol::~CDXBracketExpanderForGenericMol()`
+
+- **符号原名**：`__ZN31CDXBracketExpanderForGenericMolD0Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：5 行
+
+```asm
+000000000022cbf0	stp	x29, x30, [sp, #-0x10]!
+000000000022cbf4	mov	x29, sp
+000000000022cbf8	bl	__ZN18CDXBracketExpanderD2Ev
+000000000022cbfc	ldp	x29, x30, [sp], #0x10
+000000000022cc00	b	0x889280 ; symbol stub for: __ZdlPv
+```
+

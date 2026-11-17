@@ -1,0 +1,1770 @@
+# 类反汇编规范：`CDGraphic`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`ChemDrawBase`
+- **方法总数**：55
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `CDGraphic::WillDrawWithGraphic() const` | 2 | Trivial/Inline |
+| `CDGraphic::Select()` | 1 | Trivial/Inline |
+| `CDGraphic::AddToPage(Page&)` | 4 | Trivial/Inline |
+| `CDGraphic::CtrlPtSelectsWholeObject() const` | 2 | Trivial/Inline |
+| `CDGraphic::IsCircle() const` | 2 | Trivial/Inline |
+| `CDGraphic::IsFlatCircle() const` | 2 | Trivial/Inline |
+| `CDGraphic::IsOval() const` | 2 | Trivial/Inline |
+| `CDGraphic::IsOrbital() const` | 2 | Trivial/Inline |
+| `CDGraphic::IsRect() const` | 2 | Trivial/Inline |
+| `CDGraphic::IsRRect() const` | 2 | Trivial/Inline |
+| `CDGraphic::IsClosed() const` | 2 | Trivial/Inline |
+| `CDGraphic::IsPlain() const` | 28 | Medium |
+| `CDGraphic::IsBold() const` | 2 | Trivial/Inline |
+| `CDGraphic::IsDashed() const` | 2 | Trivial/Inline |
+| `CDGraphic::IsFilled() const` | 2 | Trivial/Inline |
+| `CDGraphic::IsShaded() const` | 2 | Trivial/Inline |
+| `CDGraphic::IsFaded() const` | 6 | Medium |
+| `CDGraphic::IsShadowed() const` | 4 | Trivial/Inline |
+| `CDGraphic::GetFadePercent() const` | 2 | Trivial/Inline |
+| `CDGraphic::GetShadowRatio() const` | 2 | Trivial/Inline |
+| `CDGraphic::GetFillType() const` | 2 | Trivial/Inline |
+| `CDGraphic::SetClosed(bool)` | 2 | Trivial/Inline |
+| `CDGraphic::CanBeAromaticCircle() const` | 2 | Trivial/Inline |
+| `CDGraphic::CalcSplines() const` | 1 | Trivial/Inline |
+| `CDGraphic::CDGraphic(Page const*)` | 20 | Medium |
+| `CDGraphic::~CDGraphic()` | 36 | Complex |
+| `CDGraphic::~CDGraphic()` | 1 | Trivial/Inline |
+| `CDGraphic::~CDGraphic()` | 1 | Trivial/Inline |
+| `CDGraphic::Validate() const` | 81 | Complex |
+| `CDGraphic::Invalidate() const` | 21 | Medium |
+| `CDGraphic::GetOwnBounds() const` | 13 | Medium |
+| `CDGraphic::ValidSetting(CDXDatumID) const` | 8 | Medium |
+| `CDGraphic::SetPaletteTool() const` | 20 | Medium |
+| `CDGraphic::WillTrack(cs::PointTemplate3D<double> const&, unsigned int, bool, bool, bool, bool) const` | 54 | Complex |
+| `CDGraphic::SnapWhenDragging(cs::PointTemplate3D<double> const&) const` | 50 | Complex |
+| `CDGraphic::FindAromaticBonds(CdSelection const&, std::__1::map<CDBond*, CDObject*, std::__1::less<CDBond*>, std::__1::allocator<std::__1::pair<CDBond* const, CDObject*>>>*) const` | 368 | Complex |
+| `CDGraphic::GetSubObjectHitPoint(int) const` | 244 | Complex |
+| `CDGraphic::HighlightObject(ObjectHighlighterBase const&) const` | 24 | Medium |
+| `CDGraphic::HighlightError(ObjectHighlighterBase const&) const` | 39 | Complex |
+| `CDGraphic::IsHitByTool(ToolID, short, cs::PointTemplate3D<double> const&, bool, bool) const` | 82 | Complex |
+| `CDGraphic::UpdateCursor(short&, ToolID, short, cs::PointTemplate3D<double> const&, bool, bool) const` | 50 | Complex |
+| `CDGraphic::SetFillType(CDXFillType const&)` | 3 | Trivial/Inline |
+| `CDGraphic::SetBold(bool)` | 39 | Complex |
+| `CDGraphic::SetDashed(bool)` | 39 | Complex |
+| `CDGraphic::SetFilled(bool)` | 53 | Complex |
+| `CDGraphic::SetShaded(bool)` | 53 | Complex |
+| `CDGraphic::SetShadowed(bool)` | 29 | Medium |
+| `CDGraphic::SetShadowRatio(double)` | 48 | Complex |
+| `CDGraphic::SetFaded(bool)` | 37 | Complex |
+| `CDGraphic::SetFadePercent(double)` | 44 | Complex |
+| `CDGraphic::FinalizeRemovalFromPage()` | 29 | Medium |
+| `CDGraphic::DeleteInternal()` | 1 | Trivial/Inline |
+| `CDGraphic::CreateUndoDeleteObject()` | 24 | Medium |
+| `CDGraphic::IsBioDraw() const` | 2 | Trivial/Inline |
+| `CDGraphic::ReleaseSplines() const` | 28 | Medium |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `CDGraphic::FindAromaticBonds(CdSelection const&, std::__1::map<CDBond*, CDObject*, std::__1::less<CDBond*>, std::__1::allocator<std::__1::pair<CDBond* const, CDObject*>>>*) const`
+
+- **符号原名**：`__ZNK9CDGraphic17FindAromaticBondsERK11CdSelectionPNSt3__13mapIP6CDBondP8CDObjectNS3_4lessIS6_EENS3_9allocatorINS3_4pairIKS6_S8_EEEEEE`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：368 行
+
+```asm
+00000000002b2424	sub	sp, sp, #0x110
+00000000002b2428	stp	d15, d14, [sp, #0x70]
+00000000002b242c	stp	d13, d12, [sp, #0x80]
+00000000002b2430	stp	d11, d10, [sp, #0x90]
+00000000002b2434	stp	d9, d8, [sp, #0xa0]
+00000000002b2438	stp	x28, x27, [sp, #0xb0]
+00000000002b243c	stp	x26, x25, [sp, #0xc0]
+00000000002b2440	stp	x24, x23, [sp, #0xd0]
+00000000002b2444	stp	x22, x21, [sp, #0xe0]
+00000000002b2448	stp	x20, x19, [sp, #0xf0]
+00000000002b244c	stp	x29, x30, [sp, #0x100]
+00000000002b2450	add	x29, sp, #0x100
+00000000002b2454	mov	x20, x2
+00000000002b2458	mov	x23, x1
+00000000002b245c	mov	x21, x0
+00000000002b2460	mov	x19, x8
+00000000002b2464	mov	x24, x8
+00000000002b2468	str	xzr, [x24, #0x8]!
+00000000002b246c	str	xzr, [x8, #0x10]
+00000000002b2470	str	x24, [x8]
+00000000002b2474	ldr	x8, [x0]
+00000000002b2478	ldr	x8, [x8, #0x590]
+00000000002b247c	blr	x8
+00000000002b2480	tbz	w0, #0x0, 0x2b2924
+00000000002b2484	ldr	x8, [x21]
+00000000002b2488	ldr	x9, [x8, #0x1f8]
+00000000002b248c	add	x8, sp, #0x18
+00000000002b2490	mov	x0, x21
+00000000002b2494	blr	x9
+00000000002b2498	ldr	x8, [x21]
+00000000002b249c	ldr	x9, [x8, #0x458]
+00000000002b24a0	add	x8, sp, #0x48
+00000000002b24a4	mov	x0, x21
+00000000002b24a8	blr	x9
+00000000002b24ac	ldp	d8, d9, [sp, #0x18]
+00000000002b24b0	ldp	d12, d10, [sp, #0x48]
+00000000002b24b4	ldr	d11, [sp, #0x28]
+00000000002b24b8	ldr	d13, [sp, #0x58]
+00000000002b24bc	ldr	x8, [x21]
+00000000002b24c0	ldr	x9, [x8, #0x448]
+00000000002b24c4	add	x8, sp, #0x48
+00000000002b24c8	mov	x0, x21
+00000000002b24cc	blr	x9
+00000000002b24d0	fsub	d0, d8, d12
+00000000002b24d4	fsub	d1, d9, d10
+00000000002b24d8	fsub	d2, d11, d13
+00000000002b24dc	fmul	d1, d1, d1
+00000000002b24e0	fmadd	d0, d0, d0, d1
+00000000002b24e4	fmadd	d0, d2, d2, d0
+00000000002b24e8	fsqrt	d8, d0
+00000000002b24ec	adrp	x8, 739 ; 0x595000
+00000000002b24f0	ldr	d0, [x8, #0x560]
+00000000002b24f4	fmul	d9, d8, d0
+00000000002b24f8	ldr	d0, [sp, #0x58]
+00000000002b24fc	fcmp	d0, #0.0
+00000000002b2500	b.ne	0x2b2528
+00000000002b2504	ldr	x8, [x21]
+00000000002b2508	ldr	x8, [x8, #0x4b0]
+00000000002b250c	mov	x0, x21
+00000000002b2510	blr	x8
+00000000002b2514	adrp	x8, 739 ; 0x595000
+00000000002b2518	ldr	d0, [x8, #0x568]
+00000000002b251c	fmul	d0, d8, d0
+00000000002b2520	cmp	w0, #0x0
+00000000002b2524	fcsel	d9, d9, d0, ne
+00000000002b2528	mov	x8, sp
+00000000002b252c	add	x22, x8, #0x8
+00000000002b2530	stp	xzr, xzr, [sp, #0x8]
+00000000002b2534	str	x22, [sp]
+00000000002b2538	ldr	x8, [x23]
+00000000002b253c	ldr	x8, [x8, #0xf0]
+00000000002b2540	mov	x0, x23
+00000000002b2544	blr	x8
+00000000002b2548	ldr	x1, [x23, #0x28]
+00000000002b254c	add	x23, sp, #0x48
+00000000002b2550	add	x0, sp, #0x48
+00000000002b2554	bl	__ZNSt3__13setIP6CDBond16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEEC2B8ue170006ERKS7_
+00000000002b2558	ldr	x25, [sp, #0x48]
+00000000002b255c	add	x23, x23, #0x8
+00000000002b2560	cmp	x25, x23
+00000000002b2564	b.eq	0x2b2670
+00000000002b2568	fmul	d8, d8, d8
+00000000002b256c	fmul	d9, d9, d9
+00000000002b2570	ldr	x26, [x25, #0x20]
+00000000002b2574	cbz	x26, 0x2b2638
+00000000002b2578	ldrb	w8, [x26, #0x38]
+00000000002b257c	cbnz	w8, 0x2b2638
+00000000002b2580	ldr	x0, [x26, #0xf0]
+00000000002b2584	bl	__ZNK6CDAtom13IsHELMMonomerEv
+00000000002b2588	tbnz	w0, #0x0, 0x2b2638
+00000000002b258c	ldr	x0, [x26, #0xf8]
+00000000002b2590	bl	__ZNK6CDAtom13IsHELMMonomerEv
+00000000002b2594	tbnz	w0, #0x0, 0x2b2638
+00000000002b2598	ldr	x0, [x26, #0xf0]
+00000000002b259c	ldr	x8, [x0]
+00000000002b25a0	ldr	x9, [x8, #0x1f8]
+00000000002b25a4	add	x8, sp, #0x30
+00000000002b25a8	blr	x9
+00000000002b25ac	ldp	d10, d11, [sp, #0x18]
+00000000002b25b0	ldp	d13, d12, [sp, #0x30]
+00000000002b25b4	ldr	d14, [sp, #0x28]
+00000000002b25b8	ldr	d15, [sp, #0x40]
+00000000002b25bc	ldr	x0, [x26, #0xf8]
+00000000002b25c0	ldr	x8, [x0]
+00000000002b25c4	ldr	x9, [x8, #0x1f8]
+00000000002b25c8	add	x8, sp, #0x30
+00000000002b25cc	blr	x9
+00000000002b25d0	fsub	d0, d14, d15
+00000000002b25d4	fsub	d1, d10, d13
+00000000002b25d8	fsub	d2, d11, d12
+00000000002b25dc	fmul	d2, d2, d2
+00000000002b25e0	fmadd	d1, d1, d1, d2
+00000000002b25e4	fmadd	d0, d0, d0, d1
+00000000002b25e8	ldp	d1, d2, [sp, #0x18]
+00000000002b25ec	ldp	d3, d4, [sp, #0x30]
+00000000002b25f0	fsub	d1, d1, d3
+00000000002b25f4	fsub	d2, d2, d4
+00000000002b25f8	ldr	d3, [sp, #0x28]
+00000000002b25fc	ldr	d4, [sp, #0x40]
+00000000002b2600	fsub	d3, d3, d4
+00000000002b2604	fmul	d2, d2, d2
+00000000002b2608	fmadd	d1, d1, d1, d2
+00000000002b260c	fmadd	d1, d3, d3, d1
+00000000002b2610	fcmp	d0, d9
+00000000002b2614	fccmp	d0, d8, #0x8, ls
+00000000002b2618	fccmp	d1, d8, #0x8, ge
+00000000002b261c	fccmp	d1, d9, #0x2, ge
+00000000002b2620	b.hi	0x2b2638
+00000000002b2624	str	x26, [sp, #0x30]
+00000000002b2628	mov	x0, sp
+00000000002b262c	add	x1, sp, #0x30
+00000000002b2630	add	x2, sp, #0x30
+00000000002b2634	bl	__ZNSt3__16__treeIP6CDBond16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE25__emplace_unique_key_argsIS2_JRKS2_EEENS_4pairINS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+00000000002b2638	ldr	x9, [x25, #0x8]
+00000000002b263c	cbz	x9, 0x2b2650
+00000000002b2640	mov	x8, x9
+00000000002b2644	ldr	x9, [x9]
+00000000002b2648	cbnz	x9, 0x2b2640
+00000000002b264c	b	0x2b2664
+00000000002b2650	ldr	x8, [x25, #0x10]
+00000000002b2654	ldr	x9, [x8]
+00000000002b2658	cmp	x9, x25
+00000000002b265c	mov	x25, x8
+00000000002b2660	b.ne	0x2b2650
+00000000002b2664	mov	x25, x8
+00000000002b2668	cmp	x8, x23
+00000000002b266c	b.ne	0x2b2570
+00000000002b2670	ldr	x1, [sp, #0x50]
+00000000002b2674	add	x23, sp, #0x48
+00000000002b2678	add	x0, sp, #0x48
+00000000002b267c	bl	__ZNSt3__16__treeIP6CDBond16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+00000000002b2680	mov	x8, sp
+00000000002b2684	cmp	x8, x19
+00000000002b2688	b.eq	0x2b269c
+00000000002b268c	ldr	x1, [sp]
+00000000002b2690	mov	x0, x19
+00000000002b2694	mov	x2, x22
+00000000002b2698	bl	__ZNSt3__16__treeIP6CDBond16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE14__assign_multiINS_21__tree_const_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEEEvT_SF_
+00000000002b269c	ldr	x1, [sp, #0x8]
+00000000002b26a0	mov	x22, sp
+00000000002b26a4	mov	x0, sp
+00000000002b26a8	bl	__ZNSt3__16__treeIP6CDBond16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+00000000002b26ac	add	x22, x22, #0x8
+00000000002b26b0	stp	xzr, xzr, [sp, #0x8]
+00000000002b26b4	str	x22, [sp]
+00000000002b26b8	add	x25, x23, #0x8
+00000000002b26bc	stp	xzr, xzr, [sp, #0x50]
+00000000002b26c0	str	x25, [sp, #0x48]
+00000000002b26c4	ldr	x27, [x19]
+00000000002b26c8	cmp	x27, x24
+00000000002b26cc	b.eq	0x2b27a8
+00000000002b26d0	add	x26, sp, #0x68
+00000000002b26d4	adrp	x23, 968 ; 0x67a000
+00000000002b26d8	ldr	x23, [x23, #0x558] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+00000000002b26dc	ldr	x0, [x27, #0x20]
+00000000002b26e0	bl	__ZNK8CDObject11GetFragmentEv
+00000000002b26e4	str	x0, [sp, #0x68]
+00000000002b26e8	str	x26, [sp, #0x30]
+00000000002b26ec	add	x0, sp, #0x48
+00000000002b26f0	add	x1, sp, #0x68
+00000000002b26f4	add	x3, sp, #0x30
+00000000002b26f8	add	x4, sp, #0x60
+00000000002b26fc	mov	x2, x23
+00000000002b2700	bl	__ZNSt3__16__treeINS_12__value_typeIP10CDFragmentmEENS_19__map_value_compareIS3_S4_NS_4lessIS3_EELb1EEENS_9allocatorIS4_EEE25__emplace_unique_key_argsIS3_JRKNS_21piecewise_construct_tENS_5tupleIJOS3_EEENSG_IJEEEEEENS_4pairINS_15__tree_iteratorIS4_PNS_11__tree_nodeIS4_PvEElEEbEERKT_DpOT0_
+00000000002b2704	ldr	x8, [x0, #0x28]
+00000000002b2708	add	x8, x8, #0x1
+00000000002b270c	str	x8, [x0, #0x28]
+00000000002b2710	ldr	x9, [x27, #0x8]
+00000000002b2714	cbz	x9, 0x2b2728
+00000000002b2718	mov	x8, x9
+00000000002b271c	ldr	x9, [x9]
+00000000002b2720	cbnz	x9, 0x2b2718
+00000000002b2724	b	0x2b273c
+00000000002b2728	ldr	x8, [x27, #0x10]
+00000000002b272c	ldr	x9, [x8]
+00000000002b2730	cmp	x9, x27
+00000000002b2734	mov	x27, x8
+00000000002b2738	b.ne	0x2b2728
+00000000002b273c	mov	x27, x8
+00000000002b2740	cmp	x8, x24
+00000000002b2744	b.ne	0x2b26dc
+00000000002b2748	ldr	x9, [sp, #0x48]
+00000000002b274c	cmp	x9, x25
+00000000002b2750	b.eq	0x2b27a8
+00000000002b2754	mov	x23, #0x0
+00000000002b2758	mov	x8, #0x0
+00000000002b275c	ldp	x11, x10, [x9, #0x20]
+00000000002b2760	cmp	x10, x8
+00000000002b2764	csel	x8, x10, x8, hi
+00000000002b2768	csel	x23, x11, x23, hi
+00000000002b276c	ldr	x11, [x9, #0x8]
+00000000002b2770	cbz	x11, 0x2b2784
+00000000002b2774	mov	x10, x11
+00000000002b2778	ldr	x11, [x11]
+00000000002b277c	cbnz	x11, 0x2b2774
+00000000002b2780	b	0x2b2798
+00000000002b2784	ldr	x10, [x9, #0x10]
+00000000002b2788	ldr	x11, [x10]
+00000000002b278c	cmp	x11, x9
+00000000002b2790	mov	x9, x10
+00000000002b2794	b.ne	0x2b2784
+00000000002b2798	mov	x9, x10
+00000000002b279c	cmp	x10, x25
+00000000002b27a0	b.ne	0x2b275c
+00000000002b27a4	b	0x2b27ac
+00000000002b27a8	mov	x23, #0x0
+00000000002b27ac	add	x8, sp, #0x30
+00000000002b27b0	add	x8, x8, #0x8
+00000000002b27b4	stp	xzr, xzr, [sp, #0x38]
+00000000002b27b8	str	x8, [sp, #0x30]
+00000000002b27bc	ldr	x25, [x19]
+00000000002b27c0	cmp	x25, x24
+00000000002b27c4	b.eq	0x2b2830
+00000000002b27c8	ldr	x0, [x25, #0x20]
+00000000002b27cc	bl	__ZNK8CDObject11GetFragmentEv
+00000000002b27d0	cmp	x0, x23
+00000000002b27d4	b.ne	0x2b27f0
+00000000002b27d8	ldr	x8, [x25, #0x20]
+00000000002b27dc	str	x8, [sp, #0x68]
+00000000002b27e0	mov	x0, sp
+00000000002b27e4	add	x1, sp, #0x68
+00000000002b27e8	add	x2, sp, #0x68
+00000000002b27ec	bl	__ZNSt3__16__treeIP6CDBond16CDInstanceIDLessIS1_ENS_9allocatorIS2_EEE25__emplace_unique_key_argsIS2_JRKS2_EEENS_4pairINS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+00000000002b27f0	ldr	x9, [x25, #0x8]
+00000000002b27f4	cbz	x9, 0x2b2808
+00000000002b27f8	mov	x8, x9
+00000000002b27fc	ldr	x9, [x9]
+00000000002b2800	cbnz	x9, 0x2b27f8
+00000000002b2804	b	0x2b281c
+00000000002b2808	ldr	x8, [x25, #0x10]
+; ... (truncated 118 instructions)
+```
+
+### `CDGraphic::GetSubObjectHitPoint(int) const`
+
+- **符号原名**：`__ZNK9CDGraphic20GetSubObjectHitPointEi`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：244 行
+
+```asm
+00000000002b40f8	sub	sp, sp, #0xc0
+00000000002b40fc	stp	d11, d10, [sp, #0x70]
+00000000002b4100	stp	d9, d8, [sp, #0x80]
+00000000002b4104	stp	x22, x21, [sp, #0x90]
+00000000002b4108	stp	x20, x19, [sp, #0xa0]
+00000000002b410c	stp	x29, x30, [sp, #0xb0]
+00000000002b4110	add	x29, sp, #0xb0
+00000000002b4114	mov	x21, x1
+00000000002b4118	mov	x20, x0
+00000000002b411c	mov	x19, x8
+00000000002b4120	stp	xzr, xzr, [x8]
+00000000002b4124	str	xzr, [x8, #0x10]
+00000000002b4128	cmp	w1, #0x168
+00000000002b412c	b.lt	0x2b4214
+00000000002b4130	ldr	x8, [x20]
+00000000002b4134	ldr	x9, [x8, #0x448]
+00000000002b4138	add	x8, sp, #0x50
+00000000002b413c	mov	x0, x20
+00000000002b4140	blr	x9
+00000000002b4144	ldp	d0, d1, [sp, #0x50]
+00000000002b4148	fmul	d1, d1, d1
+00000000002b414c	fmadd	d0, d0, d0, d1
+00000000002b4150	fsqrt	d10, d0
+00000000002b4154	ldr	x8, [x20]
+00000000002b4158	ldr	x9, [x8, #0x1f8]
+00000000002b415c	add	x8, sp, #0x50
+00000000002b4160	mov	x0, x20
+00000000002b4164	blr	x9
+00000000002b4168	ldr	d9, [sp, #0x50]
+00000000002b416c	scvtf	d0, w21
+00000000002b4170	adrp	x8, 724 ; 0x588000
+00000000002b4174	ldr	d1, [x8, #0x580]
+00000000002b4178	fdiv	d0, d0, d1
+00000000002b417c	adrp	x8, 726 ; 0x58a000
+00000000002b4180	ldr	d1, [x8, #0xa90]
+00000000002b4184	fmul	d0, d0, d1
+00000000002b4188	bl	0x575aac ; symbol stub for: ___sincos_stret
+00000000002b418c	fmov	d8, d0
+00000000002b4190	fmadd	d9, d1, d10, d9
+00000000002b4194	str	d9, [x19]
+00000000002b4198	ldr	x8, [x20]
+00000000002b419c	ldr	x9, [x8, #0x1f8]
+00000000002b41a0	add	x8, sp, #0x50
+00000000002b41a4	mov	x0, x20
+00000000002b41a8	blr	x9
+00000000002b41ac	ldr	d0, [sp, #0x58]
+00000000002b41b0	fmadd	d0, d8, d10, d0
+00000000002b41b4	str	q0, [sp]
+00000000002b41b8	str	d0, [x19, #0x8]
+00000000002b41bc	ldr	x8, [x20]
+00000000002b41c0	ldr	x8, [x8, #0x520]
+00000000002b41c4	mov	x0, x20
+00000000002b41c8	blr	x8
+00000000002b41cc	sub	w8, w21, #0x2a3
+00000000002b41d0	cmp	w8, #0xb4
+00000000002b41d4	b.hi	0x2b44ac
+00000000002b41d8	cbz	w0, 0x2b44ac
+00000000002b41dc	mov	x0, x20
+00000000002b41e0	bl	__ZNK8CDObject14GetPropLineWidEv
+00000000002b41e4	fadd	d0, d0, d0
+00000000002b41e8	adrp	x8, 737 ; 0x595000
+00000000002b41ec	ldr	q1, [x8, #0x550]
+00000000002b41f0	fmul.2d	v0, v1, v0[0]
+00000000002b41f4	fadd	d1, d9, d0
+00000000002b41f8	str	d1, [x19]
+00000000002b41fc	movi.2d	v1, #0000000000000000
+00000000002b4200	ldr	q2, [sp]
+00000000002b4204	mov.d	v1[0], v2[0]
+00000000002b4208	fadd.2d	v0, v1, v0
+00000000002b420c	stur	q0, [x19, #0x8]
+00000000002b4210	b	0x2b44ac
+00000000002b4214	add	w8, w21, #0x1
+00000000002b4218	cmp	w8, #0x9
+00000000002b421c	b.hi	0x2b44ac
+00000000002b4220	adrp	x9, 737 ; 0x595000
+00000000002b4224	add	x9, x9, #0x590
+00000000002b4228	adr	x10, #16
+00000000002b422c	ldrb	w11, [x9, x8]
+00000000002b4230	add	x10, x10, x11, lsl #2
+00000000002b4234	br	x10
+00000000002b4238	ldr	x8, [x20]
+00000000002b423c	ldr	x9, [x8, #0x458]
+00000000002b4240	b	0x2b424c
+00000000002b4244	ldr	x8, [x20]
+00000000002b4248	ldr	x9, [x8, #0x1f8]
+00000000002b424c	add	x8, sp, #0x50
+00000000002b4250	mov	x0, x20
+00000000002b4254	blr	x9
+00000000002b4258	ldr	q0, [sp, #0x50]
+00000000002b425c	str	q0, [x19]
+00000000002b4260	ldr	d0, [sp, #0x60]
+00000000002b4264	b	0x2b4330
+00000000002b4268	ldr	x8, [x20]
+00000000002b426c	ldr	x9, [x8, #0x1f8]
+00000000002b4270	add	x8, sp, #0x50
+00000000002b4274	mov	x0, x20
+00000000002b4278	blr	x9
+00000000002b427c	ldr	x8, [x20]
+00000000002b4280	ldr	x9, [x8, #0x448]
+00000000002b4284	b	0x2b42c4
+00000000002b4288	ldr	x8, [x20]
+00000000002b428c	ldr	x9, [x8, #0x1f8]
+00000000002b4290	add	x8, sp, #0x50
+00000000002b4294	mov	x0, x20
+00000000002b4298	blr	x9
+00000000002b429c	ldr	x8, [x20]
+00000000002b42a0	ldr	x9, [x8, #0x448]
+00000000002b42a4	b	0x2b4308
+00000000002b42a8	ldr	x8, [x20]
+00000000002b42ac	ldr	x9, [x8, #0x1f8]
+00000000002b42b0	add	x8, sp, #0x50
+00000000002b42b4	mov	x0, x20
+00000000002b42b8	blr	x9
+00000000002b42bc	ldr	x8, [x20]
+00000000002b42c0	ldr	x9, [x8, #0x450]
+00000000002b42c4	add	x8, sp, #0x30
+00000000002b42c8	mov	x0, x20
+00000000002b42cc	blr	x9
+00000000002b42d0	ldr	d0, [sp, #0x60]
+00000000002b42d4	ldr	d1, [sp, #0x40]
+00000000002b42d8	fadd	d0, d0, d1
+00000000002b42dc	ldr	q1, [sp, #0x50]
+00000000002b42e0	ldr	q2, [sp, #0x30]
+00000000002b42e4	fadd.2d	v1, v1, v2
+00000000002b42e8	b	0x2b432c
+00000000002b42ec	ldr	x8, [x20]
+00000000002b42f0	ldr	x9, [x8, #0x1f8]
+00000000002b42f4	add	x8, sp, #0x50
+00000000002b42f8	mov	x0, x20
+00000000002b42fc	blr	x9
+00000000002b4300	ldr	x8, [x20]
+00000000002b4304	ldr	x9, [x8, #0x450]
+00000000002b4308	add	x8, sp, #0x30
+00000000002b430c	mov	x0, x20
+00000000002b4310	blr	x9
+00000000002b4314	ldr	d0, [sp, #0x60]
+00000000002b4318	ldr	d1, [sp, #0x40]
+00000000002b431c	fsub	d0, d0, d1
+00000000002b4320	ldr	q1, [sp, #0x50]
+00000000002b4324	ldr	q2, [sp, #0x30]
+00000000002b4328	fsub.2d	v1, v1, v2
+00000000002b432c	str	q1, [x19]
+00000000002b4330	str	d0, [x19, #0x10]
+00000000002b4334	b	0x2b44ac
+00000000002b4338	ldr	x8, [x20]
+00000000002b433c	ldr	x9, [x8, #0x1f8]
+00000000002b4340	add	x8, sp, #0x50
+00000000002b4344	mov	x0, x20
+00000000002b4348	blr	x9
+00000000002b434c	ldr	x8, [x20]
+00000000002b4350	ldr	x9, [x8, #0x448]
+00000000002b4354	add	x8, sp, #0x30
+00000000002b4358	mov	x0, x20
+00000000002b435c	blr	x9
+00000000002b4360	ldr	d0, [sp, #0x60]
+00000000002b4364	ldr	d1, [sp, #0x40]
+00000000002b4368	fadd	d8, d0, d1
+00000000002b436c	ldr	x8, [x20]
+00000000002b4370	ldr	x9, [x8, #0x450]
+00000000002b4374	ldr	q0, [sp, #0x50]
+00000000002b4378	ldr	q1, [sp, #0x30]
+00000000002b437c	fadd.2d	v0, v0, v1
+00000000002b4380	b	0x2b4418
+00000000002b4384	ldr	x8, [x20]
+00000000002b4388	ldr	x9, [x8, #0x1f8]
+00000000002b438c	add	x8, sp, #0x50
+00000000002b4390	mov	x0, x20
+00000000002b4394	blr	x9
+00000000002b4398	ldr	x8, [x20]
+00000000002b439c	ldr	x9, [x8, #0x448]
+00000000002b43a0	add	x8, sp, #0x30
+00000000002b43a4	mov	x0, x20
+00000000002b43a8	blr	x9
+00000000002b43ac	ldr	d0, [sp, #0x60]
+00000000002b43b0	ldr	d1, [sp, #0x40]
+00000000002b43b4	fadd	d8, d0, d1
+00000000002b43b8	ldr	x8, [x20]
+00000000002b43bc	ldr	x9, [x8, #0x450]
+00000000002b43c0	ldr	q0, [sp, #0x50]
+00000000002b43c4	ldr	q1, [sp, #0x30]
+00000000002b43c8	fadd.2d	v0, v0, v1
+00000000002b43cc	b	0x2b4484
+00000000002b43d0	ldr	x8, [x20]
+00000000002b43d4	ldr	x9, [x8, #0x1f8]
+00000000002b43d8	add	x8, sp, #0x50
+00000000002b43dc	mov	x0, x20
+00000000002b43e0	blr	x9
+00000000002b43e4	ldr	x8, [x20]
+00000000002b43e8	ldr	x9, [x8, #0x448]
+00000000002b43ec	add	x8, sp, #0x30
+00000000002b43f0	mov	x0, x20
+00000000002b43f4	blr	x9
+00000000002b43f8	ldr	d0, [sp, #0x60]
+00000000002b43fc	ldr	d1, [sp, #0x40]
+00000000002b4400	fsub	d8, d0, d1
+00000000002b4404	ldr	x8, [x20]
+00000000002b4408	ldr	x9, [x8, #0x450]
+00000000002b440c	ldr	q0, [sp, #0x50]
+00000000002b4410	ldr	q1, [sp, #0x30]
+00000000002b4414	fsub.2d	v0, v0, v1
+00000000002b4418	str	q0, [sp]
+00000000002b441c	add	x8, sp, #0x10
+00000000002b4420	mov	x0, x20
+00000000002b4424	blr	x9
+00000000002b4428	ldp	q1, q0, [sp]
+00000000002b442c	fadd.2d	v0, v1, v0
+00000000002b4430	ldr	d1, [sp, #0x20]
+00000000002b4434	fadd	d1, d8, d1
+00000000002b4438	b	0x2b44a4
+00000000002b443c	ldr	x8, [x20]
+00000000002b4440	ldr	x9, [x8, #0x1f8]
+00000000002b4444	add	x8, sp, #0x50
+00000000002b4448	mov	x0, x20
+00000000002b444c	blr	x9
+00000000002b4450	ldr	x8, [x20]
+00000000002b4454	ldr	x9, [x8, #0x448]
+00000000002b4458	add	x8, sp, #0x30
+00000000002b445c	mov	x0, x20
+00000000002b4460	blr	x9
+00000000002b4464	ldr	d0, [sp, #0x60]
+00000000002b4468	ldr	d1, [sp, #0x40]
+00000000002b446c	fsub	d8, d0, d1
+00000000002b4470	ldr	x8, [x20]
+00000000002b4474	ldr	x9, [x8, #0x450]
+00000000002b4478	ldr	q0, [sp, #0x50]
+00000000002b447c	ldr	q1, [sp, #0x30]
+00000000002b4480	fsub.2d	v0, v0, v1
+00000000002b4484	str	q0, [sp]
+00000000002b4488	add	x8, sp, #0x10
+00000000002b448c	mov	x0, x20
+00000000002b4490	blr	x9
+00000000002b4494	ldp	q1, q0, [sp]
+00000000002b4498	fsub.2d	v0, v1, v0
+00000000002b449c	ldr	d1, [sp, #0x20]
+00000000002b44a0	fsub	d1, d8, d1
+00000000002b44a4	str	q0, [x19]
+00000000002b44a8	str	d1, [x19, #0x10]
+00000000002b44ac	ldp	x29, x30, [sp, #0xb0]
+00000000002b44b0	ldp	x20, x19, [sp, #0xa0]
+00000000002b44b4	ldp	x22, x21, [sp, #0x90]
+00000000002b44b8	ldp	d9, d8, [sp, #0x80]
+00000000002b44bc	ldp	d11, d10, [sp, #0x70]
+00000000002b44c0	add	sp, sp, #0xc0
+00000000002b44c4	ret
+```
+
+### `CDGraphic::IsHitByTool(ToolID, short, cs::PointTemplate3D<double> const&, bool, bool) const`
+
+- **符号原名**：`__ZNK9CDGraphic11IsHitByToolE6ToolIDsRKN2cs15PointTemplate3DIdEEbb`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：82 行
+
+```asm
+00000000002b51f0	sub	sp, sp, #0x60
+00000000002b51f4	stp	x22, x21, [sp, #0x30]
+00000000002b51f8	stp	x20, x19, [sp, #0x40]
+00000000002b51fc	stp	x29, x30, [sp, #0x50]
+00000000002b5200	add	x29, sp, #0x50
+00000000002b5204	mov	x21, x4
+00000000002b5208	mov	x22, x3
+00000000002b520c	mov	x19, x1
+00000000002b5210	mov	x20, x0
+00000000002b5214	ldr	x8, [x0]
+00000000002b5218	ldr	x8, [x8, #0x498]
+00000000002b521c	blr	x8
+00000000002b5220	cmp	w0, w19
+00000000002b5224	b.ne	0x2b5238
+00000000002b5228	ldr	x8, [x20, #0x18]
+00000000002b522c	cbnz	x8, 0x2b5238
+00000000002b5230	ldrb	w8, [x20, #0x20]
+00000000002b5234	cbz	w8, 0x2b5310
+00000000002b5238	cmp	w19, #0x3
+00000000002b523c	b.eq	0x2b5260
+00000000002b5240	cmp	w19, #0x27
+00000000002b5244	b.ne	0x2b52b0
+00000000002b5248	ldr	x8, [x20]
+00000000002b524c	ldr	x8, [x8, #0x4c8]
+00000000002b5250	mov	x0, x20
+00000000002b5254	blr	x8
+00000000002b5258	tbz	w0, #0x0, 0x2b52b0
+00000000002b525c	b	0x2b5310
+00000000002b5260	ldr	x8, [x20]
+00000000002b5264	ldr	x8, [x8, #0x4c8]
+00000000002b5268	mov	x0, x20
+00000000002b526c	blr	x8
+00000000002b5270	cbz	w0, 0x2b52b0
+00000000002b5274	ldr	x8, [x20]
+00000000002b5278	ldr	x9, [x8, #0x1f8]
+00000000002b527c	add	x8, sp, #0x18
+00000000002b5280	mov	x0, x20
+00000000002b5284	blr	x9
+00000000002b5288	ldr	q0, [x22]
+00000000002b528c	str	q0, [sp]
+00000000002b5290	ldr	d0, [x22, #0x10]
+00000000002b5294	str	d0, [sp, #0x10]
+00000000002b5298	mov	x0, x20
+00000000002b529c	bl	__ZNK8CDObject18GetInternToleranceEv
+00000000002b52a0	add	x0, sp, #0x18
+00000000002b52a4	mov	x1, sp
+00000000002b52a8	bl	__Z4NearN2cs15PointTemplate3DIdEES1_d
+00000000002b52ac	tbnz	w0, #0x0, 0x2b5310
+00000000002b52b0	cbz	w21, 0x2b5318
+00000000002b52b4	ldr	x8, [x20]
+00000000002b52b8	ldr	x8, [x8, #0x4c8]
+00000000002b52bc	mov	x0, x20
+00000000002b52c0	blr	x8
+00000000002b52c4	cbz	w0, 0x2b5318
+00000000002b52c8	bl	__Z14GetCurrentToolv
+00000000002b52cc	cmp	w0, #0x17
+00000000002b52d0	b.eq	0x2b5310
+00000000002b52d4	bl	__Z14GetCurrentToolv
+00000000002b52d8	cmp	w0, #0x18
+00000000002b52dc	b.eq	0x2b5310
+00000000002b52e0	bl	__Z14GetCurrentToolv
+00000000002b52e4	cmp	w0, #0x1a
+00000000002b52e8	b.eq	0x2b5310
+00000000002b52ec	bl	__Z14GetCurrentToolv
+00000000002b52f0	cmp	w0, #0x1b
+00000000002b52f4	b.eq	0x2b5310
+00000000002b52f8	bl	__Z14GetCurrentToolv
+00000000002b52fc	cmp	w0, #0x16
+00000000002b5300	b.eq	0x2b5310
+00000000002b5304	bl	__Z14GetCurrentToolv
+00000000002b5308	cmp	w0, #0x19
+00000000002b530c	b.ne	0x2b5318
+00000000002b5310	mov	w0, #0x1
+00000000002b5314	b	0x2b5324
+00000000002b5318	sub	w8, w19, #0x5
+00000000002b531c	cmp	w8, #0x2
+00000000002b5320	cset	w0, lo
+00000000002b5324	ldp	x29, x30, [sp, #0x50]
+00000000002b5328	ldp	x20, x19, [sp, #0x40]
+00000000002b532c	ldp	x22, x21, [sp, #0x30]
+00000000002b5330	add	sp, sp, #0x60
+00000000002b5334	ret
+```
+
+### `CDGraphic::Validate() const`
+
+- **符号原名**：`__ZNK9CDGraphic8ValidateEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：81 行
+
+```asm
+00000000002b1ec0	sub	sp, sp, #0x90
+00000000002b1ec4	stp	d9, d8, [sp, #0x50]
+00000000002b1ec8	stp	x22, x21, [sp, #0x60]
+00000000002b1ecc	stp	x20, x19, [sp, #0x70]
+00000000002b1ed0	stp	x29, x30, [sp, #0x80]
+00000000002b1ed4	add	x29, sp, #0x80
+00000000002b1ed8	ldrb	w8, [x0, #0x39]
+00000000002b1edc	cbnz	w8, 0x2b1fd4
+00000000002b1ee0	mov	x19, x0
+00000000002b1ee4	bl	__ZNK8CDObject8ValidateEv
+00000000002b1ee8	ldr	x8, [x19]
+00000000002b1eec	ldr	x8, [x8, #0x588]
+00000000002b1ef0	mov	x0, x19
+00000000002b1ef4	blr	x8
+00000000002b1ef8	ldr	x8, [x19]
+00000000002b1efc	ldr	x9, [x8, #0x1f8]
+00000000002b1f00	add	x8, sp, #0x30
+00000000002b1f04	mov	x0, x19
+00000000002b1f08	blr	x9
+00000000002b1f0c	ldp	d9, d8, [sp, #0x30]
+00000000002b1f10	ldr	x8, [x19]
+00000000002b1f14	ldr	x9, [x8, #0x1f8]
+00000000002b1f18	mov	x8, sp
+00000000002b1f1c	mov	x0, x19
+00000000002b1f20	blr	x9
+00000000002b1f24	ldp	d1, d0, [sp]
+00000000002b1f28	stp	d8, d9, [x19, #0x150]
+00000000002b1f2c	stp	d0, d1, [x19, #0x160]
+00000000002b1f30	fcmp	d9, d1
+00000000002b1f34	b.le	0x2b1f40
+00000000002b1f38	str	d1, [x19, #0x158]
+00000000002b1f3c	str	d9, [x19, #0x168]
+00000000002b1f40	fcmp	d8, d0
+00000000002b1f44	b.le	0x2b1f50
+00000000002b1f48	str	d0, [x19, #0x150]
+00000000002b1f4c	str	d8, [x19, #0x160]
+00000000002b1f50	ldr	x8, [x19, #0x70]
+00000000002b1f54	ldr	x1, [x8, #0x8]
+00000000002b1f58	add	x0, sp, #0x20
+00000000002b1f5c	bl	__ZN12UndoDisablerC1EP12DocumentBase
+00000000002b1f60	ldp	x22, x8, [x19, #0x170]
+00000000002b1f64	cmp	x22, x8
+00000000002b1f68	b.eq	0x2b1fcc
+00000000002b1f6c	add	x20, x19, #0x150
+00000000002b1f70	add	x21, x19, #0x98
+00000000002b1f74	ldr	x0, [x22]
+00000000002b1f78	ldr	x8, [x0]
+00000000002b1f7c	ldr	x8, [x8, #0xb8]
+00000000002b1f80	blr	x8
+00000000002b1f84	ldr	x0, [x22]
+00000000002b1f88	mov	x1, x21
+00000000002b1f8c	bl	__ZN8CDObject15SetDrawSettingsERKNSt3__13mapI10CDXDatumID9CDVariantNS0_4lessIS2_EENS0_9allocatorINS0_4pairIKS2_S3_EEEEEE
+00000000002b1f90	ldr	x0, [x22]
+00000000002b1f94	ldr	x8, [x0]
+00000000002b1f98	ldr	x9, [x8, #0x1d0]
+00000000002b1f9c	mov	x8, sp
+00000000002b1fa0	blr	x9
+00000000002b1fa4	add	x8, sp, #0x30
+00000000002b1fa8	mov	x1, sp
+00000000002b1fac	mov	x0, x20
+00000000002b1fb0	bl	__ZN2csorERKNS_12RectTemplateIdEES3_
+00000000002b1fb4	ldp	q0, q1, [sp, #0x30]
+00000000002b1fb8	stp	q0, q1, [x20]
+00000000002b1fbc	add	x22, x22, #0x8
+00000000002b1fc0	ldr	x8, [x19, #0x178]
+00000000002b1fc4	cmp	x22, x8
+00000000002b1fc8	b.ne	0x2b1f74
+00000000002b1fcc	add	x0, sp, #0x20
+00000000002b1fd0	bl	__ZN12UndoDisablerD1Ev
+00000000002b1fd4	ldp	x29, x30, [sp, #0x80]
+00000000002b1fd8	ldp	x20, x19, [sp, #0x70]
+00000000002b1fdc	ldp	x22, x21, [sp, #0x60]
+00000000002b1fe0	ldp	d9, d8, [sp, #0x50]
+00000000002b1fe4	add	sp, sp, #0x90
+00000000002b1fe8	ret
+00000000002b1fec	b	0x2b1ff0
+00000000002b1ff0	mov	x19, x0
+00000000002b1ff4	add	x0, sp, #0x20
+00000000002b1ff8	bl	__ZN12UndoDisablerD1Ev
+00000000002b1ffc	mov	x0, x19
+00000000002b2000	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `CDGraphic::WillTrack(cs::PointTemplate3D<double> const&, unsigned int, bool, bool, bool, bool) const`
+
+- **符号原名**：`__ZNK9CDGraphic9WillTrackERKN2cs15PointTemplate3DIdEEjbbbb`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：54 行
+
+```asm
+00000000002b2284	stp	x24, x23, [sp, #-0x40]!
+00000000002b2288	stp	x22, x21, [sp, #0x10]
+00000000002b228c	stp	x20, x19, [sp, #0x20]
+00000000002b2290	stp	x29, x30, [sp, #0x30]
+00000000002b2294	add	x29, sp, #0x30
+00000000002b2298	cmp	w2, #0x1
+00000000002b229c	b.ne	0x2b22b4
+00000000002b22a0	mov	x22, x0
+00000000002b22a4	ldr	x8, [x0, #0x18]
+00000000002b22a8	cbnz	x8, 0x2b22b4
+00000000002b22ac	ldrb	w8, [x22, #0x20]
+00000000002b22b0	cbz	w8, 0x2b22cc
+00000000002b22b4	mov	w0, #0x0
+00000000002b22b8	ldp	x29, x30, [sp, #0x30]
+00000000002b22bc	ldp	x20, x19, [sp, #0x20]
+00000000002b22c0	ldp	x22, x21, [sp, #0x10]
+00000000002b22c4	ldp	x24, x23, [sp], #0x40
+00000000002b22c8	ret
+00000000002b22cc	mov	x19, x4
+00000000002b22d0	mov	x20, x3
+00000000002b22d4	mov	x21, x1
+00000000002b22d8	bl	__Z14GetCurrentToolv
+00000000002b22dc	mov	x23, x0
+00000000002b22e0	ldr	x8, [x22]
+00000000002b22e4	ldr	x8, [x8, #0x498]
+00000000002b22e8	mov	x0, x22
+00000000002b22ec	blr	x8
+00000000002b22f0	cmp	w23, w0
+00000000002b22f4	b.ne	0x2b2304
+00000000002b22f8	tbz	w20, #0x0, 0x2b2304
+00000000002b22fc	mov	w0, #0x1
+00000000002b2300	b	0x2b22b8
+00000000002b2304	bl	__Z14GetCurrentToolv
+00000000002b2308	cmp	w0, #0x6
+00000000002b230c	b.eq	0x2b2330
+00000000002b2310	bl	__Z14GetCurrentToolv
+00000000002b2314	mov	x23, x0
+00000000002b2318	ldr	x8, [x22]
+00000000002b231c	ldr	x8, [x8, #0x498]
+00000000002b2320	mov	x0, x22
+00000000002b2324	blr	x8
+00000000002b2328	cmp	w23, w0
+00000000002b232c	b.ne	0x2b22b4
+00000000002b2330	ldr	x8, [x22]
+00000000002b2334	ldr	x4, [x8, #0x2b0]
+00000000002b2338	mov	x0, x22
+00000000002b233c	mov	x1, x21
+00000000002b2340	mov	x2, x20
+00000000002b2344	mov	x3, x19
+00000000002b2348	ldp	x29, x30, [sp, #0x30]
+00000000002b234c	ldp	x20, x19, [sp, #0x20]
+00000000002b2350	ldp	x22, x21, [sp, #0x10]
+00000000002b2354	ldp	x24, x23, [sp], #0x40
+00000000002b2358	br	x4
+```
+
+### `CDGraphic::SetFilled(bool)`
+
+- **符号原名**：`__ZN9CDGraphic9SetFilledEb`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：53 行
+
+```asm
+00000000002b56cc	stp	x22, x21, [sp, #-0x30]!
+00000000002b56d0	stp	x20, x19, [sp, #0x10]
+00000000002b56d4	stp	x29, x30, [sp, #0x20]
+00000000002b56d8	add	x29, sp, #0x20
+00000000002b56dc	mov	x20, x1
+00000000002b56e0	mov	x19, x0
+00000000002b56e4	ldr	x8, [x0]
+00000000002b56e8	ldr	x8, [x8, #0x508]
+00000000002b56ec	blr	x8
+00000000002b56f0	cmp	w0, w20
+00000000002b56f4	b.eq	0x2b577c
+00000000002b56f8	mov	x0, x19
+00000000002b56fc	bl	__ZNK8CDObject14IsUndoDisabledEv
+00000000002b5700	tbnz	w0, #0x0, 0x2b5730
+00000000002b5704	mov	w0, #0x40
+00000000002b5708	bl	0x5759bc ; symbol stub for: __Znwm
+00000000002b570c	mov	x21, x0
+00000000002b5710	mov	x1, x19
+00000000002b5714	bl	__ZN21UndoChangeGraphicTypeC2EP9CDGraphic
+00000000002b5718	ldr	x8, [x19]
+00000000002b571c	ldr	x8, [x8, #0x1c8]
+00000000002b5720	mov	x0, x19
+00000000002b5724	mov	x1, x21
+00000000002b5728	mov	w2, #0x1
+00000000002b572c	blr	x8
+00000000002b5730	ldr	x8, [x19]
+00000000002b5734	ldr	x8, [x8, #0xb0]
+00000000002b5738	mov	x0, x19
+00000000002b573c	blr	x8
+00000000002b5740	strb	w20, [x19, #0x18b]
+00000000002b5744	cbz	w20, 0x2b577c
+00000000002b5748	ldr	x8, [x19]
+00000000002b574c	ldr	x8, [x8, #0x560]
+00000000002b5750	mov	x0, x19
+00000000002b5754	mov	w1, #0x0
+00000000002b5758	blr	x8
+00000000002b575c	ldr	x8, [x19]
+00000000002b5760	ldr	x2, [x8, #0x548]
+00000000002b5764	mov	x0, x19
+00000000002b5768	mov	w1, #0x0
+00000000002b576c	ldp	x29, x30, [sp, #0x20]
+00000000002b5770	ldp	x20, x19, [sp, #0x10]
+00000000002b5774	ldp	x22, x21, [sp], #0x30
+00000000002b5778	br	x2
+00000000002b577c	ldp	x29, x30, [sp, #0x20]
+00000000002b5780	ldp	x20, x19, [sp, #0x10]
+00000000002b5784	ldp	x22, x21, [sp], #0x30
+00000000002b5788	ret
+00000000002b578c	mov	x19, x0
+00000000002b5790	mov	x0, x21
+00000000002b5794	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000002b5798	mov	x0, x19
+00000000002b579c	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `CDGraphic::SetShaded(bool)`
+
+- **符号原名**：`__ZN9CDGraphic9SetShadedEb`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：53 行
+
+```asm
+00000000002b57a0	stp	x22, x21, [sp, #-0x30]!
+00000000002b57a4	stp	x20, x19, [sp, #0x10]
+00000000002b57a8	stp	x29, x30, [sp, #0x20]
+00000000002b57ac	add	x29, sp, #0x20
+00000000002b57b0	mov	x20, x1
+00000000002b57b4	mov	x19, x0
+00000000002b57b8	ldr	x8, [x0]
+00000000002b57bc	ldr	x8, [x8, #0x510]
+00000000002b57c0	blr	x8
+00000000002b57c4	cmp	w0, w20
+00000000002b57c8	b.eq	0x2b5850
+00000000002b57cc	mov	x0, x19
+00000000002b57d0	bl	__ZNK8CDObject14IsUndoDisabledEv
+00000000002b57d4	tbnz	w0, #0x0, 0x2b5804
+00000000002b57d8	mov	w0, #0x40
+00000000002b57dc	bl	0x5759bc ; symbol stub for: __Znwm
+00000000002b57e0	mov	x21, x0
+00000000002b57e4	mov	x1, x19
+00000000002b57e8	bl	__ZN21UndoChangeGraphicTypeC2EP9CDGraphic
+00000000002b57ec	ldr	x8, [x19]
+00000000002b57f0	ldr	x8, [x8, #0x1c8]
+00000000002b57f4	mov	x0, x19
+00000000002b57f8	mov	x1, x21
+00000000002b57fc	mov	w2, #0x1
+00000000002b5800	blr	x8
+00000000002b5804	ldr	x8, [x19]
+00000000002b5808	ldr	x8, [x8, #0xb0]
+00000000002b580c	mov	x0, x19
+00000000002b5810	blr	x8
+00000000002b5814	strb	w20, [x19, #0x18c]
+00000000002b5818	cbz	w20, 0x2b5850
+00000000002b581c	ldr	x8, [x19]
+00000000002b5820	ldr	x8, [x8, #0x558]
+00000000002b5824	mov	x0, x19
+00000000002b5828	mov	w1, #0x0
+00000000002b582c	blr	x8
+00000000002b5830	ldr	x8, [x19]
+00000000002b5834	ldr	x2, [x8, #0x548]
+00000000002b5838	mov	x0, x19
+00000000002b583c	mov	w1, #0x0
+00000000002b5840	ldp	x29, x30, [sp, #0x20]
+00000000002b5844	ldp	x20, x19, [sp, #0x10]
+00000000002b5848	ldp	x22, x21, [sp], #0x30
+00000000002b584c	br	x2
+00000000002b5850	ldp	x29, x30, [sp, #0x20]
+00000000002b5854	ldp	x20, x19, [sp, #0x10]
+00000000002b5858	ldp	x22, x21, [sp], #0x30
+00000000002b585c	ret
+00000000002b5860	mov	x19, x0
+00000000002b5864	mov	x0, x21
+00000000002b5868	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000002b586c	mov	x0, x19
+00000000002b5870	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `CDGraphic::SnapWhenDragging(cs::PointTemplate3D<double> const&) const`
+
+- **符号原名**：`__ZNK9CDGraphic16SnapWhenDraggingERKN2cs15PointTemplate3DIdEE`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：50 行
+
+```asm
+00000000002b235c	sub	sp, sp, #0x70
+00000000002b2360	stp	x22, x21, [sp, #0x40]
+00000000002b2364	stp	x20, x19, [sp, #0x50]
+00000000002b2368	stp	x29, x30, [sp, #0x60]
+00000000002b236c	add	x29, sp, #0x60
+00000000002b2370	mov	x21, x1
+00000000002b2374	mov	x20, x0
+00000000002b2378	mov	x19, x8
+00000000002b237c	ldr	x8, [x0]
+00000000002b2380	ldr	x8, [x8, #0x4c8]
+00000000002b2384	blr	x8
+00000000002b2388	cbz	w0, 0x2b2408
+00000000002b238c	ldr	x8, [x20]
+00000000002b2390	ldr	x9, [x8, #0x1f8]
+00000000002b2394	mov	x8, sp
+00000000002b2398	mov	x0, x20
+00000000002b239c	blr	x9
+00000000002b23a0	ldr	d0, [sp, #0x10]
+00000000002b23a4	ldr	d1, [x21, #0x10]
+00000000002b23a8	fadd	d0, d0, d1
+00000000002b23ac	ldr	q1, [sp]
+00000000002b23b0	ldr	q2, [x21]
+00000000002b23b4	fadd.2d	v1, v1, v2
+00000000002b23b8	str	q1, [sp, #0x20]
+00000000002b23bc	str	d0, [sp, #0x30]
+00000000002b23c0	ldr	x0, [x20, #0x70]
+00000000002b23c4	add	x1, sp, #0x20
+00000000002b23c8	mov	x2, #0x0
+00000000002b23cc	bl	__ZNK4Page10FindCDAtomERKN2cs15PointTemplate3DIdEEPK6CDAtom
+00000000002b23d0	cbz	x0, 0x2b2408
+00000000002b23d4	ldr	x8, [x0]
+00000000002b23d8	ldr	x9, [x8, #0x1f8]
+00000000002b23dc	mov	x8, sp
+00000000002b23e0	blr	x9
+00000000002b23e4	ldr	d0, [sp, #0x10]
+00000000002b23e8	ldr	d1, [sp, #0x30]
+00000000002b23ec	fsub	d0, d0, d1
+00000000002b23f0	ldr	q1, [sp]
+00000000002b23f4	ldr	q2, [sp, #0x20]
+00000000002b23f8	fsub.2d	v1, v1, v2
+00000000002b23fc	str	q1, [x19]
+00000000002b2400	str	d0, [x19, #0x10]
+00000000002b2404	b	0x2b2410
+00000000002b2408	stp	xzr, xzr, [x19]
+00000000002b240c	str	xzr, [x19, #0x10]
+00000000002b2410	ldp	x29, x30, [sp, #0x60]
+00000000002b2414	ldp	x20, x19, [sp, #0x50]
+00000000002b2418	ldp	x22, x21, [sp, #0x40]
+00000000002b241c	add	sp, sp, #0x70
+00000000002b2420	ret
+```
+
+### `CDGraphic::UpdateCursor(short&, ToolID, short, cs::PointTemplate3D<double> const&, bool, bool) const`
+
+- **符号原名**：`__ZNK9CDGraphic12UpdateCursorERs6ToolIDsRKN2cs15PointTemplate3DIdEEbb`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：50 行
+
+```asm
+00000000002b5338	stp	x24, x23, [sp, #-0x40]!
+00000000002b533c	stp	x22, x21, [sp, #0x10]
+00000000002b5340	stp	x20, x19, [sp, #0x20]
+00000000002b5344	stp	x29, x30, [sp, #0x30]
+00000000002b5348	add	x29, sp, #0x30
+00000000002b534c	mov	x22, x6
+00000000002b5350	mov	x23, x5
+00000000002b5354	mov	x20, x4
+00000000002b5358	mov	x24, x2
+00000000002b535c	mov	x19, x1
+00000000002b5360	mov	x21, x0
+00000000002b5364	ldr	x8, [x0]
+00000000002b5368	ldr	x8, [x8, #0x498]
+00000000002b536c	blr	x8
+00000000002b5370	cmp	w0, w24
+00000000002b5374	b.ne	0x2b537c
+00000000002b5378	tbnz	w23, #0x0, 0x2b53c8
+00000000002b537c	bl	__Z14GetCurrentToolv
+00000000002b5380	cmp	w0, #0x6
+00000000002b5384	b.eq	0x2b53a8
+00000000002b5388	bl	__Z14GetCurrentToolv
+00000000002b538c	mov	x24, x0
+00000000002b5390	ldr	x8, [x21]
+00000000002b5394	ldr	x8, [x8, #0x498]
+00000000002b5398	mov	x0, x21
+00000000002b539c	blr	x8
+00000000002b53a0	cmp	w24, w0
+00000000002b53a4	b.ne	0x2b53ec
+00000000002b53a8	ldr	x8, [x21]
+00000000002b53ac	ldr	x8, [x8, #0x2b0]
+00000000002b53b0	mov	x0, x21
+00000000002b53b4	mov	x1, x20
+00000000002b53b8	mov	x2, x23
+00000000002b53bc	mov	x3, x22
+00000000002b53c0	blr	x8
+00000000002b53c4	cbz	w0, 0x2b53ec
+00000000002b53c8	ldr	x8, [x21]
+00000000002b53cc	ldr	x8, [x8, #0x2c0]
+00000000002b53d0	mov	x0, x21
+00000000002b53d4	mov	x1, x20
+00000000002b53d8	blr	x8
+00000000002b53dc	cmn	w0, #0x1
+00000000002b53e0	b.eq	0x2b53ec
+00000000002b53e4	mov	w8, #0x87
+00000000002b53e8	strh	w8, [x19]
+00000000002b53ec	ldp	x29, x30, [sp, #0x30]
+00000000002b53f0	ldp	x20, x19, [sp, #0x20]
+00000000002b53f4	ldp	x22, x21, [sp, #0x10]
+00000000002b53f8	ldp	x24, x23, [sp], #0x40
+00000000002b53fc	ret
+```
+
+### `CDGraphic::SetShadowRatio(double)`
+
+- **符号原名**：`__ZN9CDGraphic14SetShadowRatioEd`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：48 行
+
+```asm
+00000000002b58e8	stp	d9, d8, [sp, #-0x30]!
+00000000002b58ec	stp	x20, x19, [sp, #0x10]
+00000000002b58f0	stp	x29, x30, [sp, #0x20]
+00000000002b58f4	add	x29, sp, #0x20
+00000000002b58f8	fmov	d8, d0
+00000000002b58fc	mov	x19, x0
+00000000002b5900	ldr	x8, [x0]
+00000000002b5904	ldr	x8, [x8, #0x530]
+00000000002b5908	blr	x8
+00000000002b590c	fcmp	d0, d8
+00000000002b5910	b.eq	0x2b5984
+00000000002b5914	mov	x0, x19
+00000000002b5918	bl	__ZNK8CDObject14IsUndoDisabledEv
+00000000002b591c	tbnz	w0, #0x0, 0x2b594c
+00000000002b5920	mov	w0, #0x40
+00000000002b5924	bl	0x5759bc ; symbol stub for: __Znwm
+00000000002b5928	mov	x20, x0
+00000000002b592c	mov	x1, x19
+00000000002b5930	bl	__ZN21UndoChangeGraphicTypeC2EP9CDGraphic
+00000000002b5934	ldr	x8, [x19]
+00000000002b5938	ldr	x8, [x8, #0x1c8]
+00000000002b593c	mov	x0, x19
+00000000002b5940	mov	x1, x20
+00000000002b5944	mov	w2, #0x1
+00000000002b5948	blr	x8
+00000000002b594c	ldr	x8, [x19]
+00000000002b5950	ldr	x8, [x8, #0xb0]
+00000000002b5954	mov	x0, x19
+00000000002b5958	blr	x8
+00000000002b595c	str	d8, [x19, #0x198]
+00000000002b5960	ldp	x8, x9, [x19, #0x170]
+00000000002b5964	cmp	x8, x9
+00000000002b5968	b.eq	0x2b5984
+00000000002b596c	ldr	x0, [x8]
+00000000002b5970	fmov	d0, d8
+00000000002b5974	ldp	x29, x30, [sp, #0x20]
+00000000002b5978	ldp	x20, x19, [sp, #0x10]
+00000000002b597c	ldp	d9, d8, [sp], #0x30
+00000000002b5980	b	__ZN8CDSpline14SetShadowRatioEd
+00000000002b5984	ldp	x29, x30, [sp, #0x20]
+00000000002b5988	ldp	x20, x19, [sp, #0x10]
+00000000002b598c	ldp	d9, d8, [sp], #0x30
+00000000002b5990	ret
+00000000002b5994	mov	x19, x0
+00000000002b5998	mov	x0, x20
+00000000002b599c	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000002b59a0	mov	x0, x19
+00000000002b59a4	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `CDGraphic::SetFadePercent(double)`
+
+- **符号原名**：`__ZN9CDGraphic14SetFadePercentEd`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：44 行
+
+```asm
+00000000002b5a3c	stp	d9, d8, [sp, #-0x30]!
+00000000002b5a40	stp	x20, x19, [sp, #0x10]
+00000000002b5a44	stp	x29, x30, [sp, #0x20]
+00000000002b5a48	add	x29, sp, #0x20
+00000000002b5a4c	fmov	d8, d0
+00000000002b5a50	mov	x19, x0
+00000000002b5a54	ldr	x8, [x0]
+00000000002b5a58	ldr	x8, [x8, #0x528]
+00000000002b5a5c	blr	x8
+00000000002b5a60	mov	x8, #0x4059000000000000
+00000000002b5a64	fmov	d1, x8
+00000000002b5a68	fcmp	d8, d1
+00000000002b5a6c	b.hi	0x2b5ac8
+00000000002b5a70	fcmp	d8, #0.0
+00000000002b5a74	fccmp	d0, d8, #0x4, ge
+00000000002b5a78	b.eq	0x2b5ac8
+00000000002b5a7c	mov	x0, x19
+00000000002b5a80	bl	__ZNK8CDObject14IsUndoDisabledEv
+00000000002b5a84	tbnz	w0, #0x0, 0x2b5ab4
+00000000002b5a88	mov	w0, #0x40
+00000000002b5a8c	bl	0x5759bc ; symbol stub for: __Znwm
+00000000002b5a90	mov	x20, x0
+00000000002b5a94	mov	x1, x19
+00000000002b5a98	bl	__ZN21UndoChangeGraphicTypeC2EP9CDGraphic
+00000000002b5a9c	ldr	x8, [x19]
+00000000002b5aa0	ldr	x8, [x8, #0x1c8]
+00000000002b5aa4	mov	x0, x19
+00000000002b5aa8	mov	x1, x20
+00000000002b5aac	mov	w2, #0x1
+00000000002b5ab0	blr	x8
+00000000002b5ab4	ldr	x8, [x19]
+00000000002b5ab8	ldr	x8, [x8, #0xb0]
+00000000002b5abc	mov	x0, x19
+00000000002b5ac0	blr	x8
+00000000002b5ac4	str	d8, [x19, #0x190]
+00000000002b5ac8	ldp	x29, x30, [sp, #0x20]
+00000000002b5acc	ldp	x20, x19, [sp, #0x10]
+00000000002b5ad0	ldp	d9, d8, [sp], #0x30
+00000000002b5ad4	ret
+00000000002b5ad8	mov	x19, x0
+00000000002b5adc	mov	x0, x20
+00000000002b5ae0	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000002b5ae4	mov	x0, x19
+00000000002b5ae8	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `CDGraphic::HighlightError(ObjectHighlighterBase const&) const`
+
+- **符号原名**：`__ZNK9CDGraphic14HighlightErrorERK21ObjectHighlighterBase`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：39 行
+
+```asm
+00000000002b5154	sub	sp, sp, #0x60
+00000000002b5158	stp	x20, x19, [sp, #0x40]
+00000000002b515c	stp	x29, x30, [sp, #0x50]
+00000000002b5160	add	x29, sp, #0x50
+00000000002b5164	mov	x19, x1
+00000000002b5168	mov	x20, x0
+00000000002b516c	ldr	x8, [x0]
+00000000002b5170	ldr	x8, [x8, #0x70]
+00000000002b5174	blr	x8
+00000000002b5178	mov	x1, x0
+00000000002b517c	add	x8, sp, #0x8
+00000000002b5180	mov	x0, x20
+00000000002b5184	bl	__ZNK9CDGraphic20GetSubObjectHitPointEi
+00000000002b5188	ldr	x8, [x20]
+00000000002b518c	ldr	x9, [x8, #0x3d0]
+00000000002b5190	add	x8, sp, #0x20
+00000000002b5194	add	x1, sp, #0x8
+00000000002b5198	mov	x0, x20
+00000000002b519c	blr	x9
+00000000002b51a0	ldr	x8, [x19]
+00000000002b51a4	ldr	x8, [x8, #0x70]
+00000000002b51a8	add	x1, sp, #0x20
+00000000002b51ac	mov	x0, x19
+00000000002b51b0	blr	x8
+00000000002b51b4	ldr	x0, [sp, #0x20]
+00000000002b51b8	cbz	x0, 0x2b51c4
+00000000002b51bc	str	x0, [sp, #0x28]
+00000000002b51c0	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000002b51c4	ldp	x29, x30, [sp, #0x50]
+00000000002b51c8	ldp	x20, x19, [sp, #0x40]
+00000000002b51cc	add	sp, sp, #0x60
+00000000002b51d0	ret
+00000000002b51d4	mov	x19, x0
+00000000002b51d8	ldr	x0, [sp, #0x20]
+00000000002b51dc	cbz	x0, 0x2b51e8
+00000000002b51e0	str	x0, [sp, #0x28]
+00000000002b51e4	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000002b51e8	mov	x0, x19
+00000000002b51ec	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `CDGraphic::SetBold(bool)`
+
+- **符号原名**：`__ZN9CDGraphic7SetBoldEb`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：39 行
+
+```asm
+00000000002b5594	stp	x22, x21, [sp, #-0x30]!
+00000000002b5598	stp	x20, x19, [sp, #0x10]
+00000000002b559c	stp	x29, x30, [sp, #0x20]
+00000000002b55a0	add	x29, sp, #0x20
+00000000002b55a4	mov	x19, x1
+00000000002b55a8	mov	x20, x0
+00000000002b55ac	ldr	x8, [x0]
+00000000002b55b0	ldr	x8, [x8, #0x4f8]
+00000000002b55b4	blr	x8
+00000000002b55b8	cmp	w0, w19
+00000000002b55bc	b.eq	0x2b560c
+00000000002b55c0	mov	x0, x20
+00000000002b55c4	bl	__ZNK8CDObject14IsUndoDisabledEv
+00000000002b55c8	tbnz	w0, #0x0, 0x2b55f8
+00000000002b55cc	mov	w0, #0x40
+00000000002b55d0	bl	0x5759bc ; symbol stub for: __Znwm
+00000000002b55d4	mov	x21, x0
+00000000002b55d8	mov	x1, x20
+00000000002b55dc	bl	__ZN21UndoChangeGraphicTypeC2EP9CDGraphic
+00000000002b55e0	ldr	x8, [x20]
+00000000002b55e4	ldr	x8, [x8, #0x1c8]
+00000000002b55e8	mov	x0, x20
+00000000002b55ec	mov	x1, x21
+00000000002b55f0	mov	w2, #0x1
+00000000002b55f4	blr	x8
+00000000002b55f8	ldr	x8, [x20]
+00000000002b55fc	ldr	x8, [x8, #0xb0]
+00000000002b5600	mov	x0, x20
+00000000002b5604	blr	x8
+00000000002b5608	strb	w19, [x20, #0x189]
+00000000002b560c	ldp	x29, x30, [sp, #0x20]
+00000000002b5610	ldp	x20, x19, [sp, #0x10]
+00000000002b5614	ldp	x22, x21, [sp], #0x30
+00000000002b5618	ret
+00000000002b561c	mov	x19, x0
+00000000002b5620	mov	x0, x21
+00000000002b5624	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000002b5628	mov	x0, x19
+00000000002b562c	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `CDGraphic::SetDashed(bool)`
+
+- **符号原名**：`__ZN9CDGraphic9SetDashedEb`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：39 行
+
+```asm
+00000000002b5630	stp	x22, x21, [sp, #-0x30]!
+00000000002b5634	stp	x20, x19, [sp, #0x10]
+00000000002b5638	stp	x29, x30, [sp, #0x20]
+00000000002b563c	add	x29, sp, #0x20
+00000000002b5640	mov	x19, x1
+00000000002b5644	mov	x20, x0
+00000000002b5648	ldr	x8, [x0]
+00000000002b564c	ldr	x8, [x8, #0x500]
+00000000002b5650	blr	x8
+00000000002b5654	cmp	w0, w19
+00000000002b5658	b.eq	0x2b56a8
+00000000002b565c	mov	x0, x20
+00000000002b5660	bl	__ZNK8CDObject14IsUndoDisabledEv
+00000000002b5664	tbnz	w0, #0x0, 0x2b5694
+00000000002b5668	mov	w0, #0x40
+00000000002b566c	bl	0x5759bc ; symbol stub for: __Znwm
+00000000002b5670	mov	x21, x0
+00000000002b5674	mov	x1, x20
+00000000002b5678	bl	__ZN21UndoChangeGraphicTypeC2EP9CDGraphic
+00000000002b567c	ldr	x8, [x20]
+00000000002b5680	ldr	x8, [x8, #0x1c8]
+00000000002b5684	mov	x0, x20
+00000000002b5688	mov	x1, x21
+00000000002b568c	mov	w2, #0x1
+00000000002b5690	blr	x8
+00000000002b5694	ldr	x8, [x20]
+00000000002b5698	ldr	x8, [x8, #0xb0]
+00000000002b569c	mov	x0, x20
+00000000002b56a0	blr	x8
+00000000002b56a4	strb	w19, [x20, #0x18a]
+00000000002b56a8	ldp	x29, x30, [sp, #0x20]
+00000000002b56ac	ldp	x20, x19, [sp, #0x10]
+00000000002b56b0	ldp	x22, x21, [sp], #0x30
+00000000002b56b4	ret
+00000000002b56b8	mov	x19, x0
+00000000002b56bc	mov	x0, x21
+00000000002b56c0	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000002b56c4	mov	x0, x19
+00000000002b56c8	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `CDGraphic::SetFaded(bool)`
+
+- **符号原名**：`__ZN9CDGraphic8SetFadedEb`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：37 行
+
+```asm
+00000000002b59a8	stp	x20, x19, [sp, #-0x20]!
+00000000002b59ac	stp	x29, x30, [sp, #0x10]
+00000000002b59b0	add	x29, sp, #0x10
+00000000002b59b4	mov	x20, x1
+00000000002b59b8	mov	x19, x0
+00000000002b59bc	ldr	x8, [x0]
+00000000002b59c0	ldr	x8, [x8, #0x518]
+00000000002b59c4	blr	x8
+00000000002b59c8	cmp	w0, w20
+00000000002b59cc	b.eq	0x2b5a18
+00000000002b59d0	ldr	x8, [x19]
+00000000002b59d4	ldr	x1, [x8, #0x578]
+00000000002b59d8	cbz	w20, 0x2b5a24
+00000000002b59dc	fmov	d0, #30.00000000
+00000000002b59e0	mov	x0, x19
+00000000002b59e4	blr	x1
+00000000002b59e8	ldr	x8, [x19]
+00000000002b59ec	ldr	x8, [x8, #0x558]
+00000000002b59f0	mov	x0, x19
+00000000002b59f4	mov	w1, #0x0
+00000000002b59f8	blr	x8
+00000000002b59fc	ldr	x8, [x19]
+00000000002b5a00	ldr	x2, [x8, #0x560]
+00000000002b5a04	mov	x0, x19
+00000000002b5a08	mov	w1, #0x0
+00000000002b5a0c	ldp	x29, x30, [sp, #0x10]
+00000000002b5a10	ldp	x20, x19, [sp], #0x20
+00000000002b5a14	br	x2
+00000000002b5a18	ldp	x29, x30, [sp, #0x10]
+00000000002b5a1c	ldp	x20, x19, [sp], #0x20
+00000000002b5a20	ret
+00000000002b5a24	mov	x8, #0x4059000000000000
+00000000002b5a28	fmov	d0, x8
+00000000002b5a2c	mov	x0, x19
+00000000002b5a30	ldp	x29, x30, [sp, #0x10]
+00000000002b5a34	ldp	x20, x19, [sp], #0x20
+00000000002b5a38	br	x1
+```
+
+### `CDGraphic::~CDGraphic()`
+
+- **符号原名**：`__ZN9CDGraphicD2Ev`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：36 行
+
+```asm
+00000000002b1e28	sub	sp, sp, #0x30
+00000000002b1e2c	stp	x20, x19, [sp, #0x10]
+00000000002b1e30	stp	x29, x30, [sp, #0x20]
+00000000002b1e34	add	x29, sp, #0x20
+00000000002b1e38	mov	x19, x0
+00000000002b1e3c	adrp	x8, 1000 ; 0x699000
+00000000002b1e40	add	x8, x8, #0x408
+00000000002b1e44	str	x8, [x0]
+00000000002b1e48	mov	x0, sp
+00000000002b1e4c	mov	x1, x19
+00000000002b1e50	bl	__ZN12UndoDisablerC1EPK8CDObject
+00000000002b1e54	ldp	x9, x8, [x19, #0x170]
+00000000002b1e58	cmp	x9, x8
+00000000002b1e5c	b.eq	0x2b1e84
+00000000002b1e60	ldur	x0, [x8, #-0x8]
+00000000002b1e64	cbz	x0, 0x2b1e78
+00000000002b1e68	ldr	x8, [x0]
+00000000002b1e6c	ldr	x8, [x8, #0x8]
+00000000002b1e70	blr	x8
+00000000002b1e74	ldp	x9, x8, [x19, #0x170]
+00000000002b1e78	sub	x8, x8, #0x8
+00000000002b1e7c	str	x8, [x19, #0x178]
+00000000002b1e80	b	0x2b1e58
+00000000002b1e84	mov	x0, sp
+00000000002b1e88	bl	__ZN12UndoDisablerD1Ev
+00000000002b1e8c	ldr	x0, [x19, #0x170]
+00000000002b1e90	cbz	x0, 0x2b1e9c
+00000000002b1e94	str	x0, [x19, #0x178]
+00000000002b1e98	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000002b1e9c	mov	x0, x19
+00000000002b1ea0	bl	__ZN14CDPlanarObjectD2Ev
+00000000002b1ea4	ldp	x29, x30, [sp, #0x20]
+00000000002b1ea8	ldp	x20, x19, [sp, #0x10]
+00000000002b1eac	add	sp, sp, #0x30
+00000000002b1eb0	ret
+00000000002b1eb4	bl	___clang_call_terminate
+```
+
+### `CDGraphic::SetShadowed(bool)`
+
+- **符号原名**：`__ZN9CDGraphic11SetShadowedEb`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：29 行
+
+```asm
+00000000002b5874	stp	x20, x19, [sp, #-0x20]!
+00000000002b5878	stp	x29, x30, [sp, #0x10]
+00000000002b587c	add	x29, sp, #0x10
+00000000002b5880	mov	x20, x1
+00000000002b5884	mov	x19, x0
+00000000002b5888	ldr	x8, [x0]
+00000000002b588c	ldr	x8, [x8, #0x520]
+00000000002b5890	blr	x8
+00000000002b5894	cmp	w0, w20
+00000000002b5898	b.eq	0x2b58dc
+00000000002b589c	ldp	x8, x9, [x19, #0x170]
+00000000002b58a0	cmp	x8, x9
+00000000002b58a4	b.eq	0x2b58b4
+00000000002b58a8	ldr	x0, [x8]
+00000000002b58ac	mov	x1, x20
+00000000002b58b0	bl	__ZN8CDSpline11SetShadowedEb
+00000000002b58b4	ldr	x8, [x19]
+00000000002b58b8	ldr	x1, [x8, #0x570]
+00000000002b58bc	cmp	w20, #0x0
+00000000002b58c0	movi	d0, #0000000000000000
+00000000002b58c4	fmov	d1, #4.00000000
+00000000002b58c8	fcsel	d0, d1, d0, ne
+00000000002b58cc	mov	x0, x19
+00000000002b58d0	ldp	x29, x30, [sp, #0x10]
+00000000002b58d4	ldp	x20, x19, [sp], #0x20
+00000000002b58d8	br	x1
+00000000002b58dc	ldp	x29, x30, [sp, #0x10]
+00000000002b58e0	ldp	x20, x19, [sp], #0x20
+00000000002b58e4	ret
+```
+
+### `CDGraphic::FinalizeRemovalFromPage()`
+
+- **符号原名**：`__ZN9CDGraphic23FinalizeRemovalFromPageEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：29 行
+
+```asm
+00000000002b5aec	stp	x22, x21, [sp, #-0x30]!
+00000000002b5af0	stp	x20, x19, [sp, #0x10]
+00000000002b5af4	stp	x29, x30, [sp, #0x20]
+00000000002b5af8	add	x29, sp, #0x20
+00000000002b5afc	ldr	x21, [x0, #0x70]
+00000000002b5b00	ldp	x19, x8, [x21, #0x80]
+00000000002b5b04	cmp	x19, x8
+00000000002b5b08	b.eq	0x2b5b28
+00000000002b5b0c	ldr	x9, [x19]
+00000000002b5b10	cmp	x9, x0
+00000000002b5b14	b.eq	0x2b5b28
+00000000002b5b18	add	x19, x19, #0x8
+00000000002b5b1c	cmp	x19, x8
+00000000002b5b20	b.ne	0x2b5b0c
+00000000002b5b24	mov	x19, x8
+00000000002b5b28	cmp	x19, x8
+00000000002b5b2c	b.eq	0x2b5b50
+00000000002b5b30	add	x1, x19, #0x8
+00000000002b5b34	subs	x20, x8, x1
+00000000002b5b38	b.eq	0x2b5b48
+00000000002b5b3c	mov	x0, x19
+00000000002b5b40	mov	x2, x20
+00000000002b5b44	bl	0x575e9c ; symbol stub for: _memmove
+00000000002b5b48	add	x8, x19, x20
+00000000002b5b4c	str	x8, [x21, #0x88]
+00000000002b5b50	ldp	x29, x30, [sp, #0x20]
+00000000002b5b54	ldp	x20, x19, [sp, #0x10]
+00000000002b5b58	ldp	x22, x21, [sp], #0x30
+00000000002b5b5c	ret
+```
+
+### `CDGraphic::IsPlain() const`
+
+- **符号原名**：`__ZNK9CDGraphic7IsPlainEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：28 行
+
+```asm
+00000000001d5a3c	stp	x20, x19, [sp, #-0x20]!
+00000000001d5a40	stp	x29, x30, [sp, #0x10]
+00000000001d5a44	add	x29, sp, #0x10
+00000000001d5a48	mov	x19, x0
+00000000001d5a4c	ldr	x8, [x0]
+00000000001d5a50	ldr	x8, [x8, #0x4f8]
+00000000001d5a54	blr	x8
+00000000001d5a58	tbnz	w0, #0x0, 0x1d5a84
+00000000001d5a5c	ldr	x8, [x19]
+00000000001d5a60	ldr	x8, [x8, #0x500]
+00000000001d5a64	mov	x0, x19
+00000000001d5a68	blr	x8
+00000000001d5a6c	tbnz	w0, #0x0, 0x1d5a84
+00000000001d5a70	ldr	x8, [x19]
+00000000001d5a74	ldr	x8, [x8, #0x508]
+00000000001d5a78	mov	x0, x19
+00000000001d5a7c	blr	x8
+00000000001d5a80	tbz	w0, #0x0, 0x1d5a94
+00000000001d5a84	mov	w0, #0x0
+00000000001d5a88	ldp	x29, x30, [sp, #0x10]
+00000000001d5a8c	ldp	x20, x19, [sp], #0x20
+00000000001d5a90	ret
+00000000001d5a94	ldr	x8, [x19]
+00000000001d5a98	ldr	x8, [x8, #0x510]
+00000000001d5a9c	mov	x0, x19
+00000000001d5aa0	blr	x8
+00000000001d5aa4	eor	w0, w0, #0x1
+00000000001d5aa8	b	0x1d5a88
+```
+
+### `CDGraphic::ReleaseSplines() const`
+
+- **符号原名**：`__ZNK9CDGraphic14ReleaseSplinesEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：28 行
+
+```asm
+0000000000392c8c	stp	x20, x19, [sp, #-0x20]!
+0000000000392c90	stp	x29, x30, [sp, #0x10]
+0000000000392c94	add	x29, sp, #0x10
+0000000000392c98	mov	x20, x0
+0000000000392c9c	mov	x19, x8
+0000000000392ca0	stp	xzr, xzr, [x8]
+0000000000392ca4	str	xzr, [x8, #0x10]
+0000000000392ca8	ldp	x1, x2, [x0, #0x170]
+0000000000392cac	sub	x8, x2, x1
+0000000000392cb0	asr	x3, x8, #3
+0000000000392cb4	mov	x0, x19
+0000000000392cb8	bl	__ZNSt3__16vectorIP8CDSplineNS_9allocatorIS2_EEE16__init_with_sizeB8ue170006IPS2_S7_EEvT_T0_m
+0000000000392cbc	ldr	x8, [x20, #0x170]
+0000000000392cc0	str	x8, [x20, #0x178]
+0000000000392cc4	ldr	x8, [x20]
+0000000000392cc8	ldr	x8, [x8, #0xb0]
+0000000000392ccc	mov	x0, x20
+0000000000392cd0	blr	x8
+0000000000392cd4	ldp	x29, x30, [sp, #0x10]
+0000000000392cd8	ldp	x20, x19, [sp], #0x20
+0000000000392cdc	ret
+0000000000392ce0	mov	x20, x0
+0000000000392ce4	ldr	x0, [x19]
+0000000000392ce8	cbz	x0, 0x392cf4
+0000000000392cec	str	x0, [x19, #0x8]
+0000000000392cf0	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000392cf4	mov	x0, x20
+0000000000392cf8	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `CDGraphic::HighlightObject(ObjectHighlighterBase const&) const`
+
+- **符号原名**：`__ZNK9CDGraphic15HighlightObjectERK21ObjectHighlighterBase`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：24 行
+
+```asm
+00000000002b50f4	sub	sp, sp, #0x60
+00000000002b50f8	stp	x20, x19, [sp, #0x40]
+00000000002b50fc	stp	x29, x30, [sp, #0x50]
+00000000002b5100	add	x29, sp, #0x50
+00000000002b5104	mov	x19, x1
+00000000002b5108	mov	x20, x0
+00000000002b510c	ldr	x8, [x0]
+00000000002b5110	ldr	x8, [x8, #0x70]
+00000000002b5114	blr	x8
+00000000002b5118	mov	x1, x0
+00000000002b511c	add	x8, sp, #0x28
+00000000002b5120	mov	x0, x20
+00000000002b5124	bl	__ZNK9CDGraphic20GetSubObjectHitPointEi
+00000000002b5128	ldr	x8, [x19]
+00000000002b512c	ldr	x9, [x8, #0x28]
+00000000002b5130	add	x8, sp, #0x8
+00000000002b5134	add	x1, sp, #0x28
+00000000002b5138	movi	d0, #0000000000000000
+00000000002b513c	mov	x0, x19
+00000000002b5140	blr	x9
+00000000002b5144	ldp	x29, x30, [sp, #0x50]
+00000000002b5148	ldp	x20, x19, [sp, #0x40]
+00000000002b514c	add	sp, sp, #0x60
+00000000002b5150	ret
+```
+
+### `CDGraphic::CreateUndoDeleteObject()`
+
+- **符号原名**：`__ZN9CDGraphic22CreateUndoDeleteObjectEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：24 行
+
+```asm
+00000000002b77f8	stp	x20, x19, [sp, #-0x20]!
+00000000002b77fc	stp	x29, x30, [sp, #0x10]
+00000000002b7800	add	x29, sp, #0x10
+00000000002b7804	mov	x19, x0
+00000000002b7808	mov	w0, #0x20
+00000000002b780c	bl	0x5759bc ; symbol stub for: __Znwm
+00000000002b7810	mov	x20, x0
+00000000002b7814	ldr	x8, [x19, #0x70]
+00000000002b7818	ldr	x1, [x8, #0x8]
+00000000002b781c	mov	w2, #0xcf
+00000000002b7820	bl	__ZN11UndoCommandC2EP11DocumentMaci
+00000000002b7824	adrp	x8, 994 ; 0x699000
+00000000002b7828	add	x8, x8, #0x9b0
+00000000002b782c	str	x8, [x20]
+00000000002b7830	str	x19, [x20, #0x18]
+00000000002b7834	mov	x0, x20
+00000000002b7838	ldp	x29, x30, [sp, #0x10]
+00000000002b783c	ldp	x20, x19, [sp], #0x20
+00000000002b7840	ret
+00000000002b7844	mov	x19, x0
+00000000002b7848	mov	x0, x20
+00000000002b784c	bl	0x5759a4 ; symbol stub for: __ZdlPv
+00000000002b7850	mov	x0, x19
+00000000002b7854	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `CDGraphic::Invalidate() const`
+
+- **符号原名**：`__ZNK9CDGraphic10InvalidateEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：21 行
+
+```asm
+00000000002b2004	stp	x20, x19, [sp, #-0x20]!
+00000000002b2008	stp	x29, x30, [sp, #0x10]
+00000000002b200c	add	x29, sp, #0x10
+00000000002b2010	ldrb	w8, [x0, #0x39]
+00000000002b2014	cbz	w8, 0x2b204c
+00000000002b2018	mov	x19, x0
+00000000002b201c	bl	__ZNK14CDPlanarObject10InvalidateEv
+00000000002b2020	str	xzr, [x19, #0x168]
+00000000002b2024	str	xzr, [x19, #0x158]
+00000000002b2028	ldr	x20, [x19, #0x170]
+00000000002b202c	ldr	x8, [x19, #0x178]
+00000000002b2030	cmp	x20, x8
+00000000002b2034	b.eq	0x2b204c
+00000000002b2038	ldr	x0, [x20], #0x8
+00000000002b203c	ldr	x8, [x0]
+00000000002b2040	ldr	x8, [x8, #0xb0]
+00000000002b2044	blr	x8
+00000000002b2048	b	0x2b202c
+00000000002b204c	ldp	x29, x30, [sp, #0x10]
+00000000002b2050	ldp	x20, x19, [sp], #0x20
+00000000002b2054	ret
+```
+
+### `CDGraphic::CDGraphic(Page const*)`
+
+- **符号原名**：`__ZN9CDGraphicC2EPK4Page`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：20 行
+
+```asm
+00000000002b1dd8	stp	x29, x30, [sp, #-0x10]!
+00000000002b1ddc	mov	x29, sp
+00000000002b1de0	bl	__ZN14CDPlanarObjectC2EPK4Page
+00000000002b1de4	adrp	x8, 1000 ; 0x699000
+00000000002b1de8	add	x8, x8, #0x408
+00000000002b1dec	str	x8, [x0]
+00000000002b1df0	movi.2d	v0, #0000000000000000
+00000000002b1df4	stp	q0, q0, [x0, #0x150]
+00000000002b1df8	str	q0, [x0, #0x170]
+00000000002b1dfc	str	xzr, [x0, #0x180]
+00000000002b1e00	mov	w8, #0x1
+00000000002b1e04	strb	w8, [x0, #0x188]
+00000000002b1e08	add	x8, x0, #0x189
+00000000002b1e0c	str	wzr, [x8]
+00000000002b1e10	adrp	x8, 740 ; 0x595000
+00000000002b1e14	ldr	q0, [x8, #0x540]
+00000000002b1e18	str	q0, [x0, #0x190]
+00000000002b1e1c	str	wzr, [x0, #0x1a0]
+00000000002b1e20	ldp	x29, x30, [sp], #0x10
+00000000002b1e24	ret
+```
+
+### `CDGraphic::SetPaletteTool() const`
+
+- **符号原名**：`__ZNK9CDGraphic14SetPaletteToolEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：20 行
+
+```asm
+00000000002b2234	stp	x20, x19, [sp, #-0x20]!
+00000000002b2238	stp	x29, x30, [sp, #0x10]
+00000000002b223c	add	x29, sp, #0x10
+00000000002b2240	mov	x19, x0
+00000000002b2244	ldr	x8, [x0]
+00000000002b2248	ldr	x8, [x8, #0x498]
+00000000002b224c	blr	x8
+00000000002b2250	adrp	x8, 1049 ; 0x6cb000
+00000000002b2254	add	x8, x8, #0xb18
+00000000002b2258	str	w0, [x8]
+00000000002b225c	ldr	x8, [x19]
+00000000002b2260	ldr	x8, [x8, #0x4a0]
+00000000002b2264	mov	x0, x19
+00000000002b2268	blr	x8
+00000000002b226c	adrp	x8, 1049 ; 0x6cb000
+00000000002b2270	add	x8, x8, #0xb1c
+00000000002b2274	strh	w0, [x8]
+00000000002b2278	ldp	x29, x30, [sp, #0x10]
+00000000002b227c	ldp	x20, x19, [sp], #0x20
+00000000002b2280	ret
+```
+
+### `CDGraphic::GetOwnBounds() const`
+
+- **符号原名**：`__ZNK9CDGraphic12GetOwnBoundsEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：13 行
+
+```asm
+00000000002b2058	stp	x20, x19, [sp, #-0x20]!
+00000000002b205c	stp	x29, x30, [sp, #0x10]
+00000000002b2060	add	x29, sp, #0x10
+00000000002b2064	mov	x19, x0
+00000000002b2068	mov	x20, x8
+00000000002b206c	ldr	x8, [x0]
+00000000002b2070	ldr	x8, [x8, #0xb8]
+00000000002b2074	blr	x8
+00000000002b2078	ldp	q0, q1, [x19, #0x150]
+00000000002b207c	stp	q0, q1, [x20]
+00000000002b2080	ldp	x29, x30, [sp, #0x10]
+00000000002b2084	ldp	x20, x19, [sp], #0x20
+00000000002b2088	ret
+```
+
+### `CDGraphic::ValidSetting(CDXDatumID) const`
+
+- **符号原名**：`__ZNK9CDGraphic12ValidSettingE10CDXDatumID`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：8 行
+
+```asm
+00000000002b2214	mov	w8, #0x1
+00000000002b2218	sub	w9, w1, #0x806
+00000000002b221c	cmp	w1, #0x301
+00000000002b2220	csel	w10, w8, wzr, eq
+00000000002b2224	cmp	w9, #0x3
+00000000002b2228	ccmp	w9, #0x2, #0x4, ls
+00000000002b222c	csel	w0, w8, w10, ne
+00000000002b2230	ret
+```
+
+### `CDGraphic::IsFaded() const`
+
+- **符号原名**：`__ZNK9CDGraphic7IsFadedEv`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：6 行
+
+```asm
+00000000001d5acc	ldr	d0, [x0, #0x190]
+00000000001d5ad0	mov	x8, #0x4059000000000000
+00000000001d5ad4	fmov	d1, x8
+00000000001d5ad8	fcmp	d0, d1
+00000000001d5adc	cset	w0, mi
+00000000001d5ae0	ret
+```
+

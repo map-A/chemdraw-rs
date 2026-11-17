@@ -1,0 +1,5525 @@
+# 类反汇编规范：`MoleculeGenerator`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`CoreChemistry`
+- **方法总数**：40
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `MoleculeGenerator::MoleculeGenerator(MDLConnTab const&, CDXFragment*, CDXPage*, RangeFinder<MDLConnTabAtom> const&, int&, std::__1::map<int, std::__1::vector<int, std::__1::allocator<int>>, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, std::__1::vector<int, std::__1::allocator<int>>>>>*, std::__1::map<int, CDXFragment*, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, CDXFragment*>>>*, std::__1::vector<std::__1::pair<int, int>, std::__1::allocator<std::__1::pair<int, int>>>*)` | 243 | Complex |
+| `MoleculeGenerator::RecordPreexistingFragments(CDXPage const&)` | 63 | Complex |
+| `MoleculeGenerator::MoleculeGenerator(MDLConnTab const&, CDXFragment*, CDXPage*, RangeFinder<MDLConnTabAtom> const&, int&, std::__1::map<int, std::__1::vector<int, std::__1::allocator<int>>, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, std::__1::vector<int, std::__1::allocator<int>>>>>*, std::__1::map<int, CDXFragment*, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, CDXFragment*>>>*, std::__1::vector<std::__1::pair<int, int>, std::__1::allocator<std::__1::pair<int, int>>>*)` | 3 | Trivial/Inline |
+| `MoleculeGenerator::GetCDXFragment(int)` | 64 | Complex |
+| `MoleculeGenerator::SetConnectionTypeFromContext(CDXNode*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)` | 105 | Complex |
+| `MoleculeGenerator::SetSequenceTypeFromContextAndSubscript(CDXFragment*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, bool)` | 78 | Complex |
+| `MoleculeGenerator::operator()(MDLConnTabRGroupLogic const&)` | 130 | Complex |
+| `MoleculeGenerator::operator()(MDLConnTabRGroup const&)` | 200 | Complex |
+| `MoleculeGenerator::PrepMultipleGroup(MDLConnTabSGroup const&)` | 144 | Complex |
+| `MoleculeGenerator::operator()(MDLConnTabSGroup&)` | 11 | Medium |
+| `MoleculeGenerator::GenerateSGroupNonSuperatomData(MDLConnTabSGroup const&)` | 909 | Complex |
+| `MoleculeGenerator::GenerateSGroupSuperatomData(MDLConnTabSGroup&)` | 1409 | Complex |
+| `MoleculeGenerator::Node(int)` | 48 | Complex |
+| `MoleculeGenerator::AtomIsHydrogenCrosslink(MDLConnTabAtom const&)` | 50 | Complex |
+| `MoleculeGenerator::operator()(MDLConnTabAtom const&)` | 751 | Complex |
+| `MoleculeGenerator::operator()(MDLConnTabBond const&)` | 300 | Complex |
+| `MoleculeGenerator::AssignOneFragmentBondOrdering(CDXNode*)` | 166 | Complex |
+| `MoleculeGenerator::IDOf3DFeature(int)` | 79 | Complex |
+| `MoleculeGenerator::Convert3DFeatures(std::__1::vector<MDLConnTab3DFeature, std::__1::allocator<MDLConnTab3DFeature>> const&)` | 366 | Complex |
+| `MoleculeGenerator::ConvertTemplatesToFragments()` | 746 | Complex |
+| `MoleculeGenerator::AssignFragmentBondOrdering()` | 16 | Medium |
+| `MoleculeGenerator::TranslateCaretPositions()` | 36 | Complex |
+| `MoleculeGenerator::DoSGroupsData(std::__1::vector<MDLConnTabSGroup, std::__1::allocator<MDLConnTabSGroup>>&)` | 55 | Complex |
+| `MoleculeGenerator::GenerateSGroupData(MDLConnTabSGroup const&)` | 884 | Complex |
+| `MoleculeGenerator::GenerateSGroupObjectTagData(std::__1::vector<MDLConnTabSGroup, std::__1::allocator<MDLConnTabSGroup>> const&, std::__1::vector<MDLConnTabSGroup, std::__1::allocator<MDLConnTabSGroup>> const&)` | 750 | Complex |
+| `MoleculeGenerator::DoSGroups(std::__1::vector<MDLConnTabSGroup, std::__1::allocator<MDLConnTabSGroup>>&)` | 107 | Complex |
+| `MoleculeGenerator::IsPreexisting(CDXObject const&) const` | 21 | Medium |
+| `MoleculeGenerator::InterpretEnhancedStereochemistry()` | 25 | Medium |
+| `MoleculeGenerator::InterpretEnhancedStereochemistryForFragment(unsigned long)` | 814 | Complex |
+| `MoleculeGenerator::NodeActual(int)` | 48 | Complex |
+| `MoleculeGenerator::SetDefaultEnhancedStereochemistry(CDXObject*, bool)` | 111 | Complex |
+| `MoleculeGenerator::DoExternalConnections(CDXFragment*, std::__1::map<int, CDXFragment*, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, CDXFragment*>>>*)` | 280 | Complex |
+| `MoleculeGenerator::DoMulticenters()` | 299 | Complex |
+| `MoleculeGenerator::GetRoot(CDXFragment*, bool)` | 17 | Medium |
+| `MoleculeGenerator::ProcessFragments(CDXFragment*, std::__1::map<int, CDXFragment*, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, CDXFragment*>>>*, bool)` | 61 | Complex |
+| `MoleculeGenerator::AddStereoLabelToFragments(CDXGroup*)` | 135 | Complex |
+| `MoleculeGenerator::ProcessChiralForFragment(MolReadESCType&, bool&, bool&)` | 76 | Complex |
+| `MoleculeGenerator::AddStereoLabel(bool, MolReadESCType)` | 149 | Complex |
+| `MoleculeGenerator::AddStereoLabelToFragment(CDXFragment&, MolReadESCType&)` | 67 | Complex |
+| `MoleculeGenerator::~MoleculeGenerator()` | 55 | Complex |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `MoleculeGenerator::GenerateSGroupSuperatomData(MDLConnTabSGroup&)`
+
+- **符号原名**：`__ZN17MoleculeGenerator27GenerateSGroupSuperatomDataER16MDLConnTabSGroup`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：1409 行
+
+```asm
+00000000005190dc	sub	sp, sp, #0x110
+00000000005190e0	stp	d11, d10, [sp, #0x90]
+00000000005190e4	stp	d9, d8, [sp, #0xa0]
+00000000005190e8	stp	x28, x27, [sp, #0xb0]
+00000000005190ec	stp	x26, x25, [sp, #0xc0]
+00000000005190f0	stp	x24, x23, [sp, #0xd0]
+00000000005190f4	stp	x22, x21, [sp, #0xe0]
+00000000005190f8	stp	x20, x19, [sp, #0xf0]
+00000000005190fc	stp	x29, x30, [sp, #0x100]
+0000000000519100	add	x29, sp, #0x100
+0000000000519104	mov	x26, x1
+0000000000519108	mov	x25, x0
+000000000051910c	ldrb	w8, [x1, #0x18]
+0000000000519110	str	x1, [sp, #0x28]
+0000000000519114	cbz	w8, 0x519140
+0000000000519118	mov	w19, #0x474c
+000000000051911c	movk	w19, #0x5052, lsl #16
+0000000000519120	add	x22, x26, #0x170
+0000000000519124	ldrsb	w9, [x26, #0x187]
+0000000000519128	and	w8, w9, #0xff
+000000000051912c	tbnz	w9, #0x1f, 0x51924c
+0000000000519130	mov	x9, x22
+0000000000519134	cmp	w8, #0x4
+0000000000519138	b.eq	0x51925c
+000000000051913c	b	0x5192c4
+0000000000519140	ldr	x8, [x25, #0xd8]
+0000000000519144	cbz	x8, 0x5191a8
+0000000000519148	ldp	x8, x9, [x26, #0x20]
+000000000051914c	cmp	x8, x9
+0000000000519150	b.eq	0x5191a8
+0000000000519154	mov	x10, x25
+0000000000519158	ldr	x11, [x10, #0xd0]!
+000000000051915c	cbz	x11, 0x51919c
+0000000000519160	ldr	w12, [x8]
+0000000000519164	mov	x13, x10
+0000000000519168	mov	x14, x11
+000000000051916c	ldr	w15, [x14, #0x1c]
+0000000000519170	add	x16, x14, #0x8
+0000000000519174	cmp	w15, w12
+0000000000519178	csel	x15, x16, x14, lt
+000000000051917c	csel	x13, x13, x14, lt
+0000000000519180	ldr	x14, [x15]
+0000000000519184	cbnz	x14, 0x51916c
+0000000000519188	cmp	x13, x10
+000000000051918c	b.eq	0x51919c
+0000000000519190	ldr	w13, [x13, #0x1c]
+0000000000519194	cmp	w12, w13
+0000000000519198	b.ge	0x51a540
+000000000051919c	add	x8, x8, #0x4
+00000000005191a0	cmp	x8, x9
+00000000005191a4	b.ne	0x51915c
+00000000005191a8	add	x21, x26, #0x170
+00000000005191ac	ldrb	w8, [x26, #0x187]
+00000000005191b0	sxtb	w9, w8
+00000000005191b4	ldr	x10, [x26, #0x178]
+00000000005191b8	cmp	w9, #0x0
+00000000005191bc	csel	x8, x10, x8, lt
+00000000005191c0	cbnz	x8, 0x519a68
+00000000005191c4	ldp	x9, x8, [x26, #0x20]
+00000000005191c8	sub	x8, x8, x9
+00000000005191cc	cmp	x8, #0x4
+00000000005191d0	b.ne	0x519a68
+00000000005191d4	ldp	x9, x8, [x26, #0x38]
+00000000005191d8	sub	x8, x8, x9
+00000000005191dc	cmp	x8, #0x4
+00000000005191e0	b.ne	0x519a68
+00000000005191e4	ldp	x9, x8, [x26, #0xa8]
+00000000005191e8	sub	x8, x8, x9
+00000000005191ec	cmp	x8, #0x20
+00000000005191f0	b.ne	0x519a68
+00000000005191f4	add	x22, x26, #0x68
+00000000005191f8	adrp	x1, 1021 ; 0x916000
+00000000005191fc	add	x1, x1, #0x415 ; literal pool for: "H"
+0000000000519200	mov	x0, x22
+0000000000519204	bl	__ZNSt3__1eqB8ue170006IcNS_11char_traitsIcEENS_9allocatorIcEEEEbRKNS_12basic_stringIT_T0_T1_EEPKS6_
+0000000000519208	tbnz	w0, #0x0, 0x519220
+000000000051920c	adrp	x1, 1031 ; 0x920000
+0000000000519210	add	x1, x1, #0x536 ; literal pool for: "OH"
+0000000000519214	mov	x0, x22
+0000000000519218	bl	__ZNSt3__1eqB8ue170006IcNS_11char_traitsIcEENS_9allocatorIcEEEEbRKNS_12basic_stringIT_T0_T1_EEPKS6_
+000000000051921c	cbz	w0, 0x519a68
+0000000000519220	ldr	x8, [x26, #0x20]
+0000000000519224	ldr	w8, [x8]
+0000000000519228	cmp	w8, #0x1
+000000000051922c	b.lt	0x519240
+0000000000519230	ldr	x9, [x25, #0xa0]
+0000000000519234	ldr	x10, [x9, #0x88]
+0000000000519238	cmp	x10, x8
+000000000051923c	b.hs	0x5199ac
+0000000000519240	adrp	x19, 1239 ; 0x9f0000
+0000000000519244	add	x19, x19, #0x898
+0000000000519248	b	0x5199bc
+000000000051924c	ldr	x9, [x26, #0x178]
+0000000000519250	cmp	x9, #0x4
+0000000000519254	b.ne	0x5192e4
+0000000000519258	ldr	x9, [x22]
+000000000051925c	ldr	w9, [x9]
+0000000000519260	cmp	w9, w19
+0000000000519264	b.ne	0x5192c0
+0000000000519268	ldp	x9, x10, [x26, #0x20]
+000000000051926c	sub	x10, x10, x9
+0000000000519270	cmp	x10, #0x4
+0000000000519274	b.ne	0x5192c0
+0000000000519278	ldr	w8, [x9]
+000000000051927c	cmp	w8, #0x1
+0000000000519280	b.lt	0x519294
+0000000000519284	ldr	x9, [x25, #0xa0]
+0000000000519288	ldr	x10, [x9, #0x88]
+000000000051928c	cmp	x10, x8
+0000000000519290	b.hs	0x5192a0
+0000000000519294	adrp	x1, 1239 ; 0x9f0000
+0000000000519298	add	x1, x1, #0x898
+000000000051929c	b	0x5192b0
+00000000005192a0	sub	w8, w8, #0x1
+00000000005192a4	ldr	x9, [x9, #0x98]
+00000000005192a8	mov	w10, #0x128
+00000000005192ac	umaddl	x1, w8, w10, x9
+00000000005192b0	mov	x0, x25
+00000000005192b4	bl	__ZN17MoleculeGenerator23AtomIsHydrogenCrosslinkERK14MDLConnTabAtom
+00000000005192b8	tbnz	w0, #0x0, 0x51a540
+00000000005192bc	ldrb	w8, [x26, #0x187]
+00000000005192c0	tbnz	w8, #0x7, 0x5192e4
+00000000005192c4	cmp	w8, #0x2
+00000000005192c8	b.eq	0x51935c
+00000000005192cc	cmp	w8, #0x3
+00000000005192d0	b.eq	0x5192fc
+00000000005192d4	mov	x9, x22
+00000000005192d8	cmp	w8, #0x4
+00000000005192dc	b.eq	0x5193fc
+00000000005192e0	b	0x51a540
+00000000005192e4	ldr	x8, [x26, #0x178]
+00000000005192e8	cmp	x8, #0x2
+00000000005192ec	b.ne	0x51937c
+00000000005192f0	ldr	x9, [x22]
+00000000005192f4	mov	w8, #0x1
+00000000005192f8	b	0x519364
+00000000005192fc	ldrh	w8, [x22]
+0000000000519300	mov	w9, #0x4164
+0000000000519304	eor	w9, w8, w9
+0000000000519308	ldrb	w10, [x22, #0x2]
+000000000051930c	mov	w8, #0x41
+0000000000519310	eor	w10, w10, w8
+0000000000519314	orr	w9, w9, w10
+0000000000519318	cbz	w9, 0x519408
+000000000051931c	ldrh	w9, [x22]
+0000000000519320	mov	w10, #0x4e44
+0000000000519324	eor	w9, w9, w10
+0000000000519328	ldrb	w10, [x22, #0x2]
+000000000051932c	eor	w8, w10, w8
+0000000000519330	orr	w8, w9, w8
+0000000000519334	cbz	w8, 0x519408
+0000000000519338	ldrh	w8, [x22]
+000000000051933c	mov	w9, #0x4e52
+0000000000519340	eor	w8, w8, w9
+0000000000519344	ldrb	w9, [x22, #0x2]
+0000000000519348	mov	w10, #0x41
+000000000051934c	eor	w9, w9, w10
+0000000000519350	orr	w8, w8, w9
+0000000000519354	cbnz	w8, 0x51a540
+0000000000519358	b	0x519408
+000000000051935c	mov	w8, #0x0
+0000000000519360	mov	x9, x22
+0000000000519364	ldrh	w9, [x9]
+0000000000519368	mov	w10, #0x4141
+000000000051936c	cmp	w9, w10
+0000000000519370	b.eq	0x519408
+0000000000519374	cbz	w8, 0x51a540
+0000000000519378	ldr	x8, [x26, #0x178]
+000000000051937c	cmp	x8, #0x3
+0000000000519380	b.ne	0x5193f0
+0000000000519384	ldr	x9, [x22]
+0000000000519388	ldrh	w8, [x9]
+000000000051938c	mov	w10, #0x4164
+0000000000519390	eor	w8, w8, w10
+0000000000519394	ldrb	w10, [x9, #0x2]
+0000000000519398	mov	w11, #0x41
+000000000051939c	eor	w10, w10, w11
+00000000005193a0	orr	w8, w8, w10
+00000000005193a4	cbz	w8, 0x519408
+00000000005193a8	ldr	x8, [x26, #0x178]
+00000000005193ac	cmp	x8, #0x3
+00000000005193b0	b.ne	0x5193f0
+00000000005193b4	ldrh	w10, [x9]
+00000000005193b8	mov	w11, #0x4e44
+00000000005193bc	eor	w11, w10, w11
+00000000005193c0	ldrb	w12, [x9, #0x2]
+00000000005193c4	mov	w10, #0x41
+00000000005193c8	eor	w12, w12, w10
+00000000005193cc	orr	w11, w11, w12
+00000000005193d0	cbz	w11, 0x519408
+00000000005193d4	ldrh	w11, [x9]
+00000000005193d8	mov	w12, #0x4e52
+00000000005193dc	eor	w11, w11, w12
+00000000005193e0	ldrb	w9, [x9, #0x2]
+00000000005193e4	eor	w9, w9, w10
+00000000005193e8	orr	w9, w11, w9
+00000000005193ec	cbz	w9, 0x519408
+00000000005193f0	cmp	x8, #0x4
+00000000005193f4	b.ne	0x51a540
+00000000005193f8	ldr	x9, [x22]
+00000000005193fc	ldr	w8, [x9]
+0000000000519400	cmp	w8, w19
+0000000000519404	b.ne	0x51a540
+0000000000519408	mov	w0, #0x1b8
+000000000051940c	bl	0x889298 ; symbol stub for: __Znwm
+0000000000519410	mov	x20, x0
+0000000000519414	ldr	x8, [x25, #0x18]
+0000000000519418	ldr	w9, [x8]
+000000000051941c	add	w23, w9, #0x1
+0000000000519420	str	w23, [x8]
+0000000000519424	adrp	x1, 1020 ; 0x915000
+0000000000519428	add	x1, x1, #0x2f9 ; literal pool for: ""
+000000000051942c	add	x0, sp, #0x48
+0000000000519430	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+0000000000519434	add	x2, sp, #0x48
+0000000000519438	mov	x0, x20
+000000000051943c	mov	x1, x23
+0000000000519440	bl	__ZN7CDXTextC1EiRKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+0000000000519444	ldrsb	w8, [sp, #0x5f]
+0000000000519448	tbz	w8, #0x1f, 0x519454
+000000000051944c	ldr	x0, [sp, #0x48]
+0000000000519450	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000519454	add	x1, x26, #0x68
+0000000000519458	add	x0, sp, #0x48
+000000000051945c	str	x20, [sp, #0x8]
+0000000000519460	bl	__ZN9CDXStringC1ERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+0000000000519464	add	x1, sp, #0x48
+0000000000519468	mov	x0, x20
+000000000051946c	bl	__ZN7CDXText7SetTextERK9CDXString
+0000000000519470	strb	wzr, [x20, #0x89]
+0000000000519474	ldr	w8, [x20, #0xf0]
+0000000000519478	orr	w8, w8, #0x8000000
+000000000051947c	str	w8, [x20, #0xf0]
+0000000000519480	ldrsb	w9, [x26, #0x187]
+0000000000519484	tbnz	w9, #0x1f, 0x519498
+0000000000519488	mov	x8, x22
+000000000051948c	cmp	w9, #0x4
+0000000000519490	b.eq	0x5194a8
+0000000000519494	b	0x5194b8
+0000000000519498	ldr	x8, [x26, #0x178]
+000000000051949c	cmp	x8, #0x4
+00000000005194a0	b.ne	0x5194b8
+00000000005194a4	ldr	x8, [x22]
+00000000005194a8	ldr	w8, [x8]
+00000000005194ac	cmp	w8, w19
+00000000005194b0	b.ne	0x5194b8
+00000000005194b4	strb	wzr, [x20, #0x64]
+00000000005194b8	mov	w0, #0xa8
+00000000005194bc	bl	0x889298 ; symbol stub for: __Znwm
+00000000005194c0	mov	x23, x0
+; ... (truncated 1159 instructions)
+```
+
+### `MoleculeGenerator::GenerateSGroupNonSuperatomData(MDLConnTabSGroup const&)`
+
+- **符号原名**：`__ZN17MoleculeGenerator30GenerateSGroupNonSuperatomDataERK16MDLConnTabSGroup`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：909 行
+
+```asm
+00000000005182a8	stp	d11, d10, [sp, #-0x80]!
+00000000005182ac	stp	d9, d8, [sp, #0x10]
+00000000005182b0	stp	x28, x27, [sp, #0x20]
+00000000005182b4	stp	x26, x25, [sp, #0x30]
+00000000005182b8	stp	x24, x23, [sp, #0x40]
+00000000005182bc	stp	x22, x21, [sp, #0x50]
+00000000005182c0	stp	x20, x19, [sp, #0x60]
+00000000005182c4	stp	x29, x30, [sp, #0x70]
+00000000005182c8	add	x29, sp, #0x70
+00000000005182cc	sub	sp, sp, #0x200
+00000000005182d0	mov	x21, x1
+00000000005182d4	mov	x20, x0
+00000000005182d8	ldp	x8, x9, [x1, #0x20]
+00000000005182dc	add	x10, x0, #0xd0
+00000000005182e0	cmp	x8, x9
+00000000005182e4	b.eq	0x518c74
+00000000005182e8	ldr	x13, [x10]
+00000000005182ec	cbz	x13, 0x51832c
+00000000005182f0	ldr	w11, [x8]
+00000000005182f4	mov	x12, x10
+00000000005182f8	ldr	w14, [x13, #0x1c]
+00000000005182fc	add	x15, x13, #0x8
+0000000000518300	cmp	w14, w11
+0000000000518304	csel	x14, x15, x13, lt
+0000000000518308	csel	x12, x12, x13, lt
+000000000051830c	ldr	x13, [x14]
+0000000000518310	cbnz	x13, 0x5182f8
+0000000000518314	cmp	x12, x10
+0000000000518318	b.eq	0x51832c
+000000000051831c	ldr	w12, [x12, #0x1c]
+0000000000518320	add	x8, x8, #0x4
+0000000000518324	cmp	w11, w12
+0000000000518328	b.ge	0x5182e0
+000000000051832c	mov	w0, #0x80
+0000000000518330	bl	0x889298 ; symbol stub for: __Znwm
+0000000000518334	mov	x28, x0
+0000000000518338	ldr	x8, [x20, #0x18]
+000000000051833c	ldr	w9, [x8]
+0000000000518340	add	w1, w9, #0x1
+0000000000518344	str	w1, [x8]
+0000000000518348	bl	__ZN17CDXBracketedGroupC1Ei
+000000000051834c	ldr	w12, [x21, #0x80]
+0000000000518350	cbz	w12, 0x518398
+0000000000518354	ldr	w11, [x21, #0x84]
+0000000000518358	cbz	w11, 0x518398
+000000000051835c	ldr	w10, [x21, #0x88]
+0000000000518360	cbz	w10, 0x518398
+0000000000518364	ldp	x8, x9, [x21, #0x90]
+0000000000518368	sub	x9, x9, x8
+000000000051836c	cmp	x9, #0x40
+0000000000518370	b.ne	0x518398
+0000000000518374	ldr	x9, [x20, #0xa0]
+0000000000518378	cmp	w12, #0x1
+000000000051837c	b.lt	0x51838c
+0000000000518380	ldr	x13, [x9, #0x90]
+0000000000518384	cmp	x13, x12
+0000000000518388	b.hs	0x518c9c
+000000000051838c	adrp	x12, 1240 ; 0x9f0000
+0000000000518390	add	x12, x12, #0x9c0
+0000000000518394	b	0x518cac
+0000000000518398	mov	w19, #0x0
+000000000051839c	ldp	x23, x8, [x21, #0x90]
+00000000005183a0	cmp	x23, x8
+00000000005183a4	str	x28, [sp, #0x60]
+00000000005183a8	b.eq	0x518b94
+00000000005183ac	mov	w24, #0x0
+00000000005183b0	mov	w25, #0x0
+00000000005183b4	mov	x27, x23
+00000000005183b8	ldr	x0, [x20, #0x98]
+00000000005183bc	ldp	d0, d1, [x23]
+00000000005183c0	bl	__ZNK11RangeFinderI14MDLConnTabAtomE9TransformEdd
+00000000005183c4	ldr	x0, [x20, #0x98]
+00000000005183c8	ldp	d0, d1, [x23, #0x10]
+00000000005183cc	bl	__ZNK11RangeFinderI14MDLConnTabAtomE9TransformEdd
+00000000005183d0	add	x23, x23, #0x20
+00000000005183d4	lsr	x8, x0, #32
+00000000005183d8	ldr	x13, [x21, #0x90]
+00000000005183dc	cmp	w24, w0
+00000000005183e0	ccmp	w25, w8, #0x0, eq
+00000000005183e4	csel	x9, x27, x23, ge
+00000000005183e8	csel	w10, w25, w8, ge
+00000000005183ec	csel	w11, w24, w0, ge
+00000000005183f0	cmp	x27, x13
+00000000005183f4	ccmp	w24, w0, #0x8, ne
+00000000005183f8	csel	x27, x23, x9, lt
+00000000005183fc	csel	w25, w8, w10, lt
+0000000000518400	csel	w24, w0, w11, lt
+0000000000518404	ldr	x8, [x21, #0x98]
+0000000000518408	cmp	x23, x8
+000000000051840c	b.ne	0x5183b8
+0000000000518410	mov	x12, x13
+0000000000518414	mov	x8, x13
+0000000000518418	cmp	x23, x12
+000000000051841c	b.eq	0x518b94
+0000000000518420	cmp	w19, #0x0
+0000000000518424	mov	w8, #0x1
+0000000000518428	cinc	w8, w8, ne
+000000000051842c	str	w8, [sp, #0x34]
+0000000000518430	add	x10, x21, #0x68
+0000000000518434	add	x8, sp, #0xc0
+0000000000518438	add	x9, x8, #0x8
+000000000051843c	stp	x9, x10, [sp, #0x38]
+0000000000518440	adrp	x9, 1216 ; 0x9d8000
+0000000000518444	add	x9, x9, #0x6c8
+0000000000518448	ldr	x10, [x9]
+000000000051844c	ldr	x9, [x9, #0x18]
+0000000000518450	stp	x9, x10, [sp, #0x20]
+0000000000518454	add	x8, x8, #0x70
+0000000000518458	str	x8, [sp, #0x18]
+000000000051845c	add	x8, x28, #0x68
+0000000000518460	str	x8, [sp, #0x8]
+0000000000518464	add	x8, x20, #0xb0
+0000000000518468	str	x8, [sp, #0x48]
+000000000051846c	adrp	x8, 1216 ; 0x9d8000
+0000000000518470	add	x8, x8, #0x750
+0000000000518474	add	x8, x8, #0x10
+0000000000518478	str	x8, [sp, #0x10]
+000000000051847c	adrp	x22, 1240 ; 0x9f0000
+0000000000518480	add	x22, x22, #0x898
+0000000000518484	ldp	d8, d9, [x12]
+0000000000518488	ldr	x0, [x20, #0x98]
+000000000051848c	fmov	d0, d8
+0000000000518490	fmov	d1, d9
+0000000000518494	mov	x19, x12
+0000000000518498	bl	__ZNK11RangeFinderI14MDLConnTabAtomE9TransformEdd
+000000000051849c	mov	x24, x0
+00000000005184a0	ldp	d10, d11, [x19, #0x10]
+00000000005184a4	mov	x25, x19
+00000000005184a8	ldr	x0, [x20, #0x98]
+00000000005184ac	fmov	d0, d10
+00000000005184b0	fmov	d1, d11
+00000000005184b4	bl	__ZNK11RangeFinderI14MDLConnTabAtomE9TransformEdd
+00000000005184b8	mov	x23, x0
+00000000005184bc	mov	w0, #0x1c0
+00000000005184c0	bl	0x889298 ; symbol stub for: __Znwm
+00000000005184c4	mov	x19, x0
+00000000005184c8	ldr	x8, [x20, #0x18]
+00000000005184cc	ldr	w9, [x8]
+00000000005184d0	add	w1, w9, #0x1
+00000000005184d4	str	w1, [x8]
+00000000005184d8	bl	__ZN10CDXGraphicC1Ei
+00000000005184dc	add	x25, x25, #0x20
+00000000005184e0	fmov	d0, x24
+00000000005184e4	mov.d	v0[1], x23
+00000000005184e8	ushr.2d	v1, v0, #0x20
+00000000005184ec	shl.2d	v0, v0, #0x20
+00000000005184f0	orr.16b	v0, v0, v1
+00000000005184f4	ldr	w8, [x19, #0xf0]
+00000000005184f8	orr	w8, w8, #0x4
+00000000005184fc	str	w8, [x19, #0xf0]
+0000000000518500	stur	q0, [x19, #0x48]
+0000000000518504	mov	w8, #0x6
+0000000000518508	str	w8, [x19, #0x138]
+000000000051850c	ldr	w8, [x21, #0x168]
+0000000000518510	cmp	w8, #0x1
+0000000000518514	mov	w8, #0x3
+0000000000518518	mov	w9, #0x5
+000000000051851c	csel	w8, w9, w8, eq
+0000000000518520	stp	x25, x19, [sp, #0x50]
+0000000000518524	str	w8, [x19, #0x140]
+0000000000518528	cmp	x25, x27
+000000000051852c	b.ne	0x51884c
+0000000000518530	ldr	w8, [x21, #0x8]
+0000000000518534	sub	w9, w8, #0x1
+0000000000518538	cmp	w9, #0xd
+000000000051853c	b.hi	0x5185cc
+0000000000518540	mov	w8, #0x10
+0000000000518544	adrp	x12, 1103 ; 0x967000
+0000000000518548	add	x12, x12, #0xe62
+000000000051854c	adr	x10, #16
+0000000000518550	ldrb	w11, [x12, x9]
+0000000000518554	add	x10, x10, x11, lsl #2
+0000000000518558	br	x10
+000000000051855c	mov	w8, #0x3
+0000000000518560	b	0x5185c4
+0000000000518564	mov	w8, #0xf
+0000000000518568	b	0x5185c4
+000000000051856c	ldr	w8, [x21, #0xc]
+0000000000518570	cmp	w8, #0x4
+0000000000518574	b.hs	0x5185cc
+0000000000518578	add	w8, w8, #0x6
+000000000051857c	b	0x5185c4
+0000000000518580	mov	w8, #0x11
+0000000000518584	b	0x5185c4
+0000000000518588	mov	w8, #0xa
+000000000051858c	b	0x5185c4
+0000000000518590	mov	w8, #0x12
+0000000000518594	b	0x5185c4
+0000000000518598	mov	w8, #0x5
+000000000051859c	b	0x5185c4
+00000000005185a0	mov	w8, #0x4
+00000000005185a4	b	0x5185c4
+00000000005185a8	mov	w8, #0xc
+00000000005185ac	b	0x5185c4
+00000000005185b0	mov	w8, #0xb
+00000000005185b4	b	0x5185c4
+00000000005185b8	mov	w8, #0xe
+00000000005185bc	b	0x5185c4
+00000000005185c0	mov	w8, #0xd
+00000000005185c4	ldr	x9, [sp, #0x58]
+00000000005185c8	str	w8, [x9, #0x160]
+00000000005185cc	ldrsw	x8, [x21, #0x14]
+00000000005185d0	cmp	w8, #0x2
+00000000005185d4	b.hi	0x5185ec
+00000000005185d8	adrp	x9, 1103 ; 0x967000
+00000000005185dc	add	x9, x9, #0xe94
+00000000005185e0	ldr	w8, [x9, x8, lsl #2]
+00000000005185e4	ldr	x9, [sp, #0x58]
+00000000005185e8	str	w8, [x9, #0x164]
+00000000005185ec	ldr	x8, [sp, #0x58]
+00000000005185f0	ldr	w9, [sp, #0x34]
+00000000005185f4	str	w9, [x8, #0x168]
+00000000005185f8	ldrsb	w8, [x21, #0x7f]
+00000000005185fc	tbnz	w8, #0x1f, 0x51861c
+0000000000518600	ldr	x9, [sp, #0x40]
+0000000000518604	ldr	q0, [x9]
+0000000000518608	sub	x8, x29, #0xa0
+000000000051860c	str	q0, [x8]
+0000000000518610	ldr	x8, [x9, #0x10]
+0000000000518614	stur	x8, [x29, #-0x90]
+0000000000518618	b	0x518628
+000000000051861c	ldp	x1, x2, [x21, #0x68]
+0000000000518620	sub	x0, x29, #0xa0
+0000000000518624	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE25__init_copy_ctor_externalEPKcm
+0000000000518628	ldr	w8, [x21, #0x164]
+000000000051862c	cmp	w8, #0x1
+0000000000518630	b.lt	0x5186dc
+0000000000518634	add	x0, sp, #0xc0
+0000000000518638	bl	__ZNSt3__119basic_ostringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEC1B8ue170006Ev
+000000000051863c	mov	w8, #0x63
+0000000000518640	strb	w8, [sp, #0xa8]
+0000000000518644	add	x0, sp, #0xc0
+0000000000518648	add	x1, sp, #0xa8
+000000000051864c	mov	w2, #0x1
+0000000000518650	bl	__ZNSt3__124__put_character_sequenceB8ue170006IcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_m
+0000000000518654	ldr	w1, [x21, #0x164]
+0000000000518658	bl	0x888f80 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEElsEi
+000000000051865c	add	x8, sp, #0xa8
+0000000000518660	ldr	x0, [sp, #0x38]
+0000000000518664	bl	__ZNKSt3__115basic_stringbufIcNS_11char_traitsIcEENS_9allocatorIcEEE3strEv
+0000000000518668	ldursb	w8, [x29, #-0x89]
+000000000051866c	tbz	w8, #0x1f, 0x518678
+0000000000518670	ldur	x0, [x29, #-0xa0]
+0000000000518674	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000518678	ldur	q0, [sp, #0xa8]
+000000000051867c	sub	x8, x29, #0xa0
+0000000000518680	str	q0, [x8]
+0000000000518684	ldr	x8, [sp, #0xb8]
+0000000000518688	stur	x8, [x29, #-0x90]
+000000000051868c	ldp	x10, x8, [sp, #0x20]
+; ... (truncated 659 instructions)
+```
+
+### `MoleculeGenerator::GenerateSGroupData(MDLConnTabSGroup const&)`
+
+- **符号原名**：`__ZN17MoleculeGenerator18GenerateSGroupDataERK16MDLConnTabSGroup`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：884 行
+
+```asm
+000000000051d280	stp	x28, x27, [sp, #-0x60]!
+000000000051d284	stp	x26, x25, [sp, #0x10]
+000000000051d288	stp	x24, x23, [sp, #0x20]
+000000000051d28c	stp	x22, x21, [sp, #0x30]
+000000000051d290	stp	x20, x19, [sp, #0x40]
+000000000051d294	stp	x29, x30, [sp, #0x50]
+000000000051d298	add	x29, sp, #0x50
+000000000051d29c	sub	sp, sp, #0x1c0
+000000000051d2a0	mov	x20, x1
+000000000051d2a4	mov	x19, x0
+000000000051d2a8	adrp	x8, 1159 ; 0x9a4000
+000000000051d2ac	ldr	x8, [x8, #0xc18] ; literal pool symbol address: ___stack_chk_guard
+000000000051d2b0	ldr	x8, [x8]
+000000000051d2b4	stur	x8, [x29, #-0x68]
+000000000051d2b8	add	x23, x1, #0xc0
+000000000051d2bc	ldrsb	w9, [x1, #0xd7]
+000000000051d2c0	and	w8, w9, #0xff
+000000000051d2c4	tbnz	w9, #0x1f, 0x51d2e0
+000000000051d2c8	cmp	w8, #0xa
+000000000051d2cc	b.eq	0x51d398
+000000000051d2d0	mov	x9, x23
+000000000051d2d4	cmp	w8, #0x1b
+000000000051d2d8	b.eq	0x51d328
+000000000051d2dc	b	0x51d3c4
+000000000051d2e0	ldr	x9, [x20, #0xc8]
+000000000051d2e4	cmp	x9, #0xa
+000000000051d2e8	b.ne	0x51d31c
+000000000051d2ec	ldr	x10, [x23]
+000000000051d2f0	ldr	x11, [x10]
+000000000051d2f4	mov	x12, #0x4d53
+000000000051d2f8	movk	x12, #0x584d, lsl #16
+000000000051d2fc	movk	x12, #0x633a, lsl #32
+000000000051d300	movk	x12, #0x616c, lsl #48
+000000000051d304	eor	x11, x11, x12
+000000000051d308	ldrh	w10, [x10, #0x8]
+000000000051d30c	mov	w12, #0x7373
+000000000051d310	eor	x10, x10, x12
+000000000051d314	orr	x10, x11, x10
+000000000051d318	cbz	x10, 0x51dda4
+000000000051d31c	cmp	x9, #0x1b
+000000000051d320	b.ne	0x51d3c4
+000000000051d324	ldr	x9, [x23]
+000000000051d328	mov	x10, #0x4d53
+000000000051d32c	movk	x10, #0x584d, lsl #16
+000000000051d330	movk	x10, #0x733a, lsl #32
+000000000051d334	movk	x10, #0x7165, lsl #48
+000000000051d338	ldp	x11, x12, [x9]
+000000000051d33c	eor	x10, x11, x10
+000000000051d340	mov	x11, #0x6575
+000000000051d344	movk	x11, #0x636e, lsl #16
+000000000051d348	movk	x11, #0x2065, lsl #32
+000000000051d34c	movk	x11, #0x6f70, lsl #48
+000000000051d350	eor	x11, x12, x11
+000000000051d354	ldr	x12, [x9, #0x10]
+000000000051d358	mov	x13, #0x6973
+000000000051d35c	movk	x13, #0x6974, lsl #16
+000000000051d360	movk	x13, #0x6e6f, lsl #32
+000000000051d364	movk	x13, #0x6420, lsl #48
+000000000051d368	eor	x12, x12, x13
+000000000051d36c	ldur	x9, [x9, #0x13]
+000000000051d370	mov	x13, #0x6f69
+000000000051d374	movk	x13, #0x206e, lsl #16
+000000000051d378	movk	x13, #0x6164, lsl #32
+000000000051d37c	movk	x13, #0x6174, lsl #48
+000000000051d380	eor	x9, x9, x13
+000000000051d384	orr	x10, x10, x11
+000000000051d388	orr	x9, x12, x9
+000000000051d38c	orr	x9, x10, x9
+000000000051d390	cbnz	x9, 0x51d3c4
+000000000051d394	b	0x51dda4
+000000000051d398	ldr	x9, [x23]
+000000000051d39c	mov	x10, #0x4d53
+000000000051d3a0	movk	x10, #0x584d, lsl #16
+000000000051d3a4	movk	x10, #0x633a, lsl #32
+000000000051d3a8	movk	x10, #0x616c, lsl #48
+000000000051d3ac	eor	x9, x9, x10
+000000000051d3b0	ldrh	w10, [x23, #0x8]
+000000000051d3b4	mov	w11, #0x7373
+000000000051d3b8	eor	x10, x10, x11
+000000000051d3bc	orr	x9, x9, x10
+000000000051d3c0	cbz	x9, 0x51dda4
+000000000051d3c4	sxtb	w8, w8
+000000000051d3c8	ldr	x9, [x23]
+000000000051d3cc	cmp	w8, #0x0
+000000000051d3d0	csel	x0, x9, x23, lt
+000000000051d3d4	adrp	x1, 1040 ; 0x92d000
+000000000051d3d8	add	x1, x1, #0xd71 ; literal pool for: "SMMX:"
+000000000051d3dc	mov	w2, #0x1
+000000000051d3e0	bl	__ZN2cs14str_startsWithEPKcS1_NS_11csMatchCaseE
+000000000051d3e4	mov	x22, x0
+000000000051d3e8	mov	w0, #0x1b8
+000000000051d3ec	bl	0x889298 ; symbol stub for: __Znwm
+000000000051d3f0	mov	x21, x0
+000000000051d3f4	ldr	x8, [x19, #0x18]
+000000000051d3f8	ldr	w9, [x8]
+000000000051d3fc	add	w24, w9, #0x1
+000000000051d400	str	w24, [x8]
+000000000051d404	adrp	x1, 1016 ; 0x915000
+000000000051d408	add	x1, x1, #0x2f9 ; literal pool for: ""
+000000000051d40c	add	x0, sp, #0x10
+000000000051d410	str	x21, [sp, #0x8]
+000000000051d414	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+000000000051d418	add	x2, sp, #0x10
+000000000051d41c	mov	x0, x21
+000000000051d420	mov	x1, x24
+000000000051d424	bl	__ZN7CDXTextC1EiRKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+000000000051d428	ldrsb	w8, [sp, #0x27]
+000000000051d42c	tbz	w8, #0x1f, 0x51d438
+000000000051d430	ldr	x0, [sp, #0x10]
+000000000051d434	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051d438	strb	wzr, [x21, #0x89]
+000000000051d43c	ldr	w8, [x21, #0xf0]
+000000000051d440	orr	w8, w8, #0x8000000
+000000000051d444	str	w8, [x21, #0xf0]
+000000000051d448	ldrsb	w8, [x20, #0x127]
+000000000051d44c	tbnz	w8, #0x1f, 0x51d468
+000000000051d450	add	x8, x20, #0x110
+000000000051d454	ldr	q0, [x8]
+000000000051d458	stur	q0, [x29, #-0xb0]
+000000000051d45c	ldr	x8, [x8, #0x10]
+000000000051d460	stur	x8, [x29, #-0xa0]
+000000000051d464	b	0x51d474
+000000000051d468	ldp	x1, x2, [x20, #0x110]
+000000000051d46c	sub	x0, x29, #0xb0
+000000000051d470	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE25__init_copy_ctor_externalEPKcm
+000000000051d474	ldr	w27, [x20, #0x140]
+000000000051d478	stp	xzr, xzr, [x29, #-0xd0]
+000000000051d47c	stur	xzr, [x29, #-0xc0]
+000000000051d480	ldr	x24, [x20, #0x148]
+000000000051d484	ldr	x8, [x20, #0x150]
+000000000051d488	cmp	x24, x8
+000000000051d48c	b.eq	0x51d4b8
+000000000051d490	ldrb	w8, [x24, #0x17]
+000000000051d494	sxtb	w9, w8
+000000000051d498	ldp	x10, x11, [x24]
+000000000051d49c	cmp	w9, #0x0
+000000000051d4a0	csel	x1, x10, x24, lt
+000000000051d4a4	csel	x2, x11, x8, lt
+000000000051d4a8	sub	x0, x29, #0xd0
+000000000051d4ac	bl	0x888ce0 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKcm
+000000000051d4b0	add	x24, x24, #0x18
+000000000051d4b4	b	0x51d484
+000000000051d4b8	ldursb	w8, [x29, #-0x99]
+000000000051d4bc	tbnz	w8, #0x1f, 0x51d4d0
+000000000051d4c0	cmp	w8, #0x4
+000000000051d4c4	b.ne	0x51d4f4
+000000000051d4c8	sub	x8, x29, #0xb0
+000000000051d4cc	b	0x51d4e0
+000000000051d4d0	ldur	x8, [x29, #-0xa8]
+000000000051d4d4	cmp	x8, #0x4
+000000000051d4d8	b.ne	0x51d4f4
+000000000051d4dc	ldur	x8, [x29, #-0xb0]
+000000000051d4e0	ldr	w8, [x8]
+000000000051d4e4	mov	w9, #0x696c
+000000000051d4e8	movk	w9, #0x656b, lsl #16
+000000000051d4ec	cmp	w8, w9
+000000000051d4f0	b.eq	0x51dc1c
+000000000051d4f4	ldr	w1, [x20, #0x13c]
+000000000051d4f8	cmp	w1, #0x1
+000000000051d4fc	b.lt	0x51d528
+000000000051d500	ldurb	w8, [x29, #-0xb9]
+000000000051d504	sxtb	w9, w8
+000000000051d508	ldur	x10, [x29, #-0xc8]
+000000000051d50c	cmp	w9, #0x0
+000000000051d510	csel	x8, x10, x8, lt
+000000000051d514	cmp	x8, x1
+000000000051d518	b.ls	0x51d528
+000000000051d51c	sub	x0, x29, #0xd0
+000000000051d520	mov	w2, #0x0
+000000000051d524	bl	0x888d4c ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6resizeEmc
+000000000051d528	ldrb	w8, [x20, #0x13a]
+000000000051d52c	cbz	w8, 0x51d570
+000000000051d530	add	x1, x20, #0xe0
+000000000051d534	adrp	x0, 1016 ; 0x915000
+000000000051d538	add	x0, x0, #0x6c1 ; literal pool for: " "
+000000000051d53c	add	x24, sp, #0x10
+000000000051d540	add	x8, sp, #0x10
+000000000051d544	bl	0x8891e4 ; symbol stub for: __ZNSt3__1plIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_12basic_stringIT_T0_T1_EEPKS6_RKS9_
+000000000051d548	ldrb	w8, [sp, #0x27]
+000000000051d54c	sxtb	w9, w8
+000000000051d550	ldp	x10, x11, [sp, #0x10]
+000000000051d554	cmp	w9, #0x0
+000000000051d558	csel	x1, x10, x24, lt
+000000000051d55c	csel	x2, x11, x8, lt
+000000000051d560	sub	x0, x29, #0xd0
+000000000051d564	bl	0x888ce0 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKcm
+000000000051d568	ldrsb	w8, [sp, #0x27]
+000000000051d56c	tbnz	w8, #0x1f, 0x51d754
+000000000051d570	tbnz	w22, #0x0, 0x51d760
+000000000051d574	ldurb	w8, [x29, #-0xb9]
+000000000051d578	sxtb	w9, w8
+000000000051d57c	ldur	x10, [x29, #-0xc8]
+000000000051d580	cmp	w9, #0x0
+000000000051d584	csel	x8, x10, x8, lt
+000000000051d588	cbz	x8, 0x51d760
+000000000051d58c	sub	x26, x29, #0x90
+000000000051d590	sub	x8, x29, #0xd0
+000000000051d594	orr	x28, x8, #0x8
+000000000051d598	ldrb	w8, [x20, #0x127]
+000000000051d59c	sxtb	w9, w8
+000000000051d5a0	ldr	x10, [x20, #0x118]
+000000000051d5a4	cmp	w9, #0x0
+000000000051d5a8	csel	x8, x10, x8, lt
+000000000051d5ac	cbz	x8, 0x51d68c
+000000000051d5b0	ldurb	w8, [x29, #-0x99]
+000000000051d5b4	sxtb	w9, w8
+000000000051d5b8	ldur	x10, [x29, #-0xa8]
+000000000051d5bc	cmp	w9, #0x0
+000000000051d5c0	csel	x24, x10, x8, lt
+000000000051d5c4	add	x1, x24, #0x1
+000000000051d5c8	add	x25, sp, #0x10
+000000000051d5cc	add	x0, sp, #0x10
+000000000051d5d0	sub	x2, x29, #0x78
+000000000051d5d4	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ENS_24__uninitialized_size_tagEmRKS4_
+000000000051d5d8	ldrsb	w8, [sp, #0x27]
+000000000051d5dc	ldr	x9, [sp, #0x10]
+000000000051d5e0	cmp	w8, #0x0
+000000000051d5e4	csel	x25, x9, x25, lt
+000000000051d5e8	cbz	x24, 0x51d60c
+000000000051d5ec	ldursb	w8, [x29, #-0x99]
+000000000051d5f0	ldur	x9, [x29, #-0xb0]
+000000000051d5f4	cmp	w8, #0x0
+000000000051d5f8	sub	x8, x29, #0xb0
+000000000051d5fc	csel	x1, x9, x8, lt
+000000000051d600	mov	x0, x25
+000000000051d604	mov	x2, x24
+000000000051d608	bl	0x889694 ; symbol stub for: _memmove
+000000000051d60c	mov	w8, #0x20
+000000000051d610	strh	w8, [x25, x24]
+000000000051d614	ldurb	w8, [x29, #-0xb9]
+000000000051d618	sxtb	w9, w8
+000000000051d61c	ldp	x10, x11, [x29, #-0xd0]
+000000000051d620	cmp	w9, #0x0
+000000000051d624	sub	x9, x29, #0xd0
+000000000051d628	csel	x1, x10, x9, lt
+000000000051d62c	csel	x2, x11, x8, lt
+000000000051d630	add	x0, sp, #0x10
+000000000051d634	bl	0x888ce0 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKcm
+000000000051d638	ldp	x24, x8, [x0]
+000000000051d63c	stur	x8, [x29, #-0x90]
+000000000051d640	ldur	x8, [x0, #0xf]
+000000000051d644	stur	x8, [x26, #0x7]
+000000000051d648	ldrb	w25, [x0, #0x17]
+000000000051d64c	stp	xzr, xzr, [x0, #0x8]
+000000000051d650	str	xzr, [x0]
+000000000051d654	ldursb	w8, [x29, #-0xb9]
+000000000051d658	tbz	w8, #0x1f, 0x51d664
+000000000051d65c	ldur	x0, [x29, #-0xd0]
+000000000051d660	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051d664	stur	x24, [x29, #-0xd0]
+; ... (truncated 634 instructions)
+```
+
+### `MoleculeGenerator::InterpretEnhancedStereochemistryForFragment(unsigned long)`
+
+- **符号原名**：`__ZN17MoleculeGenerator43InterpretEnhancedStereochemistryForFragmentEm`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：814 行
+
+```asm
+000000000051ee6c	sub	sp, sp, #0x140
+000000000051ee70	stp	x28, x27, [sp, #0xe0]
+000000000051ee74	stp	x26, x25, [sp, #0xf0]
+000000000051ee78	stp	x24, x23, [sp, #0x100]
+000000000051ee7c	stp	x22, x21, [sp, #0x110]
+000000000051ee80	stp	x20, x19, [sp, #0x120]
+000000000051ee84	stp	x29, x30, [sp, #0x130]
+000000000051ee88	add	x29, sp, #0x130
+000000000051ee8c	mov	x20, x0
+000000000051ee90	stp	xzr, x1, [x29, #-0x70]
+000000000051ee94	sub	x8, x29, #0x80
+000000000051ee98	add	x8, x8, #0x8
+000000000051ee9c	stp	x8, xzr, [x29, #-0x80]
+000000000051eea0	add	x8, sp, #0x98
+000000000051eea4	add	x8, x8, #0x8
+000000000051eea8	stp	xzr, xzr, [sp, #0xa0]
+000000000051eeac	stp	xzr, x8, [sp, #0x90]
+000000000051eeb0	str	wzr, [x0, #0x148]
+000000000051eeb4	add	x8, sp, #0x80
+000000000051eeb8	add	x8, x8, #0x8
+000000000051eebc	stp	x8, xzr, [sp, #0x80]
+000000000051eec0	str	x8, [sp, #0x20]
+000000000051eec4	add	x19, x0, #0x150
+000000000051eec8	sub	x8, x29, #0x68
+000000000051eecc	str	x8, [sp, #0x68]
+000000000051eed0	adrp	x2, 1158 ; 0x9a4000
+000000000051eed4	ldr	x2, [x2, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+000000000051eed8	sub	x1, x29, #0x68
+000000000051eedc	add	x3, sp, #0x68
+000000000051eee0	add	x4, sp, #0x50
+000000000051eee4	mov	x0, x19
+000000000051eee8	bl	__ZNSt3__16__treeINS_12__value_typeIm14MolReadESCTypeEENS_19__map_value_compareImS3_NS_4lessImEELb1EEENS_9allocatorIS3_EEE25__emplace_unique_key_argsImJRKNS_21piecewise_construct_tENS_5tupleIJRKmEEENSF_IJEEEEEENS_4pairINS_15__tree_iteratorIS3_PNS_11__tree_nodeIS3_PvEElEEbEERKT_DpOT0_
+000000000051eeec	str	wzr, [x0, #0x28]
+000000000051eef0	stp	xzr, xzr, [sp, #0x68]
+000000000051eef4	str	xzr, [sp, #0x78]
+000000000051eef8	ldr	x0, [x20, #0xa0]
+000000000051eefc	bl	__ZNK10MDLConnTab10GetVersionEv
+000000000051ef00	cmp	w0, #0x2
+000000000051ef04	b.ne	0x51fa08
+000000000051ef08	ldr	x0, [x20, #0xa0]
+000000000051ef0c	ldur	x8, [x29, #-0x68]
+000000000051ef10	ldp	x9, x10, [x0, #0x1e0]
+000000000051ef14	sub	x10, x10, x9
+000000000051ef18	asr	x10, x10, #3
+000000000051ef1c	mov	x11, #-0x5555555555555556
+000000000051ef20	movk	x11, #0xaaab
+000000000051ef24	mul	x10, x10, x11
+000000000051ef28	cmp	x10, x8
+000000000051ef2c	b.ls	0x51ef48
+000000000051ef30	mov	w10, #0x18
+000000000051ef34	madd	x1, x8, x10, x9
+000000000051ef38	add	x0, sp, #0x50
+000000000051ef3c	bl	__ZNSt3__13setIiNS_4lessIiEENS_9allocatorIiEEEC2B8ue170006ERKS5_
+000000000051ef40	ldr	x0, [x20, #0xa0]
+000000000051ef44	b	0x51ef58
+000000000051ef48	add	x8, sp, #0x50
+000000000051ef4c	stp	xzr, xzr, [sp, #0x58]
+000000000051ef50	add	x8, x8, #0x8
+000000000051ef54	str	x8, [sp, #0x50]
+000000000051ef58	bl	__ZNK10MDLConnTab16IgnoreChiralFlagEv
+000000000051ef5c	str	x19, [sp]
+000000000051ef60	cbz	w0, 0x51f218
+000000000051ef64	ldr	x9, [x20, #0xa0]
+000000000051ef68	ldp	x8, x9, [x9, #0x140]
+000000000051ef6c	cmp	x8, x9
+000000000051ef70	b.eq	0x51f218
+000000000051ef74	mov	x19, #0x444d
+000000000051ef78	movk	x19, #0x564c, lsl #16
+000000000051ef7c	movk	x19, #0x3033, lsl #32
+000000000051ef80	movk	x19, #0x542f, lsl #48
+000000000051ef84	mov	x23, #0x2f30
+000000000051ef88	movk	x23, #0x4154, lsl #16
+000000000051ef8c	movk	x23, #0x4147, lsl #32
+000000000051ef90	movk	x23, #0x5342, lsl #48
+000000000051ef94	mov	x24, #0x2f30
+000000000051ef98	movk	x24, #0x4154, lsl #16
+000000000051ef9c	movk	x24, #0x5247, lsl #32
+000000000051efa0	movk	x24, #0x4c45, lsl #48
+000000000051efa4	mov	x25, #0x2f30
+000000000051efa8	movk	x25, #0x4154, lsl #16
+000000000051efac	movk	x25, #0x5247, lsl #32
+000000000051efb0	movk	x25, #0x4341, lsl #48
+000000000051efb4	add	x21, x8, #0x18
+000000000051efb8	add	x0, sp, #0x50
+000000000051efbc	mov	x1, x21
+000000000051efc0	bl	__ZN12_GLOBAL__N_18OverlapsERKNSt3__13setIiNS0_4lessIiEENS0_9allocatorIiEEEES8_
+000000000051efc4	cbz	w0, 0x51f128
+000000000051efc8	sub	x22, x21, #0x18
+000000000051efcc	add	x0, sp, #0x38
+000000000051efd0	add	x4, sp, #0x30
+000000000051efd4	mov	x1, x22
+000000000051efd8	mov	x2, #0x0
+000000000051efdc	mov	w3, #0xd
+000000000051efe0	bl	0x888da0 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2ERKS5_mmRKS4_
+000000000051efe4	ldrsb	w8, [sp, #0x4f]
+000000000051efe8	tbnz	w8, #0x1f, 0x51f010
+000000000051efec	cmp	w8, #0xd
+000000000051eff0	b.ne	0x51f040
+000000000051eff4	ldr	x8, [sp, #0x38]
+000000000051eff8	eor	x8, x8, x19
+000000000051effc	ldur	x9, [sp, #0x3d]
+000000000051f000	eor	x9, x9, x25
+000000000051f004	orr	x8, x8, x9
+000000000051f008	cbnz	x8, 0x51f040
+000000000051f00c	b	0x51f144
+000000000051f010	ldp	x0, x8, [sp, #0x38]
+000000000051f014	cmp	x8, #0xd
+000000000051f018	b.ne	0x51f03c
+000000000051f01c	ldr	x8, [x0]
+000000000051f020	eor	x8, x8, x19
+000000000051f024	ldur	x9, [x0, #0x5]
+000000000051f028	eor	x9, x9, x25
+000000000051f02c	orr	x26, x8, x9
+000000000051f030	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051f034	cbnz	x26, 0x51f040
+000000000051f038	b	0x51f144
+000000000051f03c	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051f040	add	x0, sp, #0x38
+000000000051f044	add	x4, sp, #0x30
+000000000051f048	mov	x1, x22
+000000000051f04c	mov	x2, #0x0
+000000000051f050	mov	w3, #0xd
+000000000051f054	bl	0x888da0 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2ERKS5_mmRKS4_
+000000000051f058	ldrsb	w8, [sp, #0x4f]
+000000000051f05c	tbnz	w8, #0x1f, 0x51f084
+000000000051f060	cmp	w8, #0xd
+000000000051f064	b.ne	0x51f0b4
+000000000051f068	ldr	x8, [sp, #0x38]
+000000000051f06c	eor	x8, x8, x19
+000000000051f070	ldur	x9, [sp, #0x3d]
+000000000051f074	eor	x9, x9, x24
+000000000051f078	orr	x8, x8, x9
+000000000051f07c	cbnz	x8, 0x51f0b4
+000000000051f080	b	0x51f170
+000000000051f084	ldp	x0, x8, [sp, #0x38]
+000000000051f088	cmp	x8, #0xd
+000000000051f08c	b.ne	0x51f0b0
+000000000051f090	ldr	x8, [x0]
+000000000051f094	eor	x8, x8, x19
+000000000051f098	ldur	x9, [x0, #0x5]
+000000000051f09c	eor	x9, x9, x24
+000000000051f0a0	orr	x26, x8, x9
+000000000051f0a4	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051f0a8	cbnz	x26, 0x51f0b4
+000000000051f0ac	b	0x51f170
+000000000051f0b0	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051f0b4	add	x0, sp, #0x38
+000000000051f0b8	add	x4, sp, #0x30
+000000000051f0bc	mov	x1, x22
+000000000051f0c0	mov	x2, #0x0
+000000000051f0c4	mov	w3, #0xd
+000000000051f0c8	bl	0x888da0 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2ERKS5_mmRKS4_
+000000000051f0cc	ldrsb	w8, [sp, #0x4f]
+000000000051f0d0	tbnz	w8, #0x1f, 0x51f0f8
+000000000051f0d4	cmp	w8, #0xd
+000000000051f0d8	b.ne	0x51f128
+000000000051f0dc	ldr	x8, [sp, #0x38]
+000000000051f0e0	eor	x8, x8, x19
+000000000051f0e4	ldur	x9, [sp, #0x3d]
+000000000051f0e8	eor	x9, x9, x23
+000000000051f0ec	orr	x8, x8, x9
+000000000051f0f0	cbnz	x8, 0x51f128
+000000000051f0f4	b	0x51f19c
+000000000051f0f8	ldp	x0, x8, [sp, #0x38]
+000000000051f0fc	cmp	x8, #0xd
+000000000051f100	b.ne	0x51f124
+000000000051f104	ldr	x8, [x0]
+000000000051f108	eor	x8, x8, x19
+000000000051f10c	ldur	x9, [x0, #0x5]
+000000000051f110	eor	x9, x9, x23
+000000000051f114	orr	x22, x8, x9
+000000000051f118	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051f11c	cbnz	x22, 0x51f128
+000000000051f120	b	0x51f19c
+000000000051f124	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051f128	ldr	x8, [x20, #0xa0]
+000000000051f12c	ldr	x8, [x8, #0x148]
+000000000051f130	add	x9, x21, #0x90
+000000000051f134	add	x21, x21, #0xa8
+000000000051f138	cmp	x9, x8
+000000000051f13c	b.ne	0x51efb8
+000000000051f140	b	0x51f218
+000000000051f144	sub	x8, x29, #0x68
+000000000051f148	str	x8, [sp, #0x38]
+000000000051f14c	adrp	x2, 1157 ; 0x9a4000
+000000000051f150	ldr	x2, [x2, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+000000000051f154	sub	x1, x29, #0x68
+000000000051f158	add	x3, sp, #0x38
+000000000051f15c	add	x4, sp, #0x30
+000000000051f160	ldr	x0, [sp]
+000000000051f164	bl	__ZNSt3__16__treeINS_12__value_typeIm14MolReadESCTypeEENS_19__map_value_compareImS3_NS_4lessImEELb1EEENS_9allocatorIS3_EEE25__emplace_unique_key_argsImJRKNS_21piecewise_construct_tENS_5tupleIJRKmEEENSF_IJEEEEEENS_4pairINS_15__tree_iteratorIS3_PNS_11__tree_nodeIS3_PvEElEEbEERKT_DpOT0_
+000000000051f168	mov	w8, #0x3
+000000000051f16c	b	0x51f1c4
+000000000051f170	sub	x8, x29, #0x68
+000000000051f174	str	x8, [sp, #0x38]
+000000000051f178	adrp	x2, 1157 ; 0x9a4000
+000000000051f17c	ldr	x2, [x2, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+000000000051f180	sub	x1, x29, #0x68
+000000000051f184	add	x3, sp, #0x38
+000000000051f188	add	x4, sp, #0x30
+000000000051f18c	ldr	x0, [sp]
+000000000051f190	bl	__ZNSt3__16__treeINS_12__value_typeIm14MolReadESCTypeEENS_19__map_value_compareImS3_NS_4lessImEELb1EEENS_9allocatorIS3_EEE25__emplace_unique_key_argsImJRKNS_21piecewise_construct_tENS_5tupleIJRKmEEENSF_IJEEEEEENS_4pairINS_15__tree_iteratorIS3_PNS_11__tree_nodeIS3_PvEElEEbEERKT_DpOT0_
+000000000051f194	mov	w8, #0x4
+000000000051f198	b	0x51f1c4
+000000000051f19c	sub	x8, x29, #0x68
+000000000051f1a0	str	x8, [sp, #0x38]
+000000000051f1a4	adrp	x2, 1157 ; 0x9a4000
+000000000051f1a8	ldr	x2, [x2, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+000000000051f1ac	sub	x1, x29, #0x68
+000000000051f1b0	add	x3, sp, #0x38
+000000000051f1b4	add	x4, sp, #0x30
+000000000051f1b8	ldr	x0, [sp]
+000000000051f1bc	bl	__ZNSt3__16__treeINS_12__value_typeIm14MolReadESCTypeEENS_19__map_value_compareImS3_NS_4lessImEELb1EEENS_9allocatorIS3_EEE25__emplace_unique_key_argsImJRKNS_21piecewise_construct_tENS_5tupleIJRKmEEENSF_IJEEEEEENS_4pairINS_15__tree_iteratorIS3_PNS_11__tree_nodeIS3_PvEElEEbEERKT_DpOT0_
+000000000051f1c0	mov	w8, #0x2
+000000000051f1c4	str	w8, [x0, #0x28]
+000000000051f1c8	ldr	x19, [x21], #0x8
+000000000051f1cc	cmp	x21, x19
+000000000051f1d0	b.eq	0x51f218
+000000000051f1d4	add	x1, x19, #0x1c
+000000000051f1d8	add	x0, sp, #0x50
+000000000051f1dc	bl	__ZNSt3__16__treeIiNS_4lessIiEENS_9allocatorIiEEE14__erase_uniqueIiEEmRKT_
+000000000051f1e0	ldr	x9, [x19, #0x8]
+000000000051f1e4	cbz	x9, 0x51f1f8
+000000000051f1e8	mov	x8, x9
+000000000051f1ec	ldr	x9, [x9]
+000000000051f1f0	cbnz	x9, 0x51f1e8
+000000000051f1f4	b	0x51f20c
+000000000051f1f8	ldr	x8, [x19, #0x10]
+000000000051f1fc	ldr	x9, [x8]
+000000000051f200	cmp	x9, x19
+000000000051f204	mov	x19, x8
+000000000051f208	b.ne	0x51f1f8
+000000000051f20c	mov	x19, x8
+000000000051f210	cmp	x21, x8
+000000000051f214	b.ne	0x51f1d4
+000000000051f218	str	wzr, [sp, #0x2c]
+000000000051f21c	str	wzr, [sp, #0xc]
+000000000051f220	ldrb	w8, [x20, #0x198]
+000000000051f224	stp	w8, wzr, [sp, #0x18]
+000000000051f228	add	x8, sp, #0x50
+000000000051f22c	add	x21, x8, #0x8
+000000000051f230	add	x8, sp, #0x68
+000000000051f234	add	x8, x8, #0x10
+000000000051f238	str	x8, [sp, #0x10]
+000000000051f23c	mov	w19, #0x1
+000000000051f240	ldr	x23, [x20, #0xa0]
+000000000051f244	ldr	x22, [x23, #0x140]
+000000000051f248	ldr	x8, [x23, #0x148]
+000000000051f24c	cmp	x22, x8
+000000000051f250	b.eq	0x51f6b8
+; ... (truncated 564 instructions)
+```
+
+### `MoleculeGenerator::operator()(MDLConnTabAtom const&)`
+
+- **符号原名**：`__ZN17MoleculeGeneratorclERK14MDLConnTabAtom`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：751 行
+
+```asm
+000000000051a95c	sub	sp, sp, #0x1d0
+000000000051a960	stp	x28, x27, [sp, #0x170]
+000000000051a964	stp	x26, x25, [sp, #0x180]
+000000000051a968	stp	x24, x23, [sp, #0x190]
+000000000051a96c	stp	x22, x21, [sp, #0x1a0]
+000000000051a970	stp	x20, x19, [sp, #0x1b0]
+000000000051a974	stp	x29, x30, [sp, #0x1c0]
+000000000051a978	add	x29, sp, #0x1c0
+000000000051a97c	mov	x19, x1
+000000000051a980	mov	x20, x0
+000000000051a984	ldr	w1, [x1]
+000000000051a988	bl	__ZN17MoleculeGenerator4NodeEi
+000000000051a98c	cbz	x0, 0x51a9b0
+000000000051a990	ldp	x29, x30, [sp, #0x1c0]
+000000000051a994	ldp	x20, x19, [sp, #0x1b0]
+000000000051a998	ldp	x22, x21, [sp, #0x1a0]
+000000000051a99c	ldp	x24, x23, [sp, #0x190]
+000000000051a9a0	ldp	x26, x25, [sp, #0x180]
+000000000051a9a4	ldp	x28, x27, [sp, #0x170]
+000000000051a9a8	add	sp, sp, #0x1d0
+000000000051a9ac	ret
+000000000051a9b0	mov	x8, x20
+000000000051a9b4	ldr	x11, [x8, #0xd0]!
+000000000051a9b8	cbz	x11, 0x51a9f4
+000000000051a9bc	ldr	w9, [x19]
+000000000051a9c0	mov	x10, x8
+000000000051a9c4	ldr	w12, [x11, #0x1c]
+000000000051a9c8	add	x13, x11, #0x8
+000000000051a9cc	cmp	w12, w9
+000000000051a9d0	csel	x12, x13, x11, lt
+000000000051a9d4	csel	x10, x10, x11, lt
+000000000051a9d8	ldr	x11, [x12]
+000000000051a9dc	cbnz	x11, 0x51a9c4
+000000000051a9e0	cmp	x10, x8
+000000000051a9e4	b.eq	0x51a9f4
+000000000051a9e8	ldr	w8, [x10, #0x1c]
+000000000051a9ec	cmp	w9, w8
+000000000051a9f0	b.ge	0x51a990
+000000000051a9f4	mov	x0, x20
+000000000051a9f8	mov	x1, x19
+000000000051a9fc	bl	__ZN17MoleculeGenerator23AtomIsHydrogenCrosslinkERK14MDLConnTabAtom
+000000000051aa00	tbnz	w0, #0x0, 0x51a990
+000000000051aa04	mov	w0, #0x268
+000000000051aa08	bl	0x889298 ; symbol stub for: __Znwm
+000000000051aa0c	mov	x21, x0
+000000000051aa10	ldr	x8, [x20, #0x18]
+000000000051aa14	ldr	w9, [x8]
+000000000051aa18	add	w1, w9, #0x1
+000000000051aa1c	str	w1, [x8]
+000000000051aa20	bl	__ZN7CDXNodeC1Ei
+000000000051aa24	stur	x21, [x29, #-0x60]
+000000000051aa28	mov	x1, x19
+000000000051aa2c	ldr	w8, [x1, #0x64]!
+000000000051aa30	cbz	w8, 0x51ab0c
+000000000051aa34	ldr	x0, [x20, #0xa8]
+000000000051aa38	cbz	x0, 0x51ab0c
+000000000051aa3c	str	x1, [sp, #0x50]
+000000000051aa40	adrp	x2, 1162 ; 0x9a4000
+000000000051aa44	ldr	x2, [x2, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+000000000051aa48	add	x3, sp, #0x50
+000000000051aa4c	add	x4, sp, #0x20
+000000000051aa50	bl	__ZNSt3__16__treeINS_12__value_typeIiNS_6vectorIiNS_9allocatorIiEEEEEENS_19__map_value_compareIiS6_NS_4lessIiEELb1EEENS3_IS6_EEE25__emplace_unique_key_argsIiJRKNS_21piecewise_construct_tENS_5tupleIJRKiEEENSH_IJEEEEEENS_4pairINS_15__tree_iteratorIS6_PNS_11__tree_nodeIS6_PvEElEEbEERKT_DpOT0_
+000000000051aa54	mov	x21, x0
+000000000051aa58	ldr	x22, [x20, #0x18]
+000000000051aa5c	ldr	x10, [x0, #0x30]
+000000000051aa60	mov	x8, x0
+000000000051aa64	ldr	x9, [x8, #0x38]!
+000000000051aa68	cmp	x10, x9
+000000000051aa6c	b.eq	0x51aa80
+000000000051aa70	ldr	w8, [x22]
+000000000051aa74	str	w8, [x10], #0x4
+000000000051aa78	str	x10, [x21, #0x30]
+000000000051aa7c	b	0x51ab0c
+000000000051aa80	add	x9, x21, #0x28
+000000000051aa84	ldr	x0, [x9]
+000000000051aa88	sub	x11, x10, x0
+000000000051aa8c	asr	x23, x11, #2
+000000000051aa90	add	x12, x23, #0x1
+000000000051aa94	lsr	x13, x12, #62
+000000000051aa98	cbnz	x13, 0x51b458
+000000000051aa9c	asr	x9, x11, #1
+000000000051aaa0	cmp	x9, x12
+000000000051aaa4	csel	x9, x9, x12, hi
+000000000051aaa8	mov	x12, #0x7ffffffffffffffc
+000000000051aaac	mov	x13, #0x3fffffffffffffff
+000000000051aab0	cmp	x11, x12
+000000000051aab4	csel	x1, x9, x13, lo
+000000000051aab8	cbz	x1, 0x51aad0
+000000000051aabc	mov	x0, x8
+000000000051aac0	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorIiEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS5_m
+000000000051aac4	mov	x8, x0
+000000000051aac8	ldp	x0, x10, [x21, #0x28]
+000000000051aacc	b	0x51aad4
+000000000051aad0	mov	x8, #0x0
+000000000051aad4	add	x9, x8, x23, lsl #2
+000000000051aad8	add	x8, x8, x1, lsl #2
+000000000051aadc	ldr	w12, [x22]
+000000000051aae0	mov	x11, x9
+000000000051aae4	str	w12, [x11], #0x4
+000000000051aae8	cmp	x10, x0
+000000000051aaec	b.eq	0x51aafc
+000000000051aaf0	ldr	w12, [x10, #-0x4]!
+000000000051aaf4	str	w12, [x9, #-0x4]!
+000000000051aaf8	b	0x51aae8
+000000000051aafc	stp	x9, x11, [x21, #0x28]
+000000000051ab00	str	x8, [x21, #0x38]
+000000000051ab04	cbz	x0, 0x51ab0c
+000000000051ab08	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051ab0c	ldr	w1, [x19]
+000000000051ab10	mov	x0, x20
+000000000051ab14	bl	__ZN17MoleculeGenerator14GetCDXFragmentEi
+000000000051ab18	ldur	x1, [x29, #-0x60]
+000000000051ab1c	bl	__ZN9CDXObject8AddChildEPS_
+000000000051ab20	ldrsw	x8, [x19]
+000000000051ab24	ldur	x9, [x29, #-0x60]
+000000000051ab28	lsl	x8, x8, #3
+000000000051ab2c	ldr	x10, [x20, #0x20]
+000000000051ab30	sub	x8, x8, #0x8
+000000000051ab34	str	x9, [x10, x8]
+000000000051ab38	ldr	x10, [x20, #0x38]
+000000000051ab3c	str	x9, [x10, x8]
+000000000051ab40	ldur	x21, [x29, #-0x60]
+000000000051ab44	ldr	x0, [x20, #0x98]
+000000000051ab48	ldp	d0, d1, [x19, #0x8]
+000000000051ab4c	bl	__ZNK11RangeFinderI14MDLConnTabAtomE9TransformEdd
+000000000051ab50	ldr	w8, [x21, #0xf0]
+000000000051ab54	orr	w8, w8, #0x1
+000000000051ab58	str	w8, [x21, #0xf0]
+000000000051ab5c	stur	x0, [x21, #0x34]
+000000000051ab60	ldr	d2, [x19, #0x18]
+000000000051ab64	ldr	x0, [x20, #0x98]
+000000000051ab68	fcmp	d2, #0.0
+000000000051ab6c	b.ne	0x51ab7c
+000000000051ab70	ldr	d0, [x0, #0x10]
+000000000051ab74	fcmp	d0, #0.0
+000000000051ab78	b.eq	0x51ab9c
+000000000051ab7c	ldur	x21, [x29, #-0x60]
+000000000051ab80	ldp	d0, d1, [x19, #0x8]
+000000000051ab84	bl	__ZNK11RangeFinderI14MDLConnTabAtomE11Transform3DEddd
+000000000051ab88	ldr	w8, [x21, #0xf0]
+000000000051ab8c	orr	w8, w8, #0x2
+000000000051ab90	str	w8, [x21, #0xf0]
+000000000051ab94	stur	x0, [x21, #0x3c]
+000000000051ab98	str	w1, [x21, #0x44]
+000000000051ab9c	ldr	w8, [x19, #0xa0]
+000000000051aba0	cbz	w8, 0x51ad10
+000000000051aba4	ldur	x9, [x29, #-0x60]
+000000000051aba8	mov	w10, #0x9
+000000000051abac	str	w10, [x9, #0x13c]
+000000000051abb0	cmp	w8, #0x1
+000000000051abb4	b.lt	0x51abd8
+000000000051abb8	ldp	x10, x11, [x20, #0x68]
+000000000051abbc	sub	x11, x11, x10
+000000000051abc0	cmp	x8, x11, asr #3
+000000000051abc4	b.hi	0x51abd8
+000000000051abc8	sub	w8, w8, #0x1
+000000000051abcc	ldr	x8, [x10, w8, uxtw #3]
+000000000051abd0	ldr	w8, [x8, #0x8]
+000000000051abd4	str	w8, [x9, #0x178]
+000000000051abd8	add	x0, sp, #0x50
+000000000051abdc	bl	__ZNSt3__119basic_ostringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEC1B8ue170006Ev
+000000000051abe0	adrp	x1, 1019 ; 0x915000
+000000000051abe4	add	x1, x1, #0x3cf ; literal pool for: "R"
+000000000051abe8	add	x0, sp, #0x50
+000000000051abec	mov	w2, #0x1
+000000000051abf0	bl	__ZNSt3__124__put_character_sequenceB8ue170006IcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_m
+000000000051abf4	ldr	w1, [x19, #0xa0]
+000000000051abf8	bl	0x888f80 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEElsEi
+000000000051abfc	mov	w0, #0x1b8
+000000000051ac00	bl	0x889298 ; symbol stub for: __Znwm
+000000000051ac04	mov	x21, x0
+000000000051ac08	ldr	x8, [x20, #0x18]
+000000000051ac0c	ldr	w9, [x8]
+000000000051ac10	add	w19, w9, #0x1
+000000000051ac14	str	w19, [x8]
+000000000051ac18	adrp	x1, 1019 ; 0x915000
+000000000051ac1c	add	x1, x1, #0x2f9 ; literal pool for: ""
+000000000051ac20	add	x0, sp, #0x20
+000000000051ac24	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+000000000051ac28	add	x2, sp, #0x20
+000000000051ac2c	mov	x0, x21
+000000000051ac30	mov	x1, x19
+000000000051ac34	bl	__ZN7CDXTextC1EiRKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+000000000051ac38	ldrsb	w8, [sp, #0x37]
+000000000051ac3c	tbz	w8, #0x1f, 0x51ac48
+000000000051ac40	ldr	x0, [sp, #0x20]
+000000000051ac44	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051ac48	ldur	x0, [x29, #-0x60]
+000000000051ac4c	mov	x1, x21
+000000000051ac50	bl	__ZN9CDXObject8AddChildEPS_
+000000000051ac54	add	x8, sp, #0x50
+000000000051ac58	add	x19, x8, #0x8
+000000000051ac5c	add	x8, sp, #0x8
+000000000051ac60	mov	x0, x19
+000000000051ac64	bl	__ZNKSt3__115basic_stringbufIcNS_11char_traitsIcEENS_9allocatorIcEEE3strEv
+000000000051ac68	add	x0, sp, #0x20
+000000000051ac6c	add	x1, sp, #0x8
+000000000051ac70	bl	__ZN9CDXStringC1ERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+000000000051ac74	ldrsb	w8, [sp, #0x1f]
+000000000051ac78	tbz	w8, #0x1f, 0x51ac84
+000000000051ac7c	ldr	x0, [sp, #0x8]
+000000000051ac80	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051ac84	add	x1, sp, #0x20
+000000000051ac88	mov	x0, x21
+000000000051ac8c	bl	__ZN7CDXText7SetTextERK9CDXString
+000000000051ac90	ldr	x0, [sp, #0x38]
+000000000051ac94	cbz	x0, 0x51aca0
+000000000051ac98	str	x0, [sp, #0x40]
+000000000051ac9c	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051aca0	ldrsb	w8, [sp, #0x37]
+000000000051aca4	tbz	w8, #0x1f, 0x51acb0
+000000000051aca8	ldr	x0, [sp, #0x20]
+000000000051acac	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051acb0	adrp	x20, 1214 ; 0x9d8000
+000000000051acb4	add	x20, x20, #0x6c8
+000000000051acb8	ldr	x8, [x20]
+000000000051acbc	str	x8, [sp, #0x50]
+000000000051acc0	ldr	x9, [x20, #0x18]
+000000000051acc4	ldur	x8, [x8, #-0x18]
+000000000051acc8	add	x21, sp, #0x50
+000000000051accc	str	x9, [x21, x8]
+000000000051acd0	adrp	x8, 1214 ; 0x9d8000
+000000000051acd4	add	x8, x8, #0x750
+000000000051acd8	add	x8, x8, #0x10
+000000000051acdc	str	x8, [sp, #0x58]
+000000000051ace0	ldrsb	w8, [sp, #0xaf]
+000000000051ace4	tbz	w8, #0x1f, 0x51acf0
+000000000051ace8	ldr	x0, [sp, #0x98]
+000000000051acec	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051acf0	mov	x0, x19
+000000000051acf4	bl	0x88904c ; symbol stub for: __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEED2Ev
+000000000051acf8	add	x1, x20, #0x8
+000000000051acfc	add	x0, sp, #0x50
+000000000051ad00	bl	0x888f44 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEED2Ev
+000000000051ad04	add	x0, x21, #0x70
+000000000051ad08	bl	0x8891c0 ; symbol stub for: __ZNSt3__19basic_iosIcNS_11char_traitsIcEEED2Ev
+000000000051ad0c	b	0x51a990
+000000000051ad10	ldr	x8, [x19, #0xa8]
+000000000051ad14	cbz	x8, 0x51ad48
+000000000051ad18	ldur	x8, [x29, #-0x60]
+000000000051ad1c	strh	wzr, [x8, #0x140]
+000000000051ad20	add	x21, x19, #0x20
+000000000051ad24	mov	w9, #0x7
+000000000051ad28	str	w9, [x8, #0x13c]
+000000000051ad2c	ldrsb	w9, [x19, #0x37]
+000000000051ad30	tbnz	w9, #0x1f, 0x51adfc
+000000000051ad34	ldr	q0, [x21]
+000000000051ad38	str	q0, [sp, #0x50]
+000000000051ad3c	ldr	x9, [x21, #0x10]
+000000000051ad40	str	x9, [sp, #0x60]
+; ... (truncated 501 instructions)
+```
+
+### `MoleculeGenerator::GenerateSGroupObjectTagData(std::__1::vector<MDLConnTabSGroup, std::__1::allocator<MDLConnTabSGroup>> const&, std::__1::vector<MDLConnTabSGroup, std::__1::allocator<MDLConnTabSGroup>> const&)`
+
+- **符号原名**：`__ZN17MoleculeGenerator27GenerateSGroupObjectTagDataERKNSt3__16vectorI16MDLConnTabSGroupNS0_9allocatorIS2_EEEES7_`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：750 行
+
+```asm
+000000000051e050	stp	x28, x27, [sp, #-0x60]!
+000000000051e054	stp	x26, x25, [sp, #0x10]
+000000000051e058	stp	x24, x23, [sp, #0x20]
+000000000051e05c	stp	x22, x21, [sp, #0x30]
+000000000051e060	stp	x20, x19, [sp, #0x40]
+000000000051e064	stp	x29, x30, [sp, #0x50]
+000000000051e068	add	x29, sp, #0x50
+000000000051e06c	sub	sp, sp, #0x3c0
+000000000051e070	ldp	x21, x27, [x2]
+000000000051e074	cmp	x21, x27
+000000000051e078	b.eq	0x51e6d0
+000000000051e07c	mov	x19, x1
+000000000051e080	mov	x20, x0
+000000000051e084	add	x8, sp, #0x38
+000000000051e088	add	x22, x8, #0xc0
+000000000051e08c	add	x8, x0, #0x188
+000000000051e090	str	x8, [sp]
+000000000051e094	add	x0, sp, #0x38
+000000000051e098	mov	x1, x21
+000000000051e09c	bl	__ZN16MDLConnTabSGroupC2ERKS_
+000000000051e0a0	ldrsb	w8, [sp, #0x10f]
+000000000051e0a4	tbnz	w8, #0x1f, 0x51e11c
+000000000051e0a8	and	w8, w8, #0xff
+000000000051e0ac	mov	x9, x22
+000000000051e0b0	cmp	w8, #0xa
+000000000051e0b4	b.eq	0x51e1d0
+000000000051e0b8	cmp	w8, #0x11
+000000000051e0bc	b.eq	0x51e200
+000000000051e0c0	cmp	w8, #0x12
+000000000051e0c4	b.ne	0x51e6bc
+000000000051e0c8	ldp	x9, x10, [sp, #0xf8]
+000000000051e0cc	mov	x11, #0x6573
+000000000051e0d0	movk	x11, #0x7571, lsl #16
+000000000051e0d4	movk	x11, #0x6e65, lsl #32
+000000000051e0d8	movk	x11, #0x6563, lsl #48
+000000000051e0dc	eor	x9, x9, x11
+000000000051e0e0	mov	x11, #0x6e41
+000000000051e0e4	movk	x11, #0x6f6e, lsl #16
+000000000051e0e8	movk	x11, #0x6174, lsl #32
+000000000051e0ec	movk	x11, #0x6974, lsl #48
+000000000051e0f0	eor	x10, x10, x11
+000000000051e0f4	ldrh	w11, [sp, #0x108]
+000000000051e0f8	mov	w12, #0x6e6f
+000000000051e0fc	eor	x11, x11, x12
+000000000051e100	orr	x9, x9, x10
+000000000051e104	orr	x9, x9, x11
+000000000051e108	cbz	x9, 0x51e244
+000000000051e10c	mov	x9, x22
+000000000051e110	cmp	w8, #0xa
+000000000051e114	b.eq	0x51e1d0
+000000000051e118	b	0x51e6bc
+000000000051e11c	ldr	x8, [sp, #0x100]
+000000000051e120	cmp	x8, #0x11
+000000000051e124	b.ne	0x51e170
+000000000051e128	ldr	x9, [sp, #0xf8]
+000000000051e12c	ldp	x10, x11, [x9]
+000000000051e130	mov	x12, #0x6f6d
+000000000051e134	movk	x12, #0x6f6e, lsl #16
+000000000051e138	movk	x12, #0x656d, lsl #32
+000000000051e13c	movk	x12, #0x4172, lsl #48
+000000000051e140	eor	x10, x10, x12
+000000000051e144	mov	x12, #0x6e6e
+000000000051e148	movk	x12, #0x746f, lsl #16
+000000000051e14c	movk	x12, #0x7461, lsl #32
+000000000051e150	movk	x12, #0x6f69, lsl #48
+000000000051e154	eor	x11, x11, x12
+000000000051e158	ldrb	w9, [x9, #0x10]
+000000000051e15c	mov	w12, #0x6e
+000000000051e160	eor	x9, x9, x12
+000000000051e164	orr	x10, x10, x11
+000000000051e168	orr	x9, x10, x9
+000000000051e16c	cbz	x9, 0x51e244
+000000000051e170	cmp	x8, #0x12
+000000000051e174	b.ne	0x51e1c4
+000000000051e178	ldr	x8, [sp, #0xf8]
+000000000051e17c	ldp	x9, x10, [x8]
+000000000051e180	mov	x11, #0x6573
+000000000051e184	movk	x11, #0x7571, lsl #16
+000000000051e188	movk	x11, #0x6e65, lsl #32
+000000000051e18c	movk	x11, #0x6563, lsl #48
+000000000051e190	eor	x9, x9, x11
+000000000051e194	mov	x11, #0x6e41
+000000000051e198	movk	x11, #0x6f6e, lsl #16
+000000000051e19c	movk	x11, #0x6174, lsl #32
+000000000051e1a0	movk	x11, #0x6974, lsl #48
+000000000051e1a4	eor	x10, x10, x11
+000000000051e1a8	ldrh	w8, [x8, #0x10]
+000000000051e1ac	mov	w11, #0x6e6f
+000000000051e1b0	eor	x8, x8, x11
+000000000051e1b4	orr	x9, x9, x10
+000000000051e1b8	orr	x8, x9, x8
+000000000051e1bc	cbz	x8, 0x51e244
+000000000051e1c0	ldr	x8, [sp, #0x100]
+000000000051e1c4	cmp	x8, #0xa
+000000000051e1c8	b.ne	0x51e6bc
+000000000051e1cc	ldr	x9, [sp, #0xf8]
+000000000051e1d0	ldr	x8, [x9]
+000000000051e1d4	mov	x10, #0x7473
+000000000051e1d8	movk	x10, #0x6172, lsl #16
+000000000051e1dc	movk	x10, #0x646e, lsl #32
+000000000051e1e0	movk	x10, #0x7974, lsl #48
+000000000051e1e4	eor	x8, x8, x10
+000000000051e1e8	ldrh	w9, [x9, #0x8]
+000000000051e1ec	mov	w10, #0x6570
+000000000051e1f0	eor	x9, x9, x10
+000000000051e1f4	orr	x8, x8, x9
+000000000051e1f8	cbnz	x8, 0x51e6bc
+000000000051e1fc	b	0x51e244
+000000000051e200	ldp	x8, x9, [sp, #0xf8]
+000000000051e204	mov	x10, #0x6f6d
+000000000051e208	movk	x10, #0x6f6e, lsl #16
+000000000051e20c	movk	x10, #0x656d, lsl #32
+000000000051e210	movk	x10, #0x4172, lsl #48
+000000000051e214	eor	x8, x8, x10
+000000000051e218	mov	x10, #0x6e6e
+000000000051e21c	movk	x10, #0x746f, lsl #16
+000000000051e220	movk	x10, #0x7461, lsl #32
+000000000051e224	movk	x10, #0x6f69, lsl #48
+000000000051e228	eor	x9, x9, x10
+000000000051e22c	ldrb	w10, [sp, #0x108]
+000000000051e230	mov	w11, #0x6e
+000000000051e234	eor	x10, x10, x11
+000000000051e238	orr	x8, x8, x9
+000000000051e23c	orr	x8, x8, x10
+000000000051e240	cbnz	x8, 0x51e6bc
+000000000051e244	ldp	x8, x9, [sp, #0x180]
+000000000051e248	sub	x9, x9, x8
+000000000051e24c	cmp	x9, #0x18
+000000000051e250	b.ne	0x51e754
+000000000051e254	ldrsb	w9, [x8, #0x17]
+000000000051e258	tbnz	w9, #0x1f, 0x51e270
+000000000051e25c	ldr	q0, [x8]
+000000000051e260	ldr	x8, [x8, #0x10]
+000000000051e264	str	x8, [sp, #0x30]
+000000000051e268	str	q0, [sp, #0x20]
+000000000051e26c	b	0x51e27c
+000000000051e270	ldp	x1, x2, [x8]
+000000000051e274	add	x0, sp, #0x20
+000000000051e278	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE25__init_copy_ctor_externalEPKcm
+000000000051e27c	add	x0, sp, #0x20
+000000000051e280	mov	x1, #0x0
+000000000051e284	bl	__ZN2cs12str_trimLeftERNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEPKc
+000000000051e288	add	x0, sp, #0x20
+000000000051e28c	mov	x1, #0x0
+000000000051e290	bl	__ZN2cs13str_trimRightERNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEPKc
+000000000051e294	ldrb	w8, [sp, #0x37]
+000000000051e298	sxtb	w9, w8
+000000000051e29c	ldr	x10, [sp, #0x28]
+000000000051e2a0	cmp	w9, #0x0
+000000000051e2a4	csel	x8, x10, x8, lt
+000000000051e2a8	cbz	x8, 0x51e6ac
+000000000051e2ac	ldr	w8, [sp, #0x198]
+000000000051e2b0	cmp	w8, #0x0
+000000000051e2b4	b.le	0x51e7b8
+000000000051e2b8	ldp	x25, x23, [x19]
+000000000051e2bc	cmp	x25, x23
+000000000051e2c0	b.eq	0x51e6f0
+000000000051e2c4	add	x0, sp, #0x1f0
+000000000051e2c8	mov	x1, x25
+000000000051e2cc	bl	__ZN16MDLConnTabSGroupC2ERKS_
+000000000051e2d0	ldr	w24, [sp, #0x200]
+000000000051e2d4	ldr	w26, [sp, #0x198]
+000000000051e2d8	add	x0, sp, #0x1f0
+000000000051e2dc	bl	__ZN16MDLConnTabSGroupD2Ev
+000000000051e2e0	cmp	w24, w26
+000000000051e2e4	b.eq	0x51e2f8
+000000000051e2e8	add	x25, x25, #0x1b8
+000000000051e2ec	cmp	x25, x23
+000000000051e2f0	b.ne	0x51e2c4
+000000000051e2f4	mov	x25, x23
+000000000051e2f8	ldr	x8, [x19, #0x8]
+000000000051e2fc	cmp	x25, x8
+000000000051e300	b.eq	0x51e6f0
+000000000051e304	mov	w0, #0x190
+000000000051e308	bl	0x889298 ; symbol stub for: __Znwm
+000000000051e30c	mov	x28, x0
+000000000051e310	ldr	x8, [x20, #0x18]
+000000000051e314	ldr	w9, [x8]
+000000000051e318	add	w1, w9, #0x1
+000000000051e31c	str	w1, [x8]
+000000000051e320	bl	__ZN12CDXObjectTagC1Ei
+000000000051e324	mov	w8, #0x3
+000000000051e328	str	w8, [x28, #0x138]
+000000000051e32c	add	x0, x28, #0x140
+000000000051e330	mov	x1, x22
+000000000051e334	bl	0x888dac ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSERKS5_
+000000000051e338	add	x26, x28, #0x168
+000000000051e33c	add	x1, sp, #0x20
+000000000051e340	mov	x0, x26
+000000000051e344	bl	0x888dac ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSERKS5_
+000000000051e348	ldrb	w8, [x25, #0x18]
+000000000051e34c	cbz	w8, 0x51e3e0
+000000000051e350	ldr	x8, [sp]
+000000000051e354	ldr	x10, [x8]
+000000000051e358	cbz	x10, 0x51e590
+000000000051e35c	ldr	w9, [x25, #0x10]
+000000000051e360	ldr	w11, [x10, #0x20]
+000000000051e364	add	x12, x10, #0x8
+000000000051e368	cmp	w11, w9
+000000000051e36c	csel	x11, x12, x10, lt
+000000000051e370	csel	x8, x8, x10, lt
+000000000051e374	ldr	x10, [x11]
+000000000051e378	cbnz	x10, 0x51e360
+000000000051e37c	ldr	x10, [sp]
+000000000051e380	cmp	x8, x10
+000000000051e384	b.eq	0x51e590
+000000000051e388	ldr	w10, [x8, #0x20]
+000000000051e38c	cmp	w9, w10
+000000000051e390	b.lt	0x51e590
+000000000051e394	ldr	x0, [x20]
+000000000051e398	cbz	x0, 0x51e9ac
+000000000051e39c	ldr	x23, [x8, #0x28]
+000000000051e3a0	ldr	w1, [x23, #0x4c]
+000000000051e3a4	bl	__ZNK9CDXObject17FindByIDRecursiveEi
+000000000051e3a8	cbz	x0, 0x51e8e4
+000000000051e3ac	adrp	x1, 1207 ; 0x9d5000
+000000000051e3b0	add	x1, x1, #0x3e0
+000000000051e3b4	adrp	x2, 1191 ; 0x9c5000
+000000000051e3b8	add	x2, x2, #0xd90
+000000000051e3bc	mov	x3, #0x0
+000000000051e3c0	bl	0x889340 ; symbol stub for: ___dynamic_cast
+000000000051e3c4	cbz	x0, 0x51e8e4
+000000000051e3c8	ldrsb	w9, [sp, #0x10f]
+000000000051e3cc	tbnz	w9, #0x1f, 0x51e4d8
+000000000051e3d0	mov	x8, x22
+000000000051e3d4	cmp	w9, #0x11
+000000000051e3d8	b.eq	0x51e4e8
+000000000051e3dc	b	0x51e52c
+000000000051e3e0	ldr	x8, [x25, #0x20]
+000000000051e3e4	ldr	w8, [x8]
+000000000051e3e8	cmp	w8, #0x1
+000000000051e3ec	b.lt	0x51e41c
+000000000051e3f0	ldr	x9, [x20, #0xa0]
+000000000051e3f4	ldr	x11, [x9, #0x88]
+000000000051e3f8	adrp	x10, 1234 ; 0x9f0000
+000000000051e3fc	add	x10, x10, #0x898
+000000000051e400	cmp	x11, x8
+000000000051e404	b.lo	0x51e424
+000000000051e408	sub	w8, w8, #0x1
+000000000051e40c	ldr	x9, [x9, #0x98]
+000000000051e410	mov	w10, #0x128
+000000000051e414	umaddl	x10, w8, w10, x9
+000000000051e418	b	0x51e424
+000000000051e41c	adrp	x10, 1234 ; 0x9f0000
+000000000051e420	add	x10, x10, #0x898
+000000000051e424	ldr	w1, [x10]
+000000000051e428	mov	x0, x20
+000000000051e42c	bl	__ZN17MoleculeGenerator4NodeEi
+000000000051e430	cbz	x0, 0x51e880
+000000000051e434	ldrsb	w9, [sp, #0x10f]
+; ... (truncated 500 instructions)
+```
+
+### `MoleculeGenerator::ConvertTemplatesToFragments()`
+
+- **符号原名**：`__ZN17MoleculeGenerator27ConvertTemplatesToFragmentsEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：746 行
+
+```asm
+000000000051c52c	stp	x28, x27, [sp, #-0x60]!
+000000000051c530	stp	x26, x25, [sp, #0x10]
+000000000051c534	stp	x24, x23, [sp, #0x20]
+000000000051c538	stp	x22, x21, [sp, #0x30]
+000000000051c53c	stp	x20, x19, [sp, #0x40]
+000000000051c540	stp	x29, x30, [sp, #0x50]
+000000000051c544	add	x29, sp, #0x50
+000000000051c548	sub	sp, sp, #0x2e0
+000000000051c54c	mov	x19, x0
+000000000051c550	ldr	x0, [x0, #0xa0]
+000000000051c554	ldr	x8, [x0]
+000000000051c558	ldr	x8, [x8, #0x48]
+000000000051c55c	blr	x8
+000000000051c560	cbz	x0, 0x51cfa8
+000000000051c564	mov	x20, x0
+000000000051c568	ldp	x8, x9, [x0]
+000000000051c56c	cmp	x8, x9
+000000000051c570	b.eq	0x51cfa8
+000000000051c574	sub	x8, x29, #0x78
+000000000051c578	add	x8, x8, #0x8
+000000000051c57c	stp	xzr, xzr, [x29, #-0x70]
+000000000051c580	stur	x8, [x29, #-0x78]
+000000000051c584	ldp	x24, x8, [x20]
+000000000051c588	cmp	x24, x8
+000000000051c58c	b.eq	0x51c604
+000000000051c590	adrp	x21, 1160 ; 0x9a4000
+000000000051c594	ldr	x21, [x21, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+000000000051c598	ldp	x22, x9, [x24, #0x8]
+000000000051c59c	cmp	x22, x9
+000000000051c5a0	b.eq	0x51c5f8
+000000000051c5a4	add	x23, x24, #0x20
+000000000051c5a8	str	x23, [sp, #0x90]
+000000000051c5ac	sub	x0, x29, #0x78
+000000000051c5b0	add	x3, sp, #0x90
+000000000051c5b4	add	x4, sp, #0x78
+000000000051c5b8	mov	x1, x23
+000000000051c5bc	mov	x2, x21
+000000000051c5c0	bl	__ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_3mapIS7_PK18MDLConnTabTemplateNS_4lessIS7_EENS5_INS_4pairIKS7_SB_EEEEEEEENS_19__map_value_compareIS7_SJ_SD_Lb1EEENS5_ISJ_EEE25__emplace_unique_key_argsIS7_JRKNS_21piecewise_construct_tENS_5tupleIJRSF_EEENSS_IJEEEEEENSE_INS_15__tree_iteratorISJ_PNS_11__tree_nodeISJ_PvEElEEbEERKT_DpOT0_
+000000000051c5c4	add	x0, x0, #0x38
+000000000051c5c8	str	x22, [sp, #0x90]
+000000000051c5cc	add	x3, sp, #0x90
+000000000051c5d0	add	x4, sp, #0x78
+000000000051c5d4	mov	x1, x22
+000000000051c5d8	mov	x2, x21
+000000000051c5dc	bl	__ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPK18MDLConnTabTemplateEENS_19__map_value_compareIS7_SB_NS_4lessIS7_EELb1EEENS5_ISB_EEE25__emplace_unique_key_argsIS7_JRKNS_21piecewise_construct_tENS_5tupleIJRKS7_EEENSM_IJEEEEEENS_4pairINS_15__tree_iteratorISB_PNS_11__tree_nodeISB_PvEElEEbEERKT_DpOT0_
+000000000051c5e0	str	x24, [x0, #0x38]
+000000000051c5e4	add	x22, x22, #0x18
+000000000051c5e8	ldr	x8, [x24, #0x10]
+000000000051c5ec	cmp	x22, x8
+000000000051c5f0	b.ne	0x51c5a8
+000000000051c5f4	ldr	x8, [x20, #0x8]
+000000000051c5f8	add	x24, x24, #0x278
+000000000051c5fc	cmp	x24, x8
+000000000051c600	b.ne	0x51c598
+000000000051c604	ldr	x0, [x19, #0xa0]
+000000000051c608	bl	__ZNK10MDLConnTab5AtomsEv
+000000000051c60c	add	x8, sp, #0x60
+000000000051c610	ldr	x26, [x0]
+000000000051c614	add	x8, x8, #0x10
+000000000051c618	str	x8, [sp, #0x28]
+000000000051c61c	add	x8, sp, #0x78
+000000000051c620	add	x9, x8, #0x10
+000000000051c624	add	x8, sp, #0x30
+000000000051c628	add	x8, x8, #0x8
+000000000051c62c	stp	x8, x9, [sp, #0x8]
+000000000051c630	add	x21, sp, #0x90
+000000000051c634	adrp	x22, 1160 ; 0x9a4000
+000000000051c638	ldr	x22, [x22, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+000000000051c63c	adrp	x23, 1017 ; 0x915000
+000000000051c640	add	x23, x23, #0x2f9 ; literal pool for: ""
+000000000051c644	ldr	x0, [x19, #0xa0]
+000000000051c648	bl	__ZNK10MDLConnTab5AtomsEv
+000000000051c64c	ldr	x8, [x0, #0x8]
+000000000051c650	cmp	x26, x8
+000000000051c654	b.eq	0x51cf9c
+000000000051c658	ldr	x8, [x26, #0xa8]
+000000000051c65c	cbz	x8, 0x51c67c
+000000000051c660	ldrsb	w9, [x8, #0x17]
+000000000051c664	tbnz	w9, #0x1f, 0x51c68c
+000000000051c668	ldr	q0, [x8]
+000000000051c66c	ldr	x8, [x8, #0x10]
+000000000051c670	str	x8, [sp, #0xa0]
+000000000051c674	str	q0, [sp, #0x90]
+000000000051c678	b	0x51c698
+000000000051c67c	add	x0, sp, #0x90
+000000000051c680	mov	x1, x23
+000000000051c684	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+000000000051c688	b	0x51c698
+000000000051c68c	ldp	x1, x2, [x8]
+000000000051c690	add	x0, sp, #0x90
+000000000051c694	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE25__init_copy_ctor_externalEPKcm
+000000000051c698	str	x21, [sp, #0x78]
+000000000051c69c	sub	x0, x29, #0x78
+000000000051c6a0	add	x1, sp, #0x90
+000000000051c6a4	add	x3, sp, #0x78
+000000000051c6a8	add	x4, sp, #0x60
+000000000051c6ac	mov	x2, x22
+000000000051c6b0	bl	__ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_3mapIS7_PK18MDLConnTabTemplateNS_4lessIS7_EENS5_INS_4pairIKS7_SB_EEEEEEEENS_19__map_value_compareIS7_SJ_SD_Lb1EEENS5_ISJ_EEE25__emplace_unique_key_argsIS7_JRKNS_21piecewise_construct_tENS_5tupleIJOS7_EEENSS_IJEEEEEENSE_INS_15__tree_iteratorISJ_PNS_11__tree_nodeISJ_PvEElEEbEERKT_DpOT0_
+000000000051c6b4	add	x0, x0, #0x38
+000000000051c6b8	add	x28, x26, #0x20
+000000000051c6bc	str	x28, [sp, #0x78]
+000000000051c6c0	add	x3, sp, #0x78
+000000000051c6c4	add	x4, sp, #0x60
+000000000051c6c8	mov	x1, x28
+000000000051c6cc	mov	x2, x22
+000000000051c6d0	bl	__ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPK18MDLConnTabTemplateEENS_19__map_value_compareIS7_SB_NS_4lessIS7_EELb1EEENS5_ISB_EEE25__emplace_unique_key_argsIS7_JRKNS_21piecewise_construct_tENS_5tupleIJRKS7_EEENSM_IJEEEEEENS_4pairINS_15__tree_iteratorISB_PNS_11__tree_nodeISB_PvEElEEbEERKT_DpOT0_
+000000000051c6d4	ldr	x20, [x0, #0x38]
+000000000051c6d8	ldrsb	w8, [sp, #0xa7]
+000000000051c6dc	tbnz	w8, #0x1f, 0x51c6e8
+000000000051c6e0	cbnz	x20, 0x51c6f4
+000000000051c6e4	b	0x51cf78
+000000000051c6e8	ldr	x0, [sp, #0x90]
+000000000051c6ec	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051c6f0	cbz	x20, 0x51cf78
+000000000051c6f4	ldr	w1, [x26]
+000000000051c6f8	mov	x0, x19
+000000000051c6fc	bl	__ZN17MoleculeGenerator4NodeEi
+000000000051c700	mov	x27, x0
+000000000051c704	cbz	x0, 0x51cf78
+000000000051c708	mov	x0, x27
+000000000051c70c	mov	w1, #0x8003
+000000000051c710	bl	__ZNK9CDXObject16ContainedObjectsE10CDXDatumID
+000000000051c714	cmp	x0, x1
+000000000051c718	b.ne	0x51cf78
+000000000051c71c	ldr	x8, [x27, #0x200]
+000000000051c720	cbnz	x8, 0x51cf78
+000000000051c724	add	x1, x20, #0x50
+000000000051c728	add	x0, sp, #0x90
+000000000051c72c	bl	__ZN10MDLConnTabC1ERKS_
+000000000051c730	stp	xzr, xzr, [sp, #0x78]
+000000000051c734	str	xzr, [sp, #0x88]
+000000000051c738	stp	xzr, xzr, [sp, #0x60]
+000000000051c73c	str	xzr, [sp, #0x70]
+000000000051c740	ldr	x8, [x26, #0x98]
+000000000051c744	cbz	x8, 0x51c928
+000000000051c748	ldp	x23, x8, [x8]
+000000000051c74c	cmp	x23, x8
+000000000051c750	b.eq	0x51c928
+000000000051c754	add	x9, x20, #0x38
+000000000051c758	add	x8, x20, #0x40
+000000000051c75c	stp	x8, x9, [sp, #0x18]
+000000000051c760	add	x1, x23, #0x8
+000000000051c764	ldr	x0, [sp, #0x20]
+000000000051c768	bl	__ZNKSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEiEENS_19__map_value_compareIS7_S8_NS_4lessIS7_EELb1EEENS5_IS8_EEE4findIS7_EENS_21__tree_const_iteratorIS8_PNS_11__tree_nodeIS8_PvEElEERKT_
+000000000051c76c	mov	x25, x0
+000000000051c770	ldr	x8, [sp, #0x18]
+000000000051c774	cmp	x8, x0
+000000000051c778	b.eq	0x51c914
+000000000051c77c	ldp	x9, x8, [x27, #0x1e8]
+000000000051c780	cmp	x8, x9
+000000000051c784	b.eq	0x51c868
+000000000051c788	mov	x21, #0x0
+000000000051c78c	ldr	w1, [x23]
+000000000051c790	mov	x0, x19
+000000000051c794	bl	__ZN17MoleculeGenerator4NodeEi
+000000000051c798	ldr	x8, [x27, #0x1e8]
+000000000051c79c	ldr	x8, [x8, x21, lsl #3]
+000000000051c7a0	cmp	x0, x8
+000000000051c7a4	b.ne	0x51c854
+000000000051c7a8	ldr	x8, [x27, #0x1d0]
+000000000051c7ac	ldr	x8, [x8, x21, lsl #3]
+000000000051c7b0	ldr	w22, [x8, #0x8]
+000000000051c7b4	ldp	x9, x8, [sp, #0x68]
+000000000051c7b8	cmp	x9, x8
+000000000051c7bc	b.hs	0x51c7cc
+000000000051c7c0	str	w22, [x9], #0x4
+000000000051c7c4	str	x9, [sp, #0x68]
+000000000051c7c8	b	0x51c854
+000000000051c7cc	ldr	x0, [sp, #0x60]
+000000000051c7d0	sub	x10, x9, x0
+000000000051c7d4	asr	x24, x10, #2
+000000000051c7d8	add	x10, x24, #0x1
+000000000051c7dc	lsr	x11, x10, #62
+000000000051c7e0	cbnz	x11, 0x51cfc8
+000000000051c7e4	sub	x8, x8, x0
+000000000051c7e8	asr	x11, x8, #1
+000000000051c7ec	cmp	x11, x10
+000000000051c7f0	csel	x10, x11, x10, hi
+000000000051c7f4	mov	x11, #0x7ffffffffffffffc
+000000000051c7f8	cmp	x8, x11
+000000000051c7fc	mov	x8, #0x3fffffffffffffff
+000000000051c800	csel	x1, x10, x8, lo
+000000000051c804	cbz	x1, 0x51c81c
+000000000051c808	ldr	x0, [sp, #0x28]
+000000000051c80c	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorIiEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS5_m
+000000000051c810	mov	x8, x0
+000000000051c814	ldp	x0, x9, [sp, #0x60]
+000000000051c818	b	0x51c820
+000000000051c81c	mov	x8, #0x0
+000000000051c820	add	x10, x8, x24, lsl #2
+000000000051c824	mov	x11, x10
+000000000051c828	str	w22, [x11], #0x4
+000000000051c82c	cmp	x9, x0
+000000000051c830	b.eq	0x51c840
+000000000051c834	ldr	w12, [x9, #-0x4]!
+000000000051c838	str	w12, [x10, #-0x4]!
+000000000051c83c	b	0x51c82c
+000000000051c840	add	x8, x8, x1, lsl #2
+000000000051c844	stp	x10, x11, [sp, #0x60]
+000000000051c848	str	x8, [sp, #0x70]
+000000000051c84c	cbz	x0, 0x51c854
+000000000051c850	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051c854	add	x21, x21, #0x1
+000000000051c858	ldp	x9, x8, [x27, #0x1e8]
+000000000051c85c	sub	x8, x8, x9
+000000000051c860	cmp	x21, x8, asr #3
+000000000051c864	b.lo	0x51c78c
+000000000051c868	ldr	w21, [x25, #0x38]
+000000000051c86c	ldp	x9, x8, [sp, #0x80]
+000000000051c870	cmp	x9, x8
+000000000051c874	b.hs	0x51c884
+000000000051c878	str	x21, [x9], #0x8
+000000000051c87c	str	x9, [sp, #0x80]
+000000000051c880	b	0x51c914
+000000000051c884	ldr	x10, [sp, #0x78]
+000000000051c888	sub	x9, x9, x10
+000000000051c88c	asr	x22, x9, #3
+000000000051c890	add	x9, x22, #0x1
+000000000051c894	lsr	x11, x9, #61
+000000000051c898	cbnz	x11, 0x51cfd4
+000000000051c89c	sub	x8, x8, x10
+000000000051c8a0	asr	x10, x8, #2
+000000000051c8a4	cmp	x10, x9
+000000000051c8a8	csel	x9, x10, x9, hi
+000000000051c8ac	mov	x10, #0x7ffffffffffffff8
+000000000051c8b0	cmp	x8, x10
+000000000051c8b4	mov	x8, #0x1fffffffffffffff
+000000000051c8b8	csel	x1, x9, x8, lo
+000000000051c8bc	cbz	x1, 0x51c8cc
+000000000051c8c0	ldr	x0, [sp, #0x10]
+000000000051c8c4	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorINS_4pairIiiEEEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS7_m
+000000000051c8c8	b	0x51c8d0
+000000000051c8cc	mov	x0, #0x0
+000000000051c8d0	add	x9, x0, x22, lsl #3
+000000000051c8d4	mov	x10, x9
+000000000051c8d8	str	x21, [x10], #0x8
+000000000051c8dc	ldp	x11, x8, [sp, #0x78]
+000000000051c8e0	cmp	x8, x11
+000000000051c8e4	b.eq	0x51c8fc
+000000000051c8e8	ldr	x12, [x8, #-0x8]!
+000000000051c8ec	str	x12, [x9, #-0x8]!
+000000000051c8f0	cmp	x8, x11
+000000000051c8f4	b.ne	0x51c8e8
+000000000051c8f8	ldr	x8, [sp, #0x78]
+000000000051c8fc	add	x11, x0, x1, lsl #3
+000000000051c900	stp	x9, x10, [sp, #0x78]
+000000000051c904	str	x11, [sp, #0x88]
+000000000051c908	cbz	x8, 0x51c914
+000000000051c90c	mov	x0, x8
+000000000051c910	bl	0x889280 ; symbol stub for: __ZdlPv
+; ... (truncated 496 instructions)
+```
+
+### `MoleculeGenerator::Convert3DFeatures(std::__1::vector<MDLConnTab3DFeature, std::__1::allocator<MDLConnTab3DFeature>> const&)`
+
+- **符号原名**：`__ZN17MoleculeGenerator17Convert3DFeaturesERKNSt3__16vectorI19MDLConnTab3DFeatureNS0_9allocatorIS2_EEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：366 行
+
+```asm
+000000000051bf74	sub	sp, sp, #0x80
+000000000051bf78	stp	x28, x27, [sp, #0x20]
+000000000051bf7c	stp	x26, x25, [sp, #0x30]
+000000000051bf80	stp	x24, x23, [sp, #0x40]
+000000000051bf84	stp	x22, x21, [sp, #0x50]
+000000000051bf88	stp	x20, x19, [sp, #0x60]
+000000000051bf8c	stp	x29, x30, [sp, #0x70]
+000000000051bf90	add	x29, sp, #0x70
+000000000051bf94	stp	xzr, xzr, [sp]
+000000000051bf98	str	xzr, [sp, #0x10]
+000000000051bf9c	ldp	x22, x8, [x1]
+000000000051bfa0	cmp	x22, x8
+000000000051bfa4	b.eq	0x51c454
+000000000051bfa8	mov	x21, x1
+000000000051bfac	mov	x19, x0
+000000000051bfb0	add	x20, x0, #0x80
+000000000051bfb4	add	x23, x0, #0x90
+000000000051bfb8	mov	x25, #0x7ffffffffffffff8
+000000000051bfbc	mov	x26, #0x1fffffffffffffff
+000000000051bfc0	ldr	w8, [x22]
+000000000051bfc4	tbz	w8, #0x1f, 0x51c18c
+000000000051bfc8	cmn	w8, #0x8
+000000000051bfcc	b.lo	0x51c014
+000000000051bfd0	mov	w0, #0x168
+000000000051bfd4	bl	0x889298 ; symbol stub for: __Znwm
+000000000051bfd8	mov	x24, x0
+000000000051bfdc	ldr	x8, [x19, #0x18]
+000000000051bfe0	ldr	w9, [x8]
+000000000051bfe4	add	w1, w9, #0x1
+000000000051bfe8	str	w1, [x8]
+000000000051bfec	bl	__ZN11CDXGeometryC1Ei
+000000000051bff0	ldr	x0, [x19]
+000000000051bff4	mov	x1, x24
+000000000051bff8	bl	__ZN9CDXObject8AddChildEPS_
+000000000051bffc	ldp	x9, x8, [x19, #0x88]
+000000000051c000	cmp	x9, x8
+000000000051c004	b.hs	0x51c060
+000000000051c008	str	x24, [x9], #0x8
+000000000051c00c	str	x9, [x19, #0x88]
+000000000051c010	b	0x51c128
+000000000051c014	cmn	w8, #0x10
+000000000051c018	b.lo	0x51c18c
+000000000051c01c	mov	w0, #0x170
+000000000051c020	bl	0x889298 ; symbol stub for: __Znwm
+000000000051c024	mov	x24, x0
+000000000051c028	ldr	x8, [x19, #0x18]
+000000000051c02c	ldr	w9, [x8]
+000000000051c030	add	w1, w9, #0x1
+000000000051c034	str	w1, [x8]
+000000000051c038	bl	__ZN13CDXConstraintC1Ei
+000000000051c03c	ldr	x0, [x19]
+000000000051c040	mov	x1, x24
+000000000051c044	bl	__ZN9CDXObject8AddChildEPS_
+000000000051c048	ldp	x9, x8, [x19, #0x88]
+000000000051c04c	cmp	x9, x8
+000000000051c050	b.hs	0x51c0a0
+000000000051c054	str	x24, [x9], #0x8
+000000000051c058	str	x9, [x19, #0x88]
+000000000051c05c	b	0x51c180
+000000000051c060	ldr	x10, [x20]
+000000000051c064	sub	x9, x9, x10
+000000000051c068	asr	x27, x9, #3
+000000000051c06c	add	x9, x27, #0x1
+000000000051c070	lsr	x11, x9, #61
+000000000051c074	cbnz	x11, 0x51c49c
+000000000051c078	sub	x8, x8, x10
+000000000051c07c	asr	x10, x8, #2
+000000000051c080	cmp	x10, x9
+000000000051c084	csel	x9, x10, x9, hi
+000000000051c088	cmp	x8, x25
+000000000051c08c	csel	x1, x9, x26, lo
+000000000051c090	cbz	x1, 0x51c0e0
+000000000051c094	mov	x0, x23
+000000000051c098	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorIP16CDXGraphicObjectEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS7_m
+000000000051c09c	b	0x51c0e4
+000000000051c0a0	ldr	x10, [x20]
+000000000051c0a4	sub	x9, x9, x10
+000000000051c0a8	asr	x27, x9, #3
+000000000051c0ac	add	x9, x27, #0x1
+000000000051c0b0	lsr	x11, x9, #61
+000000000051c0b4	cbnz	x11, 0x51c4a8
+000000000051c0b8	sub	x8, x8, x10
+000000000051c0bc	asr	x10, x8, #2
+000000000051c0c0	cmp	x10, x9
+000000000051c0c4	csel	x9, x10, x9, hi
+000000000051c0c8	cmp	x8, x25
+000000000051c0cc	csel	x1, x9, x26, lo
+000000000051c0d0	cbz	x1, 0x51c138
+000000000051c0d4	mov	x0, x23
+000000000051c0d8	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorIP16CDXGraphicObjectEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS7_m
+000000000051c0dc	b	0x51c13c
+000000000051c0e0	mov	x0, #0x0
+000000000051c0e4	add	x9, x0, x27, lsl #3
+000000000051c0e8	mov	x10, x9
+000000000051c0ec	str	x24, [x10], #0x8
+000000000051c0f0	ldp	x11, x8, [x19, #0x80]
+000000000051c0f4	cmp	x8, x11
+000000000051c0f8	b.eq	0x51c110
+000000000051c0fc	ldr	x12, [x8, #-0x8]!
+000000000051c100	str	x12, [x9, #-0x8]!
+000000000051c104	cmp	x8, x11
+000000000051c108	b.ne	0x51c0fc
+000000000051c10c	ldr	x8, [x20]
+000000000051c110	add	x11, x0, x1, lsl #3
+000000000051c114	stp	x9, x10, [x19, #0x80]
+000000000051c118	str	x11, [x19, #0x90]
+000000000051c11c	cbz	x8, 0x51c128
+000000000051c120	mov	x0, x8
+000000000051c124	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051c128	mov	x0, sp
+000000000051c12c	mov	x1, x22
+000000000051c130	bl	__ZNSt3__16vectorI19MDLConnTab3DFeatureNS_9allocatorIS1_EEE9push_backB8ue170006ERKS1_
+000000000051c134	b	0x51c18c
+000000000051c138	mov	x0, #0x0
+000000000051c13c	add	x9, x0, x27, lsl #3
+000000000051c140	mov	x10, x9
+000000000051c144	str	x24, [x10], #0x8
+000000000051c148	ldp	x11, x8, [x19, #0x80]
+000000000051c14c	cmp	x8, x11
+000000000051c150	b.eq	0x51c168
+000000000051c154	ldr	x12, [x8, #-0x8]!
+000000000051c158	str	x12, [x9, #-0x8]!
+000000000051c15c	cmp	x8, x11
+000000000051c160	b.ne	0x51c154
+000000000051c164	ldr	x8, [x20]
+000000000051c168	add	x11, x0, x1, lsl #3
+000000000051c16c	stp	x9, x10, [x19, #0x80]
+000000000051c170	str	x11, [x19, #0x90]
+000000000051c174	cbz	x8, 0x51c180
+000000000051c178	mov	x0, x8
+000000000051c17c	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051c180	mov	x0, sp
+000000000051c184	mov	x1, x22
+000000000051c188	bl	__ZNSt3__16vectorI19MDLConnTab3DFeatureNS_9allocatorIS1_EEE9push_backB8ue170006ERKS1_
+000000000051c18c	add	x22, x22, #0x68
+000000000051c190	ldr	x8, [x21, #0x8]
+000000000051c194	cmp	x22, x8
+000000000051c198	b.ne	0x51bfc0
+000000000051c19c	ldp	x27, x8, [sp]
+000000000051c1a0	cmp	x27, x8
+000000000051c1a4	b.eq	0x51c454
+000000000051c1a8	ldr	x28, [x20]
+000000000051c1ac	adrp	x21, 1195 ; 0x9c7000
+000000000051c1b0	add	x21, x21, #0x258
+000000000051c1b4	mov	x22, #0x3fffffffffffffff
+000000000051c1b8	ldr	w24, [x27]
+000000000051c1bc	add	w8, w24, #0x10
+000000000051c1c0	cmp	w8, #0x8
+000000000051c1c4	b.lo	0x51c2e8
+000000000051c1c8	add	w8, w24, #0x8
+000000000051c1cc	cmp	w8, #0x7
+000000000051c1d0	b.hi	0x51c418
+000000000051c1d4	ldr	x0, [x28]
+000000000051c1d8	cbz	x0, 0x51c418
+000000000051c1dc	mov	x1, x21
+000000000051c1e0	adrp	x2, 1210 ; 0x9d6000
+000000000051c1e4	add	x2, x2, #0xaf8
+000000000051c1e8	mov	x3, #0x0
+000000000051c1ec	bl	0x889340 ; symbol stub for: ___dynamic_cast
+000000000051c1f0	cbz	x0, 0x51c418
+000000000051c1f4	mov	x23, x0
+000000000051c1f8	ldp	x20, x8, [x27, #0x38]
+000000000051c1fc	cmp	x20, x8
+000000000051c200	b.eq	0x51c2d4
+000000000051c204	add	x24, x23, #0x150
+000000000051c208	add	x25, x23, #0x160
+000000000051c20c	ldr	w1, [x20]
+000000000051c210	mov	x0, x19
+000000000051c214	bl	__ZN17MoleculeGenerator13IDOf3DFeatureEi
+000000000051c218	mov	x26, x0
+000000000051c21c	ldp	x9, x8, [x23, #0x158]
+000000000051c220	cmp	x9, x8
+000000000051c224	b.hs	0x51c234
+000000000051c228	str	w26, [x9], #0x4
+000000000051c22c	str	x9, [x23, #0x158]
+000000000051c230	b	0x51c2b8
+000000000051c234	ldr	x0, [x24]
+000000000051c238	sub	x10, x9, x0
+000000000051c23c	asr	x21, x10, #2
+000000000051c240	add	x10, x21, #0x1
+000000000051c244	lsr	x11, x10, #62
+000000000051c248	cbnz	x11, 0x51c490
+000000000051c24c	sub	x8, x8, x0
+000000000051c250	asr	x11, x8, #1
+000000000051c254	cmp	x11, x10
+000000000051c258	csel	x10, x11, x10, hi
+000000000051c25c	mov	x11, #0x7ffffffffffffffc
+000000000051c260	cmp	x8, x11
+000000000051c264	csel	x1, x10, x22, lo
+000000000051c268	cbz	x1, 0x51c280
+000000000051c26c	mov	x0, x25
+000000000051c270	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorIiEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS5_m
+000000000051c274	mov	x8, x0
+000000000051c278	ldp	x0, x9, [x23, #0x150]
+000000000051c27c	b	0x51c284
+000000000051c280	mov	x8, #0x0
+000000000051c284	add	x10, x8, x21, lsl #2
+000000000051c288	mov	x11, x10
+000000000051c28c	str	w26, [x11], #0x4
+000000000051c290	cmp	x9, x0
+000000000051c294	b.eq	0x51c2a4
+000000000051c298	ldr	w12, [x9, #-0x4]!
+000000000051c29c	str	w12, [x10, #-0x4]!
+000000000051c2a0	b	0x51c290
+000000000051c2a4	add	x8, x8, x1, lsl #2
+000000000051c2a8	stp	x10, x11, [x23, #0x150]
+000000000051c2ac	str	x8, [x23, #0x160]
+000000000051c2b0	cbz	x0, 0x51c2b8
+000000000051c2b4	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051c2b8	add	x20, x20, #0x4
+000000000051c2bc	ldr	x8, [x27, #0x40]
+000000000051c2c0	cmp	x20, x8
+000000000051c2c4	b.ne	0x51c20c
+000000000051c2c8	ldr	w24, [x27]
+000000000051c2cc	adrp	x21, 1195 ; 0x9c7000
+000000000051c2d0	add	x21, x21, #0x258
+000000000051c2d4	neg	w8, w24
+000000000051c2d8	str	w8, [x23, #0x138]
+000000000051c2dc	ldr	d0, [x27, #0x50]
+000000000051c2e0	str	d0, [x23, #0x140]
+000000000051c2e4	b	0x51c418
+000000000051c2e8	ldr	x0, [x28]
+000000000051c2ec	cbz	x0, 0x51c418
+000000000051c2f0	mov	x1, x21
+000000000051c2f4	adrp	x2, 1194 ; 0x9c6000
+000000000051c2f8	add	x2, x2, #0x710
+000000000051c2fc	mov	x3, #0x0
+000000000051c300	bl	0x889340 ; symbol stub for: ___dynamic_cast
+000000000051c304	cbz	x0, 0x51c418
+000000000051c308	mov	x23, x0
+000000000051c30c	ldp	x20, x8, [x27, #0x38]
+000000000051c310	cmp	x20, x8
+000000000051c314	b.eq	0x51c3e8
+000000000051c318	add	x24, x23, #0x158
+000000000051c31c	add	x25, x23, #0x168
+000000000051c320	ldr	w1, [x20]
+000000000051c324	mov	x0, x19
+000000000051c328	bl	__ZN17MoleculeGenerator13IDOf3DFeatureEi
+000000000051c32c	mov	x26, x0
+000000000051c330	ldp	x9, x8, [x23, #0x160]
+000000000051c334	cmp	x9, x8
+000000000051c338	b.hs	0x51c348
+000000000051c33c	str	w26, [x9], #0x4
+000000000051c340	str	x9, [x23, #0x160]
+000000000051c344	b	0x51c3cc
+000000000051c348	ldr	x0, [x24]
+000000000051c34c	sub	x10, x9, x0
+000000000051c350	asr	x21, x10, #2
+000000000051c354	add	x10, x21, #0x1
+000000000051c358	lsr	x11, x10, #62
+; ... (truncated 116 instructions)
+```
+
+### `MoleculeGenerator::operator()(MDLConnTabBond const&)`
+
+- **符号原名**：`__ZN17MoleculeGeneratorclERK14MDLConnTabBond`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：300 行
+
+```asm
+000000000051b518	sub	sp, sp, #0x90
+000000000051b51c	stp	d9, d8, [sp, #0x20]
+000000000051b520	stp	x28, x27, [sp, #0x30]
+000000000051b524	stp	x26, x25, [sp, #0x40]
+000000000051b528	stp	x24, x23, [sp, #0x50]
+000000000051b52c	stp	x22, x21, [sp, #0x60]
+000000000051b530	stp	x20, x19, [sp, #0x70]
+000000000051b534	stp	x29, x30, [sp, #0x80]
+000000000051b538	add	x29, sp, #0x80
+000000000051b53c	ldr	w8, [x1]
+000000000051b540	sub	w9, w8, #0x1
+000000000051b544	ldr	x10, [x0, #0x50]
+000000000051b548	ldr	x9, [x10, w9, sxtw #3]
+000000000051b54c	cbz	x9, 0x51b574
+000000000051b550	ldp	x29, x30, [sp, #0x80]
+000000000051b554	ldp	x20, x19, [sp, #0x70]
+000000000051b558	ldp	x22, x21, [sp, #0x60]
+000000000051b55c	ldp	x24, x23, [sp, #0x50]
+000000000051b560	ldp	x26, x25, [sp, #0x40]
+000000000051b564	ldp	x28, x27, [sp, #0x30]
+000000000051b568	ldp	d9, d8, [sp, #0x20]
+000000000051b56c	add	sp, sp, #0x90
+000000000051b570	ret
+000000000051b574	mov	x20, x1
+000000000051b578	mov	x19, x0
+000000000051b57c	mov	x21, x0
+000000000051b580	ldr	x10, [x21, #0xe8]!
+000000000051b584	cbz	x10, 0x51b5bc
+000000000051b588	mov	x9, x21
+000000000051b58c	ldr	w11, [x10, #0x1c]
+000000000051b590	add	x12, x10, #0x8
+000000000051b594	cmp	w11, w8
+000000000051b598	csel	x11, x12, x10, lt
+000000000051b59c	csel	x9, x9, x10, lt
+000000000051b5a0	ldr	x10, [x11]
+000000000051b5a4	cbnz	x10, 0x51b58c
+000000000051b5a8	cmp	x9, x21
+000000000051b5ac	b.eq	0x51b5bc
+000000000051b5b0	ldr	w9, [x9, #0x1c]
+000000000051b5b4	cmp	w8, w9
+000000000051b5b8	b.ge	0x51b63c
+000000000051b5bc	mov	x8, x19
+000000000051b5c0	ldr	x10, [x8, #0xd0]!
+000000000051b5c4	cbz	x10, 0x51b63c
+000000000051b5c8	mov	x9, x8
+000000000051b5cc	ldr	w11, [x20, #0x4]
+000000000051b5d0	mov	x12, x8
+000000000051b5d4	mov	x13, x10
+000000000051b5d8	ldr	w14, [x13, #0x1c]
+000000000051b5dc	add	x15, x13, #0x8
+000000000051b5e0	cmp	w14, w11
+000000000051b5e4	csel	x14, x15, x13, lt
+000000000051b5e8	csel	x12, x12, x13, lt
+000000000051b5ec	ldr	x13, [x14]
+000000000051b5f0	cbnz	x13, 0x51b5d8
+000000000051b5f4	cmp	x12, x8
+000000000051b5f8	b.eq	0x51b608
+000000000051b5fc	ldr	w12, [x12, #0x1c]
+000000000051b600	cmp	w11, w12
+000000000051b604	b.ge	0x51b550
+000000000051b608	ldr	w11, [x20, #0x8]
+000000000051b60c	ldr	w12, [x10, #0x1c]
+000000000051b610	add	x13, x10, #0x8
+000000000051b614	cmp	w12, w11
+000000000051b618	csel	x12, x13, x10, lt
+000000000051b61c	csel	x9, x9, x10, lt
+000000000051b620	ldr	x10, [x12]
+000000000051b624	cbnz	x10, 0x51b60c
+000000000051b628	cmp	x9, x8
+000000000051b62c	b.eq	0x51b63c
+000000000051b630	ldr	w8, [x9, #0x1c]
+000000000051b634	cmp	w11, w8
+000000000051b638	b.ge	0x51b550
+000000000051b63c	ldr	w1, [x20, #0x4]
+000000000051b640	mov	x0, x19
+000000000051b644	bl	__ZN17MoleculeGenerator4NodeEi
+000000000051b648	mov	x22, x0
+000000000051b64c	ldr	w1, [x20, #0x8]
+000000000051b650	mov	x0, x19
+000000000051b654	bl	__ZN17MoleculeGenerator4NodeEi
+000000000051b658	mov	x23, x0
+000000000051b65c	ldr	x10, [x19, #0xe8]
+000000000051b660	cbz	x10, 0x51b69c
+000000000051b664	ldr	w8, [x20]
+000000000051b668	mov	x9, x21
+000000000051b66c	ldr	w11, [x10, #0x1c]
+000000000051b670	add	x12, x10, #0x8
+000000000051b674	cmp	w11, w8
+000000000051b678	csel	x11, x12, x10, lt
+000000000051b67c	csel	x9, x9, x10, lt
+000000000051b680	ldr	x10, [x11]
+000000000051b684	cbnz	x10, 0x51b66c
+000000000051b688	cmp	x9, x21
+000000000051b68c	b.eq	0x51b69c
+000000000051b690	ldr	w9, [x9, #0x1c]
+000000000051b694	cmp	w8, w9
+000000000051b698	b.ge	0x51b834
+000000000051b69c	cbz	x22, 0x51b550
+000000000051b6a0	cbz	x23, 0x51b550
+000000000051b6a4	mov	w0, #0x188
+000000000051b6a8	bl	0x889298 ; symbol stub for: __Znwm
+000000000051b6ac	mov	x24, x0
+000000000051b6b0	ldr	x8, [x19, #0x18]
+000000000051b6b4	ldr	w9, [x8]
+000000000051b6b8	add	w1, w9, #0x1
+000000000051b6bc	str	w1, [x8]
+000000000051b6c0	bl	__ZN7CDXBondC1Ei
+000000000051b6c4	ldr	w1, [x20, #0x4]
+000000000051b6c8	mov	x0, x19
+000000000051b6cc	bl	__ZN17MoleculeGenerator14GetCDXFragmentEi
+000000000051b6d0	mov	x1, x24
+000000000051b6d4	bl	__ZN9CDXObject8AddChildEPS_
+000000000051b6d8	ldr	x8, [x19, #0x50]
+000000000051b6dc	ldp	w9, w1, [x20]
+000000000051b6e0	sxtw	x9, w9
+000000000051b6e4	add	x8, x8, x9, lsl #3
+000000000051b6e8	stur	x24, [x8, #-0x8]
+000000000051b6ec	mov	x0, x19
+000000000051b6f0	bl	__ZN17MoleculeGenerator4NodeEi
+000000000051b6f4	mov	x21, x0
+000000000051b6f8	ldr	w1, [x20, #0x8]
+000000000051b6fc	mov	x0, x19
+000000000051b700	bl	__ZN17MoleculeGenerator4NodeEi
+000000000051b704	cbz	x21, 0x51b550
+000000000051b708	mov	x25, x0
+000000000051b70c	cbz	x0, 0x51b550
+000000000051b710	stp	x24, x22, [sp]
+000000000051b714	str	x23, [sp, #0x10]
+000000000051b718	ldr	x8, [x21, #0x28]
+000000000051b71c	ldr	x9, [x25, #0x28]
+000000000051b720	cmp	x8, x9
+000000000051b724	b.eq	0x51b7dc
+000000000051b728	adrp	x26, 1210 ; 0x9d5000
+000000000051b72c	add	x26, x26, #0x3e0
+000000000051b730	adrp	x27, 1210 ; 0x9d5000
+000000000051b734	add	x27, x27, #0x1e0
+000000000051b738	mov	x24, x21
+000000000051b73c	adrp	x28, 1187 ; 0x9be000
+000000000051b740	add	x28, x28, #0xc00
+000000000051b744	ldr	x22, [x25, #0x28]
+000000000051b748	cbz	x22, 0x51b79c
+000000000051b74c	mov	x0, x22
+000000000051b750	mov	x1, x26
+000000000051b754	mov	x2, x27
+000000000051b758	mov	x3, #0x0
+000000000051b75c	bl	0x889340 ; symbol stub for: ___dynamic_cast
+000000000051b760	cbz	x0, 0x51b79c
+000000000051b764	ldr	x0, [x22, #0x28]
+000000000051b768	cbz	x0, 0x51b79c
+000000000051b76c	mov	x1, x26
+000000000051b770	mov	x2, x28
+000000000051b774	mov	x3, #0x0
+000000000051b778	bl	0x889340 ; symbol stub for: ___dynamic_cast
+000000000051b77c	cbz	x0, 0x51b79c
+000000000051b780	ldr	x23, [x24, #0x28]
+000000000051b784	ldr	x22, [x0, #0x28]
+000000000051b788	cmp	x23, x22
+000000000051b78c	b.ne	0x51b748
+000000000051b790	mov	x25, x0
+000000000051b794	mov	x21, x24
+000000000051b798	b	0x51b7a0
+000000000051b79c	ldr	x23, [x24, #0x28]
+000000000051b7a0	cbz	x23, 0x51b7dc
+000000000051b7a4	mov	x0, x23
+000000000051b7a8	mov	x1, x26
+000000000051b7ac	mov	x2, x27
+000000000051b7b0	mov	x3, #0x0
+000000000051b7b4	bl	0x889340 ; symbol stub for: ___dynamic_cast
+000000000051b7b8	cbz	x0, 0x51b7dc
+000000000051b7bc	ldr	x0, [x23, #0x28]
+000000000051b7c0	cbz	x0, 0x51b7dc
+000000000051b7c4	mov	x1, x26
+000000000051b7c8	mov	x2, x28
+000000000051b7cc	mov	x3, #0x0
+000000000051b7d0	bl	0x889340 ; symbol stub for: ___dynamic_cast
+000000000051b7d4	mov	x24, x0
+000000000051b7d8	cbnz	x0, 0x51b744
+000000000051b7dc	ldr	x23, [sp]
+000000000051b7e0	mov	x0, x23
+000000000051b7e4	mov	x1, x21
+000000000051b7e8	mov	x2, x25
+000000000051b7ec	bl	__ZN7CDXBond8ConnectsEP7CDXNodeS1_
+000000000051b7f0	mov	x0, x20
+000000000051b7f4	mov	x1, x23
+000000000051b7f8	bl	__ZN12_GLOBAL__N_117PopulateBondOrderERK14MDLConnTabBondR7CDXBond
+000000000051b7fc	ldr	w8, [x20, #0xc]
+000000000051b800	cmp	w8, #0x2
+000000000051b804	b.eq	0x51b86c
+000000000051b808	cmp	w8, #0x1
+000000000051b80c	ldr	x22, [sp, #0x10]
+000000000051b810	b.ne	0x51b88c
+000000000051b814	ldr	w8, [x20, #0x10]
+000000000051b818	sub	w8, w8, #0x1
+000000000051b81c	cmp	w8, #0x6
+000000000051b820	b.hs	0x51b884
+000000000051b824	adrp	x9, 1100 ; 0x967000
+000000000051b828	add	x9, x9, #0xebc
+000000000051b82c	ldr	w8, [x9, w8, sxtw #2]
+000000000051b830	b	0x51b888
+000000000051b834	cbz	x22, 0x51b550
+000000000051b838	ldp	x9, x8, [x22, #0x1e8]
+000000000051b83c	cmp	x9, x8
+000000000051b840	b.eq	0x51b860
+000000000051b844	ldr	x10, [x9]
+000000000051b848	cmp	x10, x23
+000000000051b84c	b.eq	0x51b860
+000000000051b850	add	x9, x9, #0x8
+000000000051b854	cmp	x9, x8
+000000000051b858	b.ne	0x51b844
+000000000051b85c	mov	x9, x8
+000000000051b860	cmp	x9, x8
+000000000051b864	b.ne	0x51b550
+000000000051b868	b	0x51b69c
+000000000051b86c	ldr	w8, [x20, #0x10]
+000000000051b870	cmp	w8, #0x3
+000000000051b874	ldr	x22, [sp, #0x10]
+000000000051b878	b.ne	0x51b88c
+000000000051b87c	mov	w8, #0x8
+000000000051b880	b	0x51b888
+000000000051b884	mov	w8, #0x0
+000000000051b888	str	w8, [x23, #0x144]
+000000000051b88c	ldp	w8, w9, [x20, #0x14]
+000000000051b890	cmp	w8, #0x1
+000000000051b894	cset	w10, eq
+000000000051b898	cmp	w8, #0x2
+000000000051b89c	csel	w8, w8, w10, eq
+000000000051b8a0	str	w8, [x23, #0x154]
+000000000051b8a4	add	w8, w9, #0x1
+000000000051b8a8	cmp	w8, #0x10
+000000000051b8ac	ldr	x21, [sp, #0x8]
+000000000051b8b0	b.hi	0x51b8c4
+000000000051b8b4	adrp	x9, 1100 ; 0x967000
+000000000051b8b8	add	x9, x9, #0xed4
+000000000051b8bc	ldr	w8, [x9, w8, sxtw #2]
+000000000051b8c0	b	0x51b8c8
+000000000051b8c4	mov	w8, #0x0
+000000000051b8c8	str	w8, [x23, #0x158]
+000000000051b8cc	ldr	x8, [x19, #0x138]
+000000000051b8d0	cbz	x8, 0x51b550
+000000000051b8d4	add	x0, x19, #0x128
+000000000051b8d8	ldur	d0, [x20, #0x4]
+000000000051b8dc	str	d0, [sp, #0x18]
+000000000051b8e0	add	x1, sp, #0x18
+000000000051b8e4	bl	__ZNSt3__16__treeINS_4pairIiiEENS_4lessIS2_EENS_9allocatorIS2_EEE4findIS2_EENS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEERKT_
+000000000051b8e8	add	x8, x19, #0x130
+000000000051b8ec	cmp	x8, x0
+000000000051b8f0	b.eq	0x51b550
+000000000051b8f4	ldp	w12, w9, [x21, #0x34]
+000000000051b8f8	ldp	w11, w10, [x22, #0x34]
+000000000051b8fc	subs	w8, w9, w10
+; ... (truncated 50 instructions)
+```
+
+### `MoleculeGenerator::DoMulticenters()`
+
+- **符号原名**：`__ZN17MoleculeGenerator14DoMulticentersEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：299 行
+
+```asm
+00000000005202dc	sub	sp, sp, #0x80
+00000000005202e0	stp	x28, x27, [sp, #0x20]
+00000000005202e4	stp	x26, x25, [sp, #0x30]
+00000000005202e8	stp	x24, x23, [sp, #0x40]
+00000000005202ec	stp	x22, x21, [sp, #0x50]
+00000000005202f0	stp	x20, x19, [sp, #0x60]
+00000000005202f4	stp	x29, x30, [sp, #0x70]
+00000000005202f8	add	x29, sp, #0x70
+00000000005202fc	mov	x19, x0
+0000000000520300	ldr	x0, [x0, #0xa0]
+0000000000520304	bl	__ZNK10MDLConnTab5BondsEv
+0000000000520308	ldr	x26, [x0]
+000000000052030c	ldr	x0, [x19, #0xa0]
+0000000000520310	bl	__ZNK10MDLConnTab5BondsEv
+0000000000520314	ldr	x8, [x0, #0x8]
+0000000000520318	cmp	x26, x8
+000000000052031c	b.eq	0x52071c
+0000000000520320	add	x8, sp, #0x8
+0000000000520324	add	x8, x8, #0x10
+0000000000520328	str	x8, [sp]
+000000000052032c	mov	w20, #0x128
+0000000000520330	adrp	x22, 1189 ; 0x9c5000
+0000000000520334	add	x22, x22, #0xd90
+0000000000520338	adrp	x21, 1232 ; 0x9f0000
+000000000052033c	add	x21, x21, #0x898
+0000000000520340	ldp	x8, x9, [x26, #0x20]
+0000000000520344	cmp	x8, x9
+0000000000520348	b.eq	0x520704
+000000000052034c	ldr	x11, [x19, #0xa0]
+0000000000520350	ldr	w1, [x26, #0x4]
+0000000000520354	subs	w8, w1, #0x1
+0000000000520358	b.lt	0x520378
+000000000052035c	ldr	x9, [x11, #0x88]
+0000000000520360	mov	x10, x21
+0000000000520364	cmp	x9, x1
+0000000000520368	b.lo	0x52037c
+000000000052036c	ldr	x9, [x11, #0x98]
+0000000000520370	umaddl	x10, w8, w20, x9
+0000000000520374	b	0x52037c
+0000000000520378	mov	x10, x21
+000000000052037c	ldr	w8, [x26, #0x8]
+0000000000520380	subs	w12, w8, #0x1
+0000000000520384	b.lt	0x5203a4
+0000000000520388	ldr	x13, [x11, #0x88]
+000000000052038c	mov	x9, x21
+0000000000520390	cmp	x13, x8
+0000000000520394	b.lo	0x5203a8
+0000000000520398	ldr	x9, [x11, #0x98]
+000000000052039c	umaddl	x9, w12, w20, x9
+00000000005203a0	b	0x5203a8
+00000000005203a4	mov	x9, x21
+00000000005203a8	add	x11, x10, #0x20
+00000000005203ac	ldrsb	w12, [x10, #0x37]
+00000000005203b0	tbnz	w12, #0x1f, 0x5203c0
+00000000005203b4	cmp	w12, #0x1
+00000000005203b8	b.eq	0x5203d0
+00000000005203bc	b	0x5203dc
+00000000005203c0	ldr	x10, [x10, #0x28]
+00000000005203c4	cmp	x10, #0x1
+00000000005203c8	b.ne	0x5203dc
+00000000005203cc	ldr	x11, [x11]
+00000000005203d0	ldrb	w10, [x11]
+00000000005203d4	cmp	w10, #0x2a
+00000000005203d8	b.eq	0x520414
+00000000005203dc	add	x10, x9, #0x20
+00000000005203e0	ldrsb	w11, [x9, #0x37]
+00000000005203e4	tbnz	w11, #0x1f, 0x5203f4
+00000000005203e8	cmp	w11, #0x1
+00000000005203ec	b.eq	0x520404
+00000000005203f0	b	0x520704
+00000000005203f4	ldr	x9, [x9, #0x28]
+00000000005203f8	cmp	x9, #0x1
+00000000005203fc	b.ne	0x520704
+0000000000520400	ldr	x10, [x10]
+0000000000520404	ldrb	w9, [x10]
+0000000000520408	mov	x1, x8
+000000000052040c	cmp	w9, #0x2a
+0000000000520410	b.ne	0x520704
+0000000000520414	mov	x0, x19
+0000000000520418	bl	__ZN17MoleculeGenerator4NodeEi
+000000000052041c	cbz	x0, 0x520704
+0000000000520420	mov	x23, x0
+0000000000520424	stp	xzr, xzr, [sp, #0x8]
+0000000000520428	str	xzr, [sp, #0x18]
+000000000052042c	mov	w1, #0x8006
+0000000000520430	bl	__ZNK9CDXObject16ContainedObjectsE10CDXDatumID
+0000000000520434	mov	x25, x0
+0000000000520438	mov	x24, x1
+000000000052043c	cmp	x0, x1
+0000000000520440	b.eq	0x52057c
+0000000000520444	ldr	x0, [x25, #0x28]
+0000000000520448	cbz	x0, 0x520544
+000000000052044c	adrp	x1, 1205 ; 0x9d5000
+0000000000520450	add	x1, x1, #0x3e0
+0000000000520454	mov	x2, x22
+0000000000520458	mov	x3, #0x0
+000000000052045c	bl	0x889340 ; symbol stub for: ___dynamic_cast
+0000000000520460	cbz	x0, 0x520544
+0000000000520464	bl	__ZNK7CDXText7GetTextEv
+0000000000520468	ldrsb	w8, [x0, #0x17]
+000000000052046c	tbnz	w8, #0x1f, 0x52047c
+0000000000520470	cmp	w8, #0x1
+0000000000520474	b.eq	0x52048c
+0000000000520478	b	0x520544
+000000000052047c	ldr	x8, [x0, #0x8]
+0000000000520480	cmp	x8, #0x1
+0000000000520484	b.ne	0x520544
+0000000000520488	ldr	x0, [x0]
+000000000052048c	ldrb	w8, [x0]
+0000000000520490	cmp	w8, #0x2a
+0000000000520494	b.ne	0x520544
+0000000000520498	ldp	x8, x9, [sp, #0x10]
+000000000052049c	cmp	x8, x9
+00000000005204a0	b.eq	0x5204b4
+00000000005204a4	ldr	x9, [x25, #0x28]
+00000000005204a8	str	x9, [x8], #0x8
+00000000005204ac	str	x8, [sp, #0x10]
+00000000005204b0	b	0x520544
+00000000005204b4	ldr	x9, [sp, #0x8]
+00000000005204b8	sub	x8, x8, x9
+00000000005204bc	asr	x20, x8, #3
+00000000005204c0	add	x9, x20, #0x1
+00000000005204c4	lsr	x10, x9, #61
+00000000005204c8	cbnz	x10, 0x520748
+00000000005204cc	asr	x10, x8, #2
+00000000005204d0	cmp	x10, x9
+00000000005204d4	csel	x9, x10, x9, hi
+00000000005204d8	mov	x10, #0x7ffffffffffffff8
+00000000005204dc	cmp	x8, x10
+00000000005204e0	mov	x8, #0x1fffffffffffffff
+00000000005204e4	csel	x1, x9, x8, lo
+00000000005204e8	cbz	x1, 0x5204f8
+00000000005204ec	ldr	x0, [sp]
+00000000005204f0	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorIP9CDXObjectEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS7_m
+00000000005204f4	b	0x5204fc
+00000000005204f8	mov	x0, #0x0
+00000000005204fc	add	x9, x0, x20, lsl #3
+0000000000520500	ldr	x8, [x25, #0x28]
+0000000000520504	mov	x10, x9
+0000000000520508	str	x8, [x10], #0x8
+000000000052050c	ldp	x11, x8, [sp, #0x8]
+0000000000520510	cmp	x8, x11
+0000000000520514	b.eq	0x52052c
+0000000000520518	ldr	x12, [x8, #-0x8]!
+000000000052051c	str	x12, [x9, #-0x8]!
+0000000000520520	cmp	x8, x11
+0000000000520524	b.ne	0x520518
+0000000000520528	ldr	x8, [sp, #0x8]
+000000000052052c	add	x11, x0, x1, lsl #3
+0000000000520530	stp	x9, x10, [sp, #0x8]
+0000000000520534	str	x11, [sp, #0x18]
+0000000000520538	cbz	x8, 0x520544
+000000000052053c	mov	x0, x8
+0000000000520540	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000520544	ldr	x9, [x25, #0x8]
+0000000000520548	cbz	x9, 0x52055c
+000000000052054c	mov	x8, x9
+0000000000520550	ldr	x9, [x9]
+0000000000520554	cbnz	x9, 0x52054c
+0000000000520558	b	0x520570
+000000000052055c	ldr	x8, [x25, #0x10]
+0000000000520560	ldr	x9, [x8]
+0000000000520564	cmp	x9, x25
+0000000000520568	mov	x25, x8
+000000000052056c	b.ne	0x52055c
+0000000000520570	mov	x25, x8
+0000000000520574	cmp	x8, x24
+0000000000520578	b.ne	0x520444
+000000000052057c	ldp	x20, x24, [sp, #0x8]
+0000000000520580	cmp	x20, x24
+0000000000520584	b.eq	0x5205a0
+0000000000520588	ldr	x1, [x20]
+000000000052058c	mov	x0, x23
+0000000000520590	mov	w2, #0x1
+0000000000520594	bl	__ZN9CDXObject11RemoveChildEPS_b
+0000000000520598	add	x20, x20, #0x8
+000000000052059c	b	0x520580
+00000000005205a0	ldrb	w8, [x26, #0x38]
+00000000005205a4	cmp	w8, #0x0
+00000000005205a8	mov	w8, #0xa
+00000000005205ac	cinc	w8, w8, ne
+00000000005205b0	str	w8, [x23, #0x13c]
+00000000005205b4	mov	w8, #0x6
+00000000005205b8	strh	w8, [x23, #0x140]
+00000000005205bc	ldrsb	w8, [x23, #0x19f]
+00000000005205c0	tbnz	w8, #0x1f, 0x5205d0
+00000000005205c4	strb	wzr, [x23, #0x188]
+00000000005205c8	strb	wzr, [x23, #0x19f]
+00000000005205cc	b	0x5205dc
+00000000005205d0	ldr	x8, [x23, #0x188]
+00000000005205d4	strb	wzr, [x8]
+00000000005205d8	str	xzr, [x23, #0x190]
+00000000005205dc	ldr	x24, [x23, #0x208]
+00000000005205e0	cbz	x24, 0x5205fc
+00000000005205e4	ldr	x0, [x24]
+00000000005205e8	cbz	x0, 0x5205f4
+00000000005205ec	str	x0, [x24, #0x8]
+00000000005205f0	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000005205f4	mov	x0, x24
+00000000005205f8	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000005205fc	mov	w0, #0x18
+0000000000520600	bl	0x889298 ; symbol stub for: __Znwm
+0000000000520604	stp	xzr, xzr, [x0, #0x8]
+0000000000520608	str	xzr, [x0]
+000000000052060c	str	x0, [x23, #0x208]
+0000000000520610	ldp	x9, x8, [x26, #0x20]
+0000000000520614	sub	x8, x8, x9
+0000000000520618	asr	x1, x8, #2
+000000000052061c	bl	__ZNSt3__16vectorIiNS_9allocatorIiEEE7reserveEm
+0000000000520620	ldp	x25, x27, [x26, #0x20]
+0000000000520624	cmp	x25, x27
+0000000000520628	b.eq	0x5206f0
+000000000052062c	ldr	x24, [x23, #0x208]
+0000000000520630	ldr	w1, [x25]
+0000000000520634	mov	x0, x19
+0000000000520638	bl	__ZN17MoleculeGenerator4NodeEi
+000000000052063c	ldr	w28, [x0, #0x8]
+0000000000520640	mov	x8, x24
+0000000000520644	ldr	x10, [x8, #0x10]!
+0000000000520648	ldur	x9, [x8, #-0x8]
+000000000052064c	cmp	x9, x10
+0000000000520650	b.hs	0x520660
+0000000000520654	str	w28, [x9], #0x4
+0000000000520658	str	x9, [x24, #0x8]
+000000000052065c	b	0x5206e8
+0000000000520660	ldr	x0, [x24]
+0000000000520664	sub	x11, x9, x0
+0000000000520668	asr	x20, x11, #2
+000000000052066c	add	x11, x20, #0x1
+0000000000520670	lsr	x12, x11, #62
+0000000000520674	cbnz	x12, 0x52073c
+0000000000520678	sub	x10, x10, x0
+000000000052067c	asr	x12, x10, #1
+0000000000520680	cmp	x12, x11
+0000000000520684	csel	x11, x12, x11, hi
+0000000000520688	mov	x12, #0x7ffffffffffffffc
+000000000052068c	cmp	x10, x12
+0000000000520690	mov	x10, #0x3fffffffffffffff
+0000000000520694	csel	x1, x11, x10, lo
+0000000000520698	cbz	x1, 0x5206b0
+000000000052069c	mov	x0, x8
+00000000005206a0	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorIiEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS5_m
+00000000005206a4	mov	x8, x0
+00000000005206a8	ldp	x0, x9, [x24]
+00000000005206ac	b	0x5206b4
+00000000005206b0	mov	x8, #0x0
+00000000005206b4	add	x10, x8, x20, lsl #2
+00000000005206b8	mov	x11, x10
+00000000005206bc	str	w28, [x11], #0x4
+00000000005206c0	cmp	x9, x0
+; ... (truncated 49 instructions)
+```
+
+### `MoleculeGenerator::DoExternalConnections(CDXFragment*, std::__1::map<int, CDXFragment*, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, CDXFragment*>>>*)`
+
+- **符号原名**：`__ZN17MoleculeGenerator21DoExternalConnectionsEP11CDXFragmentPNSt3__13mapIiS1_NS2_4lessIiEENS2_9allocatorINS2_4pairIKiS1_EEEEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：280 行
+
+```asm
+000000000051fe7c	sub	sp, sp, #0x90
+000000000051fe80	stp	d9, d8, [sp, #0x20]
+000000000051fe84	stp	x28, x27, [sp, #0x30]
+000000000051fe88	stp	x26, x25, [sp, #0x40]
+000000000051fe8c	stp	x24, x23, [sp, #0x50]
+000000000051fe90	stp	x22, x21, [sp, #0x60]
+000000000051fe94	stp	x20, x19, [sp, #0x70]
+000000000051fe98	stp	x29, x30, [sp, #0x80]
+000000000051fe9c	add	x29, sp, #0x80
+000000000051fea0	str	x2, [sp, #0x8]
+000000000051fea4	mov	x20, x1
+000000000051fea8	mov	x21, x0
+000000000051feac	adrp	x8, 1157 ; 0x9a4000
+000000000051feb0	ldr	x8, [x8, #0xc18] ; literal pool symbol address: ___stack_chk_guard
+000000000051feb4	ldr	x8, [x8]
+000000000051feb8	str	x8, [sp, #0x18]
+000000000051febc	ldr	x0, [x0, #0xa0]
+000000000051fec0	bl	__ZNK10MDLConnTab5AtomsEv
+000000000051fec4	ldr	x19, [x0]
+000000000051fec8	ldr	x0, [x21, #0xa0]
+000000000051fecc	bl	__ZNK10MDLConnTab5AtomsEv
+000000000051fed0	ldr	x8, [x0, #0x8]
+000000000051fed4	cmp	x19, x8
+000000000051fed8	b.eq	0x51ff24
+000000000051fedc	mov	w26, #0x0
+000000000051fee0	mov	w22, #0x0
+000000000051fee4	mov	w23, #0x1
+000000000051fee8	ldr	w8, [x19, #0x94]
+000000000051feec	orr	w9, w8, #0x2
+000000000051fef0	cmp	w9, #0x3
+000000000051fef4	csel	w26, w23, w26, eq
+000000000051fef8	and	w8, w8, #0xfffffffe
+000000000051fefc	cmp	w8, #0x2
+000000000051ff00	csel	w22, w23, w22, eq
+000000000051ff04	add	x19, x19, #0x128
+000000000051ff08	add	w23, w23, #0x1
+000000000051ff0c	ldr	x0, [x21, #0xa0]
+000000000051ff10	bl	__ZNK10MDLConnTab5AtomsEv
+000000000051ff14	ldr	x8, [x0, #0x8]
+000000000051ff18	cmp	x19, x8
+000000000051ff1c	b.ne	0x51fee8
+000000000051ff20	b	0x51ff2c
+000000000051ff24	mov	w22, #0x0
+000000000051ff28	mov	w26, #0x0
+000000000051ff2c	stp	w26, w22, [sp, #0x10]
+000000000051ff30	orr	w8, w26, w22
+000000000051ff34	cbz	w8, 0x520274
+000000000051ff38	ldr	x0, [x21, #0xa0]
+000000000051ff3c	bl	__ZNK10MDLConnTab5BondsEv
+000000000051ff40	ldr	x22, [x0]
+000000000051ff44	ldr	x0, [x21, #0xa0]
+000000000051ff48	bl	__ZNK10MDLConnTab5BondsEv
+000000000051ff4c	ldr	x8, [x0, #0x8]
+000000000051ff50	cmp	x22, x8
+000000000051ff54	b.eq	0x520128
+000000000051ff58	mov	w23, #0x1
+000000000051ff5c	mov	w24, #0x128
+000000000051ff60	mov	x25, #0x7ffffffffffffffc
+000000000051ff64	mov	x26, #0x3fffffffffffffff
+000000000051ff68	adrp	x27, 1233 ; 0x9f0000
+000000000051ff6c	add	x27, x27, #0x898
+000000000051ff70	ldr	w8, [x22, #0x4]
+000000000051ff74	cmp	w8, #0x1
+000000000051ff78	b.lt	0x51ffa0
+000000000051ff7c	ldr	x9, [x21, #0xa0]
+000000000051ff80	ldr	x10, [x9, #0x88]
+000000000051ff84	mov	x19, x27
+000000000051ff88	cmp	x10, x8
+000000000051ff8c	b.lo	0x51ffa4
+000000000051ff90	sub	w8, w8, #0x1
+000000000051ff94	ldr	x9, [x9, #0x98]
+000000000051ff98	umaddl	x19, w8, w24, x9
+000000000051ff9c	b	0x51ffa4
+000000000051ffa0	mov	x19, x27
+000000000051ffa4	ldp	x9, x8, [x19, #0x118]
+000000000051ffa8	cmp	x9, x8
+000000000051ffac	b.eq	0x51ffbc
+000000000051ffb0	str	w23, [x9], #0x4
+000000000051ffb4	str	x9, [x19, #0x118]
+000000000051ffb8	b	0x52003c
+000000000051ffbc	add	x8, x19, #0x110
+000000000051ffc0	ldr	x0, [x8]
+000000000051ffc4	sub	x10, x9, x0
+000000000051ffc8	asr	x28, x10, #2
+000000000051ffcc	add	x11, x28, #0x1
+000000000051ffd0	lsr	x12, x11, #62
+000000000051ffd4	cbnz	x12, 0x5202b0
+000000000051ffd8	asr	x8, x10, #1
+000000000051ffdc	cmp	x8, x11
+000000000051ffe0	csel	x8, x8, x11, hi
+000000000051ffe4	cmp	x10, x25
+000000000051ffe8	csel	x1, x8, x26, lo
+000000000051ffec	cbz	x1, 0x520004
+000000000051fff0	add	x0, x19, #0x120
+000000000051fff4	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorIiEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS5_m
+000000000051fff8	mov	x8, x0
+000000000051fffc	ldp	x0, x9, [x19, #0x110]
+0000000000520000	b	0x520008
+0000000000520004	mov	x8, #0x0
+0000000000520008	add	x10, x8, x28, lsl #2
+000000000052000c	mov	x11, x10
+0000000000520010	str	w23, [x11], #0x4
+0000000000520014	cmp	x9, x0
+0000000000520018	b.eq	0x520028
+000000000052001c	ldr	w12, [x9, #-0x4]!
+0000000000520020	str	w12, [x10, #-0x4]!
+0000000000520024	b	0x520014
+0000000000520028	add	x8, x8, x1, lsl #2
+000000000052002c	stp	x10, x11, [x19, #0x110]
+0000000000520030	str	x8, [x19, #0x120]
+0000000000520034	cbz	x0, 0x52003c
+0000000000520038	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000052003c	ldr	w8, [x22, #0x8]
+0000000000520040	cmp	w8, #0x1
+0000000000520044	b.lt	0x52006c
+0000000000520048	ldr	x9, [x21, #0xa0]
+000000000052004c	ldr	x10, [x9, #0x88]
+0000000000520050	mov	x19, x27
+0000000000520054	cmp	x10, x8
+0000000000520058	b.lo	0x520070
+000000000052005c	sub	w8, w8, #0x1
+0000000000520060	ldr	x9, [x9, #0x98]
+0000000000520064	umaddl	x19, w8, w24, x9
+0000000000520068	b	0x520070
+000000000052006c	mov	x19, x27
+0000000000520070	ldp	x9, x8, [x19, #0x118]
+0000000000520074	cmp	x9, x8
+0000000000520078	b.eq	0x520088
+000000000052007c	str	w23, [x9], #0x4
+0000000000520080	str	x9, [x19, #0x118]
+0000000000520084	b	0x520108
+0000000000520088	add	x8, x19, #0x110
+000000000052008c	ldr	x0, [x8]
+0000000000520090	sub	x10, x9, x0
+0000000000520094	asr	x28, x10, #2
+0000000000520098	add	x11, x28, #0x1
+000000000052009c	lsr	x12, x11, #62
+00000000005200a0	cbnz	x12, 0x5202b0
+00000000005200a4	asr	x8, x10, #1
+00000000005200a8	cmp	x8, x11
+00000000005200ac	csel	x8, x8, x11, hi
+00000000005200b0	cmp	x10, x25
+00000000005200b4	csel	x1, x8, x26, lo
+00000000005200b8	cbz	x1, 0x5200d0
+00000000005200bc	add	x0, x19, #0x120
+00000000005200c0	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorIiEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS5_m
+00000000005200c4	mov	x8, x0
+00000000005200c8	ldp	x0, x9, [x19, #0x110]
+00000000005200cc	b	0x5200d4
+00000000005200d0	mov	x8, #0x0
+00000000005200d4	add	x10, x8, x28, lsl #2
+00000000005200d8	mov	x11, x10
+00000000005200dc	str	w23, [x11], #0x4
+00000000005200e0	cmp	x9, x0
+00000000005200e4	b.eq	0x5200f4
+00000000005200e8	ldr	w12, [x9, #-0x4]!
+00000000005200ec	str	w12, [x10, #-0x4]!
+00000000005200f0	b	0x5200e0
+00000000005200f4	add	x8, x8, x1, lsl #2
+00000000005200f8	stp	x10, x11, [x19, #0x110]
+00000000005200fc	str	x8, [x19, #0x120]
+0000000000520100	cbz	x0, 0x520108
+0000000000520104	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000520108	add	x22, x22, #0x50
+000000000052010c	add	w23, w23, #0x1
+0000000000520110	ldr	x0, [x21, #0xa0]
+0000000000520114	bl	__ZNK10MDLConnTab5BondsEv
+0000000000520118	ldr	x8, [x0, #0x8]
+000000000052011c	cmp	x22, x8
+0000000000520120	b.ne	0x51ff70
+0000000000520124	ldr	w26, [sp, #0x10]
+0000000000520128	mov	x8, #0x0
+000000000052012c	ldr	x9, [sp, #0x8]
+0000000000520130	add	x27, x9, #0x8
+0000000000520134	mov	w9, #0x1
+0000000000520138	add	x28, sp, #0x10
+000000000052013c	adrp	x10, 1083 ; 0x95b000
+0000000000520140	ldr	d8, [x10, #0xc60]
+0000000000520144	mov	x19, x9
+0000000000520148	ldr	w22, [x28, x8, lsl #2]
+000000000052014c	cbz	w22, 0x520268
+0000000000520150	mov	x24, x20
+0000000000520154	ldr	x8, [sp, #0x8]
+0000000000520158	cbz	x8, 0x5201e4
+000000000052015c	ldr	x8, [x27]
+0000000000520160	mov	x24, x20
+0000000000520164	cbz	x8, 0x5201e4
+0000000000520168	mov	x9, x27
+000000000052016c	mov	x10, x8
+0000000000520170	ldr	w11, [x10, #0x20]
+0000000000520174	add	x12, x10, #0x8
+0000000000520178	cmp	w11, w26
+000000000052017c	csel	x11, x12, x10, lt
+0000000000520180	csel	x9, x9, x10, lt
+0000000000520184	ldr	x10, [x11]
+0000000000520188	cbnz	x10, 0x520170
+000000000052018c	mov	x24, x20
+0000000000520190	cmp	x9, x27
+0000000000520194	b.eq	0x5201e4
+0000000000520198	ldr	w9, [x9, #0x20]
+000000000052019c	mov	x24, x20
+00000000005201a0	cmp	w26, w9
+00000000005201a4	b.lt	0x5201e4
+00000000005201a8	mov	x9, x27
+00000000005201ac	ldr	w10, [x8, #0x20]
+00000000005201b0	add	x11, x8, #0x8
+00000000005201b4	cmp	w10, w26
+00000000005201b8	csel	x10, x11, x8, lt
+00000000005201bc	csel	x9, x9, x8, lt
+00000000005201c0	ldr	x8, [x10]
+00000000005201c4	cbnz	x8, 0x5201ac
+00000000005201c8	cmp	x9, x27
+00000000005201cc	b.eq	0x5201dc
+00000000005201d0	ldr	w8, [x9, #0x20]
+00000000005201d4	cmp	w26, w8
+00000000005201d8	b.ge	0x5201e0
+00000000005201dc	mov	x9, x27
+00000000005201e0	ldr	x24, [x9, #0x28]
+00000000005201e4	cbz	x24, 0x520268
+00000000005201e8	mov	w0, #0x268
+00000000005201ec	bl	0x889298 ; symbol stub for: __Znwm
+00000000005201f0	mov	x23, x0
+00000000005201f4	ldr	x8, [x21, #0x18]
+00000000005201f8	ldr	w9, [x8]
+00000000005201fc	add	w1, w9, #0x1
+0000000000520200	str	w1, [x8]
+0000000000520204	bl	__ZN7CDXNodeC1Ei
+0000000000520208	mov	x0, x24
+000000000052020c	mov	x1, x23
+0000000000520210	bl	__ZN9CDXObject8AddChildEPS_
+0000000000520214	mov	w8, #0xc
+0000000000520218	str	w8, [x23, #0x13c]
+000000000052021c	mov	w0, #0x188
+0000000000520220	bl	0x889298 ; symbol stub for: __Znwm
+0000000000520224	mov	x25, x0
+0000000000520228	ldr	x8, [x21, #0x18]
+000000000052022c	ldr	w9, [x8]
+0000000000520230	add	w1, w9, #0x1
+0000000000520234	str	w1, [x8]
+0000000000520238	bl	__ZN7CDXBondC1Ei
+000000000052023c	mov	x0, x24
+0000000000520240	mov	x1, x25
+0000000000520244	bl	__ZN9CDXObject8AddChildEPS_
+0000000000520248	mov	x0, x21
+000000000052024c	mov	x1, x22
+0000000000520250	bl	__ZN17MoleculeGenerator4NodeEi
+0000000000520254	mov	x2, x0
+0000000000520258	mov	x0, x25
+000000000052025c	mov	x1, x23
+0000000000520260	bl	__ZN7CDXBond8ConnectsEP7CDXNodeS1_
+; ... (truncated 30 instructions)
+```
+
+### `MoleculeGenerator::MoleculeGenerator(MDLConnTab const&, CDXFragment*, CDXPage*, RangeFinder<MDLConnTabAtom> const&, int&, std::__1::map<int, std::__1::vector<int, std::__1::allocator<int>>, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, std::__1::vector<int, std::__1::allocator<int>>>>>*, std::__1::map<int, CDXFragment*, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, CDXFragment*>>>*, std::__1::vector<std::__1::pair<int, int>, std::__1::allocator<std::__1::pair<int, int>>>*)`
+
+- **符号原名**：`__ZN17MoleculeGeneratorC2ERK10MDLConnTabP11CDXFragmentP7CDXPageRK11RangeFinderI14MDLConnTabAtomERiPNSt3__13mapIiNSD_6vectorIiNSD_9allocatorIiEEEENSD_4lessIiEENSG_INSD_4pairIKiSI_EEEEEEPNSE_IiS4_SK_NSG_INSL_ISM_S4_EEEEEEPNSF_INSL_IiiEENSG_ISV_EEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：243 行
+
+```asm
+0000000000516d98	sub	sp, sp, #0x90
+0000000000516d9c	stp	x28, x27, [sp, #0x30]
+0000000000516da0	stp	x26, x25, [sp, #0x40]
+0000000000516da4	stp	x24, x23, [sp, #0x50]
+0000000000516da8	stp	x22, x21, [sp, #0x60]
+0000000000516dac	stp	x20, x19, [sp, #0x70]
+0000000000516db0	stp	x29, x30, [sp, #0x80]
+0000000000516db4	add	x29, sp, #0x80
+0000000000516db8	mov	x20, x6
+0000000000516dbc	mov	x24, x4
+0000000000516dc0	mov	x26, x3
+0000000000516dc4	mov	x25, x1
+0000000000516dc8	mov	x21, x0
+0000000000516dcc	stp	x3, x2, [x0]
+0000000000516dd0	stp	x7, x5, [x0, #0x10]
+0000000000516dd4	add	x22, x0, #0x20
+0000000000516dd8	mov	x0, x1
+0000000000516ddc	bl	__ZNK10MDLConnTab5AtomsEv
+0000000000516de0	ldp	x9, x8, [x0]
+0000000000516de4	sub	x8, x8, x9
+0000000000516de8	asr	x8, x8, #3
+0000000000516dec	mov	x19, #0x1bad
+0000000000516df0	movk	x19, #0x914c, lsl #16
+0000000000516df4	movk	x19, #0xbacf, lsl #32
+0000000000516df8	movk	x19, #0x14c1, lsl #48
+0000000000516dfc	mul	x1, x8, x19
+0000000000516e00	str	xzr, [sp, #0x28]
+0000000000516e04	add	x2, sp, #0x28
+0000000000516e08	mov	x0, x22
+0000000000516e0c	bl	__ZNSt3__16vectorIP7CDXNodeNS_9allocatorIS2_EEEC2EmRKS2_
+0000000000516e10	mov	x0, x25
+0000000000516e14	bl	__ZNK10MDLConnTab5AtomsEv
+0000000000516e18	add	x23, x21, #0x38
+0000000000516e1c	ldp	x9, x8, [x0]
+0000000000516e20	sub	x8, x8, x9
+0000000000516e24	asr	x8, x8, #3
+0000000000516e28	mul	x1, x8, x19
+0000000000516e2c	str	xzr, [sp, #0x28]
+0000000000516e30	add	x2, sp, #0x28
+0000000000516e34	mov	x0, x23
+0000000000516e38	bl	__ZNSt3__16vectorIP7CDXNodeNS_9allocatorIS2_EEEC2EmRKS2_
+0000000000516e3c	mov	x0, x25
+0000000000516e40	bl	__ZNK10MDLConnTab5BondsEv
+0000000000516e44	stp	x22, x26, [sp, #0x18]
+0000000000516e48	add	x10, x21, #0x50
+0000000000516e4c	ldp	x9, x8, [x0]
+0000000000516e50	sub	x8, x8, x9
+0000000000516e54	asr	x8, x8, #4
+0000000000516e58	mov	x9, #-0x3333333333333334
+0000000000516e5c	movk	x9, #0xcccd
+0000000000516e60	mul	x1, x8, x9
+0000000000516e64	str	xzr, [sp, #0x28]
+0000000000516e68	add	x2, sp, #0x28
+0000000000516e6c	stp	x10, x23, [sp, #0x8]
+0000000000516e70	mov	x0, x10
+0000000000516e74	bl	__ZNSt3__16vectorIP7CDXBondNS_9allocatorIS2_EEEC2EmRKS2_
+0000000000516e78	ldr	x8, [x29, #0x10]
+0000000000516e7c	movi.2d	v0, #0000000000000000
+0000000000516e80	mov	x19, x21
+0000000000516e84	str	q0, [x19, #0x68]!
+0000000000516e88	stp	q0, q0, [x19, #0x10]
+0000000000516e8c	stp	x24, x25, [x19, #0x30]
+0000000000516e90	mov	x9, x19
+0000000000516e94	str	xzr, [x9, #0x50]!
+0000000000516e98	str	x20, [x19, #0x40]
+0000000000516e9c	mov	x24, x19
+0000000000516ea0	str	x9, [x24, #0x48]!
+0000000000516ea4	str	xzr, [x19, #0x58]
+0000000000516ea8	mov	x9, x19
+0000000000516eac	str	xzr, [x9, #0x68]!
+0000000000516eb0	mov	x26, x19
+0000000000516eb4	str	x9, [x26, #0x60]!
+0000000000516eb8	str	xzr, [x19, #0x70]
+0000000000516ebc	mov	x9, x19
+0000000000516ec0	str	xzr, [x9, #0x80]!
+0000000000516ec4	mov	x27, x19
+0000000000516ec8	str	x9, [x27, #0x78]!
+0000000000516ecc	mov	x9, x19
+0000000000516ed0	str	xzr, [x9, #0x98]!
+0000000000516ed4	mov	x28, x19
+0000000000516ed8	str	x9, [x28, #0x90]!
+0000000000516edc	str	xzr, [x19, #0x88]
+0000000000516ee0	mov	x9, x19
+0000000000516ee4	str	xzr, [x9, #0xb0]!
+0000000000516ee8	stp	xzr, x9, [x19, #0xa0]
+0000000000516eec	add	x20, x19, #0xc0
+0000000000516ef0	add	x9, x19, #0xc8
+0000000000516ef4	stp	xzr, xzr, [x19, #0xc8]
+0000000000516ef8	stp	xzr, x9, [x19, #0xb8]
+0000000000516efc	str	x8, [x19, #0xd8]
+0000000000516f00	str	wzr, [x19, #0xe0]
+0000000000516f04	add	x8, x19, #0xf0
+0000000000516f08	stp	x8, xzr, [x19, #0xe8]
+0000000000516f0c	add	x8, x19, #0x108
+0000000000516f10	stp	xzr, xzr, [x19, #0x108]
+0000000000516f14	stp	xzr, x8, [x19, #0xf8]
+0000000000516f18	add	x8, x19, #0x120
+0000000000516f1c	stp	xzr, xzr, [x19, #0x120]
+0000000000516f20	str	x8, [x19, #0x118]
+0000000000516f24	strh	wzr, [x19, #0x130]
+0000000000516f28	strb	wzr, [x19, #0x132]
+0000000000516f2c	ldr	x8, [x25]
+0000000000516f30	ldr	x8, [x8, #0x28]
+0000000000516f34	mov	x0, x25
+0000000000516f38	blr	x8
+0000000000516f3c	cmp	w0, #0x1
+0000000000516f40	b.eq	0x516f74
+0000000000516f44	cmp	w0, #0x4
+0000000000516f48	b.ne	0x516f58
+0000000000516f4c	mov	w8, #0x1
+0000000000516f50	strb	w8, [x21, #0x19a]
+0000000000516f54	b	0x516f74
+0000000000516f58	and	w8, w0, #0xfffffffe
+0000000000516f5c	cmp	w8, #0x2
+0000000000516f60	cset	w8, eq
+0000000000516f64	strb	w8, [x21, #0x198]
+0000000000516f68	tst	w0, #0xfffffffd
+0000000000516f6c	cset	w8, eq
+0000000000516f70	strb	w8, [x21, #0x199]
+0000000000516f74	mov	x0, x25
+0000000000516f78	bl	__ZNK10MDLConnTab7SGroupsEv
+0000000000516f7c	ldr	x22, [x0]
+0000000000516f80	mov	x0, x25
+0000000000516f84	bl	__ZNK10MDLConnTab7SGroupsEv
+0000000000516f88	ldr	x8, [x0, #0x8]
+0000000000516f8c	cmp	x22, x8
+0000000000516f90	b.eq	0x517024
+0000000000516f94	ldp	x23, x8, [x22, #0x188]
+0000000000516f98	cmp	x23, x8
+0000000000516f9c	b.eq	0x51701c
+0000000000516fa0	add	x9, x23, #0x8
+0000000000516fa4	ldrsb	w10, [x23, #0x1f]
+0000000000516fa8	tbnz	w10, #0x1f, 0x516fbc
+0000000000516fac	and	w10, w10, #0xff
+0000000000516fb0	cmp	w10, #0x1
+0000000000516fb4	b.hi	0x516fcc
+0000000000516fb8	b	0x517014
+0000000000516fbc	ldr	x10, [x23, #0x10]
+0000000000516fc0	cmp	x10, #0x1
+0000000000516fc4	b.ls	0x517014
+0000000000516fc8	ldr	x9, [x9]
+0000000000516fcc	ldrb	w9, [x9, #0x1]
+0000000000516fd0	cmp	w9, #0x78
+0000000000516fd4	b.ne	0x517014
+0000000000516fd8	ldr	d0, [x23]
+0000000000516fdc	str	d0, [sp, #0x28]
+0000000000516fe0	add	x1, sp, #0x28
+0000000000516fe4	add	x2, sp, #0x28
+0000000000516fe8	mov	x0, x20
+0000000000516fec	bl	__ZNSt3__16__treeINS_4pairIiiEENS_4lessIS2_EENS_9allocatorIS2_EEE25__emplace_unique_key_argsIS2_JS2_EEENS1_INS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+0000000000516ff0	ldr	w8, [x23, #0x4]
+0000000000516ff4	str	w8, [sp, #0x28]
+0000000000516ff8	ldr	w8, [x23]
+0000000000516ffc	str	w8, [sp, #0x2c]
+0000000000517000	add	x1, sp, #0x28
+0000000000517004	add	x2, sp, #0x28
+0000000000517008	mov	x0, x20
+000000000051700c	bl	__ZNSt3__16__treeINS_4pairIiiEENS_4lessIS2_EENS_9allocatorIS2_EEE25__emplace_unique_key_argsIS2_JS2_EEENS1_INS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+0000000000517010	ldr	x8, [x22, #0x190]
+0000000000517014	add	x23, x23, #0x20
+0000000000517018	b	0x516f98
+000000000051701c	add	x22, x22, #0x1b8
+0000000000517020	b	0x516f80
+0000000000517024	mov	x0, x21
+0000000000517028	ldr	x1, [sp, #0x20]
+000000000051702c	bl	__ZN17MoleculeGenerator26RecordPreexistingFragmentsERK7CDXPage
+0000000000517030	mov	x0, x21
+0000000000517034	ldp	x29, x30, [sp, #0x80]
+0000000000517038	ldp	x20, x19, [sp, #0x70]
+000000000051703c	ldp	x22, x21, [sp, #0x60]
+0000000000517040	ldp	x24, x23, [sp, #0x50]
+0000000000517044	ldp	x26, x25, [sp, #0x40]
+0000000000517048	ldp	x28, x27, [sp, #0x30]
+000000000051704c	add	sp, sp, #0x90
+0000000000517050	ret
+0000000000517054	b	0x517084
+0000000000517058	mov	x19, x0
+000000000051705c	ldp	x23, x22, [sp, #0x10]
+0000000000517060	b	0x51713c
+0000000000517064	mov	x19, x0
+0000000000517068	b	0x51713c
+000000000051706c	b	0x517070
+0000000000517070	mov	x19, x0
+0000000000517074	b	0x51714c
+0000000000517078	b	0x517084
+000000000051707c	b	0x517084
+0000000000517080	b	0x517084
+0000000000517084	str	x0, [sp, #0x20]
+0000000000517088	add	x22, x19, #0xa8
+000000000051708c	add	x23, x19, #0xe8
+0000000000517090	add	x25, x19, #0x100
+0000000000517094	add	x0, x19, #0x118
+0000000000517098	ldr	x1, [x21, #0x188]
+000000000051709c	bl	__ZNSt3__16__treeINS_12__value_typeIiP19CDXChemicalPropertyEENS_19__map_value_compareIiS4_NS_4lessIiEELb1EEENS_9allocatorIS4_EEE7destroyEPNS_11__tree_nodeIS4_PvEE
+00000000005170a0	ldr	x1, [x21, #0x170]
+00000000005170a4	mov	x0, x25
+00000000005170a8	bl	__ZNSt3__16__treeIiNS_4lessIiEENS_9allocatorIiEEE7destroyEPNS_11__tree_nodeIiPvEE
+00000000005170ac	ldr	x1, [x21, #0x158]
+00000000005170b0	mov	x0, x23
+00000000005170b4	bl	__ZNSt3__16__treeINS_12__value_typeIm14MolReadESCTypeEENS_19__map_value_compareImS3_NS_4lessImEELb1EEENS_9allocatorIS3_EEE7destroyEPNS_11__tree_nodeIS3_PvEE
+00000000005170b8	ldr	x1, [x21, #0x130]
+00000000005170bc	mov	x0, x20
+00000000005170c0	bl	__ZNSt3__16__treeINS_4pairIiiEENS_4lessIS2_EENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+00000000005170c4	ldr	x1, [x21, #0x118]
+00000000005170c8	mov	x0, x22
+00000000005170cc	bl	__ZNSt3__16__treeINS_12__value_typeIP7CDXNodeiEENS_19__map_value_compareIS3_S4_NS_4lessIS3_EELb1EEENS_9allocatorIS4_EEE7destroyEPNS_11__tree_nodeIS4_PvEE
+00000000005170d0	ldr	x1, [x21, #0x100]
+00000000005170d4	mov	x0, x28
+00000000005170d8	bl	__ZNSt3__16__treeINS_12__value_typeIP7CDXNodePK16MDLConnTabSGroupEENS_19__map_value_compareIS3_S7_NS_4lessIS3_EELb1EEENS_9allocatorIS7_EEE7destroyEPNS_11__tree_nodeIS7_PvEE
+00000000005170dc	ldr	x1, [x21, #0xe8]
+00000000005170e0	mov	x0, x27
+00000000005170e4	bl	__ZNSt3__16__treeIiNS_4lessIiEENS_9allocatorIiEEE7destroyEPNS_11__tree_nodeIiPvEE
+00000000005170e8	ldr	x1, [x21, #0xd0]
+00000000005170ec	mov	x0, x26
+00000000005170f0	bl	__ZNSt3__16__treeINS_12__value_typeIiiEENS_19__map_value_compareIiS2_NS_4lessIiEELb1EEENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+00000000005170f4	ldr	x1, [x21, #0xb8]
+00000000005170f8	mov	x0, x24
+00000000005170fc	bl	__ZNSt3__16__treeINS_12__value_typeIiNS_6vectorIiNS_9allocatorIiEEEEEENS_19__map_value_compareIiS6_NS_4lessIiEELb1EEENS3_IS6_EEE7destroyEPNS_11__tree_nodeIS6_PvEE
+0000000000517100	ldr	x0, [x21, #0x80]
+0000000000517104	cbz	x0, 0x517110
+0000000000517108	str	x0, [x21, #0x88]
+000000000051710c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517110	ldr	x0, [x19]
+0000000000517114	ldp	x23, x22, [sp, #0x10]
+0000000000517118	cbz	x0, 0x517124
+000000000051711c	str	x0, [x21, #0x70]
+0000000000517120	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517124	ldr	x8, [sp, #0x8]
+0000000000517128	ldr	x0, [x8]
+000000000051712c	ldr	x19, [sp, #0x20]
+0000000000517130	cbz	x0, 0x51713c
+0000000000517134	str	x0, [x21, #0x58]
+0000000000517138	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051713c	ldr	x0, [x23]
+0000000000517140	cbz	x0, 0x51714c
+0000000000517144	str	x0, [x21, #0x40]
+0000000000517148	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051714c	ldr	x0, [x22]
+0000000000517150	cbz	x0, 0x51715c
+0000000000517154	str	x0, [x21, #0x28]
+0000000000517158	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051715c	mov	x0, x19
+0000000000517160	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `MoleculeGenerator::operator()(MDLConnTabRGroup const&)`
+
+- **符号原名**：`__ZN17MoleculeGeneratorclERK16MDLConnTabRGroup`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：200 行
+
+```asm
+0000000000517880	sub	sp, sp, #0x190
+0000000000517884	stp	x24, x23, [sp, #0x150]
+0000000000517888	stp	x22, x21, [sp, #0x160]
+000000000051788c	stp	x20, x19, [sp, #0x170]
+0000000000517890	stp	x29, x30, [sp, #0x180]
+0000000000517894	add	x29, sp, #0x180
+0000000000517898	mov	x22, x1
+000000000051789c	mov	x19, x0
+00000000005178a0	mov	w0, #0x160
+00000000005178a4	bl	0x889298 ; symbol stub for: __Znwm
+00000000005178a8	mov	x20, x0
+00000000005178ac	ldr	x8, [x19, #0x18]
+00000000005178b0	ldr	w9, [x8]
+00000000005178b4	add	w1, w9, #0x1
+00000000005178b8	str	w1, [x8]
+00000000005178bc	bl	__ZN24CDXNamedAlternativeGroupC1Ei
+00000000005178c0	ldr	x0, [x19]
+00000000005178c4	mov	x1, x20
+00000000005178c8	bl	__ZN9CDXObject8AddChildEPS_
+00000000005178cc	add	x0, sp, #0x48
+00000000005178d0	bl	__ZNSt3__119basic_ostringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEC1B8ue170006Ev
+00000000005178d4	ldr	w21, [x22]
+00000000005178d8	cmp	w21, #0x0
+00000000005178dc	b.gt	0x5178f0
+00000000005178e0	ldp	x9, x8, [x19, #0x68]
+00000000005178e4	sub	x8, x8, x9
+00000000005178e8	lsr	x8, x8, #3
+00000000005178ec	add	w21, w8, #0x1
+00000000005178f0	adrp	x1, 1022 ; 0x915000
+00000000005178f4	add	x1, x1, #0x3cf ; literal pool for: "R"
+00000000005178f8	add	x0, sp, #0x48
+00000000005178fc	mov	w2, #0x1
+0000000000517900	bl	__ZNSt3__124__put_character_sequenceB8ue170006IcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_m
+0000000000517904	mov	x1, x21
+0000000000517908	bl	0x888f80 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEElsEi
+000000000051790c	mov	w0, #0x1b8
+0000000000517910	bl	0x889298 ; symbol stub for: __Znwm
+0000000000517914	mov	x23, x0
+0000000000517918	ldr	x8, [x19, #0x18]
+000000000051791c	ldr	w9, [x8]
+0000000000517920	add	w21, w9, #0x1
+0000000000517924	str	w21, [x8]
+0000000000517928	adrp	x1, 1022 ; 0x915000
+000000000051792c	add	x1, x1, #0x2f9 ; literal pool for: ""
+0000000000517930	add	x0, sp, #0x18
+0000000000517934	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+0000000000517938	add	x2, sp, #0x18
+000000000051793c	mov	x0, x23
+0000000000517940	mov	x1, x21
+0000000000517944	bl	__ZN7CDXTextC1EiRKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+0000000000517948	ldrsb	w8, [sp, #0x2f]
+000000000051794c	tbz	w8, #0x1f, 0x517958
+0000000000517950	ldr	x0, [sp, #0x18]
+0000000000517954	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517958	mov	x0, x20
+000000000051795c	mov	x1, x23
+0000000000517960	bl	__ZN9CDXObject8AddChildEPS_
+0000000000517964	add	x8, sp, #0x48
+0000000000517968	add	x21, x8, #0x8
+000000000051796c	mov	x8, sp
+0000000000517970	mov	x0, x21
+0000000000517974	bl	__ZNKSt3__115basic_stringbufIcNS_11char_traitsIcEENS_9allocatorIcEEE3strEv
+0000000000517978	add	x0, sp, #0x18
+000000000051797c	mov	x1, sp
+0000000000517980	bl	__ZN9CDXStringC1ERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+0000000000517984	ldrsb	w8, [sp, #0x17]
+0000000000517988	tbz	w8, #0x1f, 0x517994
+000000000051798c	ldr	x0, [sp]
+0000000000517990	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517994	add	x1, sp, #0x18
+0000000000517998	mov	x0, x23
+000000000051799c	bl	__ZN7CDXText7SetTextERK9CDXString
+00000000005179a0	ldr	x23, [x22, #0x8]
+00000000005179a4	ldr	x8, [x22, #0x10]
+00000000005179a8	cmp	x23, x8
+00000000005179ac	b.eq	0x5179dc
+00000000005179b0	ldr	x2, [x19]
+00000000005179b4	ldr	x3, [x19, #0x18]
+00000000005179b8	mov	x0, x23
+00000000005179bc	mov	x1, x20
+00000000005179c0	mov	x4, #0x0
+00000000005179c4	mov	w5, #0x0
+00000000005179c8	mov	x6, #0x0
+00000000005179cc	mov	x7, #0x0
+00000000005179d0	bl	__ZNK10MDLConnTab15GenerateCDXTreeEP9CDXObjectP7CDXPageRiPNSt3__13mapIiNS5_6vectorIiNS5_9allocatorIiEEEENS5_4lessIiEENS8_INS5_4pairIKiSA_EEEEEEbPNS6_IiP11CDXFragmentSC_NS8_INSD_ISE_SK_EEEEEEPNS7_INSD_IiiEENS8_ISP_EEEE
+00000000005179d4	add	x23, x23, #0x228
+00000000005179d8	b	0x5179a4
+00000000005179dc	mov	x0, x19
+00000000005179e0	ldr	x9, [x0, #0x78]!
+00000000005179e4	ldur	x8, [x0, #-0x8]
+00000000005179e8	cmp	x8, x9
+00000000005179ec	b.eq	0x5179fc
+00000000005179f0	str	x20, [x8], #0x8
+00000000005179f4	str	x8, [x19, #0x70]
+00000000005179f8	b	0x517a84
+00000000005179fc	sub	x22, x0, #0x10
+0000000000517a00	ldr	x9, [x22]
+0000000000517a04	sub	x8, x8, x9
+0000000000517a08	asr	x23, x8, #3
+0000000000517a0c	add	x9, x23, #0x1
+0000000000517a10	lsr	x10, x9, #61
+0000000000517a14	cbnz	x10, 0x517b18
+0000000000517a18	asr	x10, x8, #2
+0000000000517a1c	cmp	x10, x9
+0000000000517a20	csel	x9, x10, x9, hi
+0000000000517a24	mov	x10, #0x7ffffffffffffff8
+0000000000517a28	mov	x11, #0x1fffffffffffffff
+0000000000517a2c	cmp	x8, x10
+0000000000517a30	csel	x1, x9, x11, lo
+0000000000517a34	cbz	x1, 0x517a40
+0000000000517a38	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorIP24CDXNamedAlternativeGroupEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS7_m
+0000000000517a3c	b	0x517a44
+0000000000517a40	mov	x0, #0x0
+0000000000517a44	add	x9, x0, x23, lsl #3
+0000000000517a48	add	x8, x0, x1, lsl #3
+0000000000517a4c	mov	x10, x9
+0000000000517a50	str	x20, [x10], #0x8
+0000000000517a54	ldp	x11, x0, [x19, #0x68]
+0000000000517a58	cmp	x0, x11
+0000000000517a5c	b.eq	0x517a74
+0000000000517a60	ldr	x12, [x0, #-0x8]!
+0000000000517a64	str	x12, [x9, #-0x8]!
+0000000000517a68	cmp	x0, x11
+0000000000517a6c	b.ne	0x517a60
+0000000000517a70	ldr	x0, [x22]
+0000000000517a74	stp	x9, x10, [x19, #0x68]
+0000000000517a78	str	x8, [x19, #0x78]
+0000000000517a7c	cbz	x0, 0x517a84
+0000000000517a80	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517a84	ldr	x0, [sp, #0x30]
+0000000000517a88	cbz	x0, 0x517a94
+0000000000517a8c	str	x0, [sp, #0x38]
+0000000000517a90	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517a94	ldrsb	w8, [sp, #0x2f]
+0000000000517a98	tbz	w8, #0x1f, 0x517aa4
+0000000000517a9c	ldr	x0, [sp, #0x18]
+0000000000517aa0	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517aa4	adrp	x19, 1217 ; 0x9d8000
+0000000000517aa8	add	x19, x19, #0x6c8
+0000000000517aac	ldr	x8, [x19]
+0000000000517ab0	str	x8, [sp, #0x48]
+0000000000517ab4	ldr	x9, [x19, #0x18]
+0000000000517ab8	ldur	x8, [x8, #-0x18]
+0000000000517abc	add	x20, sp, #0x48
+0000000000517ac0	str	x9, [x20, x8]
+0000000000517ac4	adrp	x8, 1217 ; 0x9d8000
+0000000000517ac8	add	x8, x8, #0x750
+0000000000517acc	add	x8, x8, #0x10
+0000000000517ad0	str	x8, [sp, #0x50]
+0000000000517ad4	ldrsb	w8, [sp, #0xa7]
+0000000000517ad8	tbz	w8, #0x1f, 0x517ae4
+0000000000517adc	ldr	x0, [sp, #0x90]
+0000000000517ae0	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517ae4	mov	x0, x21
+0000000000517ae8	bl	0x88904c ; symbol stub for: __ZNSt3__115basic_streambufIcNS_11char_traitsIcEEED2Ev
+0000000000517aec	add	x1, x19, #0x8
+0000000000517af0	add	x0, sp, #0x48
+0000000000517af4	bl	0x888f44 ; symbol stub for: __ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEED2Ev
+0000000000517af8	add	x0, x20, #0x70
+0000000000517afc	bl	0x8891c0 ; symbol stub for: __ZNSt3__19basic_iosIcNS_11char_traitsIcEEED2Ev
+0000000000517b00	ldp	x29, x30, [sp, #0x180]
+0000000000517b04	ldp	x20, x19, [sp, #0x170]
+0000000000517b08	ldp	x22, x21, [sp, #0x160]
+0000000000517b0c	ldp	x24, x23, [sp, #0x150]
+0000000000517b10	add	sp, sp, #0x190
+0000000000517b14	ret
+0000000000517b18	mov	x0, x22
+0000000000517b1c	bl	__ZNKSt3__16vectorIP24CDXNamedAlternativeGroupNS_9allocatorIS2_EEE20__throw_length_errorB8ue170006Ev
+0000000000517b20	brk	#0x1
+0000000000517b24	mov	x19, x0
+0000000000517b28	ldrsb	w8, [sp, #0x17]
+0000000000517b2c	tbz	w8, #0x1f, 0x517b90
+0000000000517b30	ldr	x0, [sp]
+0000000000517b34	b	0x517b5c
+0000000000517b38	b	0x517b7c
+0000000000517b3c	mov	x19, x0
+0000000000517b40	ldrsb	w8, [sp, #0x2f]
+0000000000517b44	tbz	w8, #0x1f, 0x517b58
+0000000000517b48	ldr	x0, [sp, #0x18]
+0000000000517b4c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517b50	b	0x517b58
+0000000000517b54	mov	x19, x0
+0000000000517b58	mov	x0, x23
+0000000000517b5c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517b60	b	0x517b90
+0000000000517b64	mov	x19, x0
+0000000000517b68	mov	x0, x20
+0000000000517b6c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517b70	b	0x517b98
+0000000000517b74	b	0x517b84
+0000000000517b78	b	0x517b7c
+0000000000517b7c	mov	x19, x0
+0000000000517b80	b	0x517b90
+0000000000517b84	mov	x19, x0
+0000000000517b88	add	x0, sp, #0x18
+0000000000517b8c	bl	__ZN9CDXStringD1Ev
+0000000000517b90	add	x0, sp, #0x48
+0000000000517b94	bl	__ZNSt3__119basic_ostringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEED1Ev
+0000000000517b98	mov	x0, x19
+0000000000517b9c	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `MoleculeGenerator::AssignOneFragmentBondOrdering(CDXNode*)`
+
+- **符号原名**：`__ZN17MoleculeGenerator29AssignOneFragmentBondOrderingEP7CDXNode`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：166 行
+
+```asm
+000000000051ba70	sub	sp, sp, #0x80
+000000000051ba74	stp	x28, x27, [sp, #0x20]
+000000000051ba78	stp	x26, x25, [sp, #0x30]
+000000000051ba7c	stp	x24, x23, [sp, #0x40]
+000000000051ba80	stp	x22, x21, [sp, #0x50]
+000000000051ba84	stp	x20, x19, [sp, #0x60]
+000000000051ba88	stp	x29, x30, [sp, #0x70]
+000000000051ba8c	add	x29, sp, #0x70
+000000000051ba90	str	x1, [sp, #0x8]
+000000000051ba94	cbz	x1, 0x51bce0
+000000000051ba98	mov	x20, x1
+000000000051ba9c	mov	x19, x0
+000000000051baa0	ldr	x8, [x1, #0x200]
+000000000051baa4	cbz	x8, 0x51bab4
+000000000051baa8	ldp	x9, x10, [x8]
+000000000051baac	cmp	x9, x10
+000000000051bab0	b.ne	0x51bce0
+000000000051bab4	ldr	w9, [x20, #0x13c]
+000000000051bab8	cmp	w9, #0x5
+000000000051babc	b.ne	0x51bce0
+000000000051bac0	ldr	x9, [x19, #0x100]
+000000000051bac4	cbz	x9, 0x51bce0
+000000000051bac8	add	x21, x19, #0xf8
+000000000051bacc	add	x11, x19, #0x100
+000000000051bad0	mov	x10, x11
+000000000051bad4	ldr	x12, [x9, #0x20]
+000000000051bad8	add	x13, x9, #0x8
+000000000051badc	cmp	x12, x20
+000000000051bae0	csel	x12, x13, x9, lo
+000000000051bae4	csel	x10, x10, x9, lo
+000000000051bae8	ldr	x9, [x12]
+000000000051baec	cbnz	x9, 0x51bad4
+000000000051baf0	cmp	x10, x11
+000000000051baf4	b.eq	0x51bce0
+000000000051baf8	ldr	x9, [x10, #0x20]
+000000000051bafc	cmp	x9, x20
+000000000051bb00	b.hi	0x51bce0
+000000000051bb04	ldp	x10, x9, [x20, #0x1d0]
+000000000051bb08	sub	x9, x9, x10
+000000000051bb0c	cmp	x9, #0x9
+000000000051bb10	b.lo	0x51bce0
+000000000051bb14	cbnz	x8, 0x51bb2c
+000000000051bb18	mov	w0, #0x18
+000000000051bb1c	bl	0x889298 ; symbol stub for: __Znwm
+000000000051bb20	stp	xzr, xzr, [x0, #0x8]
+000000000051bb24	str	xzr, [x0]
+000000000051bb28	str	x0, [x20, #0x200]
+000000000051bb2c	add	x8, sp, #0x8
+000000000051bb30	str	x8, [sp, #0x18]
+000000000051bb34	adrp	x2, 1161 ; 0x9a4000
+000000000051bb38	ldr	x2, [x2, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+000000000051bb3c	add	x1, sp, #0x8
+000000000051bb40	add	x3, sp, #0x18
+000000000051bb44	add	x4, sp, #0x10
+000000000051bb48	mov	x0, x21
+000000000051bb4c	bl	__ZNSt3__16__treeINS_12__value_typeIP7CDXNodePK16MDLConnTabSGroupEENS_19__map_value_compareIS3_S7_NS_4lessIS3_EELb1EEENS_9allocatorIS7_EEE25__emplace_unique_key_argsIS3_JRKNS_21piecewise_construct_tENS_5tupleIJRKS3_EEENSJ_IJEEEEEENS_4pairINS_15__tree_iteratorIS7_PNS_11__tree_nodeIS7_PvEElEEbEERKT_DpOT0_
+000000000051bb50	ldr	x20, [x0, #0x28]
+000000000051bb54	ldp	x8, x9, [x20, #0x38]
+000000000051bb58	cmp	x9, x8
+000000000051bb5c	b.eq	0x51bce0
+000000000051bb60	mov	x22, #0x0
+000000000051bb64	mov	w23, #0x50
+000000000051bb68	mov	w24, #0x4
+000000000051bb6c	mov	w25, #0x8
+000000000051bb70	adrp	x28, 1237 ; 0x9f0000
+000000000051bb74	add	x28, x28, #0x9c0
+000000000051bb78	ldr	w8, [x8, x22, lsl #2]
+000000000051bb7c	cmp	w8, #0x1
+000000000051bb80	b.lt	0x51bba8
+000000000051bb84	ldr	x9, [x19, #0xa0]
+000000000051bb88	ldr	x10, [x9, #0x90]
+000000000051bb8c	mov	x21, x28
+000000000051bb90	cmp	x10, x8
+000000000051bb94	b.lo	0x51bbac
+000000000051bb98	sub	w8, w8, #0x1
+000000000051bb9c	ldr	x9, [x9, #0xb0]
+000000000051bba0	umaddl	x21, w8, w23, x9
+000000000051bba4	b	0x51bbac
+000000000051bba8	mov	x21, x28
+000000000051bbac	ldr	w8, [x21]
+000000000051bbb0	cbz	w8, 0x51bccc
+000000000051bbb4	ldr	w1, [x21, #0x4]
+000000000051bbb8	mov	x0, x20
+000000000051bbbc	bl	__ZNK16MDLConnTabSGroup12ContainsAtomEi
+000000000051bbc0	cmp	w0, #0x0
+000000000051bbc4	csel	x8, x25, x24, ne
+000000000051bbc8	ldr	w1, [x21, x8]
+000000000051bbcc	mov	x0, x19
+000000000051bbd0	bl	__ZN17MoleculeGenerator4NodeEi
+000000000051bbd4	cbz	x0, 0x51bccc
+000000000051bbd8	ldr	x8, [sp, #0x8]
+000000000051bbdc	ldp	x10, x9, [x8, #0x1e8]
+000000000051bbe0	subs	x11, x9, x10
+000000000051bbe4	b.eq	0x51bccc
+000000000051bbe8	mov	x9, #0x0
+000000000051bbec	asr	x11, x11, #3
+000000000051bbf0	cmp	x11, #0x1
+000000000051bbf4	csinc	x11, x11, xzr, hi
+000000000051bbf8	ldr	x12, [x10, x9, lsl #3]
+000000000051bbfc	cmp	x12, x0
+000000000051bc00	b.eq	0x51bc14
+000000000051bc04	add	x9, x9, #0x1
+000000000051bc08	cmp	x11, x9
+000000000051bc0c	b.ne	0x51bbf8
+000000000051bc10	b	0x51bccc
+000000000051bc14	ldr	x21, [x8, #0x200]
+000000000051bc18	ldr	x8, [x8, #0x1d0]
+000000000051bc1c	ldr	x8, [x8, w9, uxtw #3]
+000000000051bc20	ldr	w26, [x8, #0x8]
+000000000051bc24	ldr	x9, [x21, #0x8]
+000000000051bc28	mov	x8, x21
+000000000051bc2c	ldr	x10, [x8, #0x10]!
+000000000051bc30	cmp	x9, x10
+000000000051bc34	b.hs	0x51bc44
+000000000051bc38	str	w26, [x9], #0x4
+000000000051bc3c	str	x9, [x21, #0x8]
+000000000051bc40	b	0x51bccc
+000000000051bc44	ldr	x0, [x21]
+000000000051bc48	sub	x11, x9, x0
+000000000051bc4c	asr	x27, x11, #2
+000000000051bc50	add	x11, x27, #0x1
+000000000051bc54	lsr	x12, x11, #62
+000000000051bc58	cbnz	x12, 0x51bd00
+000000000051bc5c	sub	x10, x10, x0
+000000000051bc60	asr	x12, x10, #1
+000000000051bc64	cmp	x12, x11
+000000000051bc68	csel	x11, x12, x11, hi
+000000000051bc6c	mov	x12, #0x7ffffffffffffffc
+000000000051bc70	cmp	x10, x12
+000000000051bc74	mov	x10, #0x3fffffffffffffff
+000000000051bc78	csel	x1, x11, x10, lo
+000000000051bc7c	cbz	x1, 0x51bc94
+000000000051bc80	mov	x0, x8
+000000000051bc84	bl	__ZNSt3__119__allocate_at_leastB8ue170006INS_9allocatorIiEEEENS_19__allocation_resultINS_16allocator_traitsIT_E7pointerEEERS5_m
+000000000051bc88	mov	x8, x0
+000000000051bc8c	ldp	x0, x9, [x21]
+000000000051bc90	b	0x51bc98
+000000000051bc94	mov	x8, #0x0
+000000000051bc98	add	x10, x8, x27, lsl #2
+000000000051bc9c	mov	x11, x10
+000000000051bca0	str	w26, [x11], #0x4
+000000000051bca4	cmp	x9, x0
+000000000051bca8	b.eq	0x51bcb8
+000000000051bcac	ldr	w12, [x9, #-0x4]!
+000000000051bcb0	str	w12, [x10, #-0x4]!
+000000000051bcb4	b	0x51bca4
+000000000051bcb8	add	x8, x8, x1, lsl #2
+000000000051bcbc	stp	x10, x11, [x21]
+000000000051bcc0	str	x8, [x21, #0x10]
+000000000051bcc4	cbz	x0, 0x51bccc
+000000000051bcc8	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051bccc	add	x22, x22, #0x1
+000000000051bcd0	ldp	x8, x9, [x20, #0x38]
+000000000051bcd4	sub	x9, x9, x8
+000000000051bcd8	cmp	x22, x9, asr #2
+000000000051bcdc	b.lo	0x51bb78
+000000000051bce0	ldp	x29, x30, [sp, #0x70]
+000000000051bce4	ldp	x20, x19, [sp, #0x60]
+000000000051bce8	ldp	x22, x21, [sp, #0x50]
+000000000051bcec	ldp	x24, x23, [sp, #0x40]
+000000000051bcf0	ldp	x26, x25, [sp, #0x30]
+000000000051bcf4	ldp	x28, x27, [sp, #0x20]
+000000000051bcf8	add	sp, sp, #0x80
+000000000051bcfc	ret
+000000000051bd00	mov	x0, x21
+000000000051bd04	bl	__ZNKSt3__16vectorIiNS_9allocatorIiEEE20__throw_length_errorB8ue170006Ev
+```
+
+### `MoleculeGenerator::AddStereoLabel(bool, MolReadESCType)`
+
+- **符号原名**：`__ZN17MoleculeGenerator14AddStereoLabelEb14MolReadESCType`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：149 行
+
+```asm
+0000000000520c0c	sub	sp, sp, #0x90
+0000000000520c10	stp	x24, x23, [sp, #0x50]
+0000000000520c14	stp	x22, x21, [sp, #0x60]
+0000000000520c18	stp	x20, x19, [sp, #0x70]
+0000000000520c1c	stp	x29, x30, [sp, #0x80]
+0000000000520c20	add	x29, sp, #0x80
+0000000000520c24	mov	x21, x2
+0000000000520c28	mov	x22, x1
+0000000000520c2c	mov	x23, x0
+0000000000520c30	mov	w0, #0x1c0
+0000000000520c34	bl	0x889298 ; symbol stub for: __Znwm
+0000000000520c38	mov	x19, x0
+0000000000520c3c	ldr	x8, [x23, #0x18]
+0000000000520c40	ldr	w9, [x8]
+0000000000520c44	add	w1, w9, #0x1
+0000000000520c48	str	w1, [x8]
+0000000000520c4c	bl	__ZN10CDXGraphicC1Ei
+0000000000520c50	mov	w8, #0x7
+0000000000520c54	str	w8, [x19, #0x138]
+0000000000520c58	mov	w8, #0xb
+0000000000520c5c	cmp	w21, #0x2
+0000000000520c60	b.eq	0x520c84
+0000000000520c64	tbnz	w22, #0x0, 0x520c84
+0000000000520c68	cmp	w21, #0x3
+0000000000520c6c	b.eq	0x520c80
+0000000000520c70	cmp	w21, #0x4
+0000000000520c74	b.ne	0x520c88
+0000000000520c78	mov	w8, #0xc
+0000000000520c7c	b	0x520c84
+0000000000520c80	mov	w8, #0xa
+0000000000520c84	str	w8, [x19, #0x14c]
+0000000000520c88	mov	w8, #0x4
+0000000000520c8c	str	w8, [x19, #0x154]
+0000000000520c90	mov	w0, #0x1b8
+0000000000520c94	bl	0x889298 ; symbol stub for: __Znwm
+0000000000520c98	mov	x20, x0
+0000000000520c9c	ldr	x8, [x23, #0x18]
+0000000000520ca0	ldr	w9, [x8]
+0000000000520ca4	add	w23, w9, #0x1
+0000000000520ca8	str	w23, [x8]
+0000000000520cac	adrp	x1, 1013 ; 0x915000
+0000000000520cb0	add	x1, x1, #0x2f9 ; literal pool for: ""
+0000000000520cb4	add	x0, sp, #0x20
+0000000000520cb8	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+0000000000520cbc	add	x2, sp, #0x20
+0000000000520cc0	mov	x0, x20
+0000000000520cc4	mov	x1, x23
+0000000000520cc8	bl	__ZN7CDXTextC1EiRKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+0000000000520ccc	ldrsb	w8, [sp, #0x37]
+0000000000520cd0	tbz	w8, #0x1f, 0x520cdc
+0000000000520cd4	ldr	x0, [sp, #0x20]
+0000000000520cd8	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000520cdc	mov	x0, x19
+0000000000520ce0	mov	x1, x20
+0000000000520ce4	bl	__ZN9CDXObject8AddChildEPS_
+0000000000520ce8	movi.2d	v0, #0000000000000000
+0000000000520cec	stp	q0, q0, [sp, #0x30]
+0000000000520cf0	str	q0, [sp, #0x20]
+0000000000520cf4	cbz	w22, 0x520d18
+0000000000520cf8	adrp	x1, 1032 ; 0x928000
+0000000000520cfc	add	x1, x1, #0x3ca ; literal pool for: "Chiral"
+0000000000520d00	add	x0, sp, #0x8
+0000000000520d04	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+0000000000520d08	add	x0, sp, #0x20
+0000000000520d0c	add	x1, sp, #0x8
+0000000000520d10	bl	__ZN9CDXString7SetTextERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+0000000000520d14	b	0x520d8c
+0000000000520d18	cmp	w21, #0x2
+0000000000520d1c	b.ne	0x520d40
+0000000000520d20	adrp	x1, 1032 ; 0x928000
+0000000000520d24	add	x1, x1, #0x3d1 ; literal pool for: "Abs"
+0000000000520d28	add	x0, sp, #0x8
+0000000000520d2c	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+0000000000520d30	add	x0, sp, #0x20
+0000000000520d34	add	x1, sp, #0x8
+0000000000520d38	bl	__ZN9CDXString7SetTextERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+0000000000520d3c	b	0x520d8c
+0000000000520d40	cmp	w21, #0x4
+0000000000520d44	b.eq	0x520d70
+0000000000520d48	cmp	w21, #0x3
+0000000000520d4c	b.ne	0x520d9c
+0000000000520d50	adrp	x1, 1032 ; 0x928000
+0000000000520d54	add	x1, x1, #0x3d5 ; literal pool for: "Rac"
+0000000000520d58	add	x0, sp, #0x8
+0000000000520d5c	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+0000000000520d60	add	x0, sp, #0x20
+0000000000520d64	add	x1, sp, #0x8
+0000000000520d68	bl	__ZN9CDXString7SetTextERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+0000000000520d6c	b	0x520d8c
+0000000000520d70	adrp	x1, 1032 ; 0x928000
+0000000000520d74	add	x1, x1, #0x3d9 ; literal pool for: "Rel"
+0000000000520d78	add	x0, sp, #0x8
+0000000000520d7c	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+0000000000520d80	add	x0, sp, #0x20
+0000000000520d84	add	x1, sp, #0x8
+0000000000520d88	bl	__ZN9CDXString7SetTextERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+0000000000520d8c	ldrsb	w8, [sp, #0x1f]
+0000000000520d90	tbz	w8, #0x1f, 0x520d9c
+0000000000520d94	ldr	x0, [sp, #0x8]
+0000000000520d98	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000520d9c	add	x1, sp, #0x20
+0000000000520da0	mov	x0, x20
+0000000000520da4	bl	__ZN7CDXText7SetTextERK9CDXString
+0000000000520da8	ldr	x0, [sp, #0x38]
+0000000000520dac	cbz	x0, 0x520db8
+0000000000520db0	str	x0, [sp, #0x40]
+0000000000520db4	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000520db8	ldrsb	w8, [sp, #0x37]
+0000000000520dbc	tbz	w8, #0x1f, 0x520dc8
+0000000000520dc0	ldr	x0, [sp, #0x20]
+0000000000520dc4	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000520dc8	mov	x0, x19
+0000000000520dcc	ldp	x29, x30, [sp, #0x80]
+0000000000520dd0	ldp	x20, x19, [sp, #0x70]
+0000000000520dd4	ldp	x22, x21, [sp, #0x60]
+0000000000520dd8	ldp	x24, x23, [sp, #0x50]
+0000000000520ddc	add	sp, sp, #0x90
+0000000000520de0	ret
+0000000000520de4	b	0x520dfc
+0000000000520de8	b	0x520e18
+0000000000520dec	b	0x520dfc
+0000000000520df0	b	0x520e18
+0000000000520df4	b	0x520dfc
+0000000000520df8	b	0x520e18
+0000000000520dfc	mov	x21, x0
+0000000000520e00	ldrsb	w8, [sp, #0x1f]
+0000000000520e04	tbz	w8, #0x1f, 0x520e1c
+0000000000520e08	ldr	x0, [sp, #0x8]
+0000000000520e0c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000520e10	b	0x520e1c
+0000000000520e14	b	0x520e18
+0000000000520e18	mov	x21, x0
+0000000000520e1c	add	x0, sp, #0x20
+0000000000520e20	bl	__ZN9CDXStringD1Ev
+0000000000520e24	b	0x520e58
+0000000000520e28	mov	x21, x0
+0000000000520e2c	ldrsb	w8, [sp, #0x37]
+0000000000520e30	tbz	w8, #0x1f, 0x520e44
+0000000000520e34	ldr	x0, [sp, #0x20]
+0000000000520e38	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000520e3c	b	0x520e44
+0000000000520e40	mov	x21, x0
+0000000000520e44	mov	x0, x20
+0000000000520e48	b	0x520e54
+0000000000520e4c	mov	x21, x0
+0000000000520e50	mov	x0, x19
+0000000000520e54	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000520e58	mov	x0, x21
+0000000000520e5c	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `MoleculeGenerator::PrepMultipleGroup(MDLConnTabSGroup const&)`
+
+- **符号原名**：`__ZN17MoleculeGenerator17PrepMultipleGroupERK16MDLConnTabSGroup`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：144 行
+
+```asm
+000000000051803c	sub	sp, sp, #0x60
+0000000000518040	stp	x24, x23, [sp, #0x20]
+0000000000518044	stp	x22, x21, [sp, #0x30]
+0000000000518048	stp	x20, x19, [sp, #0x40]
+000000000051804c	stp	x29, x30, [sp, #0x50]
+0000000000518050	add	x29, sp, #0x50
+0000000000518054	ldr	w8, [x1, #0x8]
+0000000000518058	cmp	w8, #0x1
+000000000051805c	b.ne	0x518264
+0000000000518060	mov	x20, x1
+0000000000518064	ldp	x8, x9, [x1, #0x50]
+0000000000518068	cmp	x8, x9
+000000000051806c	b.eq	0x518264
+0000000000518070	mov	x19, x0
+0000000000518074	ldp	x9, x8, [x20, #0x20]
+0000000000518078	cmp	x8, x9
+000000000051807c	b.eq	0x518108
+0000000000518080	mov	x23, #0x0
+0000000000518084	add	x21, x19, #0xc8
+0000000000518088	adrp	x22, 1164 ; 0x9a4000
+000000000051808c	ldr	x22, [x22, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+0000000000518090	ldp	x10, x11, [x20, #0x50]
+0000000000518094	add	x1, x9, x23, lsl #2
+0000000000518098	cmp	x10, x11
+000000000051809c	b.eq	0x5180c8
+00000000005180a0	ldr	w13, [x1]
+00000000005180a4	mov	x12, x10
+00000000005180a8	ldr	w14, [x12]
+00000000005180ac	cmp	w14, w13
+00000000005180b0	b.eq	0x5180cc
+00000000005180b4	add	x12, x12, #0x4
+00000000005180b8	cmp	x12, x11
+00000000005180bc	b.ne	0x5180a8
+00000000005180c0	mov	x12, x11
+00000000005180c4	b	0x5180cc
+00000000005180c8	mov	x12, x10
+00000000005180cc	cmp	x12, x11
+00000000005180d0	b.ne	0x5180f8
+00000000005180d4	ldr	w24, [x10]
+00000000005180d8	str	x1, [sp, #0x10]
+00000000005180dc	add	x3, sp, #0x10
+00000000005180e0	add	x4, sp, #0x8
+00000000005180e4	mov	x0, x21
+00000000005180e8	mov	x2, x22
+00000000005180ec	bl	__ZNSt3__16__treeINS_12__value_typeIiiEENS_19__map_value_compareIiS2_NS_4lessIiEELb1EEENS_9allocatorIS2_EEE25__emplace_unique_key_argsIiJRKNS_21piecewise_construct_tENS_5tupleIJRKiEEENSE_IJEEEEEENS_4pairINS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+00000000005180f0	str	w24, [x0, #0x20]
+00000000005180f4	ldp	x9, x8, [x20, #0x20]
+00000000005180f8	add	x23, x23, #0x1
+00000000005180fc	sub	x10, x8, x9
+0000000000518100	cmp	x23, x10, asr #2
+0000000000518104	b.lo	0x518090
+0000000000518108	ldr	x13, [x19, #0xc8]
+000000000051810c	add	x8, x19, #0xd0
+0000000000518110	cmp	x13, x8
+0000000000518114	b.eq	0x51823c
+0000000000518118	ldp	x9, x10, [x20, #0x50]
+000000000051811c	mov	w11, #0x128
+0000000000518120	adrp	x12, 1240 ; 0x9f0000
+0000000000518124	add	x12, x12, #0x898
+0000000000518128	ldr	w16, [x13, #0x1c]
+000000000051812c	cmp	w16, #0x1
+0000000000518130	b.lt	0x518204
+0000000000518134	ldr	x14, [x19, #0xa0]
+0000000000518138	ldr	x15, [x14, #0x88]
+000000000051813c	cmp	x15, x16
+0000000000518140	ccmp	x9, x10, #0x4, hs
+0000000000518144	b.eq	0x518204
+0000000000518148	ldr	x17, [x14, #0x98]
+000000000051814c	sub	w16, w16, #0x1
+0000000000518150	umaddl	x1, w16, w11, x17
+0000000000518154	ldr	x16, [x8]
+0000000000518158	add	x17, x1, #0x8
+000000000051815c	add	x0, x1, #0x10
+0000000000518160	add	x1, x1, #0x18
+0000000000518164	mov	x2, x9
+0000000000518168	ldr	w3, [x2]
+000000000051816c	cbz	x16, 0x5181a8
+0000000000518170	mov	x4, x8
+0000000000518174	mov	x5, x16
+0000000000518178	ldr	w6, [x5, #0x1c]
+000000000051817c	add	x7, x5, #0x8
+0000000000518180	cmp	w6, w3
+0000000000518184	csel	x6, x7, x5, lt
+0000000000518188	csel	x4, x4, x5, lt
+000000000051818c	ldr	x5, [x6]
+0000000000518190	cbnz	x5, 0x518178
+0000000000518194	cmp	x4, x8
+0000000000518198	b.eq	0x5181a8
+000000000051819c	ldr	w4, [x4, #0x1c]
+00000000005181a0	cmp	w3, w4
+00000000005181a4	b.ge	0x5181f0
+00000000005181a8	subs	w5, w3, #0x1
+00000000005181ac	ccmp	x15, x3, #0x0, ge
+00000000005181b0	mov	x4, x12
+00000000005181b4	b.lo	0x5181c0
+00000000005181b8	ldr	x4, [x14, #0x98]
+00000000005181bc	umaddl	x4, w5, w11, x4
+00000000005181c0	ldr	d0, [x17]
+00000000005181c4	ldr	d1, [x4, #0x8]
+00000000005181c8	fcmp	d0, d1
+00000000005181cc	b.ne	0x5181f0
+00000000005181d0	ldr	d0, [x0]
+00000000005181d4	ldr	d1, [x4, #0x10]
+00000000005181d8	fcmp	d0, d1
+00000000005181dc	b.ne	0x5181f0
+00000000005181e0	ldr	d0, [x1]
+00000000005181e4	ldr	d1, [x4, #0x18]
+00000000005181e8	fcmp	d0, d1
+00000000005181ec	b.eq	0x518200
+00000000005181f0	add	x2, x2, #0x4
+00000000005181f4	cmp	x2, x10
+00000000005181f8	b.ne	0x518168
+00000000005181fc	b	0x518204
+0000000000518200	str	w3, [x13, #0x20]
+0000000000518204	ldr	x15, [x13, #0x8]
+0000000000518208	cbz	x15, 0x51821c
+000000000051820c	mov	x14, x15
+0000000000518210	ldr	x15, [x15]
+0000000000518214	cbnz	x15, 0x51820c
+0000000000518218	b	0x518230
+000000000051821c	ldr	x14, [x13, #0x10]
+0000000000518220	ldr	x15, [x14]
+0000000000518224	cmp	x15, x13
+0000000000518228	mov	x13, x14
+000000000051822c	b.ne	0x51821c
+0000000000518230	mov	x13, x14
+0000000000518234	cmp	x14, x8
+0000000000518238	b.ne	0x518128
+000000000051823c	ldp	x21, x20, [x20, #0x38]
+0000000000518240	ldr	x8, [x19, #0xe0]!
+0000000000518244	stp	x19, x8, [sp, #0x10]
+0000000000518248	cmp	x21, x20
+000000000051824c	b.eq	0x518264
+0000000000518250	add	x0, sp, #0x10
+0000000000518254	mov	x1, x21
+0000000000518258	bl	__ZNSt3__115insert_iteratorINS_3setIiNS_4lessIiEENS_9allocatorIiEEEEEaSB8ue170006ERKi
+000000000051825c	add	x21, x21, #0x4
+0000000000518260	b	0x518248
+0000000000518264	ldp	x29, x30, [sp, #0x50]
+0000000000518268	ldp	x20, x19, [sp, #0x40]
+000000000051826c	ldp	x22, x21, [sp, #0x30]
+0000000000518270	ldp	x24, x23, [sp, #0x20]
+0000000000518274	add	sp, sp, #0x60
+0000000000518278	ret
+```
+
+### `MoleculeGenerator::AddStereoLabelToFragments(CDXGroup*)`
+
+- **符号原名**：`__ZN17MoleculeGenerator25AddStereoLabelToFragmentsEP8CDXGroup`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：135 行
+
+```asm
+00000000005208c0	stp	x28, x27, [sp, #-0x60]!
+00000000005208c4	stp	x26, x25, [sp, #0x10]
+00000000005208c8	stp	x24, x23, [sp, #0x20]
+00000000005208cc	stp	x22, x21, [sp, #0x30]
+00000000005208d0	stp	x20, x19, [sp, #0x40]
+00000000005208d4	stp	x29, x30, [sp, #0x50]
+00000000005208d8	add	x29, sp, #0x50
+00000000005208dc	mov	x21, x1
+00000000005208e0	mov	x19, x0
+00000000005208e4	cbz	x1, 0x520968
+00000000005208e8	adrp	x1, 1182 ; 0x9be000
+00000000005208ec	add	x1, x1, #0xa30
+00000000005208f0	adrp	x2, 1205 ; 0x9d5000
+00000000005208f4	add	x2, x2, #0x1e0
+00000000005208f8	mov	x0, x21
+00000000005208fc	mov	x3, #-0x2
+0000000000520900	bl	0x889340 ; symbol stub for: ___dynamic_cast
+0000000000520904	cbz	x0, 0x520968
+0000000000520908	mov	x20, x0
+000000000052090c	ldr	x8, [x19, #0x158]
+0000000000520910	cbz	x8, 0x520abc
+0000000000520914	add	x9, x19, #0x158
+0000000000520918	mov	x21, x8
+000000000052091c	ldr	x8, [x8]
+0000000000520920	cbnz	x8, 0x520918
+0000000000520924	cmp	x21, x9
+0000000000520928	b.eq	0x520abc
+000000000052092c	ldr	x8, [x21, #0x20]
+0000000000520930	cbnz	x8, 0x520abc
+0000000000520934	mov	x0, x20
+0000000000520938	bl	__ZN12_GLOBAL__N_114HasStereoLabelERK11CDXFragment
+000000000052093c	tbnz	w0, #0x0, 0x520aa0
+0000000000520940	add	x2, x21, #0x28
+0000000000520944	mov	x0, x19
+0000000000520948	mov	x1, x20
+000000000052094c	ldp	x29, x30, [sp, #0x50]
+0000000000520950	ldp	x20, x19, [sp, #0x40]
+0000000000520954	ldp	x22, x21, [sp, #0x30]
+0000000000520958	ldp	x24, x23, [sp, #0x20]
+000000000052095c	ldp	x26, x25, [sp, #0x10]
+0000000000520960	ldp	x28, x27, [sp], #0x60
+0000000000520964	b	__ZN17MoleculeGenerator24AddStereoLabelToFragmentER11CDXFragmentR14MolReadESCType
+0000000000520968	mov	x0, x21
+000000000052096c	mov	w1, #0x8003
+0000000000520970	bl	__ZNK9CDXObject16ContainedObjectsE10CDXDatumID
+0000000000520974	cmp	x0, x1
+0000000000520978	b.eq	0x520aa0
+000000000052097c	mov	x21, x0
+0000000000520980	mov	x20, x1
+0000000000520984	mov	x25, #0x0
+0000000000520988	add	x26, x19, #0x170
+000000000052098c	add	x27, x19, #0x158
+0000000000520990	adrp	x22, 1205 ; 0x9d5000
+0000000000520994	add	x22, x22, #0x3e0
+0000000000520998	adrp	x23, 1205 ; 0x9d5000
+000000000052099c	add	x23, x23, #0x1e0
+00000000005209a0	ldr	x0, [x21, #0x28]
+00000000005209a4	cbz	x0, 0x520a68
+00000000005209a8	mov	x1, x22
+00000000005209ac	mov	x2, x23
+00000000005209b0	mov	x3, #0x0
+00000000005209b4	bl	0x889340 ; symbol stub for: ___dynamic_cast
+00000000005209b8	cbz	x0, 0x520a68
+00000000005209bc	mov	x24, x0
+00000000005209c0	ldr	x10, [x26]
+00000000005209c4	cbz	x10, 0x520a00
+00000000005209c8	ldr	w8, [x24, #0x8]
+00000000005209cc	mov	x9, x26
+00000000005209d0	ldr	w11, [x10, #0x1c]
+00000000005209d4	add	x12, x10, #0x8
+00000000005209d8	cmp	w11, w8
+00000000005209dc	csel	x11, x12, x10, lt
+00000000005209e0	csel	x9, x9, x10, lt
+00000000005209e4	ldr	x10, [x11]
+00000000005209e8	cbnz	x10, 0x5209d0
+00000000005209ec	cmp	x9, x26
+00000000005209f0	b.eq	0x520a00
+00000000005209f4	ldr	w9, [x9, #0x1c]
+00000000005209f8	cmp	w8, w9
+00000000005209fc	b.ge	0x520a68
+0000000000520a00	ldr	x8, [x27]
+0000000000520a04	cbz	x8, 0x520a3c
+0000000000520a08	mov	x28, x27
+0000000000520a0c	ldr	x9, [x8, #0x20]
+0000000000520a10	add	x10, x8, #0x8
+0000000000520a14	cmp	x9, x25
+0000000000520a18	csel	x9, x10, x8, lo
+0000000000520a1c	csel	x28, x28, x8, lo
+0000000000520a20	ldr	x8, [x9]
+0000000000520a24	cbnz	x8, 0x520a0c
+0000000000520a28	cmp	x28, x27
+0000000000520a2c	b.eq	0x520a3c
+0000000000520a30	ldr	x8, [x28, #0x20]
+0000000000520a34	cmp	x25, x8
+0000000000520a38	b.hs	0x520a40
+0000000000520a3c	mov	x28, x27
+0000000000520a40	mov	x0, x24
+0000000000520a44	bl	__ZN12_GLOBAL__N_114HasStereoLabelERK11CDXFragment
+0000000000520a48	cbnz	w0, 0x520a68
+0000000000520a4c	cmp	x28, x27
+0000000000520a50	b.eq	0x520a68
+0000000000520a54	add	x2, x28, #0x28
+0000000000520a58	mov	x0, x19
+0000000000520a5c	mov	x1, x24
+0000000000520a60	bl	__ZN17MoleculeGenerator24AddStereoLabelToFragmentER11CDXFragmentR14MolReadESCType
+0000000000520a64	add	x25, x25, #0x1
+0000000000520a68	ldr	x9, [x21, #0x8]
+0000000000520a6c	cbz	x9, 0x520a80
+0000000000520a70	mov	x8, x9
+0000000000520a74	ldr	x9, [x9]
+0000000000520a78	cbnz	x9, 0x520a70
+0000000000520a7c	b	0x520a94
+0000000000520a80	ldr	x8, [x21, #0x10]
+0000000000520a84	ldr	x9, [x8]
+0000000000520a88	cmp	x9, x21
+0000000000520a8c	mov	x21, x8
+0000000000520a90	b.ne	0x520a80
+0000000000520a94	mov	x21, x8
+0000000000520a98	cmp	x8, x20
+0000000000520a9c	b.ne	0x5209a0
+0000000000520aa0	ldp	x29, x30, [sp, #0x50]
+0000000000520aa4	ldp	x20, x19, [sp, #0x40]
+0000000000520aa8	ldp	x22, x21, [sp, #0x30]
+0000000000520aac	ldp	x24, x23, [sp, #0x20]
+0000000000520ab0	ldp	x26, x25, [sp, #0x10]
+0000000000520ab4	ldp	x28, x27, [sp], #0x60
+0000000000520ab8	ret
+0000000000520abc	mov	x0, x20
+0000000000520ac0	ldp	x29, x30, [sp, #0x50]
+0000000000520ac4	ldp	x20, x19, [sp, #0x40]
+0000000000520ac8	ldp	x22, x21, [sp, #0x30]
+0000000000520acc	ldp	x24, x23, [sp, #0x20]
+0000000000520ad0	ldp	x26, x25, [sp, #0x10]
+0000000000520ad4	ldp	x28, x27, [sp], #0x60
+0000000000520ad8	b	__ZN12_GLOBAL__N_114HasStereoLabelERK11CDXFragment
+```
+
+### `MoleculeGenerator::operator()(MDLConnTabRGroupLogic const&)`
+
+- **符号原名**：`__ZN17MoleculeGeneratorclERK21MDLConnTabRGroupLogic`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：130 行
+
+```asm
+0000000000517678	sub	sp, sp, #0x70
+000000000051767c	stp	x24, x23, [sp, #0x30]
+0000000000517680	stp	x22, x21, [sp, #0x40]
+0000000000517684	stp	x20, x19, [sp, #0x50]
+0000000000517688	stp	x29, x30, [sp, #0x60]
+000000000051768c	add	x29, sp, #0x60
+0000000000517690	mov	x20, x1
+0000000000517694	mov	x19, x0
+0000000000517698	adrp	x8, 1165 ; 0x9a4000
+000000000051769c	ldr	x8, [x8, #0xc18] ; literal pool symbol address: ___stack_chk_guard
+00000000005176a0	ldr	x8, [x8]
+00000000005176a4	str	x8, [sp, #0x28]
+00000000005176a8	mov	x0, x1
+00000000005176ac	bl	__ZNK21MDLConnTabRGroupLogic9IsDefaultEv
+00000000005176b0	tbnz	w0, #0x0, 0x517814
+00000000005176b4	mov	w0, #0x1b8
+00000000005176b8	bl	0x889298 ; symbol stub for: __Znwm
+00000000005176bc	mov	x21, x0
+00000000005176c0	ldr	x8, [x19, #0x18]
+00000000005176c4	ldr	w9, [x8]
+00000000005176c8	add	w1, w9, #0x1
+00000000005176cc	str	w1, [x8]
+00000000005176d0	bl	__ZN9CDXRLogicC1Ei
+00000000005176d4	mov	w0, #0x188
+00000000005176d8	bl	0x889298 ; symbol stub for: __Znwm
+00000000005176dc	mov	x22, x0
+00000000005176e0	ldr	x8, [x19, #0x18]
+00000000005176e4	ldr	w9, [x8]
+00000000005176e8	add	w1, w9, #0x1
+00000000005176ec	str	w1, [x8]
+00000000005176f0	bl	__ZN13CDXRLogicItemC1Ei
+00000000005176f4	add	x1, x20, #0x10
+00000000005176f8	add	x0, x22, #0x138
+00000000005176fc	bl	0x888dac ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSERKS5_
+0000000000517700	ldr	w0, [x20]
+0000000000517704	mov	x8, sp
+0000000000517708	mov	x1, #0x0
+000000000051770c	bl	__ZN2cs8NumToStrEiPKc
+0000000000517710	adrp	x2, 1022 ; 0x915000
+0000000000517714	add	x2, x2, #0x3cf ; literal pool for: "R"
+0000000000517718	mov	x0, sp
+000000000051771c	mov	x1, #0x0
+0000000000517720	bl	0x888d28 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertEmPKc
+0000000000517724	ldp	x23, x8, [x0]
+0000000000517728	str	x8, [sp, #0x18]
+000000000051772c	ldur	x8, [x0, #0xf]
+0000000000517730	stur	x8, [sp, #0x1f]
+0000000000517734	ldrb	w24, [x0, #0x17]
+0000000000517738	stp	xzr, xzr, [x0, #0x8]
+000000000051773c	str	xzr, [x0]
+0000000000517740	ldrsb	w8, [x22, #0x167]
+0000000000517744	tbz	w8, #0x1f, 0x517750
+0000000000517748	ldr	x0, [x22, #0x150]
+000000000051774c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517750	add	x8, x22, #0x150
+0000000000517754	ldr	x9, [sp, #0x18]
+0000000000517758	stp	x23, x9, [x22, #0x150]
+000000000051775c	ldur	x9, [sp, #0x1f]
+0000000000517760	stur	x9, [x8, #0xf]
+0000000000517764	strb	w24, [x22, #0x167]
+0000000000517768	ldrsb	w8, [sp, #0x17]
+000000000051776c	tbz	w8, #0x1f, 0x517778
+0000000000517770	ldr	x0, [sp]
+0000000000517774	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517778	ldr	w0, [x20, #0x4]
+000000000051777c	cbz	w0, 0x5177f4
+0000000000517780	mov	x8, sp
+0000000000517784	mov	x1, #0x0
+0000000000517788	bl	__ZN2cs8NumToStrEiPKc
+000000000051778c	adrp	x2, 1022 ; 0x915000
+0000000000517790	add	x2, x2, #0x3cf ; literal pool for: "R"
+0000000000517794	mov	x0, sp
+0000000000517798	mov	x1, #0x0
+000000000051779c	bl	0x888d28 ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertEmPKc
+00000000005177a0	ldp	x23, x8, [x0]
+00000000005177a4	str	x8, [sp, #0x18]
+00000000005177a8	ldur	x8, [x0, #0xf]
+00000000005177ac	stur	x8, [sp, #0x1f]
+00000000005177b0	ldrb	w24, [x0, #0x17]
+00000000005177b4	stp	xzr, xzr, [x0, #0x8]
+00000000005177b8	str	xzr, [x0]
+00000000005177bc	ldrsb	w8, [x22, #0x17f]
+00000000005177c0	tbz	w8, #0x1f, 0x5177cc
+00000000005177c4	ldr	x0, [x22, #0x168]
+00000000005177c8	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000005177cc	add	x8, x22, #0x168
+00000000005177d0	ldr	x9, [sp, #0x18]
+00000000005177d4	stp	x23, x9, [x22, #0x168]
+00000000005177d8	ldur	x9, [sp, #0x1f]
+00000000005177dc	stur	x9, [x8, #0xf]
+00000000005177e0	strb	w24, [x22, #0x17f]
+00000000005177e4	ldrsb	w8, [sp, #0x17]
+00000000005177e8	tbz	w8, #0x1f, 0x5177f4
+00000000005177ec	ldr	x0, [sp]
+00000000005177f0	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000005177f4	ldrb	w8, [x20, #0x8]
+00000000005177f8	strb	w8, [x22, #0x180]
+00000000005177fc	mov	x0, x21
+0000000000517800	mov	x1, x22
+0000000000517804	bl	__ZN9CDXObject8AddChildEPS_
+0000000000517808	ldr	x0, [x19]
+000000000051780c	mov	x1, x21
+0000000000517810	bl	__ZN9CDXObject8AddChildEPS_
+0000000000517814	ldr	x8, [sp, #0x28]
+0000000000517818	adrp	x9, 1165 ; 0x9a4000
+000000000051781c	ldr	x9, [x9, #0xc18] ; literal pool symbol address: ___stack_chk_guard
+0000000000517820	ldr	x9, [x9]
+0000000000517824	cmp	x9, x8
+0000000000517828	b.ne	0x517844
+000000000051782c	ldp	x29, x30, [sp, #0x60]
+0000000000517830	ldp	x20, x19, [sp, #0x50]
+0000000000517834	ldp	x22, x21, [sp, #0x40]
+0000000000517838	ldp	x24, x23, [sp, #0x30]
+000000000051783c	add	sp, sp, #0x70
+0000000000517840	ret
+0000000000517844	bl	0x8893a0 ; symbol stub for: ___stack_chk_fail
+0000000000517848	b	0x51784c
+000000000051784c	mov	x19, x0
+0000000000517850	ldrsb	w8, [sp, #0x17]
+0000000000517854	tbz	w8, #0x1f, 0x517878
+0000000000517858	ldr	x0, [sp]
+000000000051785c	b	0x517874
+0000000000517860	mov	x19, x0
+0000000000517864	mov	x0, x22
+0000000000517868	b	0x517874
+000000000051786c	mov	x19, x0
+0000000000517870	mov	x0, x21
+0000000000517874	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000517878	mov	x0, x19
+000000000051787c	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `MoleculeGenerator::SetDefaultEnhancedStereochemistry(CDXObject*, bool)`
+
+- **符号原名**：`__ZN17MoleculeGenerator33SetDefaultEnhancedStereochemistryEP9CDXObjectb`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：111 行
+
+```asm
+000000000051fcc0	sub	sp, sp, #0x90
+000000000051fcc4	stp	x26, x25, [sp, #0x40]
+000000000051fcc8	stp	x24, x23, [sp, #0x50]
+000000000051fccc	stp	x22, x21, [sp, #0x60]
+000000000051fcd0	stp	x20, x19, [sp, #0x70]
+000000000051fcd4	stp	x29, x30, [sp, #0x80]
+000000000051fcd8	add	x29, sp, #0x80
+000000000051fcdc	mov	x21, x2
+000000000051fce0	mov	x20, x1
+000000000051fce4	mov	x19, x0
+000000000051fce8	ldr	x0, [x0, #0xa0]
+000000000051fcec	bl	__ZNK10MDLConnTab8IsChiralEv
+000000000051fcf0	tbz	w0, #0x0, 0x51fcfc
+000000000051fcf4	mov	w23, #0x0
+000000000051fcf8	b	0x51fd08
+000000000051fcfc	ldr	x0, [x19, #0xa0]
+000000000051fd00	bl	__ZNK10MDLConnTab16IgnoreChiralFlagEv
+000000000051fd04	eor	w23, w0, #0x1
+000000000051fd08	ldr	x0, [x19, #0xa0]
+000000000051fd0c	bl	__ZNK10MDLConnTab10GetVersionEv
+000000000051fd10	cmp	w0, #0x1
+000000000051fd14	cset	w8, eq
+000000000051fd18	and	w22, w8, w23
+000000000051fd1c	ldr	x0, [x19, #0xa0]
+000000000051fd20	bl	__ZNK10MDLConnTab10GetVersionEv
+000000000051fd24	eor	w8, w21, #0x1
+000000000051fd28	and	w8, w23, w8
+000000000051fd2c	cmp	w0, #0x2
+000000000051fd30	csel	w21, wzr, w8, ne
+000000000051fd34	ldr	x0, [x19, #0xa0]
+000000000051fd38	bl	__ZNK10MDLConnTab8IsChiralEv
+000000000051fd3c	cbz	w0, 0x51fd50
+000000000051fd40	ldrb	w8, [x19, #0x199]
+000000000051fd44	cmp	w8, #0x0
+000000000051fd48	cset	w8, ne
+000000000051fd4c	b	0x51fd54
+000000000051fd50	mov	w8, #0x0
+000000000051fd54	orr	w24, w22, w21
+000000000051fd58	tbnz	w24, #0x0, 0x51fd60
+000000000051fd5c	cbz	w8, 0x51fe38
+000000000051fd60	adrp	x23, 1187 ; 0x9c2000
+000000000051fd64	add	x23, x23, #0x450
+000000000051fd68	add	x8, x23, #0x10
+000000000051fd6c	stp	x8, x20, [sp, #0x10]
+000000000051fd70	stp	xzr, xzr, [sp, #0x28]
+000000000051fd74	str	xzr, [sp, #0x20]
+000000000051fd78	str	wzr, [sp, #0x38]
+000000000051fd7c	adrp	x20, 1206 ; 0x9d5000
+000000000051fd80	add	x20, x20, #0x3e0
+000000000051fd84	adrp	x21, 1206 ; 0x9d5000
+000000000051fd88	add	x21, x21, #0x4f8
+000000000051fd8c	mov	w25, #0x4
+000000000051fd90	mov	w26, #0x2
+000000000051fd94	add	x0, sp, #0x10
+000000000051fd98	add	x1, sp, #0x8
+000000000051fd9c	bl	__ZN9CdxWalker4NextERPK9CDXObject
+000000000051fda0	cbz	w0, 0x51fe20
+000000000051fda4	ldr	x0, [sp, #0x8]
+000000000051fda8	cbz	x0, 0x51fd94
+000000000051fdac	mov	x1, x20
+000000000051fdb0	mov	x2, x21
+000000000051fdb4	mov	x3, #0x0
+000000000051fdb8	bl	0x889340 ; symbol stub for: ___dynamic_cast
+000000000051fdbc	cbz	x0, 0x51fd94
+000000000051fdc0	mov	x22, x0
+000000000051fdc4	str	xzr, [sp]
+000000000051fdc8	mov	x1, sp
+000000000051fdcc	mov	x2, #0x0
+000000000051fdd0	bl	__Z19GetIDOfExternalBondPK7CDXBondPS1_PK7CDXNode
+000000000051fdd4	ldr	x8, [sp]
+000000000051fdd8	cmp	x8, #0x0
+000000000051fddc	csel	x8, x22, x8, eq
+000000000051fde0	ldr	w9, [x8, #0x144]
+000000000051fde4	cmp	w9, #0x3
+000000000051fde8	ccmp	w9, #0x6, #0x4, ne
+000000000051fdec	b.ne	0x51fd94
+000000000051fdf0	ldr	x8, [x8, #0x160]
+000000000051fdf4	cbz	x8, 0x51fd94
+000000000051fdf8	ldr	w9, [x8, #0x258]
+000000000051fdfc	cbnz	w9, 0x51fd94
+000000000051fe00	cbz	w24, 0x51fe18
+000000000051fe04	str	w25, [x8, #0x258]
+000000000051fe08	ldrh	w9, [x19, #0x148]
+000000000051fe0c	add	w9, w9, #0x1
+000000000051fe10	strh	w9, [x8, #0x25c]
+000000000051fe14	b	0x51fd94
+000000000051fe18	str	w26, [x8, #0x258]
+000000000051fe1c	b	0x51fd94
+000000000051fe20	add	x8, x23, #0x10
+000000000051fe24	str	x8, [sp, #0x10]
+000000000051fe28	ldr	x0, [sp, #0x20]
+000000000051fe2c	cbz	x0, 0x51fe38
+000000000051fe30	str	x0, [sp, #0x28]
+000000000051fe34	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051fe38	ldp	x29, x30, [sp, #0x80]
+000000000051fe3c	ldp	x20, x19, [sp, #0x70]
+000000000051fe40	ldp	x22, x21, [sp, #0x60]
+000000000051fe44	ldp	x24, x23, [sp, #0x50]
+000000000051fe48	ldp	x26, x25, [sp, #0x40]
+000000000051fe4c	add	sp, sp, #0x90
+000000000051fe50	ret
+000000000051fe54	b	0x51fe58
+000000000051fe58	mov	x19, x0
+000000000051fe5c	add	x8, x23, #0x10
+000000000051fe60	str	x8, [sp, #0x10]
+000000000051fe64	ldr	x0, [sp, #0x20]
+000000000051fe68	cbz	x0, 0x51fe74
+000000000051fe6c	str	x0, [sp, #0x28]
+000000000051fe70	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051fe74	mov	x0, x19
+000000000051fe78	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `MoleculeGenerator::DoSGroups(std::__1::vector<MDLConnTabSGroup, std::__1::allocator<MDLConnTabSGroup>>&)`
+
+- **符号原名**：`__ZN17MoleculeGenerator9DoSGroupsERNSt3__16vectorI16MDLConnTabSGroupNS0_9allocatorIS2_EEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：107 行
+
+```asm
+000000000051ec08	stp	x26, x25, [sp, #-0x50]!
+000000000051ec0c	stp	x24, x23, [sp, #0x10]
+000000000051ec10	stp	x22, x21, [sp, #0x20]
+000000000051ec14	stp	x20, x19, [sp, #0x30]
+000000000051ec18	stp	x29, x30, [sp, #0x40]
+000000000051ec1c	add	x29, sp, #0x40
+000000000051ec20	ldp	x23, x9, [x1]
+000000000051ec24	cmp	x23, x9
+000000000051ec28	b.eq	0x51ed9c
+000000000051ec2c	mov	x19, x1
+000000000051ec30	mov	x20, x0
+000000000051ec34	mov	x24, #0x4d53
+000000000051ec38	movk	x24, #0x584d, lsl #16
+000000000051ec3c	movk	x24, #0x633a, lsl #32
+000000000051ec40	movk	x24, #0x616c, lsl #48
+000000000051ec44	mov	w25, #0x7373
+000000000051ec48	ldr	w8, [x23, #0x8]
+000000000051ec4c	cbz	w8, 0x51ec60
+000000000051ec50	add	x23, x23, #0x1b8
+000000000051ec54	cmp	x23, x9
+000000000051ec58	b.ne	0x51ec48
+000000000051ec5c	b	0x51ed3c
+000000000051ec60	ldrsb	w10, [x23, #0x187]
+000000000051ec64	and	w8, w10, #0xff
+000000000051ec68	tbnz	w10, #0x1f, 0x51ec74
+000000000051ec6c	cbnz	w8, 0x51ec50
+000000000051ec70	b	0x51ec7c
+000000000051ec74	ldr	x10, [x23, #0x178]
+000000000051ec78	cbnz	x10, 0x51ec50
+000000000051ec7c	add	x21, x23, #0x170
+000000000051ec80	ldr	x26, [x19]
+000000000051ec84	tbnz	w8, #0x7, 0x51ec98
+000000000051ec88	cbnz	w8, 0x51ed34
+000000000051ec8c	cmp	x26, x23
+000000000051ec90	b.lo	0x51eca8
+000000000051ec94	b	0x51ed34
+000000000051ec98	ldr	x9, [x23, #0x178]
+000000000051ec9c	cmp	x9, #0x0
+000000000051eca0	ccmp	x26, x23, #0x2, eq
+000000000051eca4	b.hs	0x51ed34
+000000000051eca8	ldr	w9, [x26, #0x8]
+000000000051ecac	cmp	w9, #0xc
+000000000051ecb0	b.ne	0x51ed28
+000000000051ecb4	add	x9, x26, #0xc0
+000000000051ecb8	ldrsb	w10, [x26, #0xd7]
+000000000051ecbc	tbnz	w10, #0x1f, 0x51eccc
+000000000051ecc0	cmp	w10, #0xa
+000000000051ecc4	b.eq	0x51ecdc
+000000000051ecc8	b	0x51ed28
+000000000051eccc	ldr	x10, [x26, #0xc8]
+000000000051ecd0	cmp	x10, #0xa
+000000000051ecd4	b.ne	0x51ed28
+000000000051ecd8	ldr	x9, [x9]
+000000000051ecdc	ldr	x10, [x9]
+000000000051ece0	eor	x10, x10, x24
+000000000051ece4	ldrh	w9, [x9, #0x8]
+000000000051ece8	eor	x9, x9, x25
+000000000051ecec	orr	x9, x10, x9
+000000000051ecf0	cbnz	x9, 0x51ed28
+000000000051ecf4	ldr	w9, [x26, #0x160]
+000000000051ecf8	ldr	w10, [x23]
+000000000051ecfc	cmp	w9, w10
+000000000051ed00	b.ne	0x51ed28
+000000000051ed04	ldp	x22, x9, [x26, #0x148]
+000000000051ed08	cmp	x22, x9
+000000000051ed0c	b.eq	0x51ed28
+000000000051ed10	mov	x0, x22
+000000000051ed14	bl	__Z26RemoveModIfModifiedContextRNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE
+000000000051ed18	mov	x0, x21
+000000000051ed1c	mov	x1, x22
+000000000051ed20	bl	0x888dac ; symbol stub for: __ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSERKS5_
+000000000051ed24	ldrb	w8, [x23, #0x187]
+000000000051ed28	add	x26, x26, #0x1b8
+000000000051ed2c	tbz	w8, #0x7, 0x51ec88
+000000000051ed30	b	0x51ec98
+000000000051ed34	ldr	x9, [x19, #0x8]
+000000000051ed38	b	0x51ec50
+000000000051ed3c	ldr	x21, [x19]
+000000000051ed40	cmp	x21, x9
+000000000051ed44	b.eq	0x51ed9c
+000000000051ed48	mov	x0, x20
+000000000051ed4c	mov	x1, x21
+000000000051ed50	bl	__ZN17MoleculeGenerator17PrepMultipleGroupERK16MDLConnTabSGroup
+000000000051ed54	add	x21, x21, #0x1b8
+000000000051ed58	ldr	x8, [x19, #0x8]
+000000000051ed5c	cmp	x21, x8
+000000000051ed60	b.ne	0x51ed48
+000000000051ed64	ldr	x22, [x19]
+000000000051ed68	cmp	x21, x22
+000000000051ed6c	b.eq	0x51ed9c
+000000000051ed70	ldr	w8, [x22, #0x8]
+000000000051ed74	cbnz	w8, 0x51ed90
+000000000051ed78	ldrb	w8, [x22, #0x18]
+000000000051ed7c	cbnz	w8, 0x51ed90
+000000000051ed80	mov	x0, x20
+000000000051ed84	mov	x1, x22
+000000000051ed88	bl	__ZN17MoleculeGeneratorclER16MDLConnTabSGroup
+000000000051ed8c	ldr	x21, [x19, #0x8]
+000000000051ed90	add	x22, x22, #0x1b8
+000000000051ed94	cmp	x22, x21
+000000000051ed98	b.ne	0x51ed70
+000000000051ed9c	ldp	x29, x30, [sp, #0x40]
+000000000051eda0	ldp	x20, x19, [sp, #0x30]
+000000000051eda4	ldp	x22, x21, [sp, #0x20]
+000000000051eda8	ldp	x24, x23, [sp, #0x10]
+000000000051edac	ldp	x26, x25, [sp], #0x50
+000000000051edb0	ret
+```
+
+### `MoleculeGenerator::SetConnectionTypeFromContext(CDXNode*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)`
+
+- **符号原名**：`__ZN17MoleculeGenerator28SetConnectionTypeFromContextEP7CDXNodeRKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：105 行
+
+```asm
+000000000051739c	cbz	x1, 0x5173d8
+00000000005173a0	ldrsb	w9, [x2, #0x17]
+00000000005173a4	and	w8, w9, #0xff
+00000000005173a8	tbnz	w9, #0x1f, 0x5173dc
+00000000005173ac	cmp	w8, #0x2
+00000000005173b0	b.eq	0x517494
+00000000005173b4	cmp	w8, #0x3
+00000000005173b8	b.eq	0x5174a8
+00000000005173bc	cmp	w8, #0x4
+00000000005173c0	b.ne	0x5173d8
+00000000005173c4	ldr	w8, [x2]
+00000000005173c8	mov	w9, #0x474c
+00000000005173cc	movk	w9, #0x5052, lsl #16
+00000000005173d0	cmp	w8, w9
+00000000005173d4	b.eq	0x517500
+00000000005173d8	ret
+00000000005173dc	ldr	x9, [x2, #0x8]
+00000000005173e0	cmp	x9, #0x2
+00000000005173e4	b.eq	0x517410
+00000000005173e8	cmp	x9, #0x4
+00000000005173ec	b.ne	0x517428
+00000000005173f0	ldr	x10, [x2]
+00000000005173f4	ldr	w10, [x10]
+00000000005173f8	mov	w11, #0x474c
+00000000005173fc	movk	w11, #0x5052, lsl #16
+0000000000517400	cmp	w10, w11
+0000000000517404	b.eq	0x517500
+0000000000517408	cmp	x9, #0x2
+000000000051740c	b.ne	0x517428
+0000000000517410	ldr	x9, [x2]
+0000000000517414	ldrh	w9, [x9]
+0000000000517418	mov	w10, #0x4141
+000000000051741c	cmp	w9, w10
+0000000000517420	b.eq	0x5174f8
+0000000000517424	ldr	x9, [x2, #0x8]
+0000000000517428	cmp	x9, #0x3
+000000000051742c	b.ne	0x5173d8
+0000000000517430	ldr	x9, [x2]
+0000000000517434	ldrh	w10, [x9]
+0000000000517438	mov	w11, #0x4164
+000000000051743c	eor	w10, w10, w11
+0000000000517440	ldrb	w9, [x9, #0x2]
+0000000000517444	mov	w11, #0x41
+0000000000517448	eor	w9, w9, w11
+000000000051744c	orr	w9, w10, w9
+0000000000517450	cbz	w9, 0x5174f8
+0000000000517454	ldr	x9, [x2, #0x8]
+0000000000517458	cmp	x9, #0x3
+000000000051745c	b.ne	0x5173d8
+0000000000517460	ldr	x9, [x2]
+0000000000517464	ldrh	w10, [x9]
+0000000000517468	mov	w11, #0x4e44
+000000000051746c	eor	w10, w10, w11
+0000000000517470	ldrb	w11, [x9, #0x2]
+0000000000517474	mov	w12, #0x41
+0000000000517478	eor	w11, w11, w12
+000000000051747c	orr	w10, w10, w11
+0000000000517480	cbz	w10, 0x5174f0
+0000000000517484	tbnz	w8, #0x7, 0x517514
+0000000000517488	cmp	w8, #0x3
+000000000051748c	b.ne	0x5173d8
+0000000000517490	b	0x517518
+0000000000517494	ldrh	w8, [x2]
+0000000000517498	mov	w9, #0x4141
+000000000051749c	cmp	w8, w9
+00000000005174a0	b.ne	0x5173d8
+00000000005174a4	b	0x5174f8
+00000000005174a8	ldrh	w9, [x2]
+00000000005174ac	mov	w10, #0x4164
+00000000005174b0	eor	w9, w9, w10
+00000000005174b4	ldrb	w10, [x2, #0x2]
+00000000005174b8	mov	w11, #0x41
+00000000005174bc	eor	w10, w10, w11
+00000000005174c0	orr	w9, w9, w10
+00000000005174c4	cbz	w9, 0x5174f8
+00000000005174c8	cmp	w8, #0x3
+00000000005174cc	b.ne	0x5173d8
+00000000005174d0	ldrh	w8, [x2]
+00000000005174d4	mov	w9, #0x4e44
+00000000005174d8	eor	w8, w8, w9
+00000000005174dc	ldrb	w9, [x2, #0x2]
+00000000005174e0	mov	w10, #0x41
+00000000005174e4	eor	w9, w9, w10
+00000000005174e8	orr	w8, w8, w9
+00000000005174ec	cbnz	w8, 0x517518
+00000000005174f0	mov	w8, #0x7
+00000000005174f4	b	0x517504
+00000000005174f8	mov	w8, #0x6
+00000000005174fc	b	0x517504
+0000000000517500	mov	w8, #0x9
+0000000000517504	str	w8, [x1, #0x168]
+0000000000517508	mov	w8, #0x1
+000000000051750c	strb	w8, [x1, #0x25e]
+0000000000517510	ret
+0000000000517514	mov	x2, x9
+0000000000517518	ldrh	w8, [x2]
+000000000051751c	mov	w9, #0x4e52
+0000000000517520	eor	w8, w8, w9
+0000000000517524	ldrb	w9, [x2, #0x2]
+0000000000517528	mov	w10, #0x41
+000000000051752c	eor	w9, w9, w10
+0000000000517530	orr	w8, w8, w9
+0000000000517534	cbnz	w8, 0x5173d8
+0000000000517538	mov	w8, #0x8
+000000000051753c	b	0x517504
+```
+
+### `MoleculeGenerator::IDOf3DFeature(int)`
+
+- **符号原名**：`__ZN17MoleculeGenerator13IDOf3DFeatureEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：79 行
+
+```asm
+000000000051be38	sub	sp, sp, #0x60
+000000000051be3c	stp	x22, x21, [sp, #0x30]
+000000000051be40	stp	x20, x19, [sp, #0x40]
+000000000051be44	stp	x29, x30, [sp, #0x50]
+000000000051be48	add	x29, sp, #0x50
+000000000051be4c	cmp	w1, #0x1
+000000000051be50	b.lt	0x51beb0
+000000000051be54	ldp	x9, x8, [x0, #0x20]
+000000000051be58	sub	x9, x8, x9
+000000000051be5c	ldp	x8, x10, [x0, #0x80]
+000000000051be60	sub	x10, x10, x8
+000000000051be64	asr	x10, x10, #3
+000000000051be68	add	x10, x10, x9, asr #3
+000000000051be6c	cmp	x10, w1, uxtw
+000000000051be70	b.lo	0x51beb0
+000000000051be74	mov	w10, w1
+000000000051be78	asr	x9, x9, #3
+000000000051be7c	cmp	x9, x10
+000000000051be80	b.hs	0x51be94
+000000000051be84	mvn	x9, x9
+000000000051be88	add	x9, x9, x10
+000000000051be8c	ldr	x0, [x8, x9, lsl #3]
+000000000051be90	b	0x51be98
+000000000051be94	bl	__ZN17MoleculeGenerator4NodeEi
+000000000051be98	ldr	w0, [x0, #0x8]
+000000000051be9c	ldp	x29, x30, [sp, #0x50]
+000000000051bea0	ldp	x20, x19, [sp, #0x40]
+000000000051bea4	ldp	x22, x21, [sp, #0x30]
+000000000051bea8	add	sp, sp, #0x60
+000000000051beac	ret
+000000000051beb0	mov	w0, #0x30
+000000000051beb4	bl	0x8892b0 ; symbol stub for: ___cxa_allocate_exception
+000000000051beb8	mov	x19, x0
+000000000051bebc	adrp	x1, 1024 ; 0x91b000
+000000000051bec0	add	x1, x1, #0x7d8 ; literal pool for: "3D feature out of range."
+000000000051bec4	add	x0, sp, #0x18
+000000000051bec8	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+000000000051becc	adrp	x1, 1018 ; 0x915000
+000000000051bed0	add	x1, x1, #0x2f9 ; literal pool for: ""
+000000000051bed4	mov	x0, sp
+000000000051bed8	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+000000000051bedc	mov	w21, #0x1
+000000000051bee0	add	x1, sp, #0x18
+000000000051bee4	mov	x3, sp
+000000000051bee8	mov	x0, x19
+000000000051beec	mov	w2, #-0x1
+000000000051bef0	bl	__ZN11ffTextErrorC2ERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEiS8_
+000000000051bef4	mov	w21, #0x0
+000000000051bef8	adrp	x1, 1189 ; 0x9c0000
+000000000051befc	add	x1, x1, #0x148
+000000000051bf00	adrp	x2, -1026 ; 0x119000
+000000000051bf04	add	x2, x2, #0xd48
+000000000051bf08	mov	x0, x19
+000000000051bf0c	bl	0x889334 ; symbol stub for: ___cxa_throw
+000000000051bf10	brk	#0x1
+000000000051bf14	mov	x20, x0
+000000000051bf18	ldrsb	w8, [sp, #0x17]
+000000000051bf1c	tbz	w8, #0x1f, 0x51bf28
+000000000051bf20	ldr	x0, [sp]
+000000000051bf24	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051bf28	ldrsb	w8, [sp, #0x2f]
+000000000051bf2c	tbz	w8, #0x1f, 0x51bf40
+000000000051bf30	ldr	x0, [sp, #0x18]
+000000000051bf34	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051bf38	tbnz	w21, #0x0, 0x51bf64
+000000000051bf3c	b	0x51bf6c
+000000000051bf40	cbnz	w21, 0x51bf64
+000000000051bf44	b	0x51bf6c
+000000000051bf48	mov	x20, x0
+000000000051bf4c	ldrsb	w8, [sp, #0x2f]
+000000000051bf50	tbz	w8, #0x1f, 0x51bf64
+000000000051bf54	ldr	x0, [sp, #0x18]
+000000000051bf58	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000051bf5c	b	0x51bf64
+000000000051bf60	mov	x20, x0
+000000000051bf64	mov	x0, x19
+000000000051bf68	bl	0x8892ec ; symbol stub for: ___cxa_free_exception
+000000000051bf6c	mov	x0, x20
+000000000051bf70	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `MoleculeGenerator::SetSequenceTypeFromContextAndSubscript(CDXFragment*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, bool)`
+
+- **符号原名**：`__ZN17MoleculeGenerator38SetSequenceTypeFromContextAndSubscriptEP11CDXFragmentRKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEb`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：78 行
+
+```asm
+0000000000517540	cbz	x1, 0x517668
+0000000000517544	ldrsb	w8, [x2, #0x17]
+0000000000517548	tbnz	w8, #0x1f, 0x5175ac
+000000000051754c	and	w8, w8, #0xff
+0000000000517550	cmp	w8, #0x2
+0000000000517554	b.eq	0x517658
+0000000000517558	cmp	w8, #0x3
+000000000051755c	b.ne	0x517668
+0000000000517560	ldrh	w9, [x2]
+0000000000517564	mov	w10, #0x4164
+0000000000517568	eor	w10, w9, w10
+000000000051756c	ldrb	w11, [x2, #0x2]
+0000000000517570	mov	w9, #0x41
+0000000000517574	eor	w11, w11, w9
+0000000000517578	orr	w10, w10, w11
+000000000051757c	cbz	w10, 0x51766c
+0000000000517580	ldrh	w10, [x2]
+0000000000517584	mov	w11, #0x4e44
+0000000000517588	eor	w10, w10, w11
+000000000051758c	ldrb	w11, [x2, #0x2]
+0000000000517590	eor	w9, w11, w9
+0000000000517594	orr	w9, w10, w9
+0000000000517598	cbz	w9, 0x51766c
+000000000051759c	tbnz	w8, #0x7, 0x517624
+00000000005175a0	cmp	w8, #0x3
+00000000005175a4	b.eq	0x517634
+00000000005175a8	b	0x517668
+00000000005175ac	ldr	x8, [x2, #0x8]
+00000000005175b0	cmp	x8, #0x2
+00000000005175b4	b.ne	0x5175cc
+00000000005175b8	ldr	x9, [x2]
+00000000005175bc	ldrh	w9, [x9]
+00000000005175c0	mov	w10, #0x4141
+00000000005175c4	cmp	w9, w10
+00000000005175c8	b.eq	0x51766c
+00000000005175cc	cmp	x8, #0x3
+00000000005175d0	b.ne	0x517668
+00000000005175d4	ldr	x8, [x2]
+00000000005175d8	ldrh	w9, [x8]
+00000000005175dc	mov	w10, #0x4164
+00000000005175e0	eor	w9, w9, w10
+00000000005175e4	ldrb	w10, [x8, #0x2]
+00000000005175e8	mov	w11, #0x41
+00000000005175ec	eor	w10, w10, w11
+00000000005175f0	orr	w9, w9, w10
+00000000005175f4	cbz	w9, 0x51766c
+00000000005175f8	ldr	x9, [x2, #0x8]
+00000000005175fc	cmp	x9, #0x3
+0000000000517600	b.ne	0x517668
+0000000000517604	ldrh	w9, [x8]
+0000000000517608	mov	w10, #0x4e44
+000000000051760c	eor	w9, w9, w10
+0000000000517610	ldrb	w8, [x8, #0x2]
+0000000000517614	mov	w10, #0x41
+0000000000517618	eor	w8, w8, w10
+000000000051761c	orr	w8, w9, w8
+0000000000517620	cbz	w8, 0x51766c
+0000000000517624	ldr	x8, [x2, #0x8]
+0000000000517628	cmp	x8, #0x3
+000000000051762c	b.ne	0x517668
+0000000000517630	ldr	x2, [x2]
+0000000000517634	ldrh	w8, [x2]
+0000000000517638	mov	w9, #0x4e52
+000000000051763c	eor	w8, w8, w9
+0000000000517640	ldrb	w9, [x2, #0x2]
+0000000000517644	mov	w10, #0x41
+0000000000517648	eor	w9, w9, w10
+000000000051764c	orr	w8, w8, w9
+0000000000517650	cbnz	w8, 0x517668
+0000000000517654	b	0x51766c
+0000000000517658	ldrh	w8, [x2]
+000000000051765c	mov	w9, #0x4141
+0000000000517660	cmp	w8, w9
+0000000000517664	b.eq	0x51766c
+0000000000517668	ret
+000000000051766c	mov	w8, #0x1
+0000000000517670	str	w8, [x1, #0x150]
+0000000000517674	ret
+```
+
+### `MoleculeGenerator::ProcessChiralForFragment(MolReadESCType&, bool&, bool&)`
+
+- **符号原名**：`__ZN17MoleculeGenerator24ProcessChiralForFragmentER14MolReadESCTypeRbS2_`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：76 行
+
+```asm
+0000000000520adc	stp	x24, x23, [sp, #-0x40]!
+0000000000520ae0	stp	x22, x21, [sp, #0x10]
+0000000000520ae4	stp	x20, x19, [sp, #0x20]
+0000000000520ae8	stp	x29, x30, [sp, #0x30]
+0000000000520aec	add	x29, sp, #0x30
+0000000000520af0	mov	x19, x3
+0000000000520af4	mov	x22, x2
+0000000000520af8	mov	x20, x1
+0000000000520afc	mov	x21, x0
+0000000000520b00	ldrb	w8, [x0, #0x198]
+0000000000520b04	ldr	w9, [x1]
+0000000000520b08	ldr	x0, [x0, #0xa0]
+0000000000520b0c	cmp	w8, #0x0
+0000000000520b10	ccmp	w9, #0x0, #0x0, ne
+0000000000520b14	b.eq	0x520b2c
+0000000000520b18	ldr	x8, [x0]
+0000000000520b1c	ldr	x8, [x8, #0x40]
+0000000000520b20	blr	x8
+0000000000520b24	strb	w0, [x22]
+0000000000520b28	b	0x520bdc
+0000000000520b2c	bl	__ZNK10MDLConnTab8IsChiralEv
+0000000000520b30	strb	w0, [x22]
+0000000000520b34	ldr	x0, [x21, #0xa0]
+0000000000520b38	bl	__ZNK10MDLConnTab5BondsEv
+0000000000520b3c	ldp	x11, x8, [x0]
+0000000000520b40	subs	x9, x8, x11
+0000000000520b44	b.eq	0x520b9c
+0000000000520b48	mov	x8, #0x0
+0000000000520b4c	mov	x10, #0x6666666666666666
+0000000000520b50	movk	x10, #0x6667
+0000000000520b54	smulh	x9, x9, x10
+0000000000520b58	asr	x10, x9, #5
+0000000000520b5c	add	x9, x10, x9, lsr #63
+0000000000520b60	cmp	x9, #0x1
+0000000000520b64	csinc	x10, x9, xzr, hi
+0000000000520b68	add	x11, x11, #0x10
+0000000000520b6c	mov	w23, #0x1
+0000000000520b70	ldr	w12, [x11]
+0000000000520b74	cmp	w12, #0x1
+0000000000520b78	ccmp	w12, #0x6, #0x4, ne
+0000000000520b7c	b.eq	0x520ba0
+0000000000520b80	add	x8, x8, #0x1
+0000000000520b84	cmp	x8, x9
+0000000000520b88	cset	w23, lo
+0000000000520b8c	add	x11, x11, #0x50
+0000000000520b90	cmp	x10, x8
+0000000000520b94	b.ne	0x520b70
+0000000000520b98	b	0x520ba0
+0000000000520b9c	mov	w23, #0x0
+0000000000520ba0	ldr	x0, [x21, #0xa0]
+0000000000520ba4	ldr	x8, [x0]
+0000000000520ba8	ldr	x8, [x8, #0x28]
+0000000000520bac	blr	x8
+0000000000520bb0	tbz	w23, #0x0, 0x520bcc
+0000000000520bb4	cmp	w0, #0x3
+0000000000520bb8	b.eq	0x520bcc
+0000000000520bbc	ldrb	w8, [x22]
+0000000000520bc0	cbz	w8, 0x520bd4
+0000000000520bc4	mov	w8, #0x2
+0000000000520bc8	str	w8, [x20]
+0000000000520bcc	strb	wzr, [x22]
+0000000000520bd0	b	0x520bdc
+0000000000520bd4	mov	w8, #0x3
+0000000000520bd8	str	w8, [x20]
+0000000000520bdc	ldrb	w8, [x21, #0x198]
+0000000000520be0	cbz	w8, 0x520bf8
+0000000000520be4	ldr	w8, [x20]
+0000000000520be8	sub	w8, w8, #0x2
+0000000000520bec	cmp	w8, #0x3
+0000000000520bf0	cset	w8, lo
+0000000000520bf4	strb	w8, [x19]
+0000000000520bf8	ldp	x29, x30, [sp, #0x30]
+0000000000520bfc	ldp	x20, x19, [sp, #0x20]
+0000000000520c00	ldp	x22, x21, [sp, #0x10]
+0000000000520c04	ldp	x24, x23, [sp], #0x40
+0000000000520c08	ret
+```
+
+### `MoleculeGenerator::AddStereoLabelToFragment(CDXFragment&, MolReadESCType&)`
+
+- **符号原名**：`__ZN17MoleculeGenerator24AddStereoLabelToFragmentER11CDXFragmentR14MolReadESCType`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：67 行
+
+```asm
+0000000000520e60	sub	sp, sp, #0x40
+0000000000520e64	stp	x22, x21, [sp, #0x10]
+0000000000520e68	stp	x20, x19, [sp, #0x20]
+0000000000520e6c	stp	x29, x30, [sp, #0x30]
+0000000000520e70	add	x29, sp, #0x30
+0000000000520e74	mov	x21, x2
+0000000000520e78	mov	x19, x1
+0000000000520e7c	mov	x20, x0
+0000000000520e80	strh	wzr, [sp, #0xe]
+0000000000520e84	ldr	x0, [x0, #0xa0]
+0000000000520e88	bl	__ZNK10MDLConnTab16IgnoreChiralFlagEv
+0000000000520e8c	tbz	w0, #0x0, 0x520e9c
+0000000000520e90	mov	w1, #0x0
+0000000000520e94	mov	w8, #0x1
+0000000000520e98	b	0x520ec8
+0000000000520e9c	add	x2, sp, #0xf
+0000000000520ea0	add	x3, sp, #0xe
+0000000000520ea4	mov	x0, x20
+0000000000520ea8	mov	x1, x21
+0000000000520eac	bl	__ZN17MoleculeGenerator24ProcessChiralForFragmentER14MolReadESCTypeRbS2_
+0000000000520eb0	ldrb	w8, [sp, #0xf]
+0000000000520eb4	ldrb	w9, [sp, #0xe]
+0000000000520eb8	cmp	w8, #0x0
+0000000000520ebc	cset	w1, ne
+0000000000520ec0	cmp	w9, #0x0
+0000000000520ec4	cset	w8, ne
+0000000000520ec8	ldr	w2, [x21]
+0000000000520ecc	sub	w9, w2, #0x2
+0000000000520ed0	cmp	w9, #0x3
+0000000000520ed4	cset	w9, lo
+0000000000520ed8	cbz	w8, 0x520f48
+0000000000520edc	orr	w8, w1, w9
+0000000000520ee0	cbz	w8, 0x520f48
+0000000000520ee4	mov	x0, x20
+0000000000520ee8	bl	__ZN17MoleculeGenerator14AddStereoLabelEb14MolReadESCType
+0000000000520eec	mov	x20, x0
+0000000000520ef0	mov	x0, x19
+0000000000520ef4	mov	w1, #0x0
+0000000000520ef8	mov	w2, #0x0
+0000000000520efc	bl	__Z27CDXReadOrComputeBoundingBoxPK9CDXObjectbb
+0000000000520f00	add	w8, w0, #0x30, lsl #12
+0000000000520f04	add	w8, w8, #0xd40
+0000000000520f08	and	x9, x1, #0xffffffff00000000
+0000000000520f0c	orr	x8, x9, x8
+0000000000520f10	ldr	w9, [x20, #0xf0]
+0000000000520f14	orr	w9, w9, #0x4
+0000000000520f18	str	w9, [x20, #0xf0]
+0000000000520f1c	mov	x9, #0xd4000000000
+0000000000520f20	movk	x9, #0x3, lsl #48
+0000000000520f24	add	x8, x8, x9
+0000000000520f28	stp	x8, x8, [x20, #0x48]
+0000000000520f2c	mov	x0, x19
+0000000000520f30	mov	x1, x20
+0000000000520f34	ldp	x29, x30, [sp, #0x30]
+0000000000520f38	ldp	x20, x19, [sp, #0x20]
+0000000000520f3c	ldp	x22, x21, [sp, #0x10]
+0000000000520f40	add	sp, sp, #0x40
+0000000000520f44	b	__ZN9CDXObject8AddChildEPS_
+0000000000520f48	cmp	w2, #0x1
+0000000000520f4c	cset	w2, eq
+0000000000520f50	mov	x0, x20
+0000000000520f54	mov	x1, x19
+0000000000520f58	ldp	x29, x30, [sp, #0x30]
+0000000000520f5c	ldp	x20, x19, [sp, #0x20]
+0000000000520f60	ldp	x22, x21, [sp, #0x10]
+0000000000520f64	add	sp, sp, #0x40
+0000000000520f68	b	__ZN17MoleculeGenerator33SetDefaultEnhancedStereochemistryEP9CDXObjectb
+```
+
+### `MoleculeGenerator::GetCDXFragment(int)`
+
+- **符号原名**：`__ZN17MoleculeGenerator14GetCDXFragmentEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：64 行
+
+```asm
+000000000051726c	ldr	x8, [x0, #0x10]
+0000000000517270	cbz	x8, 0x5172e8
+0000000000517274	ldr	x10, [x0, #0xa0]
+0000000000517278	subs	w9, w1, #0x1
+000000000051727c	b.lt	0x51728c
+0000000000517280	ldr	x11, [x10, #0x88]
+0000000000517284	cmp	x11, w1, uxtw
+0000000000517288	b.hs	0x517298
+000000000051728c	adrp	x11, 1241 ; 0x9f0000
+0000000000517290	add	x11, x11, #0x898
+0000000000517294	b	0x5172a4
+0000000000517298	ldr	x11, [x10, #0x98]
+000000000051729c	mov	w12, #0x128
+00000000005172a0	umaddl	x11, w9, w12, x11
+00000000005172a4	ldr	x9, [x8, #0x8]!
+00000000005172a8	cbz	x9, 0x5172e8
+00000000005172ac	ldr	w11, [x11, #0x60]
+00000000005172b0	mov	x12, x8
+00000000005172b4	mov	x13, x9
+00000000005172b8	ldr	w14, [x13, #0x20]
+00000000005172bc	add	x15, x13, #0x8
+00000000005172c0	cmp	w14, w11
+00000000005172c4	csel	x14, x15, x13, lt
+00000000005172c8	csel	x12, x12, x13, lt
+00000000005172cc	ldr	x13, [x14]
+00000000005172d0	cbnz	x13, 0x5172b8
+00000000005172d4	cmp	x12, x8
+00000000005172d8	b.eq	0x5172e8
+00000000005172dc	ldr	w12, [x12, #0x20]
+00000000005172e0	cmp	w11, w12
+00000000005172e4	b.ge	0x5172f4
+00000000005172e8	ldr	x8, [x0, #0x8]
+00000000005172ec	cbnz	x8, 0x517364
+00000000005172f0	b	0x517360
+00000000005172f4	subs	w11, w1, #0x1
+00000000005172f8	b.lt	0x517308
+00000000005172fc	ldr	x12, [x10, #0x88]
+0000000000517300	cmp	x12, w1, uxtw
+0000000000517304	b.hs	0x517314
+0000000000517308	adrp	x10, 1241 ; 0x9f0000
+000000000051730c	add	x10, x10, #0x898
+0000000000517310	b	0x517320
+0000000000517314	ldr	x10, [x10, #0x98]
+0000000000517318	mov	w12, #0x128
+000000000051731c	umaddl	x10, w11, w12, x10
+0000000000517320	ldr	w11, [x10, #0x60]
+0000000000517324	mov	x10, x8
+0000000000517328	ldr	w12, [x9, #0x20]
+000000000051732c	add	x13, x9, #0x8
+0000000000517330	cmp	w12, w11
+0000000000517334	csel	x12, x13, x9, lt
+0000000000517338	csel	x10, x10, x9, lt
+000000000051733c	ldr	x9, [x12]
+0000000000517340	cbnz	x9, 0x517328
+0000000000517344	cmp	x10, x8
+0000000000517348	b.eq	0x517358
+000000000051734c	ldr	w9, [x10, #0x20]
+0000000000517350	cmp	w11, w9
+0000000000517354	b.ge	0x51735c
+0000000000517358	mov	x10, x8
+000000000051735c	add	x0, x10, #0x28
+0000000000517360	ldr	x8, [x0]
+0000000000517364	mov	x0, x8
+0000000000517368	ret
+```
+
+### `MoleculeGenerator::RecordPreexistingFragments(CDXPage const&)`
+
+- **符号原名**：`__ZN17MoleculeGenerator26RecordPreexistingFragmentsERK7CDXPage`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：63 行
+
+```asm
+0000000000517164	sub	sp, sp, #0x60
+0000000000517168	stp	x24, x23, [sp, #0x20]
+000000000051716c	stp	x22, x21, [sp, #0x30]
+0000000000517170	stp	x20, x19, [sp, #0x40]
+0000000000517174	stp	x29, x30, [sp, #0x50]
+0000000000517178	add	x29, sp, #0x50
+000000000051717c	mov	x19, x0
+0000000000517180	mov	x0, x1
+0000000000517184	mov	w1, #0x8003
+0000000000517188	bl	__ZNK9CDXObject16ContainedObjectsE10CDXDatumID
+000000000051718c	stp	x0, x1, [sp, #0x10]
+0000000000517190	cmp	x1, x0
+0000000000517194	b.eq	0x517248
+0000000000517198	mov	x20, x0
+000000000051719c	mov	x24, #0x0
+00000000005171a0	add	x19, x19, #0x168
+00000000005171a4	adrp	x21, 1214 ; 0x9d5000
+00000000005171a8	add	x21, x21, #0x3e0
+00000000005171ac	adrp	x22, 1214 ; 0x9d5000
+00000000005171b0	add	x22, x22, #0x1e0
+00000000005171b4	ldr	x0, [x20, #0x28]
+00000000005171b8	cbz	x0, 0x5171d4
+00000000005171bc	mov	x1, x21
+00000000005171c0	mov	x2, x22
+00000000005171c4	mov	x3, #0x0
+00000000005171c8	bl	0x889340 ; symbol stub for: ___dynamic_cast
+00000000005171cc	mov	x23, x0
+00000000005171d0	b	0x5171d8
+00000000005171d4	mov	x23, #0x0
+00000000005171d8	add	x24, x24, #0x1
+00000000005171dc	add	x0, sp, #0x10
+00000000005171e0	bl	__ZNK15CDXObjectsRange4sizeEv
+00000000005171e4	cbz	x23, 0x51720c
+00000000005171e8	sxtw	x8, w0
+00000000005171ec	cmp	x24, x8
+00000000005171f0	b.eq	0x51720c
+00000000005171f4	ldr	w8, [x23, #0x8]
+00000000005171f8	str	w8, [sp, #0xc]
+00000000005171fc	add	x1, sp, #0xc
+0000000000517200	add	x2, sp, #0xc
+0000000000517204	mov	x0, x19
+0000000000517208	bl	__ZNSt3__16__treeIiNS_4lessIiEENS_9allocatorIiEEE25__emplace_unique_key_argsIiJiEEENS_4pairINS_15__tree_iteratorIiPNS_11__tree_nodeIiPvEElEEbEERKT_DpOT0_
+000000000051720c	ldr	x9, [x20, #0x8]
+0000000000517210	cbz	x9, 0x517224
+0000000000517214	mov	x8, x9
+0000000000517218	ldr	x9, [x9]
+000000000051721c	cbnz	x9, 0x517214
+0000000000517220	b	0x517238
+0000000000517224	ldr	x8, [x20, #0x10]
+0000000000517228	ldr	x9, [x8]
+000000000051722c	cmp	x9, x20
+0000000000517230	mov	x20, x8
+0000000000517234	b.ne	0x517224
+0000000000517238	ldr	x9, [sp, #0x18]
+000000000051723c	mov	x20, x8
+0000000000517240	cmp	x8, x9
+0000000000517244	b.ne	0x5171b4
+0000000000517248	ldp	x29, x30, [sp, #0x50]
+000000000051724c	ldp	x20, x19, [sp, #0x40]
+0000000000517250	ldp	x22, x21, [sp, #0x30]
+0000000000517254	ldp	x24, x23, [sp, #0x20]
+0000000000517258	add	sp, sp, #0x60
+000000000051725c	ret
+```
+
+### `MoleculeGenerator::ProcessFragments(CDXFragment*, std::__1::map<int, CDXFragment*, std::__1::less<int>, std::__1::allocator<std::__1::pair<int const, CDXFragment*>>>*, bool)`
+
+- **符号原名**：`__ZN17MoleculeGenerator16ProcessFragmentsEP11CDXFragmentPNSt3__13mapIiS1_NS2_4lessIiEENS2_9allocatorINS2_4pairIKiS1_EEEEEEb`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：61 行
+
+```asm
+00000000005207cc	stp	x24, x23, [sp, #-0x40]!
+00000000005207d0	stp	x22, x21, [sp, #0x10]
+00000000005207d4	stp	x20, x19, [sp, #0x20]
+00000000005207d8	stp	x29, x30, [sp, #0x30]
+00000000005207dc	add	x29, sp, #0x30
+00000000005207e0	mov	x20, x3
+00000000005207e4	mov	x19, x0
+00000000005207e8	cbz	x2, 0x520870
+00000000005207ec	mov	x21, x2
+00000000005207f0	ldr	x23, [x21], #0x8
+00000000005207f4	cmp	x23, x21
+00000000005207f8	b.eq	0x5208ac
+00000000005207fc	ldr	x22, [x23, #0x28]
+0000000000520800	cbz	w20, 0x52081c
+0000000000520804	ldr	x1, [x19, #0x18]
+0000000000520808	mov	x0, x22
+000000000052080c	bl	__Z35BreakDiscontinuousSetsIntoFragmentsP11CDXFragmentRi
+0000000000520810	mov	x1, x0
+0000000000520814	cbnz	x0, 0x52082c
+0000000000520818	b	0x520820
+000000000052081c	cbz	x22, 0x520828
+0000000000520820	ldr	x1, [x22, #0x28]
+0000000000520824	b	0x52082c
+0000000000520828	mov	x1, #0x0
+000000000052082c	mov	x0, x19
+0000000000520830	bl	__ZN17MoleculeGenerator25AddStereoLabelToFragmentsEP8CDXGroup
+0000000000520834	ldr	x9, [x23, #0x8]
+0000000000520838	cbz	x9, 0x52084c
+000000000052083c	mov	x8, x9
+0000000000520840	ldr	x9, [x9]
+0000000000520844	cbnz	x9, 0x52083c
+0000000000520848	b	0x520860
+000000000052084c	ldr	x8, [x23, #0x10]
+0000000000520850	ldr	x9, [x8]
+0000000000520854	cmp	x9, x23
+0000000000520858	mov	x23, x8
+000000000052085c	b.ne	0x52084c
+0000000000520860	mov	x23, x8
+0000000000520864	cmp	x8, x21
+0000000000520868	b.ne	0x5207fc
+000000000052086c	b	0x5208ac
+0000000000520870	mov	x22, x1
+0000000000520874	cbz	x1, 0x5208ac
+0000000000520878	cbz	w20, 0x520890
+000000000052087c	ldr	x1, [x19, #0x18]
+0000000000520880	mov	x0, x22
+0000000000520884	bl	__Z35BreakDiscontinuousSetsIntoFragmentsP11CDXFragmentRi
+0000000000520888	mov	x1, x0
+000000000052088c	cbnz	x0, 0x520894
+0000000000520890	ldr	x1, [x22, #0x28]
+0000000000520894	mov	x0, x19
+0000000000520898	ldp	x29, x30, [sp, #0x30]
+000000000052089c	ldp	x20, x19, [sp, #0x20]
+00000000005208a0	ldp	x22, x21, [sp, #0x10]
+00000000005208a4	ldp	x24, x23, [sp], #0x40
+00000000005208a8	b	__ZN17MoleculeGenerator25AddStereoLabelToFragmentsEP8CDXGroup
+00000000005208ac	ldp	x29, x30, [sp, #0x30]
+00000000005208b0	ldp	x20, x19, [sp, #0x20]
+00000000005208b4	ldp	x22, x21, [sp, #0x10]
+00000000005208b8	ldp	x24, x23, [sp], #0x40
+00000000005208bc	ret
+```
+
+### `MoleculeGenerator::DoSGroupsData(std::__1::vector<MDLConnTabSGroup, std::__1::allocator<MDLConnTabSGroup>>&)`
+
+- **符号原名**：`__ZN17MoleculeGenerator13DoSGroupsDataERNSt3__16vectorI16MDLConnTabSGroupNS0_9allocatorIS2_EEEE`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：55 行
+
+```asm
+000000000051d1a4	sub	sp, sp, #0x50
+000000000051d1a8	stp	x22, x21, [sp, #0x20]
+000000000051d1ac	stp	x20, x19, [sp, #0x30]
+000000000051d1b0	stp	x29, x30, [sp, #0x40]
+000000000051d1b4	add	x29, sp, #0x40
+000000000051d1b8	stp	xzr, xzr, [sp]
+000000000051d1bc	str	xzr, [sp, #0x10]
+000000000051d1c0	ldp	x21, x8, [x1]
+000000000051d1c4	cmp	x21, x8
+000000000051d1c8	b.eq	0x51d23c
+000000000051d1cc	mov	x20, x1
+000000000051d1d0	mov	x19, x0
+000000000051d1d4	ldr	w8, [x21, #0x8]
+000000000051d1d8	cmp	w8, #0xc
+000000000051d1dc	b.eq	0x51d1fc
+000000000051d1e0	cbnz	w8, 0x51d1ec
+000000000051d1e4	ldrb	w8, [x21, #0x18]
+000000000051d1e8	cbz	w8, 0x51d208
+000000000051d1ec	mov	x0, x19
+000000000051d1f0	mov	x1, x21
+000000000051d1f4	bl	__ZN17MoleculeGeneratorclER16MDLConnTabSGroup
+000000000051d1f8	b	0x51d208
+000000000051d1fc	mov	x0, sp
+000000000051d200	mov	x1, x21
+000000000051d204	bl	__ZNSt3__16vectorI16MDLConnTabSGroupNS_9allocatorIS1_EEE9push_backB8ue170006ERKS1_
+000000000051d208	add	x21, x21, #0x1b8
+000000000051d20c	ldr	x8, [x20, #0x8]
+000000000051d210	cmp	x21, x8
+000000000051d214	b.ne	0x51d1d4
+000000000051d218	ldr	x20, [sp]
+000000000051d21c	ldr	x8, [sp, #0x8]
+000000000051d220	cmp	x20, x8
+000000000051d224	b.eq	0x51d23c
+000000000051d228	mov	x0, x19
+000000000051d22c	mov	x1, x20
+000000000051d230	bl	__ZN17MoleculeGenerator18GenerateSGroupDataERK16MDLConnTabSGroup
+000000000051d234	add	x20, x20, #0x1b8
+000000000051d238	b	0x51d21c
+000000000051d23c	mov	x8, sp
+000000000051d240	str	x8, [sp, #0x18]
+000000000051d244	add	x0, sp, #0x18
+000000000051d248	bl	__ZNSt3__16vectorI16MDLConnTabSGroupNS_9allocatorIS1_EEE16__destroy_vectorclB8ue170006Ev
+000000000051d24c	ldp	x29, x30, [sp, #0x40]
+000000000051d250	ldp	x20, x19, [sp, #0x30]
+000000000051d254	ldp	x22, x21, [sp, #0x20]
+000000000051d258	add	sp, sp, #0x50
+000000000051d25c	ret
+000000000051d260	b	0x51d264
+000000000051d264	mov	x19, x0
+000000000051d268	mov	x8, sp
+000000000051d26c	str	x8, [sp, #0x18]
+000000000051d270	add	x0, sp, #0x18
+000000000051d274	bl	__ZNSt3__16vectorI16MDLConnTabSGroupNS_9allocatorIS1_EEE16__destroy_vectorclB8ue170006Ev
+000000000051d278	mov	x0, x19
+000000000051d27c	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `MoleculeGenerator::~MoleculeGenerator()`
+
+- **符号原名**：`__ZN17MoleculeGeneratorD2Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：55 行
+
+```asm
+000000000053283c	stp	x20, x19, [sp, #-0x20]!
+0000000000532840	stp	x29, x30, [sp, #0x10]
+0000000000532844	add	x29, sp, #0x10
+0000000000532848	mov	x19, x0
+000000000053284c	add	x0, x0, #0x180
+0000000000532850	ldr	x1, [x19, #0x188]
+0000000000532854	bl	__ZNSt3__16__treeINS_12__value_typeIiP19CDXChemicalPropertyEENS_19__map_value_compareIiS4_NS_4lessIiEELb1EEENS_9allocatorIS4_EEE7destroyEPNS_11__tree_nodeIS4_PvEE
+0000000000532858	add	x0, x19, #0x168
+000000000053285c	ldr	x1, [x19, #0x170]
+0000000000532860	bl	__ZNSt3__16__treeIiNS_4lessIiEENS_9allocatorIiEEE7destroyEPNS_11__tree_nodeIiPvEE
+0000000000532864	add	x0, x19, #0x150
+0000000000532868	ldr	x1, [x19, #0x158]
+000000000053286c	bl	__ZNSt3__16__treeINS_12__value_typeIm14MolReadESCTypeEENS_19__map_value_compareImS3_NS_4lessImEELb1EEENS_9allocatorIS3_EEE7destroyEPNS_11__tree_nodeIS3_PvEE
+0000000000532870	add	x0, x19, #0x128
+0000000000532874	ldr	x1, [x19, #0x130]
+0000000000532878	bl	__ZNSt3__16__treeINS_4pairIiiEENS_4lessIS2_EENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+000000000053287c	add	x0, x19, #0x110
+0000000000532880	ldr	x1, [x19, #0x118]
+0000000000532884	bl	__ZNSt3__16__treeINS_12__value_typeIP7CDXNodeiEENS_19__map_value_compareIS3_S4_NS_4lessIS3_EELb1EEENS_9allocatorIS4_EEE7destroyEPNS_11__tree_nodeIS4_PvEE
+0000000000532888	add	x0, x19, #0xf8
+000000000053288c	ldr	x1, [x19, #0x100]
+0000000000532890	bl	__ZNSt3__16__treeINS_12__value_typeIP7CDXNodePK16MDLConnTabSGroupEENS_19__map_value_compareIS3_S7_NS_4lessIS3_EELb1EEENS_9allocatorIS7_EEE7destroyEPNS_11__tree_nodeIS7_PvEE
+0000000000532894	add	x0, x19, #0xe0
+0000000000532898	ldr	x1, [x19, #0xe8]
+000000000053289c	bl	__ZNSt3__16__treeIiNS_4lessIiEENS_9allocatorIiEEE7destroyEPNS_11__tree_nodeIiPvEE
+00000000005328a0	add	x0, x19, #0xc8
+00000000005328a4	ldr	x1, [x19, #0xd0]
+00000000005328a8	bl	__ZNSt3__16__treeINS_12__value_typeIiiEENS_19__map_value_compareIiS2_NS_4lessIiEELb1EEENS_9allocatorIS2_EEE7destroyEPNS_11__tree_nodeIS2_PvEE
+00000000005328ac	add	x0, x19, #0xb0
+00000000005328b0	ldr	x1, [x19, #0xb8]
+00000000005328b4	bl	__ZNSt3__16__treeINS_12__value_typeIiNS_6vectorIiNS_9allocatorIiEEEEEENS_19__map_value_compareIiS6_NS_4lessIiEELb1EEENS3_IS6_EEE7destroyEPNS_11__tree_nodeIS6_PvEE
+00000000005328b8	ldr	x0, [x19, #0x80]
+00000000005328bc	cbz	x0, 0x5328c8
+00000000005328c0	str	x0, [x19, #0x88]
+00000000005328c4	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000005328c8	ldr	x0, [x19, #0x68]
+00000000005328cc	cbz	x0, 0x5328d8
+00000000005328d0	str	x0, [x19, #0x70]
+00000000005328d4	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000005328d8	ldr	x0, [x19, #0x50]
+00000000005328dc	cbz	x0, 0x5328e8
+00000000005328e0	str	x0, [x19, #0x58]
+00000000005328e4	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000005328e8	ldr	x0, [x19, #0x38]
+00000000005328ec	cbz	x0, 0x5328f8
+00000000005328f0	str	x0, [x19, #0x40]
+00000000005328f4	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000005328f8	ldr	x0, [x19, #0x20]
+00000000005328fc	cbz	x0, 0x532908
+0000000000532900	str	x0, [x19, #0x28]
+0000000000532904	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000532908	mov	x0, x19
+000000000053290c	ldp	x29, x30, [sp, #0x10]
+0000000000532910	ldp	x20, x19, [sp], #0x20
+0000000000532914	ret
+```
+
+### `MoleculeGenerator::AtomIsHydrogenCrosslink(MDLConnTabAtom const&)`
+
+- **符号原名**：`__ZN17MoleculeGenerator23AtomIsHydrogenCrosslinkERK14MDLConnTabAtom`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：50 行
+
+```asm
+000000000051a804	mov	x8, x0
+000000000051a808	add	x9, x1, #0x20
+000000000051a80c	ldrsb	w10, [x1, #0x37]
+000000000051a810	tbnz	w10, #0x1f, 0x51a820
+000000000051a814	cmp	w10, #0x1
+000000000051a818	b.eq	0x51a830
+000000000051a81c	b	0x51a840
+000000000051a820	ldr	x10, [x1, #0x28]
+000000000051a824	cmp	x10, #0x1
+000000000051a828	b.ne	0x51a840
+000000000051a82c	ldr	x9, [x9]
+000000000051a830	ldrb	w9, [x9]
+000000000051a834	cmp	w9, #0x48
+000000000051a838	cset	w9, eq
+000000000051a83c	b	0x51a844
+000000000051a840	mov	w9, #0x0
+000000000051a844	mov	w0, #0x0
+000000000051a848	cbz	w9, 0x51a8c0
+000000000051a84c	ldr	w9, [x1, #0x3c]
+000000000051a850	cbnz	w9, 0x51a8c0
+000000000051a854	ldr	w9, [x1, #0x40]
+000000000051a858	cbnz	w9, 0x51a8c0
+000000000051a85c	ldr	w9, [x1, #0x38]
+000000000051a860	cbnz	w9, 0x51a8c0
+000000000051a864	ldr	x10, [x8, #0x128]
+000000000051a868	add	x8, x8, #0x130
+000000000051a86c	cmp	x10, x8
+000000000051a870	b.eq	0x51a8c4
+000000000051a874	ldr	w9, [x1]
+000000000051a878	ldr	w11, [x10, #0x1c]
+000000000051a87c	cmp	w11, w9
+000000000051a880	cset	w0, eq
+000000000051a884	b.eq	0x51a8c0
+000000000051a888	ldr	x12, [x10, #0x8]
+000000000051a88c	cbz	x12, 0x51a8a0
+000000000051a890	mov	x11, x12
+000000000051a894	ldr	x12, [x12]
+000000000051a898	cbnz	x12, 0x51a890
+000000000051a89c	b	0x51a8b4
+000000000051a8a0	ldr	x11, [x10, #0x10]
+000000000051a8a4	ldr	x12, [x11]
+000000000051a8a8	cmp	x12, x10
+000000000051a8ac	mov	x10, x11
+000000000051a8b0	b.ne	0x51a8a0
+000000000051a8b4	mov	x10, x11
+000000000051a8b8	cmp	x11, x8
+000000000051a8bc	b.ne	0x51a878
+000000000051a8c0	ret
+000000000051a8c4	mov	w0, #0x0
+000000000051a8c8	ret
+```
+
+### `MoleculeGenerator::Node(int)`
+
+- **符号原名**：`__ZN17MoleculeGenerator4NodeEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：48 行
+
+```asm
+000000000051a744	sub	sp, sp, #0x60
+000000000051a748	stp	x24, x23, [sp, #0x20]
+000000000051a74c	stp	x22, x21, [sp, #0x30]
+000000000051a750	stp	x20, x19, [sp, #0x40]
+000000000051a754	stp	x29, x30, [sp, #0x50]
+000000000051a758	add	x29, sp, #0x50
+000000000051a75c	mov	x19, x0
+000000000051a760	mov	x22, x0
+000000000051a764	ldr	x8, [x22, #0xd0]!
+000000000051a768	str	w1, [sp, #0xc]
+000000000051a76c	cbz	x8, 0x51a7e0
+000000000051a770	sub	x20, x22, #0x8
+000000000051a774	add	x23, sp, #0xc
+000000000051a778	adrp	x21, 1162 ; 0x9a4000
+000000000051a77c	ldr	x21, [x21, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+000000000051a780	mov	x9, x22
+000000000051a784	ldr	w10, [x8, #0x1c]
+000000000051a788	add	x11, x8, #0x8
+000000000051a78c	cmp	w10, w1
+000000000051a790	csel	x10, x11, x8, lt
+000000000051a794	csel	x9, x9, x8, lt
+000000000051a798	ldr	x8, [x10]
+000000000051a79c	cbnz	x8, 0x51a784
+000000000051a7a0	cmp	x9, x22
+000000000051a7a4	b.eq	0x51a7e0
+000000000051a7a8	ldr	w8, [x9, #0x1c]
+000000000051a7ac	cmp	w1, w8
+000000000051a7b0	b.lt	0x51a7e0
+000000000051a7b4	str	x23, [sp, #0x18]
+000000000051a7b8	add	x1, sp, #0xc
+000000000051a7bc	add	x3, sp, #0x18
+000000000051a7c0	add	x4, sp, #0x10
+000000000051a7c4	mov	x0, x20
+000000000051a7c8	mov	x2, x21
+000000000051a7cc	bl	__ZNSt3__16__treeINS_12__value_typeIiiEENS_19__map_value_compareIiS2_NS_4lessIiEELb1EEENS_9allocatorIS2_EEE25__emplace_unique_key_argsIiJRKNS_21piecewise_construct_tENS_5tupleIJRKiEEENSE_IJEEEEEENS_4pairINS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+000000000051a7d0	ldr	w1, [x0, #0x20]
+000000000051a7d4	str	w1, [sp, #0xc]
+000000000051a7d8	ldr	x8, [x22]
+000000000051a7dc	cbnz	x8, 0x51a780
+000000000051a7e0	sub	w8, w1, #0x1
+000000000051a7e4	ldr	x9, [x19, #0x20]
+000000000051a7e8	ldr	x0, [x9, w8, sxtw #3]
+000000000051a7ec	ldp	x29, x30, [sp, #0x50]
+000000000051a7f0	ldp	x20, x19, [sp, #0x40]
+000000000051a7f4	ldp	x22, x21, [sp, #0x30]
+000000000051a7f8	ldp	x24, x23, [sp, #0x20]
+000000000051a7fc	add	sp, sp, #0x60
+000000000051a800	ret
+```
+
+### `MoleculeGenerator::NodeActual(int)`
+
+- **符号原名**：`__ZN17MoleculeGenerator10NodeActualEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：48 行
+
+```asm
+000000000051fc00	sub	sp, sp, #0x60
+000000000051fc04	stp	x24, x23, [sp, #0x20]
+000000000051fc08	stp	x22, x21, [sp, #0x30]
+000000000051fc0c	stp	x20, x19, [sp, #0x40]
+000000000051fc10	stp	x29, x30, [sp, #0x50]
+000000000051fc14	add	x29, sp, #0x50
+000000000051fc18	mov	x19, x0
+000000000051fc1c	mov	x22, x0
+000000000051fc20	ldr	x8, [x22, #0xd0]!
+000000000051fc24	str	w1, [sp, #0xc]
+000000000051fc28	cbz	x8, 0x51fc9c
+000000000051fc2c	sub	x20, x22, #0x8
+000000000051fc30	add	x23, sp, #0xc
+000000000051fc34	adrp	x21, 1157 ; 0x9a4000
+000000000051fc38	ldr	x21, [x21, #0x730] ; literal pool symbol address: __ZNSt3__119piecewise_constructE
+000000000051fc3c	mov	x9, x22
+000000000051fc40	ldr	w10, [x8, #0x1c]
+000000000051fc44	add	x11, x8, #0x8
+000000000051fc48	cmp	w10, w1
+000000000051fc4c	csel	x10, x11, x8, lt
+000000000051fc50	csel	x9, x9, x8, lt
+000000000051fc54	ldr	x8, [x10]
+000000000051fc58	cbnz	x8, 0x51fc40
+000000000051fc5c	cmp	x9, x22
+000000000051fc60	b.eq	0x51fc9c
+000000000051fc64	ldr	w8, [x9, #0x1c]
+000000000051fc68	cmp	w1, w8
+000000000051fc6c	b.lt	0x51fc9c
+000000000051fc70	str	x23, [sp, #0x18]
+000000000051fc74	add	x1, sp, #0xc
+000000000051fc78	add	x3, sp, #0x18
+000000000051fc7c	add	x4, sp, #0x10
+000000000051fc80	mov	x0, x20
+000000000051fc84	mov	x2, x21
+000000000051fc88	bl	__ZNSt3__16__treeINS_12__value_typeIiiEENS_19__map_value_compareIiS2_NS_4lessIiEELb1EEENS_9allocatorIS2_EEE25__emplace_unique_key_argsIiJRKNS_21piecewise_construct_tENS_5tupleIJRKiEEENSE_IJEEEEEENS_4pairINS_15__tree_iteratorIS2_PNS_11__tree_nodeIS2_PvEElEEbEERKT_DpOT0_
+000000000051fc8c	ldr	w1, [x0, #0x20]
+000000000051fc90	str	w1, [sp, #0xc]
+000000000051fc94	ldr	x8, [x22]
+000000000051fc98	cbnz	x8, 0x51fc3c
+000000000051fc9c	sub	w8, w1, #0x1
+000000000051fca0	ldr	x9, [x19, #0x38]
+000000000051fca4	ldr	x0, [x9, w8, sxtw #3]
+000000000051fca8	ldp	x29, x30, [sp, #0x50]
+000000000051fcac	ldp	x20, x19, [sp, #0x40]
+000000000051fcb0	ldp	x22, x21, [sp, #0x30]
+000000000051fcb4	ldp	x24, x23, [sp, #0x20]
+000000000051fcb8	add	sp, sp, #0x60
+000000000051fcbc	ret
+```
+
+### `MoleculeGenerator::TranslateCaretPositions()`
+
+- **符号原名**：`__ZN17MoleculeGenerator23TranslateCaretPositionsEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：36 行
+
+```asm
+000000000051d114	ldr	x9, [x0, #0x110]
+000000000051d118	add	x8, x0, #0x118
+000000000051d11c	cmp	x9, x8
+000000000051d120	b.eq	0x51d1a0
+000000000051d124	ldr	x10, [x9, #0x20]
+000000000051d128	ldp	x11, x12, [x10, #0x1d0]
+000000000051d12c	cmp	x11, x12
+000000000051d130	b.eq	0x51d168
+000000000051d134	ldr	x13, [x11]
+000000000051d138	ldr	x14, [x13, #0x160]
+000000000051d13c	cmp	x14, x10
+000000000051d140	b.ne	0x51d14c
+000000000051d144	ldr	w14, [x9, #0x28]
+000000000051d148	strh	w14, [x13, #0x180]
+000000000051d14c	ldr	x14, [x13, #0x168]
+000000000051d150	cmp	x14, x10
+000000000051d154	b.ne	0x51d160
+000000000051d158	ldr	w14, [x9, #0x28]
+000000000051d15c	strh	w14, [x13, #0x182]
+000000000051d160	add	x11, x11, #0x8
+000000000051d164	b	0x51d12c
+000000000051d168	ldr	x11, [x9, #0x8]
+000000000051d16c	cbz	x11, 0x51d180
+000000000051d170	mov	x10, x11
+000000000051d174	ldr	x11, [x11]
+000000000051d178	cbnz	x11, 0x51d170
+000000000051d17c	b	0x51d194
+000000000051d180	ldr	x10, [x9, #0x10]
+000000000051d184	ldr	x11, [x10]
+000000000051d188	cmp	x11, x9
+000000000051d18c	mov	x9, x10
+000000000051d190	b.ne	0x51d180
+000000000051d194	mov	x9, x10
+000000000051d198	cmp	x10, x8
+000000000051d19c	b.ne	0x51d124
+000000000051d1a0	ret
+```
+
+### `MoleculeGenerator::InterpretEnhancedStereochemistry()`
+
+- **符号原名**：`__ZN17MoleculeGenerator32InterpretEnhancedStereochemistryEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：25 行
+
+```asm
+000000000051ee08	stp	x20, x19, [sp, #-0x20]!
+000000000051ee0c	stp	x29, x30, [sp, #0x10]
+000000000051ee10	add	x29, sp, #0x10
+000000000051ee14	mov	x19, x0
+000000000051ee18	add	x0, x0, #0x150
+000000000051ee1c	add	x20, x19, #0x158
+000000000051ee20	ldr	x1, [x19, #0x158]
+000000000051ee24	bl	__ZNSt3__16__treeINS_12__value_typeIm14MolReadESCTypeEENS_19__map_value_compareImS3_NS_4lessImEELb1EEENS_9allocatorIS3_EEE7destroyEPNS_11__tree_nodeIS3_PvEE
+000000000051ee28	stp	xzr, xzr, [x19, #0x158]
+000000000051ee2c	str	x20, [x19, #0x150]
+000000000051ee30	ldr	x0, [x19, #0xa0]
+000000000051ee34	bl	__ZNK10MDLConnTab16GetFragmentCountEv
+000000000051ee38	cbz	x0, 0x51ee60
+000000000051ee3c	mov	x20, #0x0
+000000000051ee40	mov	x0, x19
+000000000051ee44	mov	x1, x20
+000000000051ee48	bl	__ZN17MoleculeGenerator43InterpretEnhancedStereochemistryForFragmentEm
+000000000051ee4c	add	x20, x20, #0x1
+000000000051ee50	ldr	x0, [x19, #0xa0]
+000000000051ee54	bl	__ZNK10MDLConnTab16GetFragmentCountEv
+000000000051ee58	cmp	x0, x20
+000000000051ee5c	b.hi	0x51ee40
+000000000051ee60	ldp	x29, x30, [sp, #0x10]
+000000000051ee64	ldp	x20, x19, [sp], #0x20
+000000000051ee68	ret
+```
+
+### `MoleculeGenerator::IsPreexisting(CDXObject const&) const`
+
+- **符号原名**：`__ZNK17MoleculeGenerator13IsPreexistingERK9CDXObject`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：21 行
+
+```asm
+000000000051edb4	add	x8, x0, #0x170
+000000000051edb8	ldr	x11, [x0, #0x170]
+000000000051edbc	cbz	x11, 0x51edf8
+000000000051edc0	ldr	w10, [x1, #0x8]
+000000000051edc4	mov	x9, x8
+000000000051edc8	ldr	w12, [x11, #0x1c]
+000000000051edcc	add	x13, x11, #0x8
+000000000051edd0	cmp	w12, w10
+000000000051edd4	csel	x12, x13, x11, lt
+000000000051edd8	csel	x9, x9, x11, lt
+000000000051eddc	ldr	x11, [x12]
+000000000051ede0	cbnz	x11, 0x51edc8
+000000000051ede4	cmp	x9, x8
+000000000051ede8	b.eq	0x51edf8
+000000000051edec	ldr	w11, [x9, #0x1c]
+000000000051edf0	cmp	w10, w11
+000000000051edf4	b.ge	0x51edfc
+000000000051edf8	mov	x9, x8
+000000000051edfc	cmp	x9, x8
+000000000051ee00	cset	w0, ne
+000000000051ee04	ret
+```
+
+### `MoleculeGenerator::GetRoot(CDXFragment*, bool)`
+
+- **符号原名**：`__ZN17MoleculeGenerator7GetRootEP11CDXFragmentb`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：17 行
+
+```asm
+0000000000520788	stp	x20, x19, [sp, #-0x20]!
+000000000052078c	stp	x29, x30, [sp, #0x10]
+0000000000520790	add	x29, sp, #0x10
+0000000000520794	mov	x19, x1
+0000000000520798	cbz	w2, 0x5207b0
+000000000052079c	ldr	x1, [x0, #0x18]
+00000000005207a0	mov	x0, x19
+00000000005207a4	bl	__Z35BreakDiscontinuousSetsIntoFragmentsP11CDXFragmentRi
+00000000005207a8	cbnz	x0, 0x5207c0
+00000000005207ac	b	0x5207b4
+00000000005207b0	cbz	x19, 0x5207bc
+00000000005207b4	ldr	x0, [x19, #0x28]
+00000000005207b8	b	0x5207c0
+00000000005207bc	mov	x0, #0x0
+00000000005207c0	ldp	x29, x30, [sp, #0x10]
+00000000005207c4	ldp	x20, x19, [sp], #0x20
+00000000005207c8	ret
+```
+
+### `MoleculeGenerator::AssignFragmentBondOrdering()`
+
+- **符号原名**：`__ZN17MoleculeGenerator26AssignFragmentBondOrderingEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：16 行
+
+```asm
+000000000051d0d4	stp	x20, x19, [sp, #-0x20]!
+000000000051d0d8	stp	x29, x30, [sp, #0x10]
+000000000051d0dc	add	x29, sp, #0x10
+000000000051d0e0	ldp	x20, x8, [x0, #0x20]
+000000000051d0e4	cmp	x20, x8
+000000000051d0e8	b.eq	0x51d108
+000000000051d0ec	mov	x19, x0
+000000000051d0f0	ldr	x1, [x20], #0x8
+000000000051d0f4	mov	x0, x19
+000000000051d0f8	bl	__ZN17MoleculeGenerator29AssignOneFragmentBondOrderingEP7CDXNode
+000000000051d0fc	ldr	x8, [x19, #0x28]
+000000000051d100	cmp	x20, x8
+000000000051d104	b.ne	0x51d0f0
+000000000051d108	ldp	x29, x30, [sp, #0x10]
+000000000051d10c	ldp	x20, x19, [sp], #0x20
+000000000051d110	ret
+```
+
+### `MoleculeGenerator::operator()(MDLConnTabSGroup&)`
+
+- **符号原名**：`__ZN17MoleculeGeneratorclER16MDLConnTabSGroup`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：11 行
+
+```asm
+000000000051827c	ldr	w8, [x1, #0x8]
+0000000000518280	cbz	w8, 0x518288
+0000000000518284	b	__ZN17MoleculeGenerator30GenerateSGroupNonSuperatomDataERK16MDLConnTabSGroup
+0000000000518288	ldp	x8, x9, [x1, #0x20]
+000000000051828c	cmp	x8, x9
+0000000000518290	b.ne	0x5182a0
+0000000000518294	ldp	x8, x9, [x1, #0x38]
+0000000000518298	cmp	x8, x9
+000000000051829c	b.eq	0x5182a4
+00000000005182a0	b	__ZN17MoleculeGenerator27GenerateSGroupSuperatomDataER16MDLConnTabSGroup
+00000000005182a4	ret
+```
+

@@ -1,0 +1,369 @@
+# 类反汇编规范：`BorderLineType`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`ChemDrawBase`
+- **方法总数**：9
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `BorderLineType::operator!=(BorderLineType const&)` | 26 | Medium |
+| `BorderLineType::~BorderLineType()` | 1 | Trivial/Inline |
+| `BorderLineType::Update(BorderLineType const&)` | 37 | Complex |
+| `BorderLineType::BorderLineType(Page const*)` | 1 | Trivial/Inline |
+| `BorderLineType::BorderLineType(Page const*)` | 24 | Medium |
+| `BorderLineType::Toggle(BorderLineType::DashedStatus, double, CDColor const&)` | 101 | Complex |
+| `BorderLineType::Join(BorderLineType const&)` | 46 | Complex |
+| `BorderLineType::WriteCDX(CDXSideType, int&) const` | 59 | Complex |
+| `BorderLineType::~BorderLineType()` | 1 | Trivial/Inline |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `BorderLineType::Toggle(BorderLineType::DashedStatus, double, CDColor const&)`
+
+- **符号原名**：`__ZN14BorderLineType6ToggleENS_12DashedStatusEdRK7CDColor`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：101 行
+
+```asm
+0000000000433920	sub	sp, sp, #0x70
+0000000000433924	stp	d9, d8, [sp, #0x30]
+0000000000433928	stp	x22, x21, [sp, #0x40]
+000000000043392c	stp	x20, x19, [sp, #0x50]
+0000000000433930	stp	x29, x30, [sp, #0x60]
+0000000000433934	add	x29, sp, #0x60
+0000000000433938	mov	x20, x2
+000000000043393c	fmov	d8, d0
+0000000000433940	mov	x21, x1
+0000000000433944	mov	x19, x0
+0000000000433948	ldr	d0, [x0, #0x10]
+000000000043394c	fcmp	d0, #0.0
+0000000000433950	b.le	0x4339d8
+0000000000433954	add	x8, sp, #0x18
+0000000000433958	bl	__Z12UnitToStringd
+000000000043395c	mov	x8, sp
+0000000000433960	fmov	d0, d8
+0000000000433964	bl	__Z12UnitToStringd
+0000000000433968	ldrb	w8, [sp, #0x2f]
+000000000043396c	sxtb	w9, w8
+0000000000433970	ldr	x10, [sp, #0x20]
+0000000000433974	cmp	w9, #0x0
+0000000000433978	csel	x2, x10, x8, lt
+000000000043397c	ldrb	w9, [sp, #0x17]
+0000000000433980	sxtb	w22, w9
+0000000000433984	ldr	x10, [sp, #0x8]
+0000000000433988	cmp	w22, #0x0
+000000000043398c	csel	x9, x10, x9, lt
+0000000000433990	cmp	x2, x9
+0000000000433994	b.ne	0x433a14
+0000000000433998	ldr	x9, [sp]
+000000000043399c	cmp	w22, #0x0
+00000000004339a0	mov	x10, sp
+00000000004339a4	csel	x1, x9, x10, lt
+00000000004339a8	tbnz	w8, #0x7, 0x4339e0
+00000000004339ac	cbz	x2, 0x4339ec
+00000000004339b0	add	x9, sp, #0x18
+00000000004339b4	ldrb	w10, [x9]
+00000000004339b8	ldrb	w11, [x1]
+00000000004339bc	cmp	w10, w11
+00000000004339c0	b.ne	0x433a14
+00000000004339c4	add	x9, x9, #0x1
+00000000004339c8	add	x1, x1, #0x1
+00000000004339cc	subs	x8, x8, #0x1
+00000000004339d0	b.ne	0x4339b4
+00000000004339d4	b	0x4339ec
+00000000004339d8	str	d8, [x19, #0x10]
+00000000004339dc	b	0x433a34
+00000000004339e0	ldr	x0, [sp, #0x18]
+00000000004339e4	bl	0x575e84 ; symbol stub for: _memcmp
+00000000004339e8	cbnz	w0, 0x433a14
+00000000004339ec	ldr	w8, [x19, #0x8]
+00000000004339f0	cmp	w8, w21
+00000000004339f4	b.ne	0x433a14
+00000000004339f8	add	x0, x19, #0x18
+00000000004339fc	mov	x1, x20
+0000000000433a00	bl	__ZNK7CDColoreqERKS_
+0000000000433a04	cmp	w0, #0x0
+0000000000433a08	movi	d0, #0000000000000000
+0000000000433a0c	fcsel	d8, d0, d8, ne
+0000000000433a10	ldrb	w22, [sp, #0x17]
+0000000000433a14	str	d8, [x19, #0x10]
+0000000000433a18	tbz	w22, #0x7, 0x433a24
+0000000000433a1c	ldr	x0, [sp]
+0000000000433a20	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000433a24	ldrsb	w8, [sp, #0x2f]
+0000000000433a28	tbz	w8, #0x1f, 0x433a34
+0000000000433a2c	ldr	x0, [sp, #0x18]
+0000000000433a30	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000433a34	str	w21, [x19, #0x8]
+0000000000433a38	add	x0, sp, #0x18
+0000000000433a3c	mov	w1, #0x0
+0000000000433a40	bl	__ZN7CDColorC1E11ColorMethod
+0000000000433a44	add	x1, sp, #0x18
+0000000000433a48	mov	x0, x20
+0000000000433a4c	bl	__ZNK7CDColorneERKS_
+0000000000433a50	cbz	w0, 0x433a5c
+0000000000433a54	ldr	q0, [x20]
+0000000000433a58	stur	q0, [x19, #0x18]
+0000000000433a5c	mov	w8, #0x1
+0000000000433a60	strb	w8, [x19, #0x28]
+0000000000433a64	mov	w0, #0x1
+0000000000433a68	ldp	x29, x30, [sp, #0x60]
+0000000000433a6c	ldp	x20, x19, [sp, #0x50]
+0000000000433a70	ldp	x22, x21, [sp, #0x40]
+0000000000433a74	ldp	d9, d8, [sp, #0x30]
+0000000000433a78	add	sp, sp, #0x70
+0000000000433a7c	ret
+0000000000433a80	mov	x19, x0
+0000000000433a84	ldrsb	w8, [sp, #0x17]
+0000000000433a88	tbz	w8, #0x1f, 0x433a9c
+0000000000433a8c	ldr	x0, [sp]
+0000000000433a90	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000433a94	b	0x433a9c
+0000000000433a98	mov	x19, x0
+0000000000433a9c	ldrsb	w8, [sp, #0x2f]
+0000000000433aa0	tbz	w8, #0x1f, 0x433aac
+0000000000433aa4	ldr	x0, [sp, #0x18]
+0000000000433aa8	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000433aac	mov	x0, x19
+0000000000433ab0	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `BorderLineType::WriteCDX(CDXSideType, int&) const`
+
+- **符号原名**：`__ZNK14BorderLineType8WriteCDXE11CDXSideTypeRi`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：59 行
+
+```asm
+0000000000433b6c	stp	x22, x21, [sp, #-0x30]!
+0000000000433b70	stp	x20, x19, [sp, #0x10]
+0000000000433b74	stp	x29, x30, [sp, #0x20]
+0000000000433b78	add	x29, sp, #0x20
+0000000000433b7c	mov	x22, x2
+0000000000433b80	mov	x20, x1
+0000000000433b84	mov	x21, x0
+0000000000433b88	mov	w0, #0x48
+0000000000433b8c	bl	0x5759bc ; symbol stub for: __Znwm
+0000000000433b90	mov	x19, x0
+0000000000433b94	ldr	w8, [x22]
+0000000000433b98	add	w1, w8, #0x1
+0000000000433b9c	str	w1, [x22]
+0000000000433ba0	bl	0x5748d0 ; symbol stub for: __ZN9CDXBorderC1Ei
+0000000000433ba4	ldr	w8, [x21, #0x8]
+0000000000433ba8	cbnz	w8, 0x433bb4
+0000000000433bac	mov	w8, #0x1
+0000000000433bb0	str	w8, [x19, #0x34]
+0000000000433bb4	ldr	d0, [x21, #0x10]
+0000000000433bb8	mov	x8, #0x40f0000000000000
+0000000000433bbc	fmov	d1, x8
+0000000000433bc0	fmul	d0, d0, d1
+0000000000433bc4	fmov	d1, #20.00000000
+0000000000433bc8	fdiv	d0, d0, d1
+0000000000433bcc	fcvtzs	w8, d0
+0000000000433bd0	str	w8, [x19, #0x38]
+0000000000433bd4	mov	w8, #0x1
+0000000000433bd8	strb	w8, [x19, #0x30]
+0000000000433bdc	ldr	w8, [x21, #0x20]
+0000000000433be0	cmp	w8, #0x1
+0000000000433be4	b.ne	0x433c14
+0000000000433be8	add	x0, x21, #0x18
+0000000000433bec	bl	__Z13GetColorIndexRK7CDColor
+0000000000433bf0	str	w0, [x19, #0x3c]
+0000000000433bf4	mov	w8, #0x1
+0000000000433bf8	strb	w8, [x19, #0x31]
+0000000000433bfc	ldr	w9, [x21, #0x24]
+0000000000433c00	mov	w10, #0xffff
+0000000000433c04	bics	wzr, w10, w9
+0000000000433c08	b.eq	0x433c14
+0000000000433c0c	strh	w9, [x19, #0x40]
+0000000000433c10	strb	w8, [x19, #0x32]
+0000000000433c14	str	w20, [x19, #0x44]
+0000000000433c18	mov	x0, x19
+0000000000433c1c	ldp	x29, x30, [sp, #0x20]
+0000000000433c20	ldp	x20, x19, [sp, #0x10]
+0000000000433c24	ldp	x22, x21, [sp], #0x30
+0000000000433c28	ret
+0000000000433c2c	mov	x20, x0
+0000000000433c30	ldr	x8, [x19]
+0000000000433c34	ldr	x8, [x8, #0x48]
+0000000000433c38	mov	x0, x19
+0000000000433c3c	blr	x8
+0000000000433c40	b	0x433c50
+0000000000433c44	mov	x20, x0
+0000000000433c48	mov	x0, x19
+0000000000433c4c	bl	0x5759a4 ; symbol stub for: __ZdlPv
+0000000000433c50	mov	x0, x20
+0000000000433c54	bl	0x5731b4 ; symbol stub for: __Unwind_Resume
+```
+
+### `BorderLineType::Join(BorderLineType const&)`
+
+- **符号原名**：`__ZN14BorderLineType4JoinERKS_`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：46 行
+
+```asm
+0000000000433ab4	sub	sp, sp, #0x40
+0000000000433ab8	stp	x22, x21, [sp, #0x10]
+0000000000433abc	stp	x20, x19, [sp, #0x20]
+0000000000433ac0	stp	x29, x30, [sp, #0x30]
+0000000000433ac4	add	x29, sp, #0x30
+0000000000433ac8	mov	x20, x1
+0000000000433acc	mov	x19, x0
+0000000000433ad0	ldrb	w8, [x0, #0x28]
+0000000000433ad4	cbz	w8, 0x433b38
+0000000000433ad8	add	x21, x19, #0x18
+0000000000433adc	add	x1, x20, #0x18
+0000000000433ae0	mov	x0, x21
+0000000000433ae4	bl	__ZNK7CDColorneERKS_
+0000000000433ae8	cbz	w0, 0x433b00
+0000000000433aec	mov	x0, sp
+0000000000433af0	mov	w1, #0x0
+0000000000433af4	bl	__ZN7CDColorC1E11ColorMethod
+0000000000433af8	ldr	q0, [sp]
+0000000000433afc	str	q0, [x21]
+0000000000433b00	ldr	d0, [x19, #0x10]
+0000000000433b04	ldr	d1, [x20, #0x10]
+0000000000433b08	fabd	d0, d0, d1
+0000000000433b0c	fmov	d1, #0.50000000
+0000000000433b10	fcmp	d0, d1
+0000000000433b14	b.le	0x433b20
+0000000000433b18	mov	x8, #-0x4010000000000000
+0000000000433b1c	str	x8, [x19, #0x10]
+0000000000433b20	ldr	w8, [x19, #0x8]
+0000000000433b24	ldr	w9, [x20, #0x8]
+0000000000433b28	cmp	w8, w9
+0000000000433b2c	b.eq	0x433b50
+0000000000433b30	mov	w8, #0x2
+0000000000433b34	b	0x433b4c
+0000000000433b38	ldur	q0, [x20, #0x18]
+0000000000433b3c	stur	q0, [x19, #0x18]
+0000000000433b40	ldr	d0, [x20, #0x10]
+0000000000433b44	str	d0, [x19, #0x10]
+0000000000433b48	ldr	w8, [x20, #0x8]
+0000000000433b4c	str	w8, [x19, #0x8]
+0000000000433b50	mov	w8, #0x1
+0000000000433b54	strb	w8, [x19, #0x28]
+0000000000433b58	ldp	x29, x30, [sp, #0x30]
+0000000000433b5c	ldp	x20, x19, [sp, #0x20]
+0000000000433b60	ldp	x22, x21, [sp, #0x10]
+0000000000433b64	add	sp, sp, #0x40
+0000000000433b68	ret
+```
+
+### `BorderLineType::Update(BorderLineType const&)`
+
+- **符号原名**：`__ZN14BorderLineType6UpdateERKS_`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：37 行
+
+```asm
+0000000000431c7c	sub	sp, sp, #0x40
+0000000000431c80	stp	x22, x21, [sp, #0x10]
+0000000000431c84	stp	x20, x19, [sp, #0x20]
+0000000000431c88	stp	x29, x30, [sp, #0x30]
+0000000000431c8c	add	x29, sp, #0x30
+0000000000431c90	mov	x20, x1
+0000000000431c94	mov	x19, x0
+0000000000431c98	ldr	d0, [x1, #0x10]
+0000000000431c9c	fmov	d1, #-1.00000000
+0000000000431ca0	fcmp	d0, d1
+0000000000431ca4	b.eq	0x431cb4
+0000000000431ca8	str	d0, [x19, #0x10]
+0000000000431cac	mov	w8, #0x1
+0000000000431cb0	strb	w8, [x19, #0x28]
+0000000000431cb4	add	x21, x20, #0x18
+0000000000431cb8	mov	x0, sp
+0000000000431cbc	mov	w1, #0x0
+0000000000431cc0	bl	__ZN7CDColorC1E11ColorMethod
+0000000000431cc4	mov	x1, sp
+0000000000431cc8	mov	x0, x21
+0000000000431ccc	bl	__ZNK7CDColorneERKS_
+0000000000431cd0	cbz	w0, 0x431ce4
+0000000000431cd4	ldr	q0, [x21]
+0000000000431cd8	stur	q0, [x19, #0x18]
+0000000000431cdc	mov	w8, #0x1
+0000000000431ce0	strb	w8, [x19, #0x28]
+0000000000431ce4	ldr	w8, [x20, #0x8]
+0000000000431ce8	cmp	w8, #0x2
+0000000000431cec	b.eq	0x431cfc
+0000000000431cf0	str	w8, [x19, #0x8]
+0000000000431cf4	mov	w8, #0x1
+0000000000431cf8	strb	w8, [x19, #0x28]
+0000000000431cfc	ldp	x29, x30, [sp, #0x30]
+0000000000431d00	ldp	x20, x19, [sp, #0x20]
+0000000000431d04	ldp	x22, x21, [sp, #0x10]
+0000000000431d08	add	sp, sp, #0x40
+0000000000431d0c	ret
+```
+
+### `BorderLineType::operator!=(BorderLineType const&)`
+
+- **符号原名**：`__ZN14BorderLineTypeneERKS_`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：26 行
+
+```asm
+000000000040cd50	stp	x20, x19, [sp, #-0x20]!
+000000000040cd54	stp	x29, x30, [sp, #0x10]
+000000000040cd58	add	x29, sp, #0x10
+000000000040cd5c	ldr	w8, [x0, #0x8]
+000000000040cd60	ldr	w9, [x1, #0x8]
+000000000040cd64	cmp	w8, w9
+000000000040cd68	b.ne	0x40cd94
+000000000040cd6c	mov	x19, x1
+000000000040cd70	mov	x20, x0
+000000000040cd74	ldr	d0, [x0, #0x10]
+000000000040cd78	ldr	d1, [x1, #0x10]
+000000000040cd7c	fcmp	d0, d1
+000000000040cd80	b.ne	0x40cd94
+000000000040cd84	add	x0, x20, #0x18
+000000000040cd88	add	x1, x19, #0x18
+000000000040cd8c	bl	__ZNK7CDColorneERKS_
+000000000040cd90	tbz	w0, #0x0, 0x40cda4
+000000000040cd94	mov	w0, #0x1
+000000000040cd98	ldp	x29, x30, [sp, #0x10]
+000000000040cd9c	ldp	x20, x19, [sp], #0x20
+000000000040cda0	ret
+000000000040cda4	ldrb	w8, [x20, #0x28]
+000000000040cda8	ldrb	w9, [x19, #0x28]
+000000000040cdac	cmp	w8, w9
+000000000040cdb0	cset	w0, ne
+000000000040cdb4	b	0x40cd98
+```
+
+### `BorderLineType::BorderLineType(Page const*)`
+
+- **符号原名**：`__ZN14BorderLineTypeC2EPK4Page`
+- **模块来源**：`ChemDrawBase`
+- **汇编指令数**：24 行
+
+```asm
+00000000004338c0	stp	x20, x19, [sp, #-0x20]!
+00000000004338c4	stp	x29, x30, [sp, #0x10]
+00000000004338c8	add	x29, sp, #0x10
+00000000004338cc	mov	x19, x1
+00000000004338d0	mov	x20, x0
+00000000004338d4	adrp	x8, 628 ; 0x6a7000
+00000000004338d8	add	x8, x8, #0x828
+00000000004338dc	add	x8, x8, #0x10
+00000000004338e0	str	x8, [x0]
+00000000004338e4	mov	w8, #0x1
+00000000004338e8	str	w8, [x0, #0x8]
+00000000004338ec	mov	x0, x1
+00000000004338f0	mov	w1, #0x807
+00000000004338f4	bl	__ZNK4Page14GetDrawSettingE10CDXDatumID
+00000000004338f8	bl	__ZNK9CDVariant8AsDoubleEv
+00000000004338fc	str	d0, [x20, #0x10]
+0000000000433900	add	x8, x20, #0x18
+0000000000433904	ldr	x0, [x19, #0x8]
+0000000000433908	bl	__ZNK12DocumentBase18GetForegroundColorEv
+000000000043390c	strb	wzr, [x20, #0x28]
+0000000000433910	mov	x0, x20
+0000000000433914	ldp	x29, x30, [sp, #0x10]
+0000000000433918	ldp	x20, x19, [sp], #0x20
+000000000043391c	ret
+```
+

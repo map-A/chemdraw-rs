@@ -1,0 +1,55 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/chemdraw-bridge",
+    "crates/chemdraw-core",
+    "crates/chemdraw-formats",
+    "crates/chemdraw-plugin",
+    "crates/chemdraw-plugin-api",
+    "crates/chemdraw-storage",
+    "crates/chemdraw-structure",
+    "chem-bridge/chemdraw-gpui",
+    "crates/chemdraw-bridge",
+    "crates/chemdraw-core",
+    "crates/chemdraw-formats",
+    "crates/chemdraw-plugin",
+    "crates/chemdraw-plugin-api",
+    "crates/chemdraw-storage",
+    "crates/chemdraw-structure",
+    "chem-bridge/chemdraw-gpui",
+    "ChemDraw-tauri",
+    "ChemDraw-tauri/plugins/_template",
+    "ChemDraw-tauri/plugins/helm_monomer",
+    "ChemDraw-tauri/plugins/spectroscopy",
+    "ChemDraw-tauri/plugins/stoichiometry",
+    "ChemDraw-tauri/plugins/structure_analysis",
+    "ChemDraw-tauri/plugins/template_library",
+]
+exclude = [
+    "ChemDraw-tauri/src-tauri",
+    "crates/chem-render",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+authors = ["ChemDraw-RS Contributors"]
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+chemdraw-bridge = { path = "crates/chemdraw-bridge" }
+chemdraw-plugin = { path = "crates/chemdraw-plugin" }
+chemdraw-core = { path = "crates/chemdraw-core" }
+chemdraw-structure = { path = "crates/chemdraw-structure" }
+chemdraw-formats = { path = "crates/chemdraw-formats" }
+chemdraw-storage = { path = "crates/chemdraw-storage" }
+chemdraw-plugin-api = { path = "crates/chemdraw-plugin-api" }
+
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+libloading = "0.8"
+tracing = "0.1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+tiny-skia = "0.12"
+zip = { version = "9.3.0", default-features = false, features = ["deflate"] }

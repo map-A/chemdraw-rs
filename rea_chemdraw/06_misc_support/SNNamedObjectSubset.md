@@ -1,0 +1,1109 @@
+# 类反汇编规范：`SNNamedObjectSubset`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`CoreChemistry`
+- **方法总数**：33
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `SNNamedObjectSubset::SNNamedObjectSubset(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, SNNamedObject const*, int)` | 87 | Complex |
+| `SNNamedObjectSubset::~SNNamedObjectSubset()` | 39 | Complex |
+| `SNNamedObjectSubset::GetParent() const` | 2 | Trivial/Inline |
+| `SNNamedObjectSubset::IsSubset() const` | 2 | Trivial/Inline |
+| `SNNamedObjectSubset::GetOrigCIP() const` | 4 | Trivial/Inline |
+| `SNNamedObjectSubset::GetTopLevelBaseGroup() const` | 4 | Trivial/Inline |
+| `SNNamedObjectSubset::GetOrigMolecule() const` | 4 | Trivial/Inline |
+| `SNNamedObjectSubset::GetParentAttachmentAtoms() const` | 2 | Trivial/Inline |
+| `SNNamedObjectSubset::GetAttachmentAtoms() const` | 2 | Trivial/Inline |
+| `SNNamedObjectSubset::GetMapFromSubToParentAtoms() const` | 2 | Trivial/Inline |
+| `SNNamedObjectSubset::GetMapFromSubToParentBonds() const` | 2 | Trivial/Inline |
+| `SNNamedObjectSubset::GetMapFromParentToSubAtoms() const` | 2 | Trivial/Inline |
+| `SNNamedObjectSubset::GetMapFromParentToSubBonds() const` | 2 | Trivial/Inline |
+| `SNNamedObjectSubset::GetParentChainLength() const` | 9 | Medium |
+| `SNNamedObjectSubset::SNNamedObjectSubset(ccMolecule const*, SNNamedObject const*, ccSet const&, ccSet const&, std::__1::vector<int, std::__1::allocator<int>> const&, std::__1::vector<int, std::__1::allocator<int>> const&, std::__1::vector<int, std::__1::allocator<int>> const&, std::__1::vector<int, std::__1::allocator<int>> const&)` | 137 | Complex |
+| `SNNamedObjectSubset::SNNamedObjectSubset(ccMolecule const*, SNNamedObject const*, ccSet const&, ccSet const&, std::__1::vector<int, std::__1::allocator<int>> const&, std::__1::vector<int, std::__1::allocator<int>> const&, std::__1::vector<int, std::__1::allocator<int>> const&, std::__1::vector<int, std::__1::allocator<int>> const&)` | 3 | Trivial/Inline |
+| `SNNamedObjectSubset::SNNamedObjectSubset(SNNamedObjectSubset const&)` | 143 | Complex |
+| `SNNamedObjectSubset::SNNamedObjectSubset(SNNamedObjectSubset const&)` | 1 | Trivial/Inline |
+| `SNNamedObjectSubset::GetParentAtomNumber(int const&) const` | 13 | Medium |
+| `SNNamedObjectSubset::GetParentBondNumber(int const&) const` | 13 | Medium |
+| `SNNamedObjectSubset::GetSubAtomNumber(int const&) const` | 13 | Medium |
+| `SNNamedObjectSubset::GetSubBondNumber(int const&) const` | 13 | Medium |
+| `SNNamedObjectSubset::GetOrigAtomNumber(int const&) const` | 18 | Medium |
+| `SNNamedObjectSubset::GetOrigBondNumber(int const&) const` | 18 | Medium |
+| `SNNamedObjectSubset::GetParentSpiroAtoms() const` | 92 | Complex |
+| `SNNamedObjectSubset::GetParentFusionAtoms() const` | 101 | Complex |
+| `SNNamedObjectSubset::GetCorrespondingParentBase(int) const` | 53 | Complex |
+| `SNNamedObjectSubset::GetBondOrderToParent(int, int) const` | 71 | Complex |
+| `SNNamedObjectSubset::GetParentBaseAtomType(int) const` | 28 | Medium |
+| `SNNamedObjectSubset::GetBaseBondOrder(int) const` | 48 | Complex |
+| `SNNamedObjectSubset::~SNNamedObjectSubset()` | 1 | Trivial/Inline |
+| `SNNamedObjectSubset::~SNNamedObjectSubset()` | 5 | Medium |
+| `SNNamedObjectSubset::GetParentBaseType() const` | 4 | Trivial/Inline |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `SNNamedObjectSubset::SNNamedObjectSubset(SNNamedObjectSubset const&)`
+
+- **符号原名**：`__ZN19SNNamedObjectSubsetC2ERKS_`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：143 行
+
+```asm
+000000000070927c	stp	x28, x27, [sp, #-0x60]!
+0000000000709280	stp	x26, x25, [sp, #0x10]
+0000000000709284	stp	x24, x23, [sp, #0x20]
+0000000000709288	stp	x22, x21, [sp, #0x30]
+000000000070928c	stp	x20, x19, [sp, #0x40]
+0000000000709290	stp	x29, x30, [sp, #0x50]
+0000000000709294	add	x29, sp, #0x50
+0000000000709298	mov	x25, x1
+000000000070929c	mov	x19, x0
+00000000007092a0	ldr	x8, [x1]
+00000000007092a4	ldr	x8, [x8, #0x20]
+00000000007092a8	mov	x0, x1
+00000000007092ac	blr	x8
+00000000007092b0	mov	x20, x0
+00000000007092b4	ldr	x8, [x25]
+00000000007092b8	ldr	x8, [x8, #0x200]
+00000000007092bc	mov	x0, x25
+00000000007092c0	blr	x8
+00000000007092c4	mov	x2, x0
+00000000007092c8	mov	x0, x19
+00000000007092cc	mov	x1, x20
+00000000007092d0	mov	x3, #0x0
+00000000007092d4	bl	__ZN13SNNamedObjectC2ERK10ccMoleculePS1_PKNSt3__13mapIi13ccCIPBondTypeNS4_4lessIiEENS4_9allocatorINS4_4pairIKiS6_EEEEEE
+00000000007092d8	adrp	x8, 717 ; 0x9d6000
+00000000007092dc	add	x8, x8, #0xef0
+00000000007092e0	str	x8, [x19]
+00000000007092e4	add	x20, x19, #0xcd0
+00000000007092e8	mov	x0, x20
+00000000007092ec	mov	w1, #-0x1
+00000000007092f0	bl	__ZN5ccSetC1Ei
+00000000007092f4	add	x21, x19, #0xd28
+00000000007092f8	mov	x0, x21
+00000000007092fc	mov	w1, #-0x1
+0000000000709300	bl	__ZN5ccSetC1Ei
+0000000000709304	add	x22, x19, #0xd80
+0000000000709308	mov	x0, x22
+000000000070930c	mov	w1, #-0x1
+0000000000709310	bl	__ZN5ccSetC1Ei
+0000000000709314	add	x23, x19, #0xdd8
+0000000000709318	mov	x0, x23
+000000000070931c	mov	w1, #-0x1
+0000000000709320	bl	__ZN5ccSetC1Ei
+0000000000709324	add	x24, x19, #0xe30
+0000000000709328	str	xzr, [x19, #0xe40]
+000000000070932c	movi.2d	v0, #0000000000000000
+0000000000709330	str	q0, [x19, #0xe30]
+0000000000709334	ldr	x1, [x25, #0xe30]
+0000000000709338	ldr	x2, [x25, #0xe38]
+000000000070933c	sub	x8, x2, x1
+0000000000709340	asr	x3, x8, #2
+0000000000709344	mov	x0, x24
+0000000000709348	bl	__ZNSt3__16vectorIiNS_9allocatorIiEEE16__init_with_sizeB8ue170006IPiS5_EEvT_T0_m
+000000000070934c	add	x26, x19, #0xe48
+0000000000709350	str	xzr, [x19, #0xe58]
+0000000000709354	movi.2d	v0, #0000000000000000
+0000000000709358	str	q0, [x26]
+000000000070935c	ldr	x1, [x25, #0xe48]
+0000000000709360	ldr	x2, [x25, #0xe50]
+0000000000709364	sub	x8, x2, x1
+0000000000709368	asr	x3, x8, #2
+000000000070936c	mov	x0, x26
+0000000000709370	bl	__ZNSt3__16vectorIiNS_9allocatorIiEEE16__init_with_sizeB8ue170006IPiS5_EEvT_T0_m
+0000000000709374	add	x27, x19, #0xe60
+0000000000709378	str	xzr, [x19, #0xe70]
+000000000070937c	movi.2d	v0, #0000000000000000
+0000000000709380	str	q0, [x19, #0xe60]
+0000000000709384	ldr	x1, [x25, #0xe60]
+0000000000709388	ldr	x2, [x25, #0xe68]
+000000000070938c	sub	x8, x2, x1
+0000000000709390	asr	x3, x8, #2
+0000000000709394	mov	x0, x27
+0000000000709398	bl	__ZNSt3__16vectorIiNS_9allocatorIiEEE16__init_with_sizeB8ue170006IPiS5_EEvT_T0_m
+000000000070939c	add	x28, x19, #0xe78
+00000000007093a0	str	xzr, [x19, #0xe88]
+00000000007093a4	movi.2d	v0, #0000000000000000
+00000000007093a8	str	q0, [x28]
+00000000007093ac	ldr	x1, [x25, #0xe78]
+00000000007093b0	ldr	x2, [x25, #0xe80]
+00000000007093b4	sub	x8, x2, x1
+00000000007093b8	asr	x3, x8, #2
+00000000007093bc	mov	x0, x28
+00000000007093c0	bl	__ZNSt3__16vectorIiNS_9allocatorIiEEE16__init_with_sizeB8ue170006IPiS5_EEvT_T0_m
+00000000007093c4	ldr	x8, [x25, #0xe90]
+00000000007093c8	str	x8, [x19, #0xe90]
+00000000007093cc	add	x1, x25, #0xd80
+00000000007093d0	mov	x0, x22
+00000000007093d4	bl	__ZN5ccSetaSERKS_
+00000000007093d8	add	x1, x25, #0xdd8
+00000000007093dc	mov	x0, x23
+00000000007093e0	bl	__ZN5ccSetaSERKS_
+00000000007093e4	mov	x0, x19
+00000000007093e8	ldp	x29, x30, [sp, #0x50]
+00000000007093ec	ldp	x20, x19, [sp, #0x40]
+00000000007093f0	ldp	x22, x21, [sp, #0x30]
+00000000007093f4	ldp	x24, x23, [sp, #0x20]
+00000000007093f8	ldp	x26, x25, [sp, #0x10]
+00000000007093fc	ldp	x28, x27, [sp], #0x60
+0000000000709400	ret
+0000000000709404	mov	x25, x0
+0000000000709408	b	0x709458
+000000000070940c	mov	x25, x0
+0000000000709410	b	0x709468
+0000000000709414	mov	x25, x0
+0000000000709418	b	0x709478
+000000000070941c	mov	x25, x0
+0000000000709420	b	0x709488
+0000000000709424	mov	x25, x0
+0000000000709428	b	0x709490
+000000000070942c	mov	x25, x0
+0000000000709430	b	0x709498
+0000000000709434	mov	x25, x0
+0000000000709438	b	0x7094a0
+000000000070943c	mov	x25, x0
+0000000000709440	b	0x7094a8
+0000000000709444	mov	x25, x0
+0000000000709448	ldr	x0, [x28]
+000000000070944c	cbz	x0, 0x709458
+0000000000709450	str	x0, [x19, #0xe80]
+0000000000709454	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000709458	ldr	x0, [x27]
+000000000070945c	cbz	x0, 0x709468
+0000000000709460	str	x0, [x19, #0xe68]
+0000000000709464	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000709468	ldr	x0, [x26]
+000000000070946c	cbz	x0, 0x709478
+0000000000709470	str	x0, [x19, #0xe50]
+0000000000709474	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000709478	ldr	x0, [x24]
+000000000070947c	cbz	x0, 0x709488
+0000000000709480	str	x0, [x19, #0xe38]
+0000000000709484	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000709488	mov	x0, x23
+000000000070948c	bl	__ZN5ccSetD1Ev
+0000000000709490	mov	x0, x22
+0000000000709494	bl	__ZN5ccSetD1Ev
+0000000000709498	mov	x0, x21
+000000000070949c	bl	__ZN5ccSetD1Ev
+00000000007094a0	mov	x0, x20
+00000000007094a4	bl	__ZN5ccSetD1Ev
+00000000007094a8	mov	x0, x19
+00000000007094ac	bl	__ZN13SNNamedObjectD2Ev
+00000000007094b0	mov	x0, x25
+00000000007094b4	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `SNNamedObjectSubset::SNNamedObjectSubset(ccMolecule const*, SNNamedObject const*, ccSet const&, ccSet const&, std::__1::vector<int, std::__1::allocator<int>> const&, std::__1::vector<int, std::__1::allocator<int>> const&, std::__1::vector<int, std::__1::allocator<int>> const&, std::__1::vector<int, std::__1::allocator<int>> const&)`
+
+- **符号原名**：`__ZN19SNNamedObjectSubsetC2EPK10ccMoleculePK13SNNamedObjectRK5ccSetS8_RKNSt3__16vectorIiNS9_9allocatorIiEEEESF_SF_SF_`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：137 行
+
+```asm
+000000000070904c	sub	sp, sp, #0x80
+0000000000709050	stp	x28, x27, [sp, #0x20]
+0000000000709054	stp	x26, x25, [sp, #0x30]
+0000000000709058	stp	x24, x23, [sp, #0x40]
+000000000070905c	stp	x22, x21, [sp, #0x50]
+0000000000709060	stp	x20, x19, [sp, #0x60]
+0000000000709064	stp	x29, x30, [sp, #0x70]
+0000000000709068	add	x29, sp, #0x70
+000000000070906c	mov	x20, x7
+0000000000709070	mov	x28, x6
+0000000000709074	mov	x21, x5
+0000000000709078	mov	x25, x4
+000000000070907c	mov	x26, x3
+0000000000709080	mov	x27, x2
+0000000000709084	mov	x19, x0
+0000000000709088	mov	x2, #0x0
+000000000070908c	mov	x3, #0x0
+0000000000709090	bl	__ZN13SNNamedObjectC2ERK10ccMoleculePS1_PKNSt3__13mapIi13ccCIPBondTypeNS4_4lessIiEENS4_9allocatorINS4_4pairIKiS6_EEEEEE
+0000000000709094	adrp	x8, 717 ; 0x9d6000
+0000000000709098	add	x8, x8, #0xef0
+000000000070909c	str	x8, [x0]
+00000000007090a0	add	x0, x0, #0xcd0
+00000000007090a4	mov	w1, #-0x1
+00000000007090a8	bl	__ZN5ccSetC1Ei
+00000000007090ac	str	x0, [sp, #0x18]
+00000000007090b0	add	x0, x19, #0xd28
+00000000007090b4	mov	w1, #-0x1
+00000000007090b8	bl	__ZN5ccSetC1Ei
+00000000007090bc	str	x0, [sp, #0x10]
+00000000007090c0	add	x22, x19, #0xd80
+00000000007090c4	mov	x0, x22
+00000000007090c8	mov	w1, #-0x1
+00000000007090cc	bl	__ZN5ccSetC1Ei
+00000000007090d0	add	x23, x19, #0xdd8
+00000000007090d4	mov	x0, x23
+00000000007090d8	mov	w1, #-0x1
+00000000007090dc	bl	__ZN5ccSetC1Ei
+00000000007090e0	add	x24, x19, #0xe30
+00000000007090e4	str	xzr, [x19, #0xe40]
+00000000007090e8	movi.2d	v0, #0000000000000000
+00000000007090ec	str	q0, [x19, #0xe30]
+00000000007090f0	ldp	x1, x2, [x20]
+00000000007090f4	sub	x8, x2, x1
+00000000007090f8	asr	x3, x8, #2
+00000000007090fc	mov	x0, x24
+0000000000709100	bl	__ZNSt3__16vectorIiNS_9allocatorIiEEE16__init_with_sizeB8ue170006IPiS5_EEvT_T0_m
+0000000000709104	str	x24, [sp, #0x8]
+0000000000709108	ldr	x8, [x29, #0x10]
+000000000070910c	add	x20, x19, #0xe48
+0000000000709110	str	xzr, [x19, #0xe58]
+0000000000709114	movi.2d	v0, #0000000000000000
+0000000000709118	str	q0, [x20]
+000000000070911c	ldp	x1, x2, [x8]
+0000000000709120	sub	x8, x2, x1
+0000000000709124	asr	x3, x8, #2
+0000000000709128	mov	x0, x20
+000000000070912c	bl	__ZNSt3__16vectorIiNS_9allocatorIiEEE16__init_with_sizeB8ue170006IPiS5_EEvT_T0_m
+0000000000709130	add	x24, x19, #0xe60
+0000000000709134	str	xzr, [x19, #0xe70]
+0000000000709138	movi.2d	v0, #0000000000000000
+000000000070913c	str	q0, [x19, #0xe60]
+0000000000709140	ldp	x1, x2, [x21]
+0000000000709144	sub	x8, x2, x1
+0000000000709148	asr	x3, x8, #2
+000000000070914c	mov	x0, x24
+0000000000709150	bl	__ZNSt3__16vectorIiNS_9allocatorIiEEE16__init_with_sizeB8ue170006IPiS5_EEvT_T0_m
+0000000000709154	add	x21, x19, #0xe78
+0000000000709158	str	xzr, [x19, #0xe88]
+000000000070915c	movi.2d	v0, #0000000000000000
+0000000000709160	str	q0, [x21]
+0000000000709164	ldp	x1, x2, [x28]
+0000000000709168	sub	x8, x2, x1
+000000000070916c	asr	x3, x8, #2
+0000000000709170	mov	x0, x21
+0000000000709174	bl	__ZNSt3__16vectorIiNS_9allocatorIiEEE16__init_with_sizeB8ue170006IPiS5_EEvT_T0_m
+0000000000709178	str	x27, [x19, #0xe90]
+000000000070917c	mov	x0, x22
+0000000000709180	mov	x1, x26
+0000000000709184	bl	__ZN5ccSetaSERKS_
+0000000000709188	mov	x0, x23
+000000000070918c	mov	x1, x25
+0000000000709190	bl	__ZN5ccSetaSERKS_
+0000000000709194	mov	x0, x19
+0000000000709198	ldp	x29, x30, [sp, #0x70]
+000000000070919c	ldp	x20, x19, [sp, #0x60]
+00000000007091a0	ldp	x22, x21, [sp, #0x50]
+00000000007091a4	ldp	x24, x23, [sp, #0x40]
+00000000007091a8	ldp	x26, x25, [sp, #0x30]
+00000000007091ac	ldp	x28, x27, [sp, #0x20]
+00000000007091b0	add	sp, sp, #0x80
+00000000007091b4	ret
+00000000007091b8	mov	x25, x0
+00000000007091bc	b	0x70920c
+00000000007091c0	mov	x25, x0
+00000000007091c4	b	0x70921c
+00000000007091c8	mov	x25, x0
+00000000007091cc	b	0x70922c
+00000000007091d0	mov	x25, x0
+00000000007091d4	b	0x709240
+00000000007091d8	mov	x25, x0
+00000000007091dc	b	0x709248
+00000000007091e0	mov	x25, x0
+00000000007091e4	b	0x709250
+00000000007091e8	mov	x25, x0
+00000000007091ec	b	0x709258
+00000000007091f0	mov	x25, x0
+00000000007091f4	b	0x709260
+00000000007091f8	mov	x25, x0
+00000000007091fc	ldr	x0, [x21]
+0000000000709200	cbz	x0, 0x70920c
+0000000000709204	str	x0, [x19, #0xe80]
+0000000000709208	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000070920c	ldr	x0, [x24]
+0000000000709210	cbz	x0, 0x70921c
+0000000000709214	str	x0, [x19, #0xe68]
+0000000000709218	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000070921c	ldr	x0, [x20]
+0000000000709220	cbz	x0, 0x70922c
+0000000000709224	str	x0, [x19, #0xe50]
+0000000000709228	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000070922c	ldr	x8, [sp, #0x8]
+0000000000709230	ldr	x0, [x8]
+0000000000709234	cbz	x0, 0x709240
+0000000000709238	str	x0, [x19, #0xe38]
+000000000070923c	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000709240	mov	x0, x23
+0000000000709244	bl	__ZN5ccSetD1Ev
+0000000000709248	mov	x0, x22
+000000000070924c	bl	__ZN5ccSetD1Ev
+0000000000709250	ldr	x0, [sp, #0x10]
+0000000000709254	bl	__ZN5ccSetD1Ev
+0000000000709258	ldr	x0, [sp, #0x18]
+000000000070925c	bl	__ZN5ccSetD1Ev
+0000000000709260	mov	x0, x19
+0000000000709264	bl	__ZN13SNNamedObjectD2Ev
+0000000000709268	mov	x0, x25
+000000000070926c	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `SNNamedObjectSubset::GetParentFusionAtoms() const`
+
+- **符号原名**：`__ZNK19SNNamedObjectSubset20GetParentFusionAtomsEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：101 行
+
+```asm
+000000000070978c	sub	sp, sp, #0x90
+0000000000709790	stp	x22, x21, [sp, #0x60]
+0000000000709794	stp	x20, x19, [sp, #0x70]
+0000000000709798	stp	x29, x30, [sp, #0x80]
+000000000070979c	add	x29, sp, #0x80
+00000000007097a0	mov	x20, x0
+00000000007097a4	add	x19, x0, #0xd28
+00000000007097a8	ldr	w8, [x0, #0xd78]
+00000000007097ac	cmn	w8, #0x1
+00000000007097b0	b.eq	0x70981c
+00000000007097b4	ldr	x8, [x20]
+00000000007097b8	ldr	x9, [x8, #0x88]
+00000000007097bc	add	x8, sp, #0x8
+00000000007097c0	mov	x0, x20
+00000000007097c4	blr	x9
+00000000007097c8	ldr	w21, [sp, #0x58]
+00000000007097cc	add	x0, sp, #0x8
+00000000007097d0	bl	__ZN5ccSetD1Ev
+00000000007097d4	cmn	w21, #0x1
+00000000007097d8	b.eq	0x709804
+00000000007097dc	ldr	x8, [x20]
+00000000007097e0	ldr	x9, [x8, #0x88]
+00000000007097e4	add	x8, sp, #0x8
+00000000007097e8	mov	x0, x20
+00000000007097ec	blr	x9
+00000000007097f0	add	x1, sp, #0x8
+00000000007097f4	mov	x0, x19
+00000000007097f8	bl	__ZN5ccSetaNERKS_
+00000000007097fc	add	x0, sp, #0x8
+0000000000709800	bl	__ZN5ccSetD1Ev
+0000000000709804	mov	x0, x19
+0000000000709808	ldp	x29, x30, [sp, #0x80]
+000000000070980c	ldp	x20, x19, [sp, #0x70]
+0000000000709810	ldp	x22, x21, [sp, #0x60]
+0000000000709814	add	sp, sp, #0x90
+0000000000709818	ret
+000000000070981c	ldr	x8, [x20]
+0000000000709820	ldr	x8, [x8, #0xa8]
+0000000000709824	mov	x0, x20
+0000000000709828	blr	x8
+000000000070982c	ldr	x8, [x0]
+0000000000709830	ldr	x8, [x8, #0x20]
+0000000000709834	blr	x8
+0000000000709838	mov	w1, #0x0
+000000000070983c	bl	__ZNK10ccMolecule11GetRingInfoEN10ccRingInfo14PerceptionTypeE
+0000000000709840	add	x8, sp, #0x8
+0000000000709844	bl	__ZNK10ccRingInfo11FusionAtomsEv
+0000000000709848	ldr	w21, [sp, #0x58]
+000000000070984c	add	x0, sp, #0x8
+0000000000709850	bl	__ZN5ccSetD1Ev
+0000000000709854	cmn	w21, #0x1
+0000000000709858	b.eq	0x7097b4
+000000000070985c	ldr	x8, [x20]
+0000000000709860	ldr	x8, [x8, #0x20]
+0000000000709864	mov	x0, x20
+0000000000709868	blr	x8
+000000000070986c	ldr	x8, [x0]
+0000000000709870	ldr	x8, [x8, #0x130]
+0000000000709874	blr	x8
+0000000000709878	subs	w8, w0, #0x1
+000000000070987c	str	w8, [sp, #0x4]
+0000000000709880	b.lt	0x7097b4
+0000000000709884	ldr	x8, [x20]
+0000000000709888	ldr	x8, [x8, #0xa8]
+000000000070988c	mov	x0, x20
+0000000000709890	blr	x8
+0000000000709894	ldr	x8, [x0]
+0000000000709898	ldr	x8, [x8, #0x20]
+000000000070989c	blr	x8
+00000000007098a0	mov	w1, #0x0
+00000000007098a4	bl	__ZNK10ccMolecule11GetRingInfoEN10ccRingInfo14PerceptionTypeE
+00000000007098a8	add	x8, sp, #0x8
+00000000007098ac	bl	__ZNK10ccRingInfo11FusionAtomsEv
+00000000007098b0	ldr	x8, [x20]
+00000000007098b4	ldr	x8, [x8, #0x58]
+00000000007098b8	add	x1, sp, #0x4
+00000000007098bc	mov	x0, x20
+00000000007098c0	blr	x8
+00000000007098c4	mov	x1, x0
+00000000007098c8	add	x0, sp, #0x8
+00000000007098cc	bl	__ZNK5ccSet5IsMemEi
+00000000007098d0	mov	x21, x0
+00000000007098d4	add	x0, sp, #0x8
+00000000007098d8	bl	__ZN5ccSetD1Ev
+00000000007098dc	cbz	w21, 0x7098f0
+00000000007098e0	ldr	w1, [sp, #0x4]
+00000000007098e4	mov	x0, x19
+00000000007098e8	mov	w2, #0x1
+00000000007098ec	bl	__ZN5ccSet6SetMemEib
+00000000007098f0	ldr	w8, [sp, #0x4]
+00000000007098f4	sub	w9, w8, #0x1
+00000000007098f8	str	w9, [sp, #0x4]
+00000000007098fc	cmp	w8, #0x0
+0000000000709900	b.gt	0x709884
+0000000000709904	b	0x7097b4
+0000000000709908	b	0x70990c
+000000000070990c	mov	x19, x0
+0000000000709910	add	x0, sp, #0x8
+0000000000709914	bl	__ZN5ccSetD1Ev
+0000000000709918	mov	x0, x19
+000000000070991c	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `SNNamedObjectSubset::GetParentSpiroAtoms() const`
+
+- **符号原名**：`__ZNK19SNNamedObjectSubset19GetParentSpiroAtomsEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：92 行
+
+```asm
+000000000070961c	sub	sp, sp, #0x90
+0000000000709620	stp	x22, x21, [sp, #0x60]
+0000000000709624	stp	x20, x19, [sp, #0x70]
+0000000000709628	stp	x29, x30, [sp, #0x80]
+000000000070962c	add	x29, sp, #0x80
+0000000000709630	mov	x20, x0
+0000000000709634	add	x19, x0, #0xcd0
+0000000000709638	ldr	w8, [x0, #0xd20]
+000000000070963c	cmn	w8, #0x1
+0000000000709640	b.eq	0x7096ac
+0000000000709644	ldr	x8, [x20]
+0000000000709648	ldr	x9, [x8, #0x88]
+000000000070964c	add	x8, sp, #0x8
+0000000000709650	mov	x0, x20
+0000000000709654	blr	x9
+0000000000709658	ldr	w21, [sp, #0x58]
+000000000070965c	add	x0, sp, #0x8
+0000000000709660	bl	__ZN5ccSetD1Ev
+0000000000709664	cmn	w21, #0x1
+0000000000709668	b.eq	0x709694
+000000000070966c	ldr	x8, [x20]
+0000000000709670	ldr	x9, [x8, #0x88]
+0000000000709674	add	x8, sp, #0x8
+0000000000709678	mov	x0, x20
+000000000070967c	blr	x9
+0000000000709680	add	x1, sp, #0x8
+0000000000709684	mov	x0, x19
+0000000000709688	bl	__ZN5ccSetaNERKS_
+000000000070968c	add	x0, sp, #0x8
+0000000000709690	bl	__ZN5ccSetD1Ev
+0000000000709694	mov	x0, x19
+0000000000709698	ldp	x29, x30, [sp, #0x80]
+000000000070969c	ldp	x20, x19, [sp, #0x70]
+00000000007096a0	ldp	x22, x21, [sp, #0x60]
+00000000007096a4	add	sp, sp, #0x90
+00000000007096a8	ret
+00000000007096ac	ldr	x8, [x20]
+00000000007096b0	ldr	x8, [x8, #0xa8]
+00000000007096b4	mov	x0, x20
+00000000007096b8	blr	x8
+00000000007096bc	ldr	x8, [x0]
+00000000007096c0	ldr	x8, [x8, #0x20]
+00000000007096c4	blr	x8
+00000000007096c8	mov	w1, #0x0
+00000000007096cc	bl	__ZNK10ccMolecule11GetRingInfoEN10ccRingInfo14PerceptionTypeE
+00000000007096d0	ldr	w8, [x0, #0x50]
+00000000007096d4	cmn	w8, #0x1
+00000000007096d8	b.eq	0x709644
+00000000007096dc	ldr	x8, [x20]
+00000000007096e0	ldr	x8, [x8, #0x20]
+00000000007096e4	mov	x0, x20
+00000000007096e8	blr	x8
+00000000007096ec	ldr	x8, [x0]
+00000000007096f0	ldr	x8, [x8, #0x130]
+00000000007096f4	blr	x8
+00000000007096f8	subs	w8, w0, #0x1
+00000000007096fc	str	w8, [sp, #0x8]
+0000000000709700	b.lt	0x709644
+0000000000709704	ldr	x8, [x20]
+0000000000709708	ldr	x8, [x8, #0xa8]
+000000000070970c	mov	x0, x20
+0000000000709710	blr	x8
+0000000000709714	ldr	x8, [x0]
+0000000000709718	ldr	x8, [x8, #0x20]
+000000000070971c	blr	x8
+0000000000709720	mov	w1, #0x0
+0000000000709724	bl	__ZNK10ccMolecule11GetRingInfoEN10ccRingInfo14PerceptionTypeE
+0000000000709728	mov	x21, x0
+000000000070972c	ldr	x8, [x20]
+0000000000709730	ldr	x8, [x8, #0x58]
+0000000000709734	add	x1, sp, #0x8
+0000000000709738	mov	x0, x20
+000000000070973c	blr	x8
+0000000000709740	mov	x1, x0
+0000000000709744	mov	x0, x21
+0000000000709748	bl	__ZNK5ccSet5IsMemEi
+000000000070974c	cbz	w0, 0x709760
+0000000000709750	ldr	w1, [sp, #0x8]
+0000000000709754	mov	x0, x19
+0000000000709758	mov	w2, #0x1
+000000000070975c	bl	__ZN5ccSet6SetMemEib
+0000000000709760	ldr	w8, [sp, #0x8]
+0000000000709764	sub	w9, w8, #0x1
+0000000000709768	str	w9, [sp, #0x8]
+000000000070976c	cmp	w8, #0x0
+0000000000709770	b.gt	0x709704
+0000000000709774	b	0x709644
+0000000000709778	mov	x19, x0
+000000000070977c	add	x0, sp, #0x8
+0000000000709780	bl	__ZN5ccSetD1Ev
+0000000000709784	mov	x0, x19
+0000000000709788	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `SNNamedObjectSubset::SNNamedObjectSubset(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, SNNamedObject const*, int)`
+
+- **符号原名**：`__ZN19SNNamedObjectSubsetC2ERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEPK13SNNamedObjecti`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：87 行
+
+```asm
+0000000000084970	stp	x26, x25, [sp, #-0x50]!
+0000000000084974	stp	x24, x23, [sp, #0x10]
+0000000000084978	stp	x22, x21, [sp, #0x20]
+000000000008497c	stp	x20, x19, [sp, #0x30]
+0000000000084980	stp	x29, x30, [sp, #0x40]
+0000000000084984	add	x29, sp, #0x40
+0000000000084988	mov	x23, x3
+000000000008498c	mov	x25, x2
+0000000000084990	mov	x19, x0
+0000000000084994	bl	__ZN13SNNamedObjectC2ERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+0000000000084998	adrp	x8, 2386 ; 0x9d6000
+000000000008499c	add	x8, x8, #0xee0
+00000000000849a0	add	x8, x8, #0x10
+00000000000849a4	str	x8, [x0]
+00000000000849a8	add	x20, x0, #0xcd0
+00000000000849ac	mov	x0, x20
+00000000000849b0	mov	w1, #-0x1
+00000000000849b4	bl	__ZN5ccSetC1Ei
+00000000000849b8	add	x21, x19, #0xd28
+00000000000849bc	mov	x0, x21
+00000000000849c0	mov	w1, #-0x1
+00000000000849c4	bl	__ZN5ccSetC1Ei
+00000000000849c8	add	x22, x19, #0xd80
+00000000000849cc	mov	x0, x22
+00000000000849d0	mov	w1, #-0x1
+00000000000849d4	bl	__ZN5ccSetC1Ei
+00000000000849d8	add	x24, x19, #0xdd8
+00000000000849dc	mov	x0, x24
+00000000000849e0	mov	w1, #-0x1
+00000000000849e4	bl	__ZN5ccSetC1Ei
+00000000000849e8	movi.2d	v0, #0000000000000000
+00000000000849ec	str	q0, [x19, #0xe80]
+00000000000849f0	add	x26, x19, #0xe30
+00000000000849f4	str	q0, [x19, #0xe70]
+00000000000849f8	str	q0, [x19, #0xe60]
+00000000000849fc	str	q0, [x19, #0xe50]
+0000000000084a00	str	q0, [x19, #0xe40]
+0000000000084a04	str	q0, [x19, #0xe30]
+0000000000084a08	str	x25, [x19, #0xe90]
+0000000000084a0c	mov	x0, x24
+0000000000084a10	mov	x1, x23
+0000000000084a14	mov	w2, #0x1
+0000000000084a18	bl	__ZN5ccSet6SetMemEib
+0000000000084a1c	mov	x0, x19
+0000000000084a20	ldp	x29, x30, [sp, #0x40]
+0000000000084a24	ldp	x20, x19, [sp, #0x30]
+0000000000084a28	ldp	x22, x21, [sp, #0x20]
+0000000000084a2c	ldp	x24, x23, [sp, #0x10]
+0000000000084a30	ldp	x26, x25, [sp], #0x50
+0000000000084a34	ret
+0000000000084a38	mov	x23, x0
+0000000000084a3c	ldr	x0, [x19, #0xe78]
+0000000000084a40	cbz	x0, 0x84a4c
+0000000000084a44	str	x0, [x19, #0xe80]
+0000000000084a48	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000084a4c	ldr	x0, [x19, #0xe60]
+0000000000084a50	cbz	x0, 0x84a5c
+0000000000084a54	str	x0, [x19, #0xe68]
+0000000000084a58	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000084a5c	ldr	x0, [x19, #0xe48]
+0000000000084a60	cbz	x0, 0x84a6c
+0000000000084a64	str	x0, [x19, #0xe50]
+0000000000084a68	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000084a6c	ldr	x0, [x26]
+0000000000084a70	cbz	x0, 0x84a7c
+0000000000084a74	str	x0, [x19, #0xe38]
+0000000000084a78	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000084a7c	mov	x0, x24
+0000000000084a80	bl	__ZN5ccSetD1Ev
+0000000000084a84	b	0x84a8c
+0000000000084a88	mov	x23, x0
+0000000000084a8c	mov	x0, x22
+0000000000084a90	bl	__ZN5ccSetD1Ev
+0000000000084a94	b	0x84a9c
+0000000000084a98	mov	x23, x0
+0000000000084a9c	mov	x0, x21
+0000000000084aa0	bl	__ZN5ccSetD1Ev
+0000000000084aa4	b	0x84aac
+0000000000084aa8	mov	x23, x0
+0000000000084aac	mov	x0, x20
+0000000000084ab0	bl	__ZN5ccSetD1Ev
+0000000000084ab4	b	0x84abc
+0000000000084ab8	mov	x23, x0
+0000000000084abc	mov	x0, x19
+0000000000084ac0	bl	__ZN13SNNamedObjectD2Ev
+0000000000084ac4	mov	x0, x23
+0000000000084ac8	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `SNNamedObjectSubset::GetBondOrderToParent(int, int) const`
+
+- **符号原名**：`__ZNK19SNNamedObjectSubset20GetBondOrderToParentEii`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：71 行
+
+```asm
+00000000007099f4	sub	sp, sp, #0x40
+00000000007099f8	stp	x22, x21, [sp, #0x10]
+00000000007099fc	stp	x20, x19, [sp, #0x20]
+0000000000709a00	stp	x29, x30, [sp, #0x30]
+0000000000709a04	add	x29, sp, #0x30
+0000000000709a08	mov	x20, x2
+0000000000709a0c	mov	x19, x0
+0000000000709a10	str	w1, [sp, #0xc]
+0000000000709a14	ldr	x8, [x0]
+0000000000709a18	ldr	x8, [x8, #0x58]
+0000000000709a1c	add	x1, sp, #0xc
+0000000000709a20	blr	x8
+0000000000709a24	mov	x21, x0
+0000000000709a28	ldr	x8, [x19]
+0000000000709a2c	ldr	x8, [x8, #0xa8]
+0000000000709a30	mov	x0, x19
+0000000000709a34	blr	x8
+0000000000709a38	ldr	x8, [x0]
+0000000000709a3c	ldr	x8, [x8, #0x20]
+0000000000709a40	blr	x8
+0000000000709a44	tbnz	w21, #0x1f, 0x709af8
+0000000000709a48	ldr	x8, [x0]
+0000000000709a4c	ldr	x8, [x8, #0x130]
+0000000000709a50	blr	x8
+0000000000709a54	cmp	w0, w21
+0000000000709a58	b.le	0x709af8
+0000000000709a5c	ldr	x8, [x19]
+0000000000709a60	ldr	x8, [x8, #0xa8]
+0000000000709a64	mov	x0, x19
+0000000000709a68	blr	x8
+0000000000709a6c	ldr	x8, [x0]
+0000000000709a70	ldr	x8, [x8, #0x20]
+0000000000709a74	blr	x8
+0000000000709a78	tbnz	w20, #0x1f, 0x709af8
+0000000000709a7c	ldr	x8, [x0]
+0000000000709a80	ldr	x8, [x8, #0x130]
+0000000000709a84	blr	x8
+0000000000709a88	cmp	w0, w20
+0000000000709a8c	b.le	0x709af8
+0000000000709a90	ldr	x8, [x19]
+0000000000709a94	ldr	x8, [x8, #0xa8]
+0000000000709a98	mov	x0, x19
+0000000000709a9c	blr	x8
+0000000000709aa0	ldr	x8, [x0]
+0000000000709aa4	ldr	x8, [x8, #0x20]
+0000000000709aa8	blr	x8
+0000000000709aac	mov	x1, x20
+0000000000709ab0	mov	x2, x21
+0000000000709ab4	bl	__Z10ccFindBondRK10ccMoleculeii
+0000000000709ab8	cmn	w0, #0x1
+0000000000709abc	b.eq	0x709afc
+0000000000709ac0	mov	x20, x0
+0000000000709ac4	ldr	x8, [x19]
+0000000000709ac8	ldr	x8, [x8, #0xa8]
+0000000000709acc	mov	x0, x19
+0000000000709ad0	blr	x8
+0000000000709ad4	ldr	x8, [x0]
+0000000000709ad8	ldr	x8, [x8, #0x20]
+0000000000709adc	blr	x8
+0000000000709ae0	ldr	x8, [x0]
+0000000000709ae4	ldr	x8, [x8, #0x1a8]
+0000000000709ae8	mov	x1, x20
+0000000000709aec	blr	x8
+0000000000709af0	ldr	w0, [x0, #0x1c]
+0000000000709af4	b	0x709afc
+0000000000709af8	mov	w0, #-0x1
+0000000000709afc	ldp	x29, x30, [sp, #0x30]
+0000000000709b00	ldp	x20, x19, [sp, #0x20]
+0000000000709b04	ldp	x22, x21, [sp, #0x10]
+0000000000709b08	add	sp, sp, #0x40
+0000000000709b0c	ret
+```
+
+### `SNNamedObjectSubset::GetCorrespondingParentBase(int) const`
+
+- **符号原名**：`__ZNK19SNNamedObjectSubset26GetCorrespondingParentBaseEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：53 行
+
+```asm
+0000000000709920	sub	sp, sp, #0xe0
+0000000000709924	stp	x20, x19, [sp, #0xc0]
+0000000000709928	stp	x29, x30, [sp, #0xd0]
+000000000070992c	add	x29, sp, #0xd0
+0000000000709930	mov	x19, x0
+0000000000709934	stur	w1, [x29, #-0x14]
+0000000000709938	ldr	x8, [x0]
+000000000070993c	ldr	x8, [x8, #0xa8]
+0000000000709940	blr	x8
+0000000000709944	ldr	x8, [x0]
+0000000000709948	ldr	x8, [x8, #0x20]
+000000000070994c	blr	x8
+0000000000709950	mov	x20, x0
+0000000000709954	ldr	x8, [x19]
+0000000000709958	ldr	x8, [x8, #0x58]
+000000000070995c	sub	x1, x29, #0x14
+0000000000709960	mov	x0, x19
+0000000000709964	blr	x8
+0000000000709968	stur	w0, [x29, #-0x18]
+000000000070996c	add	x8, sp, #0x8
+0000000000709970	sub	x1, x29, #0x18
+0000000000709974	mov	x0, x20
+0000000000709978	bl	__Z10ccAlpha_AARK10ccMoleculeRKi
+000000000070997c	add	x1, x19, #0xdd8
+0000000000709980	add	x8, sp, #0x60
+0000000000709984	add	x0, sp, #0x8
+0000000000709988	bl	__ZNK5ccSetanERKS_
+000000000070998c	add	x0, sp, #0x8
+0000000000709990	bl	__ZN5ccSetD1Ev
+0000000000709994	ldr	w8, [sp, #0xb0]
+0000000000709998	cmn	w8, #0x1
+000000000070999c	b.ne	0x7099a8
+00000000007099a0	mov	w0, #-0x1
+00000000007099a4	bl	__Z16ThrowSNExceptioni
+00000000007099a8	add	x0, sp, #0x60
+00000000007099ac	mov	w1, #-0x1
+00000000007099b0	bl	__ZNK5ccSet7NextMemEi
+00000000007099b4	mov	x19, x0
+00000000007099b8	add	x0, sp, #0x60
+00000000007099bc	bl	__ZN5ccSetD1Ev
+00000000007099c0	mov	x0, x19
+00000000007099c4	ldp	x29, x30, [sp, #0xd0]
+00000000007099c8	ldp	x20, x19, [sp, #0xc0]
+00000000007099cc	add	sp, sp, #0xe0
+00000000007099d0	ret
+00000000007099d4	mov	x19, x0
+00000000007099d8	add	x0, sp, #0x8
+00000000007099dc	b	0x7099e8
+00000000007099e0	mov	x19, x0
+00000000007099e4	add	x0, sp, #0x60
+00000000007099e8	bl	__ZN5ccSetD1Ev
+00000000007099ec	mov	x0, x19
+00000000007099f0	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `SNNamedObjectSubset::GetBaseBondOrder(int) const`
+
+- **符号原名**：`__ZNK19SNNamedObjectSubset16GetBaseBondOrderEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：48 行
+
+```asm
+0000000000709b80	sub	sp, sp, #0x40
+0000000000709b84	stp	x22, x21, [sp, #0x10]
+0000000000709b88	stp	x20, x19, [sp, #0x20]
+0000000000709b8c	stp	x29, x30, [sp, #0x30]
+0000000000709b90	add	x29, sp, #0x30
+0000000000709b94	mov	x19, x0
+0000000000709b98	str	w1, [sp, #0xc]
+0000000000709b9c	ldr	x8, [x0]
+0000000000709ba0	ldr	x8, [x8, #0x58]
+0000000000709ba4	add	x1, sp, #0xc
+0000000000709ba8	blr	x8
+0000000000709bac	mov	x20, x0
+0000000000709bb0	ldr	w1, [sp, #0xc]
+0000000000709bb4	ldr	x8, [x19]
+0000000000709bb8	ldr	x8, [x8, #0x2d0]
+0000000000709bbc	mov	x0, x19
+0000000000709bc0	blr	x8
+0000000000709bc4	mov	x21, x0
+0000000000709bc8	ldr	x8, [x19]
+0000000000709bcc	ldr	x8, [x8, #0xa8]
+0000000000709bd0	mov	x0, x19
+0000000000709bd4	blr	x8
+0000000000709bd8	ldr	x8, [x0]
+0000000000709bdc	ldr	x8, [x8, #0x20]
+0000000000709be0	blr	x8
+0000000000709be4	mov	x1, x21
+0000000000709be8	mov	x2, x20
+0000000000709bec	bl	__Z10ccFindBondRK10ccMoleculeii
+0000000000709bf0	cmn	w0, #0x1
+0000000000709bf4	b.eq	0x709c2c
+0000000000709bf8	mov	x20, x0
+0000000000709bfc	ldr	x8, [x19]
+0000000000709c00	ldr	x8, [x8, #0xa8]
+0000000000709c04	mov	x0, x19
+0000000000709c08	blr	x8
+0000000000709c0c	ldr	x8, [x0]
+0000000000709c10	ldr	x8, [x8, #0x20]
+0000000000709c14	blr	x8
+0000000000709c18	ldr	x8, [x0]
+0000000000709c1c	ldr	x8, [x8, #0x1a8]
+0000000000709c20	mov	x1, x20
+0000000000709c24	blr	x8
+0000000000709c28	ldr	w0, [x0, #0x1c]
+0000000000709c2c	ldp	x29, x30, [sp, #0x30]
+0000000000709c30	ldp	x20, x19, [sp, #0x20]
+0000000000709c34	ldp	x22, x21, [sp, #0x10]
+0000000000709c38	add	sp, sp, #0x40
+0000000000709c3c	ret
+```
+
+### `SNNamedObjectSubset::~SNNamedObjectSubset()`
+
+- **符号原名**：`__ZN19SNNamedObjectSubsetD2Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：39 行
+
+```asm
+0000000000084acc	stp	x20, x19, [sp, #-0x20]!
+0000000000084ad0	stp	x29, x30, [sp, #0x10]
+0000000000084ad4	add	x29, sp, #0x10
+0000000000084ad8	mov	x19, x0
+0000000000084adc	adrp	x8, 2386 ; 0x9d6000
+0000000000084ae0	add	x8, x8, #0xee0
+0000000000084ae4	add	x8, x8, #0x10
+0000000000084ae8	str	x8, [x0]
+0000000000084aec	ldr	x8, [x0, #0xe90]
+0000000000084af0	cbz	x8, 0x84af8
+0000000000084af4	str	xzr, [x19, #0xe90]
+0000000000084af8	ldr	x0, [x19, #0xe78]
+0000000000084afc	cbz	x0, 0x84b08
+0000000000084b00	str	x0, [x19, #0xe80]
+0000000000084b04	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000084b08	ldr	x0, [x19, #0xe60]
+0000000000084b0c	cbz	x0, 0x84b18
+0000000000084b10	str	x0, [x19, #0xe68]
+0000000000084b14	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000084b18	ldr	x0, [x19, #0xe48]
+0000000000084b1c	cbz	x0, 0x84b28
+0000000000084b20	str	x0, [x19, #0xe50]
+0000000000084b24	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000084b28	ldr	x0, [x19, #0xe30]
+0000000000084b2c	cbz	x0, 0x84b38
+0000000000084b30	str	x0, [x19, #0xe38]
+0000000000084b34	bl	0x889280 ; symbol stub for: __ZdlPv
+0000000000084b38	add	x0, x19, #0xdd8
+0000000000084b3c	bl	__ZN5ccSetD1Ev
+0000000000084b40	add	x0, x19, #0xd80
+0000000000084b44	bl	__ZN5ccSetD1Ev
+0000000000084b48	add	x0, x19, #0xd28
+0000000000084b4c	bl	__ZN5ccSetD1Ev
+0000000000084b50	add	x0, x19, #0xcd0
+0000000000084b54	bl	__ZN5ccSetD1Ev
+0000000000084b58	mov	x0, x19
+0000000000084b5c	ldp	x29, x30, [sp, #0x10]
+0000000000084b60	ldp	x20, x19, [sp], #0x20
+0000000000084b64	b	__ZN13SNNamedObjectD2Ev
+```
+
+### `SNNamedObjectSubset::GetParentBaseAtomType(int) const`
+
+- **符号原名**：`__ZNK19SNNamedObjectSubset21GetParentBaseAtomTypeEi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：28 行
+
+```asm
+0000000000709b10	stp	x22, x21, [sp, #-0x30]!
+0000000000709b14	stp	x20, x19, [sp, #0x10]
+0000000000709b18	stp	x29, x30, [sp, #0x20]
+0000000000709b1c	add	x29, sp, #0x20
+0000000000709b20	mov	x19, x1
+0000000000709b24	mov	x20, x0
+0000000000709b28	ldr	x8, [x0]
+0000000000709b2c	ldr	x8, [x8, #0xa8]
+0000000000709b30	blr	x8
+0000000000709b34	ldr	x8, [x0]
+0000000000709b38	ldr	x8, [x8, #0x20]
+0000000000709b3c	blr	x8
+0000000000709b40	mov	x21, x0
+0000000000709b44	ldr	x8, [x20]
+0000000000709b48	ldr	x8, [x8, #0x2d0]
+0000000000709b4c	mov	x0, x20
+0000000000709b50	mov	x1, x19
+0000000000709b54	blr	x8
+0000000000709b58	mov	x1, x0
+0000000000709b5c	ldr	x8, [x21]
+0000000000709b60	ldr	x8, [x8, #0x198]
+0000000000709b64	mov	x0, x21
+0000000000709b68	blr	x8
+0000000000709b6c	ldr	w0, [x0, #0x14]
+0000000000709b70	ldp	x29, x30, [sp, #0x20]
+0000000000709b74	ldp	x20, x19, [sp, #0x10]
+0000000000709b78	ldp	x22, x21, [sp], #0x30
+0000000000709b7c	ret
+```
+
+### `SNNamedObjectSubset::GetOrigAtomNumber(int const&) const`
+
+- **符号原名**：`__ZNK19SNNamedObjectSubset17GetOrigAtomNumberERKi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：18 行
+
+```asm
+000000000070958c	sub	sp, sp, #0x30
+0000000000709590	stp	x20, x19, [sp, #0x10]
+0000000000709594	stp	x29, x30, [sp, #0x20]
+0000000000709598	add	x29, sp, #0x20
+000000000070959c	ldr	x19, [x0, #0xe90]
+00000000007095a0	ldr	x8, [x0]
+00000000007095a4	ldr	x8, [x8, #0x58]
+00000000007095a8	blr	x8
+00000000007095ac	str	w0, [sp, #0xc]
+00000000007095b0	ldr	x8, [x19]
+00000000007095b4	ldr	x8, [x8, #0x178]
+00000000007095b8	add	x1, sp, #0xc
+00000000007095bc	mov	x0, x19
+00000000007095c0	blr	x8
+00000000007095c4	ldp	x29, x30, [sp, #0x20]
+00000000007095c8	ldp	x20, x19, [sp, #0x10]
+00000000007095cc	add	sp, sp, #0x30
+00000000007095d0	ret
+```
+
+### `SNNamedObjectSubset::GetOrigBondNumber(int const&) const`
+
+- **符号原名**：`__ZNK19SNNamedObjectSubset17GetOrigBondNumberERKi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：18 行
+
+```asm
+00000000007095d4	sub	sp, sp, #0x30
+00000000007095d8	stp	x20, x19, [sp, #0x10]
+00000000007095dc	stp	x29, x30, [sp, #0x20]
+00000000007095e0	add	x29, sp, #0x20
+00000000007095e4	ldr	x19, [x0, #0xe90]
+00000000007095e8	ldr	x8, [x0]
+00000000007095ec	ldr	x8, [x8, #0x2b8]
+00000000007095f0	blr	x8
+00000000007095f4	str	w0, [sp, #0xc]
+00000000007095f8	ldr	x8, [x19]
+00000000007095fc	ldr	x8, [x8, #0x180]
+0000000000709600	add	x1, sp, #0xc
+0000000000709604	mov	x0, x19
+0000000000709608	blr	x8
+000000000070960c	ldp	x29, x30, [sp, #0x20]
+0000000000709610	ldp	x20, x19, [sp, #0x10]
+0000000000709614	add	sp, sp, #0x30
+0000000000709618	ret
+```
+
+### `SNNamedObjectSubset::GetParentAtomNumber(int const&) const`
+
+- **符号原名**：`__ZNK19SNNamedObjectSubset19GetParentAtomNumberERKi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：13 行
+
+```asm
+00000000007094bc	stp	x20, x19, [sp, #-0x20]!
+00000000007094c0	stp	x29, x30, [sp, #0x10]
+00000000007094c4	add	x29, sp, #0x10
+00000000007094c8	mov	x19, x1
+00000000007094cc	ldr	x8, [x0]
+00000000007094d0	ldr	x8, [x8, #0x288]
+00000000007094d4	blr	x8
+00000000007094d8	ldrsw	x8, [x19]
+00000000007094dc	ldr	x9, [x0]
+00000000007094e0	ldr	w0, [x9, x8, lsl #2]
+00000000007094e4	ldp	x29, x30, [sp, #0x10]
+00000000007094e8	ldp	x20, x19, [sp], #0x20
+00000000007094ec	ret
+```
+
+### `SNNamedObjectSubset::GetParentBondNumber(int const&) const`
+
+- **符号原名**：`__ZNK19SNNamedObjectSubset19GetParentBondNumberERKi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：13 行
+
+```asm
+00000000007094f0	stp	x20, x19, [sp, #-0x20]!
+00000000007094f4	stp	x29, x30, [sp, #0x10]
+00000000007094f8	add	x29, sp, #0x10
+00000000007094fc	mov	x19, x1
+0000000000709500	ldr	x8, [x0]
+0000000000709504	ldr	x8, [x8, #0x290]
+0000000000709508	blr	x8
+000000000070950c	ldrsw	x8, [x19]
+0000000000709510	ldr	x9, [x0]
+0000000000709514	ldr	w0, [x9, x8, lsl #2]
+0000000000709518	ldp	x29, x30, [sp, #0x10]
+000000000070951c	ldp	x20, x19, [sp], #0x20
+0000000000709520	ret
+```
+
+### `SNNamedObjectSubset::GetSubAtomNumber(int const&) const`
+
+- **符号原名**：`__ZNK19SNNamedObjectSubset16GetSubAtomNumberERKi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：13 行
+
+```asm
+0000000000709524	stp	x20, x19, [sp, #-0x20]!
+0000000000709528	stp	x29, x30, [sp, #0x10]
+000000000070952c	add	x29, sp, #0x10
+0000000000709530	mov	x19, x1
+0000000000709534	ldr	x8, [x0]
+0000000000709538	ldr	x8, [x8, #0x298]
+000000000070953c	blr	x8
+0000000000709540	ldrsw	x8, [x19]
+0000000000709544	ldr	x9, [x0]
+0000000000709548	ldr	w0, [x9, x8, lsl #2]
+000000000070954c	ldp	x29, x30, [sp, #0x10]
+0000000000709550	ldp	x20, x19, [sp], #0x20
+0000000000709554	ret
+```
+
+### `SNNamedObjectSubset::GetSubBondNumber(int const&) const`
+
+- **符号原名**：`__ZNK19SNNamedObjectSubset16GetSubBondNumberERKi`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：13 行
+
+```asm
+0000000000709558	stp	x20, x19, [sp, #-0x20]!
+000000000070955c	stp	x29, x30, [sp, #0x10]
+0000000000709560	add	x29, sp, #0x10
+0000000000709564	mov	x19, x1
+0000000000709568	ldr	x8, [x0]
+000000000070956c	ldr	x8, [x8, #0x298]
+0000000000709570	blr	x8
+0000000000709574	ldrsw	x8, [x19]
+0000000000709578	ldr	x9, [x0]
+000000000070957c	ldr	w0, [x9, x8, lsl #2]
+0000000000709580	ldp	x29, x30, [sp, #0x10]
+0000000000709584	ldp	x20, x19, [sp], #0x20
+0000000000709588	ret
+```
+
+### `SNNamedObjectSubset::GetParentChainLength() const`
+
+- **符号原名**：`__ZNK19SNNamedObjectSubset20GetParentChainLengthEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：9 行
+
+```asm
+0000000000086168	stp	x29, x30, [sp, #-0x10]!
+000000000008616c	mov	x29, sp
+0000000000086170	ldr	x8, [x0]
+0000000000086174	ldr	x8, [x8, #0xa8]
+0000000000086178	blr	x8
+000000000008617c	ldr	x8, [x0]
+0000000000086180	ldr	x1, [x8, #0x78]
+0000000000086184	ldp	x29, x30, [sp], #0x10
+0000000000086188	br	x1
+```
+
+### `SNNamedObjectSubset::~SNNamedObjectSubset()`
+
+- **符号原名**：`__ZN19SNNamedObjectSubsetD0Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：5 行
+
+```asm
+0000000000709c44	stp	x29, x30, [sp, #-0x10]!
+0000000000709c48	mov	x29, sp
+0000000000709c4c	bl	__ZN19SNNamedObjectSubsetD2Ev
+0000000000709c50	ldp	x29, x30, [sp], #0x10
+0000000000709c54	b	0x889280 ; symbol stub for: __ZdlPv
+```
+

@@ -1,0 +1,484 @@
+# 类反汇编规范：`LineMoleculeGenerator`
+
+- **所属子系统**：`06_misc_support`
+- **二进制来源**：`CoreChemistry`
+- **方法总数**：5
+
+## 1. 方法签名与入口表 (Method Signatures & Entry Table)
+
+| 方法签名 (Demangled Signature) | 指令数 (Instructions) | 复杂度 (Complexity) |
+| :--- | :--- | :--- |
+| `LineMoleculeGenerator::operator()(LineNotationAtom const&)` | 179 | Complex |
+| `LineMoleculeGenerator::operator()(LineNotationBond const&)` | 109 | Complex |
+| `LineMoleculeGenerator::ValidateHydrogenCounts()` | 64 | Complex |
+| `LineMoleculeGenerator::~LineMoleculeGenerator()` | 16 | Medium |
+| `LineMoleculeGenerator::LineMoleculeGenerator(LineNotationMol const&, CDXFragment*, CDXPage*, int&, int, int, int)` | 53 | Complex |
+
+## 2. 核心算法方法反汇编解析 (Core Methods Disassembly)
+
+### `LineMoleculeGenerator::operator()(LineNotationAtom const&)`
+
+- **符号原名**：`__ZN21LineMoleculeGeneratorclERK16LineNotationAtom`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：179 行
+
+```asm
+000000000049e764	sub	sp, sp, #0x70
+000000000049e768	stp	x24, x23, [sp, #0x30]
+000000000049e76c	stp	x22, x21, [sp, #0x40]
+000000000049e770	stp	x20, x19, [sp, #0x50]
+000000000049e774	stp	x29, x30, [sp, #0x60]
+000000000049e778	add	x29, sp, #0x60
+000000000049e77c	mov	x20, x1
+000000000049e780	mov	x21, x0
+000000000049e784	mov	w0, #0x268
+000000000049e788	bl	0x889298 ; symbol stub for: __Znwm
+000000000049e78c	mov	x19, x0
+000000000049e790	ldr	w8, [x20]
+000000000049e794	add	w1, w8, #0x1
+000000000049e798	bl	__ZN7CDXNodeC1Ei
+000000000049e79c	ldr	x0, [x21, #0x8]
+000000000049e7a0	mov	x1, x19
+000000000049e7a4	bl	__ZN9CDXObject8AddChildEPS_
+000000000049e7a8	ldr	w8, [x20]
+000000000049e7ac	ldr	w9, [x21, #0x50]
+000000000049e7b0	sub	w8, w8, w9
+000000000049e7b4	ldr	x9, [x21, #0x18]
+000000000049e7b8	str	x19, [x9, w8, sxtw #3]
+000000000049e7bc	ldr	w8, [x20, #0x48]
+000000000049e7c0	lsl	w8, w8, #24
+000000000049e7c4	str	w8, [x19, #0x138]
+000000000049e7c8	ldp	x22, x23, [x20, #0x90]
+000000000049e7cc	cmp	x22, x23
+000000000049e7d0	b.eq	0x49e8f4
+000000000049e7d4	mov	w8, #0x2
+000000000049e7d8	str	w8, [x19, #0x13c]
+000000000049e7dc	mov	w0, #0x18
+000000000049e7e0	bl	0x889298 ; symbol stub for: __Znwm
+000000000049e7e4	mov	x24, x0
+000000000049e7e8	stp	xzr, xzr, [x0, #0x8]
+000000000049e7ec	str	xzr, [x0]
+000000000049e7f0	sub	x8, x23, x22
+000000000049e7f4	asr	x3, x8, #1
+000000000049e7f8	mov	x1, x22
+000000000049e7fc	mov	x2, x23
+000000000049e800	bl	__ZNSt3__16vectorIsNS_9allocatorIsEEE16__init_with_sizeB8ue170006IPsS5_EEvT_T0_m
+000000000049e804	str	x24, [x19, #0x240]
+000000000049e808	ldr	w8, [x20, #0x4]
+000000000049e80c	strh	w8, [x19, #0x144]
+000000000049e810	ldp	x23, x24, [x20, #0x70]
+000000000049e814	cmp	x23, x24
+000000000049e818	b.eq	0x49e880
+000000000049e81c	mov	w0, #0x18
+000000000049e820	bl	0x889298 ; symbol stub for: __Znwm
+000000000049e824	mov	x22, x0
+000000000049e828	stp	xzr, xzr, [x0, #0x8]
+000000000049e82c	str	xzr, [x0]
+000000000049e830	sub	x8, x24, x23
+000000000049e834	asr	x3, x8, #2
+000000000049e838	mov	x1, x23
+000000000049e83c	mov	x2, x24
+000000000049e840	bl	__ZNSt3__16vectorIiNS_9allocatorIiEEE16__init_with_sizeB8ue170006IPiS5_EEvT_T0_m
+000000000049e844	str	x22, [x19, #0x200]
+000000000049e848	mov	w8, #0x7
+000000000049e84c	str	w8, [x19, #0x170]
+000000000049e850	ldp	x8, x9, [x22]
+000000000049e854	cmp	x8, x9
+000000000049e858	b.eq	0x49e880
+000000000049e85c	ldr	w10, [x8]
+000000000049e860	tbnz	w10, #0x1f, 0x49e874
+000000000049e864	ldr	w11, [x21, #0x54]
+000000000049e868	add	w10, w10, w11
+000000000049e86c	add	w10, w10, #0x2
+000000000049e870	b	0x49e878
+000000000049e874	mov	w10, #0x0
+000000000049e878	str	w10, [x8], #0x4
+000000000049e87c	b	0x49e854
+000000000049e880	ldr	w8, [x20, #0x44]
+000000000049e884	tbnz	w8, #0x1f, 0x49e8c4
+000000000049e888	ldr	w9, [x20, #0x48]
+000000000049e88c	ldp	w11, w10, [x20, #0x4]
+000000000049e890	cmp	w10, #0x6
+000000000049e894	ccmp	w9, #0x0, #0x0, eq
+000000000049e898	ccmp	w11, #0x0, #0x0, eq
+000000000049e89c	b.ne	0x49e8c0
+000000000049e8a0	ldp	x9, x10, [x20, #0x70]
+000000000049e8a4	cmp	x9, x10
+000000000049e8a8	b.eq	0x49e8c0
+000000000049e8ac	ldp	x10, x9, [x20, #0xb0]
+000000000049e8b0	sub	x9, x9, x10
+000000000049e8b4	add	x9, x8, x9, asr #2
+000000000049e8b8	cmp	x9, #0x4
+000000000049e8bc	b.eq	0x49e8c4
+000000000049e8c0	strh	w8, [x19, #0x142]
+000000000049e8c4	ldr	w8, [x20, #0x88]
+000000000049e8c8	cmn	w8, #0x1
+000000000049e8cc	b.eq	0x49e8dc
+000000000049e8d0	strb	w8, [x19, #0x14e]
+000000000049e8d4	mov	w8, #0x436
+000000000049e8d8	strh	w8, [x19, #0x14c]
+000000000049e8dc	ldp	x29, x30, [sp, #0x60]
+000000000049e8e0	ldp	x20, x19, [sp, #0x50]
+000000000049e8e4	ldp	x22, x21, [sp, #0x40]
+000000000049e8e8	ldp	x24, x23, [sp, #0x30]
+000000000049e8ec	add	sp, sp, #0x70
+000000000049e8f0	ret
+000000000049e8f4	ldr	w9, [x20, #0x8]
+000000000049e8f8	ldrb	w8, [x20, #0x27]
+000000000049e8fc	cmp	w9, #0x0
+000000000049e900	b.le	0x49e928
+000000000049e904	sxtb	w11, w8
+000000000049e908	ldr	x10, [x20, #0x18]
+000000000049e90c	cmp	w11, #0x0
+000000000049e910	csel	x11, x10, x8, lt
+000000000049e914	cbnz	x11, 0x49e92c
+000000000049e918	mov	w8, #0x1
+000000000049e91c	str	w8, [x19, #0x13c]
+000000000049e920	strh	w9, [x19, #0x140]
+000000000049e924	b	0x49e808
+000000000049e928	ldr	x10, [x20, #0x18]
+000000000049e92c	sxtb	w9, w8
+000000000049e930	str	wzr, [x19, #0x13c]
+000000000049e934	cmp	w9, #0x0
+000000000049e938	csel	x8, x10, x8, lt
+000000000049e93c	cbz	x8, 0x49e808
+000000000049e940	mov	w0, #0x1b8
+000000000049e944	bl	0x889298 ; symbol stub for: __Znwm
+000000000049e948	mov	x22, x0
+000000000049e94c	ldr	x8, [x21, #0x10]
+000000000049e950	ldr	w9, [x8]
+000000000049e954	add	w23, w9, #0x1
+000000000049e958	str	w23, [x8]
+000000000049e95c	adrp	x1, 1143 ; 0x915000
+000000000049e960	add	x1, x1, #0x2f9 ; literal pool for: ""
+000000000049e964	mov	x0, sp
+000000000049e968	bl	__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2B8ue170006ILi0EEEPKc
+000000000049e96c	mov	x2, sp
+000000000049e970	mov	x0, x22
+000000000049e974	mov	x1, x23
+000000000049e978	bl	__ZN7CDXTextC1EiRKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+000000000049e97c	add	x23, x20, #0x10
+000000000049e980	ldrsb	w8, [sp, #0x17]
+000000000049e984	tbz	w8, #0x1f, 0x49e990
+000000000049e988	ldr	x0, [sp]
+000000000049e98c	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000049e990	mov	x0, x19
+000000000049e994	mov	x1, x22
+000000000049e998	bl	__ZN9CDXObject8AddChildEPS_
+000000000049e99c	mov	x0, sp
+000000000049e9a0	mov	x1, x23
+000000000049e9a4	bl	__ZN9CDXStringC1ERKNSt3__112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE
+000000000049e9a8	mov	x1, sp
+000000000049e9ac	mov	x0, x22
+000000000049e9b0	bl	__ZN7CDXText7SetTextERK9CDXString
+000000000049e9b4	ldr	x0, [sp, #0x18]
+000000000049e9b8	cbz	x0, 0x49e9c4
+000000000049e9bc	str	x0, [sp, #0x20]
+000000000049e9c0	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000049e9c4	ldrsb	w8, [sp, #0x17]
+000000000049e9c8	tbz	w8, #0x1f, 0x49e808
+000000000049e9cc	ldr	x0, [sp]
+000000000049e9d0	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000049e9d4	b	0x49e808
+000000000049e9d8	mov	x20, x0
+000000000049e9dc	mov	x0, sp
+000000000049e9e0	bl	__ZN9CDXStringD1Ev
+000000000049e9e4	b	0x49ea28
+000000000049e9e8	mov	x20, x0
+000000000049e9ec	ldrsb	w8, [sp, #0x17]
+000000000049e9f0	tbz	w8, #0x1f, 0x49ea08
+000000000049e9f4	ldr	x0, [sp]
+000000000049e9f8	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000049e9fc	b	0x49ea08
+000000000049ea00	b	0x49ea04
+000000000049ea04	mov	x20, x0
+000000000049ea08	mov	x0, x22
+000000000049ea0c	b	0x49ea24
+000000000049ea10	mov	x20, x0
+000000000049ea14	mov	x0, x24
+000000000049ea18	b	0x49ea24
+000000000049ea1c	mov	x20, x0
+000000000049ea20	mov	x0, x19
+000000000049ea24	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000049ea28	mov	x0, x20
+000000000049ea2c	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `LineMoleculeGenerator::operator()(LineNotationBond const&)`
+
+- **符号原名**：`__ZN21LineMoleculeGeneratorclERK16LineNotationBond`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：109 行
+
+```asm
+000000000049ea30	stp	x26, x25, [sp, #-0x50]!
+000000000049ea34	stp	x24, x23, [sp, #0x10]
+000000000049ea38	stp	x22, x21, [sp, #0x20]
+000000000049ea3c	stp	x20, x19, [sp, #0x30]
+000000000049ea40	stp	x29, x30, [sp, #0x40]
+000000000049ea44	add	x29, sp, #0x40
+000000000049ea48	mov	x20, x1
+000000000049ea4c	mov	x21, x0
+000000000049ea50	mov	w0, #0x188
+000000000049ea54	bl	0x889298 ; symbol stub for: __Znwm
+000000000049ea58	mov	x19, x0
+000000000049ea5c	ldr	w8, [x21, #0x54]
+000000000049ea60	ldr	w9, [x20]
+000000000049ea64	add	w8, w8, w9
+000000000049ea68	add	w1, w8, #0x2
+000000000049ea6c	bl	__ZN7CDXBondC1Ei
+000000000049ea70	ldr	x0, [x21, #0x8]
+000000000049ea74	mov	x1, x19
+000000000049ea78	bl	__ZN9CDXObject8AddChildEPS_
+000000000049ea7c	ldr	w8, [x20]
+000000000049ea80	ldr	w9, [x21, #0x58]
+000000000049ea84	sub	w8, w8, w9
+000000000049ea88	ldr	x9, [x21, #0x30]
+000000000049ea8c	str	x19, [x9, w8, sxtw #3]
+000000000049ea90	ldr	w8, [x21, #0x50]
+000000000049ea94	ldp	w9, w10, [x20, #0x8]
+000000000049ea98	sub	w9, w9, w8
+000000000049ea9c	ldr	x11, [x21, #0x18]
+000000000049eaa0	ldr	x1, [x11, w9, sxtw #3]
+000000000049eaa4	sub	w8, w10, w8
+000000000049eaa8	ldr	x2, [x11, w8, sxtw #3]
+000000000049eaac	mov	x0, x19
+000000000049eab0	bl	__ZN7CDXBond8ConnectsEP7CDXNodeS1_
+000000000049eab4	ldr	w8, [x20, #0x4]
+000000000049eab8	sub	w8, w8, #0x2
+000000000049eabc	cmp	w8, #0xb
+000000000049eac0	b.hi	0x49eaec
+000000000049eac4	adrp	x9, 1225 ; 0x967000
+000000000049eac8	add	x9, x9, #0xf0
+000000000049eacc	adr	x10, #16
+000000000049ead0	ldrb	w11, [x9, x8]
+000000000049ead4	add	x10, x10, x11, lsl #2
+000000000049ead8	br	x10
+000000000049eadc	mov	w8, #0x2
+000000000049eae0	b	0x49eb28
+000000000049eae4	mov	w8, #0x4
+000000000049eae8	b	0x49eb28
+000000000049eaec	mov	w8, #0x1
+000000000049eaf0	b	0x49eb28
+000000000049eaf4	mov	w8, #0x3
+000000000049eaf8	b	0x49eb28
+000000000049eafc	mov	w8, #0x81
+000000000049eb00	b	0x49eb28
+000000000049eb04	mov	w8, #0x82
+000000000049eb08	b	0x49eb28
+000000000049eb0c	adrp	x8, 1213 ; 0x95b000
+000000000049eb10	ldr	d0, [x8, #0xc10]
+000000000049eb14	str	d0, [x19, #0x140]
+000000000049eb18	mov	w8, #0x1
+000000000049eb1c	str	w8, [x19, #0x148]
+000000000049eb20	b	0x49eb2c
+000000000049eb24	mov	w8, #-0x1
+000000000049eb28	str	w8, [x19, #0x140]
+000000000049eb2c	ldp	x24, x22, [x20, #0x10]
+000000000049eb30	subs	x8, x22, x24
+000000000049eb34	b.eq	0x49eb94
+000000000049eb38	asr	x25, x8, #2
+000000000049eb3c	mov	w0, #0x18
+000000000049eb40	bl	0x889298 ; symbol stub for: __Znwm
+000000000049eb44	mov	x23, x0
+000000000049eb48	stp	xzr, xzr, [x0, #0x8]
+000000000049eb4c	str	xzr, [x0]
+000000000049eb50	mov	x1, x24
+000000000049eb54	mov	x2, x22
+000000000049eb58	mov	x3, x25
+000000000049eb5c	bl	__ZNSt3__16vectorIiNS_9allocatorIiEEE16__init_with_sizeB8ue170006IPiS5_EEvT_T0_m
+000000000049eb60	str	x23, [x19, #0x170]
+000000000049eb64	ldp	x8, x9, [x23]
+000000000049eb68	cmp	x8, x9
+000000000049eb6c	b.eq	0x49eb94
+000000000049eb70	ldr	w10, [x8]
+000000000049eb74	tbnz	w10, #0x1f, 0x49eb88
+000000000049eb78	ldr	w11, [x21, #0x54]
+000000000049eb7c	add	w10, w10, w11
+000000000049eb80	add	w10, w10, #0x2
+000000000049eb84	b	0x49eb8c
+000000000049eb88	mov	w10, #0x0
+000000000049eb8c	str	w10, [x8], #0x4
+000000000049eb90	b	0x49eb68
+000000000049eb94	ldr	w8, [x20, #0x28]
+000000000049eb98	str	w8, [x19, #0x154]
+000000000049eb9c	ldp	x29, x30, [sp, #0x40]
+000000000049eba0	ldp	x20, x19, [sp, #0x30]
+000000000049eba4	ldp	x22, x21, [sp, #0x20]
+000000000049eba8	ldp	x24, x23, [sp, #0x10]
+000000000049ebac	ldp	x26, x25, [sp], #0x50
+000000000049ebb0	ret
+000000000049ebb4	adrp	x8, 1225 ; 0x967000
+000000000049ebb8	ldr	d0, [x8, #0xe0]
+000000000049ebbc	str	d0, [x19, #0x140]
+000000000049ebc0	b	0x49eb2c
+000000000049ebc4	mov	x20, x0
+000000000049ebc8	mov	x19, x23
+000000000049ebcc	b	0x49ebd4
+000000000049ebd0	mov	x20, x0
+000000000049ebd4	mov	x0, x19
+000000000049ebd8	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000049ebdc	mov	x0, x20
+000000000049ebe0	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `LineMoleculeGenerator::ValidateHydrogenCounts()`
+
+- **符号原名**：`__ZN21LineMoleculeGenerator22ValidateHydrogenCountsEv`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：64 行
+
+```asm
+000000000049ebe4	stp	x24, x23, [sp, #-0x40]!
+000000000049ebe8	stp	x22, x21, [sp, #0x10]
+000000000049ebec	stp	x20, x19, [sp, #0x20]
+000000000049ebf0	stp	x29, x30, [sp, #0x30]
+000000000049ebf4	add	x29, sp, #0x30
+000000000049ebf8	ldr	x8, [x0, #0x48]
+000000000049ebfc	ldp	x21, x8, [x8]
+000000000049ec00	cmp	x21, x8
+000000000049ec04	b.eq	0x49ecd0
+000000000049ec08	mov	x19, x0
+000000000049ec0c	mov	w22, #0x1
+000000000049ec10	mov	x23, #0x200
+000000000049ec14	movk	x23, #0x2, lsl #16
+000000000049ec18	movk	x23, #0x8, lsl #32
+000000000049ec1c	movk	x23, #0x20, lsl #48
+000000000049ec20	ldr	w8, [x21, #0x44]
+000000000049ec24	cmn	w8, #0x1
+000000000049ec28	b.ne	0x49ecbc
+000000000049ec2c	ldr	w8, [x21]
+000000000049ec30	ldr	w9, [x19, #0x50]
+000000000049ec34	subs	w8, w8, w9
+000000000049ec38	b.lt	0x49ecbc
+000000000049ec3c	sxtw	x8, w8
+000000000049ec40	ldp	x9, x10, [x19, #0x18]
+000000000049ec44	sub	x10, x10, x9
+000000000049ec48	cmp	x8, x10, asr #3
+000000000049ec4c	b.hs	0x49ecbc
+000000000049ec50	ldr	x20, [x9, x8, lsl #3]
+000000000049ec54	cbz	x20, 0x49ecbc
+000000000049ec58	ldr	w8, [x21, #0x8]
+000000000049ec5c	cmp	w8, #0x7
+000000000049ec60	b.ne	0x49ec84
+000000000049ec64	mov	x0, x20
+000000000049ec68	mov	w1, #0x0
+000000000049ec6c	bl	__Z3SBOPK7CDXNodeb
+000000000049ec70	cmp	w0, #0x4
+000000000049ec74	b.ne	0x49ec80
+000000000049ec78	mov	w8, #0x1
+000000000049ec7c	b	0x49ecb8
+000000000049ec80	ldr	w8, [x21, #0x8]
+000000000049ec84	tbz	w8, #0x0, 0x49ecbc
+000000000049ec88	cmp	w8, #0x35
+000000000049ec8c	b.hi	0x49eca0
+000000000049ec90	mov	w9, w8
+000000000049ec94	lsl	x9, x22, x9
+000000000049ec98	tst	x9, x23
+000000000049ec9c	b.ne	0x49eca8
+000000000049eca0	cmp	w8, #0x55
+000000000049eca4	b.ne	0x49ecbc
+000000000049eca8	ldp	x8, x9, [x20, #0x1d0]
+000000000049ecac	cmp	x8, x9
+000000000049ecb0	b.eq	0x49ecbc
+000000000049ecb4	mov	w8, #0x0
+000000000049ecb8	strh	w8, [x20, #0x142]
+000000000049ecbc	add	x21, x21, #0xe8
+000000000049ecc0	ldr	x8, [x19, #0x48]
+000000000049ecc4	ldr	x8, [x8, #0x8]
+000000000049ecc8	cmp	x21, x8
+000000000049eccc	b.ne	0x49ec20
+000000000049ecd0	ldp	x29, x30, [sp, #0x30]
+000000000049ecd4	ldp	x20, x19, [sp, #0x20]
+000000000049ecd8	ldp	x22, x21, [sp, #0x10]
+000000000049ecdc	ldp	x24, x23, [sp], #0x40
+000000000049ece0	ret
+```
+
+### `LineMoleculeGenerator::LineMoleculeGenerator(LineNotationMol const&, CDXFragment*, CDXPage*, int&, int, int, int)`
+
+- **符号原名**：`__ZN21LineMoleculeGeneratorC2ERK15LineNotationMolP11CDXFragmentP7CDXPageRiiii`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：53 行
+
+```asm
+00000000004a4f6c	sub	sp, sp, #0x50
+00000000004a4f70	stp	x24, x23, [sp, #0x10]
+00000000004a4f74	stp	x22, x21, [sp, #0x20]
+00000000004a4f78	stp	x20, x19, [sp, #0x30]
+00000000004a4f7c	stp	x29, x30, [sp, #0x40]
+00000000004a4f80	add	x29, sp, #0x40
+00000000004a4f84	mov	x20, x7
+00000000004a4f88	mov	x21, x6
+00000000004a4f8c	mov	x22, x5
+00000000004a4f90	mov	x23, x1
+00000000004a4f94	mov	x19, x0
+00000000004a4f98	stp	x3, x2, [x0]
+00000000004a4f9c	str	x4, [x0, #0x10]
+00000000004a4fa0	add	x24, x0, #0x18
+00000000004a4fa4	ldp	x9, x8, [x1]
+00000000004a4fa8	sub	x8, x8, x9
+00000000004a4fac	asr	x8, x8, #3
+00000000004a4fb0	mov	x9, #0xc235
+00000000004a4fb4	movk	x9, #0x4f72, lsl #16
+00000000004a4fb8	movk	x9, #0x2c23, lsl #32
+00000000004a4fbc	movk	x9, #0x34f7, lsl #48
+00000000004a4fc0	mul	x1, x8, x9
+00000000004a4fc4	str	xzr, [sp, #0x8]
+00000000004a4fc8	add	x2, sp, #0x8
+00000000004a4fcc	mov	x0, x24
+00000000004a4fd0	bl	__ZNSt3__16vectorIP7CDXNodeNS_9allocatorIS2_EEEC2EmRKS2_
+00000000004a4fd4	add	x0, x19, #0x30
+00000000004a4fd8	ldp	x9, x8, [x23, #0x18]
+00000000004a4fdc	sub	x8, x8, x9
+00000000004a4fe0	asr	x8, x8, #4
+00000000004a4fe4	mov	x9, #-0x5555555555555556
+00000000004a4fe8	movk	x9, #0xaaab
+00000000004a4fec	mul	x1, x8, x9
+00000000004a4ff0	str	xzr, [sp, #0x8]
+00000000004a4ff4	add	x2, sp, #0x8
+00000000004a4ff8	bl	__ZNSt3__16vectorIP7CDXBondNS_9allocatorIS2_EEEC2EmRKS2_
+00000000004a4ffc	str	x23, [x19, #0x48]
+00000000004a5000	stp	w22, w21, [x19, #0x50]
+00000000004a5004	str	w20, [x19, #0x58]
+00000000004a5008	mov	x0, x19
+00000000004a500c	ldp	x29, x30, [sp, #0x40]
+00000000004a5010	ldp	x20, x19, [sp, #0x30]
+00000000004a5014	ldp	x22, x21, [sp, #0x20]
+00000000004a5018	ldp	x24, x23, [sp, #0x10]
+00000000004a501c	add	sp, sp, #0x50
+00000000004a5020	ret
+00000000004a5024	mov	x20, x0
+00000000004a5028	ldr	x0, [x24]
+00000000004a502c	cbz	x0, 0x4a5038
+00000000004a5030	str	x0, [x19, #0x20]
+00000000004a5034	bl	0x889280 ; symbol stub for: __ZdlPv
+00000000004a5038	mov	x0, x20
+00000000004a503c	bl	0x888b00 ; symbol stub for: __Unwind_Resume
+```
+
+### `LineMoleculeGenerator::~LineMoleculeGenerator()`
+
+- **符号原名**：`__ZN21LineMoleculeGeneratorD1Ev`
+- **模块来源**：`CoreChemistry`
+- **汇编指令数**：16 行
+
+```asm
+000000000049ee8c	stp	x20, x19, [sp, #-0x20]!
+000000000049ee90	stp	x29, x30, [sp, #0x10]
+000000000049ee94	add	x29, sp, #0x10
+000000000049ee98	mov	x19, x0
+000000000049ee9c	ldr	x0, [x0, #0x30]
+000000000049eea0	cbz	x0, 0x49eeac
+000000000049eea4	str	x0, [x19, #0x38]
+000000000049eea8	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000049eeac	ldr	x0, [x19, #0x18]
+000000000049eeb0	cbz	x0, 0x49eebc
+000000000049eeb4	str	x0, [x19, #0x20]
+000000000049eeb8	bl	0x889280 ; symbol stub for: __ZdlPv
+000000000049eebc	mov	x0, x19
+000000000049eec0	ldp	x29, x30, [sp, #0x10]
+000000000049eec4	ldp	x20, x19, [sp], #0x20
+000000000049eec8	ret
+```
+
