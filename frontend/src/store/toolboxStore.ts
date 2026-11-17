@@ -426,7 +426,7 @@ class ToolboxManager {
     }
   }
 
-  private notify() {
+  public notify() {
     for (const listener of this.listeners) {
       listener();
     }

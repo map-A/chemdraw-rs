@@ -18,8 +18,10 @@ import { ScaleModal } from './components/modals/ScaleModal';
 import { FixedParametersModal } from './components/modals/FixedParametersModal';
 import { NotificationToaster } from './components/notifications/NotificationToaster';
 import { NotificationCenter } from './components/notifications/NotificationCenter';
+import { ViewDropOverlay } from './components/layout/ViewDropOverlay';
 import { useNativeMenuBridge } from './plugin/nativeMenuBridge';
-import { useToolboxStore, type ActivityTab } from './store/toolboxStore';
+import { useToolboxStore } from './store/toolboxStore';
+import { workbenchLayoutStore } from './store/workbenchLayoutStore';
 import { documentStore } from './store';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
@@ -114,13 +116,11 @@ export function App() {
   useEffect(() => {
     const handleFocus = (e: Event) => {
       const customEvent = e as CustomEvent<string>;
-      if (['explorer', 'search', 'inspector', 'problems'].includes(customEvent.detail)) {
-        toolbox.setActiveActivityTab(customEvent.detail as ActivityTab);
-      }
+      workbenchLayoutStore.focusView(customEvent.detail);
     };
     window.addEventListener('chemdraw-focus-panel', handleFocus);
     return () => window.removeEventListener('chemdraw-focus-panel', handleFocus);
-  }, [toolbox]);
+  }, []);
 
   // Global Ctrl+B / Cmd+B (Primary Side Bar), Alt+Cmd+B (Secondary Side Bar), and Cmd+J (Bottom Panel)
   useEffect(() => {
@@ -128,37 +128,37 @@ export function App() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
         if (e.altKey) {
           e.preventDefault();
-          toolbox.toggleSecondarySidebar();
+          workbenchLayoutStore.toggleSecondarySidebar();
         } else if (!e.shiftKey) {
           e.preventDefault();
-          toolbox.toggleSidebar();
+          workbenchLayoutStore.togglePrimarySidebar();
         }
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
         e.preventDefault();
-        toolbox.toggleBottomPanel();
+        workbenchLayoutStore.toggleBottomPanel();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toolbox]);
+  }, []);
 
   // Listen to chemdraw-toggle-panel
   useEffect(() => {
     const handleToggle = (e: Event) => {
       const customEvent = e as CustomEvent<string>;
       if (customEvent.detail === 'sidebar') {
-        toolbox.toggleSidebar();
+        workbenchLayoutStore.togglePrimarySidebar();
       } else if (customEvent.detail === 'inspector' || customEvent.detail === 'secondary-sidebar') {
-        toolbox.toggleSecondarySidebar();
+        workbenchLayoutStore.toggleSecondarySidebar();
       } else if (customEvent.detail === 'panel' || customEvent.detail === 'terminal') {
-        toolbox.toggleBottomPanel();
+        workbenchLayoutStore.toggleBottomPanel();
       }
     };
     window.addEventListener('chemdraw-toggle-panel', handleToggle);
     return () => window.removeEventListener('chemdraw-toggle-panel', handleToggle);
-  }, [toolbox]);
+  }, []);
 
   const isPrimaryLeft = toolbox.activityBarPosition !== 'right';
   const showVerticalActivityBarLeft =
@@ -222,13 +222,16 @@ export function App() {
       {/* Bottom Status Bar */}
       {toolbox.statusBarVisible && (
         <StatusBar
-          onToggleDrawer={() => toolbox.toggleBottomPanel()}
+          onToggleDrawer={() => workbenchLayoutStore.toggleBottomPanel()}
         />
       )}
 
       {/* Global Notifications: Floating Toaster & Notification Center */}
       <NotificationToaster />
       <NotificationCenter />
+
+      {/* Cross-slot view drag-and-drop indicator overlay */}
+      <ViewDropOverlay />
     </div>
   );
 }

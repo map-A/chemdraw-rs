@@ -20,12 +20,14 @@ import {
 } from 'lucide-react';
 import { useDocumentStore } from '../../store';
 import { useToolboxStore, type LayoutPreset } from '../../store/toolboxStore';
+import { useWorkbenchLayout, workbenchLayoutStore } from '../../store/workbenchLayoutStore';
 import { useTranslation } from '../../i18n';
 import { Globe } from 'lucide-react';
 
 export const TitleBar: React.FC = () => {
   const store = useDocumentStore();
   const toolbox = useToolboxStore();
+  const layout = useWorkbenchLayout();
   const { locale, setLocale, t } = useTranslation();
 
   const [layoutMenuOpen, setLayoutMenuOpen] = useState(false);
@@ -200,9 +202,9 @@ export const TitleBar: React.FC = () => {
 
           {/* 1. Toggle Primary Side Bar (⌘B) */}
           <button
-            onClick={() => toolbox.toggleSidebar()}
+            onClick={() => workbenchLayoutStore.togglePrimarySidebar()}
             className={`p-1.5 rounded transition-colors ${
-              toolbox.sidebarVisible
+              layout.primarySidebarVisible
                 ? 'text-sky-600 bg-white shadow-2xs'
                 : 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/60'
             }`}
@@ -213,9 +215,9 @@ export const TitleBar: React.FC = () => {
 
           {/* 2. Toggle Bottom Panel (⌘J) */}
           <button
-            onClick={() => toolbox.toggleBottomPanel()}
+            onClick={() => workbenchLayoutStore.toggleBottomPanel()}
             className={`p-1.5 rounded transition-colors ${
-              toolbox.bottomPanelVisible
+              layout.bottomPanelVisible
                 ? 'text-sky-600 bg-white shadow-2xs'
                 : 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/60'
             }`}
@@ -226,9 +228,13 @@ export const TitleBar: React.FC = () => {
 
           {/* 3. Toggle Secondary Side Bar (⌥⌘B) */}
           <button
-            onClick={() => window.dispatchEvent(new CustomEvent('chemdraw-toggle-panel', { detail: 'inspector' }))}
-            className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
-          title={t('menu.view.secondary_sidebar', 'Toggle Secondary Side Bar (⌥⌘B)')}
+            onClick={() => workbenchLayoutStore.toggleSecondarySidebar()}
+            className={`p-1.5 rounded transition-colors ${
+              layout.secondarySidebarVisible
+                ? 'text-sky-600 bg-white shadow-2xs'
+                : 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/60'
+            }`}
+            title={t('menu.view.secondary_sidebar', 'Toggle Secondary Side Bar (⌥⌘B)')}
           >
             {isLeft ? <PanelRight className="w-4 h-4" /> : <PanelLeft className="w-4 h-4" />}
           </button>

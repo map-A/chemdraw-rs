@@ -23,9 +23,10 @@ import {
   type ActivityTab,
   type ActivityBarTabsVisibility,
 } from '../../store/toolboxStore';
+import { useWorkbenchLayout, workbenchLayoutStore } from '../../store/workbenchLayoutStore';
 import { pluginRegistry } from '../../plugin/pluginRegistry';
 
-const PLUGIN_ICON_MAP: Record<string, React.ComponentType<any>> = {
+const PLUGIN_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Files,
   Search,
   GitFork,
@@ -36,7 +37,7 @@ const PLUGIN_ICON_MAP: Record<string, React.ComponentType<any>> = {
   Bot,
 };
 
-function resolvePluginIcon(iconName?: string): React.ComponentType<any> {
+function resolvePluginIcon(iconName?: string): React.ComponentType<{ className?: string }> {
   if (iconName && PLUGIN_ICON_MAP[iconName]) {
     return PLUGIN_ICON_MAP[iconName];
   }
@@ -51,6 +52,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
   const { t } = useTranslation();
   const store = useDocumentStore();
   const toolbox = useToolboxStore();
+  const layout = useWorkbenchLayout();
 
   const [pluginVersion, setPluginVersion] = useState(0);
   useEffect(() => {
@@ -102,21 +104,20 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
     setContextMenu({ x, y });
   };
 
+  const primaryViewIds = layout.slotViews.primary_sidebar || [];
+
   const handleTabClick = (tab: ActivityTab) => {
-    if (toolbox.activeActivityTab === tab && toolbox.sidebarVisible) {
+    if (layout.activeTabs.primary_sidebar === tab && layout.primarySidebarVisible) {
       if (!isHorizontal) {
-        // Vertical activity bar collapses the sidebar box
-        toolbox.toggleSidebar();
+        workbenchLayoutStore.togglePrimarySidebar();
       }
     } else {
-      // Switch box tab and ensure sidebar box is visible
-      toolbox.setActiveActivityTab(tab);
+      workbenchLayoutStore.setActiveTab('primary_sidebar', tab);
     }
   };
 
   const handleTabDoubleClick = (_tab: ActivityTab) => {
-    // Double click toggles sidebar box
-    toolbox.toggleSidebar();
+    workbenchLayoutStore.togglePrimarySidebar();
   };
 
   const isLeft = toolbox.activityBarPosition === 'left';
@@ -128,7 +129,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
 
   // Active indicator position
   const renderIndicator = (isActive: boolean) => {
-    if (!isActive || !toolbox.sidebarVisible) return null;
+    if (!isActive || !layout.primarySidebarVisible) return null;
     if (isHorizontal) {
       return (
         <span
@@ -216,6 +217,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
         } items-center`}
       >
         {[...allTabs]
+          .filter((tab) => primaryViewIds.includes(tab.id))
           .filter((tab) => !tab.pluginId || pluginRegistry.isPluginInstalled(tab.pluginId))
           .sort((a, b) => {
             const orderA = toolbox.activityBarTabOrder.indexOf(a.id);
@@ -224,7 +226,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
           })
           .map((tab) => {
             if (!toolbox.activityBarTabs[tab.key]) return null;
-            const isActive = toolbox.activeActivityTab === tab.id && toolbox.sidebarVisible;
+            const isActive = layout.activeTabs.primary_sidebar === tab.id && layout.primarySidebarVisible;
             const isDragging = draggedTab === tab.id;
             const isDragOver = dragOverTab === tab.id;
             const Icon = tab.icon;
@@ -276,6 +278,11 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
                 )}
                 <button
                   type="button"
+                  onMouseDown={(e) => {
+                    if (e.button === 0) {
+                      workbenchLayoutStore.startViewDrag(tab.id, 'primary_sidebar', e.clientX, e.clientY);
+                    }
+                  }}
                   className={`${btnClass} cursor-grab active:cursor-grabbing transition-transform ${
                     isDragOver ? 'ring-2 ring-sky-500 ring-offset-1 bg-sky-50 text-sky-700' : ''
                   } ${
@@ -283,7 +290,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
                       ? 'text-sky-600 bg-white shadow-2xs font-semibold'
                       : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/60'
                   }`}
-                  title={tab.title}
+                  title={`${tab.title} (按住可拖拽放置到下方面板或右侧侧边栏)`}
                   onClick={() => handleTabClick(tab.id)}
                   onDoubleClick={() => handleTabDoubleClick(tab.id)}
                 >
