@@ -441,6 +441,8 @@ pub struct LoadedChemicalFile {
     pub atom_count: usize,
     pub bond_count: usize,
     pub is_transmuted_to_xcdx: bool,
+    #[serde(default)]
+    pub raw_content: Option<String>,
 }
 
 #[tauri::command]
@@ -458,44 +460,55 @@ fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, String> {
         .map(|e| e.to_string_lossy().to_lowercase())
         .unwrap_or_default();
 
-    let (mol, fmt, orig_fmt, transmuted) = match ext.as_str() {
+    let (mol, fmt, orig_fmt, transmuted, raw_content) = match ext.as_str() {
         "cdxml" => {
             let content =
                 std::fs::read_to_string(path).map_err(|e| format!("读取 CDXML 文件失败: {}", e))?;
-            let pkg = chemdraw_rs::features::XcdxPackage::from_cdxml(&content)?;
-            (pkg.molecule, "xcdx".to_string(), Some("cdxml".to_string()), true)
+            let mol = match chemdraw_rs::features::XcdxPackage::from_cdxml(&content) {
+                Ok(pkg) => pkg.molecule,
+                Err(_) => Molecule::default(),
+            };
+            (mol, "cdxml".to_string(), Some("cdxml".to_string()), false, Some(content))
+        }
+        "md" | "markdown" => {
+            let content =
+                std::fs::read_to_string(path).map_err(|e| format!("读取 Markdown 失败: {}", e))?;
+            (Molecule::default(), "markdown".to_string(), None, false, Some(content))
         }
         "cdx" => {
             let bytes =
                 std::fs::read(path).map_err(|e| format!("读取 CDX 文件失败: {}", e))?;
             let pkg = chemdraw_rs::features::XcdxPackage::from_cdx(&bytes)?;
-            (pkg.molecule, "xcdx".to_string(), Some("cdx".to_string()), true)
+            (pkg.molecule, "xcdx".to_string(), Some("cdx".to_string()), true, None)
         }
         "xcdx" => {
             let bytes =
                 std::fs::read(path).map_err(|e| format!("读取 XCDX 文件失败: {}", e))?;
             let pkg = chemdraw_rs::features::read_xcdx_package(&bytes)?;
-            (pkg.molecule, "xcdx".to_string(), None, false)
+            (pkg.molecule, "xcdx".to_string(), None, false, None)
         }
         "mol" | "sdf" => {
             let content =
                 std::fs::read_to_string(path).map_err(|e| format!("读取 Molfile 失败: {}", e))?;
             let m = chemdraw_rs::features::import_molfile_v2000(&content)?;
-            (m, "mol".to_string(), None, false)
+            (m, "mol".to_string(), None, false, Some(content))
         }
         "json" => {
             let content =
                 std::fs::read_to_string(path).map_err(|e| format!("读取 JSON 失败: {}", e))?;
             let m: Molecule = serde_json::from_str(&content)
                 .map_err(|e| format!("反序列化分子数据失败: {}", e))?;
-            (m, "json".to_string(), None, false)
+            (m, "json".to_string(), None, false, Some(content))
         }
         "smi" | "smiles" | "txt" => {
             let content =
-                std::fs::read_to_string(path).map_err(|e| format!("读取 SMILES 失败: {}", e))?;
+                std::fs::read_to_string(path).map_err(|e| format!("读取文本/SMILES 失败: {}", e))?;
             let first_line = content.lines().next().unwrap_or("").trim();
-            let m = chemdraw_rs::chem::smiles_to_molecule(first_line, [300.0, 300.0])?;
-            (m, "smiles".to_string(), None, false)
+            let (m, fmt_name) = match chemdraw_rs::chem::smiles_to_molecule(first_line, [300.0, 300.0]) {
+                Ok(mol) => (mol, "smiles".to_string()),
+                Err(_) => (Molecule::default(), "markdown".to_string()),
+            };
+            (m, fmt_name, None, false, Some(content))
         }
         _ => return Err(format!("不支持的化学文件类型: .{}", ext)),
     };
@@ -503,7 +516,9 @@ fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, String> {
     let atom_count = mol.atoms.len();
     let bond_count = mol.bonds.len();
 
-    index_file_in_db(&file_path, &file_name, &fmt, &mol);
+    if !mol.atoms.is_empty() {
+        index_file_in_db(&file_path, &file_name, &fmt, &mol);
+    }
 
     Ok(LoadedChemicalFile {
         file_path,
@@ -514,7 +529,18 @@ fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, String> {
         atom_count,
         bond_count,
         is_transmuted_to_xcdx: transmuted,
+        raw_content,
     })
+}
+
+#[tauri::command]
+fn save_text_file(file_path: String, content: String) -> Result<usize, String> {
+    let path = std::path::Path::new(&file_path);
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    std::fs::write(path, content.as_bytes()).map_err(|e| format!("写入文件失败: {}", e))?;
+    Ok(content.len())
 }
 
 fn index_file_in_db(path: &str, name: &str, format: &str, mol: &Molecule) {
@@ -1822,6 +1848,7 @@ pub fn run() {
             read_workspace_directory,
             read_chemical_file,
             save_chemical_file,
+            save_text_file,
             create_workspace_item,
             delete_workspace_item,
             rename_workspace_item,

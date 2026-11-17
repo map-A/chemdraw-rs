@@ -28,6 +28,7 @@ import {
   readWorkspaceDirectory,
   readChemicalFile,
   saveChemicalFile,
+  saveTextFile,
   type WorkspaceNode,
   exportBinaryFormat,
   importBinaryFormat,
@@ -69,6 +70,12 @@ import {
 } from '../api';
 import { STATIONERY_OFFICIAL_PRESETS } from '../types/chem';
 import { getChemicalSampleById, OFFICIAL_CHEMICAL_SAMPLES } from '../plugin/samples/chemicalSamples';
+import {
+  type CdxmlDocument,
+  parseCdxmlDocument,
+  buildMoleculeFromCdxml,
+} from '../canvas/cdxml';
+import { DEFAULT_MARKDOWN_TEMPLATE } from '../components/markdown';
 
 export interface DocumentItem {
   id: string;
@@ -76,6 +83,11 @@ export interface DocumentItem {
   filePath: string | null;
   format: string;
   originalFormat?: string;
+  surfaceKind?: 'canvas' | 'markdown';
+  cdxmlDoc?: CdxmlDocument;
+  cdxmlContent?: string;
+  markdownContent?: string;
+  markdownMode?: 'split' | 'edit' | 'preview';
   molecule: Molecule;
   historyManager: TransactionHistory;
   history: Molecule[];
@@ -194,12 +206,16 @@ export class DocumentManager {
   }
 
   public createDefaultDoc(id: string, fileName: string): DocumentItem {
+    const isMd = fileName.endsWith('.md') || fileName.endsWith('.markdown');
     return {
       id,
       fileName,
       filePath: null,
-      format: 'xcdx',
+      format: isMd ? 'markdown' : 'xcdx',
       originalFormat: undefined,
+      surfaceKind: isMd ? 'markdown' : 'canvas',
+      markdownContent: isMd ? DEFAULT_MARKDOWN_TEMPLATE : undefined,
+      markdownMode: 'split',
       molecule: { atoms: [], bonds: [] },
       historyManager: new TransactionHistory(),
       history: [{ atoms: [], bonds: [] }],
@@ -872,6 +888,16 @@ export class DocumentManager {
 
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
 
+    if (doc.cdxmlDoc) {
+      const b = doc.cdxmlDoc.page.bounds;
+      if (b[2] > b[0] && b[3] > b[1]) {
+        minX = Math.min(minX, b[0]);
+        maxX = Math.max(maxX, b[2]);
+        minY = Math.min(minY, b[1]);
+        maxY = Math.max(maxY, b[3]);
+      }
+    }
+
     if (mol.atoms && mol.atoms.length > 0) {
       for (const a of mol.atoms) {
         if (a.pos[0] < minX) minX = a.pos[0];
@@ -962,10 +988,17 @@ export class DocumentManager {
     this.notify();
   }
 
-  public createNewDocument(): string {
+  public createNewDocument(kind: 'canvas' | 'markdown' = 'canvas'): string {
     this.untitledCounter++;
-    const id = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const newDoc = this.createDefaultDoc(id, `${t('doc.untitled_prefix', 'Untitled')}-${this.untitledCounter}.cdxml`);
+    const id = `${kind}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const ext = kind === 'markdown' ? 'md' : 'cdxml';
+    const newDoc = this.createDefaultDoc(id, `${t('doc.untitled_prefix', 'Untitled')}-${this.untitledCounter}.${ext}`);
+    if (kind === 'markdown') {
+      newDoc.surfaceKind = 'markdown';
+      newDoc.format = 'markdown';
+      newDoc.markdownContent = DEFAULT_MARKDOWN_TEMPLATE;
+      newDoc.markdownMode = 'split';
+    }
     this.documents.set(id, newDoc);
     this.activeDocId = id;
     this.recordDocHistory(id);
@@ -974,6 +1007,38 @@ export class DocumentManager {
       new CustomEvent('chemdraw-open-tab', { detail: { id, title: newDoc.fileName } })
     );
     return id;
+  }
+
+  public openMarkdownDocument(fileName: string, content?: string, filePath?: string): string {
+    const id = `markdown_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const newDoc = this.createDefaultDoc(id, fileName);
+    newDoc.surfaceKind = 'markdown';
+    newDoc.format = 'markdown';
+    newDoc.filePath = filePath || null;
+    newDoc.markdownContent = content || DEFAULT_MARKDOWN_TEMPLATE;
+    newDoc.markdownMode = 'split';
+    this.documents.set(id, newDoc);
+    this.activeDocId = id;
+    this.notify();
+    window.dispatchEvent(
+      new CustomEvent('chemdraw-open-tab', { detail: { id, title: newDoc.fileName } })
+    );
+    return id;
+  }
+
+  public setMarkdownContent(docId: string, content: string) {
+    const doc = this.documents.get(docId);
+    if (!doc) return;
+    doc.markdownContent = content;
+    doc.isDirty = true;
+    this.notify();
+  }
+
+  public setMarkdownMode(docId: string, mode: 'split' | 'edit' | 'preview') {
+    const doc = this.documents.get(docId);
+    if (!doc) return;
+    doc.markdownMode = mode;
+    this.notify();
   }
 
   public clearCanvas() {
@@ -2102,41 +2167,79 @@ export class DocumentManager {
       }
 
       const loaded = await readChemicalFile(filePath);
+      const isMd = loaded.format === 'markdown' || loaded.file_name.endsWith('.md') || loaded.file_name.endsWith('.markdown');
+      const isCdxml = loaded.format === 'cdxml' || loaded.file_name.endsWith('.cdxml');
+
+      let cdxmlDoc: CdxmlDocument | undefined;
+      let molecule = loaded.molecule;
+      if (isCdxml && loaded.raw_content) {
+        try {
+          cdxmlDoc = parseCdxmlDocument(loaded.raw_content);
+          molecule = buildMoleculeFromCdxml(cdxmlDoc);
+        } catch (e) {
+          console.warn('Failed to parse CDXML document:', e);
+        }
+      }
+
       const current = this.activeDoc;
       if (current && !current.filePath && current.molecule.atoms.length === 0 && this.documents.size === 1) {
         current.fileName = loaded.file_name;
         current.filePath = loaded.file_path;
         current.format = loaded.format;
         current.originalFormat = loaded.original_format;
-        current.molecule = loaded.molecule;
-        current.history = [loaded.molecule];
+        current.molecule = molecule;
+        current.history = [molecule];
         current.historyIndex = 0;
         current.isDirty = false;
-        this.addRecentFileRecord(loaded.file_path, loaded.file_name, loaded.format, loaded.molecule);
+        if (isMd) {
+          current.surfaceKind = 'markdown';
+          current.markdownContent = loaded.raw_content || DEFAULT_MARKDOWN_TEMPLATE;
+          current.markdownMode = 'split';
+        } else if (isCdxml && cdxmlDoc) {
+          current.surfaceKind = 'canvas';
+          current.cdxmlDoc = cdxmlDoc;
+          current.cdxmlContent = loaded.raw_content;
+        }
+        this.addRecentFileRecord(loaded.file_path, loaded.file_name, loaded.format, current.molecule);
         this.notify();
         window.dispatchEvent(new CustomEvent('chemdraw-update-tab-title', {
           detail: { id: current.id, title: loaded.file_name }
         }));
+        if (cdxmlDoc) {
+          this.fitToScreen(current.id);
+        }
         return current;
       }
 
-      const newId = `canvas_${Date.now()}`;
+      const newId = isMd ? `markdown_${Date.now()}` : `canvas_${Date.now()}`;
       const newDoc = this.createDefaultDoc(newId, loaded.file_name);
       newDoc.filePath = loaded.file_path;
       newDoc.format = loaded.format;
       newDoc.originalFormat = loaded.original_format;
-      newDoc.molecule = loaded.molecule;
-      newDoc.history = [loaded.molecule];
+      newDoc.molecule = molecule;
+      newDoc.history = [molecule];
       newDoc.metadata.title = loaded.file_name;
+      if (isMd) {
+        newDoc.surfaceKind = 'markdown';
+        newDoc.markdownContent = loaded.raw_content || DEFAULT_MARKDOWN_TEMPLATE;
+        newDoc.markdownMode = 'split';
+      } else if (isCdxml && cdxmlDoc) {
+        newDoc.surfaceKind = 'canvas';
+        newDoc.cdxmlDoc = cdxmlDoc;
+        newDoc.cdxmlContent = loaded.raw_content;
+      }
 
       this.documents.set(newId, newDoc);
       this.activeDocId = newId;
       this.recordDocHistory(newId);
-      this.addRecentFileRecord(loaded.file_path, loaded.file_name, loaded.format, loaded.molecule);
+      this.addRecentFileRecord(loaded.file_path, loaded.file_name, loaded.format, molecule);
       this.notify();
       window.dispatchEvent(new CustomEvent('chemdraw-open-tab', {
         detail: { id: newId, title: newDoc.fileName }
       }));
+      if (cdxmlDoc) {
+        this.fitToScreen(newDoc.id);
+      }
       return newDoc;
     } catch (err) {
       console.error('Failed to read file:', err);
@@ -2174,7 +2277,11 @@ export class DocumentManager {
         doc.format ||
         'cdxml'
       ).toLowerCase();
-      await saveChemicalFile(doc.filePath, doc.molecule, ext);
+      if (doc.surfaceKind === 'markdown' || ext === 'md' || ext === 'markdown') {
+        await saveTextFile(doc.filePath, doc.markdownContent || '');
+      } else {
+        await saveChemicalFile(doc.filePath, doc.molecule, ext);
+      }
       doc.isDirty = false;
       this.flushSessionDraft(doc);
       this.addRecentFileRecord(doc.filePath, doc.fileName, ext, doc.molecule);
@@ -2215,7 +2322,11 @@ export class DocumentManager {
         const parts = chosenPath.split(/[/\\]/);
         const fileName = parts[parts.length - 1] || defaultName;
         const chosenExt = (chosenPath.split('.').pop() || fmt).toLowerCase();
-        await saveChemicalFile(chosenPath, doc.molecule, chosenExt);
+        if (doc.surfaceKind === 'markdown' || chosenExt === 'md' || chosenExt === 'markdown') {
+          await saveTextFile(chosenPath, doc.markdownContent || '');
+        } else {
+          await saveChemicalFile(chosenPath, doc.molecule, chosenExt);
+        }
         doc.filePath = chosenPath;
         doc.fileName = fileName;
         doc.format = chosenExt;

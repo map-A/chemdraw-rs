@@ -15,6 +15,17 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   },
   {
     slot: 'File',
+    id: 'file.new_markdown',
+    commandId: 'file.new_markdown',
+    label: 'New Markdown Note',
+    shortcut: 'CmdOrCtrl+Shift+N',
+    order: 10.5,
+    action: () => {
+      documentStore.createNewDocument('markdown');
+    },
+  },
+  {
+    slot: 'File',
     id: 'file.open',
     commandId: 'file.open',
     label: 'Open File...',

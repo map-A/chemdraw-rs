@@ -44,4 +44,38 @@ describe('documentStore Authoritative Mirror Tests', () => {
     doc.selectedAtomIds.clear();
     expect(doc.selectedAtomIds.size).toBe(0);
   });
+
+  it('should support creating multimodal tabs: canvas and markdown', () => {
+    // 1. Create default canvas doc
+    const canvasDocId = documentStore.createNewDocument('canvas');
+    const canvasDoc = documentStore.getDocument(canvasDocId);
+    expect(canvasDoc?.surfaceKind).toBe('canvas');
+    expect(canvasDoc?.format).toBe('xcdx');
+    expect(canvasDoc?.fileName.endsWith('.cdxml')).toBe(true);
+
+    // 2. Create markdown notebook doc
+    const mdDocId = documentStore.createNewDocument('markdown');
+    const mdDoc = documentStore.getDocument(mdDocId);
+    expect(mdDoc?.surfaceKind).toBe('markdown');
+    expect(mdDoc?.format).toBe('markdown');
+    expect(mdDoc?.fileName.endsWith('.md')).toBe(true);
+    expect(mdDoc?.markdownContent).toContain('Suzuki-Miyaura');
+    expect(mdDoc?.markdownMode).toBe('split');
+
+    // 3. Mutate markdown content and mode
+    documentStore.setMarkdownContent(mdDocId, '# My Updated Lab Note');
+    expect(mdDoc?.markdownContent).toBe('# My Updated Lab Note');
+    expect(mdDoc?.isDirty).toBe(true);
+
+    documentStore.setMarkdownMode(mdDocId, 'preview');
+    expect(mdDoc?.markdownMode).toBe('preview');
+  });
+
+  it('should open custom markdown documents via openMarkdownDocument', () => {
+    const mdDocId = documentStore.openMarkdownDocument('Synthesis_Aspirin.md', '# Synthesis of Aspirin');
+    const doc = documentStore.getDocument(mdDocId);
+    expect(doc?.surfaceKind).toBe('markdown');
+    expect(doc?.fileName).toBe('Synthesis_Aspirin.md');
+    expect(doc?.markdownContent).toBe('# Synthesis of Aspirin');
+  });
 });

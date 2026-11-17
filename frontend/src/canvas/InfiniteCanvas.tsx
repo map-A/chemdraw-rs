@@ -26,6 +26,7 @@ import {
   renderChemicalWarnings,
   renderReactionInterpretation,
 } from './renderers';
+import { renderCdxmlDocumentToCanvas } from './cdxml';
 
 // Modular Tool Handlers & Dispatcher
 import type {
@@ -282,10 +283,23 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     // Rebuild spatial grid index for picking
     spatialIndexRef.current.rebuild(mol.atoms, mol.bonds);
 
+    const hasCdxml = !!targetDoc?.cdxmlDoc;
+
     // 1. WebGPU Accelerated Geometry Pass (active for ultra-scale molecules > 1500 atoms)
     const isUltraScale = mol.atoms.length > 1500;
-    const wgpuRenderer = isUltraScale ? wgpuRendererRef.current : null;
-    if (wgpuRenderer && gpuCanvasRef.current) {
+    const wgpuRenderer = !hasCdxml && isUltraScale ? wgpuRendererRef.current : null;
+    if (hasCdxml) {
+      if (wgpuRendererRef.current && gpuCanvasRef.current) {
+        wgpuRendererRef.current.update_geometry(new Float32Array(0), new Float32Array(0));
+        try { wgpuRendererRef.current.render(); } catch {}
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    } else if (wgpuRenderer && gpuCanvasRef.current) {
       const gpuCanvas = gpuCanvasRef.current;
       const targetW = Math.round(width * dpr);
       const targetH = Math.round(height * dpr);
@@ -350,37 +364,87 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       atomDegreeMap.set(b.target, (atomDegreeMap.get(b.target) || 0) + 1);
     }
 
-    // 2. CAD Objects & Reaction Elements
-    renderArrows(ctx, mol.arrows, interactiveState.dragArrow);
-    renderBrackets(ctx, mol.brackets, interactiveState.dragBracket);
-    renderShapesAndTexts(ctx, mol.shapes, targetDoc.selectedShapeIds, mol.texts, targetDoc.selectedTextIds);
-
-    // 3. Fallback Bonds (when WGPU is inactive)
-    if (!wgpuRenderer) {
-      renderBonds2DFallback(ctx, {
-        bonds: mol.bonds,
-        atomMap,
+    if (hasCdxml && targetDoc?.cdxmlDoc) {
+      // GPUI-aligned faithful CDXML Vector Renderer
+      renderCdxmlDocumentToCanvas(ctx, {
+        doc: targetDoc.cdxmlDoc,
+        moleculeOverride: mol,
+        selectedAtomIds: targetDoc.selectedAtomIds,
         selectedBondIds: targetDoc.selectedBondIds,
+        hoveredAtomId: targetDoc.hoveredAtomId,
         hoveredBondId: targetDoc.hoveredBondId,
+        showGrid,
+        zoom,
+      });
+
+      // Render interactive drag overlays or CAD annotations added during session
+      if (interactiveState.dragArrow) {
+        renderArrows(ctx, [], interactiveState.dragArrow);
+      }
+      if (interactiveState.dragBracket) {
+        renderBrackets(ctx, [], interactiveState.dragBracket);
+      }
+      if (mol.arrows && mol.arrows.length > 0) {
+        const baseArrowIds = new Set(targetDoc.cdxmlDoc.graphics.filter((g) => g.type === 'arrow').map((g) => g.id));
+        const extraArrows = mol.arrows.filter((a) => !baseArrowIds.has(a.id));
+        if (extraArrows.length > 0) {
+          renderArrows(ctx, extraArrows, null);
+        }
+      }
+      if (mol.brackets && mol.brackets.length > 0) {
+        const baseBracketIds = new Set(targetDoc.cdxmlDoc.graphics.filter((g) => g.type === 'bracket').map((g) => g.id));
+        const extraBrackets = mol.brackets.filter((b) => !baseBracketIds.has(b.id));
+        if (extraBrackets.length > 0) {
+          renderBrackets(ctx, extraBrackets, null);
+        }
+      }
+      if (mol.shapes && mol.shapes.length > 0) {
+        const baseShapeIds = new Set(targetDoc.cdxmlDoc.graphics.filter((g) => g.type === 'rectangle' || g.type === 'circle').map((g) => g.id));
+        const extraShapes = mol.shapes.filter((s) => !baseShapeIds.has(s.id));
+        if (extraShapes.length > 0) {
+          renderShapesAndTexts(ctx, extraShapes, targetDoc.selectedShapeIds, [], new Set());
+        }
+      }
+      if (mol.texts && mol.texts.length > 0) {
+        const baseTextIds = new Set(targetDoc.cdxmlDoc.graphics.filter((g) => g.type === 'textBox').map((g) => g.id));
+        const extraTexts = mol.texts.filter((t) => !baseTextIds.has(t.id));
+        if (extraTexts.length > 0) {
+          renderShapesAndTexts(ctx, [], new Set(), extraTexts, targetDoc.selectedTextIds);
+        }
+      }
+    } else {
+      // 2. CAD Objects & Reaction Elements
+      renderArrows(ctx, mol.arrows, interactiveState.dragArrow);
+      renderBrackets(ctx, mol.brackets, interactiveState.dragBracket);
+      renderShapesAndTexts(ctx, mol.shapes, targetDoc.selectedShapeIds, mol.texts, targetDoc.selectedTextIds);
+
+      // 3. Fallback Bonds (when WGPU is inactive)
+      if (!wgpuRenderer) {
+        renderBonds2DFallback(ctx, {
+          bonds: mol.bonds,
+          atomMap,
+          selectedBondIds: targetDoc.selectedBondIds,
+          hoveredBondId: targetDoc.hoveredBondId,
+          viewBounds,
+        });
+      }
+
+      // 5. Atoms & Text Labels
+      renderAtoms(ctx, {
+        atoms: mol.atoms,
+        selectedAtomIds: targetDoc.selectedAtomIds,
+        hoveredAtomId: targetDoc.hoveredAtomId,
+        atomDegreeMap,
+        zoom,
+        isWgpuActive: !!wgpuRenderer,
+        defaultFont: store.currentFont,
+        defaultColor: store.currentColor,
         viewBounds,
       });
     }
 
     // 4. Temporary Bond Line during drag
     renderTemporaryBond(ctx, interactiveState.dragStartAtom, interactiveState.dragCurrentPos, atomMap);
-
-    // 5. Atoms & Text Labels
-    renderAtoms(ctx, {
-      atoms: mol.atoms,
-      selectedAtomIds: targetDoc.selectedAtomIds,
-      hoveredAtomId: targetDoc.hoveredAtomId,
-      atomDegreeMap,
-      zoom,
-      isWgpuActive: !!wgpuRenderer,
-      defaultFont: store.currentFont,
-      defaultColor: store.currentColor,
-      viewBounds,
-    });
 
     // 6. Tool Ghost Previews (supports live rotation and horizontal scaling during mouse drag)
     const ghostPos = interactiveState.dragPlacement

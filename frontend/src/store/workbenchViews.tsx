@@ -15,6 +15,7 @@ import { TerminalPanel } from '../components/panels/TerminalPanel';
 import { ProblemsPanel } from '../components/panels/ProblemsPanel';
 import { OutputPanel } from '../components/panels/OutputPanel';
 import { InfiniteCanvas } from '../canvas/InfiniteCanvas';
+import { LiveMarkdownViewport } from '../components/markdown';
 import { featureRegistry } from '../plugin/featureRegistry';
 import { documentStore } from './documentStore';
 import { t } from '../i18n';
@@ -31,10 +32,11 @@ export function getViewMeta(viewId: string): ViewMeta {
     const docId = viewId.replace('doc_', '');
     const doc = documentStore.getDocument(docId);
     const title = doc ? `${doc.fileName}${doc.isDirty ? '*' : ''}` : `Document ${docId}`;
+    const isMd = doc?.surfaceKind === 'markdown' || doc?.fileName?.endsWith('.md') || doc?.fileName?.endsWith('.markdown');
     return {
       id: viewId,
       title,
-      icon: Atom,
+      icon: isMd ? FileText : Atom,
       isDocument: true,
     };
   }
@@ -88,6 +90,15 @@ export function getViewMeta(viewId: string): ViewMeta {
 export function renderViewContent(viewId: string): React.ReactNode {
   if (viewId.startsWith('doc_')) {
     const docId = viewId.replace('doc_', '');
+    const doc = documentStore.getDocument(docId);
+    const isMd = doc?.surfaceKind === 'markdown' || doc?.fileName?.endsWith('.md') || doc?.fileName?.endsWith('.markdown');
+    if (isMd) {
+      return (
+        <div className="size-full overflow-hidden bg-slate-900">
+          <LiveMarkdownViewport docId={docId} />
+        </div>
+      );
+    }
     return (
       <div className="size-full overflow-hidden bg-white">
         <InfiniteCanvas docId={docId} />

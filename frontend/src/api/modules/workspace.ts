@@ -23,6 +23,7 @@ export interface LoadedChemicalFile {
   atom_count: number;
   bond_count: number;
   is_transmuted_to_xcdx?: boolean;
+  raw_content?: string;
 }
 
 export interface SampleSummary {
@@ -130,6 +131,24 @@ export async function saveChemicalFile(filePath: string, mol: Molecule, format: 
   const content = JSON.stringify(mol, null, 2);
   const blob = new Blob([content], { type: 'application/xml;charset=utf-8' });
   const fileName = filePath.split(/[/\\]/).pop() || `molecule.${format}`;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  return content.length;
+}
+
+export async function saveTextFile(filePath: string, content: string): Promise<number> {
+  if (isTauri) {
+    return await invoke<number>('save_text_file', { filePath, content });
+  }
+  // Browser mode fallback: export formatted file and trigger browser download
+  const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+  const fileName = filePath.split(/[/\\]/).pop() || 'document.md';
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

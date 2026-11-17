@@ -52,6 +52,20 @@ export const EmptyCanvasWatermark: React.FC = () => {
         </button>
 
         <button
+          onClick={() => {
+            const id = store.createNewDocument('markdown');
+            workbenchLayoutStore.openDocument(id);
+          }}
+          className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/70 text-slate-700 shadow-2xs transition-all cursor-pointer group"
+        >
+          <span className="flex items-center gap-2">
+            <span className="text-emerald-600 font-bold text-sm group-hover:scale-110 transition-transform">📝</span>
+            <span>{t('menu.file.new_markdown', 'New Markdown Note')}</span>
+          </span>
+          <kbd className="px-1.5 py-0.5 text-[10px] bg-slate-100 rounded text-slate-500 font-mono border border-slate-200/60">⌘⇧N</kbd>
+        </button>
+
+        <button
           onClick={() => store.openFileDialog()}
           className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 text-slate-700 shadow-2xs transition-all cursor-pointer"
         >
