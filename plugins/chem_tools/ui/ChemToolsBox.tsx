@@ -534,10 +534,10 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
             }
           }}
           title={`${btn.title}${hasFlyout ? ' (右键或角标停留展开)' : ' (双击在画布中心放置)'}`}
-          className={`w-[26px] h-[26px] relative rounded flex items-center justify-center transition-all border ${
+          className={`w-7 h-7 relative rounded-md flex items-center justify-center transition-all border cursor-pointer ${
             isToolActive
-              ? 'bg-sky-500 text-white border-sky-600 shadow-inner'
-              : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200/90 shadow-2xs'
+              ? 'bg-slate-200 text-slate-900 border-slate-300/80 shadow-xs font-medium'
+              : 'border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200/80'
           }`}
         >
           {/* Authentic ChemDraw Icon */}
@@ -546,8 +546,8 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
           {/* Subtoolbar triangle indicator with hover dwell support */}
           {hasFlyout && (
             <span
-              className={`absolute bottom-0 right-0 w-2.5 h-2.5 cursor-pointer flex items-center justify-center text-[7px] leading-none select-none hover:bg-black/10 rounded-br ${
-                isToolActive ? 'text-white' : 'text-slate-500'
+              className={`absolute bottom-0 right-0 w-2.5 h-2.5 cursor-pointer flex items-center justify-center text-[7px] leading-none select-none hover:bg-black/5 rounded-br ${
+                isToolActive ? 'text-slate-800' : 'text-slate-400'
               }`}
               onMouseEnter={e => {
                 const parentBtn = (e.currentTarget as HTMLElement).closest('button');
@@ -672,15 +672,14 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
   return (
     <DockableToolbarFrame
       toolbarId="main"
-      title="ChemDraw 主工具栏 (Main Tools)"
+      title="Tools"
+      defaultWidth={68}
       minWidth={36}
-      contentClassName="p-0.5"
+      contentClassName="p-0"
     >
-      <div className="flex flex-col items-center select-none w-fit max-w-[min(90vw,36rem)]">
-        {/* ChemDraw Standard 36 Tools with Continuous Flex-Wrapping Flow */}
-        <div className="flex flex-wrap gap-0.5 justify-center items-center w-full">
-          {CHEMDRAW_MAIN_BUTTONS.map(btn => renderChemDrawButton(btn))}
-        </div>
+      {/* ChemDraw Standard 36 Tools with Continuous Flex-Wrapping Flow strictly matching GPUI */}
+      <div className="flex flex-wrap gap-1 p-[3px] items-start content-start w-full select-none">
+        {CHEMDRAW_MAIN_BUTTONS.map(btn => renderChemDrawButton(btn))}
       </div>
     </DockableToolbarFrame>
   );

@@ -13,10 +13,10 @@ interface ToolbarOrientationContextValue {
 }
 
 const ToolbarOrientationContext = createContext<ToolbarOrientationContextValue>({
-  flowMode: 'single-row',
+  flowMode: 'multi-col',
   isSingleCol: false,
   isVertical: false,
-  dock: 'top',
+  dock: 'floating',
   columnCount: 12,
 });
 
@@ -36,14 +36,11 @@ export interface AdaptiveToolbarContainerProps {
 /**
  * AdaptiveToolbarContainer
  * 
- * Framework-level CAD toolbar container that:
+ * Free-floating CAD toolbar container aligned with ChemDraw-GPUI:
  * 1. Wraps DockableToolbarFrame.
- * 2. Uses ResizeObserver on its inner body to calculate natural button columns:
- *    - Width < 56px: 'single-col' (1-column, ultra-compact)
- *    - 56px <= Width < 96px: 'two-col' (2-columns, classic ChemDraw palette)
- *    - 96px <= Width < 220px: 'multi-col' (3-4 columns)
- *    - Width >= 220px: 'single-row' / wrap
- * 3. Works seamlessly both when docked (Left/Right/Top/Bottom) and freely floating!
+ * 2. Unlocks free-form flex-wrap continuous reflow: tools physically flow into
+ *    rows and columns strictly based on the user-resized palette dimensions.
+ * 3. 0 hard borders between tools, ultra-compact gap and padding.
  */
 export const AdaptiveToolbarContainer: React.FC<AdaptiveToolbarContainerProps> = ({
   toolbarId,
@@ -57,13 +54,9 @@ export const AdaptiveToolbarContainer: React.FC<AdaptiveToolbarContainerProps> =
 }) => {
   const toolbox = useToolboxStore();
   const toolbarConfig = toolbox.getToolbar(toolbarId);
-  const dock = toolbarConfig?.dock || 'top';
-  const isDockEdgeVertical = dock === 'left' || dock === 'right';
-
   const containerRef = useRef<HTMLDivElement>(null);
   const [currentWidth, setCurrentWidth] = useState<number>(() => {
-    if (toolbarConfig?.size?.width) return toolbarConfig.size.width;
-    return isDockEdgeVertical ? 72 : 520;
+    return toolbarConfig?.size?.width ?? defaultWidth ?? 180;
   });
 
   useEffect(() => {
@@ -84,32 +77,27 @@ export const AdaptiveToolbarContainer: React.FC<AdaptiveToolbarContainerProps> =
 
     observer.observe(elem);
     return () => observer.disconnect();
-  }, [dock, toolbarConfig?.size?.width]);
+  }, [toolbarConfig?.size?.width, defaultWidth]);
 
-  // Determine flowMode based on measured body width:
-  // single-col: ~34px - 54px (1 button per row)
-  // two-col: ~55px - 94px (2 buttons per row)
-  // multi-col: ~95px - 210px (3~5 buttons per row)
-  // single-row: >= 210px (horizontal toolbar)
-  let flowMode: ToolbarFlowMode = 'single-row';
-  let columnCount = 12;
+  let flowMode: ToolbarFlowMode = 'multi-col';
+  let columnCount = 4;
 
-  if (currentWidth < 56) {
+  if (currentWidth < 50) {
     flowMode = 'single-col';
     columnCount = 1;
-  } else if (currentWidth < 96) {
+  } else if (currentWidth < 80) {
     flowMode = 'two-col';
     columnCount = 2;
   } else if (currentWidth < 220) {
     flowMode = 'multi-col';
     columnCount = Math.max(2, Math.floor(currentWidth / 32));
   } else {
-    flowMode = isDockEdgeVertical ? 'two-col' : 'single-row';
-    columnCount = isDockEdgeVertical ? 2 : 12;
+    flowMode = 'single-row';
+    columnCount = 12;
   }
 
   const isSingleCol = flowMode === 'single-col';
-  const isVertical = isDockEdgeVertical || flowMode === 'single-col' || flowMode === 'two-col';
+  const isVertical = flowMode === 'single-col' || flowMode === 'two-col';
 
   return (
     <ToolbarOrientationContext.Provider
@@ -117,7 +105,7 @@ export const AdaptiveToolbarContainer: React.FC<AdaptiveToolbarContainerProps> =
         flowMode,
         isSingleCol,
         isVertical,
-        dock,
+        dock: 'floating',
         columnCount,
       }}
     >
@@ -125,18 +113,14 @@ export const AdaptiveToolbarContainer: React.FC<AdaptiveToolbarContainerProps> =
         toolbarId={toolbarId}
         title={title}
         defaultWidth={defaultWidth}
-        minWidth={minWidth ?? (isDockEdgeVertical ? 36 : 36)}
+        minWidth={minWidth ?? 36}
         minHeight={minHeight}
         className={className}
         contentClassName={contentClassName}
       >
         <div
           ref={containerRef}
-          className={`flex select-none transition-all ${
-            isVertical
-              ? 'flex-col items-center w-full gap-1'
-              : 'flex-row items-center flex-wrap gap-1 w-fit'
-          }`}
+          className="w-full flex flex-wrap items-start content-start gap-1 p-[3px] select-none"
         >
           {children}
         </div>
@@ -154,29 +138,15 @@ export interface ToolbarGroupProps {
 /**
  * ToolbarGroup
  * 
- * Continuous Flex-Wrap flow container that dynamically reflows from:
- * - 1-column stack when width is tight (36px);
- * - 2-columns when width allows (72px);
- * - 3~n columns when wider;
- * - Single horizontal pill row when wide!
+ * Seamless Flat Flex-Wrap container matching GPUI:
+ * No hard borders or individual background cards separating tools!
+ * Tools tile freely and continuously based on current container width.
  */
 export const ToolbarGroup: React.FC<ToolbarGroupProps> = ({ id, className = '', children }) => {
-  const { flowMode, isSingleCol } = useToolbarOrientation();
-
-  // If single-column: force flex-col 1 item per row
-  // If two-column: grid-cols-2
-  // If multi-column or single-row: flex flex-wrap
-  const layoutClass =
-    flowMode === 'single-col'
-      ? 'flex flex-col items-center w-full'
-      : flowMode === 'two-col'
-      ? 'grid grid-cols-2 justify-items-center w-full gap-0.5'
-      : 'flex flex-row flex-wrap items-center gap-0.5';
-
   return (
     <div
       data-group-id={id}
-      className={`bg-slate-50/90 border border-slate-200/80 rounded-md p-0.5 shadow-2xs shrink-0 transition-all ${layoutClass} ${className}`}
+      className={`flex flex-wrap items-center gap-1 shrink-0 ${className}`}
     >
       {children}
     </div>
@@ -191,7 +161,10 @@ export interface ToolbarButtonProps extends React.ButtonHTMLAttributes<HTMLButto
 /**
  * ToolbarButton
  * 
- * ChemDraw 28x28 tool icon button with automatic hover, active, and disabled states.
+ * ChemDraw 28x28 CAD tool icon button strictly aligned with GPUI:
+ * - Borderless in inactive state
+ * - Classic CAD Gray Box active selection style: subtle neutral gray shadow + border
+ * - 0 hard outer borders
  */
 export const ToolbarButton: React.FC<ToolbarButtonProps> = ({
   active = false,
@@ -202,20 +175,18 @@ export const ToolbarButton: React.FC<ToolbarButtonProps> = ({
   ...props
 }) => {
   const { flowMode } = useToolbarOrientation();
-
-  // When in two-col mode and fullSpanOnVertical is true, span 2 columns
   const spanClass = flowMode === 'two-col' && fullSpanOnVertical ? 'col-span-2 w-full' : '';
 
   return (
     <button
       type="button"
       disabled={disabled}
-      className={`w-7 h-7 rounded flex items-center justify-center transition-colors cursor-pointer shrink-0 ${spanClass} ${
+      className={`w-7 h-7 rounded-md border flex items-center justify-center transition-all cursor-pointer shrink-0 ${spanClass} ${
         disabled
-          ? 'text-slate-300 cursor-not-allowed'
+          ? 'border-transparent text-slate-300 cursor-not-allowed'
           : active
-          ? 'bg-sky-500 text-white shadow-inner'
-          : 'text-slate-700 hover:bg-slate-200/80 hover:text-slate-900 active:bg-slate-300/80'
+          ? 'bg-slate-200 text-slate-900 border-slate-300/80 shadow-xs font-medium'
+          : 'border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200/80'
       } ${className}`}
       {...props}
     >
@@ -231,16 +202,10 @@ export interface ToolbarSeparatorProps {
 /**
  * ToolbarSeparator
  * 
- * Automatically switches between vertical separator and horizontal line based on flow mode.
+ * Minimalist flat divider between logical tool sections.
  */
 export const ToolbarSeparator: React.FC<ToolbarSeparatorProps> = ({ className = '' }) => {
-  const { isVertical } = useToolbarOrientation();
-
-  if (isVertical) {
-    return <div className={`w-full h-px bg-slate-200 my-0.5 shrink-0 ${className}`} />;
-  }
-
-  return <span className={`w-px h-5 bg-slate-300 mx-0.5 shrink-0 ${className}`} />;
+  return <span className={`w-px h-5 bg-slate-200/90 mx-0.5 shrink-0 ${className}`} />;
 };
 
 export interface ToolbarSelectOption {
@@ -260,8 +225,7 @@ export interface ToolbarAdaptiveSelectProps {
 /**
  * ToolbarAdaptiveSelect
  * 
- * Select Dropdown that automatically collapses in 1-column mode to a compact button
- * with a popup menu, and expands to full select bar in 2-column or horizontal mode!
+ * Minimalist CAD select component matching GPUI flat theme.
  */
 export const ToolbarAdaptiveSelect: React.FC<ToolbarAdaptiveSelectProps> = ({
   options,
@@ -287,7 +251,7 @@ export const ToolbarAdaptiveSelect: React.FC<ToolbarAdaptiveSelectProps> = ({
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [isOpen]);
 
-  // 1. Single Column mode: Render as a compact 28x28 button with badge / popup
+  // Single-col mode: compact icon button with dropdown
   if (isSingleCol) {
     const currentOption = options.find(o => o.value === value);
     const displayShort = currentOption?.label?.replace(/pt|%/g, '').trim() || String(value);
@@ -298,13 +262,13 @@ export const ToolbarAdaptiveSelect: React.FC<ToolbarAdaptiveSelectProps> = ({
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           title={title}
-          className="w-7 h-7 rounded bg-white border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 flex flex-col items-center justify-center p-0.5 text-slate-700 transition-colors cursor-pointer text-[9px] font-semibold font-mono"
+          className="w-7 h-7 rounded-md border border-slate-200 hover:bg-slate-100 flex flex-col items-center justify-center p-0.5 text-slate-700 transition-colors cursor-pointer text-[9px] font-semibold font-mono"
         >
           {icon || <span className="truncate max-w-[24px] leading-tight">{displayShort}</span>}
         </button>
 
         {isOpen && (
-          <div className="absolute left-full top-0 ml-1 z-50 bg-white border border-slate-200 rounded-md shadow-xl py-1 min-w-[100px] max-h-56 overflow-y-auto">
+          <div className="absolute left-full top-0 ml-1 z-50 bg-white border border-slate-200 rounded-lg shadow-lg py-1 min-w-[100px] max-h-56 overflow-y-auto">
             {options.map(opt => (
               <button
                 key={opt.value}
@@ -313,12 +277,12 @@ export const ToolbarAdaptiveSelect: React.FC<ToolbarAdaptiveSelectProps> = ({
                   onChange(opt.value);
                   setIsOpen(false);
                 }}
-                className={`w-full text-left px-2.5 py-1 text-xs hover:bg-sky-50 transition-colors flex items-center justify-between ${
-                  opt.value === value ? 'text-sky-600 font-bold bg-sky-50/50' : 'text-slate-700'
+                className={`w-full text-left px-2.5 py-1 text-xs hover:bg-slate-100 transition-colors flex items-center justify-between ${
+                  opt.value === value ? 'text-slate-900 font-bold bg-slate-100' : 'text-slate-700'
                 }`}
               >
                 <span>{opt.label}</span>
-                {opt.value === value && <span className="text-[10px] text-sky-500">✓</span>}
+                {opt.value === value && <span className="text-[10px] text-slate-600">✓</span>}
               </button>
             ))}
           </div>
@@ -327,7 +291,6 @@ export const ToolbarAdaptiveSelect: React.FC<ToolbarAdaptiveSelectProps> = ({
     );
   }
 
-  // 2. Normal mode: Regular select element, spanning 2 columns when in two-col mode
   const spanClass = flowMode === 'two-col' ? 'col-span-2 w-full max-w-[62px] text-center truncate' : 'max-w-[120px] truncate';
 
   return (
@@ -335,7 +298,7 @@ export const ToolbarAdaptiveSelect: React.FC<ToolbarAdaptiveSelectProps> = ({
       value={value}
       onChange={e => onChange(e.target.value)}
       title={title}
-      className={`h-6 text-[10px] bg-white border border-slate-200 rounded px-1 text-slate-700 hover:border-sky-500 focus:outline-hidden cursor-pointer ${spanClass} ${className}`}
+      className={`h-6 text-[10px] bg-slate-50 border border-slate-200 rounded-md px-1 text-slate-700 hover:border-slate-300 focus:outline-hidden cursor-pointer ${spanClass} ${className}`}
     >
       {options.map(opt => (
         <option key={opt.value} value={opt.value}>

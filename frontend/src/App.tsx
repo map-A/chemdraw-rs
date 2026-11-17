@@ -7,6 +7,7 @@ import { SideBarBox } from './components/layout/SideBarBox';
 import { SecondarySideBar } from './components/layout/SecondarySideBar';
 import { WorkbenchHost } from './components/layout/WorkbenchHost';
 import { StatusBar } from './components/layout/StatusBar';
+import { ToolbarHost } from './components/toolbars/ToolbarHost';
 import { SettingsModal } from './components/modals/SettingsModal';
 import { HelpCenterModal } from './components/modals/HelpCenterModal';
 import { AboutModal } from './components/modals/AboutModal';
@@ -203,6 +204,11 @@ export function App() {
             {showVerticalActivityBarRight && <ActivityBar layoutMode="vertical" />}
           </>
         )}
+      </div>
+
+      {/* Floating CAD Toolbar Overlay (Window Root Layer, strictly matching GPUI PART 5) */}
+      <div className="fixed inset-0 pointer-events-none z-30 overflow-hidden">
+        <ToolbarHost dock="floating" />
       </div>
 
       {/* Bottom Status Bar */}

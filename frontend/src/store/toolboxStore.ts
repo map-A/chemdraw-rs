@@ -52,32 +52,32 @@ class ToolboxManager {
 
   // Core CAD host toolbars (plugin toolbars are discovered dynamically via featureRegistry)
   public toolbars: Record<string, DockableToolbarConfig> = {
-    main: { id: 'main', title: 'Tools', category: 'main', visible: true, dock: 'floating', pos: { x: 70, y: 70 }, size: { width: 68 } },
-    quick: { id: 'quick', title: 'Quick CAD Bar', category: 'main', visible: true, dock: 'top', pos: { x: 140, y: 16 } },
+    main: { id: 'main', title: 'Tools', category: 'main', visible: true, dock: 'floating', pos: { x: 310, y: 80 }, size: { width: 68 } },
+    quick: { id: 'quick', title: 'Quick CAD Bar', category: 'main', visible: true, dock: 'floating', pos: { x: 420, y: 48 } },
     periodic_table_window: {
       id: 'periodic_table_window',
       title: '常用元素 (Elements)',
       category: 'standard',
       visible: false,
-      dock: 'right',
-      pos: { x: 200, y: 150 },
+      dock: 'floating',
+      pos: { x: 500, y: 150 },
     },
   };
 
-  public quickToolbarDock: DockPosition = 'top';
-  public quickToolbarPos = { x: 140, y: 16 };
+  public quickToolbarDock: DockPosition = 'floating';
+  public quickToolbarPos = { x: 420, y: 48 };
   public quickToolbarVisible = true;
 
   public chemToolsDock: DockPosition = 'floating';
-  public chemToolsPos = { x: 70, y: 70 };
+  public chemToolsPos = { x: 310, y: 80 };
   public chemToolsVisible = true;
 
   public dockOrder: Record<DockPosition, string[]> = {
-    top: ['quick'],
+    top: [],
     bottom: [],
     left: [],
-    right: ['periodic_table_window'],
-    floating: ['main'],
+    right: [],
+    floating: ['main', 'quick'],
   };
 
   public activityBarLocation: ActivityBarLocation = 'left';
@@ -192,8 +192,8 @@ class ToolboxManager {
 
 
       if (this.toolbars['main']) {
-        this.toolbars['main'].dock = this.chemToolsDock;
-        this.toolbars['main'].pos = this.chemToolsPos;
+        this.toolbars['main'].dock = 'floating';
+        this.toolbars['main'].pos = this.chemToolsPos || { x: 310, y: 80 };
         this.toolbars['main'].visible = this.chemToolsVisible;
         if (!this.toolbars['main'].size?.width) {
           this.toolbars['main'].size = { ...this.toolbars['main'].size, width: 68 };
@@ -204,11 +204,19 @@ class ToolboxManager {
       }
 
       if (this.toolbars['quick']) {
-        this.toolbars['quick'].dock = this.quickToolbarDock;
-        this.toolbars['quick'].pos = this.quickToolbarPos;
+        this.toolbars['quick'].dock = 'floating';
+        this.toolbars['quick'].pos = this.quickToolbarPos || { x: 420, y: 48 };
         this.toolbars['quick'].visible = this.quickToolbarVisible;
         if (this.toolbars['quick'].size?.height && this.toolbars['quick'].size.height > 200) {
           delete this.toolbars['quick'].size.height;
+        }
+      }
+
+      // Ensure all toolbars default to floating (no canvas edge dock)
+      for (const id in this.toolbars) {
+        this.toolbars[id].dock = 'floating';
+        if (!this.dockOrder['floating'].includes(id)) {
+          this.dockOrder['floating'].push(id);
         }
       }
 
