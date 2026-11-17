@@ -8,7 +8,3 @@ export * from './identity';
 export * from './model';
 export * from './session';
 export * from './serialization';
-
-// Facade re-exporting core transaction & documentStore
-export * from '../core/transaction';
-export { documentStore, useDocumentStore, DocumentManager } from '../store/documentStore';

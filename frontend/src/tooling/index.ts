@@ -5,5 +5,3 @@
 
 export * from './fsm';
 export * from './snapping';
-export * from './toolDispatcher';
-export * from '../canvas/tools';

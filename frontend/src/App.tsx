@@ -1,27 +1,25 @@
 import { t } from './i18n';
 import { featureRegistry } from './plugin/featureRegistry';
 import { useEffect } from 'react';
-import {
-  TitleBar,
-  ActivityBar,
-  SideBarBox,
-  SecondarySideBar,
-  WorkbenchHost,
-  StatusBar,
-  SettingsModal,
-  HelpCenterModal,
-  AboutModal,
-  ShortcutsModal,
-  PluginManagerModal,
-  RotateModal,
-  ScaleModal,
-  FixedParametersModal,
-} from './app/index';
+import { TitleBar } from './components/layout/TitleBar';
+import { ActivityBar } from './components/layout/ActivityBar';
+import { SideBarBox } from './components/layout/SideBarBox';
+import { SecondarySideBar } from './components/layout/SecondarySideBar';
+import { WorkbenchHost } from './components/layout/WorkbenchHost';
+import { StatusBar } from './components/layout/StatusBar';
+import { SettingsModal } from './components/modals/SettingsModal';
+import { HelpCenterModal } from './components/modals/HelpCenterModal';
+import { AboutModal } from './components/modals/AboutModal';
+import { ShortcutsModal } from './components/modals/ShortcutsModal';
+import { PluginManagerModal } from './components/modals/PluginManagerModal';
+import { RotateModal } from './components/modals/RotateModal';
+import { ScaleModal } from './components/modals/ScaleModal';
+import { FixedParametersModal } from './components/modals/FixedParametersModal';
 import { NotificationToaster } from './components/notifications/NotificationToaster';
 import { NotificationCenter } from './components/notifications/NotificationCenter';
 import { useNativeMenuBridge } from './plugin/nativeMenuBridge';
 import { useToolboxStore, type ActivityTab } from './store/toolboxStore';
-import { documentStore } from './document/index';
+import { documentStore } from './store';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 export function App() {

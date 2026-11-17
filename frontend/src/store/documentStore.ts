@@ -2462,6 +2462,8 @@ export class DocumentManager {
     const meta = getChemicalSampleById(sampleId);
     if (meta) {
       const candidates = [
+        `/Users/mm/Documents/chemdraw-rs/assets/samples/${meta.fileName}`,
+        `assets/samples/${meta.fileName}`,
         `samples/${meta.fileName}`,
         `./samples/${meta.fileName}`,
         `/Applications/ChemDraw.app/Contents/Resources/SpecialPurpose/Samples/${meta.fileName}`,

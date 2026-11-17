@@ -8,4 +8,3 @@ export * from './bsp_tree';
 export * from './sash';
 export * from './drag_drop';
 export * from './persistence';
-export { DockingHost } from './DockingHost';
