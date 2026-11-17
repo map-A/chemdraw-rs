@@ -726,6 +726,10 @@ class MenuRegistry {
       window.dispatchEvent(new CustomEvent('chemdraw-toggle-splitter'));
       return true;
     }
+    if (commandId === 'reset_layout' || commandId === 'view.reset_layout') {
+      window.dispatchEvent(new CustomEvent('chemdraw-reset-layout'));
+      return true;
+    }
 
     // 3. Fallback to Wasm Sandbox microkernel
     try {

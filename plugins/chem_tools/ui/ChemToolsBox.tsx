@@ -684,7 +684,7 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: `repeat(${currentCols}, 28px)`,
+          gridTemplateColumns: `repeat(var(--toolbar-cols, ${currentCols}), 28px)`,
           gap: '4px',
           padding: '3px',
         }}

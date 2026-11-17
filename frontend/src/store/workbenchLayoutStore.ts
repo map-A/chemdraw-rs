@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { syncMenuChecked } from '../api';
-import { toolboxStore } from './toolboxStore';
+import { toolboxStore, type LayoutPreset } from './toolboxStore';
 
 export type DockSlot = 'primary_sidebar' | 'central_area' | 'secondary_sidebar' | 'bottom_panel';
 export type SplitDirection = 'horizontal' | 'vertical';
@@ -347,6 +347,9 @@ class WorkbenchLayoutManager {
 
   constructor() {
     this.loadState();
+    toolboxStore.registerLayoutPresetHandler((preset) => {
+      this.applyLayoutPreset(preset);
+    });
   }
 
   public allocateId(): number {
@@ -809,7 +812,124 @@ class WorkbenchLayoutManager {
     };
   }
 
+  public applyLayoutPreset(preset: LayoutPreset) {
+    toolboxStore.layoutPreset = preset;
+    try {
+      localStorage.setItem('chemdraw_layout_preset', preset);
+    } catch {
+      // ignore
+    }
+
+    switch (preset) {
+      case 'default':
+        if (!collectAllViews(this.slots.primary_sidebar.root).length) {
+          this.moveView('explorer', 'primary_sidebar');
+          this.moveView('search', 'primary_sidebar');
+        }
+        this.slots.primary_sidebar.open = true;
+        this.slots.secondary_sidebar.open = false;
+        this.slots.bottom_panel.open = false;
+
+        toolboxStore.sidebarVisible = true;
+        toolboxStore.secondarySidebarVisible = false;
+        toolboxStore.bottomPanelVisible = false;
+        toolboxStore.activityBarVisible = true;
+        toolboxStore.statusBarVisible = true;
+        toolboxStore.setQuickToolbarVisible(true);
+        toolboxStore.setQuickToolbarDock('top');
+        toolboxStore.setChemToolsVisible(true);
+        toolboxStore.setChemToolsDock('floating');
+
+        syncMenuChecked('toggle_sidebar', true);
+        syncMenuChecked('toggle_bottom_panel', false);
+        syncMenuChecked('toggle_inspector', false);
+        syncMenuChecked('toggle_status_bar', true);
+        break;
+
+      case 'drawing':
+        this.slots.primary_sidebar.open = false;
+        this.slots.secondary_sidebar.open = false;
+        this.slots.bottom_panel.open = false;
+
+        toolboxStore.sidebarVisible = false;
+        toolboxStore.secondarySidebarVisible = false;
+        toolboxStore.bottomPanelVisible = false;
+        toolboxStore.activityBarVisible = true;
+        toolboxStore.statusBarVisible = true;
+        toolboxStore.setQuickToolbarVisible(true);
+        toolboxStore.setQuickToolbarDock('top');
+        toolboxStore.setChemToolsVisible(true);
+        toolboxStore.setChemToolsDock('floating');
+
+        syncMenuChecked('toggle_sidebar', false);
+        syncMenuChecked('toggle_bottom_panel', false);
+        syncMenuChecked('toggle_inspector', false);
+        syncMenuChecked('toggle_status_bar', true);
+        break;
+
+      case 'analysis':
+        if (!collectAllViews(this.slots.primary_sidebar.root).length) {
+          this.moveView('explorer', 'primary_sidebar');
+        }
+        if (!collectAllViews(this.slots.secondary_sidebar.root).includes('inspector')) {
+          this.moveView('inspector', 'secondary_sidebar');
+        }
+        if (!collectAllViews(this.slots.bottom_panel.root).length) {
+          this.moveView('terminal', 'bottom_panel');
+        }
+        this.slots.primary_sidebar.open = true;
+        this.slots.secondary_sidebar.open = true;
+        this.slots.bottom_panel.open = true;
+
+        this.setActiveTab('secondary_sidebar', 'inspector');
+        const bottomViews = collectAllViews(this.slots.bottom_panel.root);
+        if (bottomViews.length > 0) {
+          this.setActiveTab('bottom_panel', bottomViews[0]);
+        }
+
+        toolboxStore.sidebarVisible = true;
+        toolboxStore.secondarySidebarVisible = true;
+        toolboxStore.bottomPanelVisible = true;
+        toolboxStore.activityBarVisible = true;
+        toolboxStore.statusBarVisible = true;
+        toolboxStore.setQuickToolbarVisible(true);
+        toolboxStore.setChemToolsVisible(true);
+
+        syncMenuChecked('toggle_sidebar', true);
+        syncMenuChecked('toggle_bottom_panel', true);
+        syncMenuChecked('toggle_inspector', true);
+        syncMenuChecked('toggle_status_bar', true);
+        break;
+
+      case 'zen':
+        this.slots.primary_sidebar.open = false;
+        this.slots.secondary_sidebar.open = false;
+        this.slots.bottom_panel.open = false;
+
+        toolboxStore.sidebarVisible = false;
+        toolboxStore.secondarySidebarVisible = false;
+        toolboxStore.bottomPanelVisible = false;
+        toolboxStore.activityBarVisible = false;
+        toolboxStore.statusBarVisible = false;
+        toolboxStore.setQuickToolbarVisible(false);
+        toolboxStore.setChemToolsVisible(false);
+
+        syncMenuChecked('toggle_sidebar', false);
+        syncMenuChecked('toggle_bottom_panel', false);
+        syncMenuChecked('toggle_inspector', false);
+        syncMenuChecked('toggle_status_bar', false);
+        break;
+    }
+
+    this.saveState();
+    toolboxStore.saveToolbarsState();
+    toolboxStore.notify();
+    this.notify();
+  }
+
   public resetLayout() {
+    const existingDocTabs = collectAllViews(this.slots.central_area.root).filter(v => v.startsWith('doc_'));
+
     this.slots = {
       primary_sidebar: {
         root: {
@@ -823,7 +943,12 @@ class WorkbenchLayoutManager {
       central_area: {
         root: {
           type: 'leaf',
-          pane: { id: 2, tabs: [], activeTabIdx: 0, tabScrollOffset: 0 },
+          pane: {
+            id: 2,
+            tabs: existingDocTabs,
+            activeTabIdx: Math.max(0, existingDocTabs.length - 1),
+            tabScrollOffset: 0,
+          },
         },
         open: true,
         size: 600,
@@ -848,14 +973,14 @@ class WorkbenchLayoutManager {
         minSize: 100,
       },
     };
+    this.nextId = 100;
 
-    toolboxStore.sidebarVisible = true;
-    toolboxStore.sidebarWidth = 260;
-    toolboxStore.bottomPanelVisible = false;
-    toolboxStore.bottomPanelHeight = 220;
-    toolboxStore.secondarySidebarVisible = false;
-    toolboxStore.secondarySidebarWidth = 280;
-    toolboxStore.notify();
+    toolboxStore.resetToDefaults();
+
+    syncMenuChecked('toggle_sidebar', true);
+    syncMenuChecked('toggle_bottom_panel', false);
+    syncMenuChecked('toggle_inspector', false);
+    syncMenuChecked('toggle_status_bar', true);
 
     this.saveState();
     this.notify();

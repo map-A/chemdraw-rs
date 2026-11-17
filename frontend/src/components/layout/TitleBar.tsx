@@ -277,7 +277,7 @@ export const TitleBar: React.FC = () => {
                     <button
                       key={preset.id}
                       onClick={() => {
-                        toolbox.applyLayoutPreset(preset.id);
+                        workbenchLayoutStore.applyLayoutPreset(preset.id);
                         setLayoutMenuOpen(false);
                       }}
                       className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left transition-colors"
@@ -387,7 +387,7 @@ export const TitleBar: React.FC = () => {
                 {/* Reset Layout */}
                 <button
                   onClick={() => {
-                    toolbox.applyLayoutPreset('default');
+                    workbenchLayoutStore.resetLayout();
                     setLayoutMenuOpen(false);
                   }}
                   className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left text-slate-600"

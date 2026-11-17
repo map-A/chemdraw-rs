@@ -325,6 +325,9 @@ class ToolboxManager {
         }
       }
 
+      const lp = localStorage.getItem('chemdraw_layout_preset') as LayoutPreset;
+      if (lp) this.layoutPreset = lp;
+
       const aVis = localStorage.getItem('chemdraw_activity_visible');
       if (aVis !== null) this.activityBarVisible = aVis === 'true';
 
@@ -683,7 +686,7 @@ class ToolboxManager {
     this.notify();
   }
 
-  private saveToolbarsState() {
+  public saveToolbarsState() {
     try {
       localStorage.setItem('chemdraw_toolbars', JSON.stringify(this.toolbars));
       localStorage.setItem('chemdraw_dock_order', JSON.stringify(this.dockOrder));
@@ -831,62 +834,25 @@ class ToolboxManager {
     this.notify();
   }
 
+  private layoutPresetHandler?: (preset: LayoutPreset) => void;
+
+  public registerLayoutPresetHandler(handler: (preset: LayoutPreset) => void) {
+    this.layoutPresetHandler = handler;
+  }
+
   public applyLayoutPreset(preset: LayoutPreset) {
     this.layoutPreset = preset;
-    switch (preset) {
-      case 'default':
-        this.setSidebarVisible(true);
-        this.setSecondarySidebarVisible(false);
-        this.setActivityBarVisible(true);
-        this.setStatusBarVisible(true);
-        this.setQuickToolbarVisible(true);
-        this.setChemToolsVisible(true);
-        this.setQuickToolbarDock('top');
-        this.setChemToolsDock('floating');
-        syncMenuChecked('toggle_sidebar', true);
-        syncMenuChecked('toggle_inspector', false);
-        syncMenuChecked('toggle_panel', false);
-        window.dispatchEvent(new CustomEvent('chemdraw-close-panel', { detail: 'all-bottom' }));
-        break;
-      case 'drawing':
-        this.setSidebarVisible(false);
-        this.setSecondarySidebarVisible(false);
-        this.setActivityBarVisible(true);
-        this.setStatusBarVisible(true);
-        this.setQuickToolbarVisible(true);
-        this.setChemToolsVisible(true);
-        this.setQuickToolbarDock('top');
-        this.setChemToolsDock('floating');
-        syncMenuChecked('toggle_sidebar', false);
-        syncMenuChecked('toggle_inspector', false);
-        syncMenuChecked('toggle_panel', false);
-        window.dispatchEvent(new CustomEvent('chemdraw-close-panel', { detail: 'all-bottom' }));
-        break;
-      case 'analysis':
-        this.setSidebarVisible(true);
-        this.setSecondarySidebarVisible(true);
-        this.setActivityBarVisible(true);
-        this.setStatusBarVisible(true);
-        this.setQuickToolbarVisible(true);
-        this.setChemToolsVisible(true);
-        syncMenuChecked('toggle_sidebar', true);
-        syncMenuChecked('toggle_inspector', true);
-        syncMenuChecked('toggle_panel', true);
-        window.dispatchEvent(new CustomEvent('chemdraw-focus-panel', { detail: 'nmr' }));
-        window.dispatchEvent(new CustomEvent('chemdraw-focus-panel', { detail: 'inspector' }));
-        break;
-      case 'zen':
-        this.setSidebarVisible(false);
-        this.setSecondarySidebarVisible(false);
-        this.setActivityBarVisible(false);
-        this.setStatusBarVisible(false);
-        this.setQuickToolbarVisible(false);
-        this.setChemToolsVisible(false);
-        syncMenuChecked('toggle_sidebar', false);
-        syncMenuChecked('toggle_inspector', false);
-        syncMenuChecked('toggle_panel', false);
-        window.dispatchEvent(new CustomEvent('chemdraw-close-panel', { detail: 'all-bottom' }));
-        break;
+    try {
+      localStorage.setItem('chemdraw_layout_preset', preset);
+    } catch {
+      // ignore
+    }
+    if (this.layoutPresetHandler) {
+      this.layoutPresetHandler(preset);
+      return;
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('chemdraw-apply-preset', { detail: preset }));
     }
     this.notify();
   }
@@ -990,12 +956,20 @@ class ToolboxManager {
     this.activityBarTabs = {
       explorer: true,
       search: true,
+      terminal: true,
+      problems: true,
+      output: true,
+      inspector: true,
     };
     for (const t of installedTabs) {
       this.activityBarTabs[t] = true;
     }
 
-    const order: ActivityTab[] = ['explorer', 'search', ...installedTabs.filter(t => t !== 'explorer' && t !== 'search')];
+    const standardTabs: ActivityTab[] = ['explorer', 'search', 'terminal', 'problems', 'output', 'inspector'];
+    const order: ActivityTab[] = [
+      ...standardTabs,
+      ...installedTabs.filter(t => !standardTabs.includes(t as ActivityTab)),
+    ];
     this.activityBarTabOrder = order;
 
     localStorage.setItem('chemdraw_activity_bar_loc', 'left');
@@ -1016,6 +990,59 @@ class ToolboxManager {
 
   public toggleStatusBar() {
     this.setStatusBarVisible(!this.statusBarVisible);
+  }
+
+  public resetToDefaults() {
+    this.layoutPreset = 'default';
+    this.setActivityBarVisible(true);
+    this.resetActivityBar();
+    this.setStatusBarVisible(true);
+
+    for (const id in this.toolbars) {
+      const tb = this.toolbars[id];
+      if (id === 'main') {
+        tb.visible = true;
+        tb.dock = 'floating';
+        tb.hasCustomPos = false;
+        delete tb.size;
+        tb.pos = this.findBestEmptyPosition('main', 132, 160);
+      } else if (id === 'quick') {
+        tb.visible = true;
+        tb.dock = 'top';
+        tb.hasCustomPos = false;
+        delete tb.size;
+        tb.pos = { x: 420, y: 48 };
+      } else {
+        tb.visible = false;
+        tb.hasCustomPos = false;
+        delete tb.size;
+      }
+    }
+    this.chemToolsVisible = true;
+    this.quickToolbarVisible = true;
+    this.chemToolsDock = 'floating';
+    this.quickToolbarDock = 'top';
+
+    this.sidebarVisible = true;
+    this.sidebarWidth = 260;
+    this.secondarySidebarVisible = false;
+    this.secondarySidebarWidth = 280;
+    this.bottomPanelVisible = false;
+    this.bottomPanelHeight = 220;
+
+    try {
+      localStorage.setItem('chemdraw_layout_preset', 'default');
+      localStorage.setItem('chemdraw_sidebar_visible', 'true');
+      localStorage.setItem('chemdraw_sidebar_width', '260');
+      localStorage.setItem('chemdraw_sec_sidebar_visible', 'false');
+      localStorage.setItem('chemdraw_sec_sidebar_width', '280');
+      localStorage.setItem('chemdraw_bottom_panel_visible', 'false');
+      localStorage.setItem('chemdraw_bottom_panel_height', '220');
+      this.saveToolbarsState();
+    } catch {
+      // ignore
+    }
+    this.notify();
   }
 
   public resetAppearance() {

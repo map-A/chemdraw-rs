@@ -171,6 +171,33 @@ describe('workbenchLayoutStore GPUI BSP Tree Engine Tests', () => {
       expect(workbenchLayoutStore.slotViews.bottom_panel).toEqual(['terminal', 'problems', 'output']);
       expect(workbenchLayoutStore.slotViews.secondary_sidebar).toEqual(['inspector']);
       expect(workbenchLayoutStore.primarySidebarVisible).toBe(true);
+      expect(workbenchLayoutStore.secondarySidebarVisible).toBe(false);
+      expect(workbenchLayoutStore.bottomPanelVisible).toBe(false);
+    });
+
+    it('switches between preset layouts correctly', () => {
+      // 1. Drawing priority: sidebars & bottom panel collapsed
+      workbenchLayoutStore.applyLayoutPreset('drawing');
+      expect(workbenchLayoutStore.primarySidebarVisible).toBe(false);
+      expect(workbenchLayoutStore.secondarySidebarVisible).toBe(false);
+      expect(workbenchLayoutStore.bottomPanelVisible).toBe(false);
+
+      // 2. Analysis preset: primary sidebar, secondary sidebar (inspector), and bottom panel open
+      workbenchLayoutStore.applyLayoutPreset('analysis');
+      expect(workbenchLayoutStore.primarySidebarVisible).toBe(true);
+      expect(workbenchLayoutStore.secondarySidebarVisible).toBe(true);
+      expect(workbenchLayoutStore.bottomPanelVisible).toBe(true);
+
+      // 3. Zen mode: all sidebars, bottom panel, and bars hidden
+      workbenchLayoutStore.applyLayoutPreset('zen');
+      expect(workbenchLayoutStore.primarySidebarVisible).toBe(false);
+      expect(workbenchLayoutStore.secondarySidebarVisible).toBe(false);
+      expect(workbenchLayoutStore.bottomPanelVisible).toBe(false);
+
+      // 4. Default workbench: primary sidebar open, others closed
+      workbenchLayoutStore.applyLayoutPreset('default');
+      expect(workbenchLayoutStore.primarySidebarVisible).toBe(true);
+      expect(workbenchLayoutStore.secondarySidebarVisible).toBe(false);
       expect(workbenchLayoutStore.bottomPanelVisible).toBe(false);
     });
   });

@@ -20,7 +20,7 @@ import { NotificationToaster } from './components/notifications/NotificationToas
 import { NotificationCenter } from './components/notifications/NotificationCenter';
 import { ViewDropOverlay } from './components/layout/ViewDropOverlay';
 import { useNativeMenuBridge } from './plugin/nativeMenuBridge';
-import { useToolboxStore } from './store/toolboxStore';
+import { useToolboxStore, type LayoutPreset } from './store/toolboxStore';
 import { workbenchLayoutStore } from './store/workbenchLayoutStore';
 import { documentStore } from './store';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -118,8 +118,23 @@ export function App() {
       const customEvent = e as CustomEvent<string>;
       workbenchLayoutStore.focusView(customEvent.detail);
     };
+    const handleReset = () => {
+      workbenchLayoutStore.resetLayout();
+    };
+    const handlePreset = (e: Event) => {
+      const customEvent = e as CustomEvent<LayoutPreset>;
+      if (customEvent.detail) {
+        workbenchLayoutStore.applyLayoutPreset(customEvent.detail);
+      }
+    };
     window.addEventListener('chemdraw-focus-panel', handleFocus);
-    return () => window.removeEventListener('chemdraw-focus-panel', handleFocus);
+    window.addEventListener('chemdraw-reset-layout', handleReset);
+    window.addEventListener('chemdraw-apply-preset', handlePreset);
+    return () => {
+      window.removeEventListener('chemdraw-focus-panel', handleFocus);
+      window.removeEventListener('chemdraw-reset-layout', handleReset);
+      window.removeEventListener('chemdraw-apply-preset', handlePreset);
+    };
   }, []);
 
   // Global Ctrl+B / Cmd+B (Primary Side Bar), Alt+Cmd+B (Secondary Side Bar), and Cmd+J (Bottom Panel)
