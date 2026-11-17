@@ -72,8 +72,8 @@ export const ObjectToolbar: React.FC = () => {
   };
 
   return (
-    <DockableToolbarFrame toolbarId="object" title={t('object.title', 'Object Layout')} defaultWidth={220} minWidth={190}>
-      <div className="flex flex-col gap-2.5 w-full min-w-[190px] text-xs select-none">
+    <DockableToolbarFrame toolbarId="object" title={t('object.title', 'Object Layout')} defaultWidth={220} minWidth={36}>
+      <div className="flex flex-col gap-2.5 w-full text-xs select-none">
         {/* Selection Status Banner */}
         <div className="flex items-center justify-between text-[10px] text-slate-500 bg-slate-50 px-2 py-1 rounded border border-slate-200">
           <span>{t('object.selection', 'Selection:')}</span>

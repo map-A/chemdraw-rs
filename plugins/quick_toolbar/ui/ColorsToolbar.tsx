@@ -62,8 +62,8 @@ export const ColorsToolbar: React.FC = () => {
   };
 
   return (
-    <DockableToolbarFrame toolbarId="colors" title="标准化学色彩 (Colors)" defaultWidth={208} minWidth={180}>
-      <div className="flex flex-col gap-2 w-full min-w-[180px] select-none text-xs">
+    <DockableToolbarFrame toolbarId="colors" title="标准化学色彩 (Colors)" defaultWidth={208} minWidth={36}>
+      <div className="flex flex-col gap-2 w-full select-none text-xs">
         {/* 1. Target mode: Foreground vs Fill */}
         <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded border border-slate-200">
           <button

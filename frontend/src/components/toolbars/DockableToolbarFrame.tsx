@@ -27,6 +27,7 @@ export interface DockableToolbarFrameProps {
   defaultWidth?: number;
   minWidth?: number;
   minHeight?: number;
+  totalTools?: number;
 }
 
 export const TOOLBAR_MIN_WIDTHS: Record<string, number> = {
@@ -34,15 +35,30 @@ export const TOOLBAR_MIN_WIDTHS: Record<string, number> = {
   quick: 36,
   general: 36,
   style: 36,
+  colors: 36,
+  arrows: 36,
+  brackets: 36,
+  chains: 36,
+  chemical_symbols: 36,
+  curves: 36,
+  dotted_bonds: 36,
+  drawing_elements: 36,
+  fragments: 36,
+  multiple_bonds: 36,
+  pen_tools: 36,
+  ring_fill: 36,
+  query_tools: 36,
+  structure: 36,
+  text: 36,
+  polymorph_monomers: 36,
   helm: 190,
   biodraw: 180,
   biomacromolecules: 180,
   chromatography: 210,
   orbitals: 170,
-  query_tools: 190,
   accessories: 180,
-  templates_plugin: 220,
-  markush_query: 220,
+  templates_plugin: 200,
+  markush_query: 200,
   analysis_window: 240,
   properties_window: 230,
   info_window: 200,
@@ -50,24 +66,49 @@ export const TOOLBAR_MIN_WIDTHS: Record<string, number> = {
   character_map_window: 160,
   chem3d_window: 230,
   stoichiometry_window: 260,
-  text: 36,
-  object: 210,
-  colors: 200,
-  curves: 200,
-  arrows: 140,
-  fragments: 160,
-  polymorph_monomers: 160,
+  object: 200,
+};
+
+export const TOOLBAR_ITEM_COUNTS: Record<string, number> = {
+  main: 36,
+  quick: 16,
+  general: 16,
+  style: 12,
+  colors: 18,
+  text: 10,
+  structure: 3,
+  query_tools: 13,
+  arrows: 6,
+  brackets: 3,
+  chains: 5,
+  chemical_symbols: 6,
+  curves: 4,
+  dotted_bonds: 5,
+  drawing_elements: 5,
+  fragments: 8,
+  multiple_bonds: 5,
+  pen_tools: 2,
+  ring_fill: 5,
+  biodraw: 14,
+  accessories: 12,
+  chromatography: 10,
+  orbitals: 6,
+  templates_plugin: 16,
+  markush_query: 10,
+  biomacromolecules: 12,
+  helm: 12,
+  polymorph_monomers: 20,
 };
 
 /**
  * Free Floating CAD Toolbar Frame strictly aligned with ChemDraw-GPUI:
  * - Pure free-floating palette with zero canvas-edge dock shelf clutter
  * - 24px Grip Header with natural default arrow cursor
- * - Responsive 1D border resize handles:
- *   1. Right border (col-resize): horizontally resizes cols, height dynamically adapts to snugly fit all 36 tools
- *   2. Bottom border (row-resize): vertically resizes rows, width dynamically adapts to snugly fit all 36 tools
+ * - Responsive 1D border resize handles matching Chem Tools:
+ *   1. Right border (col-resize): horizontally resizes cols, height dynamically adapts to snugly fit all tools
+ *   2. Bottom border (row-resize): vertically resizes rows, width dynamically adapts to snugly fit all tools
  *   3. ZERO diagonal corner handle (no meaningless nwse-resize drag)
- *   4. Zero tools hidden: strictly bounded by viewport so all 36 tools remain 100% visible
+ *   4. Zero tools hidden: strictly bounded by viewport so 100% of tools remain visible
  */
 export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
   toolbarId,
@@ -78,6 +119,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
   defaultWidth,
   minWidth,
   minHeight,
+  totalTools,
 }) => {
   const toolbox = useToolboxStore();
   const dragSession = useToolbarDrag();
@@ -103,6 +145,16 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
 
   const effectiveMinWidth = minWidth ?? TOOLBAR_MIN_WIDTHS[toolbarId] ?? 36;
   const effectiveMinHeight = minHeight ?? 32;
+
+  const getToolCount = (elem: HTMLElement | null): number => {
+    if (totalTools) return totalTools;
+    if (isMainChemToolbar) return 36;
+    if (elem) {
+      const btns = elem.querySelectorAll('button:not([data-header-btn]), [data-tool-item]').length;
+      if (btns > 0) return btns;
+    }
+    return TOOLBAR_ITEM_COUNTS[toolbarId] ?? 16;
+  };
 
   // Header Drag Start
   const handleDragStart = (e: React.MouseEvent) => {
@@ -151,6 +203,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
 
     let lastW = startW;
     let lastH = startH;
+    const toolCount = getToolCount(frameElem);
 
     const handleMouseMove = (ev: MouseEvent) => {
       const dx = ev.clientX - startX;
@@ -159,37 +212,26 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
       const maxAvailW = Math.max(36, window.innerWidth - startRect.left - 12);
       const maxAvailH = Math.max(56, window.innerHeight - startRect.top - 12);
 
-      if (isMainChemToolbar) {
-        // Continuous Area-based geometry reflow for 36 ChemDraw tools:
-        // Area condition: cols * rows >= 36.
-        // Horizontal drag: smoothly sets any column count C (1..36) and dynamically
-        // snugs height R = ceil(36 / C) (e.g. C=35 -> R=2, C=6 -> R=6).
-        // Vertical drag: sets row count R (1..36) and snugs width C = ceil(36 / R).
-        // Strictly bounded by viewport so 100% of tools remain visible (0 tools hidden).
-        if (direction === 'col') {
-          const targetW = startW + dx;
-          const dim = getAreaSnugDimensionsFromWidth(targetW, maxAvailW, maxAvailH, 36);
-          lastW = dim.width;
-          lastH = dim.height;
-        } else {
-          const targetH = startH + dy;
-          const dim = getAreaSnugDimensionsFromHeight(targetH, maxAvailW, maxAvailH, 36);
-          lastW = dim.width;
-          lastH = dim.height;
-        }
-
-        frameElem.style.width = `${lastW}px`;
-        frameElem.style.height = `${lastH}px`;
+      // Continuous Area-based geometry reflow for ALL toolbars:
+      // Area condition: cols * rows >= toolCount.
+      // Horizontal drag: smoothly sets any column count C (1..toolCount) and dynamically
+      // snugs height R = ceil(toolCount / C) (e.g. C=35 -> R=2, C=6 -> R=6).
+      // Vertical drag: sets row count R (1..toolCount) and snugs width C = ceil(toolCount / R).
+      // Strictly bounded by viewport so 100% of tools remain visible (0 tools hidden).
+      if (direction === 'col') {
+        const targetW = startW + dx;
+        const dim = getAreaSnugDimensionsFromWidth(targetW, maxAvailW, maxAvailH, toolCount);
+        lastW = dim.width;
+        lastH = dim.height;
       } else {
-        // Generic toolbars: simple col or row resize with viewport boundaries
-        if (direction === 'col') {
-          lastW = Math.max(effectiveMinWidth, Math.min(maxAvailW, startW + dx));
-          frameElem.style.width = `${lastW}px`;
-        } else {
-          lastH = Math.max(effectiveMinHeight, Math.min(maxAvailH, startH + dy));
-          frameElem.style.height = `${lastH}px`;
-        }
+        const targetH = startH + dy;
+        const dim = getAreaSnugDimensionsFromHeight(targetH, maxAvailW, maxAvailH, toolCount);
+        lastW = dim.width;
+        lastH = dim.height;
       }
+
+      frameElem.style.width = `${lastW}px`;
+      frameElem.style.height = `${lastH}px`;
     };
 
     const handleMouseUp = () => {
@@ -210,17 +252,14 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
   };
 
   const handleDoubleClickHeader = () => {
-    // Reset to default dimensions (for main CAD tools, default is 2x18 = 68x600)
+    const toolCount = getToolCount(frameRef.current);
     if (isMainChemToolbar) {
       const dim = calculateToolboxDimensions(2, 36);
       toolbox.setToolbarSize(toolbarId, { width: dim.width, height: dim.height });
     } else {
-      if (defaultWidth) {
-        toolbox.setToolbarSize(toolbarId, { width: defaultWidth });
-      } else {
-        toolbox.resetToolbarSize(toolbarId, 'width');
-      }
-      toolbox.resetToolbarSize(toolbarId, 'height');
+      const defaultCols = Math.min(toolCount, Math.max(1, Math.round(((defaultWidth || 180) - 4) / 32)));
+      const dim = calculateToolboxDimensions(defaultCols, toolCount);
+      toolbox.setToolbarSize(toolbarId, { width: dim.width, height: dim.height });
     }
   };
 
@@ -266,6 +305,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
         >
           {/* Fold / Collapse Button */}
           <button
+            data-header-btn="true"
             onClick={() => toolbox.toggleCollapse(toolbarId)}
             className="p-0.5 hover:bg-slate-200/70 rounded text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
             title={isCollapsed ? '展开工具栏' : '折叠工具栏'}
@@ -275,6 +315,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
 
           {/* Close Button */}
           <button
+            data-header-btn="true"
             onClick={() => toolbox.setToolbarVisible(toolbarId, false)}
             className="p-0.5 hover:bg-red-50 hover:text-red-600 rounded text-slate-400 transition-colors cursor-pointer"
             title="关闭工具栏"
@@ -298,7 +339,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
         <div
           onMouseDown={e => handleResizeStart(e, 'col')}
           className="absolute top-6 bottom-0 right-0 w-2 cursor-col-resize hover:bg-sky-400/20 active:bg-sky-400/40 transition-colors z-20"
-          title="水平拖动调整列数，纵向高度自适应调整以放下所有 36 个工具"
+          title="水平拖动调整列数，纵向高度自适应调整以放下所有工具"
         />
       )}
 
@@ -307,7 +348,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
         <div
           onMouseDown={e => handleResizeStart(e, 'row')}
           className="absolute left-0 right-0 bottom-0 h-2 cursor-row-resize hover:bg-sky-400/20 active:bg-sky-400/40 transition-colors z-20"
-          title="垂直拖动调整行数，水平宽度自适应调整以放下所有 36 个工具"
+          title="垂直拖动调整行数，水平宽度自适应调整以放下所有工具"
         />
       )}
     </div>

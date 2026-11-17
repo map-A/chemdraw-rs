@@ -213,10 +213,10 @@ export interface ToolbarSelectOption {
   value: string | number;
 }
 
-export interface ToolbarAdaptiveSelectProps {
+export interface ToolbarAdaptiveSelectProps<T extends string | number = string | number> {
   options: ToolbarSelectOption[];
-  value: string | number;
-  onChange: (val: any) => void;
+  value: T;
+  onChange: (val: T) => void;
   icon?: React.ReactNode;
   title?: string;
   className?: string;
@@ -227,14 +227,14 @@ export interface ToolbarAdaptiveSelectProps {
  * 
  * Minimalist CAD select component matching GPUI flat theme.
  */
-export const ToolbarAdaptiveSelect: React.FC<ToolbarAdaptiveSelectProps> = ({
+export const ToolbarAdaptiveSelect = <T extends string | number = string | number>({
   options,
   value,
   onChange,
   icon,
   title,
   className = '',
-}) => {
+}: ToolbarAdaptiveSelectProps<T>) => {
   const { flowMode, isSingleCol } = useToolbarOrientation();
   const [isOpen, setIsOpen] = useState(false);
   const selectRef = useRef<HTMLDivElement>(null);
@@ -274,7 +274,7 @@ export const ToolbarAdaptiveSelect: React.FC<ToolbarAdaptiveSelectProps> = ({
                 key={opt.value}
                 type="button"
                 onClick={() => {
-                  onChange(opt.value);
+                  onChange(opt.value as T);
                   setIsOpen(false);
                 }}
                 className={`w-full text-left px-2.5 py-1 text-xs hover:bg-slate-100 transition-colors flex items-center justify-between ${
@@ -296,7 +296,7 @@ export const ToolbarAdaptiveSelect: React.FC<ToolbarAdaptiveSelectProps> = ({
   return (
     <select
       value={value}
-      onChange={e => onChange(e.target.value)}
+      onChange={e => onChange(e.target.value as unknown as T)}
       title={title}
       className={`h-6 text-[10px] bg-slate-50 border border-slate-200 rounded-md px-1 text-slate-700 hover:border-slate-300 focus:outline-hidden cursor-pointer ${spanClass} ${className}`}
     >

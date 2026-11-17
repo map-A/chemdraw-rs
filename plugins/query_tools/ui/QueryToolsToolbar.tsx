@@ -1,8 +1,9 @@
 import React from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
+import { useToolboxStore } from '@/store/toolboxStore';
 import { stampSmiles } from '@/plugin/pluginSdk';
-import type { ChemTool } from '@/types/chem';
+import type { ChemTool, ElementSymbol } from '@/types/chem';
 
 interface QueryItem {
   id: string;
@@ -30,13 +31,14 @@ const QUERY_ITEMS: QueryItem[] = [
 
 export const QueryToolsToolbar: React.FC = () => {
   const store = useDocumentStore();
+  const toolbox = useToolboxStore();
   const doc = store.activeDoc;
+  const toolbarConfig = toolbox.getToolbar('query_tools');
 
   const handleClick = async (q: QueryItem) => {
-    // If user has selected atoms, directly mutate them to this query label!
     if (doc && doc.selectedAtomIds.size > 0) {
       doc.selectedAtomIds.forEach(atomId => {
-        store.updateAtom(atomId, { element: q.id as any });
+        store.updateAtom(atomId, { element: q.id as ElementSymbol });
       });
       window.dispatchEvent(
         new CustomEvent('chemdraw-notification', {
@@ -58,24 +60,43 @@ export const QueryToolsToolbar: React.FC = () => {
     }
   };
 
+  const curWidth = toolbarConfig?.size?.width ?? 132;
+  const currentCols = Math.max(1, Math.min(QUERY_ITEMS.length, Math.round((curWidth - 4) / 32)));
+
   return (
-    <DockableToolbarFrame toolbarId="query_tools" title="检索标记 (Query Tools)" defaultWidth={190} minWidth={150}>
-      <div className="flex flex-col gap-1.5 w-full select-none p-1 text-xs">
-        <div className="text-[10px] text-slate-500">
-          选中文子原子可直接转为通配标签，或点击置入画稿:
-        </div>
-        <div className="grid grid-cols-4 gap-1">
-          {QUERY_ITEMS.map(q => (
+    <DockableToolbarFrame
+      toolbarId="query_tools"
+      title="检索标记 (Query Tools)"
+      defaultWidth={132}
+      minWidth={36}
+      contentClassName="p-0 overflow-hidden"
+    >
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(${currentCols}, 28px)`,
+          gap: '4px',
+          padding: '3px',
+        }}
+        className="w-full h-full select-none items-start content-start overflow-hidden"
+      >
+        {QUERY_ITEMS.map(q => {
+          const isActive = q.tool && store.activeTool === q.tool;
+          return (
             <button
               key={q.id}
               onClick={() => handleClick(q)}
-              className="py-1 px-1.5 rounded bg-white hover:bg-sky-50 hover:border-sky-300 border border-slate-200 text-xs font-mono font-bold shadow-2xs text-slate-700 transition-all hover:scale-105 active:scale-95 text-center"
+              className={`w-7 h-7 rounded-md border flex items-center justify-center text-[10px] font-mono font-bold transition-all cursor-pointer ${
+                isActive
+                  ? 'bg-slate-200 text-slate-900 border-slate-300/80 shadow-xs font-medium'
+                  : 'border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200/80'
+              }`}
               title={`${q.name}\n${q.desc}\n(选中原子时点击可一键替换)`}
             >
               {q.id}
             </button>
-          ))}
-        </div>
+          );
+        })}
       </div>
     </DockableToolbarFrame>
   );

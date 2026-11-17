@@ -165,7 +165,7 @@ export const OrbitalsToolbar: React.FC = () => {
   };
 
   return (
-    <DockableToolbarFrame toolbarId="orbitals" title="原子分子轨道 (Orbitals)" defaultWidth={230} minWidth={190}>
+    <DockableToolbarFrame toolbarId="orbitals" title="原子分子轨道 (Orbitals)" defaultWidth={230} minWidth={36}>
       <div className="flex flex-col gap-2 w-full select-none text-xs p-1">
         <div className="text-[10px] text-slate-500 font-medium">
           点击直接置入轨道图元；若选中原子，将自动居中附着：

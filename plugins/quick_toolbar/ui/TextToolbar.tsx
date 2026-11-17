@@ -34,8 +34,8 @@ export const TextToolbar: React.FC = () => {
   }, [store.systemFonts]);
 
   return (
-    <DockableToolbarFrame toolbarId="text" title="文本排版工具箱 (Text)" defaultWidth={224} minWidth={190}>
-      <div className="flex flex-col gap-2 w-full min-w-[190px] select-none text-xs text-slate-700">
+    <DockableToolbarFrame toolbarId="text" title="文本排版工具箱 (Text)" defaultWidth={224} minWidth={36}>
+      <div className="flex flex-col gap-2 w-full select-none text-xs text-slate-700">
         {/* 1. Font Family & Font Manager trigger */}
         <div className="flex items-center gap-1">
           <select

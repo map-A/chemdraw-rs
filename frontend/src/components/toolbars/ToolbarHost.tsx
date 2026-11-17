@@ -4,7 +4,7 @@ import { useToolboxStore, type DockPosition } from '../../store/toolboxStore';
 
 interface ToolbarHostProps {
   dock: DockPosition;
-  onDragSnapChange?: any;
+  onDragSnapChange?: (edge: DockPosition | null) => void;
 }
 
 export const ToolbarHost: React.FC<ToolbarHostProps> = ({ dock, onDragSnapChange }) => {
