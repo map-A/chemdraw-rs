@@ -1,6 +1,7 @@
 import type { Atom } from '../../types/chem';
 import { getElementColor } from '@/constants';
 import { renderGenericNodes, type Generic2DNode } from './renderGenericGraph';
+import { computeDepthRange, calculateDepthFadedColor } from './depthPerspective';
 
 export const ELEMENT_COLORS: Partial<Record<string, string>> = {
   H: '#64748b',
@@ -51,6 +52,7 @@ export function compileAtomsToGenericNodes(
   const isUltraLarge = atoms.length > 2000;
   const skipLabels = isUltraLarge && zoom < 0.4;
   const nodes: Generic2DNode[] = [];
+  const depthRange = computeDepthRange(atoms);
 
   for (const atom of atoms) {
     const isSelected = selectedAtomIds.has(atom.id);
@@ -119,12 +121,21 @@ export function compileAtomsToGenericNodes(
     const fontItalic = defaultFont.italic ? 'italic ' : 'normal ';
     const font = `${fontItalic}${fontBold}${fontSize}px ${fontFam}, -apple-system, sans-serif`;
 
-    const color =
+    let color =
       atom.color ||
       ELEMENT_COLORS[atom.element] ||
       getElementColor(atom.element) ||
       defaultColor ||
       '#0f172a';
+
+    if (
+      depthRange.hasDepth &&
+      atom.pos_z !== undefined &&
+      atom.pos_z !== null &&
+      (atom.showPerspective ?? true)
+    ) {
+      color = calculateDepthFadedColor(color, atom.pos_z, depthRange.minZ, depthRange.maxZ);
+    }
 
     nodes.push({
       id: atom.id,

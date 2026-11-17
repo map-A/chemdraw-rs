@@ -3,35 +3,81 @@ import { featureRegistry } from './featureRegistry';
 import type { ChemdrawPluginManifest } from './pluginTypes';
 import { i18nManager } from '../i18n';
 
-// Vite lazy module loaders (code-split chunks, only fetched and evaluated on demand when plugin is installed or activated)
-const standaloneLoaders = import.meta.glob<FeatureModule>(
-  '../../../standalone_plugins/*/src/index.ts'
-);
+export type PluginModuleLoader = () => Promise<FeatureModule>;
 
+/**
+ * Dynamic External Plugin Loader & Host Runtime.
+ * 
+ * Standalone and third-party plugins are installed dynamically by the user at runtime.
+ * This loader provides public installation and registration APIs (dynamic import,
+ * pre-registered loaders, or bundle URLs) without hardcoding repository filesystem paths.
+ */
 class ExternalPluginLoader {
+  private customLoaders = new Map<string, PluginModuleLoader>();
   private loadedPlugins = new Map<string, FeatureModule>();
 
   /**
-   * Dynamically loads and activates an external/standalone plugin.
+   * Registers a dynamic loader for an external plugin.
+   * Can be called by plugin installers, dev sandboxes, or host extensions.
+   */
+  public registerLoader(pluginId: string, loader: PluginModuleLoader): void {
+    this.customLoaders.set(this.normalizeId(pluginId), loader);
+  }
+
+  /**
+   * Directly registers an already-imported or instantiated plugin module.
+   */
+  public registerModule(pluginId: string, module: FeatureModule): void {
+    const normId = this.normalizeId(pluginId);
+    this.loadedPlugins.set(normId, module);
+    this.mountModule(module);
+  }
+
+  /**
+   * Dynamically loads and activates an external plugin.
+   * Resolves module from registered loaders, package bundle, or dynamic entry URL.
    */
   public async loadPlugin(manifest: ChemdrawPluginManifest): Promise<boolean> {
     const pluginId = manifest.id;
-    if (this.loadedPlugins.has(pluginId)) {
+    const normId = this.normalizeId(pluginId);
+
+    if (this.loadedPlugins.has(normId)) {
       return true;
     }
 
     try {
-      const loader = this.findLoaderForPlugin(manifest);
-      if (!loader) {
+      let module: FeatureModule | undefined;
+
+      // 1. Check if a dynamic loader was explicitly registered for this plugin
+      const loader = this.customLoaders.get(normId);
+      if (loader) {
+        module = await loader();
+      }
+
+      // 2. If no pre-registered loader, check dynamic entry URL (e.g. CDN, Blob URL, or local server)
+      if (!module && manifest.entry) {
+        const entryPath =
+          typeof manifest.entry === 'string'
+            ? manifest.entry
+            : manifest.entry.ui || manifest.entry.main;
+
+        if (
+          entryPath &&
+          (entryPath.startsWith('http://') ||
+            entryPath.startsWith('https://') ||
+            entryPath.startsWith('blob:') ||
+            entryPath.startsWith('data:'))
+        ) {
+          module = (await import(/* @vite-ignore */ entryPath)) as FeatureModule;
+        }
+      }
+
+      if (!module) {
         return false;
       }
 
-      // Execute dynamic code-split chunk import
-      const module = await loader();
-      this.loadedPlugins.set(pluginId, module);
-
-      // Register views, modals, and toolbars into featureRegistry
-      featureRegistry.registerPluginModule(module);
+      this.loadedPlugins.set(normId, module);
+      this.mountModule(module);
 
       // Register localizations if plugin contributes language packs
       if (manifest.contributes?.localizations) {
@@ -48,10 +94,40 @@ class ExternalPluginLoader {
   }
 
   /**
+   * Installs and activates an external plugin from raw JavaScript bundle code.
+   * Useful when unpacking a user-provided .zip / .cdxpkg archive containing an entry bundle.
+   */
+  public async installFromBundleCode(
+    manifest: ChemdrawPluginManifest,
+    bundleCode: string
+  ): Promise<boolean> {
+    try {
+      const blob = new Blob([bundleCode], { type: 'application/javascript' });
+      const blobUrl = URL.createObjectURL(blob);
+      const module = (await import(/* @vite-ignore */ blobUrl)) as FeatureModule;
+      URL.revokeObjectURL(blobUrl);
+
+      this.registerModule(manifest.id, module);
+
+      if (manifest.contributes?.localizations) {
+        for (const loc of manifest.contributes.localizations) {
+          i18nManager.registerLanguagePack(loc);
+        }
+      }
+
+      return true;
+    } catch (err) {
+      console.error(`[ExternalPluginLoader] Failed to install plugin from bundle ${manifest.id}:`, err);
+      return false;
+    }
+  }
+
+  /**
    * Unloads an external plugin and unregisters its components from featureRegistry.
    */
   public unloadPlugin(pluginId: string): void {
-    const module = this.loadedPlugins.get(pluginId);
+    const normId = this.normalizeId(pluginId);
+    const module = this.loadedPlugins.get(normId);
     if (!module) return;
 
     // Unregister views
@@ -78,25 +154,15 @@ class ExternalPluginLoader {
       }
     }
 
-    this.loadedPlugins.delete(pluginId);
+    this.loadedPlugins.delete(normId);
   }
 
-  private findLoaderForPlugin(manifest: ChemdrawPluginManifest) {
-    const pluginId = manifest.id.toLowerCase();
-    const cleanId = pluginId.replace(/^chemdraw\.plugin\./, '').replace(/_/g, '-');
-    const rawId = pluginId.replace(/^chemdraw\.plugin\./, '');
+  private mountModule(module: FeatureModule) {
+    featureRegistry.registerPluginModule(module);
+  }
 
-    for (const [filePath, loader] of Object.entries(standaloneLoaders)) {
-      const lowerPath = filePath.toLowerCase();
-      if (
-        lowerPath.includes(cleanId) ||
-        lowerPath.includes(rawId) ||
-        lowerPath.includes(pluginId)
-      ) {
-        return loader;
-      }
-    }
-    return undefined;
+  private normalizeId(pluginId: string): string {
+    return pluginId.toLowerCase().trim();
   }
 }
 

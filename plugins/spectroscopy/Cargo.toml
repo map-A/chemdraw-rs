@@ -7,13 +7,13 @@ edition = "2024"
 crate-type = ["cdylib", "rlib"]
 
 [features]
-default = ["wasm"]
+default = []
 wasm = ["dep:extism-pdk", "dep:chemdraw-plugin-api"]
 
 [dependencies]
 extism-pdk = { version = "1.4.1", optional = true }
-chemdraw-plugin-api = { path = "../../crates/chemdraw-plugin-api", optional = true }
-chemdraw-core = { path = "../../crates/chemdraw-core" }
+chemdraw-plugin-api = { path = "../../../crates/chemdraw-plugin-api", optional = true }
+chemdraw-core = { path = "../../../crates/chemdraw-core" }
 chemdraw-plugin-structure-analysis = { path = "../structure_analysis" }
 chemdraw-plugin-stoichiometry = { path = "../stoichiometry" }
 serde = { version = "1.0", features = ["derive"] }

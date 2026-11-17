@@ -54,6 +54,14 @@ class ToolboxManager {
   public toolbars: Record<string, DockableToolbarConfig> = {
     main: { id: 'main', title: 'Tools', category: 'main', visible: true, dock: 'floating', pos: { x: 70, y: 70 }, size: { width: 68 } },
     quick: { id: 'quick', title: 'Quick CAD Bar', category: 'main', visible: true, dock: 'top', pos: { x: 140, y: 16 } },
+    periodic_table_window: {
+      id: 'periodic_table_window',
+      title: '常用元素 (Elements)',
+      category: 'standard',
+      visible: false,
+      dock: 'right',
+      pos: { x: 200, y: 150 },
+    },
   };
 
   public quickToolbarDock: DockPosition = 'top';
@@ -68,7 +76,7 @@ class ToolboxManager {
     top: ['quick'],
     bottom: [],
     left: [],
-    right: [],
+    right: ['periodic_table_window'],
     floating: ['main'],
   };
 
@@ -338,9 +346,10 @@ class ToolboxManager {
   
   public getToolbarTitle(id: string): string {
     const tb = this.toolbars[id];
-    if (!tb) return id;
     if (id === 'main') return t('toolbar.main_tools', 'Tools');
     if (id === 'quick') return t('toolbar.quick_bar', 'Quick CAD Bar');
+    if (id === 'periodic_table_window') return t('toolbar.periodic_table', '常用元素 (Elements)');
+    if (!tb) return id;
     return tb.title || id;
   }
 

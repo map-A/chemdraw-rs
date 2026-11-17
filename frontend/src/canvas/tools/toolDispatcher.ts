@@ -1,5 +1,6 @@
-import type { ReactionArrow, DrawingBracket, Molecule } from '../../types/chem';
+import type { ReactionArrow, Molecule, Atom } from '../../types/chem';
 import type { ToolContext, DragArrowState, DragBracketState, DragPlacementState, MarqueeBox, LassoPolygon } from './toolTypes';
+import { rotatePoint3D } from '../renderers/depthPerspective';
 import {
   handleRingToolClick,
   handlePrimitivePlacement,
@@ -40,6 +41,10 @@ export interface CanvasInteractiveState {
   placementRotation: number;
   placementScale: number;
   selectionInitialMolecule: Molecule | null;
+  isRotating3D: boolean;
+  rotate3DStart: [number, number];
+  rotate3DInitialAtoms: Array<{ id: number; pos3d: [number, number, number] }> | null;
+  rotate3DCentroid: [number, number, number] | null;
 }
 
 export interface DispatcherActions {
@@ -231,7 +236,101 @@ export async function dispatchMouseDown(
     return;
   }
 
-  // 3. Eraser Tool
+  // 3. Structure Perspective 3D Tool
+  if (tool === 'rotate_3d') {
+    const currentMol = store.getMolecule(targetDocId);
+    let targetAtomIds: number[] = [];
+
+    if (e.detail === 2 && (hitAtom || hitBond)) {
+      // Double click selects whole connected fragment
+      const frag = getConnectedFragment(currentMol, hitAtom?.id, hitBond?.id);
+      targetAtomIds = frag.atomIds;
+      store.setSelection(frag.atomIds, frag.bondIds, [], [], [], [], targetDocId);
+    } else if (hitAtom) {
+      if (!store.selectedAtomIds.has(hitAtom.id)) {
+        if (!e.shiftKey) {
+          store.setSelection([hitAtom.id], [], [], [], [], [], targetDocId);
+          targetAtomIds = [hitAtom.id];
+        } else {
+          const nextA = new Set(store.selectedAtomIds);
+          nextA.add(hitAtom.id);
+          store.setSelection(Array.from(nextA), Array.from(store.selectedBondIds), [], [], [], [], targetDocId);
+          targetAtomIds = Array.from(nextA);
+        }
+      } else {
+        targetAtomIds = Array.from(store.selectedAtomIds);
+      }
+    } else if (hitBond) {
+      if (!store.selectedBondIds.has(hitBond.id)) {
+        if (!e.shiftKey) {
+          store.setSelection([hitBond.source, hitBond.target], [hitBond.id], [], [], [], [], targetDocId);
+          targetAtomIds = [hitBond.source, hitBond.target];
+        } else {
+          const nextB = new Set(store.selectedBondIds);
+          nextB.add(hitBond.id);
+          const nextA = new Set(store.selectedAtomIds);
+          nextA.add(hitBond.source);
+          nextA.add(hitBond.target);
+          store.setSelection(Array.from(nextA), Array.from(nextB), [], [], [], [], targetDocId);
+          targetAtomIds = Array.from(nextA);
+        }
+      } else {
+        targetAtomIds = Array.from(store.selectedAtomIds);
+      }
+    } else {
+      // Clicked on background: if selection exists, rotate selection; else select and rotate all atoms!
+      if (store.selectedAtomIds.size > 0) {
+        targetAtomIds = Array.from(store.selectedAtomIds);
+      } else {
+        targetAtomIds = currentMol.atoms.map(a => a.id);
+        if (targetAtomIds.length > 0) {
+          store.setSelection(targetAtomIds, currentMol.bonds.map(b => b.id), [], [], [], [], targetDocId);
+        }
+      }
+    }
+
+    if (targetAtomIds.length > 0) {
+      const atomMap = new Map<number, Atom>(currentMol.atoms.map(a => [a.id, a]));
+      const targetAtoms = targetAtomIds.map(id => atomMap.get(id)).filter((a): a is Atom => Boolean(a));
+
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      let minZ = Infinity;
+      let maxZ = -Infinity;
+
+      const initialAtoms3D = targetAtoms.map(a => {
+        const x = a.pos[0];
+        const y = a.pos[1];
+        const z = a.pos_z ?? 0;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        if (z < minZ) minZ = z;
+        if (z > maxZ) maxZ = z;
+        return { id: a.id, pos3d: [x, y, z] as [number, number, number] };
+      });
+
+      const centroid: [number, number, number] = [
+        (minX + maxX) / 2,
+        (minY + maxY) / 2,
+        (minZ + maxZ) / 2,
+      ];
+
+      actions.setState(prev => ({
+        ...prev,
+        isRotating3D: true,
+        rotate3DStart: [e.clientX, e.clientY],
+        rotate3DCentroid: centroid,
+        rotate3DInitialAtoms: initialAtoms3D,
+      }));
+    }
+    return;
+  }
+
+  // 4. Eraser Tool
   if (tool === 'eraser') {
     handleEraserClick(wx, wy, ctx);
     return;
@@ -357,6 +456,48 @@ export function dispatchMouseMove(
   ctx: ToolContext
 ): void {
   actions.setState(prev => ({ ...prev, cursorPos: [wx, wy] }));
+
+  if (state.isRotating3D && state.rotate3DInitialAtoms && state.rotate3DCentroid) {
+    let dx = e.clientX - state.rotate3DStart[0];
+    let dy = e.clientY - state.rotate3DStart[1];
+
+    if (e.shiftKey) {
+      if (Math.abs(dx) > Math.abs(dy)) {
+        dy = 0;
+      } else {
+        dx = 0;
+      }
+    }
+
+    const angleY = dx * 0.01;
+    const angleX = -dy * 0.01;
+
+    const centroid = state.rotate3DCentroid;
+    const currentMol = ctx.store.getMolecule(ctx.targetDocId);
+    const atomMap = new Map<number, [number, number, number]>();
+
+    for (const init of state.rotate3DInitialAtoms) {
+      const nextPos3d = rotatePoint3D(init.pos3d, centroid, angleX, angleY);
+      atomMap.set(init.id, nextPos3d);
+    }
+
+    const updatedAtoms = currentMol.atoms.map(a => {
+      const p3 = atomMap.get(a.id);
+      if (p3) {
+        return {
+          ...a,
+          pos: [p3[0], p3[1]] as [number, number],
+          pos_z: p3[2],
+          showPerspective: true,
+        };
+      }
+      return a;
+    });
+
+    ctx.store.setMolecule({ ...currentMol, atoms: updatedAtoms }, false, ctx.targetDocId);
+    ctx.requestRepaint();
+    return;
+  }
 
   if (state.isPanning) {
     const nextPan: [number, number] = [
@@ -486,6 +627,50 @@ export async function dispatchMouseUp(
   actions: DispatcherActions,
   ctx: ToolContext
 ): Promise<void> {
+  if (state.isRotating3D) {
+    const initialAtoms = state.rotate3DInitialAtoms;
+    actions.setState(prev => ({
+      ...prev,
+      isRotating3D: false,
+      rotate3DInitialAtoms: null,
+      rotate3DCentroid: null,
+    }));
+
+    if (initialAtoms && initialAtoms.length > 0) {
+      const currentMol = ctx.store.getMolecule(ctx.targetDocId);
+      const atomMap = new Map<number, Atom>(currentMol.atoms.map(a => [a.id, a]));
+
+      const deltas = initialAtoms.map(init => {
+        const cur = atomMap.get(init.id);
+        const curPos3d: [number, number, number] = cur
+          ? [cur.pos[0], cur.pos[1], cur.pos_z ?? 0]
+          : init.pos3d;
+        return {
+          id: init.id,
+          prevPos3d: init.pos3d,
+          nextPos3d: curPos3d,
+        };
+      }).filter(d => {
+        const dx = d.nextPos3d[0] - d.prevPos3d[0];
+        const dy = d.nextPos3d[1] - d.prevPos3d[1];
+        const dz = d.nextPos3d[2] - d.prevPos3d[2];
+        return Math.hypot(dx, dy, dz) > 1e-3;
+      });
+
+      if (deltas.length > 0) {
+        ctx.store.applyTransaction(
+          {
+            type: 'rotate_atoms_3d',
+            deltas,
+          },
+          ctx.targetDocId
+        );
+      }
+    }
+    ctx.requestRepaint();
+    return;
+  }
+
   if (state.isPanning) {
     actions.setState(prev => ({ ...prev, isPanning: false }));
     return;

@@ -1144,6 +1144,24 @@ struct SelectedFragmentDto {
 }
 
 #[tauri::command]
+fn elements_list_all() -> Result<Vec<chemdraw_storage::db::ElementRecord>, String> {
+    let db = chemdraw_storage::db::Database::open_default()?;
+    db.list_elements()
+}
+
+#[tauri::command]
+fn elements_list_favorites() -> Result<Vec<chemdraw_storage::db::ElementRecord>, String> {
+    let db = chemdraw_storage::db::Database::open_default()?;
+    db.list_favorite_elements()
+}
+
+#[tauri::command]
+fn elements_toggle_favorite(atomic_number: u32) -> Result<bool, String> {
+    let db = chemdraw_storage::db::Database::open_default()?;
+    db.toggle_element_favorite(atomic_number)
+}
+
+#[tauri::command]
 fn nickname_list_all() -> Result<Vec<chemdraw_storage::db::NicknameRecord>, String> {
     let db = chemdraw_storage::db::Database::open_default()?;
     db.list_nicknames()
@@ -1858,6 +1876,9 @@ pub fn run() {
             doc_apply_ring_tool,
             doc_apply_chem_tool,
             doc_extract_selected_fragment,
+            elements_list_all,
+            elements_list_favorites,
+            elements_toggle_favorite,
             nickname_list_all,
             nickname_query_page,
             nickname_list_categories,

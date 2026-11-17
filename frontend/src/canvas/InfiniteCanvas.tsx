@@ -92,6 +92,10 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     placementRotation: 0,
     placementScale: 1.0,
     selectionInitialMolecule: null,
+    isRotating3D: false,
+    rotate3DStart: [0, 0],
+    rotate3DInitialAtoms: null,
+    rotate3DCentroid: null,
   });
 
   // Overlays State
@@ -628,7 +632,11 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         ref={canvasRef}
         className={
           'absolute inset-0 w-full h-full ' +
-          (store.activeTool === 'marquee' || store.activeTool === 'lasso'
+          (interactiveState.isRotating3D
+            ? 'cursor-grabbing'
+            : store.activeTool === 'rotate_3d'
+            ? 'cursor-grab'
+            : store.activeTool === 'marquee' || store.activeTool === 'lasso'
             ? 'cursor-default'
             : store.activeTool === 'text'
             ? 'cursor-text'

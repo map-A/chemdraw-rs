@@ -534,4 +534,65 @@ export const OBJECT_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
       await executeWasmAction('obj.scale_dialog');
     },
   },
+
+  // 20. Flatten (拍平 3D 透视坐标)
+  {
+    slot: 'Object',
+    id: 'object.flatten',
+    commandId: 'object.flatten',
+    label: 'menu.object.flatten',
+    order: 125,
+    action: async () => {
+      const { documentStore } = await import('../store/documentStore');
+      const mol = documentStore.getMolecule();
+      const targetAtomIds = documentStore.selectedAtomIds.size > 0
+        ? Array.from(documentStore.selectedAtomIds)
+        : mol.atoms.map(a => a.id);
+
+      const atomsToFlatten = mol.atoms
+        .filter(a => targetAtomIds.includes(a.id) && a.pos_z !== undefined && a.pos_z !== null)
+        .map(a => ({
+          id: a.id,
+          prevPos3d: [a.pos[0], a.pos[1], a.pos_z ?? 0] as [number, number, number],
+          nextPos2d: [a.pos[0], a.pos[1]] as [number, number],
+        }));
+
+      if (atomsToFlatten.length > 0) {
+        documentStore.applyTransaction({
+          type: 'flatten_atoms',
+          atoms: atomsToFlatten,
+        });
+      }
+    },
+  },
+
+  // 21. Toggle Perspective (透视虚化开关)
+  {
+    slot: 'Object',
+    id: 'object.toggle_perspective',
+    commandId: 'object.toggle_perspective',
+    label: 'menu.object.toggle_perspective',
+    order: 126,
+    action: async () => {
+      const { documentStore } = await import('../store/documentStore');
+      const mol = documentStore.getMolecule();
+      const targetAtomIds = documentStore.selectedAtomIds.size > 0
+        ? Array.from(documentStore.selectedAtomIds)
+        : mol.atoms.map(a => a.id);
+      const targetBondIds = documentStore.selectedBondIds.size > 0
+        ? Array.from(documentStore.selectedBondIds)
+        : mol.bonds.map(b => b.id);
+
+      const anyActive = mol.atoms.some(a => targetAtomIds.includes(a.id) && a.showPerspective === true);
+      const nextShow = !anyActive;
+
+      documentStore.applyTransaction({
+        type: 'set_perspective',
+        atomIds: targetAtomIds,
+        bondIds: targetBondIds,
+        prevShow: anyActive,
+        nextShow,
+      });
+    },
+  },
 ];

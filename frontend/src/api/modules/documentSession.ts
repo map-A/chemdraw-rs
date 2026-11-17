@@ -199,6 +199,38 @@ export interface NicknamePageResultDto {
   total_pages: number;
 }
 
+export interface ElementRecordDto {
+  atomic_number: number;
+  symbol: string;
+  name_en: string;
+  name_zh: string;
+  period: number;
+  group_num: number;
+  category: string;
+  atomic_weight: number;
+  monoisotopic_mass: number;
+  standard_valence: number;
+  electronegativity: number | null;
+  cpk_hex: string;
+  electron_configuration: string;
+  is_favorite?: boolean;
+}
+
+export async function elementsListAll(): Promise<ElementRecordDto[]> {
+  if (!isTauri) return [];
+  return await invoke<ElementRecordDto[]>('elements_list_all');
+}
+
+export async function elementsListFavorites(): Promise<ElementRecordDto[]> {
+  if (!isTauri) return [];
+  return await invoke<ElementRecordDto[]>('elements_list_favorites');
+}
+
+export async function elementsToggleFavorite(atomicNumber: number): Promise<boolean> {
+  if (!isTauri) return false;
+  return await invoke<boolean>('elements_toggle_favorite', { atomicNumber });
+}
+
 export async function nicknameListAll(): Promise<NicknameRecordDto[]> {
   if (!isTauri) return [];
   return await invoke<NicknameRecordDto[]>('nickname_list_all');
@@ -340,9 +372,57 @@ export async function docGet(docId: string): Promise<DocumentStateDto | null> {
 
 export type BackendTransactionOp = Record<string, unknown>;
 
+interface RotateDeltaItem {
+  id: number;
+  prevPos3d: [number, number, number];
+  nextPos3d: [number, number, number];
+}
+
+interface FlattenAtomItem {
+  id: number;
+  prevPos3d: [number, number, number];
+  nextPos2d: [number, number];
+}
+
+export function mapChemOpToBackend(op: BackendTransactionOp): BackendTransactionOp {
+  if (!op || typeof op !== 'object') return op;
+  const opRecord = op as Record<string, unknown>;
+  if (opRecord.type === 'rotate_atoms_3d' && Array.isArray(opRecord.deltas)) {
+    const deltas = opRecord.deltas as RotateDeltaItem[];
+    return {
+      type: 'RotateAtoms3D',
+      payload: {
+        deltas: deltas.map((d) => [d.id, d.prevPos3d, d.nextPos3d]),
+      },
+    };
+  }
+  if (opRecord.type === 'set_perspective') {
+    return {
+      type: 'SetPerspective',
+      payload: {
+        atom_ids: opRecord.atomIds as number[],
+        bond_ids: opRecord.bondIds as number[],
+        prev_show: Boolean(opRecord.prevShow),
+        next_show: Boolean(opRecord.nextShow),
+      },
+    };
+  }
+  if (opRecord.type === 'flatten_atoms' && Array.isArray(opRecord.atoms)) {
+    const atoms = opRecord.atoms as FlattenAtomItem[];
+    return {
+      type: 'FlattenAtoms',
+      payload: {
+        atoms: atoms.map((a) => [a.id, a.prevPos3d, a.nextPos2d]),
+      },
+    };
+  }
+  return op;
+}
+
 export async function docApplyOp(docId: string, op: BackendTransactionOp): Promise<DocumentStateDto | null> {
   if (!isTauri) return null;
-  return await invoke<DocumentStateDto>('doc_apply_op', { docId, op });
+  const backendOp = mapChemOpToBackend(op);
+  return await invoke<DocumentStateDto>('doc_apply_op', { docId, op: backendOp });
 }
 
 export async function docSetMolecule(

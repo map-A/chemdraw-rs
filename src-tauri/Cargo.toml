@@ -1,3 +1,5 @@
+[workspace]
+
 [package]
 name = "app"
 version = "0.1.0"
@@ -27,11 +29,11 @@ tokio = { version = "1.54.1", features = ["sync", "rt"] }
 chemdraw-rs = { path = ".." }
 rfd = "0.17.2"
 extism = "1.41"
-chemdraw-plugin-api = { path = "../crates/chemdraw-plugin-api" }
-chemdraw-core = { path = "../crates/chemdraw-core" }
-chemdraw-formats = { path = "../crates/chemdraw-formats" }
-chemdraw-structure = { path = "../crates/chemdraw-structure" }
-chemdraw-storage = { path = "../crates/chemdraw-storage" }
+chemdraw-plugin-api = { path = "../../crates/chemdraw-plugin-api" }
+chemdraw-core = { path = "../../crates/chemdraw-core" }
+chemdraw-formats = { path = "../../crates/chemdraw-formats" }
+chemdraw-structure = { path = "../../crates/chemdraw-structure" }
+chemdraw-storage = { path = "../../crates/chemdraw-storage" }
 
 [profile.release]
 opt-level = "s"

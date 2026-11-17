@@ -512,6 +512,9 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
         case 'toggle_toolbar_query_tools':
           toolboxStore.toggleToolbar('query_tools');
           break;
+        case 'toggle_toolbar_periodic_table_window':
+          toolboxStore.toggleToolbar('periodic_table_window');
+          break;
         case 'toggle_panel_chemscript':
           window.dispatchEvent(new CustomEvent('chemdraw-toggle-panel', { detail: 'panel' }));
           break;

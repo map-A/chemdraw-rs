@@ -77,6 +77,8 @@ export interface Atom {
   reaction_stereo?: string | null;
   translation?: string | null;
   isotopic_abundance?: string | null;
+  pos_z?: number | null;
+  showPerspective?: boolean | null;
 }
 
 export interface Bond {
@@ -84,6 +86,7 @@ export interface Bond {
   source: number; // Atom id
   target: number; // Atom id
   bond_type: BondType;
+  showPerspective?: boolean | null;
   stereo?: 'None' | 'Cis' | 'Trans' | 'Wedge' | 'Hash' | null;
   topology?: 'Ring' | 'Chain' | 'Any' | 'Unspecified' | null;
   reaction_center?: 'Center' | 'MakeOrBreak' | 'Change' | 'MakeAndChange' | 'NotCenter' | 'NotModified' | 'Unmapped' | 'Unspecified' | null;

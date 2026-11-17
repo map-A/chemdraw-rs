@@ -273,8 +273,8 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
   const currentZIndex = isCurrentDragging ? 100 : 40 + Math.max(0, floatingStackIndex);
 
   // Live coordinates during drag, or saved coordinates when resting
-  const posX = isCurrentDragging && dragSession ? dragSession.x : toolbar.pos.x;
-  const posY = isCurrentDragging && dragSession ? dragSession.y : toolbar.pos.y;
+  const posX = isCurrentDragging && dragSession ? dragSession.x : (toolbar?.pos?.x ?? 200);
+  const posY = isCurrentDragging && dragSession ? dragSession.y : (toolbar?.pos?.y ?? 150);
 
   const frameContent = (
     <div

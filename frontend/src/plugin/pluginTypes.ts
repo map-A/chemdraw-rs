@@ -33,6 +33,10 @@ export interface ChemdrawPluginManifest {
   icon?: string;
   activationEvents?: string[];
   type?: string;
+  entry?: {
+    ui?: string;
+    main?: string;
+  } | string;
   slot?: PluginSlotType;
   slotConfig?: PluginSlotContribution;
   toolbar?: {

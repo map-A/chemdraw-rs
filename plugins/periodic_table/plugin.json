@@ -9,19 +9,25 @@
   "type": "toolbar",
   "toolbar": {
     "id": "periodic_table_window",
-    "title": "元素周期表 (Periodic Table)",
+    "title": "常用元素 (Elements)",
     "category": "standard",
-    "dock": "floating",
+    "dock": "right",
     "pos": { "x": 180, "y": 140 },
-    "defaultWidth": 230,
-    "minWidth": 200
+    "defaultWidth": 240,
+    "minWidth": 140
   },
   "contributes": {
     "menus": [
       {
+        "menu_path": ["View", "工具栏 (Toolbars)"],
+        "command_id": "toggle_toolbar_periodic_table_window",
+        "label": "⚛ 常用元素工具栏 (Elements Toolbar)",
+        "order": 25
+      },
+      {
         "menu_path": ["View", "分析与视窗 (Windows)"],
         "command_id": "open_periodic_table",
-        "label": "⚛ 元素周期表 (Periodic Table)...",
+        "label": "⚛ 完整元素周期表 (Periodic Table)...",
         "order": 10
       }
     ],

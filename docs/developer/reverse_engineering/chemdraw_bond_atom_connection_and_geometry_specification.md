@@ -162,20 +162,37 @@ ChemDraw 内部在 `BondDrawerCyclic::GenerateBondPartsSelf` (`0x3c8d8c`) 与 `R
    $$\Delta_{\text{trim}} = \frac{\text{spacing}}{\tan(60^\circ)} = \frac{\text{spacing}}{\sqrt{3}} \approx \text{spacing} \times 0.57735$$
    内侧键两端各缩短 $\Delta_{\text{trim}}$，从而与相邻的单键形成完美的内角平分齐平线，彻底消除悬空与重叠。
 
+### 4.5 环内双键有标签原子端点平齐规则 (`BondDrawerCyclic::GenerateBondPartsSelfEbb`)
+
+反汇编 `BondDrawerCyclic::GenerateBondPartsSelfEbb` (`0x3c8d8c` ~ `0x3c9368`)：
+- **无标签骨架顶点**：当环顶点为无文字标签的隐式碳且与相邻环键交汇时，应用角平分线内缩 $\Delta_{\text{trim}}$。
+- **有标签原子与外部连接点**：若端点原子存在字符标签（`CDAtom::IsLabeled()` 为真，如 `1-Naph.cdxml` 中苯环内部的 `C` 节点 2958）或属于 `ExternalConnectionPoint`，则该端点**严禁应用修剪**（`trim = 0.0`）。内侧键端点与外侧键一样，在标签边界处齐平截止。
+- **效果**：在 `1-Naph` 中，旧算法因误将角平分线修剪作用于带有 `C` 标签的端点，导致内侧双键提前 $9.6\text{ px}$ 截断（只有 104px）；修复为 `trim_end = 0.0` 后，内侧双键延伸至 112px，与 ChemDraw 原厂导出的 113px 完全吻合。
+
+### 4.6 单字符原子径向光线裁剪与斜键长度修复 (`CompBondEnd` & `RasterImageMac::GetMaxClipMargin`)
+
+反汇编 `CompBondEnd` (`0x2bb954` ~ `0x2bbbc0`) 与 `RasterImageMac::GetMaxClipMargin` (`0x4287f8`)：
+- **轴对齐矩形 (AABB) 裁剪缺陷**：
+  若简单使用文字矩形边界做光线求交，对于 $30^\circ, 45^\circ, 60^\circ$ 的斜向键，射线会交于矩形拐角，使裁剪距离放大约 $1/\cos\theta$（$30^\circ$ 下放大 $1.155$ 倍，$45^\circ$ 下放大 $1.414$ 倍），导致斜向键两端被过度切削 $6\sim 9\text{ px}$（如 `2BZ.cdxml` 中的碳氧单键）。
+- **ChemDraw 径向光线裁剪模型**：
+  ChemDraw 针对单字符原子字形（`C`, `O`, `N`, `S`, `F` 等近圆形/椭圆字符），直接沿键单位向量 $\vec{u}$ 投射：
+  $$d_{\text{ink}}(\vec{u}) = \frac{a \cdot b}{\sqrt{(b \cdot u_x)^2 + (a \cdot u_y)^2}}$$
+  $$\vec{P}_{\text{connection}} = \vec{P}_{\text{atom}} + \vec{u} \cdot \left(d_{\text{ink}}(\vec{u}) + \text{MarginWidth}\right)$$
+  其中 $a, b$ 为字形半宽与半高。在各向同性情况下退化为圆，各向距离恒等于 $R_{\text{glyph}} + \text{MarginWidth}$。
+- **效果**：在 `2BZ` 中，斜向 $30^\circ$ 的 C-O 单键长度从过短的 59px 恢复至 75px（ChemDraw 原厂为 78px），与原厂效果高度一致。
+
 ---
 
 ## 5. ChemDraw-RS 对齐实现规范 (Implementation Rules)
 
-在 `crates/chemdraw-formats/src/image_export/render.rs` 中：
+在 `crates/chemdraw-formats/src/image_export/render.rs` 与 `svg_export.rs` 中：
 1. **优先读取文档全局样式**：
    从 `Molecule` 或 CDXML 根节点提取 `LineWidth`、`BoldWidth`、`BondSpacing`、`MarginWidth`。若未指定，采用文档默认值（`1.0 pt` 线宽，`3.6 pt` 双键间距，`2.0 pt` 间隙）。
 2. **多字符原子标签连接点校准**：
    针对带有基团标签的原子，通过字形或字母相对偏移定位连接字符中心，而不是直接使用多字符文字框的外包围盒中心。
-3. **裁剪间隙统一使用 `2.0 pt * scale`**：
-   废除过大的画布像素默认间隙（`9.5 px`），严格与 ChemDraw 的 `2.0 pt` 边距一致。
-4. **单字符原子保留精确 CDXML 外框**：
-   对于单字符原子（如 `C`、`O`、`Cl`），当未发生多行纵向排版（`label_runs.len() <= 1`）时，严格使用 CDXML `label_bounding_box` 进行键端裁剪，避免合成外框引起的高度失真。
+3. **单字符原子使用径向椭圆/圆周光线裁剪**：
+   对于单字符原子（`C`, `O`, `N`, `S` 等），沿键方向投射计算径向字形边界并加上恒定的 `MarginWidth`，避免 AABB 拐角将斜键过度切短。
+4. **环内双键内缩条件化**：
+   角平分线修剪仅应用于无标签的环内碳顶点；遇到有文字标签的原子或外部连接点时，修剪量置 0，保证内侧键与外侧键齐平截止。
 5. **最小环圈拓扑质心法**：
    使用广度优先搜索识别最小环多边形并计算其质心，消除环外取代基对环内法向判定的干扰；无环双键严格默认为对称居中双键。
-6. **环内双键应用 $0.57735$ 修剪比率**：
-   确保环内双键在 300 DPI 下与 ChemDraw 黄金图像的像素边缘完全吻合。

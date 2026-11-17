@@ -6,7 +6,6 @@
 //! 3. 执行 `./scripts/build_wasm_plugins.sh` 即可自动将本模块编译为 Wasm 并在宿主运行。
 
 use chemdraw_plugin_api::{CommandContext, CommandResult, MenuContribution, PluginManifest};
-use chemdraw_rs::chem::{Element, Molecule};
 use extism_pdk::*;
 
 /// 导出插件元信息

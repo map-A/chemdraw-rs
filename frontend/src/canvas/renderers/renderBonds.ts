@@ -4,6 +4,7 @@ import {
   type Generic2DEdge,
   type GenericEdgeLineStyle,
 } from './renderGenericGraph';
+import { computeDepthRange, calculateDepthFadedColor } from './depthPerspective';
 
 export interface RenderBondsOptions {
   bonds: Bond[];
@@ -45,17 +46,28 @@ export function compileBondsToGenericEdges(
   hoveredBondId?: number | null
 ): Generic2DEdge[] {
   const edges: Generic2DEdge[] = [];
+  const atoms = Array.from(atomMap.values());
+  const depthRange = computeDepthRange(atoms);
+
   for (const bond of bonds) {
     const a1 = atomMap.get(bond.source);
     const a2 = atomMap.get(bond.target);
     if (!a1 || !a2) continue;
+
+    let bondColor = bond.color;
+    if (depthRange.hasDepth && (bond.showPerspective ?? true)) {
+      const z1 = a1.pos_z ?? 0;
+      const z2 = a2.pos_z ?? 0;
+      const midZ = (z1 + z2) / 2;
+      bondColor = calculateDepthFadedColor(bondColor || '#0f172a', midZ, depthRange.minZ, depthRange.maxZ);
+    }
 
     edges.push({
       id: bond.id,
       p1: a1.pos,
       p2: a2.pos,
       style: mapBondTypeToLineStyle(bond.bond_type),
-      color: bond.color,
+      color: bondColor,
       doublePosition: bond.double_position || undefined,
       isSelected: selectedBondIds.has(bond.id),
       isHovered: hoveredBondId === bond.id,

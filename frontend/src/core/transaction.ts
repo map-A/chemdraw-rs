@@ -32,6 +32,21 @@ export type ChemOp =
   | { type: 'add_group'; group: ElementGroup }
   | { type: 'remove_group'; id: number; prevGroup: ElementGroup }
   | { type: 'set_full_molecule'; prev: Molecule; next: Molecule }
+  | {
+      type: 'rotate_atoms_3d';
+      deltas: Array<{ id: number; prevPos3d: [number, number, number]; nextPos3d: [number, number, number] }>;
+    }
+  | {
+      type: 'set_perspective';
+      atomIds: number[];
+      bondIds: number[];
+      prevShow: boolean;
+      nextShow: boolean;
+    }
+  | {
+      type: 'flatten_atoms';
+      atoms: Array<{ id: number; prevPos3d: [number, number, number]; nextPos2d: [number, number] }>;
+    }
   | { type: 'batch'; ops: ChemOp[] };
 
 /**
@@ -102,6 +117,28 @@ export function invertOp(op: ChemOp): ChemOp {
       return { type: 'add_group', group: op.prevGroup };
     case 'set_full_molecule':
       return { type: 'set_full_molecule', prev: op.next, next: op.prev };
+    case 'rotate_atoms_3d':
+      return {
+        type: 'rotate_atoms_3d',
+        deltas: op.deltas.map(d => ({ id: d.id, prevPos3d: d.nextPos3d, nextPos3d: d.prevPos3d })),
+      };
+    case 'set_perspective':
+      return {
+        type: 'set_perspective',
+        atomIds: op.atomIds,
+        bondIds: op.bondIds,
+        prevShow: op.nextShow,
+        nextShow: op.prevShow,
+      };
+    case 'flatten_atoms':
+      return {
+        type: 'rotate_atoms_3d',
+        deltas: op.atoms.map(a => ({
+          id: a.id,
+          prevPos3d: [a.nextPos2d[0], a.nextPos2d[1], 0],
+          nextPos3d: a.prevPos3d,
+        })),
+      };
     case 'batch':
       return {
         type: 'batch',
@@ -282,6 +319,59 @@ export function applyOp(mol: Molecule, op: ChemOp): Molecule {
 
     case 'set_full_molecule':
       return structuredClone(op.next);
+
+    case 'rotate_atoms_3d': {
+      const deltaMap = new Map<number, [number, number, number]>();
+      for (const d of op.deltas) {
+        deltaMap.set(d.id, d.nextPos3d);
+      }
+      return {
+        ...mol,
+        atoms: mol.atoms.map(a => {
+          const next = deltaMap.get(a.id);
+          if (next) {
+            return {
+              ...a,
+              pos: [next[0], next[1]],
+              pos_z: next[2],
+              showPerspective: true,
+            };
+          }
+          return a;
+        }),
+      };
+    }
+
+    case 'set_perspective': {
+      const atomSet = new Set(op.atomIds);
+      const bondSet = new Set(op.bondIds);
+      return {
+        ...mol,
+        atoms: mol.atoms.map(a => (atomSet.has(a.id) ? { ...a, showPerspective: op.nextShow } : a)),
+        bonds: mol.bonds.map(b => (bondSet.has(b.id) ? { ...b, showPerspective: op.nextShow } : b)),
+      };
+    }
+
+    case 'flatten_atoms': {
+      const posMap = new Map<number, [number, number]>();
+      for (const a of op.atoms) {
+        posMap.set(a.id, a.nextPos2d);
+      }
+      return {
+        ...mol,
+        atoms: mol.atoms.map(a => {
+          const next2d = posMap.get(a.id);
+          if (next2d) {
+            return {
+              ...a,
+              pos: next2d,
+              pos_z: null,
+            };
+          }
+          return a;
+        }),
+      };
+    }
 
     case 'batch': {
       let current = mol;
