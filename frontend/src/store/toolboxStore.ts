@@ -7,6 +7,27 @@ export type DockPosition = 'top' | 'bottom' | 'left' | 'right' | 'floating';
 export type ActivityBarLocation = 'left' | 'right';
 export type ActivityBarPosition = 'left' | 'right' | 'top' | 'bottom';
 export type ActivityBarAlign = 'top' | 'bottom' | 'center';
+
+export const TOOL_GRID_FACTORS = [1, 2, 3, 4, 6, 9, 12, 18, 36] as const;
+
+/**
+ * Exact GPUI geometry formula for 36 ChemDraw tools:
+ * Button: 28px. Gap: 4px.
+ * Width = cols * 32 + 4.
+ * Height = rows * 32 + 24 (Header 24px + rows * 32).
+ */
+export function calculateToolboxDimensions(cols: number, totalTools = 36): {
+  cols: number;
+  rows: number;
+  width: number;
+  height: number;
+} {
+  const c = Math.max(1, Math.min(totalTools, cols));
+  const rows = Math.ceil(totalTools / c);
+  const width = c * 32 + 4;
+  const height = rows * 32 + 24;
+  return { cols: c, rows, width, height };
+}
 export type ActivityTab = string;
 export type LayoutPreset = 'default' | 'drawing' | 'analysis' | 'zen';
 
@@ -95,6 +116,10 @@ class ToolboxManager {
   public sidebarWidth = 260;
   public secondarySidebarVisible = false;
   public secondarySidebarWidth = 280;
+
+  // GPUI Slot 2C Bottom Panel Drawer (holding Terminal, Console, Output)
+  public bottomPanelVisible = false;
+  public bottomPanelHeight = 220;
 
   // Resizable Edge Dock Shelves Width (left & right shelves)
   public leftDockShelfWidth = 84;
@@ -260,6 +285,12 @@ class ToolboxManager {
 
       const secW = localStorage.getItem('chemdraw_sec_sidebar_width');
       if (secW) this.secondarySidebarWidth = parseInt(secW, 10) || 280;
+
+      const bpVis = localStorage.getItem('chemdraw_bottom_panel_visible');
+      if (bpVis !== null) this.bottomPanelVisible = bpVis === 'true';
+
+      const bpH = localStorage.getItem('chemdraw_bottom_panel_height');
+      if (bpH) this.bottomPanelHeight = Math.max(120, Math.min(parseInt(bpH, 10) || 220, 600));
 
       const lShelfW = localStorage.getItem('chemdraw_left_dock_width');
       if (lShelfW) this.leftDockShelfWidth = parseInt(lShelfW, 10) || 84;
@@ -608,6 +639,23 @@ class ToolboxManager {
   public setSecondarySidebarWidth(width: number) {
     this.secondarySidebarWidth = Math.max(180, Math.min(width, 600));
     localStorage.setItem('chemdraw_sec_sidebar_width', String(this.secondarySidebarWidth));
+    this.notify();
+  }
+
+  public setBottomPanelVisible(visible: boolean) {
+    this.bottomPanelVisible = visible;
+    localStorage.setItem('chemdraw_bottom_panel_visible', String(visible));
+    syncMenuChecked('toggle_bottom_panel', visible);
+    this.notify();
+  }
+
+  public toggleBottomPanel() {
+    this.setBottomPanelVisible(!this.bottomPanelVisible);
+  }
+
+  public setBottomPanelHeight(height: number) {
+    this.bottomPanelHeight = Math.max(100, Math.min(height, 800));
+    localStorage.setItem('chemdraw_bottom_panel_height', String(this.bottomPanelHeight));
     this.notify();
   }
 

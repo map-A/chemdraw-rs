@@ -122,7 +122,7 @@ export function App() {
     return () => window.removeEventListener('chemdraw-focus-panel', handleFocus);
   }, [toolbox]);
 
-  // Global Ctrl+B / Cmd+B (Primary Side Bar) and Alt+Cmd+B (Secondary Side Bar)
+  // Global Ctrl+B / Cmd+B (Primary Side Bar), Alt+Cmd+B (Secondary Side Bar), and Cmd+J (Bottom Panel)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
@@ -133,6 +133,10 @@ export function App() {
           e.preventDefault();
           toolbox.toggleSidebar();
         }
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        toolbox.toggleBottomPanel();
       }
     };
 
@@ -146,6 +150,10 @@ export function App() {
       const customEvent = e as CustomEvent<string>;
       if (customEvent.detail === 'sidebar') {
         toolbox.toggleSidebar();
+      } else if (customEvent.detail === 'inspector' || customEvent.detail === 'secondary-sidebar') {
+        toolbox.toggleSecondarySidebar();
+      } else if (customEvent.detail === 'panel' || customEvent.detail === 'terminal') {
+        toolbox.toggleBottomPanel();
       }
     };
     window.addEventListener('chemdraw-toggle-panel', handleToggle);
@@ -214,9 +222,7 @@ export function App() {
       {/* Bottom Status Bar */}
       {toolbox.statusBarVisible && (
         <StatusBar
-          onToggleDrawer={() =>
-            window.dispatchEvent(new CustomEvent('chemdraw-focus-panel', { detail: 'terminal' }))
-          }
+          onToggleDrawer={() => toolbox.toggleBottomPanel()}
         />
       )}
 

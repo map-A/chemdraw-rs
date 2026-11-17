@@ -213,9 +213,13 @@ export const TitleBar: React.FC = () => {
 
           {/* 2. Toggle Bottom Panel (⌘J) */}
           <button
-            onClick={() => window.dispatchEvent(new CustomEvent('chemdraw-toggle-panel', { detail: 'panel' }))}
-            className="p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
-          title={t('menu.view.bottom_panel', 'Toggle Bottom Panel (⌘J)')}
+            onClick={() => toolbox.toggleBottomPanel()}
+            className={`p-1.5 rounded transition-colors ${
+              toolbox.bottomPanelVisible
+                ? 'text-sky-600 bg-white shadow-2xs'
+                : 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/60'
+            }`}
+            title={t('menu.view.bottom_panel', 'Toggle Bottom Panel (⌘J)')}
           >
             <PanelBottom className="w-4 h-4" />
           </button>

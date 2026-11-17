@@ -669,16 +669,27 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
     );
   };
 
+  const curWidth = toolbarConfig?.size?.width ?? 68;
+  const currentCols = Math.max(1, Math.min(36, Math.round((curWidth - 4) / 32)));
+
   return (
     <DockableToolbarFrame
       toolbarId="main"
       title="Tools"
       defaultWidth={68}
       minWidth={36}
-      contentClassName="p-0"
+      contentClassName="p-0 overflow-hidden"
     >
-      {/* ChemDraw Standard 36 Tools with Continuous Flex-Wrapping Flow strictly matching GPUI */}
-      <div className="flex flex-wrap gap-1 p-[3px] items-start content-start w-full select-none">
+      {/* ChemDraw Standard 36 Tools with Strict Reflow Grid matching GPUI */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(${currentCols}, 28px)`,
+          gap: '4px',
+          padding: '3px',
+        }}
+        className="w-full h-full select-none items-start content-start overflow-hidden"
+      >
         {CHEMDRAW_MAIN_BUTTONS.map(btn => renderChemDrawButton(btn))}
       </div>
     </DockableToolbarFrame>

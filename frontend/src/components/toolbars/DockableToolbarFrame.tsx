@@ -1,5 +1,10 @@
 import React, { useRef, useState } from 'react';
-import { useToolboxStore, type DockPosition } from '../../store/toolboxStore';
+import {
+  useToolboxStore,
+  TOOL_GRID_FACTORS,
+  calculateToolboxDimensions,
+  type DockPosition,
+} from '../../store/toolboxStore';
 import { toolbarDragManager, useToolbarDrag } from '../../store/toolbarDragStore';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 
@@ -57,8 +62,11 @@ export const TOOLBAR_MIN_WIDTHS: Record<string, number> = {
  * Free Floating CAD Toolbar Frame strictly aligned with ChemDraw-GPUI:
  * - Pure free-floating palette with zero canvas-edge dock shelf clutter
  * - 24px Grip Header with natural default arrow cursor
- * - 2D border resize handles: right border (col-resize), bottom border (row-resize), corner (nwse-resize)
- * - Compact margins (px(3.0), pt(2.0), pb(1.0)) for flat, seamless tool tiling
+ * - Responsive 1D border resize handles:
+ *   1. Right border (col-resize): horizontally resizes cols, height dynamically adapts to snugly fit all 36 tools
+ *   2. Bottom border (row-resize): vertically resizes rows, width dynamically adapts to snugly fit all 36 tools
+ *   3. ZERO diagonal corner handle (no meaningless nwse-resize drag)
+ *   4. Zero tools hidden: strictly bounded by viewport so all 36 tools remain 100% visible
  */
 export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
   toolbarId,
@@ -81,6 +89,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
 
   const isCurrentDragging = dragSession?.toolbarId === toolbarId;
   const isCollapsed = Boolean(toolbar?.collapsed);
+  const isMainChemToolbar = toolbarId === 'main';
 
   // Position coordinates: live during drag, or saved state when resting
   const posX = isCurrentDragging && dragSession ? dragSession.x : (toolbar?.pos?.x ?? 310);
@@ -117,10 +126,10 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
     );
   };
 
-  // 2D Border Resize Handler (matching GPUI Horizontal, Vertical, Both modes)
+  // Horizontal or Vertical Border Resize Handler
   const handleResizeStart = (
     e: React.MouseEvent,
-    mode: 'col' | 'row' | 'both'
+    direction: 'col' | 'row'
   ) => {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -135,8 +144,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
     const startH = startRect.height;
 
     setIsResizing(true);
-    const cursor =
-      mode === 'col' ? 'col-resize' : mode === 'row' ? 'row-resize' : 'nwse-resize';
+    const cursor = direction === 'col' ? 'col-resize' : 'row-resize';
     document.body.style.cursor = cursor;
     document.body.style.userSelect = 'none';
 
@@ -147,13 +155,63 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
 
-      if (mode === 'col' || mode === 'both') {
-        lastW = Math.max(effectiveMinWidth, Math.min(window.innerWidth - startRect.left - 10, startW + dx));
+      const maxAvailW = Math.max(36, window.innerWidth - startRect.left - 12);
+      const maxAvailH = Math.max(56, window.innerHeight - startRect.top - 12);
+
+      if (isMainChemToolbar) {
+        // Strict GPUI 36-tools geometry linkage:
+        // When horizontally resizing, height dynamically adapts to fit all 36 tools.
+        // When vertically resizing, width dynamically adapts to fit all 36 tools.
+        // Ensure ALL 36 tools are 100% visible (no overflow, no clipping).
+        const validCandidates = TOOL_GRID_FACTORS.filter(c => {
+          const dim = calculateToolboxDimensions(c, 36);
+          return dim.width <= maxAvailW && dim.height <= maxAvailH;
+        });
+        const candidateCols = validCandidates.length > 0 ? validCandidates : [2];
+
+        if (direction === 'col') {
+          const targetW = startW + dx;
+          let bestCol = candidateCols[0];
+          let minDiff = Infinity;
+          for (const c of candidateCols) {
+            const dim = calculateToolboxDimensions(c, 36);
+            const diff = Math.abs(targetW - dim.width);
+            if (diff < minDiff) {
+              minDiff = diff;
+              bestCol = c;
+            }
+          }
+          const dim = calculateToolboxDimensions(bestCol, 36);
+          lastW = dim.width;
+          lastH = dim.height;
+        } else {
+          const targetH = startH + dy;
+          let bestCol = candidateCols[0];
+          let minDiff = Infinity;
+          for (const c of candidateCols) {
+            const dim = calculateToolboxDimensions(c, 36);
+            const diff = Math.abs(targetH - dim.height);
+            if (diff < minDiff) {
+              minDiff = diff;
+              bestCol = c;
+            }
+          }
+          const dim = calculateToolboxDimensions(bestCol, 36);
+          lastW = dim.width;
+          lastH = dim.height;
+        }
+
         frameElem.style.width = `${lastW}px`;
-      }
-      if (mode === 'row' || mode === 'both') {
-        lastH = Math.max(effectiveMinHeight, Math.min(window.innerHeight - startRect.top - 10, startH + dy));
         frameElem.style.height = `${lastH}px`;
+      } else {
+        // Generic toolbars: simple col or row resize with viewport boundaries
+        if (direction === 'col') {
+          lastW = Math.max(effectiveMinWidth, Math.min(maxAvailW, startW + dx));
+          frameElem.style.width = `${lastW}px`;
+        } else {
+          lastH = Math.max(effectiveMinHeight, Math.min(maxAvailH, startH + dy));
+          frameElem.style.height = `${lastH}px`;
+        }
       }
     };
 
@@ -164,13 +222,10 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
       document.body.style.userSelect = '';
       setIsResizing(false);
 
-      if (mode === 'col') {
-        toolbox.setToolbarSize(toolbarId, { width: Math.round(lastW) });
-      } else if (mode === 'row') {
-        toolbox.setToolbarSize(toolbarId, { height: Math.round(lastH) });
-      } else {
-        toolbox.setToolbarSize(toolbarId, { width: Math.round(lastW), height: Math.round(lastH) });
-      }
+      toolbox.setToolbarSize(toolbarId, {
+        width: Math.round(lastW),
+        height: Math.round(lastH),
+      });
     };
 
     window.addEventListener('mousemove', handleMouseMove);
@@ -178,17 +233,22 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
   };
 
   const handleDoubleClickHeader = () => {
-    // Reset to default dimensions
-    if (defaultWidth) {
-      toolbox.setToolbarSize(toolbarId, { width: defaultWidth });
+    // Reset to default dimensions (for main CAD tools, default is 2x18 = 68x600)
+    if (isMainChemToolbar) {
+      const dim = calculateToolboxDimensions(2, 36);
+      toolbox.setToolbarSize(toolbarId, { width: dim.width, height: dim.height });
     } else {
-      toolbox.resetToolbarSize(toolbarId, 'width');
+      if (defaultWidth) {
+        toolbox.setToolbarSize(toolbarId, { width: defaultWidth });
+      } else {
+        toolbox.resetToolbarSize(toolbarId, 'width');
+      }
+      toolbox.resetToolbarSize(toolbarId, 'height');
     }
-    toolbox.resetToolbarSize(toolbarId, 'height');
   };
 
-  const currentWidth = toolbar?.size?.width ?? defaultWidth;
-  const currentHeight = toolbar?.size?.height;
+  const currentWidth = toolbar?.size?.width ?? (isMainChemToolbar ? 68 : defaultWidth);
+  const currentHeight = toolbar?.size?.height ?? (isMainChemToolbar ? 600 : undefined);
 
   return (
     <div
@@ -250,39 +310,28 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
       {/* 2. Pure Tool Content Body (Compact padding: px(3.0), pt(2.0), pb(1.0)) */}
       {!isCollapsed && (
         <div
-          className={`flex-1 overflow-auto px-[3px] pt-[2px] pb-[1px] relative ${contentClassName}`}
+          className={`flex-1 overflow-hidden px-[3px] pt-[2px] pb-[1px] relative flex items-start content-start ${contentClassName}`}
         >
           {children}
         </div>
       )}
 
-      {/* 3. Right Border (8px) - Col Resize */}
+      {/* 3. Right Border (8px) - Horizontal Col Resize & Height Reflow */}
       {!isCollapsed && (
         <div
           onMouseDown={e => handleResizeStart(e, 'col')}
-          className="absolute top-6 bottom-2 right-0 w-2 cursor-col-resize hover:bg-sky-400/20 active:bg-sky-400/40 transition-colors z-20"
-          title="水平拖动调整列数与宽度"
+          className="absolute top-6 bottom-0 right-0 w-2 cursor-col-resize hover:bg-sky-400/20 active:bg-sky-400/40 transition-colors z-20"
+          title="水平拖动调整列数，纵向高度自适应调整以放下所有 36 个工具"
         />
       )}
 
-      {/* 4. Bottom Border (8px) - Row Resize */}
+      {/* 4. Bottom Border (8px) - Vertical Row Resize & Width Reflow */}
       {!isCollapsed && (
         <div
           onMouseDown={e => handleResizeStart(e, 'row')}
-          className="absolute left-0 right-2 bottom-0 h-2 cursor-row-resize hover:bg-sky-400/20 active:bg-sky-400/40 transition-colors z-20"
-          title="垂直拖动调整高度"
+          className="absolute left-0 right-0 bottom-0 h-2 cursor-row-resize hover:bg-sky-400/20 active:bg-sky-400/40 transition-colors z-20"
+          title="垂直拖动调整行数，水平宽度自适应调整以放下所有 36 个工具"
         />
-      )}
-
-      {/* 5. Bottom-Right Corner (14x14px) - Bidirectional Resize with ◢ icon */}
-      {!isCollapsed && (
-        <div
-          onMouseDown={e => handleResizeStart(e, 'both')}
-          className="absolute right-0 bottom-0 w-3.5 h-3.5 cursor-nwse-resize flex items-end justify-end p-0.5 text-[8px] text-slate-400/70 hover:text-sky-600 hover:bg-sky-400/20 active:bg-sky-400/40 transition-colors z-30"
-          title="双向拖动自由平铺"
-        >
-          ◢
-        </div>
       )}
     </div>
   );
