@@ -18,6 +18,7 @@ import {
   X,
   RotateCcw,
   Save,
+  ArrowDownToLine,
 } from 'lucide-react';
 
 
@@ -716,6 +717,15 @@ export const ExplorerPanel: React.FC = () => {
                 title={t('explorer.collapse_all', 'Collapse All')}
                 >
                   <ChevronsDownUp className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => {
+                    window.dispatchEvent(new CustomEvent('chemdraw-focus-panel', { detail: 'explorer_bottom' }));
+                  }}
+                  className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-sky-600 transition-colors"
+                  title="停靠到下方面板 (Dock to Bottom)"
+                >
+                  <ArrowDownToLine className="w-3.5 h-3.5" />
                 </button>
               </div>
             ) : (

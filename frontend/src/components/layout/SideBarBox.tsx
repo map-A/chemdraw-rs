@@ -7,6 +7,13 @@ import { ActivityBar } from './ActivityBar';
 import { pluginRegistry } from '../../plugin/pluginRegistry';
 import { ErrorBoundary } from '../common/ErrorBoundary';
 
+/**
+ * SideBarBox
+ * 
+ * Strictly aligned with ChemDraw-GPUI Slot 2B:
+ * - Independent rounded card (rounded-lg border border-slate-200/90 shadow-xs bg-white) with p-1.5 outer margin
+ * - Clear 5px vertical sash splitter cleanly separating from central editor workspace
+ */
 export const SideBarBox: React.FC = () => {
   const toolbox = useToolboxStore();
   const [isResizing, setIsResizing] = useState(false);
@@ -32,9 +39,7 @@ export const SideBarBox: React.FC = () => {
   }, [toolbox]);
 
   const isLeft = toolbox.activityBarPosition !== 'right';
-
-  // Handle Drag Resizing with direct DOM styling during drag for 60fps smoothness
-  const asideRef = useRef<HTMLElement>(null);
+  const asideRef = useRef<HTMLDivElement>(null);
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -44,7 +49,6 @@ export const SideBarBox: React.FC = () => {
     let currentWidth = startWidth;
     let rafId: number | null = null;
 
-    // Prevent text selection and add col-resize cursor globally while dragging
     document.body.style.cursor = 'col-resize';
     document.body.style.userSelect = 'none';
 
@@ -79,74 +83,68 @@ export const SideBarBox: React.FC = () => {
     window.addEventListener('mouseup', handleMouseUp);
   }, [isLeft, toolbox]);
 
-  // Double click splitter to reset width
-  const handleDoubleClickSplitter = () => {
-    toolbox.setSidebarWidth(250);
-  };
-
   if (!toolbox.sidebarVisible) {
     return null;
   }
 
   return (
-    <aside
-      ref={asideRef}
-      aria-label="Primary SideBar"
-      style={{ width: `${toolbox.sidebarWidth}px` }}
-      className={`h-full flex flex-col bg-slate-50 ${
-        isLeft ? 'border-r' : 'border-l'
-      } border-slate-200 select-none shrink-0 relative ${
-        isResizing ? '' : 'transition-[width] duration-75'
-      }`}
-    >
-      {/* 0. Horizontal Activity Bar when docked at Top */}
-      {toolbox.activityBarVisible && toolbox.activityBarPosition === 'top' && (
-        <ActivityBar layoutMode="horizontal" />
-      )}
+    <div className={`h-full flex ${isLeft ? 'flex-row' : 'flex-row-reverse'} shrink-0 select-none z-10`}>
+      {/* 1. Sidebar Card Container with p-1.5 outer margin (matching GPUI Slot 2B) */}
+      <div
+        ref={asideRef}
+        style={{ width: `${toolbox.sidebarWidth}px` }}
+        className="h-full p-1.5 overflow-hidden flex flex-col"
+      >
+        <aside
+          aria-label="Primary SideBar"
+          className="size-full rounded-lg border border-slate-200/90 shadow-xs bg-white overflow-hidden flex flex-col"
+        >
+          {/* Horizontal Activity Bar when docked at Top */}
+          {toolbox.activityBarVisible && toolbox.activityBarPosition === 'top' && (
+            <ActivityBar layoutMode="horizontal" />
+          )}
 
-      {/* Main Box Viewlet Content */}
-      <div className="flex-1 overflow-hidden relative bg-white">
-        {toolbox.activeActivityTab === 'explorer' && <ExplorerPanel />}
-        {toolbox.activeActivityTab === 'search' && <SearchPanel />}
-        {(() => {
-          const tab = toolbox.activeActivityTab;
-          if (tab !== 'explorer' && tab !== 'search') {
-            const FeatPanel = featureRegistry.getPanel(tab);
-            if (FeatPanel) {
-              return (
-                <ErrorBoundary
-                  fallbackTitle={`Plugin panel [${tab}] runtime error`}
-                  onReset={() => toolbox.setActiveActivityTab('explorer')}
-                >
-                  <FeatPanel />
-                </ErrorBoundary>
-              );
-            }
-          }
-          return null;
-        })()}
+          {/* Main Box Viewlet Content */}
+          <div className="flex-1 overflow-auto relative bg-white">
+            {toolbox.activeActivityTab === 'explorer' && <ExplorerPanel />}
+            {toolbox.activeActivityTab === 'search' && <SearchPanel />}
+            {(() => {
+              const tab = toolbox.activeActivityTab;
+              if (tab !== 'explorer' && tab !== 'search') {
+                const FeatPanel = featureRegistry.getPanel(tab);
+                if (FeatPanel) {
+                  return (
+                    <ErrorBoundary
+                      fallbackTitle={`Plugin panel [${tab}] runtime error`}
+                      onReset={() => toolbox.setActiveActivityTab('explorer')}
+                    >
+                      <FeatPanel />
+                    </ErrorBoundary>
+                  );
+                }
+              }
+              return null;
+            })()}
+          </div>
+
+          {/* Horizontal Activity Bar when docked at Bottom */}
+          {toolbox.activityBarVisible && toolbox.activityBarPosition === 'bottom' && (
+            <ActivityBar layoutMode="horizontal" />
+          )}
+        </aside>
       </div>
 
-      {/* 3. Horizontal Activity Bar when docked at Bottom */}
-      {toolbox.activityBarVisible && toolbox.activityBarPosition === 'bottom' && (
-        <ActivityBar layoutMode="horizontal" />
-      )}
-
-      {/* 3. Drag Resize Handle (Left or Right Edge) */}
+      {/* 2. Vertical Splitter Sash (5px) cleanly separating Left Sidebar from Central Workspace */}
       <div
         onMouseDown={handleMouseDown}
-        onDoubleClick={handleDoubleClickSplitter}
-        className={`absolute top-0 bottom-0 ${
-          isLeft ? '-right-1' : '-left-1'
-        } w-2 cursor-col-resize z-30 group flex items-center justify-center`}
-        title="Drag to adjust width (Double click to reset)"
+        onDoubleClick={() => toolbox.setSidebarWidth(250)}
+        className={`w-1.5 h-full cursor-col-resize transition-colors flex items-center justify-center ${
+          isResizing ? 'bg-sky-500 ring-2 ring-sky-300' : 'bg-transparent hover:bg-sky-400/80'
+        }`}
+        title="拖动调整侧边栏宽度 (双击重置)"
       >
-        <div
-          className={`w-0.5 h-full group-hover:bg-sky-500 transition-colors ${
-            isResizing ? 'bg-sky-500' : 'bg-transparent'
-          }`}
-        />
+        <div className="h-8 w-0.5 bg-slate-300 rounded-full" />
       </div>
-    </aside>
+    </div>
   );
 };

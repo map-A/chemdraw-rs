@@ -11,10 +11,11 @@ export type ActivityBarAlign = 'top' | 'bottom' | 'center';
 export const TOOL_GRID_FACTORS = [1, 2, 3, 4, 6, 9, 12, 18, 36] as const;
 
 /**
- * Exact GPUI geometry formula for 36 ChemDraw tools:
- * Button: 28px. Gap: 4px.
+ * Area-based geometry formula for 36 ChemDraw tools:
+ * Each tool cell: 28px icon + 4px gap = 32px step.
  * Width = cols * 32 + 4.
  * Height = rows * 32 + 24 (Header 24px + rows * 32).
+ * Area condition: cols * rows >= totalTools, rows = ceil(totalTools / cols).
  */
 export function calculateToolboxDimensions(cols: number, totalTools = 36): {
   cols: number;
@@ -22,11 +23,71 @@ export function calculateToolboxDimensions(cols: number, totalTools = 36): {
   width: number;
   height: number;
 } {
-  const c = Math.max(1, Math.min(totalTools, cols));
+  const c = Math.max(1, Math.min(totalTools, Math.round(cols)));
   const rows = Math.ceil(totalTools / c);
   const width = c * 32 + 4;
   const height = rows * 32 + 24;
   return { cols: c, rows, width, height };
+}
+
+export function calculateToolboxDimensionsFromRows(rows: number, totalTools = 36): {
+  cols: number;
+  rows: number;
+  width: number;
+  height: number;
+} {
+  const r = Math.max(1, Math.min(totalTools, Math.round(rows)));
+  const cols = Math.ceil(totalTools / r);
+  const width = cols * 32 + 4;
+  const height = r * 32 + 24;
+  return { cols, rows: r, width, height };
+}
+
+export function getAreaSnugDimensionsFromWidth(
+  targetWidth: number,
+  maxW: number,
+  maxH: number,
+  totalTools = 36
+) {
+  const rawCol = Math.round((targetWidth - 4) / 32);
+  let c = Math.max(1, Math.min(totalTools, rawCol));
+
+  // Viewport safety boundary: strictly ensure all 36 tools remain visible
+  while (c < totalTools) {
+    const dim = calculateToolboxDimensions(c, totalTools);
+    if (dim.height <= maxH) break;
+    c++;
+  }
+  while (c > 1) {
+    const dim = calculateToolboxDimensions(c, totalTools);
+    if (dim.width <= maxW) break;
+    c--;
+  }
+
+  return calculateToolboxDimensions(c, totalTools);
+}
+
+export function getAreaSnugDimensionsFromHeight(
+  targetHeight: number,
+  maxW: number,
+  maxH: number,
+  totalTools = 36
+) {
+  const rawRows = Math.round((targetHeight - 24) / 32);
+  let r = Math.max(1, Math.min(totalTools, rawRows));
+
+  while (r < totalTools) {
+    const dim = calculateToolboxDimensionsFromRows(r, totalTools);
+    if (dim.width <= maxW) break;
+    r++;
+  }
+  while (r > 1) {
+    const dim = calculateToolboxDimensionsFromRows(r, totalTools);
+    if (dim.height <= maxH) break;
+    r--;
+  }
+
+  return calculateToolboxDimensionsFromRows(r, totalTools);
 }
 export type ActivityTab = string;
 export type LayoutPreset = 'default' | 'drawing' | 'analysis' | 'zen';

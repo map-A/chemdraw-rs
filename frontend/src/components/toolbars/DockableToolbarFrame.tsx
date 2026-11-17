@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react';
 import {
   useToolboxStore,
-  TOOL_GRID_FACTORS,
   calculateToolboxDimensions,
+  getAreaSnugDimensionsFromWidth,
+  getAreaSnugDimensionsFromHeight,
   type DockPosition,
 } from '../../store/toolboxStore';
 import { toolbarDragManager, useToolbarDrag } from '../../store/toolbarDragStore';
@@ -159,44 +160,20 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
       const maxAvailH = Math.max(56, window.innerHeight - startRect.top - 12);
 
       if (isMainChemToolbar) {
-        // Strict GPUI 36-tools geometry linkage:
-        // When horizontally resizing, height dynamically adapts to fit all 36 tools.
-        // When vertically resizing, width dynamically adapts to fit all 36 tools.
-        // Ensure ALL 36 tools are 100% visible (no overflow, no clipping).
-        const validCandidates = TOOL_GRID_FACTORS.filter(c => {
-          const dim = calculateToolboxDimensions(c, 36);
-          return dim.width <= maxAvailW && dim.height <= maxAvailH;
-        });
-        const candidateCols = validCandidates.length > 0 ? validCandidates : [2];
-
+        // Continuous Area-based geometry reflow for 36 ChemDraw tools:
+        // Area condition: cols * rows >= 36.
+        // Horizontal drag: smoothly sets any column count C (1..36) and dynamically
+        // snugs height R = ceil(36 / C) (e.g. C=35 -> R=2, C=6 -> R=6).
+        // Vertical drag: sets row count R (1..36) and snugs width C = ceil(36 / R).
+        // Strictly bounded by viewport so 100% of tools remain visible (0 tools hidden).
         if (direction === 'col') {
           const targetW = startW + dx;
-          let bestCol = candidateCols[0];
-          let minDiff = Infinity;
-          for (const c of candidateCols) {
-            const dim = calculateToolboxDimensions(c, 36);
-            const diff = Math.abs(targetW - dim.width);
-            if (diff < minDiff) {
-              minDiff = diff;
-              bestCol = c;
-            }
-          }
-          const dim = calculateToolboxDimensions(bestCol, 36);
+          const dim = getAreaSnugDimensionsFromWidth(targetW, maxAvailW, maxAvailH, 36);
           lastW = dim.width;
           lastH = dim.height;
         } else {
           const targetH = startH + dy;
-          let bestCol = candidateCols[0];
-          let minDiff = Infinity;
-          for (const c of candidateCols) {
-            const dim = calculateToolboxDimensions(c, 36);
-            const diff = Math.abs(targetH - dim.height);
-            if (diff < minDiff) {
-              minDiff = diff;
-              bestCol = c;
-            }
-          }
-          const dim = calculateToolboxDimensions(bestCol, 36);
+          const dim = getAreaSnugDimensionsFromHeight(targetH, maxAvailW, maxAvailH, 36);
           lastW = dim.width;
           lastH = dim.height;
         }
