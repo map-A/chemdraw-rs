@@ -1,6 +1,5 @@
 use chemdraw_formats::formats::cdxml::{cdxml_to_molecule, molecule_to_cdxml};
 use std::fs;
-use std::path::Path;
 
 #[test]
 fn test_samples_cdxml_roundtrip_lossless() {
