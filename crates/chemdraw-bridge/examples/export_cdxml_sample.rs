@@ -10,7 +10,7 @@ fn main() {
     let sample_name = args.get(1).map(|s| s.as_str()).unwrap_or("Alcohol Metabolism");
 
     let candidates = [
-        format!("chem-bridge/assets/samples/{}.cdxml", sample_name),
+        format!("/Users/mm/Documents/chemdraw-rs/assets/samples/{}.cdxml", sample_name),
         format!("assets/samples/{}.cdxml", sample_name),
         format!("../../assets/samples/{}.cdxml", sample_name),
     ];

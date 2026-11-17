@@ -4,16 +4,16 @@ use std::path::Path;
 
 #[test]
 fn test_samples_cdxml_roundtrip_lossless() {
-    let samples_dir = if Path::new("samples").exists() {
-        std::path::PathBuf::from("samples")
-    } else if Path::new("../assets/samples").exists() {
-        std::path::PathBuf::from("../assets/samples")
-    } else if Path::new("assets/samples").exists() {
-        std::path::PathBuf::from("assets/samples")
-    } else {
-        std::path::PathBuf::from("samples")
-    };
-    assert!(samples_dir.exists(), "samples/ directory must exist at {:?}", samples_dir);
+    let candidates = [
+        std::path::PathBuf::from("/Users/mm/Documents/chemdraw-rs/assets/samples"),
+        std::path::PathBuf::from("assets/samples"),
+        std::path::PathBuf::from("../assets/samples"),
+        std::path::PathBuf::from("samples"),
+    ];
+    let samples_dir = candidates
+        .into_iter()
+        .find(|p| p.exists())
+        .expect("assets/samples directory must exist");
 
     let mut tested_count = 0;
     let mut entries: Vec<_> = fs::read_dir(samples_dir)

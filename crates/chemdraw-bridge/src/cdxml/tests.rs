@@ -131,11 +131,9 @@ mod tests {
     #[test]
     fn test_parse_all_samples_in_samples_dir() {
         let candidates = [
-            std::path::Path::new("chem-bridge/assets/samples"),
+            std::path::Path::new("/Users/mm/Documents/chemdraw-rs/assets/samples"),
             std::path::Path::new("assets/samples"),
             std::path::Path::new("../../assets/samples"),
-            std::path::Path::new("ChemDraw-tauri/samples"),
-            std::path::Path::new("../../ChemDraw-tauri/samples"),
         ];
         if let Some(samples_dir) = candidates.into_iter().find(|p| p.exists()) {
             let entries = std::fs::read_dir(samples_dir).expect("Read samples dir");
@@ -175,9 +173,9 @@ mod tests {
     #[test]
     fn test_parse_pbi_plasmid_map_cdxml() {
         let candidates = [
-            std::path::Path::new("chem-bridge/assets/samples/pBI Plasmid.cdxml"),
-            std::path::Path::new("ChemDraw-tauri/samples/pBI Plasmid.cdxml"),
-            std::path::Path::new("../../ChemDraw-tauri/samples/pBI Plasmid.cdxml"),
+            std::path::Path::new("/Users/mm/Documents/chemdraw-rs/assets/samples/pBI Plasmid.cdxml"),
+            std::path::Path::new("assets/samples/pBI Plasmid.cdxml"),
+            std::path::Path::new("../../assets/samples/pBI Plasmid.cdxml"),
         ];
         if let Some(path) = candidates.into_iter().find(|p| p.exists()) {
             let content = std::fs::read_to_string(path).expect("Read pBI Plasmid.cdxml");
@@ -238,7 +236,7 @@ mod tests {
     #[test]
     fn test_parse_alcohol_metabolism_alignment() {
         let candidates = [
-            std::path::Path::new("chem-bridge/assets/samples/Alcohol Metabolism.cdxml"),
+            std::path::Path::new("/Users/mm/Documents/chemdraw-rs/assets/samples/Alcohol Metabolism.cdxml"),
             std::path::Path::new("assets/samples/Alcohol Metabolism.cdxml"),
             std::path::Path::new("../assets/samples/Alcohol Metabolism.cdxml"),
             std::path::Path::new("../../assets/samples/Alcohol Metabolism.cdxml"),

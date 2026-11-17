@@ -28,7 +28,7 @@ mod tests {
     #[test]
     fn test_parse_ctp_aromatics() {
         let candidates = [
-            "chem-bridge/assets/templates/Aromatics.ctp",
+            "/Users/mm/Documents/chemdraw-rs/assets/templates/Aromatics.ctp",
             "assets/templates/Aromatics.ctp",
             "../../assets/templates/Aromatics.ctp",
         ];
