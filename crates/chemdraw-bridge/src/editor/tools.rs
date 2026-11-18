@@ -7,10 +7,8 @@
 //! 4. Fragment Stamping (Phenyl, Tert-butyl, Isopropyl, Acetyl, Nitro, Hydroxyl, Carboxyl, Amino)
 //! 5. Silent operation with undo/redo snapshot commitment.
 
-use crate::bond::{Bond, BondType};
-use crate::element::Element;
-use crate::graphics::TextAnnotation;
-use crate::molecule::Molecule;
+use crate::editor::rings::{apply_ring_tool, RingTarget, RingToolKind};
+use crate::model::{Bond, BondType, Element, Molecule, TextAnnotation, TextRun};
 use serde::{Deserialize, Serialize};
 
 fn default_tool_pos() -> [f32; 2] {
@@ -178,9 +176,8 @@ pub fn apply_chem_tool(
                 new_atom_ids.push(next_id);
 
                 if let Some(p_id) = prev_atom_id {
-                    if let Some(b_id) = mol.add_bond(p_id, next_id, BondType::Single) {
-                        new_bond_ids.push(b_id);
-                    }
+                    let b_id = mol.add_bond(p_id, next_id, BondType::Single);
+                    new_bond_ids.push(b_id);
                 }
 
                 prev_atom_id = Some(next_id);
@@ -200,7 +197,7 @@ pub fn apply_chem_tool(
         }
 
         ChemToolPayload::ModifyBond { bond_id, new_bond_type } => {
-            let btype = match new_bond_type.to_lowercase().as_str() {
+            let btype = match new_bond_type.to_lowercase().replace('_', "").as_str() {
                 "double" => BondType::Double,
                 "triple" => BondType::Triple,
                 "quadruple" => BondType::Quadruple,
@@ -208,9 +205,12 @@ pub fn apply_chem_tool(
                 "bold" => BondType::Bold,
                 "hash" => BondType::Hash,
                 "wedge" => BondType::Wedge,
-                "hollow_wedge" => BondType::HollowWedge,
+                "hollowwedge" => BondType::HollowWedge,
                 "wavy" => BondType::Wavy,
-                "hashed_line" => BondType::HashedLine,
+                "hashedline" => BondType::HashedLine,
+                "hashparallel" => BondType::HashParallel,
+                "doubleeither" => BondType::DoubleEither,
+                "aromatic" => BondType::Aromatic,
                 _ => BondType::Single,
             };
 
@@ -339,10 +339,10 @@ pub fn apply_chem_tool(
                     let center_x = root_pos[0] + dist * outward_angle.cos();
                     let center_y = root_pos[1] + dist * outward_angle.sin();
 
-                    let ring_res = crate::ring::apply_ring_tool(
+                    let ring_res = apply_ring_tool(
                         mol,
-                        crate::ring::RingToolKind::Benzene,
-                        crate::ring::RingTarget::BlankSpace([center_x, center_y]),
+                        RingToolKind::Benzene,
+                        RingTarget::BlankSpace([center_x, center_y]),
                         bond_length,
                         Some(outward_angle + std::f32::consts::FRAC_PI_2),
                         Some(1.0),
@@ -354,9 +354,8 @@ pub fn apply_chem_tool(
                     // If attached to existing atom, link closest ring atom to attach_atom_id
                     if let Some(att_id) = attach_atom_id {
                         if let Some(&closest_id) = ring_res.new_atom_ids.first() {
-                            if let Some(b_id) = mol.add_bond(att_id, closest_id, BondType::Single) {
-                                new_bond_ids.push(b_id);
-                            }
+                            let b_id = mol.add_bond(att_id, closest_id, BondType::Single);
+                            new_bond_ids.push(b_id);
                         }
                     }
                 }
@@ -376,14 +375,18 @@ pub fn apply_chem_tool(
                     new_atom_ids.push(c_id);
 
                     if let Some(att_id) = attach_atom_id {
-                        if let Some(b_id) = mol.add_bond(att_id, c_id, BondType::Single) {
-                            new_bond_ids.push(b_id);
-                        }
+                        let b_id = mol.add_bond(att_id, c_id, BondType::Single);
+                        new_bond_ids.push(b_id);
                     }
 
-                    // 3 methyls branching at (outward_angle + 60, outward_angle + 180, outward_angle + 300)
-                    for k in 0..3 {
-                        let branch_ang = outward_angle + (k as f32) * (2.0 * std::f32::consts::PI / 3.0);
+                    // 3 methyls branching outward
+                    let branch_offsets = if attach_atom_id.is_some() {
+                        [0.0f32, std::f32::consts::FRAC_PI_3, -std::f32::consts::FRAC_PI_3]
+                    } else {
+                        [0.0f32, 2.0 * std::f32::consts::PI / 3.0, 4.0 * std::f32::consts::PI / 3.0]
+                    };
+                    for offset in branch_offsets {
+                        let branch_ang = outward_angle + offset;
                         let m_pos = [
                             c_center_pos[0] + bond_length * branch_ang.cos(),
                             c_center_pos[1] + bond_length * branch_ang.sin(),
@@ -391,9 +394,8 @@ pub fn apply_chem_tool(
                         let m_id = mol.add_atom(Element::C, m_pos);
                         new_atom_ids.push(m_id);
 
-                        if let Some(b_id) = mol.add_bond(c_id, m_id, BondType::Single) {
-                            new_bond_ids.push(b_id);
-                        }
+                        let b_id = mol.add_bond(c_id, m_id, BondType::Single);
+                        new_bond_ids.push(b_id);
                     }
                 }
 
@@ -411,9 +413,8 @@ pub fn apply_chem_tool(
                     new_atom_ids.push(c_id);
 
                     if let Some(att_id) = attach_atom_id {
-                        if let Some(b_id) = mol.add_bond(att_id, c_id, BondType::Single) {
-                            new_bond_ids.push(b_id);
-                        }
+                        let b_id = mol.add_bond(att_id, c_id, BondType::Single);
+                        new_bond_ids.push(b_id);
                     }
 
                     for &offset_ang in &[std::f32::consts::FRAC_PI_3, -std::f32::consts::FRAC_PI_3] {
@@ -424,9 +425,8 @@ pub fn apply_chem_tool(
                         let m_id = mol.add_atom(Element::C, m_pos);
                         new_atom_ids.push(m_id);
 
-                        if let Some(b_id) = mol.add_bond(c_id, m_id, BondType::Single) {
-                            new_bond_ids.push(b_id);
-                        }
+                        let b_id = mol.add_bond(c_id, m_id, BondType::Single);
+                        new_bond_ids.push(b_id);
                     }
                 }
 
@@ -445,9 +445,8 @@ pub fn apply_chem_tool(
                     new_atom_ids.push(c_id);
 
                     if let Some(att_id) = attach_atom_id {
-                        if let Some(b_id) = mol.add_bond(att_id, c_id, BondType::Single) {
-                            new_bond_ids.push(b_id);
-                        }
+                        let b_id = mol.add_bond(att_id, c_id, BondType::Single);
+                        new_bond_ids.push(b_id);
                     }
 
                     // Oxygen double bond at +60 deg
@@ -458,9 +457,8 @@ pub fn apply_chem_tool(
                     let o_id = mol.add_atom(Element::O, o_pos);
                     new_atom_ids.push(o_id);
 
-                    if let Some(b_o_id) = mol.add_bond(c_id, o_id, BondType::Double) {
-                        new_bond_ids.push(b_o_id);
-                    }
+                    let b_o_id = mol.add_bond(c_id, o_id, BondType::Double);
+                    new_bond_ids.push(b_o_id);
 
                     // Methyl carbon at -60 deg
                     let me_pos = [
@@ -470,9 +468,8 @@ pub fn apply_chem_tool(
                     let me_id = mol.add_atom(Element::C, me_pos);
                     new_atom_ids.push(me_id);
 
-                    if let Some(b_me_id) = mol.add_bond(c_id, me_id, BondType::Single) {
-                        new_bond_ids.push(b_me_id);
-                    }
+                    let b_me_id = mol.add_bond(c_id, me_id, BondType::Single);
+                    new_bond_ids.push(b_me_id);
                 }
 
                 "nitro" | "no2" => {
@@ -492,9 +489,8 @@ pub fn apply_chem_tool(
                     new_atom_ids.push(n_id);
 
                     if let Some(att_id) = attach_atom_id {
-                        if let Some(b_id) = mol.add_bond(att_id, n_id, BondType::Single) {
-                            new_bond_ids.push(b_id);
-                        }
+                        let b_id = mol.add_bond(att_id, n_id, BondType::Single);
+                        new_bond_ids.push(b_id);
                     }
 
                     // Oxygen 1 (Double bond)
@@ -505,9 +501,8 @@ pub fn apply_chem_tool(
                     let o1_id = mol.add_atom(Element::O, o1_pos);
                     new_atom_ids.push(o1_id);
 
-                    if let Some(b1_id) = mol.add_bond(n_id, o1_id, BondType::Double) {
-                        new_bond_ids.push(b1_id);
-                    }
+                    let b1_id = mol.add_bond(n_id, o1_id, BondType::Double);
+                    new_bond_ids.push(b1_id);
 
                     // Oxygen 2 (Negative single bond)
                     let o2_pos = [
@@ -520,9 +515,8 @@ pub fn apply_chem_tool(
                     }
                     new_atom_ids.push(o2_id);
 
-                    if let Some(b2_id) = mol.add_bond(n_id, o2_id, BondType::Single) {
-                        new_bond_ids.push(b2_id);
-                    }
+                    let b2_id = mol.add_bond(n_id, o2_id, BondType::Single);
+                    new_bond_ids.push(b2_id);
                 }
 
                 "hydroxyl" | "oh" => {
@@ -539,9 +533,8 @@ pub fn apply_chem_tool(
                     new_atom_ids.push(o_id);
 
                     if let Some(att_id) = attach_atom_id {
-                        if let Some(b_id) = mol.add_bond(att_id, o_id, BondType::Single) {
-                            new_bond_ids.push(b_id);
-                        }
+                        let b_id = mol.add_bond(att_id, o_id, BondType::Single);
+                        new_bond_ids.push(b_id);
                     }
                 }
 
@@ -559,9 +552,8 @@ pub fn apply_chem_tool(
                     new_atom_ids.push(c_id);
 
                     if let Some(att_id) = attach_atom_id {
-                        if let Some(b_id) = mol.add_bond(att_id, c_id, BondType::Single) {
-                            new_bond_ids.push(b_id);
-                        }
+                        let b_id = mol.add_bond(att_id, c_id, BondType::Single);
+                        new_bond_ids.push(b_id);
                     }
 
                     // =O
@@ -572,9 +564,8 @@ pub fn apply_chem_tool(
                     let o_id = mol.add_atom(Element::O, o_pos);
                     new_atom_ids.push(o_id);
 
-                    if let Some(b1_id) = mol.add_bond(c_id, o_id, BondType::Double) {
-                        new_bond_ids.push(b1_id);
-                    }
+                    let b1_id = mol.add_bond(c_id, o_id, BondType::Double);
+                    new_bond_ids.push(b1_id);
 
                     // -OH
                     let oh_pos = [
@@ -584,9 +575,8 @@ pub fn apply_chem_tool(
                     let oh_id = mol.add_atom(Element::O, oh_pos);
                     new_atom_ids.push(oh_id);
 
-                    if let Some(b2_id) = mol.add_bond(c_id, oh_id, BondType::Single) {
-                        new_bond_ids.push(b2_id);
-                    }
+                    let b2_id = mol.add_bond(c_id, oh_id, BondType::Single);
+                    new_bond_ids.push(b2_id);
                 }
 
                 "amino" | "nh2" => {
@@ -603,9 +593,8 @@ pub fn apply_chem_tool(
                     new_atom_ids.push(n_id);
 
                     if let Some(att_id) = attach_atom_id {
-                        if let Some(b_id) = mol.add_bond(att_id, n_id, BondType::Single) {
-                            new_bond_ids.push(b_id);
-                        }
+                        let b_id = mol.add_bond(att_id, n_id, BondType::Single);
+                        new_bond_ids.push(b_id);
                     }
                 }
 
@@ -623,9 +612,8 @@ pub fn apply_chem_tool(
                     new_atom_ids.push(ch2_id);
 
                     if let Some(att_id) = attach_atom_id {
-                        if let Some(b_id) = mol.add_bond(att_id, ch2_id, BondType::Single) {
-                            new_bond_ids.push(b_id);
-                        }
+                        let b_id = mol.add_bond(att_id, ch2_id, BondType::Single);
+                        new_bond_ids.push(b_id);
                     }
 
                     // Phenyl attached to ch2
@@ -634,10 +622,10 @@ pub fn apply_chem_tool(
                     let center_x = ch2_pos[0] + dist * outward_angle.cos();
                     let center_y = ch2_pos[1] + dist * outward_angle.sin();
 
-                    let ring_res = crate::ring::apply_ring_tool(
+                    let ring_res = apply_ring_tool(
                         mol,
-                        crate::ring::RingToolKind::Benzene,
-                        crate::ring::RingTarget::BlankSpace([center_x, center_y]),
+                        RingToolKind::Benzene,
+                        RingTarget::BlankSpace([center_x, center_y]),
                         bond_length,
                         Some(outward_angle + std::f32::consts::FRAC_PI_2),
                         Some(1.0),
@@ -658,9 +646,8 @@ pub fn apply_chem_tool(
                         }
                     }
                     if let Some(c_ring_id) = closest_ring_atom {
-                        if let Some(b_id) = mol.add_bond(ch2_id, c_ring_id, BondType::Single) {
-                            new_bond_ids.push(b_id);
-                        }
+                        let b_id = mol.add_bond(ch2_id, c_ring_id, BondType::Single);
+                        new_bond_ids.push(b_id);
                     }
                 }
 
@@ -675,41 +662,36 @@ pub fn apply_chem_tool(
                     let c_id = mol.add_atom(Element::C, c_pos);
                     new_atom_ids.push(c_id);
                     if let Some(att_id) = attach_atom_id {
-                        if let Some(b) = mol.add_bond(att_id, c_id, BondType::Single) {
-                            new_bond_ids.push(b);
-                        }
+                        let b = mol.add_bond(att_id, c_id, BondType::Single);
+                        new_bond_ids.push(b);
                     }
 
                     // 2. Carbonyl =O at +60 deg
                     let o_pos = [c_pos[0] + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).cos(), c_pos[1] + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).sin()];
                     let o_id = mol.add_atom(Element::O, o_pos);
                     new_atom_ids.push(o_id);
-                    if let Some(b) = mol.add_bond(c_id, o_id, BondType::Double) {
-                        new_bond_ids.push(b);
-                    }
+                    let b = mol.add_bond(c_id, o_id, BondType::Double);
+                    new_bond_ids.push(b);
 
                     // 3. Ester Oxygen at -60 deg
                     let o_ester_pos = [c_pos[0] + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).cos(), c_pos[1] + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).sin()];
                     let o_ester_id = mol.add_atom(Element::O, o_ester_pos);
                     new_atom_ids.push(o_ester_id);
-                    if let Some(b) = mol.add_bond(c_id, o_ester_id, BondType::Single) {
-                        new_bond_ids.push(b);
-                    }
+                    let b = mol.add_bond(c_id, o_ester_id, BondType::Single);
+                    new_bond_ids.push(b);
 
                     // 4. Tert-butyl attached to ester oxygen
                     let tbu_c_pos = [o_ester_pos[0] + bond_length * outward_angle.cos(), o_ester_pos[1] + bond_length * outward_angle.sin()];
                     let tbu_c_id = mol.add_atom(Element::C, tbu_c_pos);
                     new_atom_ids.push(tbu_c_id);
-                    if let Some(b) = mol.add_bond(o_ester_id, tbu_c_id, BondType::Single) {
-                        new_bond_ids.push(b);
-                    }
-                    for &ang in &[0.0f32, std::f32::consts::FRAC_2_PI, -std::f32::consts::FRAC_2_PI] {
+                    let b = mol.add_bond(o_ester_id, tbu_c_id, BondType::Single);
+                    new_bond_ids.push(b);
+                    for &ang in &[0.0f32, std::f32::consts::FRAC_PI_3, -std::f32::consts::FRAC_PI_3] {
                         let me_pos = [tbu_c_pos[0] + bond_length * (outward_angle + ang).cos(), tbu_c_pos[1] + bond_length * (outward_angle + ang).sin()];
                         let me_id = mol.add_atom(Element::C, me_pos);
                         new_atom_ids.push(me_id);
-                        if let Some(b) = mol.add_bond(tbu_c_id, me_id, BondType::Single) {
-                            new_bond_ids.push(b);
-                        }
+                        let b = mol.add_bond(tbu_c_id, me_id, BondType::Single);
+                        new_bond_ids.push(b);
                     }
                 }
 
@@ -729,9 +711,8 @@ pub fn apply_chem_tool(
                     }
                     new_atom_ids.push(a_id);
                     if let Some(att_id) = attach_atom_id {
-                        if let Some(b_id) = mol.add_bond(att_id, a_id, BondType::Single) {
-                            new_bond_ids.push(b_id);
-                        }
+                        let b_id = mol.add_bond(att_id, a_id, BondType::Single);
+                        new_bond_ids.push(b_id);
                     }
                 }
             }
@@ -804,9 +785,8 @@ pub fn apply_chem_tool(
             new_atom_ids.push(a_id);
 
             if let Some(att_id) = attach_atom_id {
-                if let Some(b_id) = mol.add_bond(att_id, a_id, BondType::Single) {
-                    new_bond_ids.push(b_id);
-                }
+                let b_id = mol.add_bond(att_id, a_id, BondType::Single);
+                new_bond_ids.push(b_id);
             }
 
             Ok(ChemToolResult {
@@ -934,8 +914,9 @@ pub fn apply_chem_tool(
 
                     if let Some(aid) = atom_id {
                         if let Some(atom) = mol.atoms.iter_mut().find(|a| a.id == aid) {
-                            let label = atom.custom_label.clone().unwrap_or_else(|| atom.element.symbol().to_string());
-                            atom.label_runs = Some(parse_formula_runs(&label, &None, None, &atom.color));
+                            let label = atom.custom_label.clone().unwrap_or_else(|| atom.element.clone());
+                            let color_str = atom.color.map(|c| format!("#{:02x}{:02x}{:02x}", (c[0]*255.0) as u8, (c[1]*255.0) as u8, (c[2]*255.0) as u8));
+                            atom.label_runs = Some(parse_formula_runs(&label, &None, None, &color_str));
                             modified_atom_ids.push(aid);
                         }
                     }
@@ -957,63 +938,45 @@ pub fn apply_chem_tool(
 }
 
 /// Helper function to parse plain text into ACS style chemical formula TextRun segments.
-/// Subscripts numbers immediately following letters (e.g. H2O -> H, 2[sub], O).
+/// Subscripts numbers immediately following letters or closing brackets, and superscripts charge symbols.
+/// Delegates to native CDXML formula tokenization engine.
 pub fn parse_formula_runs(
     text: &str,
     font_family: &Option<String>,
     font_size: Option<f32>,
     color: &Option<String>,
-) -> Vec<crate::graphics::TextRun> {
-    let mut runs = Vec::new();
-    let mut current_segment = String::new();
-    let mut is_subscript = false;
-
-    let chars: Vec<char> = text.chars().collect();
-    for i in 0..chars.len() {
-        let ch = chars[i];
-        let prev_char = if i > 0 { Some(chars[i - 1]) } else { None };
-
-        let should_be_sub = ch.is_ascii_digit() && prev_char.map(|p| p.is_alphabetic() || p == ')' || p == ']').unwrap_or(false);
-
-        if should_be_sub != is_subscript && !current_segment.is_empty() {
-            runs.push(crate::graphics::TextRun {
-                text: current_segment.clone(),
-                font_family: font_family.clone(),
-                font_size,
-                bold: None,
-                italic: None,
-                subscript: if is_subscript { Some(true) } else { None },
-                superscript: None,
-                color: color.clone(),
-            });
-            current_segment.clear();
-        }
-
-        is_subscript = should_be_sub;
-        current_segment.push(ch);
-    }
-
-    if !current_segment.is_empty() {
-        runs.push(crate::graphics::TextRun {
-            text: current_segment,
-            font_family: font_family.clone(),
+) -> Vec<TextRun> {
+    let mut spans = Vec::new();
+    crate::cdxml::tags::tag_span::tokenize_formula_text(
+        text,
+        font_family.clone(),
+        font_size.unwrap_or(10.0),
+        false,
+        false,
+        false,
+        None,
+        &mut spans,
+    );
+    spans
+        .into_iter()
+        .map(|s| TextRun {
+            text: s.text,
+            font_family: s.font_family,
             font_size,
-            bold: None,
-            italic: None,
-            subscript: if is_subscript { Some(true) } else { None },
-            superscript: None,
+            bold: if s.is_bold { Some(true) } else { None },
+            italic: if s.is_italic { Some(true) } else { None },
+            subscript: if s.is_subscript { Some(true) } else { None },
+            superscript: if s.is_superscript { Some(true) } else { None },
             color: color.clone(),
-        });
-    }
-
-    runs
+        })
+        .collect()
 }
 
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::element::Element;
+    use crate::Element;
 
     #[test]
     fn test_chain_generation_blank_and_attachment() {
@@ -1062,7 +1025,7 @@ mod tests {
         let mut mol = Molecule::new();
         let a1 = mol.add_atom(Element::C, [0.0, 0.0]);
         let a2 = mol.add_atom(Element::C, [42.0, 0.0]);
-        let b1 = mol.add_bond(a1, a2, BondType::Single).unwrap();
+        let b1 = mol.add_bond(a1, a2, BondType::Single);
 
         // Convert to double bond
         let res = apply_chem_tool(
@@ -1076,6 +1039,42 @@ mod tests {
         .unwrap();
         assert_eq!(res.modified_bond_ids, vec![b1]);
         assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::Double);
+
+        // Convert to hash_parallel bond
+        apply_chem_tool(
+            &mut mol,
+            ChemToolPayload::ModifyBond {
+                bond_id: b1,
+                new_bond_type: "hash_parallel".to_string(),
+            },
+            42.0,
+        )
+        .unwrap();
+        assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::HashParallel);
+
+        // Convert to double_either bond
+        apply_chem_tool(
+            &mut mol,
+            ChemToolPayload::ModifyBond {
+                bond_id: b1,
+                new_bond_type: "double_either".to_string(),
+            },
+            42.0,
+        )
+        .unwrap();
+        assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::DoubleEither);
+
+        // Convert to aromatic bond
+        apply_chem_tool(
+            &mut mol,
+            ChemToolPayload::ModifyBond {
+                bond_id: b1,
+                new_bond_type: "aromatic".to_string(),
+            },
+            42.0,
+        )
+        .unwrap();
+        assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::Aromatic);
 
         // Apply positive charge
         let res_sym = apply_chem_tool(
@@ -1208,5 +1207,18 @@ mod tests {
         assert_eq!(res_fmt.modified_text_ids, vec![text_id]);
         let runs = mol.texts[0].runs.as_ref().unwrap();
         assert!(runs.iter().any(|r| r.text == "3" && r.subscript == Some(true)));
+
+        // 4. Multi-digit chemical formula tokenization (C12H22O11)
+        let multi_runs = parse_formula_runs("C12H22O11", &None, None, &None);
+        assert_eq!(multi_runs.len(), 6);
+        assert_eq!(multi_runs[0].text, "C");
+        assert_eq!(multi_runs[1].text, "12");
+        assert_eq!(multi_runs[1].subscript, Some(true));
+        assert_eq!(multi_runs[2].text, "H");
+        assert_eq!(multi_runs[3].text, "22");
+        assert_eq!(multi_runs[3].subscript, Some(true));
+        assert_eq!(multi_runs[4].text, "O");
+        assert_eq!(multi_runs[5].text, "11");
+        assert_eq!(multi_runs[5].subscript, Some(true));
     }
 }

@@ -13,7 +13,9 @@ pub use crate::cdxml::tags::tag_color::resolve_cdxml_color;
 pub use backend::cdxml_export::{
     export_cdxml_to_pdf, export_cdxml_to_png, export_cdxml_to_svg, render_cdxml_document,
 };
-pub use backend::mol_export::export_to_png;
+pub use backend::mol_export::{export_to_png, export_to_png_native, render_to_rgba_image};
+pub use backend::pdf_export::{export_to_pdf, export_to_pdf_native};
+pub use backend::svg_export::{export_to_svg, export_to_svg_native};
 pub use backend::skia::{rasterize_positioned_text_node, render_scene_to_pixmap};
 pub use components::arrow_geom::{build_curved_arrow, build_straight_arrow};
 pub use components::bond::{compute_bond_render_primitives, compute_culled_bond_render_primitives};

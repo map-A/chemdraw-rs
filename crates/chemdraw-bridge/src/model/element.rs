@@ -2257,3 +2257,15 @@ pub fn get_periodic_table() -> Vec<ElementInfo> {
     Element::all().iter().map(|e| e.info()).collect()
 }
 
+impl From<Element> for String {
+    fn from(e: Element) -> String {
+        e.symbol().to_string()
+    }
+}
+
+impl From<&Element> for String {
+    fn from(e: &Element) -> String {
+        e.symbol().to_string()
+    }
+}
+

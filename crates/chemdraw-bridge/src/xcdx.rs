@@ -8,7 +8,8 @@
 //! - Embedded analytical spectroscopy (e.g. JCAMP-DX 1H/13C NMR) & precalculated physical properties.
 //! - In-memory WAL (Write-Ahead-Log) support to eliminate write-amplification during auto-save.
 
-use chemdraw_core::{Bond, BondType, Element, Molecule};
+use crate::chemistry::molecule_to_smiles;
+use crate::model::{Atom, Bond, BondType, Element, Molecule};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::io::{Cursor, Read, Write};
@@ -110,7 +111,7 @@ impl XcdxPackage {
         let atom_count = molecule.atoms.len();
         let bond_count = molecule.bonds.len();
         let smiles = if atom_count <= 1000 {
-            chemdraw_core::molecule_to_smiles(&molecule)
+            molecule_to_smiles(&molecule)
         } else {
             String::new()
         };
@@ -141,7 +142,7 @@ impl XcdxPackage {
 
     /// Transmute a ChemDraw XML (.cdxml) string into an XcdxPackage
     pub fn from_cdxml(xml_content: &str) -> Result<Self, String> {
-        let molecule = crate::cdxml_to_molecule(xml_content)?;
+        let molecule = crate::cdxml_to_molecule(xml_content).map_err(|e| format!("{:?}", e))?;
         let mut pkg = Self::from_molecule(molecule);
         pkg.manifest.extra_fields.insert(
             "source_format".to_string(),
@@ -390,7 +391,7 @@ fn pack_topology_chunk(mol: &Molecule) -> Vec<u8> {
     // Atoms table: id(u32), atomic_number(u8), charge(i8), explicit_h(u8), flags(u8), x(f32), y(f32) -> 16 bytes/atom
     for atom in &mol.atoms {
         out.extend_from_slice(&(atom.id as u32).to_le_bytes());
-        out.push(atom.element.atomic_number());
+        out.push(atom.element_enum().atomic_number());
         out.push(atom.charge as u8);
         out.push(atom.explicit_hydrogens.unwrap_or(0xFF));
         out.push(0); // flags
@@ -408,10 +409,11 @@ fn pack_topology_chunk(mol: &Molecule) -> Vec<u8> {
             | BondType::Bold
             | BondType::Wavy
             | BondType::Dative => 1u8,
-            BondType::Double => 2,
-            BondType::Triple | BondType::Quadruple => 3,
+            BondType::Double | BondType::DoubleEither => 2,
+            BondType::Triple => 3,
+            BondType::Quadruple => 4,
             BondType::Wedge | BondType::HollowWedge => 4,
-            BondType::Hash | BondType::HashedLine => 5,
+            BondType::Hash | BondType::HashParallel | BondType::HashedLine => 5,
             BondType::Aromatic => 6,
         };
         out.push(btype_byte);
@@ -472,7 +474,7 @@ fn unpack_topology_chunk(bytes: &[u8]) -> Result<Molecule, String> {
         ]);
 
         let element = Element::from_atomic_number(atomic_num).unwrap_or(Element::C);
-        let mut atom = chemdraw_core::Atom::new(id, element, [x, y]);
+        let mut atom = Atom::new(id, element, [x, y]);
         atom.charge = charge;
         atom.explicit_hydrogens = explicit_hydrogens;
         mol.atoms.push(atom);
@@ -568,8 +570,8 @@ mod tests {
         let decoded = read_xcdx_package(&bytes).expect("Failed to read xcdx package");
         assert_eq!(decoded.molecule.atoms.len(), 2);
         assert_eq!(decoded.molecule.bonds.len(), 1);
-        assert_eq!(decoded.molecule.atoms[0].element, Element::C);
-        assert_eq!(decoded.molecule.atoms[1].element, Element::O);
+        assert_eq!(decoded.molecule.atoms[0].element_enum(), Element::C);
+        assert_eq!(decoded.molecule.atoms[1].element_enum(), Element::O);
         assert_eq!(decoded.spectra.len(), 1);
         assert!(decoded.spectra.contains_key("nmr_1h.jdx"));
         assert!(decoded.unrecognized_files.contains_key("future_folder/extra.dat"));

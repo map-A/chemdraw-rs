@@ -1,5 +1,5 @@
 use ab_glyph::{Font, FontArc, FontVec, PxScale, ScaleFont};
-use chemdraw_core::TextRun;
+use crate::model::TextRun;
 use fontdb::{Database, Family, Query, Style, Weight};
 use std::collections::HashMap;
 use std::sync::{OnceLock, RwLock};

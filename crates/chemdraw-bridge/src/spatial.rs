@@ -1,9 +1,7 @@
-use crate::atom::Atom;
-use crate::bond::Bond;
+use crate::model::{Atom, Bond};
 use std::collections::HashMap;
 
 /// 2D Spatial Hash Grid for high-throughput O(1) hit testing and proximity queries.
-/// Replaces O(N) linear scans when interacting with large-scale molecular layouts.
 pub struct SpatialGrid2D {
     cell_size: f32,
     atom_cells: HashMap<(i32, i32), Vec<usize>>,
@@ -136,7 +134,7 @@ impl SpatialGrid2D {
     }
 }
 
-fn dist_to_segment(p: [f32; 2], a: [f32; 2], b: [f32; 2]) -> f32 {
+pub fn dist_to_segment(p: [f32; 2], a: [f32; 2], b: [f32; 2]) -> f32 {
     let dx = b[0] - a[0];
     let dy = b[1] - a[1];
     let len_sq = dx * dx + dy * dy;

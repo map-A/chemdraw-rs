@@ -10,9 +10,11 @@
 pub mod layout;
 pub mod parser;
 pub mod types;
+pub mod writer;
 
 pub use parser::parse_cdx_document;
 pub use types::{atomic_number_to_symbol, CDX_MAGIC};
+pub use writer::{cdx_to_molecule, is_cdx_binary, molecule_to_cdx};
 
 use crate::error::BridgeError;
 use crate::model::CdxmlDocument;

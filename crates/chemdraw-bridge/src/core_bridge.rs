@@ -1,8 +1,8 @@
-//! ChemDraw Bridge Adapter for `chemdraw-core`
+//! ChemDraw Bridge Native Adapter
 //!
 //! Provides direct bindings to ChemDraw native FFI algorithms (CoordGen 2D Clean-Up,
 //! ChemProp / CoreChemistry property calculations, CDXML generation, and native SDK rendering)
-//! operating directly on `chemdraw_core::Molecule`.
+//! operating directly on `chemdraw_bridge::model::Molecule`.
 
 use crate::chemistry::ChemicalProperties;
 use crate::error::BridgeError;
@@ -11,7 +11,7 @@ use crate::native_bridge::{
     ChemShimBond, ChemShimOptions, ChemShimProperties, NativeRenderFormat,
 };
 use crate::traits::CleanUpOptions;
-use chemdraw_core::{BondType, Molecule};
+use crate::model::{BondType, Molecule};
 use std::collections::HashMap;
 
 /// 2D Structure Clean-Up using ChemDraw native CoordGen / SDG algorithm directly on `chemdraw_core::Molecule`.
@@ -30,7 +30,7 @@ pub fn cleanup_2d_core(mol: &mut Molecule, options: &CleanUpOptions) -> Result<(
 
     for (idx, atom) in mol.atoms.iter().enumerate() {
         id_to_idx.insert(atom.id, idx as i32);
-        let atomic_num = atom.element.atomic_number() as i32;
+        let atomic_num = atom.element_enum().atomic_number() as i32;
         shim_atoms.push(ChemShimAtom {
             id: atom.id as i32,
             atomic_number: atomic_num,
@@ -47,11 +47,12 @@ pub fn cleanup_2d_core(mol: &mut Molecule, options: &CleanUpOptions) -> Result<(
                 | BondType::Wedge
                 | BondType::HollowWedge
                 | BondType::Hash
+                | BondType::HashParallel
                 | BondType::HashedLine
                 | BondType::Bold
                 | BondType::Wavy
                 | BondType::Dative => 1,
-                BondType::Double | BondType::Aromatic => 2,
+                BondType::Double | BondType::DoubleEither | BondType::Aromatic => 2,
                 BondType::Triple | BondType::Quadruple => 3,
             };
             shim_bonds.push(ChemShimBond {
@@ -116,7 +117,7 @@ pub fn calc_properties_core(mol: &Molecule) -> Result<ChemicalProperties, Bridge
 
     for (idx, atom) in mol.atoms.iter().enumerate() {
         id_to_idx.insert(atom.id, idx as i32);
-        let atomic_num = atom.element.atomic_number() as i32;
+        let atomic_num = atom.element_enum().atomic_number() as i32;
         if atomic_num > 1 {
             heavy_count += 1;
         }
@@ -136,11 +137,12 @@ pub fn calc_properties_core(mol: &Molecule) -> Result<ChemicalProperties, Bridge
                 | BondType::Wedge
                 | BondType::HollowWedge
                 | BondType::Hash
+                | BondType::HashParallel
                 | BondType::HashedLine
                 | BondType::Bold
                 | BondType::Wavy
                 | BondType::Dative => 1,
-                BondType::Double | BondType::Aromatic => 2,
+                BondType::Double | BondType::DoubleEither | BondType::Aromatic => 2,
                 BondType::Triple | BondType::Quadruple => 3,
             };
             shim_bonds.push(ChemShimBond {
@@ -232,7 +234,7 @@ pub fn to_cdxml_core(mol: &Molecule) -> Result<String, BridgeError> {
     out.push_str("<fragment id=\"2\">\n");
 
     for atom in &mol.atoms {
-        let elem_num = atom.element.atomic_number();
+        let elem_num = atom.element_enum().atomic_number();
         let charge_attr = if atom.charge != 0 {
             format!(" Charge=\"{}\"", atom.charge)
         } else {
@@ -266,11 +268,13 @@ pub fn to_cdxml_core(mol: &Molecule) -> Result<String, BridgeError> {
         let (order, display) = match bond.bond_type {
             BondType::Single => ("1", ""),
             BondType::Double => ("2", ""),
+            BondType::DoubleEither => ("2", " Display=\"DoubleEither\""),
             BondType::Triple => ("3", ""),
             BondType::Quadruple => ("4", ""),
             BondType::Wedge => ("1", " Display=\"WedgeBegin\""),
             BondType::HollowWedge => ("1", " Display=\"HollowWedgeBegin\""),
             BondType::Hash | BondType::HashedLine => ("1", " Display=\"WedgedHashBegin\""),
+            BondType::HashParallel => ("1", " Display=\"Hash\""),
             BondType::Aromatic => ("4", ""),
             BondType::Bold => ("1", " Display=\"Bold\""),
             BondType::Wavy => ("1", " Display=\"Wavy\""),
@@ -345,11 +349,12 @@ pub fn check_structure_core(mol: &Molecule) -> Vec<String> {
             | BondType::Wedge
             | BondType::HollowWedge
             | BondType::Hash
+            | BondType::HashParallel
             | BondType::HashedLine
             | BondType::Bold
             | BondType::Wavy
             | BondType::Dative => 1,
-            BondType::Double | BondType::Aromatic => 2,
+            BondType::Double | BondType::DoubleEither | BondType::Aromatic => 2,
             BondType::Triple | BondType::Quadruple => 3,
         };
         *atom_bonds.entry(bond.source).or_insert(0) += order;
@@ -358,7 +363,7 @@ pub fn check_structure_core(mol: &Molecule) -> Vec<String> {
 
     for atom in &mol.atoms {
         let total_order = *atom_bonds.get(&atom.id).unwrap_or(&0);
-        let max_valence = match atom.element.symbol() {
+        let max_valence = match atom.element_enum().symbol() {
             "H" => 1,
             "C" => 4,
             "N" => 4,
@@ -369,7 +374,7 @@ pub fn check_structure_core(mol: &Molecule) -> Vec<String> {
         if total_order > max_valence {
             warnings.push(format!(
                 "Atom #{}: {} exceeds standard valence (bond order sum {} > max {})",
-                atom.id, atom.element.symbol(), total_order, max_valence
+                atom.id, atom.element_enum().symbol(), total_order, max_valence
             ));
         }
     }

@@ -1,6 +1,4 @@
-use super::bond::{Bond, BondType};
-use super::element::Element;
-use super::molecule::Molecule;
+use crate::model::{Bond, BondType, Element, Molecule};
 use std::collections::{HashMap, HashSet};
 
 /// Simple SMILES generator for standard molecules
@@ -65,7 +63,7 @@ fn dfs_write_smiles(
     };
 
     // Output atom symbol (organic subset or bracketed)
-    let sym = atom.element.symbol();
+    let sym = atom.custom_label.as_deref().unwrap_or(&atom.element);
     if atom.charge != 0 {
         let chg_str = if atom.charge > 0 {
             format!("+{}", atom.charge)
@@ -167,12 +165,13 @@ fn bond_symbol(bt: BondType) -> &'static str {
         BondType::Single
         | BondType::Wedge
         | BondType::Hash
+        | BondType::HashParallel
         | BondType::HashedLine
         | BondType::Bold
         | BondType::Wavy
         | BondType::Dative
         | BondType::HollowWedge => "",
-        BondType::Double => "=",
+        BondType::Double | BondType::DoubleEither => "=",
         BondType::Triple | BondType::Quadruple => "#",
         BondType::Aromatic => ":",
     }

@@ -1,4 +1,4 @@
-use chemdraw_core::{BondType, Element, Molecule};
+use chemdraw_bridge::{BondType, Element, Molecule};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -173,7 +173,7 @@ pub fn generate_3d_coordinates(mol: &Molecule) -> Result<Molecule3D, String> {
         // Minor deterministic Z perturbation based on atom index to break planar stagnation
         let z = ((idx as f32 * 1.618).sin()) * 0.25;
         positions.push([x, y, z]);
-        atom_elements.push(atom.element);
+        atom_elements.push(atom.element_enum());
         atom_ids.push(atom.id);
         is_h.push(false);
     }
@@ -224,7 +224,7 @@ pub fn generate_3d_coordinates(mol: &Molecule) -> Result<Molecule3D, String> {
 
         // Compute ideal directions for H placement based on neighbor geometry
         let h_dirs = compute_hydrogen_directions(p_center, &neighbors, num_h as usize);
-        let h_bond_len = ideal_bond_length(atom.element, Element::H, BondType::Single);
+        let h_bond_len = ideal_bond_length(atom.element_enum(), Element::H, BondType::Single);
 
         for dir in h_dirs {
             let h_pos = vec3_add(p_center, vec3_scale(dir, h_bond_len));

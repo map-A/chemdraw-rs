@@ -148,6 +148,16 @@ pub fn compute_culled_bond_render_primitives(
                 push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, mol, stroke_w, bond_color);
                 push_crossing_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, mol, stroke_w, bond_color);
             }
+            BondType::Quadruple => {
+                let px = -uy * (double_spacing * 0.5);
+                let py = ux * (double_spacing * 0.5);
+                let px2 = -uy * (double_spacing * 1.5);
+                let py2 = ux * (double_spacing * 1.5);
+                push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, mol, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, mol, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x1 + px2, y1 + py2], [x2 + px2, y2 + py2], bond, mol, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x1 - px2, y1 - py2], [x2 - px2, y2 - py2], bond, mol, stroke_w, bond_color);
+            }
             BondType::Wedge | BondType::HollowWedge => {
                 let is_filled = matches!(bond.bond_type, BondType::Wedge);
                 let ns = stroke_w * 0.5;

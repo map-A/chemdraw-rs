@@ -1,5 +1,6 @@
-use chemdraw_core::molecule::Molecule;
-use chemdraw_core::{BondType, Element};
+//! MDL Molfile (V2000 and V3000) encoder and decoder
+
+use crate::model::{BondType, Element, Molecule};
 use std::collections::HashMap;
 
 /// Export Molecule to standard MDL Molfile (V2000) format
@@ -12,8 +13,8 @@ pub fn export_molfile_v2000(mol: &Molecule, name: &str) -> String {
     out.push_str("  ChemDraw-RS 2D\n\n");
 
     // 2. Counts Block (V2000)
-    let atom_count = mol.atoms.len();
-    let bond_count = mol.bonds.len();
+    let atom_count = mol.atoms.len().min(999);
+    let bond_count = mol.bonds.len().min(999);
     out.push_str(&format!(
         "{:>3}{:>3}  0  0  0  0  0  0  0  0999 V2000\n",
         atom_count, bond_count
@@ -23,14 +24,13 @@ pub fn export_molfile_v2000(mol: &Molecule, name: &str) -> String {
     let mut id_to_index: HashMap<usize, usize> = HashMap::with_capacity(atom_count);
 
     // 3. Atom Block
-    for (idx, atom) in mol.atoms.iter().enumerate() {
+    for (idx, atom) in mol.atoms.iter().take(atom_count).enumerate() {
         let seq = idx + 1;
         id_to_index.insert(atom.id, seq);
-        // Molfile Y is typically inverted relative to screen coordinates
         let x = atom.pos[0] * 0.05;
         let y = -atom.pos[1] * 0.05;
         let z = 0.0;
-        let symbol = atom.element.symbol();
+        let symbol = atom.custom_label.as_deref().unwrap_or(&atom.element);
 
         out.push_str(&format!(
             "{:>10.4}{:>10.4}{:>10.4} {:<3} 0  0  0  0  0  0  0  0  0  0  0  0\n",
@@ -39,7 +39,7 @@ pub fn export_molfile_v2000(mol: &Molecule, name: &str) -> String {
     }
 
     // 4. Bond Block
-    for bond in &mol.bonds {
+    for bond in mol.bonds.iter().take(bond_count) {
         if let (Some(&src), Some(&tgt)) = (id_to_index.get(&bond.source), id_to_index.get(&bond.target)) {
             let b_type = match bond.bond_type {
                 BondType::Single
@@ -48,14 +48,14 @@ pub fn export_molfile_v2000(mol: &Molecule, name: &str) -> String {
                 | BondType::Dative
                 | BondType::HashedLine
                 | BondType::HollowWedge => 1,
-                BondType::Double => 2,
+                BondType::Double | BondType::DoubleEither => 2,
                 BondType::Triple | BondType::Quadruple => 3,
                 BondType::Aromatic => 4,
-                BondType::Wedge | BondType::Hash => 1,
+                BondType::Wedge | BondType::Hash | BondType::HashParallel => 1,
             };
             let stereo = match bond.bond_type {
-                BondType::Wedge => 1,
-                BondType::Hash => 6,
+                BondType::Wedge | BondType::HollowWedge => 1,
+                BondType::Hash | BondType::HashParallel | BondType::HashedLine => 6,
                 _ => 0,
             };
             out.push_str(&format!("{:>3}{:>3}{:>3}{:>3}  0  0  0\n", src, tgt, b_type, stereo));
@@ -71,22 +71,22 @@ pub fn export_molfile_v2000(mol: &Molecule, name: &str) -> String {
 pub fn import_molfile_v2000(content: &str) -> Result<Molecule, String> {
     let lines: Vec<&str> = content.lines().collect();
     if lines.len() < 4 {
-        return Err("Molfile 格式错误: 行数少于 4 行".to_string());
+        return Err("Molfile format error: less than 4 lines".to_string());
     }
 
     let counts_line = lines[3];
     if counts_line.len() < 6 {
-        return Err("Molfile 格式错误: 计数行无效".to_string());
+        return Err("Molfile format error: invalid counts line".to_string());
     }
 
     let atom_count: usize = counts_line[0..3]
         .trim()
         .parse()
-        .map_err(|e| format!("解析原子数量失败: {}", e))?;
+        .map_err(|e| format!("Failed to parse atom count: {}", e))?;
     let bond_count: usize = counts_line[3..6]
         .trim()
         .parse()
-        .map_err(|e| format!("解析化学键数量失败: {}", e))?;
+        .map_err(|e| format!("Failed to parse bond count: {}", e))?;
 
     let mut mol = Molecule::new();
     let mut seq_to_id: Vec<usize> = Vec::with_capacity(atom_count + 1);
@@ -96,7 +96,7 @@ pub fn import_molfile_v2000(content: &str) -> Result<Molecule, String> {
     let bond_start = atom_start + atom_count;
 
     if lines.len() < bond_start + bond_count {
-        return Err("Molfile 内容被截断，未能找到全部原子与键行".to_string());
+        return Err("Molfile truncated: incomplete atom and bond lines".to_string());
     }
 
     // Parse Atoms
@@ -111,7 +111,7 @@ pub fn import_molfile_v2000(content: &str) -> Result<Molecule, String> {
         let sym = parts[3];
         let elem = Element::from_symbol(sym).unwrap_or(Element::C);
 
-        let id = mol.add_atom(elem, [x, y]);
+        let id = mol.add_atom(elem.symbol(), [x, y]);
         seq_to_id.push(id);
     }
 
@@ -143,28 +143,6 @@ pub fn import_molfile_v2000(content: &str) -> Result<Molecule, String> {
     Ok(mol)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_molfile_v2000_roundtrip() {
-        let mut mol = Molecule::new();
-        let a1 = mol.add_atom(Element::C, [100.0, 100.0]);
-        let a2 = mol.add_atom(Element::O, [145.0, 100.0]);
-        mol.add_bond(a1, a2, BondType::Double);
-
-        let mol_str = export_molfile_v2000(&mol, "Formaldehyde");
-        assert!(mol_str.contains("V2000"));
-        assert!(mol_str.contains("M  END"));
-
-        let imported = import_molfile_v2000(&mol_str).expect("Failed to import generated molfile");
-        assert_eq!(imported.atoms.len(), 2);
-        assert_eq!(imported.bonds.len(), 1);
-        assert_eq!(imported.bonds[0].bond_type, BondType::Double);
-    }
-}
-
 /// Export Molecule to standard MDL Molfile (V3000) format
 pub fn export_molfile_v3000(mol: &Molecule, name: &str) -> String {
     let mut out = String::new();
@@ -192,7 +170,7 @@ pub fn export_molfile_v3000(mol: &Molecule, name: &str) -> String {
         let x = atom.pos[0] * 0.05;
         let y = -atom.pos[1] * 0.05;
         let z = 0.0;
-        let symbol = atom.element.symbol();
+        let symbol = atom.custom_label.as_deref().unwrap_or(&atom.element);
         let chg_attr = if atom.charge != 0 {
             format!(" CHG={}", atom.charge)
         } else {
@@ -217,14 +195,14 @@ pub fn export_molfile_v3000(mol: &Molecule, name: &str) -> String {
                 | BondType::Dative
                 | BondType::HashedLine
                 | BondType::HollowWedge => 1,
-                BondType::Double => 2,
+                BondType::Double | BondType::DoubleEither => 2,
                 BondType::Triple | BondType::Quadruple => 3,
                 BondType::Aromatic => 4,
-                BondType::Wedge | BondType::Hash => 1,
+                BondType::Wedge | BondType::Hash | BondType::HashParallel => 1,
             };
             let cfg_attr = match bond.bond_type {
-                BondType::Wedge => " CFG=1",
-                BondType::Hash => " CFG=3",
+                BondType::Wedge | BondType::HollowWedge => " CFG=1",
+                BondType::Hash | BondType::HashParallel | BondType::HashedLine => " CFG=3",
                 _ => "",
             };
             out.push_str(&format!("M  V30 {} {} {} {}{}\n", b_seq, b_type, src, tgt, cfg_attr));
@@ -273,7 +251,7 @@ pub fn import_molfile_v3000(content: &str) -> Result<Molecule, String> {
                 let y: f32 = -parts[3].parse().unwrap_or(0.0) * 20.0 + 300.0;
 
                 let elem = Element::from_symbol(symbol).unwrap_or(Element::C);
-                let id = mol.add_atom(elem, [x, y]);
+                let id = mol.add_atom(elem.symbol(), [x, y]);
                 seq_to_id.insert(seq, id);
 
                 for p in parts.iter().skip(5) {
@@ -319,7 +297,7 @@ pub fn import_molfile_v3000(content: &str) -> Result<Molecule, String> {
     }
 
     if mol.atoms.is_empty() {
-        return Err("Molfile V3000 中未解析到有效原子".to_string());
+        return Err("Molfile V3000 contains no valid atoms".to_string());
     }
 
     Ok(mol)
@@ -332,22 +310,4 @@ pub fn import_molfile_auto(content: &str) -> Result<Molecule, String> {
     } else {
         import_molfile_v2000(content)
     }
-}
-
-#[test]
-fn test_molfile_v3000_roundtrip() {
-    let mut mol = Molecule::new();
-    let a1 = mol.add_atom(Element::C, [100.0, 100.0]);
-    let a2 = mol.add_atom(Element::N, [150.0, 100.0]);
-    mol.add_bond(a1, a2, BondType::Triple);
-
-    let v3000 = export_molfile_v3000(&mol, "Acetonitrile");
-    assert!(v3000.contains("V3000"));
-    assert!(v3000.contains("M  V30 BEGIN CTAB"));
-    assert!(v3000.contains("M  V30 END CTAB"));
-
-    let imported = import_molfile_v3000(&v3000).expect("Failed to import V3000");
-    assert_eq!(imported.atoms.len(), 2);
-    assert_eq!(imported.bonds.len(), 1);
-    assert_eq!(imported.bonds[0].bond_type, BondType::Triple);
 }

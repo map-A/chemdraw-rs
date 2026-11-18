@@ -132,6 +132,7 @@ pub fn parse_cds_document(bytes: &[u8]) -> Result<CdxmlDocument, BridgeError> {
         hash_spacing,
         atom_label_margin,
         atom_font_size: lbl_size_pt,
+        ..ChemicalStyle::default()
     };
 
     let page = CdxmlPage {

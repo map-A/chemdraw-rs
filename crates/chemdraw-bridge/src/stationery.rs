@@ -3,7 +3,7 @@
 //! Provides bidirectional alignment with ChemDraw's 21 official journal style specifications,
 //! CDX binary stationery decoding (`VjCD0100`), and automatic scanning of local disk directories.
 
-use chemdraw_core::{ChemicalStyle, JournalPreset};
+use crate::model::{ChemicalStyle, JournalPreset};
 use crate::page_setup::{PageMargins, PageOrientation, PageSetup, PaperSize};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;

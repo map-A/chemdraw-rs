@@ -2,16 +2,6 @@
 resolver = "2"
 members = [
     "crates/chemdraw-bridge",
-    "crates/chemdraw-core",
-    "crates/chemdraw-formats",
-    "crates/chemdraw-plugin",
-    "crates/chemdraw-plugin-api",
-    "crates/chemdraw-storage",
-    "crates/chemdraw-structure",
-    "chem-bridge/chemdraw-gpui",
-    "crates/chemdraw-bridge",
-    "crates/chemdraw-core",
-    "crates/chemdraw-formats",
     "crates/chemdraw-plugin",
     "crates/chemdraw-plugin-api",
     "crates/chemdraw-storage",
@@ -27,7 +17,6 @@ members = [
 ]
 exclude = [
     "ChemDraw-tauri/src-tauri",
-    "crates/chem-render",
 ]
 
 [workspace.package]
@@ -39,9 +28,7 @@ license = "MIT OR Apache-2.0"
 [workspace.dependencies]
 chemdraw-bridge = { path = "crates/chemdraw-bridge" }
 chemdraw-plugin = { path = "crates/chemdraw-plugin" }
-chemdraw-core = { path = "crates/chemdraw-core" }
 chemdraw-structure = { path = "crates/chemdraw-structure" }
-chemdraw-formats = { path = "crates/chemdraw-formats" }
 chemdraw-storage = { path = "crates/chemdraw-storage" }
 chemdraw-plugin-api = { path = "crates/chemdraw-plugin-api" }
 

@@ -38,6 +38,7 @@ pub fn to_cdxml(mol: &Molecule) -> String {
             BondType::Wavy => ("1", " Display=\"Wavy\""),
             BondType::Dative => ("1", " Display=\"Dative\""),
             BondType::DoubleEither => ("2", " Display=\"DoubleEither\""),
+            BondType::Quadruple => ("4", ""),
         };
         out.push_str(&format!(
             "  <b id=\"{}\" B=\"{}\" E=\"{}\" Order=\"{}\"{}/>\n",
@@ -75,6 +76,7 @@ pub fn to_molfile(mol: &Molecule) -> String {
             BondType::Single => 1,
             BondType::Double | BondType::DoubleEither => 2,
             BondType::Triple => 3,
+            BondType::Quadruple => 4,
             BondType::Aromatic => 4,
             BondType::Wedge | BondType::HollowWedge | BondType::Hash | BondType::HashParallel | BondType::HashedLine | BondType::Bold | BondType::Wavy | BondType::Dative => 1,
         };

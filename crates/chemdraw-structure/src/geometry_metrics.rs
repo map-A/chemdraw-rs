@@ -1,4 +1,4 @@
-use chemdraw_core::Molecule;
+use chemdraw_bridge::Molecule;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -47,7 +47,7 @@ pub fn compute_cad_geometry(mol: &Molecule, selected_atoms: Option<&[usize]>) ->
         });
     }
 
-    let target_atoms: Vec<&chemdraw_core::Atom> = if let Some(sel) = selected_atoms {
+    let target_atoms: Vec<&chemdraw_bridge::Atom> = if let Some(sel) = selected_atoms {
         if !sel.is_empty() {
             mol.atoms.iter().filter(|a| sel.contains(&a.id)).collect()
         } else {
@@ -81,7 +81,7 @@ pub fn compute_cad_geometry(mol: &Molecule, selected_atoms: Option<&[usize]>) ->
         sum_x += a.pos[0];
         sum_y += a.pos[1];
 
-        let mass = a.element.atomic_weight();
+        let mass = a.element_enum().atomic_weight();
         weighted_x += a.pos[0] as f64 * mass;
         weighted_y += a.pos[1] as f64 * mass;
         total_mass += mass;
@@ -277,7 +277,7 @@ pub fn calculate_cad_snapping(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chemdraw_core::{BondType, Element};
+    use chemdraw_bridge::{BondType, Element};
 
     #[test]
     fn test_cad_geometry_metrics() {

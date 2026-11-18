@@ -1,5 +1,5 @@
-use chemdraw_core::element::Element;
-use chemdraw_core::molecule::Molecule;
+use chemdraw_bridge::Element;
+use chemdraw_bridge::Molecule;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -59,7 +59,7 @@ pub fn compute_chemical_analysis(mol: &Molecule) -> ChemicalAnalysisData {
         (mol.compute_formula(), mol.compute_molecular_weight(), {
             let mut em = 0.0;
             for a in &mol.atoms {
-                em += a.element.monoisotopic_mass();
+                em += a.element_enum().monoisotopic_mass();
             }
             em
         })
@@ -69,7 +69,7 @@ pub fn compute_chemical_analysis(mol: &Molecule) -> ChemicalAnalysisData {
     let valence_map = mol.compute_valence_map();
     let mut total_implicit_h = 0;
     for atom in &mol.atoms {
-        let sym = atom.element.symbol();
+        let sym = atom.element_enum().symbol();
         *elem_counts.entry(sym).or_insert(0) += 1;
         let val = valence_map.get(&atom.id).copied().unwrap_or(0);
         let imp_h = mol.implicit_hydrogens_cached(atom, val);
@@ -148,7 +148,7 @@ pub fn compute_physical_properties(mol: &Molecule) -> PhysicalPropertiesData {
         let imp_h = mol.implicit_hydrogens_cached(atom, val);
         count_h += imp_h as usize;
 
-        match atom.element {
+        match atom.element_enum() {
             Element::C => count_c += 1,
             Element::H => count_h += 1,
             Element::O => count_o += 1,

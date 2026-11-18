@@ -1,4 +1,4 @@
-use chemdraw_core::{Element, Molecule};
+use chemdraw_bridge::{Element, Molecule};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -23,9 +23,9 @@ pub fn validate_structure_detailed(mol: &Molecule) -> Vec<ChemicalWarningDetail>
 
     // 1. Check atom valences and electronic states
     for atom in &mol.atoms {
-        let sym = atom.element.symbol();
+        let sym = atom.element_enum().symbol();
         let val = valence_map.get(&atom.id).copied().unwrap_or(0);
-        let std_val = atom.element.standard_valence();
+        let std_val = atom.element_enum().standard_valence();
 
         // 1a. Valence Overflow
         if mol.is_valence_exceeded_cached(atom, val) {
@@ -44,7 +44,7 @@ pub fn validate_structure_detailed(mol: &Molecule) -> Vec<ChemicalWarningDetail>
         }
 
         // 1b. Halogen multi-bond check
-        if matches!(atom.element, Element::F | Element::Cl | Element::Br | Element::I) {
+        if matches!(atom.element_enum(), Element::F | Element::Cl | Element::Br | Element::I) {
             if val > 1 && atom.charge == 0 {
                 warnings.push(ChemicalWarningDetail {
                     atom_id: Some(atom.id),
@@ -60,7 +60,7 @@ pub fn validate_structure_detailed(mol: &Molecule) -> Vec<ChemicalWarningDetail>
 
         // 1c. Subvalent carbon radical check (neutral carbon with valence < 4 and degree > 0)
         let degree = mol.bonds.iter().filter(|b| b.contains_atom(atom.id)).count();
-        if atom.element == Element::C && atom.charge == 0 && val < 4 && degree > 0 {
+        if atom.element_enum() == Element::C && atom.charge == 0 && val < 4 && degree > 0 {
             let missing_h = 4 - val;
             // Info level: implicit hydrogen assumption
             if missing_h > 0 {
@@ -69,7 +69,7 @@ pub fn validate_structure_detailed(mol: &Molecule) -> Vec<ChemicalWarningDetail>
         }
 
         // 1d. Isolated non-hydrogen heavy atom without bonds
-        if degree == 0 && atom.element != Element::H {
+        if degree == 0 && atom.element_enum() != Element::H {
             warnings.push(ChemicalWarningDetail {
                 atom_id: Some(atom.id),
                 bond_id: None,
@@ -172,7 +172,7 @@ pub fn check_structure_native(mol: &Molecule) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chemdraw_core::BondType;
+    use chemdraw_bridge::BondType;
 
     #[test]
     fn test_hypervalent_carbon_warning() {

@@ -1,4 +1,4 @@
-use chemdraw_formats::formats::cdxml::{cdxml_to_molecule, molecule_to_cdxml};
+use chemdraw_bridge::{cdxml_to_molecule, molecule_to_cdxml};
 use std::fs;
 
 #[test]

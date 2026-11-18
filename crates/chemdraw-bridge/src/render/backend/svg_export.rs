@@ -1,14 +1,19 @@
 
-fn atom_has_label(atom: &chemdraw_core::Atom, valence: u8, style: &chemdraw_core::ChemicalStyle) -> bool {
-    let is_carbon = atom.element == chemdraw_core::Element::C;
+use crate::error::BridgeError;
+use crate::model::{
+    Atom, BondType, ChemicalStyle, Element, Molecule, TextRun,
+};
+
+fn atom_has_label(atom: &Atom, valence: u8, style: &ChemicalStyle) -> bool {
+    let is_carbon = atom.element_enum() == Element::C;
     if is_carbon && valence > 0 && atom.custom_label.is_none() && atom.charge == 0 && !style.show_terminal_carbons {
         return false;
     }
     true
 }
 
-fn atom_label_box(atom: &chemdraw_core::Atom, offset_x: f32, offset_y: f32, style: &chemdraw_core::ChemicalStyle) -> (f32, f32, f32, f32) {
-    if let Some(bb) = atom.label_bounding_box {
+fn atom_label_box(atom: &Atom, offset_x: f32, offset_y: f32, style: &ChemicalStyle) -> (f32, f32, f32, f32) {
+    if let Some(bb) = atom.label_bbox {
         (
             bb[0] + offset_x,
             bb[1] + offset_y,
@@ -67,17 +72,14 @@ fn clip_line_to_rect(x1: f32, y1: f32, x2: f32, y2: f32, rx1: f32, ry1: f32, rx2
 
     (x1 + t_enter * dx, y1 + t_enter * dy)
 }
-use chemdraw_core::molecule::Molecule;
-use chemdraw_core::style::ChemicalStyle;
-use chemdraw_core::{BondType, Element, TextRun};
 
 /// Export Molecule to high-resolution publication-quality SVG string (ACS 1996 compliant)
 /// Supports full graphics hierarchy: atoms, bonds, reaction arrows, text annotations,
 /// geometric shapes, and brackets.
 /// Export Molecule to high-fidelity SVG using ChemDraw native SDK
-pub fn export_to_svg_native(mol: &Molecule) -> Result<String, chemdraw_bridge::BridgeError> {
-    let cdxml = chemdraw_bridge::to_cdxml_core(mol)?;
-    chemdraw_bridge::render_cdxml_to_svg(&cdxml)
+pub fn export_to_svg_native(mol: &Molecule) -> Result<String, BridgeError> {
+    let cdxml = crate::core_bridge::to_cdxml_core(mol)?;
+    crate::core_bridge::render_cdxml_to_svg(&cdxml)
 }
 
 /// Supports full graphics hierarchy: atoms, bonds, reaction arrows, text annotations,
@@ -334,7 +336,10 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
         let perp_x = -dy / len;
         let perp_y = dx / len;
 
-        let b_color = bond.color.as_deref().unwrap_or("#1a1a1a");
+        let b_color_string = bond.color.map(|c| {
+            format!("#{:02x}{:02x}{:02x}", (c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8)
+        });
+        let b_color = b_color_string.as_deref().unwrap_or("#1a1a1a");
 
         match bond.bond_type {
             BondType::Single => {
@@ -343,7 +348,7 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
                     x1, y1, x2, y2, b_color, stroke_w
                 ));
             }
-            BondType::Double => {
+            BondType::Double | BondType::DoubleEither => {
                 let off = style.double_bond_spacing * 0.5;
                 let ox = perp_x * off;
                 let oy = perp_y * off;
@@ -389,7 +394,7 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
                     p1_x, p1_y, p2_x, p2_y, p3_x, p3_y, p4_x, p4_y, b_color
                 ));
             }
-            BondType::Hash => {
+            BondType::Hash | BondType::HashParallel => {
                 let half_base_w = style.bold_width * 0.75;
                 let half_tip_w = stroke_w * 0.5;
                 let steps = 8;
@@ -464,7 +469,7 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
     for atom in &mol.atoms {
         let x = atom.pos[0] + offset_x;
         let y = atom.pos[1] + offset_y;
-        let is_carbon = atom.element == Element::C;
+        let is_carbon = atom.element_enum() == Element::C;
         let valence_used = valence_map.get(&atom.id).copied().unwrap_or(0);
 
         if is_carbon && valence_used > 0 && atom.custom_label.is_none() && atom.charge == 0 && !style.show_terminal_carbons {
@@ -482,8 +487,10 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
                 "right" => "end",
                 _ => "middle",
             };
-            let color_hex = atom.color.clone().unwrap_or_else(|| {
-                let (r, g, b) = atom.element.cpk_color();
+            let color_hex = atom.color.map(|c| {
+                format!("#{:02x}{:02x}{:02x}", (c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8)
+            }).unwrap_or_else(|| {
+                let (r, g, b) = atom.element_enum().cpk_color();
                 format!("#{:02x}{:02x}{:02x}", r, g, b)
             });
 
@@ -512,7 +519,7 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
             clbl.clone()
         } else {
             let implicit_h = mol.implicit_hydrogens_cached(atom, valence_used);
-            let mut s = atom.element.symbol().to_string();
+            let mut s = atom.element_enum().symbol().to_string();
             if implicit_h > 1 {
                 s.push_str(&format!("<tspan dy=\"3\" font-size=\"{:.1}\">H{}</tspan>", style.atom_font_size * 0.8, implicit_h));
             } else if implicit_h == 1 {
@@ -530,8 +537,10 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
             s
         };
 
-        let color_hex = atom.color.clone().unwrap_or_else(|| {
-            let (r, g, b) = atom.element.cpk_color();
+        let color_hex = atom.color.map(|c| {
+            format!("#{:02x}{:02x}{:02x}", (c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8)
+        }).unwrap_or_else(|| {
+            let (r, g, b) = atom.element_enum().cpk_color();
             format!("#{:02x}{:02x}{:02x}", r, g, b)
         });
 
@@ -731,6 +740,7 @@ fn escape_svg_text(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::graphics::{DrawingShape, TextAnnotation};
 
     #[test]
     fn test_svg_export() {
@@ -749,7 +759,7 @@ mod tests {
     #[test]
     fn test_svg_export_cell_structure_zero_atoms() {
         let mut mol = Molecule::new();
-        mol.shapes.push(chemdraw_core::DrawingShape {
+        mol.shapes.push(DrawingShape {
             id: 1,
             shape_type: "rectangle".to_string(),
             start_pos: [10.0, 10.0],
@@ -763,7 +773,7 @@ mod tests {
             corner_radius: None,
             fill_type: None,
         });
-        mol.texts.push(chemdraw_core::TextAnnotation {
+        mol.texts.push(TextAnnotation {
             id: 2,
             pos: [30.0, 30.0],
             text: "Cell Membrane".to_string(),

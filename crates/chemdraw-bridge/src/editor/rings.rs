@@ -2,9 +2,7 @@
 //! Follows ChemDraw 26 specifications for 10 canonical ring systems,
 //! bond length standards (ACS 14.4 pt = ~42 px), and intelligent fusion/spiro attachment.
 
-use crate::bond::BondType;
-use crate::element::Element;
-use crate::molecule::Molecule;
+use crate::model::{BondType, Element, Molecule};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -228,12 +226,11 @@ pub fn apply_ring_tool(
             for (i1, i2, btype, dpos) in &prim.bonds {
                 let a1 = id_map[*i1];
                 let a2 = id_map[*i2];
-                if let Some(bid) = mol.add_bond(a1, a2, *btype) {
-                    if let Some(b) = mol.get_bond_mut(bid) {
-                        b.double_position = dpos.clone();
-                    }
-                    new_bonds.push(bid);
+                let bid = mol.add_bond(a1, a2, *btype);
+                if let Some(b) = mol.get_bond_mut(bid) {
+                    b.double_position = dpos.clone();
                 }
+                new_bonds.push(bid);
             }
 
             Ok(PlacedRingResult {
@@ -316,32 +313,39 @@ pub fn apply_ring_tool(
             let angle_canon = canon_dy.atan2(canon_dx);
             let d_angle = angle_target - angle_canon;
 
-            // Check if normal orientation matches, otherwise flip
-            let mut rot = d_angle;
-            let mut cos = rot.cos();
-            let mut sin = rot.sin();
+            // Check if normal orientation matches outward normal
+            let cos_try = d_angle.cos();
+            let sin_try = d_angle.sin();
             let p2 = prim.relative_positions[2 % n];
-            let test_vx = (p2[0] - p0[0]) * cos - (p2[1] - p0[1]) * sin;
-            let test_vy = (p2[0] - p0[0]) * sin + (p2[1] - p0[1]) * cos;
-            if test_vx * nx + test_vy * ny < 0.0 {
-                // Invert rotation / reflection across edge
-                rot = angle_target + angle_canon + std::f32::consts::PI;
-                cos = rot.cos();
-                sin = rot.sin();
-            }
+            let test_vx = (p2[0] - p0[0]) * cos_try - (p2[1] - p0[1]) * sin_try;
+            let test_vy = (p2[0] - p0[0]) * sin_try + (p2[1] - p0[1]) * cos_try;
 
+            let (origin, rot, mut ring_atom_ids) = if test_vx * nx + test_vy * ny >= 0.0 {
+                // Forward mapping: p0 -> a1, p1 -> a2
+                let mut ids = vec![0; n];
+                ids[0] = existing_bond.source;
+                ids[1] = existing_bond.target;
+                (a1, d_angle, ids)
+            } else {
+                // Reversed mapping across edge: p0 -> a2, p1 -> a1
+                let mut ids = vec![0; n];
+                ids[0] = existing_bond.target;
+                ids[1] = existing_bond.source;
+                let rev_angle = (a1[1] - a2[1]).atan2(a1[0] - a2[0]);
+                (a2, rev_angle - angle_canon, ids)
+            };
+
+            let cos = rot.cos();
+            let sin = rot.sin();
             let scale_factor = edge_len / canon_len;
             let mut new_atoms = Vec::new();
-            let mut ring_atom_ids = vec![0; n];
-            ring_atom_ids[0] = existing_bond.source;
-            ring_atom_ids[1] = existing_bond.target;
 
             for i in 2..n {
                 let p = prim.relative_positions[i];
                 let rx = (p[0] - p0[0]) * scale_factor;
                 let ry = (p[1] - p0[1]) * scale_factor;
-                let tx = rx * cos - ry * sin + a1[0];
-                let ty = rx * sin + ry * cos + a1[1];
+                let tx = rx * cos - ry * sin + origin[0];
+                let ty = rx * sin + ry * cos + origin[1];
                 let aid = mol.add_atom(Element::C, [tx, ty]);
                 ring_atom_ids[i] = aid;
                 new_atoms.push(aid);
@@ -362,7 +366,8 @@ pub fn apply_ring_tool(
                             b.double_position = dpos.clone();
                         }
                     }
-                } else if let Some(bid) = mol.add_bond(u, v, *btype) {
+                } else {
+                    let bid = mol.add_bond(u, v, *btype);
                     if let Some(b) = mol.get_bond_mut(bid) {
                         b.double_position = dpos.clone();
                     }
@@ -422,7 +427,7 @@ pub fn apply_ring_tool(
             // In canonical ring, vertex 0 points from center.
             let v0 = prim.relative_positions[0];
             let v0_angle = v0[1].atan2(v0[0]);
-            let rot = outward_angle - v0_angle;
+            let rot = outward_angle - (v0_angle + std::f32::consts::PI);
             let cos = rot.cos();
             let sin = rot.sin();
 
@@ -445,12 +450,11 @@ pub fn apply_ring_tool(
             for (i1, i2, btype, dpos) in &prim.bonds {
                 let u = ring_atom_ids[*i1];
                 let v = ring_atom_ids[*i2];
-                if let Some(bid) = mol.add_bond(u, v, *btype) {
-                    if let Some(b) = mol.get_bond_mut(bid) {
-                        b.double_position = dpos.clone();
-                    }
-                    new_bonds.push(bid);
+                let bid = mol.add_bond(u, v, *btype);
+                if let Some(b) = mol.get_bond_mut(bid) {
+                    b.double_position = dpos.clone();
                 }
+                new_bonds.push(bid);
             }
 
             Ok(PlacedRingResult {
@@ -535,12 +539,24 @@ mod tests {
         assert_eq!(res.new_bond_ids.len(), 4);
         assert_eq!(mol.atoms.len(), 9);
         assert_eq!(mol.bonds.len(), 10);
+
+        // Verify that every bond in the fused ring has approximately 42.0 px length
+        for &bid in &res.new_bond_ids {
+            let b = mol.get_bond(bid).unwrap();
+            let p1 = mol.get_atom(b.source).unwrap().pos;
+            let p2 = mol.get_atom(b.target).unwrap().pos;
+            let len = ((p1[0] - p2[0]).powi(2) + (p1[1] - p2[1]).powi(2)).sqrt();
+            assert!((len - 42.0).abs() < 1.0, "Bond {} length was {} (expected ~42.0)", bid, len);
+        }
     }
 
     #[test]
     fn test_spiro_atom_attachment() {
         let mut mol = Molecule::new();
+        let a0 = mol.add_atom(Element::C, [200.0, 242.0]);
         let a1 = mol.add_atom(Element::C, [200.0, 200.0]);
+        mol.add_bond(a0, a1, BondType::Single);
+
         let res = apply_ring_tool(
             &mut mol,
             RingToolKind::Cyclohexane,
@@ -553,7 +569,13 @@ mod tests {
         // 6-ring attached to 1 existing atom adds 5 new atoms and 6 bonds
         assert_eq!(res.new_atom_ids.len(), 5);
         assert_eq!(res.new_bond_ids.len(), 6);
-        assert_eq!(mol.atoms.len(), 6);
-        assert_eq!(mol.bonds.len(), 6);
+        assert_eq!(mol.atoms.len(), 7);
+        assert_eq!(mol.bonds.len(), 7);
+
+        // Every new ring atom must have y < 200.0 (pointing away from a0 at y=242.0)
+        for &aid in &res.new_atom_ids {
+            let pos = mol.get_atom(aid).unwrap().pos;
+            assert!(pos[1] < 200.0, "Atom {} pos was {:?} (expected y < 200.0 pointing away from a0)", aid, pos);
+        }
     }
 }

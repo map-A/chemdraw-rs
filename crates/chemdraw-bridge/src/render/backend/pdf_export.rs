@@ -1,13 +1,12 @@
-use chemdraw_core::molecule::Molecule;
-use chemdraw_core::style::ChemicalStyle;
-use chemdraw_core::{BondType, Element};
+use crate::error::BridgeError;
+use crate::model::{BondType, ChemicalStyle, Element, Molecule};
 use crate::page_setup::PageSetup;
 
 /// Export Molecule to a standard publication-quality Vector PDF (PDF 1.4 specification)
 /// Export Molecule to high-fidelity PDF using ChemDraw native SDK
-pub fn export_to_pdf_native(mol: &Molecule) -> Result<Vec<u8>, chemdraw_bridge::BridgeError> {
-    let cdxml = chemdraw_bridge::to_cdxml_core(mol)?;
-    chemdraw_bridge::render_cdxml_to_pdf(&cdxml)
+pub fn export_to_pdf_native(mol: &Molecule) -> Result<Vec<u8>, BridgeError> {
+    let cdxml = crate::core_bridge::to_cdxml_core(mol)?;
+    crate::core_bridge::render_cdxml_to_pdf(&cdxml)
 }
 
 /// Export Molecule to a standard publication-quality Vector PDF (PDF 1.4 specification)
@@ -151,7 +150,7 @@ pub fn export_to_pdf(
             | BondType::HashedLine => {
                 stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", x1, y1, x2, y2));
             }
-            BondType::Double => {
+            BondType::Double | BondType::DoubleEither => {
                 let off = style.double_bond_spacing * 0.5 * scale;
                 let ox = perp_x * off;
                 let oy = perp_y * off;
@@ -174,7 +173,7 @@ pub fn export_to_pdf(
                 let wy2 = y2 - perp_y * half_w;
                 stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l {:.2} {:.2} l h f\n", x1, y1, wx1, wy1, wx2, wy2));
             }
-            BondType::Hash => {
+            BondType::Hash | BondType::HashParallel => {
                 let steps = 6;
                 let half_w = style.bold_width * 0.5 * scale;
                 for i in 0..=steps {
@@ -198,19 +197,19 @@ pub fn export_to_pdf(
     // Render Atoms (Labels & Background cleanouts)
     let font_size = (style.atom_font_size * scale).max(6.0);
     for atom in &mol.atoms {
-        if atom.element == Element::C && atom.charge == 0 && atom.explicit_hydrogens.is_none() {
+        if atom.element_enum() == Element::C && atom.charge == 0 && atom.explicit_hydrogens.is_none() {
             continue; // Skeletal carbon
         }
 
         let (x, y) = map_pt(atom.pos[0], atom.pos[1]);
-        let label = atom.element.symbol();
+        let label = atom.element_enum().symbol();
 
         // White halo disk behind atom label to prevent bond intersection
         let r = font_size * 0.65;
         stream.push_str(&format!("1 1 1 rg {:.2} {:.2} {:.2} {:.2} re f\n", x - r, y - r, r * 2.0, r * 2.0));
 
         // Draw symbol
-        let (cr, cg, cb) = atom.element.cpk_color();
+        let (cr, cg, cb) = atom.element_enum().cpk_color();
         let rf = cr as f32 / 255.0;
         let gf = cg as f32 / 255.0;
         let bf = cb as f32 / 255.0;
@@ -281,7 +280,7 @@ pub fn export_to_pdf(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chemdraw_core::BondType;
+    use crate::model::BondType;
 
     #[test]
     fn test_export_pdf_benzene() {

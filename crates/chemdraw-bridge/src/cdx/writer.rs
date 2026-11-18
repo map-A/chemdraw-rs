@@ -3,7 +3,7 @@
 //! Implements ChemDraw's binary TLV protocol (`VjCD0100`) for seamless interoperability
 //! with native `.cdx` files produced by ChemDraw 16~23.
 
-use chemdraw_core::{BondType, Element, Molecule};
+use crate::model::{BondType, Element, Molecule};
 use std::collections::HashMap;
 
 pub const CDX_MAGIC: &[u8; 8] = b"VjCD0100";
@@ -64,7 +64,7 @@ pub fn molecule_to_cdx(mol: &Molecule) -> Vec<u8> {
         write_property(&mut out, CDX_PROP_2D_POSITION, &pos_bytes);
 
         // Element: u16 atomic number
-        let elem_num = atom.element.atomic_number() as u16;
+        let elem_num = atom.element_enum().atomic_number() as u16;
         write_property(&mut out, CDX_PROP_NODE_ELEMENT, &elem_num.to_le_bytes());
 
         // Charge (if non-zero)
@@ -95,10 +95,11 @@ pub fn molecule_to_cdx(mol: &Molecule) -> Vec<u8> {
         // Order & Display
         let (order, display): (u16, u16) = match bond.bond_type {
             BondType::Single | BondType::Bold | BondType::Wavy | BondType::Dative => (1, 0),
-            BondType::Double => (2, 0),
-            BondType::Triple | BondType::Quadruple => (3, 0),
+            BondType::Double | BondType::DoubleEither => (2, 0),
+            BondType::Triple => (3, 0),
+            BondType::Quadruple => (4, 0),
             BondType::Wedge | BondType::HollowWedge => (1, 3),
-            BondType::Hash | BondType::HashedLine => (1, 4),
+            BondType::Hash | BondType::HashParallel | BondType::HashedLine => (1, 4),
             BondType::Aromatic => (4, 1),
         };
         write_property(&mut out, CDX_PROP_BOND_ORDER, &order.to_le_bytes());
@@ -353,8 +354,8 @@ mod tests {
         let parsed = cdx_to_molecule(&cdx_bytes).expect("Failed to parse generated CDX binary");
         assert_eq!(parsed.atoms.len(), 3);
         assert_eq!(parsed.bonds.len(), 2);
-        assert_eq!(parsed.atoms[0].element, Element::C);
-        assert_eq!(parsed.atoms[2].element, Element::O);
+        assert_eq!(parsed.atoms[0].element_enum(), Element::C);
+        assert_eq!(parsed.atoms[2].element_enum(), Element::O);
         assert_eq!(parsed.bonds[1].bond_type, BondType::Double);
         assert!((parsed.atoms[0].pos[0] - 50.0).abs() < 0.05);
     }

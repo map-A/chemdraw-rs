@@ -12,12 +12,14 @@
 
 pub mod properties;
 pub mod rings;
+pub mod smiles;
 
 pub use properties::{calculate_chemical_properties, ChemicalProperties};
 pub use rings::{
     apply_atom_charge, fuse_ring_to_atom, fuse_ring_to_bond, generate_acyclic_chain,
     modify_or_cycle_bond, stamp_ring, RingKind,
 };
+pub use smiles::{molecule_to_smiles, smiles_to_molecule};
 
 use crate::model::{BondType, Molecule};
 

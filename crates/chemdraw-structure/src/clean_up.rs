@@ -1,5 +1,5 @@
 use chemdraw_bridge::traits::CleanUpOptions;
-use chemdraw_core::molecule::Molecule;
+use chemdraw_bridge::Molecule;
 
 /// 2D Structure Clean-Up using ChemDraw native CoordGen / SDG algorithm directly on `chemdraw_core::Molecule`.
 ///
@@ -31,7 +31,7 @@ pub fn clean_up_structure_native(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chemdraw_core::{BondType, Element};
+    use chemdraw_bridge::{BondType, Element};
 
     #[test]
     fn test_benzene_native_cleanup() {

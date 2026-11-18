@@ -7,49 +7,96 @@ pub mod cds;
 pub mod cdx;
 pub mod cdxml;
 pub mod chemistry;
+pub mod core_bridge;
+pub mod editor;
 pub mod error;
 pub mod fallback;
+pub mod fonts;
+pub mod gpu_types;
 pub mod model;
 pub mod native_bridge;
+pub mod page_setup;
 pub mod render;
 pub mod router;
+pub mod samples;
+pub mod spatial;
+pub mod stationery;
 pub mod traits;
+pub mod xcdx;
 
-#[cfg(feature = "tauri-core")]
-pub mod core_bridge;
+pub use gpu_types::*;
+pub use spatial::*;
 
-#[cfg(feature = "tauri-core")]
 pub use core_bridge::{
     calc_properties_core, check_structure_core, cleanup_2d_core, render_cdxml_to_pdf,
     render_cdxml_to_png, render_cdxml_to_svg, to_cdxml_core,
 };
 
+pub use cdx::{
+    cdx_to_molecule, is_cdx_binary, molecule_to_cdx, parse_cdx_document, parse_ctp_document,
+};
 pub use cdxml::{
-    check_structure, parse_cdxml, parse_cdxml_document, to_cdxml, to_molfile, CdxmlBioSettings,
-    CdxmlDisplayFlags, CdxmlDocumentSettings, CdxmlReactionSettings,
+    check_structure, export_molfile_v2000, export_molfile_v3000, import_molfile_auto,
+    import_molfile_v2000, import_molfile_v3000, parse_cdxml, parse_cdxml_document, to_cdxml,
+    to_molfile, CdxmlBioSettings, CdxmlDisplayFlags, CdxmlDocumentSettings, CdxmlReactionSettings,
 };
 pub use chemistry::{
     apply_atom_charge, calculate_chemical_properties, fuse_ring_to_atom, fuse_ring_to_bond,
-    generate_acyclic_chain, generate_benzene_lattice, modify_or_cycle_bond, stamp_ring,
-    ChemicalProperties, RingKind,
+    generate_acyclic_chain, generate_benzene_lattice, modify_or_cycle_bond, molecule_to_smiles,
+    smiles_to_molecule, stamp_ring, ChemicalProperties, RingKind,
+};
+pub use editor::{
+    align_atoms, apply_chem_tool, apply_ring_tool, distribute_atoms,
+    export_selection_clipboard_payload, extract_selected_fragment_dto, global_history,
+    AlignmentMode, ChemToolPayload, ChemToolResult, ClipboardExportPayload, DistributionMode,
+    DocumentHistoryRegistry, DocumentStateDto, PasteResultDto, PlacedRingResult, RingPrimitive,
+    RingTarget, RingToolKind, SelectedFragmentDto, TextOperationPayload, TransactionManager,
+    TransactionOp,
 };
 pub use error::BridgeError;
 pub use fallback::PureRustFallbackBridge;
+pub use fonts::FontRegistry;
 pub use model::{
-    ArrowType, Atom, Bond, BondType, BracketType, CdxmlDocument, CdxmlPage, ChemicalStyle,
-    GraphicEntity, Molecule, TextSpan,
+    calculate_depth_faded_color, rotate_point_3d, ArrowType, Atom, Bond, BondType, BracketType,
+    CdxmlDocument, CdxmlPage, ChemicalStyle, DrawingBracket, DrawingShape, Element, ElementGroup,
+    EmbeddedGraphic, GraphicEntity, JournalPreset, Molecule, ReactionArrow, TextAnnotation,
+    TextRun, TextSpan,
 };
 pub use native_bridge::{ChemDrawNativeBridge, NativeRenderFormat};
+pub use page_setup::{PageMargins, PageOrientation, PageSetup, PaperSize};
 pub use render::{
     build_render_scene, build_render_scene_with_molecule, clip_line_to_rect,
     compute_bond_render_primitives, compute_culled_bond_render_primitives, export_cdxml_to_pdf,
-    export_cdxml_to_png, export_cdxml_to_svg, export_to_png, rasterize_positioned_text_node,
-    render_cdxml_document, render_scene_to_pixmap, ComputedBondRender, PathSegment, PositionedText,
+    export_cdxml_to_png, export_cdxml_to_svg, export_to_pdf, export_to_pdf_native, export_to_png,
+    export_to_png_native, export_to_svg, export_to_svg_native, rasterize_positioned_text_node,
+    render_cdxml_document, render_scene_to_pixmap, render_to_rgba_image, ComputedBondRender, PathSegment, PositionedText,
     RenderScene, SceneColor, SceneFill, SceneNode, SceneNodeKind, SceneSpan, SceneStroke,
     SceneTextLine, TextAlign, VectorPrimitive,
 };
 pub use router::EngineRouter;
+pub use samples::{
+    scan_samples_in_dirs, OfficialSampleDefinition, SampleSummary, OFFICIAL_SAMPLES,
+    OFFICIAL_SAMPLES_COUNT,
+};
+pub use stationery::{
+    is_cds_binary, load_stationery_from_disk, parse_cds_bytes, parse_cdxml_stationery,
+    parse_json_stationery, scan_stationery_in_dirs, StationeryFileResult, StationerySummary,
+};
 pub use traits::{ChemicalEngineBridge, CleanUpOptions, StereoPerceptionResult};
+pub use xcdx::{
+    convert_cdx_to_xcdx, convert_cdxml_to_xcdx, convert_xcdx_to_cdx, convert_xcdx_to_cdxml,
+    read_xcdx_package, write_xcdx_package, WalDeltaOp, XcdxDocument, XcdxManifest, XcdxPackage,
+    XcdxPropertiesCache, XcdxWal, XCDX_GENERATOR, XCDX_SCHEMA_VERSION,
+};
+
+/// Format conversion aliases for compatibility
+pub fn cdxml_to_molecule(xml: &str) -> Result<Molecule, BridgeError> {
+    parse_cdxml(xml)
+}
+
+pub fn molecule_to_cdxml(mol: &Molecule) -> String {
+    to_cdxml(mol)
+}
 
 #[cfg(test)]
 mod tests {

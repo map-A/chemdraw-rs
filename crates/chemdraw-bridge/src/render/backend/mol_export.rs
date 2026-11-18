@@ -6,6 +6,16 @@ use crate::error::BridgeError;
 use crate::model::{ChemicalStyle, Molecule};
 use tiny_skia::{Color, LineCap, Paint, PathBuilder, Pixmap, Stroke, Transform};
 
+pub fn export_to_png_native(
+    mol: &Molecule,
+    dpi: u32,
+    transparent: bool,
+) -> Result<Vec<u8>, BridgeError> {
+    let cdxml = crate::core_bridge::to_cdxml_core(mol)?;
+    let scale = (dpi as f64) / 72.0;
+    crate::core_bridge::render_cdxml_to_png(&cdxml, scale, transparent)
+}
+
 pub fn export_to_png(
     mol: &Molecule,
     style: &ChemicalStyle,
@@ -153,5 +163,18 @@ pub fn export_to_png(
     pixmap
         .encode_png()
         .map_err(|e| BridgeError::CleanUpFailed(format!("PNG encode error: {}", e)))
+}
+
+pub fn render_to_rgba_image(
+    mol: &Molecule,
+    style: &ChemicalStyle,
+    dpi: u32,
+    transparent: bool,
+) -> Result<image::RgbaImage, String> {
+    let png_bytes = export_to_png(mol, style, dpi, transparent)
+        .or_else(|_| export_to_png_native(mol, dpi, transparent))
+        .map_err(|e| e.to_string())?;
+    let img = image::load_from_memory(&png_bytes).map_err(|e| format!("Failed to decode PNG: {}", e))?;
+    Ok(img.to_rgba8())
 }
 

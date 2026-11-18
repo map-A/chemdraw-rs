@@ -7,17 +7,19 @@ license = "MIT OR Apache-2.0"
 
 [features]
 default = []
-tauri-core = ["dep:chemdraw-core"]
 
 [dependencies]
-chemdraw-core = { path = "../chemdraw-core", optional = true }
 libloading = "0.8"
 thiserror = "2.0"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tracing = "0.1"
 tiny-skia = "0.12"
+bytemuck = { version = "1.25", features = ["derive"] }
 image = { workspace = true }
+zip = { workspace = true }
+fontdb = "0.24"
+ab_glyph = "0.2"
 
 [build-dependencies]
 cc = "1.2"

@@ -10,6 +10,7 @@ pub mod element_parser;
 pub mod gep_parser;
 pub mod graphics_parser;
 pub mod membrane;
+pub mod molfile;
 pub mod parser;
 pub mod plasmid_parser;
 pub mod settings;
@@ -22,6 +23,10 @@ pub mod xml_utils;
 #[cfg(test)]
 mod tests;
 
+pub use molfile::{
+    export_molfile_v2000, export_molfile_v3000, import_molfile_auto, import_molfile_v2000,
+    import_molfile_v3000,
+};
 pub use parser::{parse_cdxml, parse_cdxml_document};
 pub use settings::{
     CdxmlBioSettings, CdxmlDisplayFlags, CdxmlDocumentSettings, CdxmlReactionSettings,
