@@ -1,5 +1,6 @@
 import { t } from '../../i18n';
 import { getElement } from '@/constants';
+import type { Molecule } from '../../types/chem';
 import { primitiveRegistry } from '../tools/primitiveRegistry';
 
 export function drawGhostRing(
@@ -129,12 +130,18 @@ export function drawGhostRing(
   ctx.restore();
 }
 
+export interface GhostTemplate {
+  molecule: Molecule;
+  name: string;
+  category?: string;
+}
+
 export function renderGhosts(
   ctx: CanvasRenderingContext2D,
   cursorPos: [number, number] | null,
   activeTool: string,
   isInteracting: boolean,
-  activeTemplate?: { molecule: any; name: string; category?: string } | null,
+  activeTemplate?: GhostTemplate | null,
   rotationAngle = 0,
   scale = 1.0
 ): void {

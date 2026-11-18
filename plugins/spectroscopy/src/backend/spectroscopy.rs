@@ -1,5 +1,4 @@
-use chemdraw_core::element::Element;
-use chemdraw_core::molecule::Molecule;
+use chemdraw_bridge::{BondType, Element, Molecule};
 
 use serde::{Deserialize, Serialize};
 
@@ -50,19 +49,19 @@ pub fn predict_1h_nmr(mol: &Molecule) -> NmrSpectrumResult {
 
             if let Some(nid) = neighbor_id
                 && let Some(neighbor) = mol.get_atom(nid) {
-                    if neighbor.element == Element::O {
+                    if neighbor.element_enum() == Element::O {
                         connected_to_oxygen = true;
                     }
-                    if bond.bond_type == chemdraw_core::BondType::Double && neighbor.element == Element::O {
+                    if bond.bond_type == BondType::Double && neighbor.element_enum() == Element::O {
                         connected_to_carbonyl = true;
                     }
-                    if bond.bond_type == chemdraw_core::BondType::Aromatic {
+                    if bond.bond_type == BondType::Aromatic {
                         connected_to_aromatic = true;
                     }
                 }
         }
 
-        if atom.element == Element::O {
+        if atom.element_enum() == Element::O {
             shift = 2.0;
             desc = "羟基质子 (-OH)";
         } else if connected_to_oxygen {
@@ -93,7 +92,7 @@ pub fn predict_1h_nmr(mol: &Molecule) -> NmrSpectrumResult {
             shift_ppm: shift,
             intensity: h_count as f32 * 10.0,
             splitting,
-            assignment: format!("{} ({})", desc, atom.element.symbol()),
+            assignment: format!("{} ({})", desc, atom.element_enum().symbol()),
         });
     }
 
@@ -113,7 +112,7 @@ pub fn predict_13c_nmr(mol: &Molecule) -> NmrSpectrumResult {
     let mut peaks = Vec::new();
 
     for atom in &mol.atoms {
-        if atom.element != Element::C {
+        if atom.element_enum() != Element::C {
             continue;
         }
 
@@ -124,14 +123,14 @@ pub fn predict_13c_nmr(mol: &Molecule) -> NmrSpectrumResult {
         for bond in &mol.bonds {
             if bond.contains_atom(atom.id) {
                 match bond.bond_type {
-                    chemdraw_core::BondType::Aromatic => {
+                    BondType::Aromatic => {
                         shift = 128.5;
                         desc = "芳香环碳 (Aromatic C)";
                     }
-                    chemdraw_core::BondType::Double => {
+                    BondType::Double => {
                         let other_id = if bond.source == atom.id { bond.target } else { bond.source };
                         if let Some(other) = mol.get_atom(other_id) {
-                            if other.element == Element::O {
+                            if other.element_enum() == Element::O {
                                 shift = 172.0;
                                 desc = "羰基碳 (C=O / Carboxyl / Ester)";
                             } else {
@@ -140,7 +139,7 @@ pub fn predict_13c_nmr(mol: &Molecule) -> NmrSpectrumResult {
                             }
                         }
                     }
-                    chemdraw_core::BondType::Triple => {
+                    BondType::Triple => {
                         shift = 82.0;
                         desc = "炔烃碳 (Alkyne sp-C)";
                     }

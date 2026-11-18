@@ -9,3 +9,4 @@ export * from './renderGhosts';
 export * from './renderOverlays';
 export * from './renderWarnings';
 export * from './renderReactionInterpretation';
+export * from './depthPerspective';

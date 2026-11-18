@@ -120,8 +120,6 @@ name = "app"
 version = "0.1.0"
 dependencies = [
  "chemdraw-bridge",
- "chemdraw-core",
- "chemdraw-formats",
  "chemdraw-plugin-api",
  "chemdraw-rs",
  "chemdraw-storage",
@@ -1012,8 +1010,10 @@ dependencies = [
 name = "chemdraw-bridge"
 version = "0.1.0"
 dependencies = [
+ "ab_glyph",
+ "bytemuck",
  "cc",
- "chemdraw-core",
+ "fontdb",
  "image",
  "libloading 0.8.9",
  "serde",
@@ -1021,29 +1021,6 @@ dependencies = [
  "thiserror 2.0.21",
  "tiny-skia",
  "tracing",
-]
-
-[[package]]
-name = "chemdraw-core"
-version = "0.1.0"
-dependencies = [
- "bytemuck",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "chemdraw-formats"
-version = "0.1.0"
-dependencies = [
- "ab_glyph",
- "chemdraw-bridge",
- "chemdraw-core",
- "fontdb",
- "image",
- "serde",
- "serde_json",
- "tiny-skia",
  "zip 9.3.0",
 ]
 
@@ -1060,7 +1037,7 @@ dependencies = [
 name = "chemdraw-plugin-helm-monomer"
 version = "0.1.0"
 dependencies = [
- "chemdraw-core",
+ "chemdraw-bridge",
  "serde",
  "serde_json",
 ]
@@ -1069,7 +1046,7 @@ dependencies = [
 name = "chemdraw-plugin-spectroscopy"
 version = "0.1.0"
 dependencies = [
- "chemdraw-core",
+ "chemdraw-bridge",
  "chemdraw-plugin-stoichiometry",
  "chemdraw-plugin-structure-analysis",
  "serde",
@@ -1080,7 +1057,7 @@ dependencies = [
 name = "chemdraw-plugin-stoichiometry"
 version = "0.1.0"
 dependencies = [
- "chemdraw-core",
+ "chemdraw-bridge",
  "serde",
  "serde_json",
 ]
@@ -1089,7 +1066,7 @@ dependencies = [
 name = "chemdraw-plugin-structure-analysis"
 version = "0.1.0"
 dependencies = [
- "chemdraw-core",
+ "chemdraw-bridge",
  "serde",
  "serde_json",
 ]
@@ -1098,7 +1075,7 @@ dependencies = [
 name = "chemdraw-plugin-template-library"
 version = "0.1.0"
 dependencies = [
- "chemdraw-core",
+ "chemdraw-bridge",
  "serde",
  "serde_json",
 ]
@@ -1108,8 +1085,7 @@ name = "chemdraw-rs"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
- "chemdraw-core",
- "chemdraw-formats",
+ "chemdraw-bridge",
  "chemdraw-plugin-api",
  "chemdraw-plugin-helm-monomer",
  "chemdraw-plugin-spectroscopy",
@@ -1140,7 +1116,6 @@ name = "chemdraw-structure"
 version = "0.1.0"
 dependencies = [
  "chemdraw-bridge",
- "chemdraw-core",
  "serde",
  "serde_json",
 ]

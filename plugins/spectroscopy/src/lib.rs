@@ -5,7 +5,7 @@ pub use backend::*;
 #[cfg(feature = "wasm")]
 mod wasm_interface {
     use super::backend::{analyze_structure, analyze_stoichiometry, predict_13c_nmr, predict_1h_nmr, StoichiometryReport};
-    use chemdraw_core::{Element, Molecule};
+    use chemdraw_bridge::{Element, Molecule};
     use chemdraw_plugin_api::{CommandContext, CommandResult, MenuContribution, PluginManifest};
     use extism_pdk::*;
 
@@ -62,12 +62,12 @@ mod wasm_interface {
             let s = b.get("source").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
             let t = b.get("target").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
             let btype = match b.get("bond_type").and_then(|v| v.as_str()).unwrap_or("Single") {
-                "Double" => chemdraw_core::BondType::Double,
-                "Triple" => chemdraw_core::BondType::Triple,
-                "Aromatic" => chemdraw_core::BondType::Aromatic,
-                "Wedge" => chemdraw_core::BondType::Wedge,
-                "Hash" => chemdraw_core::BondType::Hash,
-                _ => chemdraw_core::BondType::Single,
+                "Double" => chemdraw_bridge::BondType::Double,
+                "Triple" => chemdraw_bridge::BondType::Triple,
+                "Aromatic" => chemdraw_bridge::BondType::Aromatic,
+                "Wedge" => chemdraw_bridge::BondType::Wedge,
+                "Hash" => chemdraw_bridge::BondType::Hash,
+                _ => chemdraw_bridge::BondType::Single,
             };
             m.add_bond(s, t, btype);
         }

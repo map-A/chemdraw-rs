@@ -3,23 +3,6 @@ import { getElementColor } from '@/constants';
 import { renderGenericNodes, type Generic2DNode } from './renderGenericGraph';
 import { computeDepthRange, calculateDepthFadedColor } from './depthPerspective';
 
-export const ELEMENT_COLORS: Partial<Record<string, string>> = {
-  H: '#64748b',
-  C: '#0f172a',
-  N: '#2563eb',
-  O: '#dc2626',
-  F: '#16a34a',
-  P: '#ea580c',
-  S: '#d97706',
-  Cl: '#16a34a',
-  Br: '#991b1b',
-  I: '#9333ea',
-  B: '#db2777',
-  Si: '#475569',
-  Fe: '#b45309',
-  Zn: '#0284c7',
-};
-
 export interface RenderAtomsOptions {
   atoms: Atom[];
   selectedAtomIds: Set<number>;
@@ -123,7 +106,6 @@ export function compileAtomsToGenericNodes(
 
     let color =
       atom.color ||
-      ELEMENT_COLORS[atom.element] ||
       getElementColor(atom.element) ||
       defaultColor ||
       '#0f172a';

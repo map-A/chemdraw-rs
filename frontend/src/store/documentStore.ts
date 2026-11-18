@@ -71,11 +71,6 @@ import {
 } from '../api';
 import { STATIONERY_OFFICIAL_PRESETS } from '../types/chem';
 import { getChemicalSampleById, OFFICIAL_CHEMICAL_SAMPLES } from '../plugin/samples/chemicalSamples';
-import {
-  type CdxmlDocument,
-  parseCdxmlDocument,
-  buildMoleculeFromCdxml,
-} from '../canvas/cdxml';
 import { DEFAULT_MARKDOWN_TEMPLATE } from '../components/markdown';
 
 export interface NativeCdxmlRenderState {
@@ -94,7 +89,6 @@ export interface DocumentItem {
   originalFormat?: string;
   surfaceKind?: 'canvas' | 'markdown';
   tabLifecycleState?: TabLifecycleState;
-  cdxmlDoc?: CdxmlDocument;
   cdxmlContent?: string;
   nativeRenderResult?: NativeCdxmlRenderState;
   markdownContent?: string;
@@ -457,6 +451,9 @@ export class DocumentManager {
 
   private draftTimer: ReturnType<typeof setTimeout> | null = null;
   private queueSessionDraftSave(doc: DocumentItem) {
+    if (doc.nativeRenderResult) {
+      doc.nativeRenderResult = undefined;
+    }
     if (this.draftTimer) clearTimeout(this.draftTimer);
     this.draftTimer = setTimeout(() => {
       this.flushSessionDraft(doc);
@@ -932,13 +929,13 @@ export class DocumentManager {
         minY = Math.min(minY, by0);
         maxY = Math.max(maxY, by1);
       }
-    } else if (doc.cdxmlDoc) {
-      const b = doc.cdxmlDoc.page.bounds;
-      if (b[2] > b[0] && b[3] > b[1]) {
-        minX = Math.min(minX, b[0]);
-        maxX = Math.max(maxX, b[2]);
-        minY = Math.min(minY, b[1]);
-        maxY = Math.max(maxY, b[3]);
+    } else if (mol.boundingBox) {
+      const [bx0, by0, bx1, by1] = mol.boundingBox;
+      if (bx1 > bx0 && by1 > by0) {
+        minX = Math.min(minX, bx0);
+        maxX = Math.max(maxX, bx1);
+        minY = Math.min(minY, by0);
+        maxY = Math.max(maxY, by1);
       }
     }
 
@@ -2231,8 +2228,7 @@ export class DocumentManager {
       const isMd = loaded.format === 'markdown' || loaded.file_name.endsWith('.md') || loaded.file_name.endsWith('.markdown');
       const isCdxml = loaded.format === 'cdxml' || loaded.file_name.endsWith('.cdxml');
 
-      let cdxmlDoc: CdxmlDocument | undefined;
-      let molecule = loaded.molecule;
+      const molecule = loaded.molecule;
       let nativeRenderResult: NativeCdxmlRenderState | undefined;
 
       if (isCdxml && loaded.raw_content) {
@@ -2252,12 +2248,6 @@ export class DocumentManager {
             console.warn('Native CDXML rasterization failed, falling back to 2D vector pass:', e);
           }
         }
-        try {
-          cdxmlDoc = parseCdxmlDocument(loaded.raw_content);
-          molecule = buildMoleculeFromCdxml(cdxmlDoc);
-        } catch (e) {
-          console.warn('Failed to parse CDXML document:', e);
-        }
       }
 
       const current = this.activeDoc;
@@ -2276,7 +2266,6 @@ export class DocumentManager {
           current.markdownMode = 'split';
         } else if (isCdxml) {
           current.surfaceKind = 'canvas';
-          current.cdxmlDoc = cdxmlDoc;
           current.cdxmlContent = loaded.raw_content;
           current.nativeRenderResult = nativeRenderResult;
         }
@@ -2285,7 +2274,7 @@ export class DocumentManager {
         window.dispatchEvent(new CustomEvent('chemdraw-update-tab-title', {
           detail: { id: current.id, title: loaded.file_name }
         }));
-        if (cdxmlDoc || nativeRenderResult) {
+        if (nativeRenderResult || molecule.atoms.length > 0) {
           this.fitToScreen(current.id);
         }
         return current;
@@ -2306,7 +2295,6 @@ export class DocumentManager {
         newDoc.markdownMode = 'split';
       } else if (isCdxml) {
         newDoc.surfaceKind = 'canvas';
-        newDoc.cdxmlDoc = cdxmlDoc;
         newDoc.cdxmlContent = loaded.raw_content;
         newDoc.nativeRenderResult = nativeRenderResult;
       }
@@ -2324,7 +2312,7 @@ export class DocumentManager {
           detail: newId
         }));
       }
-      if (cdxmlDoc || nativeRenderResult) {
+      if (nativeRenderResult || molecule.atoms.length > 0) {
         this.fitToScreen(newDoc.id);
       }
       return newDoc;
@@ -2732,6 +2720,24 @@ export class DocumentManager {
         doc.history = [loaded.molecule];
         doc.historyIndex = 0;
         doc.isDirty = false;
+        if ((loaded.format === 'cdxml' || doc.filePath.endsWith('.cdxml')) && loaded.raw_content && isTauri) {
+          try {
+            const res = await renderCdxmlNativeImage(loaded.raw_content, 144);
+            if (res && typeof createImageBitmap !== 'undefined') {
+              const blob = new Blob([new Uint8Array(res.png_bytes)], { type: 'image/png' });
+              const bmp = await createImageBitmap(blob);
+              doc.nativeRenderResult = {
+                imageBitmap: bmp,
+                bounds: res.bounds,
+                pageBounds: res.page_bounds,
+              };
+            }
+          } catch {
+            doc.nativeRenderResult = undefined;
+          }
+        } else {
+          doc.nativeRenderResult = undefined;
+        }
         reverted = true;
       } catch (e) {
         console.error('Failed to revert from file:', e);
@@ -2741,6 +2747,7 @@ export class DocumentManager {
       doc.molecule = JSON.parse(JSON.stringify(doc.history[0]));
       doc.historyIndex = 0;
       doc.isDirty = false;
+      doc.nativeRenderResult = undefined;
       reverted = true;
     }
     if (reverted) {

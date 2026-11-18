@@ -303,3 +303,15 @@ export async function renderCdxmlNativeSvg(xml: string): Promise<string | null> 
   }
   return null;
 }
+
+export async function parseCdxmlStructure(xml: string): Promise<Molecule | null> {
+  if (isTauri) {
+    try {
+      return await invoke<Molecule>('parse_cdxml_structure', { xml });
+    } catch (e) {
+      console.warn('Native CDXML structure parsing failed:', e);
+      return null;
+    }
+  }
+  return null;
+}

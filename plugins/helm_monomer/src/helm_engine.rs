@@ -1,4 +1,4 @@
-use chemdraw_core::{smiles_to_molecule, Molecule};
+use chemdraw_bridge::{smiles_to_molecule, Molecule};
 
 /// Standard amino acid sidechain SMILES fragments (for backbone N[C@@H](sidechain)C(=O))
 const AA_SIDECHAINS: &[(&str, &str, &str)] = &[

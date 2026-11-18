@@ -1,5 +1,5 @@
-pub use chemdraw_core as chem;
-pub use chemdraw_formats as formats;
+pub use chemdraw_bridge as chem;
+pub use chemdraw_bridge as formats;
 pub mod features;
 
 #[cfg(feature = "storage")]

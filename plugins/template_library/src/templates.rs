@@ -1,5 +1,4 @@
-use chemdraw_core::molecule::Molecule;
-use chemdraw_core::{BondType, Element};
+use chemdraw_bridge::{BondType, Element, Molecule};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FunctionalGroup {

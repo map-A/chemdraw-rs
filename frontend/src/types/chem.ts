@@ -161,6 +161,7 @@ export interface Molecule {
   texts?: TextAnnotation[];
   shapes?: DrawingShape[];
   groups?: ElementGroup[];
+  boundingBox?: [number, number, number, number];
 }
 
 // Feature-specific types decoupled to respective plugins

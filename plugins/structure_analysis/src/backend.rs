@@ -1,5 +1,4 @@
-use chemdraw_core::element::Element;
-use chemdraw_core::molecule::Molecule;
+use chemdraw_bridge::{Element, Molecule};
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -27,15 +26,15 @@ pub fn analyze_structure(mol: &Molecule) -> ChemicalPropertyReport {
     let mut warnings = Vec::new();
 
     for atom in &mol.atoms {
-        let sym = atom.element.symbol();
+        let sym = atom.element_enum().symbol();
         *elem_counts.entry(sym).or_insert(0) += 1;
-        exact_mass += atom.element.monoisotopic_mass();
+        exact_mass += atom.element_enum().monoisotopic_mass();
 
         let val = valence_map.get(&atom.id).copied().unwrap_or(0);
         if mol.is_valence_exceeded_cached(atom, val) {
             warnings.push((
                 atom.id,
-                format!("原子 #{}: {} 元素当前占用价态 {}，超过其标称标准价态 {}", atom.id, sym, val, atom.element.standard_valence()),
+                format!("原子 #{}: {} 元素当前占用价态 {}，超过其标称标准价态 {}", atom.id, sym, val, atom.element_enum().standard_valence()),
             ));
         }
 
@@ -78,7 +77,7 @@ mod tests {
         let mut mol = Molecule::new();
         let a1 = mol.add_atom(Element::C, [0.0, 0.0]);
         let a2 = mol.add_atom(Element::O, [45.0, 0.0]);
-        mol.add_bond(a1, a2, chemdraw_core::BondType::Single);
+        mol.add_bond(a1, a2, chemdraw_bridge::BondType::Single);
 
         let report = analyze_structure(&mol);
         assert_eq!(report.formula, "CH4O"); // Methanol

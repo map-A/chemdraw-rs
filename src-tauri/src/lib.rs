@@ -41,19 +41,19 @@ fn compute_chemical_embedding(mol: &Molecule) -> Vec<f32> {
         return vec;
     }
     for atom in &mol.atoms {
-        let h1 = ((atom.element.atomic_number() as usize) * 31) % 768;
+        let h1 = ((atom.element_enum().atomic_number() as usize) * 31) % 768;
         vec[h1] += 1.0;
-        let h2 = ((atom.element.symbol().as_bytes().iter().map(|&b| b as usize).sum::<usize>()) * 59) % 768;
+        let h2 = ((atom.element_enum().symbol().as_bytes().iter().map(|&b| b as usize).sum::<usize>()) * 59) % 768;
         vec[h2] += 0.5;
     }
     for bond in &mol.bonds {
         let btype_val = match bond.bond_type {
             BondType::Single => 1,
-            BondType::Double => 2,
+            BondType::Double | BondType::DoubleEither => 2,
             BondType::Triple => 3,
             BondType::Aromatic => 4,
             BondType::Wedge => 5,
-            BondType::Hash => 6,
+            BondType::Hash | BondType::HashParallel => 6,
             BondType::Quadruple => 7,
             BondType::HashedLine => 8,
             BondType::Bold => 9,
@@ -84,7 +84,7 @@ fn export_binary_format(mol: Molecule, format: String) -> Result<Vec<u8>, String
         }
         "png" => {
             let style = chemdraw_rs::chem::ChemicalStyle::default();
-            chemdraw_rs::features::export_to_png(&mol, &style, 300, true)
+            chemdraw_rs::features::export_to_png(&mol, &style, 300, true).map_err(|e| e.to_string())
         }
         "pdf" => {
             let style = chemdraw_rs::chem::ChemicalStyle::default();
@@ -116,26 +116,61 @@ pub struct CdxmlRenderOutput {
 
 #[tauri::command]
 fn render_cdxml_native_image(xml: String, dpi: Option<u32>) -> Result<CdxmlRenderOutput, String> {
-    let doc = chemdraw_bridge::cdxml::parser::parse_cdxml_document(&xml)
+    let mut doc = chemdraw_bridge::cdxml::parser::parse_cdxml_document(&xml)
         .map_err(|e| format!("解析 CDXML 失败: {:?}", e))?;
+    doc.raw_xml = Some(xml);
     let bounds = chemdraw_bridge::render::backend::cdxml_export::compute_document_logical_bounds(&doc);
     let page_bounds = doc.page.bounds;
     let dpi_val = dpi.unwrap_or(144);
     let png_bytes = chemdraw_bridge::render::export_cdxml_to_png(&doc, dpi_val, true)
         .map_err(|e| format!("CDXML 渲染失败: {:?}", e))?;
+
+    let scale = if dpi_val > 0 { dpi_val as f32 / 72.0 } else { 2.0 };
+    let (png_w, png_h) = if png_bytes.len() >= 24 && &png_bytes[12..16] == b"IHDR" {
+        let w = u32::from_be_bytes([png_bytes[16], png_bytes[17], png_bytes[18], png_bytes[19]]) as f32;
+        let h = u32::from_be_bytes([png_bytes[20], png_bytes[21], png_bytes[22], png_bytes[23]]) as f32;
+        (w, h)
+    } else {
+        let w = (bounds[2] - bounds[0]).max(1.0) * scale;
+        let h = (bounds[3] - bounds[1]).max(1.0) * scale;
+        (w, h)
+    };
+    let img_w_pt = png_w / scale;
+    let img_h_pt = png_h / scale;
+    let center_x = (bounds[0] + bounds[2]) * 0.5;
+    let center_y = (bounds[1] + bounds[3]) * 0.5;
+    let rendered_bounds = [
+        center_x - img_w_pt * 0.5,
+        center_y - img_h_pt * 0.5,
+        center_x + img_w_pt * 0.5,
+        center_y + img_h_pt * 0.5,
+    ];
+
     Ok(CdxmlRenderOutput {
         png_bytes,
-        bounds,
+        bounds: rendered_bounds,
         page_bounds,
     })
 }
 
 #[tauri::command]
 fn render_cdxml_native_svg(xml: String) -> Result<String, String> {
-    let doc = chemdraw_bridge::cdxml::parser::parse_cdxml_document(&xml)
+    let mut doc = chemdraw_bridge::cdxml::parser::parse_cdxml_document(&xml)
         .map_err(|e| format!("解析 CDXML 失败: {:?}", e))?;
+    doc.raw_xml = Some(xml.clone());
     chemdraw_bridge::render::export_cdxml_to_svg(&doc, 72, true)
-        .map_err(|e| format!("CDXML SVG 导出失败: {:?}", e))
+        .or_else(|_| {
+            let mol = chemdraw_bridge::cdxml_to_molecule(&xml)?;
+            chemdraw_bridge::export_to_svg_native(&mol)
+                .or_else(|_| Ok::<String, chemdraw_bridge::BridgeError>(chemdraw_bridge::export_to_svg(&mol, &chemdraw_bridge::ChemicalStyle::default())))
+        })
+        .map_err(|e: chemdraw_bridge::BridgeError| format!("CDXML SVG 导出失败: {:?}", e))
+}
+
+#[tauri::command]
+fn parse_cdxml_structure(xml: String) -> Result<Molecule, String> {
+    chemdraw_bridge::cdxml_to_molecule(&xml)
+        .map_err(|e| format!("解析 CDXML 结构失败: {}", e))
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -495,8 +530,8 @@ fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, String> {
         "cdxml" => {
             let content =
                 std::fs::read_to_string(path).map_err(|e| format!("读取 CDXML 文件失败: {}", e))?;
-            let mol = match chemdraw_rs::features::XcdxPackage::from_cdxml(&content) {
-                Ok(pkg) => pkg.molecule,
+            let mol = match chemdraw_bridge::cdxml_to_molecule(&content) {
+                Ok(m) => m,
                 Err(_) => Molecule::default(),
             };
             (mol, "cdxml".to_string(), Some("cdxml".to_string()), false, Some(content))
@@ -660,7 +695,7 @@ fn save_chemical_file(file_path: String, mol: Molecule, format: String) -> Resul
         }
         "png" => {
             let style = chemdraw_rs::chem::ChemicalStyle::default();
-            let bytes = chemdraw_rs::features::export_to_png(&mol, &style, 300, true)?;
+            let bytes = chemdraw_rs::features::export_to_png(&mol, &style, 300, true).map_err(|e| e.to_string())?;
             std::fs::write(&path, &bytes).map_err(|e| format!("写入 PNG 失败: {}", e))?;
             bytes.len()
         }
@@ -1027,8 +1062,8 @@ fn reload_wasm_plugins() -> Result<usize, String> {
 // ========================================================
 
 #[tauri::command]
-fn doc_open(doc_id: String, initial_mol: Option<chemdraw_core::Molecule>) -> Result<chemdraw_core::history::DocumentStateDto, String> {
-    let mut history = chemdraw_core::global_history()
+fn doc_open(doc_id: String, initial_mol: Option<chemdraw_bridge::Molecule>) -> Result<chemdraw_bridge::editor::history::DocumentStateDto, String> {
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     Ok(history.open_document(&doc_id, initial_mol))
@@ -1036,7 +1071,7 @@ fn doc_open(doc_id: String, initial_mol: Option<chemdraw_core::Molecule>) -> Res
 
 #[tauri::command]
 fn doc_close(doc_id: String) -> Result<(), String> {
-    let mut history = chemdraw_core::global_history()
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     history.close_document(&doc_id);
@@ -1044,16 +1079,16 @@ fn doc_close(doc_id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn doc_get(doc_id: String) -> Result<Option<chemdraw_core::history::DocumentStateDto>, String> {
-    let history = chemdraw_core::global_history()
+fn doc_get(doc_id: String) -> Result<Option<chemdraw_bridge::editor::history::DocumentStateDto>, String> {
+    let history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     Ok(history.get_document_state(&doc_id))
 }
 
 #[tauri::command]
-fn doc_apply_op(doc_id: String, op: chemdraw_core::history::TransactionOp) -> Result<chemdraw_core::history::DocumentStateDto, String> {
-    let mut history = chemdraw_core::global_history()
+fn doc_apply_op(doc_id: String, op: chemdraw_bridge::editor::history::TransactionOp) -> Result<chemdraw_bridge::editor::history::DocumentStateDto, String> {
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     history
@@ -1062,32 +1097,32 @@ fn doc_apply_op(doc_id: String, op: chemdraw_core::history::TransactionOp) -> Re
 }
 
 #[tauri::command]
-fn doc_set_molecule(doc_id: String, next: chemdraw_core::Molecule, commit_history: bool) -> Result<chemdraw_core::history::DocumentStateDto, String> {
-    let mut history = chemdraw_core::global_history()
+fn doc_set_molecule(doc_id: String, next: chemdraw_bridge::Molecule, commit_history: bool) -> Result<chemdraw_bridge::editor::history::DocumentStateDto, String> {
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     Ok(history.set_molecule(&doc_id, next, commit_history))
 }
 
 #[tauri::command]
-fn doc_undo_session(doc_id: String) -> Result<Option<chemdraw_core::history::DocumentStateDto>, String> {
-    let mut history = chemdraw_core::global_history()
+fn doc_undo_session(doc_id: String) -> Result<Option<chemdraw_bridge::editor::history::DocumentStateDto>, String> {
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     Ok(history.undo_session(&doc_id))
 }
 
 #[tauri::command]
-fn doc_redo_session(doc_id: String) -> Result<Option<chemdraw_core::history::DocumentStateDto>, String> {
-    let mut history = chemdraw_core::global_history()
+fn doc_redo_session(doc_id: String) -> Result<Option<chemdraw_bridge::editor::history::DocumentStateDto>, String> {
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     Ok(history.redo_session(&doc_id))
 }
 
 #[tauri::command]
-fn doc_clean_up(doc_id: String, target_bond_len: Option<f32>, iterations: Option<usize>) -> Result<chemdraw_core::history::DocumentStateDto, String> {
-    let mut history = chemdraw_core::global_history()
+fn doc_clean_up(doc_id: String, target_bond_len: Option<f32>, iterations: Option<usize>) -> Result<chemdraw_bridge::editor::history::DocumentStateDto, String> {
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
@@ -1098,7 +1133,7 @@ fn doc_clean_up(doc_id: String, target_bond_len: Option<f32>, iterations: Option
     let iters = iterations.unwrap_or(80);
     chemdraw_structure::clean_up_structure(mol, bond_len, iters);
     let next = mol.clone();
-    history.push_op(&doc_id, chemdraw_core::history::TransactionOp::SetFullMolecule {
+    history.push_op(&doc_id, chemdraw_bridge::editor::history::TransactionOp::SetFullMolecule {
         prev: Box::new(prev),
         next: Box::new(next),
     });
@@ -1108,7 +1143,7 @@ fn doc_clean_up(doc_id: String, target_bond_len: Option<f32>, iterations: Option
 }
 
 #[tauri::command]
-fn doc_align_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Result<Option<chemdraw_core::history::DocumentStateDto>, String> {
+fn doc_align_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Result<Option<chemdraw_bridge::editor::history::DocumentStateDto>, String> {
     let align_mode = match mode.to_lowercase().as_str() {
         "left" => chemdraw_structure::AlignmentMode::Left,
         "right" => chemdraw_structure::AlignmentMode::Right,
@@ -1118,7 +1153,7 @@ fn doc_align_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Res
         "center_y" => chemdraw_structure::AlignmentMode::CenterY,
         _ => return Err(format!("Unknown alignment mode: {}", mode)),
     };
-    let mut history = chemdraw_core::global_history()
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = match history.get_molecule_mut(&doc_id) {
@@ -1128,7 +1163,7 @@ fn doc_align_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Res
     let prev = mol.clone();
     chemdraw_structure::align_atoms(&mut mol.atoms, &atom_ids, align_mode);
     let next = mol.clone();
-    history.push_op(&doc_id, chemdraw_core::history::TransactionOp::SetFullMolecule {
+    history.push_op(&doc_id, chemdraw_bridge::editor::history::TransactionOp::SetFullMolecule {
         prev: Box::new(prev),
         next: Box::new(next),
     });
@@ -1136,13 +1171,13 @@ fn doc_align_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Res
 }
 
 #[tauri::command]
-fn doc_distribute_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Result<Option<chemdraw_core::history::DocumentStateDto>, String> {
+fn doc_distribute_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Result<Option<chemdraw_bridge::editor::history::DocumentStateDto>, String> {
     let dist_mode = match mode.to_lowercase().as_str() {
         "horizontal" | "h" => chemdraw_structure::DistributionMode::Horizontal,
         "vertical" | "v" => chemdraw_structure::DistributionMode::Vertical,
         _ => return Err(format!("Unknown distribution mode: {}", mode)),
     };
-    let mut history = chemdraw_core::global_history()
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = match history.get_molecule_mut(&doc_id) {
@@ -1152,7 +1187,7 @@ fn doc_distribute_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -
     let prev = mol.clone();
     chemdraw_structure::distribute_atoms(&mut mol.atoms, &atom_ids, dist_mode);
     let next = mol.clone();
-    history.push_op(&doc_id, chemdraw_core::history::TransactionOp::SetFullMolecule {
+    history.push_op(&doc_id, chemdraw_bridge::editor::history::TransactionOp::SetFullMolecule {
         prev: Box::new(prev),
         next: Box::new(next),
     });
@@ -1161,7 +1196,7 @@ fn doc_distribute_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -
 
 #[tauri::command]
 fn doc_calculate_properties(doc_id: String) -> Result<chemdraw_structure::ChemicalAnalysisData, String> {
-    let history = chemdraw_core::global_history()
+    let history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
@@ -1172,7 +1207,7 @@ fn doc_calculate_properties(doc_id: String) -> Result<chemdraw_structure::Chemic
 
 #[tauri::command]
 fn doc_calculate_physical_props(doc_id: String) -> Result<chemdraw_structure::PhysicalPropertiesData, String> {
-    let history = chemdraw_core::global_history()
+    let history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
@@ -1183,7 +1218,7 @@ fn doc_calculate_physical_props(doc_id: String) -> Result<chemdraw_structure::Ph
 
 #[tauri::command]
 fn doc_validate_structure(doc_id: String) -> Result<Vec<chemdraw_structure::ChemicalWarningDetail>, String> {
-    let history = chemdraw_core::global_history()
+    let history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
@@ -1194,7 +1229,7 @@ fn doc_validate_structure(doc_id: String) -> Result<Vec<chemdraw_structure::Chem
 
 #[derive(serde::Serialize)]
 struct SelectedFragmentDto {
-    molecule: chemdraw_core::molecule::Molecule,
+    molecule: chemdraw_bridge::Molecule,
     smiles: String,
     suggested_attachment_atom_id: Option<usize>,
     svg_preview: String,
@@ -1261,17 +1296,17 @@ fn nickname_get_preview(id: String) -> Result<String, String> {
         .ok_or_else(|| format!("Nickname not found: {}", id))?;
 
     let mol = if let Some(cdxml) = cdxml_opt.filter(|s| !s.trim().is_empty()) {
-        chemdraw_formats::cdxml_to_molecule(&cdxml)
+        chemdraw_bridge::cdxml_to_molecule(&cdxml)
             .map_err(|e| format!("Failed to parse CDXML: {}", e))?
     } else if let Some(smiles) = smiles_opt.filter(|s| !s.trim().is_empty()) {
-        chemdraw_core::smiles_to_molecule(&smiles, [0.0, 0.0])
+        chemdraw_bridge::smiles_to_molecule(&smiles, [0.0, 0.0])
             .map_err(|e| format!("Failed to parse SMILES: {}", e))?
     } else {
         return Err("No structure definition (CDXML or SMILES) available".to_string());
     };
 
-    let style = chemdraw_core::style::ChemicalStyle::default();
-    let svg = chemdraw_formats::export_to_svg(&mol, &style);
+    let style = chemdraw_bridge::ChemicalStyle::default();
+    let svg = chemdraw_bridge::export_to_svg(&mol, &style);
     Ok(svg)
 }
 
@@ -1280,7 +1315,7 @@ fn doc_extract_selected_fragment(
     doc_id: String,
     atom_ids: Vec<usize>,
 ) -> Result<SelectedFragmentDto, String> {
-    let history = chemdraw_core::global_history()
+    let history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
@@ -1292,9 +1327,9 @@ fn doc_extract_selected_fragment(
     }
 
     let (sub_mol, suggested_attach) = mol.extract_fragment_with_attachment(&atom_ids);
-    let smiles = chemdraw_core::molecule_to_smiles(&sub_mol);
-    let style = chemdraw_core::style::ChemicalStyle::default();
-    let svg_preview = chemdraw_formats::export_to_svg(&sub_mol, &style);
+    let smiles = chemdraw_bridge::molecule_to_smiles(&sub_mol);
+    let style = chemdraw_bridge::ChemicalStyle::default();
+    let svg_preview = chemdraw_bridge::export_to_svg(&sub_mol, &style);
 
     Ok(SelectedFragmentDto {
         molecule: sub_mol,
@@ -1314,7 +1349,7 @@ struct ClipboardExportPayload {
 
 #[derive(serde::Serialize)]
 struct PasteResultDto {
-    document_state: chemdraw_core::history::DocumentStateDto,
+    document_state: chemdraw_bridge::editor::history::DocumentStateDto,
     added_atom_ids: Vec<usize>,
     added_bond_ids: Vec<usize>,
 }
@@ -1325,7 +1360,7 @@ fn doc_export_selection_clipboard(
     atom_ids: Vec<usize>,
     bond_ids: Vec<usize>,
 ) -> Result<ClipboardExportPayload, String> {
-    let history = chemdraw_core::global_history()
+    let history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
@@ -1337,12 +1372,12 @@ fn doc_export_selection_clipboard(
     }
 
     let sub_mol = mol.extract_subgraph(&atom_ids, &bond_ids);
-    let cdxml = chemdraw_formats::molecule_to_cdxml(&sub_mol);
-    let smiles = chemdraw_core::molecule_to_smiles(&sub_mol);
-    let molfile = chemdraw_formats::export_molfile_v2000(&sub_mol, "ChemDrawSelection");
+    let cdxml = chemdraw_bridge::molecule_to_cdxml(&sub_mol);
+    let smiles = chemdraw_bridge::molecule_to_smiles(&sub_mol);
+    let molfile = chemdraw_bridge::export_molfile_v2000(&sub_mol, "ChemDrawSelection");
 
-    let style = chemdraw_core::style::ChemicalStyle::default();
-    let png_base64 = chemdraw_formats::export_to_png(&sub_mol, &style, 300, true)
+    let style = chemdraw_bridge::ChemicalStyle::default();
+    let png_base64 = chemdraw_bridge::export_to_png(&sub_mol, &style, 300, true)
         .ok()
         .map(|bytes| {
             const BASE64_ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -1392,7 +1427,7 @@ fn doc_cut_selected(
 
     let export_payload = doc_export_selection_clipboard(doc_id.clone(), atom_ids.clone(), bond_ids.clone())?;
 
-    let mut history = chemdraw_core::global_history()
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
@@ -1401,17 +1436,17 @@ fn doc_cut_selected(
 
     let mut ops = Vec::new();
     for &aid in &atom_ids {
-        if let Some(op) = chemdraw_core::history::TransactionOp::remove_atom_with_bonds(aid, mol) {
+        if let Some(op) = chemdraw_bridge::editor::history::TransactionOp::remove_atom_with_bonds(aid, mol) {
             ops.push(op);
         }
     }
     for &bid in &bond_ids {
         if let Some(b) = mol.get_bond(bid) {
-            ops.push(chemdraw_core::history::TransactionOp::RemoveBond(b.clone()));
+            ops.push(chemdraw_bridge::editor::history::TransactionOp::RemoveBond(b.clone()));
         }
     }
 
-    let batch_op = chemdraw_core::history::TransactionOp::Batch(ops);
+    let batch_op = chemdraw_bridge::editor::history::TransactionOp::Batch(ops);
     batch_op.apply(mol);
     history.push_op(&doc_id, batch_op);
 
@@ -1431,12 +1466,12 @@ fn doc_paste_text(
 
     // 1. Sniff format priority: CDXML -> Molfile -> SMILES
     let imported_mol = if trimmed.starts_with("<?xml") || trimmed.contains("<CDXML") {
-        chemdraw_formats::cdxml_to_molecule(trimmed).map_err(|e| format!("Failed to parse CDXML: {}", e))?
+        chemdraw_bridge::cdxml_to_molecule(trimmed).map_err(|e| format!("Failed to parse CDXML: {}", e))?
     } else if trimmed.contains("M  END") || trimmed.starts_with("$$$$") {
-        chemdraw_formats::import_molfile_auto(trimmed).map_err(|e| format!("Failed to parse Molfile: {}", e))?
+        chemdraw_bridge::import_molfile_auto(trimmed).map_err(|e| format!("Failed to parse Molfile: {}", e))?
     } else {
         // Fallback to SMILES
-        chemdraw_core::smiles_to_molecule(trimmed, [0.0, 0.0])
+        chemdraw_bridge::smiles_to_molecule(trimmed, [0.0, 0.0])
             .map_err(|e| format!("Unable to parse clipboard as SMILES or chemical format: {}", e))?
     };
 
@@ -1444,7 +1479,7 @@ fn doc_paste_text(
         return Err("Parsed structure contains no atoms or elements".to_string());
     }
 
-    let mut history = chemdraw_core::global_history()
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
@@ -1481,16 +1516,16 @@ fn doc_paste_text(
     let mut ops = Vec::new();
     for &aid in &new_atom_ids {
         if let Some(atom) = mol.get_atom(aid) {
-            ops.push(chemdraw_core::history::TransactionOp::AddAtom(atom.clone()));
+            ops.push(chemdraw_bridge::editor::history::TransactionOp::AddAtom(atom.clone()));
         }
     }
     for &bid in &new_bond_ids {
         if let Some(bond) = mol.get_bond(bid) {
-            ops.push(chemdraw_core::history::TransactionOp::AddBond(bond.clone()));
+            ops.push(chemdraw_bridge::editor::history::TransactionOp::AddBond(bond.clone()));
         }
     }
 
-    let batch_op = chemdraw_core::history::TransactionOp::Batch(ops);
+    let batch_op = chemdraw_bridge::editor::history::TransactionOp::Batch(ops);
     history.push_op(&doc_id, batch_op);
 
     let state = history
@@ -1506,7 +1541,7 @@ fn doc_paste_text(
 
 #[tauri::command]
 fn doc_generate_3d(doc_id: String) -> Result<chemdraw_structure::Molecule3D, String> {
-    let history = chemdraw_core::global_history()
+    let history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
@@ -1517,7 +1552,7 @@ fn doc_generate_3d(doc_id: String) -> Result<chemdraw_structure::Molecule3D, Str
 
 #[derive(serde::Serialize)]
 struct ApplyRingResultDto {
-    document_state: chemdraw_core::history::DocumentStateDto,
+    document_state: chemdraw_bridge::editor::history::DocumentStateDto,
     new_atom_ids: Vec<usize>,
     new_bond_ids: Vec<usize>,
     modified_bond_ids: Vec<usize>,
@@ -1525,7 +1560,7 @@ struct ApplyRingResultDto {
 
 #[derive(serde::Serialize)]
 struct ApplyChemToolResultDto {
-    document_state: chemdraw_core::history::DocumentStateDto,
+    document_state: chemdraw_bridge::editor::history::DocumentStateDto,
     new_atom_ids: Vec<usize>,
     new_bond_ids: Vec<usize>,
     modified_atom_ids: Vec<usize>,
@@ -1537,29 +1572,29 @@ struct ApplyChemToolResultDto {
 #[tauri::command]
 fn doc_apply_chem_tool(
     doc_id: String,
-    payload: chemdraw_core::tools::ChemToolPayload,
+    payload: chemdraw_bridge::editor::tools::ChemToolPayload,
 ) -> Result<ApplyChemToolResultDto, String> {
     let prev_mol;
     let next_mol;
     let tool_res;
     {
-        let mut history = chemdraw_core::global_history()
+        let mut history = chemdraw_bridge::editor::global_history()
             .lock()
             .map_err(|e| e.to_string())?;
         let mol = history.ensure_molecule_mut(&doc_id);
 
         prev_mol = mol.clone();
         let bond_length = 42.0f32; // ChemDraw canonical bond length (14.4 pt)
-        tool_res = chemdraw_core::tools::apply_chem_tool(mol, payload, bond_length)?;
+        tool_res = chemdraw_bridge::editor::tools::apply_chem_tool(mol, payload, bond_length)?;
         next_mol = mol.clone();
     }
 
-    let mut history = chemdraw_core::global_history()
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     history.push_op(
         &doc_id,
-        chemdraw_core::history::TransactionOp::SetFullMolecule {
+        chemdraw_bridge::editor::history::TransactionOp::SetFullMolecule {
             prev: Box::new(prev_mol),
             next: Box::new(next_mol),
         },
@@ -1584,25 +1619,25 @@ fn doc_apply_chem_tool(
 fn doc_apply_ring_tool(
     doc_id: String,
     ring_type: String,
-    target: chemdraw_core::ring::RingTarget,
+    target: chemdraw_bridge::editor::rings::RingTarget,
     custom_rotation: Option<f32>,
     custom_scale: Option<f32>,
 ) -> Result<ApplyRingResultDto, String> {
-    let kind = chemdraw_core::ring::RingToolKind::from_str_id(&ring_type)
+    let kind = chemdraw_bridge::editor::rings::RingToolKind::from_str_id(&ring_type)
         .ok_or_else(|| format!("Unsupported ring type: {}", ring_type))?;
 
     let prev_mol;
     let next_mol;
     let ring_res;
     {
-        let mut history = chemdraw_core::global_history()
+        let mut history = chemdraw_bridge::editor::global_history()
             .lock()
             .map_err(|e| e.to_string())?;
         let mol = history.ensure_molecule_mut(&doc_id);
 
         prev_mol = mol.clone();
         let bond_length = 42.0f32; // ChemDraw canonical bond length (14.4 pt)
-        ring_res = chemdraw_core::ring::apply_ring_tool(
+        ring_res = chemdraw_bridge::editor::rings::apply_ring_tool(
             mol,
             kind,
             target,
@@ -1613,13 +1648,13 @@ fn doc_apply_ring_tool(
         next_mol = mol.clone();
     }
 
-    let mut history = chemdraw_core::global_history()
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     // Commit snapshot to history registry for undo/redo
     history.push_op(
         &doc_id,
-        chemdraw_core::history::TransactionOp::SetFullMolecule {
+        chemdraw_bridge::editor::history::TransactionOp::SetFullMolecule {
             prev: Box::new(prev_mol),
             next: Box::new(next_mol),
         },
@@ -1639,9 +1674,9 @@ fn doc_apply_ring_tool(
 
 #[tauri::command]
 fn doc_commit_snapshot(doc_id: String, prev_json: String, next_json: String) -> Result<bool, String> {
-    let prev: chemdraw_core::Molecule = serde_json::from_str(&prev_json).map_err(|e| e.to_string())?;
-    let next: chemdraw_core::Molecule = serde_json::from_str(&next_json).map_err(|e| e.to_string())?;
-    let mut history = chemdraw_core::global_history()
+    let prev: chemdraw_bridge::Molecule = serde_json::from_str(&prev_json).map_err(|e| e.to_string())?;
+    let next: chemdraw_bridge::Molecule = serde_json::from_str(&next_json).map_err(|e| e.to_string())?;
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     Ok(history.commit_snapshot(&doc_id, &prev, &next))
@@ -1649,8 +1684,8 @@ fn doc_commit_snapshot(doc_id: String, prev_json: String, next_json: String) -> 
 
 #[tauri::command]
 fn doc_undo(doc_id: String, current_json: String) -> Result<Option<String>, String> {
-    let mut mol: chemdraw_core::Molecule = serde_json::from_str(&current_json).map_err(|e| e.to_string())?;
-    let mut history = chemdraw_core::global_history()
+    let mut mol: chemdraw_bridge::Molecule = serde_json::from_str(&current_json).map_err(|e| e.to_string())?;
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     if history.undo(&doc_id, &mut mol) {
@@ -1663,8 +1698,8 @@ fn doc_undo(doc_id: String, current_json: String) -> Result<Option<String>, Stri
 
 #[tauri::command]
 fn doc_redo(doc_id: String, current_json: String) -> Result<Option<String>, String> {
-    let mut mol: chemdraw_core::Molecule = serde_json::from_str(&current_json).map_err(|e| e.to_string())?;
-    let mut history = chemdraw_core::global_history()
+    let mut mol: chemdraw_bridge::Molecule = serde_json::from_str(&current_json).map_err(|e| e.to_string())?;
+    let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     if history.redo(&doc_id, &mut mol) {
@@ -1677,7 +1712,7 @@ fn doc_redo(doc_id: String, current_json: String) -> Result<Option<String>, Stri
 
 #[tauri::command]
 fn doc_can_undo_redo(doc_id: String) -> Result<(bool, bool), String> {
-    let history = chemdraw_core::global_history()
+    let history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     Ok((history.can_undo(&doc_id), history.can_redo(&doc_id)))
@@ -1753,7 +1788,7 @@ fn build_submenu_recursive<R: tauri::Runtime>(
 
 #[tauri::command]
 fn get_system_fonts() -> Result<Vec<String>, String> {
-    let font_reg = chemdraw_formats::FontRegistry::global().read().map_err(|e| e.to_string())?;
+    let font_reg = chemdraw_bridge::FontRegistry::global().read().map_err(|e| e.to_string())?;
     Ok(font_reg.list_font_families())
 }
 
@@ -1906,6 +1941,7 @@ pub fn run() {
             import_binary_format,
             render_cdxml_native_image,
             render_cdxml_native_svg,
+            parse_cdxml_structure,
             convert_format_to_xcdx,
             convert_xcdx_to_format,
             unpack_plugin_zip,

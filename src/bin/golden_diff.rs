@@ -106,7 +106,7 @@ fn diagnose_sample(
     crop_out_dir: &Path,
 ) -> Result<SampleDiagnosticReport, String> {
     let style = ChemicalStyle::default();
-    let mol = cdxml_to_molecule(cdxml_content)?;
+    let mol = cdxml_to_molecule(cdxml_content).map_err(|e| e.to_string())?;
 
     // 1. Render RS image directly in memory
     let rs_img = render_to_rgba_image(&mol, &style, 300, false)?;

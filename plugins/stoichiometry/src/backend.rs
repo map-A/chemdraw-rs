@@ -1,4 +1,4 @@
-use chemdraw_core::molecule::Molecule;
+use chemdraw_bridge::Molecule;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet, VecDeque};
 
@@ -296,7 +296,7 @@ fn parse_formula_elements(formula: &str, out: &mut BTreeMap<String, usize>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chemdraw_core::{BondType, Element};
+    use chemdraw_bridge::{BondType, Element};
 
     #[test]
     fn test_single_component_stoichiometry() {

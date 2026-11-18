@@ -2,11 +2,11 @@
 //!
 //! Architectural Design:
 //! Core domain algorithms are located in clean, standalone crates under `crates/`:
-//! - `crates/chemdraw-formats`: CDXML, Molfile, CDX, XCDX, SVG, PNG, PDF, PageSetup
+//! - `crates/chemdraw-bridge`: CDXML, Molfile, CDX, XCDX, SVG, PNG, PDF, PageSetup, Editor Tools, History
 //! - `crates/chemdraw-structure`: 2D Clean Up, 3D Conformer, Validation, Alignment, Geometry Metrics, Properties Calculator
 
-pub use chemdraw_formats as file;
-pub use chemdraw_formats::*;
+pub use chemdraw_bridge as file;
+pub use chemdraw_bridge::*;
 
 pub use chemdraw_structure as structure;
 pub use chemdraw_structure::*;
