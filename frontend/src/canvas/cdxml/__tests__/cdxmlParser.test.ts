@@ -4,7 +4,12 @@ import {
   parseCdxmlDocument,
   buildMoleculeFromCdxml,
 } from '../cdxmlParser';
-import { renderCdxmlDocumentToCanvas } from '../cdxmlRenderer';
+import {
+  renderCdxmlDocumentToCanvas,
+  MolTopology,
+  clipLineToRect,
+  getAtomBBox,
+} from '../cdxmlRenderer';
 
 const SAMPLE_CDXML = `<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cs_cdxml.dtd" >
@@ -328,6 +333,60 @@ describe('CDXML Faithful Parser & AST Pipeline', () => {
     }).not.toThrow();
   });
 
+  it('should swap endpoints for WedgeEnd and HashEnd to anchor chiral vertex at source', () => {
+    const stereoXml = `<?xml version="1.0" encoding="UTF-8" ?>
+<CDXML>
+<page id="1" BoundingBox="0 0 540 720">
+  <fragment id="2">
+    <n id="1" p="100 100" Element="6" />
+    <n id="2" p="130 100" Element="6" />
+    <b id="3" B="1" E="2" Display="WedgeEnd" />
+    <b id="4" B="1" E="2" Display="HashEnd" />
+    <b id="5" B="1" E="2" Display="WedgeBegin" />
+  </fragment>
+</page>
+</CDXML>`;
+    const doc = parseCdxmlDocument(stereoXml);
+    // WedgeEnd: CDXML declared B=1 E=2, but wide end is at E, so source & target swapped: source=2, target=1
+    const b3 = doc.bonds.find((b) => b.id === 3);
+    expect(b3?.bondType).toBe('Wedge');
+    expect(b3?.source).toBe(2);
+    expect(b3?.target).toBe(1);
+
+    // HashEnd: swapped so chiral vertex at source
+    const b4 = doc.bonds.find((b) => b.id === 4);
+    expect(b4?.bondType).toBe('Hash');
+    expect(b4?.source).toBe(2);
+    expect(b4?.target).toBe(1);
+
+    // WedgeBegin: not swapped: source=1, target=2
+    const b5 = doc.bonds.find((b) => b.id === 5);
+    expect(b5?.bondType).toBe('Wedge');
+    expect(b5?.source).toBe(1);
+    expect(b5?.target).toBe(2);
+  });
+
+  it('should parse BondSpacingAbs and BondSpacing percentage into doubleSpacing', () => {
+    const spacingXml = `<?xml version="1.0" encoding="UTF-8" ?>
+<CDXML BondLength="30">
+<page id="1" BoundingBox="0 0 540 720">
+  <fragment id="2">
+    <n id="1" p="100 100" Element="6" />
+    <n id="2" p="130 100" Element="6" />
+    <b id="3" B="1" E="2" Order="2" BondSpacingAbs="4.5" />
+    <b id="4" B="1" E="2" Order="2" BondSpacing="20" />
+  </fragment>
+</page>
+</CDXML>`;
+    const doc = parseCdxmlDocument(spacingXml);
+    const b3 = doc.bonds.find((b) => b.id === 3);
+    expect(b3?.doubleSpacing).toBe(4.5);
+
+    const b4 = doc.bonds.find((b) => b.id === 4);
+    // 30 * (20 / 100) = 6.0
+    expect(b4?.doubleSpacing).toBe(6.0);
+  });
+
   it('should parse official ChemDraw sample file Boc.cdxml successfully', () => {
     const bocCdxml = `<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE CDXML SYSTEM "https://static.chemistry.revvitycloud.com/cdxml/CDXML.dtd" >
@@ -373,5 +432,74 @@ describe('CDXML Faithful Parser & AST Pipeline', () => {
     const mol = buildMoleculeFromCdxml(doc);
     expect(mol.atoms.length).toBe(doc.atoms.length);
     expect(mol.bonds.length).toBe(doc.bonds.length);
+  });
+
+  it('should detect ring centroid and place double bonds inward using MolTopology', () => {
+    // Regular hexagon centered at (100, 100) with radius 20
+    const ringAtoms = [
+      { id: 1, pos: [120, 100] as [number, number], hasLabel: false, element: 'C' },
+      { id: 2, pos: [110, 117.32] as [number, number], hasLabel: false, element: 'C' },
+      { id: 3, pos: [90, 117.32] as [number, number], hasLabel: false, element: 'C' },
+      { id: 4, pos: [80, 100] as [number, number], hasLabel: false, element: 'C' },
+      { id: 5, pos: [90, 82.68] as [number, number], hasLabel: false, element: 'C' },
+      { id: 6, pos: [110, 82.68] as [number, number], hasLabel: false, element: 'C' },
+    ];
+    const ringBonds = [
+      { id: 10, source: 1, target: 2 },
+      { id: 11, source: 2, target: 3 },
+      { id: 12, source: 3, target: 4 },
+      { id: 13, source: 4, target: 5 },
+      { id: 14, source: 5, target: 6 },
+      { id: 15, source: 6, target: 1 },
+    ];
+
+    const topo = new MolTopology(ringAtoms, ringBonds);
+    expect(topo.degree(1)).toBe(2);
+
+    const centroid = topo.smallestRingCentroid(1, 2);
+    expect(centroid).not.toBeNull();
+    if (centroid) {
+      expect(Math.round(centroid[0])).toBe(100);
+      expect(Math.round(centroid[1])).toBe(100);
+    }
+
+    const layout = topo.computeDoubleBondLayout(
+      ringBonds[0],
+      ringAtoms[0],
+      ringAtoms[1],
+      120, 100,
+      110, 117.32
+    );
+    expect(layout.type).toBe('Offset');
+    if (layout.type === 'Offset') {
+      expect(layout.trimSrc).toBe(true);
+      expect(layout.trimTgt).toBe(true);
+      // The offset must point toward (100, 100)
+      const dx = 110 - 120;
+      const dy = 117.32 - 100;
+      const len = Math.hypot(dx, dy);
+      const perpX = -dy / len;
+      const perpY = dx / len;
+      const offsetDirX = perpX * layout.sign;
+      const offsetDirY = perpY * layout.sign;
+      const midX = (120 + 110) * 0.5;
+      const midY = (100 + 117.32) * 0.5;
+      // Dot product of offset direction and (centroid - mid) must be positive (inward)
+      const dot = offsetDirX * (100 - midX) + offsetDirY * (100 - midY);
+      expect(dot).toBeGreaterThan(0);
+    }
+  });
+
+  it('should clip bond line accurately using Liang-Barsky against atom bounding box', () => {
+    // Box [100, 100, 120, 120]
+    // Line starting inside at (110, 110) going right to (150, 110)
+    const [cx, cy] = clipLineToRect(110, 110, 150, 110, 100, 100, 120, 120);
+    expect(cx).toBe(120);
+    expect(cy).toBe(110);
+
+    // Line starting outside at (50, 110) going right to inside (110, 110)
+    const [cx2, cy2] = clipLineToRect(50, 110, 110, 110, 100, 100, 120, 120);
+    expect(cx2).toBe(100);
+    expect(cy2).toBe(110);
   });
 });

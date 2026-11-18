@@ -247,7 +247,7 @@ export async function syncMenuChecked(id: string, checked: boolean): Promise<voi
   }
 }
 
-export async function syncNativeMenu(menuNodes: any[]): Promise<void> {
+export async function syncNativeMenu(menuNodes: unknown[]): Promise<void> {
   if (isTauri) {
     try {
       await invoke('sync_native_menu', { menuNodes });
@@ -266,4 +266,40 @@ export async function getSystemFonts(): Promise<string[]> {
     }
   }
   return [];
+}
+
+export interface CdxmlRenderOutput {
+  png_bytes: number[];
+  bounds: [number, number, number, number];
+  page_bounds: [number, number, number, number];
+}
+
+export async function renderCdxmlNativeImage(
+  xml: string,
+  dpi = 144
+): Promise<CdxmlRenderOutput | null> {
+  if (isTauri) {
+    try {
+      return await invoke<CdxmlRenderOutput>('render_cdxml_native_image', {
+        xml,
+        dpi,
+      });
+    } catch (e) {
+      console.warn('Native CDXML rendering failed, fallback to 2D vector pass:', e);
+      return null;
+    }
+  }
+  return null;
+}
+
+export async function renderCdxmlNativeSvg(xml: string): Promise<string | null> {
+  if (isTauri) {
+    try {
+      return await invoke<string>('render_cdxml_native_svg', { xml });
+    } catch (e) {
+      console.warn('Native CDXML SVG rendering failed:', e);
+      return null;
+    }
+  }
+  return null;
 }

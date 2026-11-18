@@ -108,6 +108,37 @@ fn import_binary_format(bytes: Vec<u8>, format: String) -> Result<Molecule, Stri
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CdxmlRenderOutput {
+    pub png_bytes: Vec<u8>,
+    pub bounds: [f32; 4],
+    pub page_bounds: [f32; 4],
+}
+
+#[tauri::command]
+fn render_cdxml_native_image(xml: String, dpi: Option<u32>) -> Result<CdxmlRenderOutput, String> {
+    let doc = chemdraw_bridge::cdxml::parser::parse_cdxml_document(&xml)
+        .map_err(|e| format!("解析 CDXML 失败: {:?}", e))?;
+    let bounds = chemdraw_bridge::render::backend::cdxml_export::compute_document_logical_bounds(&doc);
+    let page_bounds = doc.page.bounds;
+    let dpi_val = dpi.unwrap_or(144);
+    let png_bytes = chemdraw_bridge::render::export_cdxml_to_png(&doc, dpi_val, true)
+        .map_err(|e| format!("CDXML 渲染失败: {:?}", e))?;
+    Ok(CdxmlRenderOutput {
+        png_bytes,
+        bounds,
+        page_bounds,
+    })
+}
+
+#[tauri::command]
+fn render_cdxml_native_svg(xml: String) -> Result<String, String> {
+    let doc = chemdraw_bridge::cdxml::parser::parse_cdxml_document(&xml)
+        .map_err(|e| format!("解析 CDXML 失败: {:?}", e))?;
+    chemdraw_bridge::render::export_cdxml_to_svg(&doc, 72, true)
+        .map_err(|e| format!("CDXML SVG 导出失败: {:?}", e))
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct WorkspaceNode {
     pub id: String,
     pub name: String,
@@ -1873,6 +1904,8 @@ pub fn run() {
             // Binary Container & Plugin Packaging
             export_binary_format,
             import_binary_format,
+            render_cdxml_native_image,
+            render_cdxml_native_svg,
             convert_format_to_xcdx,
             convert_xcdx_to_format,
             unpack_plugin_zip,

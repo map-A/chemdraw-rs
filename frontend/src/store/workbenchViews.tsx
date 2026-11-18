@@ -94,14 +94,14 @@ export function renderViewContent(viewId: string): React.ReactNode {
     const isMd = doc?.surfaceKind === 'markdown' || doc?.fileName?.endsWith('.md') || doc?.fileName?.endsWith('.markdown');
     if (isMd) {
       return (
-        <div className="size-full overflow-hidden bg-slate-900">
+        <div key={viewId} className="size-full overflow-hidden bg-slate-900">
           <LiveMarkdownViewport docId={docId} />
         </div>
       );
     }
     return (
-      <div className="size-full overflow-hidden bg-white">
-        <InfiniteCanvas docId={docId} />
+      <div key={viewId} className="size-full overflow-hidden bg-white">
+        <InfiniteCanvas key={viewId} docId={docId} />
       </div>
     );
   }

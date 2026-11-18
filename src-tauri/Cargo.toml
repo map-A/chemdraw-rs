@@ -34,6 +34,7 @@ chemdraw-core = { path = "../../crates/chemdraw-core" }
 chemdraw-formats = { path = "../../crates/chemdraw-formats" }
 chemdraw-structure = { path = "../../crates/chemdraw-structure" }
 chemdraw-storage = { path = "../../crates/chemdraw-storage" }
+chemdraw-bridge = { path = "../../crates/chemdraw-bridge" }
 
 [profile.release]
 opt-level = "s"

@@ -278,8 +278,14 @@ export function removeViewFromNode(node: DockNode, viewId: string): boolean {
     const idx = node.pane.tabs.indexOf(viewId);
     if (idx !== -1) {
       node.pane.tabs.splice(idx, 1);
-      if (node.pane.activeTabIdx >= node.pane.tabs.length && node.pane.tabs.length > 0) {
-        node.pane.activeTabIdx = node.pane.tabs.length - 1;
+      if (node.pane.tabs.length > 0) {
+        if (node.pane.activeTabIdx >= node.pane.tabs.length) {
+          node.pane.activeTabIdx = node.pane.tabs.length - 1;
+        } else if (idx < node.pane.activeTabIdx) {
+          node.pane.activeTabIdx = Math.max(0, node.pane.activeTabIdx - 1);
+        }
+      } else {
+        node.pane.activeTabIdx = 0;
       }
       return true;
     }
@@ -580,28 +586,52 @@ class WorkbenchLayoutManager {
     const s = this.slots[slot];
     if (!s.root) return;
 
+    let changed = false;
     forEachPane(s.root, (pane) => {
       const idx = pane.tabs.indexOf(viewId);
       if (idx !== -1) {
-        pane.activeTabIdx = idx;
-        this.activePaneId = pane.id;
+        if (pane.activeTabIdx !== idx || this.activePaneId !== pane.id) {
+          pane.activeTabIdx = idx;
+          this.activePaneId = pane.id;
+          changed = true;
+          if (viewId.startsWith('doc_')) {
+            const docId = viewId.replace('doc_', '');
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('chemdraw-doc-tab-selected', { detail: docId }));
+            }
+          }
+        }
       }
     });
 
-    s.open = true;
+    if (!s.open) {
+      s.open = true;
+      changed = true;
+    }
     if (slot === 'primary_sidebar') {
-      toolboxStore.sidebarVisible = true;
-      syncMenuChecked('toggle_sidebar', true);
+      if (!toolboxStore.sidebarVisible) {
+        toolboxStore.sidebarVisible = true;
+        syncMenuChecked('toggle_sidebar', true);
+        changed = true;
+      }
     } else if (slot === 'bottom_panel') {
-      toolboxStore.bottomPanelVisible = true;
-      syncMenuChecked('toggle_bottom_panel', true);
+      if (!toolboxStore.bottomPanelVisible) {
+        toolboxStore.bottomPanelVisible = true;
+        syncMenuChecked('toggle_bottom_panel', true);
+        changed = true;
+      }
     } else if (slot === 'secondary_sidebar') {
-      toolboxStore.secondarySidebarVisible = true;
-      syncMenuChecked('toggle_inspector', true);
+      if (!toolboxStore.secondarySidebarVisible) {
+        toolboxStore.secondarySidebarVisible = true;
+        syncMenuChecked('toggle_inspector', true);
+        changed = true;
+      }
     }
 
-    this.saveState();
-    this.notify();
+    if (changed) {
+      this.saveState();
+      this.notify();
+    }
   }
 
   public setPaneActiveTab(paneId: number, tabIdx: number) {
@@ -609,8 +639,18 @@ class WorkbenchLayoutManager {
       const pane = findPane(this.slots[s].root, paneId);
       if (pane) {
         if (tabIdx >= 0 && tabIdx < pane.tabs.length) {
+          if (pane.activeTabIdx === tabIdx && this.activePaneId === paneId) {
+            return;
+          }
           pane.activeTabIdx = tabIdx;
           this.activePaneId = paneId;
+          const activeViewId = pane.tabs[tabIdx];
+          if (activeViewId && activeViewId.startsWith('doc_')) {
+            const docId = activeViewId.replace('doc_', '');
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('chemdraw-doc-tab-selected', { detail: docId }));
+            }
+          }
           this.saveState();
           this.notify();
           return;
@@ -621,6 +661,12 @@ class WorkbenchLayoutManager {
 
   public closeTab(paneId: number, viewId: string) {
     this.removeViewEverywhere(viewId);
+    if (viewId.startsWith('doc_')) {
+      const docId = viewId.replace('doc_', '');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('chemdraw-tab-closed-from-ui', { detail: docId }));
+      }
+    }
   }
 
   public setSplitRatio(splitId: number, ratio: number) {
@@ -640,6 +686,9 @@ class WorkbenchLayoutManager {
     const curSlot = this.findSlotForView(viewId);
     if (curSlot) {
       this.setActiveTab(curSlot, viewId);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('chemdraw-doc-tab-selected', { detail: docId }));
+      }
       return;
     }
 
@@ -669,9 +718,15 @@ class WorkbenchLayoutManager {
       };
       this.activePaneId = newPaneId;
     } else {
-      targetPane.tabs.push(viewId);
-      targetPane.activeTabIdx = targetPane.tabs.length - 1;
+      if (!targetPane.tabs.includes(viewId)) {
+        targetPane.tabs.push(viewId);
+      }
+      targetPane.activeTabIdx = targetPane.tabs.indexOf(viewId);
       this.activePaneId = targetPane.id;
+    }
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('chemdraw-doc-tab-selected', { detail: docId }));
     }
 
     this.saveState();
@@ -681,12 +736,33 @@ class WorkbenchLayoutManager {
   public closeDocument(docId: string) {
     const viewId = `doc_${docId}`;
     this.removeViewEverywhere(viewId);
+    const centerSlot = this.slots.central_area;
+    if (centerSlot.root) {
+      let activeDoc: string | null = null;
+      forEachPane(centerSlot.root, (p) => {
+        if (!activeDoc && p.tabs.length > 0) {
+          const tab = p.tabs[p.activeTabIdx] || p.tabs[0];
+          if (tab && tab.startsWith('doc_')) {
+            activeDoc = tab.replace('doc_', '');
+          }
+        }
+      });
+      if (activeDoc && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('chemdraw-doc-tab-selected', { detail: activeDoc }));
+      }
+    }
   }
 
   public focusView(viewId: string) {
     const slot = this.findSlotForView(viewId);
     if (slot) {
       this.setActiveTab(slot, viewId);
+      if (viewId.startsWith('doc_')) {
+        const docId = viewId.replace('doc_', '');
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('chemdraw-doc-tab-selected', { detail: docId }));
+        }
+      }
     }
   }
 

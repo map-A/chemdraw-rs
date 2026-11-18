@@ -1,5 +1,6 @@
 import type { MenuSlotContribution } from './types';
 import { documentStore } from '../store/documentStore';
+import { workbenchLayoutStore } from '../store/workbenchLayoutStore';
 
 export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
   {
@@ -10,7 +11,8 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     shortcut: 'CmdOrCtrl+N',
     order: 10,
     action: () => {
-      documentStore.createNewDocument();
+      const id = documentStore.createNewDocument();
+      workbenchLayoutStore.openDocument(id);
     },
   },
   {
@@ -21,7 +23,8 @@ export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
     shortcut: 'CmdOrCtrl+Shift+N',
     order: 10.5,
     action: () => {
-      documentStore.createNewDocument('markdown');
+      const id = documentStore.createNewDocument('markdown');
+      workbenchLayoutStore.openDocument(id);
     },
   },
   {

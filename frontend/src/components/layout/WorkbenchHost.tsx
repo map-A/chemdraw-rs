@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useWorkbenchLayout, workbenchLayoutStore } from '../../store/workbenchLayoutStore';
-import { documentStore, useDocumentStore } from '../../store';
+import { useDocumentStore } from '../../store';
 import { DockNodeRenderer } from './DockNodeRenderer';
 import { EmptyCanvasWatermark } from './DockPaneRenderer';
 
@@ -22,15 +22,76 @@ export const WorkbenchHost: React.FC = () => {
   const centerRoot = slots.central_area.root;
   const bottomRoot = slots.bottom_panel.root;
 
-  // Synchronize documents from documentStore to central area if not already present
+  const docIds = Array.from(store.documents.keys()).sort().join(',');
+  const activeDocId = store.activeDocId;
+
+  // Synchronize documents from documentStore to central area
   useEffect(() => {
+    // 1. Prune stale document tabs across all slots that are no longer in documentStore
+    for (const slot of ['central_area', 'primary_sidebar', 'secondary_sidebar', 'bottom_panel'] as const) {
+      for (const v of workbenchLayoutStore.slotViews[slot]) {
+        if (v.startsWith('doc_')) {
+          const dId = v.replace('doc_', '');
+          if (!store.documents.has(dId)) {
+            workbenchLayoutStore.closeDocument(dId);
+          }
+        }
+      }
+    }
+
+    // 2. Open any document that is not yet docked in the workbench
     for (const [docId] of store.documents) {
       const viewId = `doc_${docId}`;
       if (!workbenchLayoutStore.findSlotForView(viewId)) {
         workbenchLayoutStore.openDocument(docId);
       }
     }
-  }, [store.documents]);
+
+    // 3. Ensure active tab is focused
+    if (activeDocId) {
+      workbenchLayoutStore.focusView(`doc_${activeDocId}`);
+    }
+  }, [docIds, activeDocId, store.documents]);
+
+  // Window event listeners for document opening, focusing, and closing
+  useEffect(() => {
+    const handleOpenTab = (e: Event) => {
+      const { id } = (e as CustomEvent<{ id: string; title?: string }>).detail || {};
+      if (id) {
+        workbenchLayoutStore.openDocument(id);
+      }
+    };
+    const handleFocusTab = (e: Event) => {
+      const docId = (e as CustomEvent<string>).detail;
+      if (docId) {
+        workbenchLayoutStore.focusView(`doc_${docId}`);
+      }
+    };
+    const handleCloseTab = (e: Event) => {
+      const docId = (e as CustomEvent<string>).detail;
+      if (docId) {
+        workbenchLayoutStore.closeDocument(docId);
+      }
+    };
+    const handleActiveDocChanged = (e: Event) => {
+      const docId = (e as CustomEvent<string>).detail;
+      if (docId) {
+        workbenchLayoutStore.focusView(`doc_${docId}`);
+      }
+    };
+
+    window.addEventListener('chemdraw-open-tab', handleOpenTab);
+    window.addEventListener('chemdraw-focus-tab', handleFocusTab);
+    window.addEventListener('chemdraw-close-tab', handleCloseTab);
+    window.addEventListener('chemdraw-active-doc-changed', handleActiveDocChanged);
+
+    return () => {
+      window.removeEventListener('chemdraw-open-tab', handleOpenTab);
+      window.removeEventListener('chemdraw-focus-tab', handleFocusTab);
+      window.removeEventListener('chemdraw-close-tab', handleCloseTab);
+      window.removeEventListener('chemdraw-active-doc-changed', handleActiveDocChanged);
+    };
+  }, []);
 
   const handleSashMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return;

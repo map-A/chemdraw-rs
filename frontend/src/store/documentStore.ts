@@ -67,6 +67,7 @@ import {
   scanSampleFiles,
   openSamplesFolder,
   type SampleSummary,
+  renderCdxmlNativeImage,
 } from '../api';
 import { STATIONERY_OFFICIAL_PRESETS } from '../types/chem';
 import { getChemicalSampleById, OFFICIAL_CHEMICAL_SAMPLES } from '../plugin/samples/chemicalSamples';
@@ -77,6 +78,14 @@ import {
 } from '../canvas/cdxml';
 import { DEFAULT_MARKDOWN_TEMPLATE } from '../components/markdown';
 
+export interface NativeCdxmlRenderState {
+  imageBitmap: ImageBitmap;
+  bounds: [number, number, number, number];
+  pageBounds: [number, number, number, number];
+}
+
+export type TabLifecycleState = 'Resumed' | 'Paused' | 'Hibernated';
+
 export interface DocumentItem {
   id: string;
   fileName: string;
@@ -84,8 +93,10 @@ export interface DocumentItem {
   format: string;
   originalFormat?: string;
   surfaceKind?: 'canvas' | 'markdown';
+  tabLifecycleState?: TabLifecycleState;
   cdxmlDoc?: CdxmlDocument;
   cdxmlContent?: string;
+  nativeRenderResult?: NativeCdxmlRenderState;
   markdownContent?: string;
   markdownMode?: 'split' | 'edit' | 'preview';
   molecule: Molecule;
@@ -200,6 +211,18 @@ export class DocumentManager {
       window.addEventListener('beforeunload', () => {
         if (this.activeDoc && this.activeDoc.isDirty) {
           this.flushSessionDraft(this.activeDoc);
+        }
+      });
+      window.addEventListener('chemdraw-doc-tab-selected', (e: Event) => {
+        const id = (e as CustomEvent<string>).detail;
+        if (id && this.documents.has(id) && this.activeDocId !== id) {
+          this.setActiveDocument(id);
+        }
+      });
+      window.addEventListener('chemdraw-tab-closed-from-ui', (e: Event) => {
+        const id = (e as CustomEvent<string>).detail;
+        if (id && this.documents.has(id)) {
+          this.closeDocument(id);
         }
       });
     }
@@ -417,16 +440,22 @@ export class DocumentManager {
     if (this.documents.has(id)) {
       if (this.activeDocId !== id) {
         this.activeDocId = id;
+        for (const [dId, doc] of this.documents) {
+          doc.tabLifecycleState = dId === id ? 'Resumed' : 'Paused';
+        }
         this.recordDocHistory(id);
         this.notify();
-        window.dispatchEvent(new CustomEvent('chemdraw-active-doc-changed', { detail: id }));
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('chemdraw-active-doc-changed', { detail: id }));
+          window.dispatchEvent(new CustomEvent('chemdraw-focus-tab', { detail: id }));
+        }
       } else if (this.docHistoryIndex === -1 || this.docHistory[this.docHistoryIndex] !== id) {
         this.recordDocHistory(id);
       }
     }
   }
 
-  private draftTimer: any = null;
+  private draftTimer: ReturnType<typeof setTimeout> | null = null;
   private queueSessionDraftSave(doc: DocumentItem) {
     if (this.draftTimer) clearTimeout(this.draftTimer);
     this.draftTimer = setTimeout(() => {
@@ -565,6 +594,13 @@ export class DocumentManager {
       }
     }
     this.notify();
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('chemdraw-close-tab', { detail: id }));
+      if (this.activeDocId) {
+        window.dispatchEvent(new CustomEvent('chemdraw-focus-tab', { detail: this.activeDocId }));
+        window.dispatchEvent(new CustomEvent('chemdraw-active-doc-changed', { detail: this.activeDocId }));
+      }
+    }
   }
 
   public subscribe(listener: () => void) {
@@ -888,7 +924,15 @@ export class DocumentManager {
 
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
 
-    if (doc.cdxmlDoc) {
+    if (doc.nativeRenderResult) {
+      const [bx0, by0, bx1, by1] = doc.nativeRenderResult.bounds;
+      if (bx1 > bx0 && by1 > by0) {
+        minX = Math.min(minX, bx0);
+        maxX = Math.max(maxX, bx1);
+        minY = Math.min(minY, by0);
+        maxY = Math.max(maxY, by1);
+      }
+    } else if (doc.cdxmlDoc) {
       const b = doc.cdxmlDoc.page.bounds;
       if (b[2] > b[0] && b[3] > b[1]) {
         minX = Math.min(minX, b[0]);
@@ -1001,11 +1045,19 @@ export class DocumentManager {
     }
     this.documents.set(id, newDoc);
     this.activeDocId = id;
+    for (const [dId, doc] of this.documents) {
+      doc.tabLifecycleState = dId === id ? 'Resumed' : 'Paused';
+    }
     this.recordDocHistory(id);
     this.notify();
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-open-tab', { detail: { id, title: newDoc.fileName } })
-    );
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-open-tab', { detail: { id, title: newDoc.fileName } })
+      );
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-focus-tab', { detail: id })
+      );
+    }
     return id;
   }
 
@@ -1019,10 +1071,19 @@ export class DocumentManager {
     newDoc.markdownMode = 'split';
     this.documents.set(id, newDoc);
     this.activeDocId = id;
+    for (const [dId, doc] of this.documents) {
+      doc.tabLifecycleState = dId === id ? 'Resumed' : 'Paused';
+    }
+    this.recordDocHistory(id);
     this.notify();
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-open-tab', { detail: { id, title: newDoc.fileName } })
-    );
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-open-tab', { detail: { id, title: newDoc.fileName } })
+      );
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-focus-tab', { detail: id })
+      );
+    }
     return id;
   }
 
@@ -2172,7 +2233,25 @@ export class DocumentManager {
 
       let cdxmlDoc: CdxmlDocument | undefined;
       let molecule = loaded.molecule;
+      let nativeRenderResult: NativeCdxmlRenderState | undefined;
+
       if (isCdxml && loaded.raw_content) {
+        if (isTauri) {
+          try {
+            const res = await renderCdxmlNativeImage(loaded.raw_content, 144);
+            if (res && typeof createImageBitmap !== 'undefined') {
+              const blob = new Blob([new Uint8Array(res.png_bytes)], { type: 'image/png' });
+              const bmp = await createImageBitmap(blob);
+              nativeRenderResult = {
+                imageBitmap: bmp,
+                bounds: res.bounds,
+                pageBounds: res.page_bounds,
+              };
+            }
+          } catch (e) {
+            console.warn('Native CDXML rasterization failed, falling back to 2D vector pass:', e);
+          }
+        }
         try {
           cdxmlDoc = parseCdxmlDocument(loaded.raw_content);
           molecule = buildMoleculeFromCdxml(cdxmlDoc);
@@ -2195,23 +2274,25 @@ export class DocumentManager {
           current.surfaceKind = 'markdown';
           current.markdownContent = loaded.raw_content || DEFAULT_MARKDOWN_TEMPLATE;
           current.markdownMode = 'split';
-        } else if (isCdxml && cdxmlDoc) {
+        } else if (isCdxml) {
           current.surfaceKind = 'canvas';
           current.cdxmlDoc = cdxmlDoc;
           current.cdxmlContent = loaded.raw_content;
+          current.nativeRenderResult = nativeRenderResult;
         }
         this.addRecentFileRecord(loaded.file_path, loaded.file_name, loaded.format, current.molecule);
         this.notify();
         window.dispatchEvent(new CustomEvent('chemdraw-update-tab-title', {
           detail: { id: current.id, title: loaded.file_name }
         }));
-        if (cdxmlDoc) {
+        if (cdxmlDoc || nativeRenderResult) {
           this.fitToScreen(current.id);
         }
         return current;
       }
 
-      const newId = isMd ? `markdown_${Date.now()}` : `canvas_${Date.now()}`;
+      const prefix = isMd ? 'markdown' : 'canvas';
+      const newId = `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
       const newDoc = this.createDefaultDoc(newId, loaded.file_name);
       newDoc.filePath = loaded.file_path;
       newDoc.format = loaded.format;
@@ -2223,10 +2304,11 @@ export class DocumentManager {
         newDoc.surfaceKind = 'markdown';
         newDoc.markdownContent = loaded.raw_content || DEFAULT_MARKDOWN_TEMPLATE;
         newDoc.markdownMode = 'split';
-      } else if (isCdxml && cdxmlDoc) {
+      } else if (isCdxml) {
         newDoc.surfaceKind = 'canvas';
         newDoc.cdxmlDoc = cdxmlDoc;
         newDoc.cdxmlContent = loaded.raw_content;
+        newDoc.nativeRenderResult = nativeRenderResult;
       }
 
       this.documents.set(newId, newDoc);
@@ -2234,10 +2316,15 @@ export class DocumentManager {
       this.recordDocHistory(newId);
       this.addRecentFileRecord(loaded.file_path, loaded.file_name, loaded.format, molecule);
       this.notify();
-      window.dispatchEvent(new CustomEvent('chemdraw-open-tab', {
-        detail: { id: newId, title: newDoc.fileName }
-      }));
-      if (cdxmlDoc) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('chemdraw-open-tab', {
+          detail: { id: newId, title: newDoc.fileName }
+        }));
+        window.dispatchEvent(new CustomEvent('chemdraw-focus-tab', {
+          detail: newId
+        }));
+      }
+      if (cdxmlDoc || nativeRenderResult) {
         this.fitToScreen(newDoc.id);
       }
       return newDoc;
@@ -2247,19 +2334,29 @@ export class DocumentManager {
   }
 
   public openMoleculeAsDocument(fileName: string, mol: Molecule): DocumentItem {
-    const newId = `canvas_${Date.now()}`;
+    const newId = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const newDoc = this.createDefaultDoc(newId, fileName);
     newDoc.molecule = mol;
     newDoc.history = [mol];
     this.documents.set(newId, newDoc);
     this.activeDocId = newId;
+    for (const [dId, doc] of this.documents) {
+      doc.tabLifecycleState = dId === newId ? 'Resumed' : 'Paused';
+    }
     this.recordDocHistory(newId);
     this.notify();
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-open-tab', {
-        detail: { id: newId, title: newDoc.fileName },
-      })
-    );
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-open-tab', {
+          detail: { id: newId, title: newDoc.fileName },
+        })
+      );
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-focus-tab', {
+          detail: newId,
+        })
+      );
+    }
     return newDoc;
   }
 
@@ -2530,9 +2627,17 @@ export class DocumentManager {
     }
     this.recordDocHistory(id);
     this.notify();
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-open-tab', { detail: { id, title: newDoc.fileName } })
-    );
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-open-tab', { detail: { id, title: newDoc.fileName } })
+      );
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-focus-tab', { detail: id })
+      );
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-active-doc-changed', { detail: id })
+      );
+    }
     return id;
   }
 

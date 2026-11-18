@@ -66,12 +66,24 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   const [pan, setPan] = useState<[number, number]>(() => currentDoc?.pan || [0, 0]);
   const [zoom, setZoom] = useState<number>(() => currentDoc?.zoom || 1.0);
 
+  // Track current docId to ensure pan/zoom state is isolated per document
+  const prevDocIdRef = useRef<string>(targetDocId);
   useEffect(() => {
-    if (currentDoc) {
+    if (prevDocIdRef.current !== targetDocId) {
+      prevDocIdRef.current = targetDocId;
+      if (currentDoc) {
+        setPan(currentDoc.pan || [0, 0]);
+        setZoom(currentDoc.zoom || 1.0);
+      }
+    }
+  }, [targetDocId, currentDoc]);
+
+  useEffect(() => {
+    if (currentDoc && prevDocIdRef.current === targetDocId) {
       currentDoc.pan = pan;
       currentDoc.zoom = zoom;
     }
-  }, [pan, zoom, currentDoc]);
+  }, [pan, zoom, currentDoc, targetDocId]);
 
   // Unified Viewport Interaction State
   const [interactiveState, setInteractiveState] = useState<CanvasInteractiveState>({
@@ -181,7 +193,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
 
   const findShapeNear = useCallback(
     (wx: number, wy: number, threshold = 10): DrawingShape | null => {
-      const targetDoc = store.activeDoc;
+      const targetDoc = currentDoc;
       const shapes = targetDoc?.molecule.shapes;
       if (!shapes || shapes.length === 0) return null;
       const pad = threshold / zoom;
@@ -197,12 +209,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       }
       return null;
     },
-    [zoom, store.activeDoc]
+    [zoom, currentDoc]
   );
 
   const findTextNear = useCallback(
     (wx: number, wy: number, threshold = 12): TextAnnotation | null => {
-      const targetDoc = store.activeDoc;
+      const targetDoc = currentDoc;
       const texts = targetDoc?.molecule.texts;
       if (!texts || texts.length === 0) return null;
       const pad = threshold / zoom;
@@ -224,7 +236,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       }
       return null;
     },
-    [zoom, store.activeDoc]
+    [zoom, currentDoc]
   );
 
   // Initialize Rust WGPU Engine (via crates/chem-render)
@@ -283,7 +295,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     // Rebuild spatial grid index for picking
     spatialIndexRef.current.rebuild(mol.atoms, mol.bonds);
 
-    const hasCdxml = !!targetDoc?.cdxmlDoc;
+    const hasCdxml = !!targetDoc?.cdxmlDoc || !!targetDoc?.nativeRenderResult;
 
     // 1. WebGPU Accelerated Geometry Pass (active for ultra-scale molecules > 1500 atoms)
     const isUltraScale = mol.atoms.length > 1500;
@@ -364,7 +376,148 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       atomDegreeMap.set(b.target, (atomDegreeMap.get(b.target) || 0) + 1);
     }
 
-    if (hasCdxml && targetDoc?.cdxmlDoc) {
+    const hoveredAtom = interactiveState.cursorPos
+      ? findAtomNear(interactiveState.cursorPos[0], interactiveState.cursorPos[1])
+      : (targetDoc.hoveredAtomId ? atomMap.get(targetDoc.hoveredAtomId) : null);
+    const hoveredBond = interactiveState.cursorPos
+      ? findBondNear(interactiveState.cursorPos[0], interactiveState.cursorPos[1])
+      : (targetDoc.hoveredBondId ? mol.bonds.find((b) => b.id === targetDoc.hoveredBondId) : null);
+
+    if (targetDoc?.nativeRenderResult?.imageBitmap && !targetDoc.isDirty) {
+      // Bit-perfect ChemDraw Native Raster Pass (chemdraw-bridge)
+      const bmp = targetDoc.nativeRenderResult.imageBitmap;
+      const [minX, minY, maxX, maxY] = targetDoc.nativeRenderResult.bounds;
+      const w = maxX - minX;
+      const h = maxY - minY;
+
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.08)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 4;
+      ctx.fillRect(minX, minY, w, h);
+      ctx.restore();
+
+      ctx.drawImage(bmp, minX, minY, w, h);
+
+      // Selection Halos for selected atoms on top of native bitmap
+      for (const atomId of targetDoc.selectedAtomIds) {
+        const atom = atomMap.get(atomId);
+        if (atom) {
+          ctx.save();
+          ctx.strokeStyle = '#0284c7';
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.2)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(atom.pos[0], atom.pos[1], 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Hover indicator for hovered atom
+      if (hoveredAtom && !targetDoc.selectedAtomIds.has(hoveredAtom.id)) {
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.15)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(hoveredAtom.pos[0], hoveredAtom.pos[1], 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Hover indicator for hovered bond
+      if (hoveredBond && !targetDoc.selectedBondIds.has(hoveredBond.id)) {
+        const a1 = atomMap.get(hoveredBond.source);
+        const a2 = atomMap.get(hoveredBond.target);
+        if (a1 && a2) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(a1.pos[0], a1.pos[1]);
+          ctx.lineTo(a2.pos[0], a2.pos[1]);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Selection indicators for selected bonds
+      for (const bond of mol.bonds) {
+        if (targetDoc.selectedBondIds.has(bond.id)) {
+          const a1 = atomMap.get(bond.source);
+          const a2 = atomMap.get(bond.target);
+          if (a1 && a2) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(14, 165, 233, 0.45)';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(a1.pos[0], a1.pos[1]);
+            ctx.lineTo(a2.pos[0], a2.pos[1]);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // Real-time feedback if an atom is being dragged
+      if (interactiveState.dragStartAtom !== null && interactiveState.dragCurrentPos) {
+        const draggedAtom = atomMap.get(interactiveState.dragStartAtom);
+        if (draggedAtom) {
+          const [curX, curY] = interactiveState.dragCurrentPos;
+          ctx.save();
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          for (const b of mol.bonds) {
+            let neighborId: number | null = null;
+            if (b.source === draggedAtom.id) neighborId = b.target;
+            else if (b.target === draggedAtom.id) neighborId = b.source;
+            if (neighborId !== null) {
+              const nAtom = atomMap.get(neighborId);
+              if (nAtom) {
+                ctx.beginPath();
+                ctx.moveTo(nAtom.pos[0], nAtom.pos[1]);
+                ctx.lineTo(curX, curY);
+                ctx.stroke();
+              }
+            }
+          }
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.3)';
+          ctx.beginPath();
+          ctx.arc(curX, curY, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Render interactive drag overlays or CAD annotations added during session
+      if (interactiveState.dragArrow) {
+        renderArrows(ctx, [], interactiveState.dragArrow);
+      }
+      if (interactiveState.dragBracket) {
+        renderBrackets(ctx, [], interactiveState.dragBracket);
+      }
+      if (mol.arrows && mol.arrows.length > 0) {
+        renderArrows(ctx, mol.arrows, null);
+      }
+      if (mol.brackets && mol.brackets.length > 0) {
+        renderBrackets(ctx, mol.brackets, null);
+      }
+      if (mol.shapes && mol.shapes.length > 0) {
+        renderShapesAndTexts(ctx, mol.shapes, targetDoc.selectedShapeIds, [], new Set());
+      }
+      if (mol.texts && mol.texts.length > 0) {
+        renderShapesAndTexts(ctx, [], new Set(), mol.texts, targetDoc.selectedTextIds);
+      }
+    } else if (hasCdxml && targetDoc?.cdxmlDoc) {
       // GPUI-aligned faithful CDXML Vector Renderer
       renderCdxmlDocumentToCanvas(ctx, {
         doc: targetDoc.cdxmlDoc,
@@ -564,6 +717,9 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
 
   // Mouse Handlers
   const handleMouseDown = async (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (targetDocId && store.activeDocId !== targetDocId) {
+      store.setActiveDocument(targetDocId);
+    }
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
     const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
@@ -600,7 +756,11 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
 
     setZoom(newZoom);
     setPan([newPanX, newPanY]);
-    store.setPanZoom([newPanX, newPanY], newZoom);
+    if (currentDoc) {
+      currentDoc.pan = [newPanX, newPanY];
+      currentDoc.zoom = newZoom;
+    }
+    store.setPanZoom([newPanX, newPanY], newZoom, targetDocId);
   };
 
   // Global Keyboard Shortcuts & Event Listeners

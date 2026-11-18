@@ -138,7 +138,14 @@ export const LiveMarkdownViewport: React.FC<LiveMarkdownViewportProps> = ({ docI
   const docTitle = doc?.fileName || 'Notebook.md';
 
   return (
-    <div className="size-full flex flex-col bg-white overflow-hidden select-text">
+    <div
+      className="size-full flex flex-col bg-white overflow-hidden select-text"
+      onPointerDownCapture={() => {
+        if (docId && store.activeDocId !== docId) {
+          store.setActiveDocument(docId);
+        }
+      }}
+    >
       {/* 1. Header Action Bar */}
       <div className="h-9 px-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs select-none shrink-0">
         {/* Left: Document Identity & Snippet Insertions */}

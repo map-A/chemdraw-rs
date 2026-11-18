@@ -138,6 +138,8 @@ export function parseCdxmlDocument(xmlContent: string): CdxmlDocument {
   const marginWidth = parseFloat(cdxmlNode?.getAttribute('MarginWidth') || '1.6') || 1.6;
   const labelSize = parseFloat(cdxmlNode?.getAttribute('LabelSize') || '10') || 10;
   const captionSize = parseFloat(cdxmlNode?.getAttribute('CaptionSize') || '10') || 10;
+  const showAtomStereo = cdxmlNode?.getAttribute('ShowAtomStereo') !== 'no';
+  const showAtomEnhancedStereo = cdxmlNode?.getAttribute('ShowAtomEnhancedStereo') !== 'no';
 
   const settings: CdxmlSettings = {
     color: defaultPenColor,
@@ -150,6 +152,8 @@ export function parseCdxmlDocument(xmlContent: string): CdxmlDocument {
     bondSpacing,
     hashSpacing,
     marginWidth,
+    showAtomStereo,
+    showAtomEnhancedStereo,
   };
 
   const style: CdxmlStyle = {
@@ -324,23 +328,33 @@ export function parseCdxmlDocument(xmlContent: string): CdxmlDocument {
 
     let bondType: CdxmlBondType = 'Single';
     let order = 1;
+    let swapEndpoints = false;
 
     switch (displayStr) {
       case 'WedgedSolidBegin':
       case 'WedgeBegin':
+        bondType = 'Wedge';
+        break;
       case 'WedgedSolidEnd':
       case 'WedgeEnd':
         bondType = 'Wedge';
+        swapEndpoints = true;
         break;
       case 'HollowWedgeBegin':
+        bondType = 'HollowWedge';
+        break;
       case 'HollowWedgeEnd':
         bondType = 'HollowWedge';
+        swapEndpoints = true;
         break;
       case 'WedgedHashBegin':
       case 'HashBegin':
+        bondType = 'Hash';
+        break;
       case 'WedgedHashEnd':
       case 'HashEnd':
         bondType = 'Hash';
+        swapEndpoints = true;
         break;
       case 'Hash':
         bondType = 'HashParallel';
@@ -376,18 +390,40 @@ export function parseCdxmlDocument(xmlContent: string): CdxmlDocument {
         }
     }
 
+    const bondLenLocal = parseFloat(bNode.getAttribute('BondLength') || '') || bondLength;
+    const bondSpacingAbs = parseFloat(bNode.getAttribute('BondSpacingAbs') || '');
+    const bondSpacingPct = parseFloat(bNode.getAttribute('BondSpacing') || '');
+    let customDoubleSpacing: number | undefined;
+    if (!isNaN(bondSpacingAbs) && bondSpacingAbs > 0) {
+      customDoubleSpacing = bondSpacingAbs;
+    } else if (!isNaN(bondSpacingPct) && bondSpacingPct > 0) {
+      customDoubleSpacing = Math.max(1.0, bondLenLocal * (bondSpacingPct / 100));
+    }
+
     let doublePosition: 'Center' | 'Left' | 'Right' | undefined;
     if (doublePosStr === 'Left') doublePosition = 'Left';
     else if (doublePosStr === 'Right') doublePosition = 'Right';
     else if (doublePosStr === 'Center') doublePosition = 'Center';
 
+    const bSrc = swapEndpoints ? target : source;
+    const bTgt = swapEndpoints ? source : target;
+
+    const hashSpacing = parseFloat(bNode.getAttribute('HashSpacing') || '') || undefined;
+    const crossingBondsStr = bNode.getAttribute('CrossingBonds') || '';
+    const crossingBondIds = crossingBondsStr
+      ? crossingBondsStr.split(/\s+/).map((s) => parseInt(s, 10)).filter((n) => !isNaN(n) && n > 0)
+      : undefined;
+
     bonds.push({
       id,
-      source,
-      target,
+      source: bSrc,
+      target: bTgt,
       bondType,
       order,
       doublePosition,
+      doubleSpacing: customDoubleSpacing,
+      hashSpacing,
+      crossingBondIds: crossingBondIds && crossingBondIds.length > 0 ? crossingBondIds : undefined,
       color: bColor,
       lineWidth: parseFloat(bNode.getAttribute('LineWidth') || '') || lineWidth,
       boldWidth: parseFloat(bNode.getAttribute('BoldWidth') || '') || boldWidth,
@@ -591,11 +627,11 @@ export function parseCdxmlDocument(xmlContent: string): CdxmlDocument {
     }
   });
 
-  // Free-standing Text Box elements (<t> outside <n>)
+  // Free-standing Text Box elements (<t> outside <n> and outside <objecttag>)
   const tNodes = doc.querySelectorAll('t');
   tNodes.forEach((t) => {
-    // Skip if parent is <n> (already parsed as atom label)
-    if (t.parentElement?.tagName.toLowerCase() === 'n') return;
+    // Skip if parent is <n> (already parsed as atom label) or inside <objecttag> (handled below)
+    if (t.parentElement?.tagName.toLowerCase() === 'n' || t.closest('objecttag')) return;
 
     const id = parseInt(t.getAttribute('id') || `${graphicCounter++}`, 10);
     const pCoords = parseNumbers(t.getAttribute('p'));
@@ -617,6 +653,54 @@ export function parseCdxmlDocument(xmlContent: string): CdxmlDocument {
       bounds: bboxCoords.length >= 4 ? [bboxCoords[0], bboxCoords[1], bboxCoords[2], bboxCoords[3]] : undefined,
       justification,
       rotationDeg: (parseFloat(t.getAttribute('RotationAngle') || '0') / 65536) || 0,
+    });
+  });
+
+  // 8. Object Tags (<objecttag>) - Chiral Stereocenters, Enhanced Stereo, Residue IDs
+  const objectTagNodes = doc.querySelectorAll('objecttag');
+  objectTagNodes.forEach((ot) => {
+    if (ot.getAttribute('Visible') === 'no') return;
+    const tagName = (ot.getAttribute('Name') || '').toLowerCase();
+    if (tagName === 'stereo' && !showAtomStereo) return;
+    if (tagName === 'enhancedstereo' && !showAtomEnhancedStereo) return;
+
+    const tChildren = ot.querySelectorAll('t');
+    tChildren.forEach((t) => {
+      const id = parseInt(ot.getAttribute('id') || t.getAttribute('id') || `${graphicCounter++}`, 10);
+      const pCoords = parseNumbers(t.getAttribute('p'));
+      const bboxCoords = parseNumbers(t.getAttribute('BoundingBox'));
+      const spans = parseTextSpans(t, captionSize);
+      if (spans.length === 0) return;
+
+      if (tagName === 'stereo') {
+        for (const sp of spans) {
+          const tr = sp.text.trim();
+          if (tr.startsWith('(') && tr.endsWith(')') && tr.length >= 3) {
+            sp.text = tr.slice(1, -1);
+          }
+        }
+      }
+
+      const pos: [number, number] = pCoords.length >= 2 ? [pCoords[0], pCoords[1]] : [0, 0];
+      let justification: 'left' | 'center' | 'right' = 'left';
+      if (tagName === 'stereo' && bboxCoords.length >= 4) {
+        pos[0] = (bboxCoords[0] + bboxCoords[2]) * 0.5;
+        justification = 'center';
+      } else {
+        const justStr = (t.getAttribute('Justification') || 'left').toLowerCase();
+        if (justStr === 'center') justification = 'center';
+        else if (justStr === 'right') justification = 'right';
+      }
+
+      graphics.push({
+        type: 'textBox',
+        id,
+        pos,
+        spans,
+        bounds: bboxCoords.length >= 4 ? [bboxCoords[0], bboxCoords[1], bboxCoords[2], bboxCoords[3]] : undefined,
+        justification,
+        rotationDeg: (parseFloat(t.getAttribute('RotationAngle') || '0') / 65536) || 0,
+      });
     });
   });
 
@@ -665,6 +749,7 @@ export function buildMoleculeFromCdxml(cdxml: CdxmlDocument): Molecule {
     source: b.source,
     target: b.target,
     bond_type: toBondType(b.bondType),
+    double_position: b.doublePosition,
     color: b.color,
   }));
 

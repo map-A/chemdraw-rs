@@ -71,6 +71,9 @@ export interface CdxmlBond {
   bondType: CdxmlBondType;
   order: number;
   doublePosition?: 'Center' | 'Left' | 'Right';
+  doubleSpacing?: number;
+  hashSpacing?: number;
+  crossingBondIds?: number[];
   color?: string;
   lineWidth?: number;
   boldWidth?: number;
@@ -175,6 +178,8 @@ export interface CdxmlSettings {
   bondSpacing: number;
   hashSpacing: number;
   marginWidth: number;
+  showAtomStereo?: boolean;
+  showAtomEnhancedStereo?: boolean;
 }
 
 export interface CdxmlDocument {

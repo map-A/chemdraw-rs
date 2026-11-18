@@ -87,6 +87,7 @@ export const EmptyCanvasWatermark: React.FC = () => {
 
 export const DockPaneRenderer: React.FC<DockPaneRendererProps> = ({ pane, slot }) => {
   const { t } = useTranslation();
+  useDocumentStore();
   const tabs = pane.tabs;
   const activeTabIdx = Math.max(0, Math.min(pane.activeTabIdx, tabs.length - 1));
   const activeViewId = tabs[activeTabIdx] || '';
@@ -187,7 +188,13 @@ export const DockPaneRenderer: React.FC<DockPaneRendererProps> = ({ pane, slot }
               return (
                 <div
                   key={viewId}
-                  onClick={() => workbenchLayoutStore.setPaneActiveTab(pane.id, idx)}
+                  onClick={() => {
+                    workbenchLayoutStore.setPaneActiveTab(pane.id, idx);
+                    if (viewId.startsWith('doc_')) {
+                      const docId = viewId.replace('doc_', '');
+                      documentStore.setActiveDocument(docId);
+                    }
+                  }}
                   onMouseDown={(e) => handleTabMouseDown(viewId, e)}
                   className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-medium transition-colors cursor-grab active:cursor-grabbing shrink-0 select-none group/tab border ${
                     isActive

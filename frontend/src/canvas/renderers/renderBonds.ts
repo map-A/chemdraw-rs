@@ -5,6 +5,7 @@ import {
   type GenericEdgeLineStyle,
 } from './renderGenericGraph';
 import { computeDepthRange, calculateDepthFadedColor } from './depthPerspective';
+import { MolTopology, type TopologyAtom, type TopologyBond } from '../cdxml/cdxmlRenderer';
 
 export interface RenderBondsOptions {
   bonds: Bond[];
@@ -49,6 +50,20 @@ export function compileBondsToGenericEdges(
   const atoms = Array.from(atomMap.values());
   const depthRange = computeDepthRange(atoms);
 
+  const topoAtoms: TopologyAtom[] = atoms.map((a) => ({
+    id: a.id,
+    pos: a.pos,
+    hasLabel: a.element !== 'C' || !!a.custom_label || a.charge !== 0,
+    element: a.element,
+  }));
+  const topoBonds: TopologyBond[] = bonds.map((b) => ({
+    id: b.id,
+    source: b.source,
+    target: b.target,
+    doublePosition: b.double_position as ('Center' | 'Left' | 'Right' | undefined),
+  }));
+  const topo = new MolTopology(topoAtoms, topoBonds);
+
   for (const bond of bonds) {
     const a1 = atomMap.get(bond.source);
     const a2 = atomMap.get(bond.target);
@@ -62,13 +77,37 @@ export function compileBondsToGenericEdges(
       bondColor = calculateDepthFadedColor(bondColor || '#0f172a', midZ, depthRange.minZ, depthRange.maxZ);
     }
 
+    let dPos: 'Left' | 'Right' | 'Center' | undefined = bond.double_position as ('Left' | 'Right' | 'Center' | undefined);
+    if (!dPos && bond.bond_type === 'Double') {
+      const srcTopo = topo.getAtom(bond.source);
+      const tgtTopo = topo.getAtom(bond.target);
+      if (srcTopo && tgtTopo) {
+        const layout = topo.computeDoubleBondLayout(
+          { id: bond.id, source: bond.source, target: bond.target },
+          srcTopo,
+          tgtTopo,
+          a1.pos[0],
+          a1.pos[1],
+          a2.pos[0],
+          a2.pos[1]
+        );
+        if (layout.type === 'Centered') {
+          dPos = 'Center';
+        } else if (layout.sign > 0) {
+          dPos = 'Left';
+        } else {
+          dPos = 'Right';
+        }
+      }
+    }
+
     edges.push({
       id: bond.id,
       p1: a1.pos,
       p2: a2.pos,
       style: mapBondTypeToLineStyle(bond.bond_type),
       color: bondColor,
-      doublePosition: bond.double_position || undefined,
+      doublePosition: dPos,
       isSelected: selectedBondIds.has(bond.id),
       isHovered: hoveredBondId === bond.id,
     });
