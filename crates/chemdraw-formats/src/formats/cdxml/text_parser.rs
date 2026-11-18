@@ -84,6 +84,8 @@ mod tests {
     #[test]
     fn test_parse_all_36_samples() {
         let candidates = [
+            std::path::PathBuf::from("../../assets/samples"),
+            std::path::PathBuf::from("assets/samples"),
             std::path::PathBuf::from("../../samples"),
             std::path::PathBuf::from("samples"),
             std::path::PathBuf::from(

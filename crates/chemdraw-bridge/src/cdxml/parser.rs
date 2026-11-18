@@ -15,6 +15,7 @@ pub fn parse_cdxml_document(xml_content: &str) -> Result<CdxmlDocument, BridgeEr
         .map_err(|e| BridgeError::CleanUpFailed(format!("Invalid CDXML structure: {}", e)))?;
 
     let mut doc = CdxmlDocument::new();
+    doc.raw_xml = Some(xml_content.to_string());
     let mut mol = Molecule::new();
 
     // 0. Extract <colortable> colors via tag_color

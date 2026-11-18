@@ -511,11 +511,13 @@ mod tests {
     #[test]
     fn test_scan_samples_in_project() {
         let candidates = [
+            PathBuf::from("../../assets/samples"),
+            PathBuf::from("assets/samples"),
             PathBuf::from("../../samples"),
             PathBuf::from("samples"),
             PathBuf::from("/Applications/ChemDraw.app/Contents/Resources/SpecialPurpose/Samples"),
         ];
-        let found_dir = candidates.iter().find(|p| p.exists());
+        let found_dir = candidates.iter().find(|p| p.exists() && std::fs::read_dir(p).map(|mut d| d.next().is_some()).unwrap_or(false));
         if let Some(dir) = found_dir {
             let scanned = scan_samples_in_dirs(&[dir.clone()]);
             assert_eq!(scanned.len(), 36, "Should find all 36 samples");
