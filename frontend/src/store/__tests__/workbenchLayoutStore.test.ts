@@ -168,7 +168,7 @@ describe('workbenchLayoutStore GPUI BSP Tree Engine Tests', () => {
       workbenchLayoutStore.resetLayout();
 
       expect(workbenchLayoutStore.slotViews.primary_sidebar).toEqual(['explorer', 'search']);
-      expect(workbenchLayoutStore.slotViews.bottom_panel).toEqual(['terminal', 'problems', 'output']);
+      expect(workbenchLayoutStore.slotViews.bottom_panel).toEqual(['terminal', 'jupyter', 'problems', 'output']);
       expect(workbenchLayoutStore.slotViews.secondary_sidebar).toEqual(['inspector']);
       expect(workbenchLayoutStore.primarySidebarVisible).toBe(true);
       expect(workbenchLayoutStore.secondarySidebarVisible).toBe(false);

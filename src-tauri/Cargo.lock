@@ -1104,6 +1104,7 @@ dependencies = [
 name = "chemdraw-storage"
 version = "0.1.0"
 dependencies = [
+ "chemdraw-bridge",
  "futures",
  "lancedb",
  "rusqlite",

@@ -340,7 +340,7 @@ class WorkbenchLayoutManager {
     bottom_panel: {
       root: {
         type: 'leaf',
-        pane: { id: 4, tabs: ['terminal', 'problems', 'output'], activeTabIdx: 0, tabScrollOffset: 0 },
+        pane: { id: 4, tabs: ['terminal', 'jupyter', 'problems', 'output'], activeTabIdx: 0, tabScrollOffset: 0 },
       },
       open: false,
       size: 220,
@@ -754,8 +754,15 @@ class WorkbenchLayoutManager {
   }
 
   public focusView(viewId: string) {
-    const slot = this.findSlotForView(viewId);
+    let slot = this.findSlotForView(viewId);
+    if (!slot) {
+      if (viewId === 'jupyter') {
+        this.moveView('jupyter', 'bottom_panel');
+        slot = 'bottom_panel';
+      }
+    }
     if (slot) {
+      this.slots[slot].open = true;
       this.setActiveTab(slot, viewId);
       if (viewId.startsWith('doc_')) {
         const docId = viewId.replace('doc_', '');
@@ -763,6 +770,7 @@ class WorkbenchLayoutManager {
           window.dispatchEvent(new CustomEvent('chemdraw-doc-tab-selected', { detail: docId }));
         }
       }
+      this.notify();
     }
   }
 
@@ -1042,7 +1050,7 @@ class WorkbenchLayoutManager {
       bottom_panel: {
         root: {
           type: 'leaf',
-          pane: { id: 4, tabs: ['terminal', 'problems', 'output'], activeTabIdx: 0, tabScrollOffset: 0 },
+          pane: { id: 4, tabs: ['terminal', 'jupyter', 'problems', 'output'], activeTabIdx: 0, tabScrollOffset: 0 },
         },
         open: false,
         size: 220,

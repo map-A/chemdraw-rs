@@ -1,4 +1,5 @@
 mod wasm_host;
+pub mod python_runtime;
 use chemdraw_rs::chem::{BondType, Molecule};
 use chemdraw_rs::storage::{
     CustomTemplateRecord, Database, DocumentIndexRecord, LanceVectorStore, SessionDraftRecord,
@@ -1482,9 +1483,7 @@ fn doc_paste_text(
     let mut history = chemdraw_bridge::editor::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
-    let mol = history
-        .get_molecule_mut(&doc_id)
-        .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+    let mol = history.ensure_molecule_mut(&doc_id);
 
     // Calculate source bounding box center
     let mut min_x = f32::INFINITY;
@@ -1507,7 +1506,7 @@ fn doc_paste_text(
 
     let offset = match target_pos {
         Some(t) => [t[0] - src_cx, t[1] - src_cy],
-        None => [30.0, 30.0], // Slight offset if pasted without specific cursor pos
+        None => [400.0 - src_cx, 300.0 - src_cy], // Default to center of canvas
     };
 
     let (new_atom_ids, new_bond_ids) = mol.merge_subgraph(&imported_mol, offset);
@@ -1537,6 +1536,22 @@ fn doc_paste_text(
         added_atom_ids: new_atom_ids,
         added_bond_ids: new_bond_ids,
     })
+}
+
+#[tauri::command]
+fn smiles_to_molecule(smiles: String, start_pos: Option<[f32; 2]>) -> Result<chemdraw_bridge::Molecule, String> {
+    let trimmed = smiles.trim();
+    if trimmed.is_empty() {
+        return Ok(chemdraw_bridge::Molecule::default());
+    }
+    let pos = start_pos.unwrap_or([0.0, 0.0]);
+    chemdraw_bridge::smiles_to_molecule(trimmed, pos)
+        .map_err(|e| format!("Failed to parse SMILES: {}", e))
+}
+
+#[tauri::command]
+fn molecule_to_smiles(mol: chemdraw_bridge::Molecule) -> Result<String, String> {
+    Ok(chemdraw_bridge::molecule_to_smiles(&mol))
 }
 
 #[tauri::command]
@@ -1828,6 +1843,26 @@ fn sync_native_menu(app: tauri::AppHandle, menu_nodes: Vec<FrontendMenuItemNode>
     Ok(())
 }
 
+#[tauri::command]
+fn py_get_runtime_info() -> Result<python_runtime::PythonRuntimeInfo, String> {
+    python_runtime::inspect_python_runtime()
+}
+
+#[tauri::command]
+fn py_exec_code(code: String) -> Result<python_runtime::PythonExecResult, String> {
+    python_runtime::run_python_code(&code)
+}
+
+#[tauri::command]
+fn py_exec_cell(session_id: String, code: String) -> Result<python_runtime::PythonExecResult, String> {
+    python_runtime::run_interactive_cell(&session_id, &code)
+}
+
+#[tauri::command]
+fn py_reset_session(session_id: String) -> Result<(), String> {
+    python_runtime::reset_interactive_session(&session_id)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 
 pub fn run() {
@@ -1984,12 +2019,20 @@ pub fn run() {
             doc_export_selection_clipboard,
             doc_cut_selected,
             doc_paste_text,
+            smiles_to_molecule,
+            molecule_to_smiles,
             doc_commit_snapshot,
             doc_undo,
             doc_redo,
             doc_can_undo_redo,
             get_system_fonts,
             sync_native_menu,
+
+            // Embedded Python & Jupyter Kernel Subsystem
+            py_get_runtime_info,
+            py_exec_code,
+            py_exec_cell,
+            py_reset_session,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

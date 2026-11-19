@@ -8,6 +8,7 @@ import {
   SlidersHorizontal,
   Puzzle,
   Atom,
+  BookOpen,
 } from 'lucide-react';
 import { ExplorerPanel } from '../components/panels/ExplorerPanel';
 import { SearchPanel } from '../components/panels/SearchPanel';
@@ -59,6 +60,12 @@ export function getViewMeta(viewId: string): ViewMeta {
         id: 'terminal',
         title: t('panel.terminal', 'Terminal'),
         icon: Terminal,
+      };
+    case 'jupyter':
+      return {
+        id: 'jupyter',
+        title: 'Jupyter Notebook',
+        icon: BookOpen,
       };
     case 'problems':
       return {

@@ -78,4 +78,57 @@ describe('documentStore Authoritative Mirror Tests', () => {
     expect(doc?.fileName).toBe('Synthesis_Aspirin.md');
     expect(doc?.markdownContent).toBe('# Synthesis of Aspirin');
   });
+
+  it('should stamp molecule structure onto active document with center positioning', () => {
+    const docId = documentStore.createNewDocument();
+    const doc = documentStore.getDocument(docId)!;
+    expect(doc.molecule.atoms).toHaveLength(0);
+
+    const aspirinMol: Molecule = {
+      atoms: [
+        { id: 1, element: 'C', pos: [-50, -50], charge: 0 },
+        { id: 2, element: 'C', pos: [50, 50], charge: 0 },
+      ],
+      bonds: [{ id: 1, source: 1, target: 2, bond_type: 'Single' }],
+    };
+
+    documentStore.stampMolecule(aspirinMol, [400, 300]);
+
+    expect(doc.molecule.atoms).toHaveLength(2);
+    expect(doc.molecule.bonds).toHaveLength(1);
+    // Verified centered around [400, 300]
+    expect(doc.molecule.atoms[0].pos).toEqual([350, 250]);
+    expect(doc.molecule.atoms[1].pos).toEqual([450, 350]);
+    expect(doc.isDirty).toBe(true);
+  });
+
+  it('should paste smiles fallback when backend offline', async () => {
+    const docId = documentStore.createNewDocument();
+    const doc = documentStore.getDocument(docId)!;
+    expect(doc.molecule.atoms).toHaveLength(0);
+
+    const ok = await documentStore.pasteSmiles('c1ccccc1');
+    expect(ok).toBe(true);
+    expect(doc.molecule.atoms).toHaveLength(6);
+    expect(doc.molecule.bonds).toHaveLength(6);
+  });
+
+  it('should intercept canvas actions from python stdout and update canvas', async () => {
+    const { interceptCanvasActions } = await import('../../api/modules/pythonRuntime');
+    const docId = documentStore.createNewDocument();
+    const doc = documentStore.getDocument(docId)!;
+    expect(doc.molecule.atoms).toHaveLength(0);
+
+    const stdout = `Normal python log
+__CHEMDRAW_CANVAS_ACTION__:{"action":"stamp_molecule","molecule":{"atoms":[{"id":1,"element":"C","pos":[0,0],"charge":0}],"bonds":[]}}
+Done calculation!`;
+
+    const cleanStdout = await interceptCanvasActions(stdout);
+    expect(cleanStdout).toContain('🎨 [Canvas Layout] Inserted molecule structure onto active canvas.');
+    expect(cleanStdout).toContain('Normal python log');
+    expect(cleanStdout).toContain('Done calculation!');
+    expect(cleanStdout).not.toContain('__CHEMDRAW_CANVAS_ACTION__');
+    expect(doc.molecule.atoms).toHaveLength(1);
+    expect(doc.molecule.atoms[0].element).toBe('C');
+  });
 });

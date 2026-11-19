@@ -1559,14 +1559,15 @@ export class DocumentManager {
     center?: [number, number],
     label?: string,
     rotationAngle = 0,
-    scale = 1.0
+    scale = 1.0,
+    docId?: string
   ) {
     if (!templateMol) return;
     const hasAtoms = Boolean(templateMol.atoms && templateMol.atoms.length > 0);
     const hasShapes = Boolean(templateMol.shapes && templateMol.shapes.length > 0);
     if (!hasAtoms && !hasShapes) return;
 
-    const doc = this.activeDoc;
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     let cx = 400, cy = 300;
     if (doc) {
       cx = (500 - doc.pan[0]) / doc.zoom;
@@ -1574,13 +1575,23 @@ export class DocumentManager {
     }
     const pos: [number, number] = center || [cx, cy];
 
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const a of (templateMol.atoms || [])) {
+      if (a.pos[0] < minX) minX = a.pos[0];
+      if (a.pos[0] > maxX) maxX = a.pos[0];
+      if (a.pos[1] < minY) minY = a.pos[1];
+      if (a.pos[1] > maxY) maxY = a.pos[1];
+    }
+    const t_cx = isFinite(minX) && isFinite(maxX) ? (minX + maxX) / 2 : 0;
+    const t_cy = isFinite(minY) && isFinite(maxY) ? (minY + maxY) / 2 : 0;
+
     const effScale = Math.max(0.05, scale);
     const cos = Math.cos(rotationAngle);
     const sin = Math.sin(rotationAngle);
     const transformCoord = (p: [number, number]): [number, number] => {
-      // Scale relative to origin of template, then rotate, then translate to center
-      const sx = p[0] * effScale;
-      const sy = p[1] * effScale;
+      // Normalize relative to center of template, scale, then rotate, then translate to target center
+      const sx = (p[0] - t_cx) * effScale;
+      const sy = (p[1] - t_cy) * effScale;
       if (rotationAngle === 0) {
         return [sx + pos[0], sy + pos[1]];
       }
@@ -1589,7 +1600,7 @@ export class DocumentManager {
       return [rx + pos[0], ry + pos[1]];
     };
 
-    const base = this.molecule;
+    const base = doc?.molecule || this.molecule;
     const maxAtomId = base.atoms.reduce((m, a) => Math.max(m, a.id), 0);
     const maxBondId = base.bonds.reduce((m, b) => Math.max(m, b.id), 0);
     const maxShapeId = (base.shapes || []).reduce((m, s) => Math.max(m, s.id), 0);
@@ -1628,7 +1639,7 @@ export class DocumentManager {
       shapes: [...(base.shapes || []), ...newShapes],
     };
 
-    this.setMolecule(merged, true);
+    this.setMolecule(merged, true, doc?.id);
 
     if (doc) {
       if (newAtoms.length > 0) {
@@ -1638,7 +1649,64 @@ export class DocumentManager {
       if (newShapes.length > 0) {
         doc.selectedShapeIds = new Set(newShapes.map(s => s.id));
       }
+      this.notify();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('chemdraw-canvas-refresh'));
+      }
     }
+  }
+
+  /**
+   * Directly pastes a SMILES or CDXML string onto the active canvas document.
+   * If in Tauri, uses native Rust parser and transaction engine (docPasteText).
+   * Otherwise falls back to smilesToMolecule & stampMolecule.
+   */
+  public async pasteSmiles(smiles: string, center?: [number, number], docId?: string): Promise<boolean> {
+    if (!smiles || !smiles.trim()) return false;
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return false;
+
+    let pos = center;
+    if (!pos) {
+      const cx = (500 - doc.pan[0]) / doc.zoom;
+      const cy = (350 - doc.pan[1]) / doc.zoom;
+      pos = [cx, cy];
+    }
+
+    if (isTauri) {
+      try {
+        const res = await docPasteText(doc.id, smiles.trim(), pos);
+        if (res && res.document_state) {
+          doc.molecule = res.document_state.molecule;
+          doc.isDirty = true;
+          this.queueSessionDraftSave(doc);
+          doc.selectedAtomIds.clear();
+          doc.selectedBondIds.clear();
+          res.added_atom_ids.forEach(id => doc.selectedAtomIds.add(id));
+          res.added_bond_ids.forEach(id => doc.selectedBondIds.add(id));
+          this.notify();
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('chemdraw-canvas-refresh'));
+          }
+          return true;
+        }
+      } catch (err: unknown) {
+        console.warn('Native docPasteText failed in pasteSmiles:', err);
+      }
+    }
+
+    // Fallback: use smilesToMolecule then stampMolecule
+    try {
+      const { smilesToMolecule } = await import('@/plugin/pluginSdk');
+      const mol = await smilesToMolecule(smiles, pos);
+      if (mol && (mol.atoms.length > 0 || (mol.shapes && mol.shapes.length > 0))) {
+        this.stampMolecule(mol, pos, undefined, undefined, undefined, doc.id);
+        return true;
+      }
+    } catch (e) {
+      console.error('Failed to paste SMILES to canvas:', e);
+    }
+    return false;
   }
 
   public async applyRingTool(
