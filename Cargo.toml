@@ -4,6 +4,7 @@ members = [
     "crates/chemdraw-bridge",
     "crates/chemdraw-plugin",
     "crates/chemdraw-plugin-api",
+    "crates/chemdraw-python",
     "crates/chemdraw-storage",
     "crates/chemdraw-structure",
     "chem-bridge/chemdraw-gpui",

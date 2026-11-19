@@ -10,10 +10,12 @@
 //! 7. Bond type modification & cycling
 //! 8. Hexagonal lattice stress testing
 
+pub mod fingerprint;
 pub mod properties;
 pub mod rings;
 pub mod smiles;
 
+pub use fingerprint::{calculate_ecfp4, MorganFingerprint};
 pub use properties::{calculate_chemical_properties, ChemicalProperties};
 pub use rings::{
     apply_atom_charge, fuse_ring_to_atom, fuse_ring_to_bond, generate_acyclic_chain,

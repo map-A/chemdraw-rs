@@ -64,9 +64,15 @@ pub struct LanceVectorStore {
 impl LanceVectorStore {
     pub const TABLE_NAME: &'static str = "chemical_embeddings";
     pub const DEFAULT_DIM: usize = 768;
+    pub const FINGERPRINT_TABLE_NAME: &'static str = "chemical_fingerprints";
+    pub const FINGERPRINT_DIM: usize = 2048;
 
-    /// Open or create LanceDB database at local URI (e.g. "~/.chemdraw/lancedb")
-    pub async fn open(uri: impl AsRef<str>, dimension: usize) -> Result<Self, String> {
+    /// Open or create LanceDB database at local URI with specific table name and dimension
+    pub async fn open_table(
+        uri: impl AsRef<str>,
+        table_name: &str,
+        dimension: usize,
+    ) -> Result<Self, String> {
         let uri_str = uri.as_ref();
         let db = lancedb::connect(uri_str)
             .execute()
@@ -90,20 +96,20 @@ impl LanceVectorStore {
 
         let table_names = db.table_names().execute().await.map_err(|e| e.to_string())?;
 
-        let table = if table_names.iter().any(|t| t == Self::TABLE_NAME) {
-            db.open_table(Self::TABLE_NAME)
+        let table = if table_names.iter().any(|t| t == table_name) {
+            db.open_table(table_name)
                 .execute()
                 .await
-                .map_err(|e| format!("Failed to open existing LanceDB table: {}", e))?
+                .map_err(|e| format!("Failed to open existing LanceDB table '{}': {}", table_name, e))?
         } else {
             // Create table with empty initial batch
             let empty_batch = RecordBatch::new_empty(schema.clone());
             let batches = RecordBatchIterator::new(vec![Ok(empty_batch)], schema.clone());
             let reader: Box<dyn lancedb::arrow::arrow_array::RecordBatchReader + Send> = Box::new(batches);
-            db.create_table(Self::TABLE_NAME, reader)
+            db.create_table(table_name, reader)
                 .execute()
                 .await
-                .map_err(|e| format!("Failed to create LanceDB table: {}", e))?
+                .map_err(|e| format!("Failed to create LanceDB table '{}': {}", table_name, e))?
         };
 
         Ok(Self {
@@ -111,6 +117,16 @@ impl LanceVectorStore {
             dimension,
             schema,
         })
+    }
+
+    /// Open or create LanceDB database at local URI with default embeddings table
+    pub async fn open(uri: impl AsRef<str>, dimension: usize) -> Result<Self, String> {
+        Self::open_table(uri, Self::TABLE_NAME, dimension).await
+    }
+
+    /// Open or create LanceDB molecular fingerprints table (2048-dim ECFP4)
+    pub async fn open_fingerprints(uri: impl AsRef<str>) -> Result<Self, String> {
+        Self::open_table(uri, Self::FINGERPRINT_TABLE_NAME, Self::FINGERPRINT_DIM).await
     }
 
     /// Open LanceDB in default user directory (~/.chemdraw/lancedb)
@@ -121,6 +137,46 @@ impl LanceVectorStore {
         let lancedb_dir = PathBuf::from(home).join(".chemdraw").join("lancedb");
         let uri = lancedb_dir.to_string_lossy().to_string();
         Self::open(&uri, Self::DEFAULT_DIM).await
+    }
+
+    /// Open molecular fingerprints store in default user directory (~/.chemdraw/lancedb)
+    pub async fn open_default_fingerprints() -> Result<Self, String> {
+        let home = std::env::var("HOME")
+            .or_else(|_| std::env::var("USERPROFILE"))
+            .unwrap_or_else(|_| ".".to_string());
+        let lancedb_dir = PathBuf::from(home).join(".chemdraw").join("lancedb");
+        let uri = lancedb_dir.to_string_lossy().to_string();
+        Self::open_fingerprints(&uri).await
+    }
+
+    /// Compute 2048-bit ECFP4 fingerprint from Molecule and upsert into LanceDB
+    pub async fn upsert_molecule(
+        &self,
+        id: &str,
+        mol: &chemdraw_bridge::model::Molecule,
+        title: &str,
+    ) -> Result<(), String> {
+        let fp = chemdraw_bridge::chemistry::calculate_ecfp4(mol);
+        let smiles = chemdraw_bridge::chemistry::molecule_to_smiles(mol);
+        let props = chemdraw_bridge::chemistry::calculate_chemical_properties(mol);
+        let vector = fp.to_vector_f32();
+        let meta = VectorMetadata {
+            smiles,
+            formula: props.formula,
+            title: title.to_string(),
+        };
+        self.upsert(id, &vector, meta).await
+    }
+
+    /// Search for nearest structural neighbors using a query molecule's ECFP4 fingerprint
+    pub async fn search_similar_molecules(
+        &self,
+        query_mol: &chemdraw_bridge::model::Molecule,
+        limit: usize,
+    ) -> Result<Vec<VectorHit>, String> {
+        let fp = chemdraw_bridge::chemistry::calculate_ecfp4(query_mol);
+        let query_vec = fp.to_vector_f32();
+        self.search(&query_vec, limit).await
     }
 }
 
@@ -268,6 +324,37 @@ mod tests {
         store.delete("mol-1").await.expect("Delete failed");
         let hits_after = store.search(&query, 5).await.expect("Search failed");
         assert!(hits_after.is_empty());
+
+        let _ = std::fs::remove_dir_all(&temp_dir);
+    }
+
+    #[tokio::test]
+    async fn test_molecular_fingerprint_search() {
+        let temp_dir = std::env::temp_dir().join(format!("test_fp_lancedb_{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let uri = temp_dir.to_string_lossy().to_string();
+
+        let store = LanceVectorStore::open_fingerprints(&uri).await.expect("Failed to open fingerprint store");
+
+        // Molecule 1: Ethanol (C-C-O)
+        let mut mol1 = chemdraw_bridge::model::Molecule::new();
+        let a1 = mol1.add_atom("C", [0.0, 0.0]);
+        let a2 = mol1.add_atom("C", [1.0, 0.0]);
+        let a3 = mol1.add_atom("O", [2.0, 0.0]);
+        mol1.add_bond(a1, a2, chemdraw_bridge::model::BondType::Single);
+        mol1.add_bond(a2, a3, chemdraw_bridge::model::BondType::Single);
+
+        store.upsert_molecule("mol-ethanol", &mol1, "Ethanol").await.expect("Upsert ethanol failed");
+
+        // Molecule 2: Benzene (6-membered ring)
+        let mut mol2 = chemdraw_bridge::model::Molecule::new();
+        chemdraw_bridge::chemistry::rings::stamp_ring(&mut mol2, [0.0, 0.0], chemdraw_bridge::chemistry::rings::RingKind::Benzene, 30.0);
+        store.upsert_molecule("mol-benzene", &mol2, "Benzene").await.expect("Upsert benzene failed");
+
+        // Query with Ethanol: should find Ethanol as top hit with minimum distance
+        let hits = store.search_similar_molecules(&mol1, 5).await.expect("Search failed");
+        assert!(!hits.is_empty());
+        assert_eq!(hits[0].id, "mol-ethanol");
+        assert!(hits[0].distance < 0.001);
 
         let _ = std::fs::remove_dir_all(&temp_dir);
     }

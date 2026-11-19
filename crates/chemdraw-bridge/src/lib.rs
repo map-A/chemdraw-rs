@@ -41,9 +41,9 @@ pub use cdxml::{
     to_molfile, CdxmlBioSettings, CdxmlDisplayFlags, CdxmlDocumentSettings, CdxmlReactionSettings,
 };
 pub use chemistry::{
-    apply_atom_charge, calculate_chemical_properties, fuse_ring_to_atom, fuse_ring_to_bond,
+    apply_atom_charge, calculate_chemical_properties, calculate_ecfp4, fuse_ring_to_atom, fuse_ring_to_bond,
     generate_acyclic_chain, generate_benzene_lattice, modify_or_cycle_bond, molecule_to_smiles,
-    smiles_to_molecule, stamp_ring, ChemicalProperties, RingKind,
+    smiles_to_molecule, stamp_ring, ChemicalProperties, MorganFingerprint, RingKind,
 };
 pub use editor::{
     align_atoms, apply_chem_tool, apply_ring_tool, distribute_atoms,

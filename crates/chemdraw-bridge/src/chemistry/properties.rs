@@ -90,11 +90,25 @@ pub fn calculate_chemical_properties(mol: &Molecule) -> ChemicalProperties {
         };
     }
 
-    let mut bond_orders: HashMap<usize, i32> = HashMap::new();
+    let mut bond_orders: HashMap<usize, f64> = HashMap::new();
     for b in &mol.bonds {
-        let order = b.bond_type.order() as i32;
-        *bond_orders.entry(b.source).or_insert(0) += order;
-        *bond_orders.entry(b.target).or_insert(0) += order;
+        let order = match b.bond_type {
+            crate::model::BondType::Single
+            | crate::model::BondType::Wedge
+            | crate::model::BondType::HollowWedge
+            | crate::model::BondType::Hash
+            | crate::model::BondType::HashParallel
+            | crate::model::BondType::HashedLine
+            | crate::model::BondType::Bold
+            | crate::model::BondType::Wavy
+            | crate::model::BondType::Dative => 1.0,
+            crate::model::BondType::Double | crate::model::BondType::DoubleEither => 2.0,
+            crate::model::BondType::Triple => 3.0,
+            crate::model::BondType::Quadruple => 4.0,
+            crate::model::BondType::Aromatic => 1.5,
+        };
+        *bond_orders.entry(b.source).or_insert(0.0) += order;
+        *bond_orders.entry(b.target).or_insert(0.0) += order;
     }
 
     let mut element_counts: BTreeMap<String, usize> = BTreeMap::new();
@@ -122,38 +136,38 @@ pub fn calculate_chemical_properties(mol: &Molecule) -> ChemicalProperties {
             }
             *element_counts.entry(elem.to_string()).or_insert(0) += 1;
 
-            let order_sum = bond_orders.get(&atom.id).copied().unwrap_or(0);
-            let charge = atom.charge as i32;
+            let order_sum = bond_orders.get(&atom.id).copied().unwrap_or(0.0);
+            let charge = atom.charge as f64;
             let implicit_h = match elem {
                 "C" => {
-                    let capacity = if charge == 0 { 4 } else { 3 };
-                    (capacity - order_sum).max(0) as usize
+                    let capacity = if charge == 0.0 { 4.0 } else { 3.0 };
+                    (capacity - order_sum).max(0.0).round() as usize
                 }
                 "N" => {
-                    let capacity = if charge > 0 { 4 } else { 3 };
-                    (capacity - order_sum).max(0) as usize
+                    let capacity = if charge > 0.0 { 4.0 } else { 3.0 };
+                    (capacity - order_sum).max(0.0).round() as usize
                 }
                 "O" => {
-                    let capacity = if charge > 0 { 3 } else if charge < 0 { 1 } else { 2 };
-                    (capacity - order_sum).max(0) as usize
+                    let capacity = if charge > 0.0 { 3.0 } else if charge < 0.0 { 1.0 } else { 2.0 };
+                    (capacity - order_sum).max(0.0).round() as usize
                 }
                 "S" => {
-                    if order_sum <= 2 {
-                        (2 - order_sum).max(0) as usize
-                    } else if order_sum <= 4 {
-                        (4 - order_sum).max(0) as usize
+                    if order_sum <= 2.0 {
+                        (2.0 - order_sum).max(0.0).round() as usize
+                    } else if order_sum <= 4.0 {
+                        (4.0 - order_sum).max(0.0).round() as usize
                     } else {
-                        (6 - order_sum).max(0) as usize
+                        (6.0 - order_sum).max(0.0).round() as usize
                     }
                 }
                 "P" => {
-                    if order_sum <= 3 {
-                        (3 - order_sum).max(0) as usize
+                    if order_sum <= 3.0 {
+                        (3.0 - order_sum).max(0.0).round() as usize
                     } else {
-                        (5 - order_sum).max(0) as usize
+                        (5.0 - order_sum).max(0.0).round() as usize
                     }
                 }
-                "F" | "Cl" | "Br" | "I" => (1 - order_sum).max(0) as usize,
+                "F" | "Cl" | "Br" | "I" => (1.0 - order_sum).max(0.0).round() as usize,
                 _ => 0,
             };
 

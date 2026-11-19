@@ -43,6 +43,12 @@ pub fn molecule_to_smiles(mol: &Molecule) -> String {
     smiles_parts.join(".")
 }
 
+fn is_aromatic_atom(mol: &Molecule, atom_id: usize) -> bool {
+    mol.bonds
+        .iter()
+        .any(|b| b.contains_atom(atom_id) && b.bond_type == BondType::Aromatic)
+}
+
 #[allow(clippy::too_many_arguments, clippy::only_used_in_recursion)]
 fn dfs_write_smiles(
     mol: &Molecule,
@@ -62,8 +68,22 @@ fn dfs_write_smiles(
         None => return,
     };
 
-    // Output atom symbol (organic subset or bracketed)
-    let sym = atom.custom_label.as_deref().unwrap_or(&atom.element);
+    // Output atom symbol (organic subset or bracketed; lowercase for aromatic atoms)
+    let raw_sym = atom.custom_label.as_deref().unwrap_or(&atom.element);
+    let is_arom = is_aromatic_atom(mol, current_atom_id);
+    let sym = if is_arom {
+        match raw_sym {
+            "C" => "c",
+            "N" => "n",
+            "O" => "o",
+            "S" => "s",
+            "P" => "p",
+            other => other,
+        }
+    } else {
+        raw_sym
+    };
+
     if atom.charge != 0 {
         let chg_str = if atom.charge > 0 {
             format!("+{}", atom.charge)
@@ -173,7 +193,7 @@ fn bond_symbol(bt: BondType) -> &'static str {
         | BondType::HollowWedge => "",
         BondType::Double | BondType::DoubleEither => "=",
         BondType::Triple | BondType::Quadruple => "#",
-        BondType::Aromatic => ":",
+        BondType::Aromatic => "",
     }
 }
 
@@ -190,6 +210,7 @@ pub fn smiles_to_molecule(smiles: &str, start_pos: [f32; 2]) -> Result<Molecule,
     let mut current_atom_id: Option<usize> = None;
     let mut branch_stack: Vec<(usize, [f32; 2], f32)> = Vec::new(); // (atom_id, pos, angle)
     let mut ring_map: HashMap<usize, (usize, BondType)> = HashMap::new(); // ring_digit -> (atom_id, bond_type)
+    let mut aromatic_atoms: HashSet<usize> = HashSet::new();
 
     let mut current_pos = start_pos;
     let mut current_angle: f32 = 0.0;
@@ -248,8 +269,12 @@ pub fn smiles_to_molecule(smiles: &str, start_pos: [f32; 2]) -> Result<Molecule,
                     if let Some((first_atom_id, prev_bond_type)) = ring_map.remove(&ring_num) {
                         let final_bt = if pending_bond_type != BondType::Single {
                             pending_bond_type
-                        } else {
+                        } else if prev_bond_type != BondType::Single {
                             prev_bond_type
+                        } else if aromatic_atoms.contains(&first_atom_id) && aromatic_atoms.contains(&curr_id) {
+                            BondType::Aromatic
+                        } else {
+                            BondType::Single
                         };
                         mol.add_bond(first_atom_id, curr_id, final_bt);
                         pending_bond_type = BondType::Single;
@@ -303,7 +328,7 @@ pub fn smiles_to_molecule(smiles: &str, start_pos: [f32; 2]) -> Result<Molecule,
             }
             _ => {
                 // Organic subset or 2-letter element (Cl, Br)
-                let (elem, next_idx) = parse_organic_symbol(&chars, idx)?;
+                let (elem, is_aromatic, next_idx) = parse_organic_symbol(&chars, idx)?;
                 idx = next_idx;
 
                 let next_pos = if current_atom_id.is_some() {
@@ -316,8 +341,19 @@ pub fn smiles_to_molecule(smiles: &str, start_pos: [f32; 2]) -> Result<Molecule,
                 };
 
                 let new_atom_id = mol.add_atom(elem, next_pos);
+                if is_aromatic {
+                    aromatic_atoms.insert(new_atom_id);
+                }
+
                 if let Some(prev_id) = current_atom_id {
-                    mol.add_bond(prev_id, new_atom_id, pending_bond_type);
+                    let bt = if pending_bond_type != BondType::Single {
+                        pending_bond_type
+                    } else if aromatic_atoms.contains(&prev_id) && is_aromatic {
+                        BondType::Aromatic
+                    } else {
+                        BondType::Single
+                    };
+                    mol.add_bond(prev_id, new_atom_id, bt);
                     pending_bond_type = BondType::Single;
                 }
 
@@ -337,19 +373,20 @@ pub fn smiles_to_molecule(smiles: &str, start_pos: [f32; 2]) -> Result<Molecule,
     Ok(mol)
 }
 
-fn parse_organic_symbol(chars: &[char], idx: usize) -> Result<(Element, usize), String> {
+fn parse_organic_symbol(chars: &[char], idx: usize) -> Result<(Element, bool, usize), String> {
     if idx + 1 < chars.len() {
         let two_char = format!("{}{}", chars[idx], chars[idx + 1]);
         if two_char == "Cl" {
-            return Ok((Element::Cl, idx + 2));
+            return Ok((Element::Cl, false, idx + 2));
         } else if two_char == "Br" {
-            return Ok((Element::Br, idx + 2));
+            return Ok((Element::Br, false, idx + 2));
         } else if two_char == "Si" {
-            return Ok((Element::Si, idx + 2));
+            return Ok((Element::Si, false, idx + 2));
         }
     }
 
     let ch = chars[idx];
+    let is_aromatic = ch.is_ascii_lowercase();
     let elem = match ch {
         'C' | 'c' => Element::C,
         'N' | 'n' => Element::N,
@@ -362,7 +399,7 @@ fn parse_organic_symbol(chars: &[char], idx: usize) -> Result<(Element, usize), 
         'H' => Element::H,
         _ => return Err(format!("Unknown atom symbol '{}' at character {}", ch, idx)),
     };
-    Ok((elem, idx + 1))
+    Ok((elem, is_aromatic, idx + 1))
 }
 
 fn parse_bracket_atom(content: &str) -> Result<(Element, i8), String> {
