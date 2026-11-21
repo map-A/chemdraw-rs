@@ -3,23 +3,27 @@
 //! 3-layer design shared by `tiny_skia` PNG export and `chemdraw-gpui` live canvas:
 //! 1. `scene`: Z-ordered vector/text/image intermediate representation (`RenderScene`)
 //! 2. `components`: 1:1 per-entity CDXML emitters (`bond`, `arrow`, `label_text`, `symbol`, `shape`, `curve`, `bracket`)
-//! 3. `backend`: Raster & document exporters (`skia`, `cdxml_export`, `mol_export`)
+//! 3. `rasterizer`: Pixmap & tiny-skia software rasterizer
 
-pub mod backend;
 pub mod components;
+pub mod depth;
+pub mod generic_graph;
+pub mod rasterizer;
 pub mod scene;
 
 pub use crate::cdxml::tags::tag_color::resolve_cdxml_color;
-pub use backend::cdxml_export::{
-    export_cdxml_to_pdf, export_cdxml_to_png, export_cdxml_to_svg, render_cdxml_document,
+pub use crate::export::{
+    cdxml as cdxml_export, mol as mol_export, pdf as pdf_export, svg as svg_export,
+    export_cdxml_to_pdf, export_cdxml_to_png, export_cdxml_to_svg, export_to_pdf,
+    export_to_pdf_native, export_to_png, export_to_png_native, export_to_svg,
+    export_to_svg_native, render_cdxml_document, render_to_rgba_image,
 };
-pub use backend::mol_export::{export_to_png, export_to_png_native, render_to_rgba_image};
-pub use backend::pdf_export::{export_to_pdf, export_to_pdf_native};
-pub use backend::svg_export::{export_to_svg, export_to_svg_native};
-pub use backend::skia::{rasterize_positioned_text_node, render_scene_to_pixmap};
+pub use rasterizer::{rasterize_positioned_text_node, render_scene_to_pixmap};
 pub use components::arrow_geom::{build_curved_arrow, build_straight_arrow};
 pub use components::bond::{compute_bond_render_primitives, compute_culled_bond_render_primitives};
 pub use components::bond_geom::clip_line_to_rect;
+pub use depth::{calculate_depth_faded_rgb, compute_depth_range, DepthRange};
+pub use generic_graph::{emit_generic_graph, Generic2DEdge, Generic2DNode, GenericEdgeLineStyle};
 pub use scene::{
     build_render_scene, build_render_scene_with_molecule, PathSegment, PositionedText,
     RenderScene, SceneClip, SceneColor, SceneFill, SceneNode, SceneNodeKind, SceneSpan,

@@ -17,7 +17,6 @@ pub mod settings;
 pub mod tags;
 pub mod text_parser;
 pub mod tree;
-pub mod writer;
 pub mod xml_utils;
 
 #[cfg(test)]
@@ -28,8 +27,12 @@ pub use molfile::{
     import_molfile_v3000,
 };
 pub use parser::{parse_cdxml, parse_cdxml_document};
+pub use crate::selection::{
+    is_point_in_polygon, select_at_point, select_in_polygon, select_in_rect, translate_selection,
+    translate_selection_in_molecule, SelectionResult,
+};
 pub use settings::{
     CdxmlBioSettings, CdxmlDisplayFlags, CdxmlDocumentSettings, CdxmlReactionSettings,
 };
-pub use writer::{check_structure, to_cdxml, to_molfile};
+pub use crate::writer::{check_structure, to_cdxml, to_molfile};
 pub use xml_utils::{extract_attr, find_tag_start, parse_text_spans_from_xml};

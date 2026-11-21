@@ -28,6 +28,7 @@ pub fn parse_cdxml_document(xml_content: &str) -> Result<CdxmlDocument, BridgeEr
     if let Some(ft) = find_descendant(&tree, "fonttable") {
         parse_fonttable(ft, &mut font_table);
     }
+    doc.font_table = font_table.clone();
 
     // 2. Extract document-level style attributes from <CDXML ...>
     if let Some(cdxml_node) = find_descendant(&tree, "CDXML") {

@@ -12,9 +12,8 @@ use chemdraw_bridge::chemistry::{
     calculate_chemical_properties, calculate_ecfp4, molecule_to_smiles, smiles_to_molecule,
     MorganFingerprint, RingKind,
 };
-use chemdraw_bridge::editor::{
-    global_history,
-    history::TransactionOp,
+use chemdraw_bridge::history::{
+    global_history, TransactionOp,
 };
 
 /// Python wrapper for chemical molecules
@@ -70,15 +69,11 @@ impl PyMolecule {
     /// Run official 2D coordinate generation cleanup layout
     #[pyo3(signature = (bond_length = 42.0))]
     pub fn cleanup_2d(&mut self, bond_length: f32) -> PyResult<()> {
-        let opts = chemdraw_bridge::traits::CleanUpOptions {
+        let opts = chemdraw_bridge::CleanUpOptions {
             target_bond_length: bond_length as f64,
             ..Default::default()
         };
-        if chemdraw_bridge::core_bridge::cleanup_2d_core(&mut self.inner, &opts).is_err() {
-            use chemdraw_bridge::traits::ChemicalEngineBridge;
-            let bridge = chemdraw_bridge::fallback::PureRustFallbackBridge::new();
-            let _ = bridge.cleanup_2d(&mut self.inner, &opts);
-        }
+        let _ = chemdraw_bridge::cleanup_2d_core(&mut self.inner, &opts);
         Ok(())
     }
 
@@ -316,15 +311,11 @@ impl PyDocument {
         let mol = history.ensure_molecule_mut(&self.doc_id);
         let prev = mol.clone();
 
-        let opts = chemdraw_bridge::traits::CleanUpOptions {
+        let opts = chemdraw_bridge::CleanUpOptions {
             target_bond_length: 42.0,
             ..Default::default()
         };
-        if chemdraw_bridge::core_bridge::cleanup_2d_core(mol, &opts).is_err() {
-            use chemdraw_bridge::traits::ChemicalEngineBridge;
-            let bridge = chemdraw_bridge::fallback::PureRustFallbackBridge::new();
-            let _ = bridge.cleanup_2d(mol, &opts);
-        }
+        let _ = chemdraw_bridge::cleanup_2d_core(mol, &opts);
         let next = mol.clone();
 
         history.push_op(

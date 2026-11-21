@@ -636,4 +636,138 @@ mod tests {
             crate::render::export_cdxml_to_png(&no_sdk, 72, false).expect("non-transparent PNG");
         assert!(png.starts_with(b"\x89PNG\r\n\x1a\n"));
     }
+
+    #[test]
+    fn test_compare_cdxml_vs_molecule_to_cdxml() {
+        let benzyl_str = std::fs::read_to_string("../../tests/golden_nicknames/cdxml/Benzyl.cdxml")
+            .or_else(|_| std::fs::read_to_string("tests/golden_nicknames/cdxml/Benzyl.cdxml"))
+            .unwrap();
+        let doc_b1 = parse_cdxml_document(&benzyl_str).unwrap();
+        let b_bounds1 = crate::export::cdxml::compute_document_logical_bounds(&doc_b1);
+        let b_png1 = crate::render::export_cdxml_to_png(&doc_b1, 144, true).unwrap();
+        let bw1 = u32::from_be_bytes([b_png1[16], b_png1[17], b_png1[18], b_png1[19]]);
+        let bh1 = u32::from_be_bytes([b_png1[20], b_png1[21], b_png1[22], b_png1[23]]);
+
+        let b_mol = doc_b1.merged_molecule();
+        let b_xml2 = crate::molecule_to_cdxml(&b_mol);
+        let doc_b2 = parse_cdxml_document(&b_xml2).unwrap();
+        let b_bounds2 = crate::export::cdxml::compute_document_logical_bounds(&doc_b2);
+        let b_png2 = crate::render::export_cdxml_to_png(&doc_b2, 144, true).unwrap();
+        let bw2 = u32::from_be_bytes([b_png2[16], b_png2[17], b_png2[18], b_png2[19]]);
+        let bh2 = u32::from_be_bytes([b_png2[20], b_png2[21], b_png2[22], b_png2[23]]);
+
+        assert_eq!(b_bounds1, b_bounds2, "Benzyl logical bounds must match");
+        assert_eq!(bw1, bw2, "Benzyl rendered PNG width must match");
+        assert_eq!(bh1, bh2, "Benzyl rendered PNG height must match");
+    }
+
+    #[test]
+    fn test_alcohol_metabolism_in_place_translation_and_bounds_stability() {
+        let path = std::path::Path::new("assets/samples/Alcohol Metabolism.cdxml");
+        let alt_path = std::path::Path::new("../../assets/samples/Alcohol Metabolism.cdxml");
+        let content = std::fs::read_to_string(path)
+            .or_else(|_| std::fs::read_to_string(alt_path))
+            .expect("Alcohol Metabolism sample file must exist");
+
+        let doc = parse_cdxml_document(&content).expect("parse Alcohol Metabolism cdxml");
+        let orig_page = doc.page.clone();
+        let orig_colortable = doc.color_table.clone();
+        let orig_graphics_count = doc.graphics.len();
+        let orig_text_count = doc.text_boxes.len();
+        let orig_mol_count = doc.molecules.len();
+
+        assert!(orig_mol_count >= 1);
+        let first_mol = &doc.molecules[0];
+        assert!(first_mol.atoms.len() > 10, "Alcohol metabolism must have multiple atoms");
+
+        let target_atom = &first_mol.atoms[0];
+        let target_id = target_atom.id;
+        let orig_target_pos = target_atom.pos;
+
+        // Collect positions of all other atoms
+        let other_atoms_snapshot: Vec<(usize, [f32; 2])> = first_mol
+            .atoms
+            .iter()
+            .filter(|a| a.id != target_id)
+            .map(|a| (a.id, a.pos))
+            .collect();
+
+        // 1. Session-level history registry integration
+        let mut registry = crate::history::DocumentHistoryRegistry::new();
+        let initial_state = registry.open_cdxml_document("alcohol_session", doc);
+        let initial_bounds = initial_state
+            .raster
+            .as_ref()
+            .expect("initial Skia raster must be generated")
+            .bounds;
+
+        // 2. Select atom at point
+        let sel = registry.select_at_point("alcohol_session", orig_target_pos[0], orig_target_pos[1], 5.0);
+        assert!(sel.atom_ids.contains(&target_id), "Target atom must be hit at point");
+
+        // 3. Translate the selected atom in-place by dx=20.0, dy=-15.0
+        let translated_state = registry
+            .translate_selection("alcohol_session", &[target_id], &[], &[], &[], 20.0, -15.0)
+            .expect("in-place translation must succeed");
+
+        let current_cdxml = registry
+            .get_cdxml_document("alcohol_session")
+            .expect("cdxml document must be retained in session");
+
+        // Invariant 1: ONLY target atom moved
+        let updated_mol = &current_cdxml.molecules[0];
+        let moved_atom = updated_mol.get_atom(target_id).expect("target atom must exist");
+        assert_eq!(
+            moved_atom.pos,
+            [orig_target_pos[0] + 20.0, orig_target_pos[1] - 15.0],
+            "Only the target atom coordinates must shift by (dx, dy)"
+        );
+
+        // Invariant 2: ALL other atoms retained 100% exact original coordinates
+        for (id, pos) in other_atoms_snapshot {
+            let a = updated_mol.get_atom(id).expect("atom must exist");
+            assert_eq!(a.pos, pos, "All other atoms must stay 100% unmoved");
+        }
+
+        // Invariant 3: Graphics, texts, page, color table, styles 100% preserved
+        assert_eq!(current_cdxml.graphics.len(), orig_graphics_count);
+        assert_eq!(current_cdxml.text_boxes.len(), orig_text_count);
+        assert_eq!(current_cdxml.page, orig_page, "Page bounds must not be mutated");
+        assert_eq!(current_cdxml.color_table, orig_colortable, "Color table must be preserved");
+
+        // Invariant 4: Raster bounds stability - document baseline coordinates do not jump
+        let new_raster = translated_state.raster.expect("raster must be re-rendered");
+        assert!(
+            (new_raster.bounds[0] - initial_bounds[0]).abs() <= 1.0,
+            "Document origin X must remain stable (initial: {}, new: {})",
+            initial_bounds[0],
+            new_raster.bounds[0]
+        );
+        assert!(
+            (new_raster.bounds[1] - initial_bounds[1]).abs() <= 1.0,
+            "Document origin Y must remain stable (initial: {}, new: {})",
+            initial_bounds[1],
+            new_raster.bounds[1]
+        );
+
+        // Invariant 5: Undo restores original position in-place
+        let _undone_state = registry
+            .undo_session("alcohol_session")
+            .expect("undo must succeed");
+        let restored_cdxml = registry.get_cdxml_document("alcohol_session").unwrap();
+        let restored_atom = restored_cdxml.molecules[0].get_atom(target_id).unwrap();
+        assert_eq!(restored_atom.pos, orig_target_pos, "Undo must restore original coordinate");
+
+        // Invariant 6: Redo re-applies translation in-place
+        let _redone_state = registry
+            .redo_session("alcohol_session")
+            .expect("redo must succeed");
+        let redone_cdxml = registry.get_cdxml_document("alcohol_session").unwrap();
+        let redone_atom = redone_cdxml.molecules[0].get_atom(target_id).unwrap();
+        assert_eq!(
+            redone_atom.pos,
+            [orig_target_pos[0] + 20.0, orig_target_pos[1] - 15.0],
+            "Redo must re-apply translated coordinate"
+        );
+    }
 }

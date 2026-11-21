@@ -7,7 +7,7 @@
 //! 4. Fragment Stamping (Phenyl, Tert-butyl, Isopropyl, Acetyl, Nitro, Hydroxyl, Carboxyl, Amino)
 //! 5. Silent operation with undo/redo snapshot commitment.
 
-use crate::editor::rings::{apply_ring_tool, RingTarget, RingToolKind};
+use crate::rings::{apply_ring_tool, RingTarget, RingToolKind};
 use crate::model::{Bond, BondType, Element, Molecule, TextAnnotation, TextRun};
 use serde::{Deserialize, Serialize};
 

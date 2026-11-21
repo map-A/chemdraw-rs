@@ -10,9 +10,32 @@ use crate::native_bridge::{
     chemdraw_shim_calc_properties, chemdraw_shim_cleanup_2d, ChemDrawNativeBridge, ChemShimAtom,
     ChemShimBond, ChemShimOptions, ChemShimProperties, NativeRenderFormat,
 };
-use crate::traits::CleanUpOptions;
 use crate::model::{BondType, Molecule};
 use std::collections::HashMap;
+
+/// CleanUp 2D options matching ChemDraw SDG & CoordGen parameters
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CleanUpOptions {
+    /// Preferred standard bond length in screen points (default: 14.4 pt = ACS 1996)
+    pub target_bond_length: f64,
+    /// Whether to only clean up currently selected sub-fragments
+    pub selection_only: bool,
+    /// Atom IDs to constrain/cleanup if selection_only is true
+    pub selected_atom_ids: Vec<usize>,
+    /// Avoid steric collisions with existing unselected molecules
+    pub avoid_clashes: bool,
+}
+
+impl Default for CleanUpOptions {
+    fn default() -> Self {
+        Self {
+            target_bond_length: 14.4,
+            selection_only: false,
+            selected_atom_ids: Vec::new(),
+            avoid_clashes: true,
+        }
+    }
+}
 
 /// 2D Structure Clean-Up using ChemDraw native CoordGen / SDG algorithm directly on `chemdraw_core::Molecule`.
 ///

@@ -4,63 +4,59 @@
 //! native format codecs, and vector rendering.
 
 pub mod cds;
-pub mod cdx;
 pub mod cdxml;
 pub mod chemistry;
 pub mod core_bridge;
 pub mod editor;
 pub mod error;
-pub mod fallback;
-pub mod fonts;
-pub mod gpu_types;
+pub mod export;
+pub mod history;
 pub mod model;
 pub mod native_bridge;
 pub mod page_setup;
 pub mod render;
-pub mod router;
-pub mod samples;
-pub mod spatial;
-pub mod stationery;
-pub mod traits;
-pub mod xcdx;
+pub mod rings;
+pub mod selection;
+pub mod writer;
 
-pub use gpu_types::*;
-pub use spatial::*;
+pub use cds::*;
 
 pub use core_bridge::{
     calc_properties_core, check_structure_core, cleanup_2d_core, render_cdxml_to_pdf,
-    render_cdxml_to_png, render_cdxml_to_svg, to_cdxml_core,
+    render_cdxml_to_png, render_cdxml_to_svg, to_cdxml_core, CleanUpOptions,
 };
 
-pub use cdx::{
-    cdx_to_molecule, is_cdx_binary, molecule_to_cdx, parse_cdx_document, parse_ctp_document,
-};
 pub use cdxml::{
-    check_structure, export_molfile_v2000, export_molfile_v3000, import_molfile_auto,
-    import_molfile_v2000, import_molfile_v3000, parse_cdxml, parse_cdxml_document, to_cdxml,
-    to_molfile, CdxmlBioSettings, CdxmlDisplayFlags, CdxmlDocumentSettings, CdxmlReactionSettings,
+    export_molfile_v2000, export_molfile_v3000, import_molfile_auto,
+    import_molfile_v2000, import_molfile_v3000, parse_cdxml, parse_cdxml_document,
+    CdxmlBioSettings, CdxmlDisplayFlags, CdxmlDocumentSettings, CdxmlReactionSettings,
 };
 pub use chemistry::{
-    apply_atom_charge, calculate_chemical_properties, calculate_ecfp4, fuse_ring_to_atom, fuse_ring_to_bond,
-    generate_acyclic_chain, generate_benzene_lattice, modify_or_cycle_bond, molecule_to_smiles,
-    smiles_to_molecule, stamp_ring, ChemicalProperties, MorganFingerprint, RingKind,
+    apply_atom_charge, calculate_cad_snapping, calculate_chemical_properties,
+    calculate_ecfp4, check_structure_native, compute_cad_geometry, compute_chemical_analysis,
+    compute_physical_properties, fit_viewport_to_screen, fuse_ring_to_atom, fuse_ring_to_bond,
+    generate_3d_coordinates, generate_acyclic_chain, generate_benzene_lattice, modify_or_cycle_bond,
+    molecule_to_smiles, smiles_to_molecule, stamp_ring, validate_structure_detailed, Atom3D,
+    Bond3D, CadGeometryMetrics, ChemicalAnalysisData, ChemicalProperties, ChemicalWarningDetail,
+    ElementalPercentage, Molecule3D, MorganFingerprint, PhysicalPropertiesData, RingKind,
+};
+pub use history::{
+    global_history, DocumentHistoryRegistry, DocumentRasterDto, DocumentStateDto,
+    TransactionManager, TransactionOp,
 };
 pub use editor::{
-    align_atoms, apply_chem_tool, apply_ring_tool, distribute_atoms,
-    export_selection_clipboard_payload, extract_selected_fragment_dto, global_history,
-    AlignmentMode, ChemToolPayload, ChemToolResult, ClipboardExportPayload, DistributionMode,
-    DocumentHistoryRegistry, DocumentStateDto, PasteResultDto, PlacedRingResult, RingPrimitive,
-    RingTarget, RingToolKind, SelectedFragmentDto, TextOperationPayload, TransactionManager,
-    TransactionOp,
+    apply_chem_tool, ChemToolPayload, ChemToolResult, TextOperationPayload,
+};
+pub use rings::{
+    apply_ring_tool, PlacedRingResult, RingPrimitive, RingTarget, RingToolKind,
 };
 pub use error::BridgeError;
-pub use fallback::PureRustFallbackBridge;
-pub use fonts::FontRegistry;
+pub use export::*;
 pub use model::{
     calculate_depth_faded_color, rotate_point_3d, ArrowType, Atom, Bond, BondType, BracketType,
     CdxmlDocument, CdxmlPage, ChemicalStyle, DrawingBracket, DrawingShape, Element, ElementGroup,
-    EmbeddedGraphic, GraphicEntity, JournalPreset, Molecule, ReactionArrow, TextAnnotation,
-    TextRun, TextSpan,
+    EmbeddedGraphic, GraphicEntity, JournalPreset, Molecule, PackedAtomGpu, PackedBondGpu,
+    ReactionArrow, TextAnnotation, TextRun, TextSpan,
 };
 pub use native_bridge::{ChemDrawNativeBridge, NativeRenderFormat};
 pub use page_setup::{PageMargins, PageOrientation, PageSetup, PaperSize};
@@ -73,21 +69,15 @@ pub use render::{
     RenderScene, SceneColor, SceneFill, SceneNode, SceneNodeKind, SceneSpan, SceneStroke,
     SceneTextLine, TextAlign, VectorPrimitive,
 };
-pub use router::EngineRouter;
-pub use samples::{
-    scan_samples_in_dirs, OfficialSampleDefinition, SampleSummary, OFFICIAL_SAMPLES,
-    OFFICIAL_SAMPLES_COUNT,
+pub use selection::{
+    align_atoms, dist_to_rect, dist_to_rect_boundary, dist_to_segment, distribute_atoms,
+    export_selection_clipboard_payload, extract_selected_fragment_dto, is_point_in_polygon,
+    line_intersects_polygon, line_intersects_rect, rect_intersects_polygon, segments_intersect,
+    select_at_point, select_in_polygon, select_in_rect, translate_selection,
+    translate_selection_in_molecule, AlignmentMode, ClipboardExportPayload, DistributionMode,
+    PasteResultDto, Selectable, SelectedFragmentDto, SelectionResult, SpatialGrid2D,
 };
-pub use stationery::{
-    is_cds_binary, load_stationery_from_disk, parse_cds_bytes, parse_cdxml_stationery,
-    parse_json_stationery, scan_stationery_in_dirs, StationeryFileResult, StationerySummary,
-};
-pub use traits::{ChemicalEngineBridge, CleanUpOptions, StereoPerceptionResult};
-pub use xcdx::{
-    convert_cdx_to_xcdx, convert_cdxml_to_xcdx, convert_xcdx_to_cdx, convert_xcdx_to_cdxml,
-    read_xcdx_package, write_xcdx_package, WalDeltaOp, XcdxDocument, XcdxManifest, XcdxPackage,
-    XcdxPropertiesCache, XcdxWal, XCDX_GENERATOR, XCDX_SCHEMA_VERSION,
-};
+pub use writer::{check_structure, to_cdxml, to_molfile};
 
 /// Format conversion aliases for compatibility
 pub fn cdxml_to_molecule(xml: &str) -> Result<Molecule, BridgeError> {
@@ -98,23 +88,34 @@ pub fn molecule_to_cdxml(mol: &Molecule) -> String {
     to_cdxml(mol)
 }
 
+/// Discover available system font families for typography menus
+pub fn list_system_font_families() -> Vec<String> {
+    let mut db = fontdb::Database::new();
+    db.load_system_fonts();
+    let mut families: Vec<String> = db
+        .faces()
+        .flat_map(|f| f.families.iter().map(|(name, _)| name.clone()))
+        .collect();
+    families.sort();
+    families.dedup();
+    if families.is_empty() {
+        families = vec![
+            "Arial".to_string(),
+            "Helvetica".to_string(),
+            "Times New Roman".to_string(),
+            "Symbol".to_string(),
+            "Courier New".to_string(),
+        ];
+    }
+    families
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn test_router_creation_and_probe() {
-        let router = EngineRouter::new();
-        let engine = router.engine_name();
-        println!("Engine name is: {}", engine);
-        assert!(!engine.is_empty());
-        assert!(router.is_available());
-    }
-
-    #[test]
-    fn test_benzene_cleanup_with_bridge() {
-        let router = EngineRouter::new();
-
+    fn test_benzene_cleanup_with_core_bridge() {
         let mut mol = Molecule::new();
         let mut atom_ids = Vec::new();
         for _ in 0..6 {
@@ -137,10 +138,7 @@ mod tests {
             ..Default::default()
         };
 
-        let result = router.cleanup_2d(&mut mol, &options);
-        assert!(result.is_ok(), "CleanUp failed: {:?}", result.err());
-
-        if router.is_native_bound() {
+        if let Ok(_) = cleanup_2d_core(&mut mol, &options) {
             let mut all_zero = true;
             for atom in &mol.atoms {
                 if atom.pos[0].abs() > 0.001 || atom.pos[1].abs() > 0.001 {

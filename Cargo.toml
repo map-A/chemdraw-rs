@@ -6,7 +6,6 @@ members = [
     "crates/chemdraw-plugin-api",
     "crates/chemdraw-python",
     "crates/chemdraw-storage",
-    "crates/chemdraw-structure",
     "chem-bridge/chemdraw-gpui",
     "ChemDraw-tauri",
     "ChemDraw-tauri/plugins/_template",
@@ -29,7 +28,6 @@ license = "MIT OR Apache-2.0"
 [workspace.dependencies]
 chemdraw-bridge = { path = "crates/chemdraw-bridge" }
 chemdraw-plugin = { path = "crates/chemdraw-plugin" }
-chemdraw-structure = { path = "crates/chemdraw-structure" }
 chemdraw-storage = { path = "crates/chemdraw-storage" }
 chemdraw-plugin-api = { path = "crates/chemdraw-plugin-api" }
 

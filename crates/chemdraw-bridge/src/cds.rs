@@ -10,7 +10,117 @@
 
 use crate::error::BridgeError;
 use crate::model::{CdxmlDocument, CdxmlPage, ChemicalStyle};
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StationerySummary {
+    pub id: String,
+    pub name: String,
+    pub category: String,
+    pub file_path: String,
+    pub is_builtin: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StationeryFileResult {
+    pub name: String,
+    pub style: ChemicalStyle,
+    pub page_setup: Option<crate::page_setup::PageSetup>,
+    pub document: Option<CdxmlDocument>,
+}
+
+pub fn is_cds_binary(bytes: &[u8]) -> bool {
+    bytes.len() >= 8 && &bytes[0..8] == CDX_MAGIC
+}
+
+pub fn scan_stationery_in_dirs(dirs: &[PathBuf]) -> Vec<StationerySummary> {
+    let mut summaries = Vec::new();
+    let mut seen_names = std::collections::HashSet::new();
+
+    // 1. First add the 21 official embedded presets
+    for &file in all_embedded_stationery_names() {
+        let stem = file.strip_suffix(".cds").unwrap_or(file);
+        seen_names.insert(stem.to_string());
+        summaries.push(StationerySummary {
+            id: format!("stationery_{}", stem.to_lowercase().replace([' ', '.', '(', ')'], "_")),
+            name: stem.to_string(),
+            category: "Official Presets".to_string(),
+            file_path: format!("embedded://{}", file),
+            is_builtin: true,
+        });
+    }
+
+    // 2. Scan disk directories for custom stationery
+    for dir in dirs {
+        if !dir.exists() {
+            continue;
+        }
+        if let Ok(entries) = std::fs::read_dir(dir) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                let ext = path.extension().and_then(|s| s.to_str()).unwrap_or("").to_lowercase();
+                if ext == "cds" || ext == "cdxml" {
+                    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
+                    if !seen_names.contains(&stem) {
+                        seen_names.insert(stem.clone());
+                        summaries.push(StationerySummary {
+                            id: format!("custom_{}", stem.to_lowercase().replace([' ', '.', '(', ')'], "_")),
+                            name: stem,
+                            category: "Custom".to_string(),
+                            file_path: path.to_string_lossy().to_string(),
+                            is_builtin: false,
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    summaries
+}
+
+pub fn load_stationery_from_disk(path: &Path) -> Result<StationeryFileResult, String> {
+    let path_str = path.to_string_lossy().to_string();
+    if let Some(embedded_name) = path_str.strip_prefix("embedded://") {
+        if let Some(bytes) = get_embedded_stationery_cds(embedded_name) {
+            let doc = parse_cds_document(bytes).map_err(|e| e.to_string())?;
+            return Ok(StationeryFileResult {
+                name: embedded_name.strip_suffix(".cds").unwrap_or(embedded_name).to_string(),
+                style: doc.style.clone(),
+                page_setup: Some(crate::page_setup::PageSetup::default()),
+                document: Some(doc),
+            });
+        }
+    }
+
+    let bytes = std::fs::read(path).map_err(|e| format!("Failed to read {}: {}", path.display(), e))?;
+    if is_cds_binary(&bytes) {
+        let doc = parse_cds_document(&bytes).map_err(|e| e.to_string())?;
+        let name = path.file_stem().and_then(|s| s.to_str()).unwrap_or("Stationery").to_string();
+        return Ok(StationeryFileResult {
+            name,
+            style: doc.style.clone(),
+            page_setup: Some(crate::page_setup::PageSetup::default()),
+            document: Some(doc),
+        });
+    }
+
+    if let Ok(xml) = std::str::from_utf8(&bytes) {
+        if let Ok(doc) = crate::cdxml::parse_cdxml_document(xml) {
+            let name = path.file_stem().and_then(|s| s.to_str()).unwrap_or("Stationery").to_string();
+            return Ok(StationeryFileResult {
+                name,
+                style: doc.style.clone(),
+                page_setup: Some(crate::page_setup::PageSetup::default()),
+                document: Some(doc),
+            });
+        }
+    }
+
+    Err(format!("Unsupported stationery format for {}", path.display()))
+}
 
 pub const CDX_MAGIC: &[u8; 8] = b"VjCD0100";
 
@@ -152,6 +262,7 @@ pub fn parse_cds_document(bytes: &[u8]) -> Result<CdxmlDocument, BridgeError> {
         graphic_zs: Vec::new(),
         text_boxes: Vec::new(),
         color_table: Vec::new(),
+        font_table: std::collections::HashMap::new(),
         settings: None,
         raw_xml: None,
     })

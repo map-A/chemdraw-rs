@@ -10,18 +10,29 @@
 //! 7. Bond type modification & cycling
 //! 8. Hexagonal lattice stress testing
 
+pub mod analysis;
+pub mod conformer_3d;
 pub mod fingerprint;
+pub mod geometry_metrics;
 pub mod properties;
 pub mod rings;
 pub mod smiles;
+pub mod validation;
 
+pub use analysis::{
+    compute_chemical_analysis, compute_physical_properties, ChemicalAnalysisData,
+    ElementalPercentage, PhysicalPropertiesData,
+};
+pub use conformer_3d::{generate_3d_coordinates, Atom3D, Bond3D, Molecule3D};
 pub use fingerprint::{calculate_ecfp4, MorganFingerprint};
+pub use geometry_metrics::*;
 pub use properties::{calculate_chemical_properties, ChemicalProperties};
 pub use rings::{
     apply_atom_charge, fuse_ring_to_atom, fuse_ring_to_bond, generate_acyclic_chain,
     modify_or_cycle_bond, stamp_ring, RingKind,
 };
 pub use smiles::{molecule_to_smiles, smiles_to_molecule};
+pub use validation::{check_structure_native, validate_structure_detailed, ChemicalWarningDetail};
 
 use crate::model::{BondType, Molecule};
 
