@@ -1,6 +1,6 @@
 export type RootMenuSlot = 'File' | 'Edit' | 'View' | 'Object' | 'Structure' | 'Analysis' | 'Help';
 
-export interface MenuSlotContribution {
+export interface MenuSlotItemDef {
   slot: RootMenuSlot;
   path?: string[];
   id: string;
@@ -12,5 +12,8 @@ export interface MenuSlotContribution {
   checked?: boolean;
   disabled?: boolean;
   icon?: string;
+}
+
+export interface MenuSlotContribution extends MenuSlotItemDef {
   action?: () => void | Promise<void>;
 }

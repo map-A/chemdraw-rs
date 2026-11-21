@@ -8,6 +8,7 @@ export interface DocumentStateDto {
   can_redo: boolean;
   undo_count: number;
   redo_count: number;
+  raster?: import('./workspace').CdxmlRenderOutput;
 }
 
 export interface ChemicalAnalysisData {
@@ -355,9 +356,37 @@ export async function docPasteText(
   });
 }
 
-export async function docOpen(docId: string, initialMol?: Molecule): Promise<DocumentStateDto | null> {
+export async function docOpen(
+  docId: string,
+  initialMol?: Molecule,
+  cdxmlContent?: string
+): Promise<DocumentStateDto | null> {
   if (!isTauri) return null;
-  return await invoke<DocumentStateDto>('doc_open', { docId, initialMol: initialMol || null });
+  return await invoke<DocumentStateDto>('doc_open', {
+    docId,
+    initialMol: initialMol || null,
+    cdxmlContent: cdxmlContent || null,
+  });
+}
+
+export async function docRenderRaster(
+  docId: string,
+  dpi = 144
+): Promise<import('./workspace').CdxmlRenderOutput | null> {
+  if (!isTauri) return null;
+  try {
+    const res = await invoke<import('./workspace').CdxmlRenderOutput>('doc_render_raster', {
+      docId,
+      dpi,
+    });
+    if (!res || !res.png_bytes || !Array.isArray(res.png_bytes) || res.png_bytes.length === 0) {
+      return null;
+    }
+    return res;
+  } catch (err) {
+    console.warn('doc_render_raster failed:', err);
+    return null;
+  }
 }
 
 export async function docClose(docId: string): Promise<void> {
@@ -501,4 +530,69 @@ export async function docValidateStructure(docId: string): Promise<ChemicalWarni
 export async function docGenerate3D(docId: string): Promise<Molecule3D | null> {
   if (!isTauri) return null;
   return await invoke<Molecule3D>('doc_generate_3d', { docId });
+}
+
+export interface SelectionResultDto {
+  atom_ids: number[];
+  bond_ids: number[];
+  graphic_ids: number[];
+  text_ids: number[];
+}
+
+export async function docSelectAtPoint(
+  docId: string,
+  x: number,
+  y: number,
+  tolerance?: number
+): Promise<SelectionResultDto | null> {
+  if (!isTauri) return null;
+  return await invoke<SelectionResultDto>('doc_select_at_point', {
+    docId,
+    x,
+    y,
+    tolerance: tolerance ?? null,
+  });
+}
+
+export async function docSelectInRect(
+  docId: string,
+  rect: [number, number, number, number]
+): Promise<SelectionResultDto | null> {
+  if (!isTauri) return null;
+  return await invoke<SelectionResultDto>('doc_select_in_rect', {
+    docId,
+    rect,
+  });
+}
+
+export async function docSelectInPolygon(
+  docId: string,
+  polygon: [number, number][]
+): Promise<SelectionResultDto | null> {
+  if (!isTauri) return null;
+  return await invoke<SelectionResultDto>('doc_select_in_polygon', {
+    docId,
+    polygon,
+  });
+}
+
+export async function docTranslateSelection(
+  docId: string,
+  atomIds: number[],
+  bondIds: number[],
+  graphicIds: number[],
+  textIds: number[],
+  dx: number,
+  dy: number
+): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto>('doc_translate_selection', {
+    docId,
+    atomIds,
+    bondIds,
+    graphicIds,
+    textIds,
+    dx,
+    dy,
+  });
 }

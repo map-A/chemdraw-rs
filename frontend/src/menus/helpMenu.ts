@@ -1,43 +1,20 @@
-import type { MenuSlotContribution } from './types';
+import type { MenuSlotContribution, MenuSlotItemDef } from './types';
 import { documentStore } from '../store/documentStore';
+import helpMenuData from './data/helpMenu.json';
 
-export const HELP_MENU_SLOT_ITEMS: MenuSlotContribution[] = [
-  {
-    slot: 'Help',
-    id: 'help.documentation',
-    commandId: 'help.documentation',
-    label: 'menu.help.documentation',
-    order: 10,
-    action: () => {
-      documentStore.setHelpOpen(true, 'docs', 'getting-started');
-    },
+const HELP_ACTIONS: Record<string, () => void | Promise<void>> = {
+  'help.documentation': () => {
+    documentStore.setHelpOpen(true, 'docs', 'getting-started');
   },
-  {
-    slot: 'Help',
-    id: 'help.shortcuts',
-    commandId: 'help.shortcuts',
-    label: 'menu.help.shortcuts',
-    shortcut: 'CmdOrCtrl+/',
-    order: 20,
-    action: () => {
-      documentStore.setHelpOpen(true, 'shortcuts');
-    },
+  'help.shortcuts': () => {
+    documentStore.setHelpOpen(true, 'shortcuts');
   },
-  {
-    slot: 'Help',
-    id: 'help_sep_1',
-    label: '',
-    type: 'separator',
-    order: 30,
+  'help.about': () => {
+    documentStore.setAboutOpen(true);
   },
-  {
-    slot: 'Help',
-    id: 'help.about',
-    commandId: 'help.about',
-    label: 'menu.help.about',
-    order: 40,
-    action: () => {
-      documentStore.setAboutOpen(true);
-    },
-  },
-];
+};
+
+export const HELP_MENU_SLOT_ITEMS: MenuSlotContribution[] = (helpMenuData as MenuSlotItemDef[]).map((item) => ({
+  ...item,
+  action: item.commandId ? HELP_ACTIONS[item.commandId] : (item.id ? HELP_ACTIONS[item.id] : undefined),
+}));

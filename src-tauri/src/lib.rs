@@ -78,11 +78,7 @@ fn compute_chemical_embedding(mol: &Molecule) -> Vec<f32> {
 #[tauri::command]
 fn export_binary_format(mol: Molecule, format: String) -> Result<Vec<u8>, String> {
     match format.to_lowercase().as_str() {
-        "cdx" => Ok(chemdraw_rs::features::molecule_to_cdx(&mol)),
-        "xcdx" => {
-            let pkg = chemdraw_rs::features::XcdxPackage::from_molecule(mol);
-            chemdraw_rs::features::write_xcdx_package(&pkg)
-        }
+        "cdx" | "xcdx" => Err(format!("格式 {} 已弃用，请使用 CDXML 或 Molfile 导出", format)),
         "png" => {
             let style = chemdraw_rs::chem::ChemicalStyle::default();
             chemdraw_rs::features::export_to_png(&mol, &style, 300, true).map_err(|e| e.to_string())
@@ -97,30 +93,21 @@ fn export_binary_format(mol: Molecule, format: String) -> Result<Vec<u8>, String
 }
 
 #[tauri::command]
-fn import_binary_format(bytes: Vec<u8>, format: String) -> Result<Molecule, String> {
+fn import_binary_format(_bytes: Vec<u8>, format: String) -> Result<Molecule, String> {
     match format.to_lowercase().as_str() {
-        "cdx" => chemdraw_rs::features::cdx_to_molecule(&bytes),
-        "xcdx" => {
-            let pkg = chemdraw_rs::features::read_xcdx_package(&bytes)?;
-            Ok(pkg.molecule)
-        }
+        "cdx" | "xcdx" => Err(format!("格式 {} 已弃用，请使用 CDXML 或 Molfile 导入", format)),
         _ => Err(format!("不支持的二进制导入格式: {}", format)),
     }
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct CdxmlRenderOutput {
-    pub png_bytes: Vec<u8>,
-    pub bounds: [f32; 4],
-    pub page_bounds: [f32; 4],
-}
+pub type CdxmlRenderOutput = chemdraw_bridge::history::DocumentRasterDto;
 
 #[tauri::command]
 fn render_cdxml_native_image(xml: String, dpi: Option<u32>) -> Result<CdxmlRenderOutput, String> {
     let mut doc = chemdraw_bridge::cdxml::parser::parse_cdxml_document(&xml)
         .map_err(|e| format!("解析 CDXML 失败: {:?}", e))?;
-    doc.raw_xml = Some(xml);
-    let bounds = chemdraw_bridge::render::backend::cdxml_export::compute_document_logical_bounds(&doc);
+    doc.raw_xml = Some(xml.clone());
+    let bounds = chemdraw_bridge::export::cdxml::compute_document_logical_bounds(&doc);
     let page_bounds = doc.page.bounds;
     let dpi_val = dpi.unwrap_or(144);
     let png_bytes = chemdraw_bridge::render::export_cdxml_to_png(&doc, dpi_val, true)
@@ -151,7 +138,22 @@ fn render_cdxml_native_image(xml: String, dpi: Option<u32>) -> Result<CdxmlRende
         png_bytes,
         bounds: rendered_bounds,
         page_bounds,
+        cdxml: Some(xml),
     })
+}
+
+#[tauri::command]
+fn render_molecule_native_image(molecule: chemdraw_bridge::Molecule, dpi: Option<u32>) -> Result<CdxmlRenderOutput, String> {
+    if molecule.atoms.is_empty()
+        && molecule.shapes.is_empty()
+        && molecule.texts.is_empty()
+        && molecule.arrows.is_empty()
+        && molecule.brackets.is_empty()
+    {
+        return Err("Empty molecule".to_string());
+    }
+    let xml = chemdraw_bridge::molecule_to_cdxml(&molecule);
+    render_cdxml_native_image(xml, dpi)
 }
 
 #[tauri::command]
@@ -385,10 +387,25 @@ fn open_stationery_folder() -> Result<String, String> {
     Ok(folder_str)
 }
 
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SampleSummary {
+    pub id: String,
+    pub command_id: String,
+    pub name: String,
+    pub en_name: String,
+    pub file_name: String,
+    pub file_path: String,
+    pub category: String,
+    pub description: String,
+    pub atom_count: usize,
+    pub bond_count: usize,
+    pub file_size: u64,
+}
+
 #[tauri::command]
 fn scan_sample_files(
     custom_paths: Option<Vec<String>>,
-) -> Result<Vec<chemdraw_rs::formats::SampleSummary>, String> {
+) -> Result<Vec<SampleSummary>, String> {
     let mut scan_dirs = Vec::new();
 
     if let Some(paths) = custom_paths {
@@ -417,6 +434,10 @@ fn scan_sample_files(
     if local_samples.exists() {
         scan_dirs.push(local_samples);
     }
+    let assets_samples = std::path::PathBuf::from("assets/samples");
+    if assets_samples.exists() {
+        scan_dirs.push(assets_samples);
+    }
 
     // 3. Official ChemDraw installation directories on macOS
     #[cfg(target_os = "macos")]
@@ -438,7 +459,42 @@ fn scan_sample_files(
         }
     }
 
-    Ok(chemdraw_rs::formats::scan_samples_in_dirs(&scan_dirs))
+    let mut results = Vec::new();
+    let mut seen_paths = std::collections::HashSet::new();
+
+    for dir in &scan_dirs {
+        if let Ok(entries) = std::fs::read_dir(dir) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.extension().and_then(|e| e.to_str()) == Some("cdxml") {
+                    let file_path = path.to_string_lossy().to_string();
+                    if !seen_paths.insert(file_path.clone()) {
+                        continue;
+                    }
+                    let file_name = path.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string();
+                    let metadata = entry.metadata().ok();
+                    let file_size = metadata.map(|m| m.len()).unwrap_or(0);
+                    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
+                    let id = stem.to_lowercase().replace(' ', "_");
+                    results.push(SampleSummary {
+                        command_id: format!("sample.{}", id),
+                        id,
+                        name: stem.clone(),
+                        en_name: stem,
+                        file_name,
+                        file_path,
+                        category: "Samples".to_string(),
+                        description: String::new(),
+                        atom_count: 0,
+                        bond_count: 0,
+                        file_size,
+                    });
+                }
+            }
+        }
+    }
+
+    Ok(results)
 }
 
 #[tauri::command]
@@ -542,17 +598,8 @@ fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, String> {
                 std::fs::read_to_string(path).map_err(|e| format!("读取 Markdown 失败: {}", e))?;
             (Molecule::default(), "markdown".to_string(), None, false, Some(content))
         }
-        "cdx" => {
-            let bytes =
-                std::fs::read(path).map_err(|e| format!("读取 CDX 文件失败: {}", e))?;
-            let pkg = chemdraw_rs::features::XcdxPackage::from_cdx(&bytes)?;
-            (pkg.molecule, "xcdx".to_string(), Some("cdx".to_string()), true, None)
-        }
-        "xcdx" => {
-            let bytes =
-                std::fs::read(path).map_err(|e| format!("读取 XCDX 文件失败: {}", e))?;
-            let pkg = chemdraw_rs::features::read_xcdx_package(&bytes)?;
-            (pkg.molecule, "xcdx".to_string(), None, false, None)
+        "cdx" | "xcdx" => {
+            return Err("CDX 和 XCDX 格式已弃用，请使用 CDXML 或 Molfile 格式打开".to_string());
         }
         "mol" | "sdf" => {
             let content =
@@ -677,16 +724,8 @@ fn save_chemical_file(file_path: String, mol: Molecule, format: String) -> Resul
             std::fs::write(&path, mol_text.as_bytes()).map_err(|e| format!("写入 Molfile 失败: {}", e))?;
             mol_text.len()
         }
-        "cdx" => {
-            let bytes = chemdraw_rs::features::molecule_to_cdx(&mol);
-            std::fs::write(&path, &bytes).map_err(|e| format!("写入 CDX 失败: {}", e))?;
-            bytes.len()
-        }
-        "xcdx" => {
-            let pkg = chemdraw_rs::features::XcdxPackage::from_molecule(mol.clone());
-            let bytes = chemdraw_rs::features::write_xcdx_package(&pkg)?;
-            std::fs::write(&path, &bytes).map_err(|e| format!("写入 XCDX 失败: {}", e))?;
-            bytes.len()
+        "cdx" | "xcdx" => {
+            return Err("CDX 和 XCDX 格式已弃用，请使用 CDXML 或 Molfile 格式保存".to_string());
         }
         "svg" => {
             let style = chemdraw_rs::chem::ChemicalStyle::default();
@@ -855,27 +894,13 @@ fn compute_molecule_embedding(mol: Molecule) -> Vec<f32> {
 }
 
 #[tauri::command]
-fn convert_format_to_xcdx(bytes: Vec<u8>, from_format: String) -> Result<Vec<u8>, String> {
-    match from_format.to_lowercase().as_str() {
-        "cdxml" => {
-            let xml = String::from_utf8(bytes).map_err(|e| format!("UTF-8 解析失败: {}", e))?;
-            chemdraw_rs::features::convert_cdxml_to_xcdx(&xml)
-        }
-        "cdx" => chemdraw_rs::features::convert_cdx_to_xcdx(&bytes),
-        _ => Err(format!("不支持转换为 XCDX 的格式: {}", from_format)),
-    }
+fn convert_format_to_xcdx(_bytes: Vec<u8>, _from_format: String) -> Result<Vec<u8>, String> {
+    Err("XCDX 格式已弃用，请使用 CDXML 或 Molfile".to_string())
 }
 
 #[tauri::command]
-fn convert_xcdx_to_format(xcdx_bytes: Vec<u8>, to_format: String) -> Result<Vec<u8>, String> {
-    match to_format.to_lowercase().as_str() {
-        "cdxml" => {
-            let xml = chemdraw_rs::features::convert_xcdx_to_cdxml(&xcdx_bytes)?;
-            Ok(xml.into_bytes())
-        }
-        "cdx" => chemdraw_rs::features::convert_xcdx_to_cdx(&xcdx_bytes),
-        _ => Err(format!("不支持从 XCDX 导出的格式: {}", to_format)),
-    }
+fn convert_xcdx_to_format(_xcdx_bytes: Vec<u8>, _to_format: String) -> Result<Vec<u8>, String> {
+    Err("XCDX 格式已弃用，请使用 CDXML 或 Molfile".to_string())
 }
 
 #[tauri::command]
@@ -1063,16 +1088,37 @@ fn reload_wasm_plugins() -> Result<usize, String> {
 // ========================================================
 
 #[tauri::command]
-fn doc_open(doc_id: String, initial_mol: Option<chemdraw_bridge::Molecule>) -> Result<chemdraw_bridge::editor::history::DocumentStateDto, String> {
-    let mut history = chemdraw_bridge::editor::global_history()
+fn doc_open(
+    doc_id: String,
+    initial_mol: Option<chemdraw_bridge::Molecule>,
+    cdxml_content: Option<String>,
+) -> Result<chemdraw_bridge::history::DocumentStateDto, String> {
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
+    if let Some(ref xml) = cdxml_content {
+        if !xml.trim().is_empty() {
+            if let Ok(cdxml_doc) = chemdraw_bridge::cdxml::parser::parse_cdxml_document(xml) {
+                return Ok(history.open_cdxml_document(&doc_id, cdxml_doc));
+            }
+        }
+    }
     Ok(history.open_document(&doc_id, initial_mol))
 }
 
 #[tauri::command]
+fn doc_render_raster(doc_id: String, dpi: Option<u32>) -> Result<CdxmlRenderOutput, String> {
+    let history = chemdraw_bridge::history::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    history
+        .render_raster(&doc_id, dpi.unwrap_or(144))
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn doc_close(doc_id: String) -> Result<(), String> {
-    let mut history = chemdraw_bridge::editor::global_history()
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     history.close_document(&doc_id);
@@ -1080,16 +1126,16 @@ fn doc_close(doc_id: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn doc_get(doc_id: String) -> Result<Option<chemdraw_bridge::editor::history::DocumentStateDto>, String> {
-    let history = chemdraw_bridge::editor::global_history()
+fn doc_get(doc_id: String) -> Result<Option<chemdraw_bridge::history::DocumentStateDto>, String> {
+    let history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     Ok(history.get_document_state(&doc_id))
 }
 
 #[tauri::command]
-fn doc_apply_op(doc_id: String, op: chemdraw_bridge::editor::history::TransactionOp) -> Result<chemdraw_bridge::editor::history::DocumentStateDto, String> {
-    let mut history = chemdraw_bridge::editor::global_history()
+fn doc_apply_op(doc_id: String, op: chemdraw_bridge::history::TransactionOp) -> Result<chemdraw_bridge::history::DocumentStateDto, String> {
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     history
@@ -1098,32 +1144,85 @@ fn doc_apply_op(doc_id: String, op: chemdraw_bridge::editor::history::Transactio
 }
 
 #[tauri::command]
-fn doc_set_molecule(doc_id: String, next: chemdraw_bridge::Molecule, commit_history: bool) -> Result<chemdraw_bridge::editor::history::DocumentStateDto, String> {
-    let mut history = chemdraw_bridge::editor::global_history()
+fn doc_set_molecule(doc_id: String, next: chemdraw_bridge::Molecule, commit_history: bool) -> Result<chemdraw_bridge::history::DocumentStateDto, String> {
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     Ok(history.set_molecule(&doc_id, next, commit_history))
 }
 
 #[tauri::command]
-fn doc_undo_session(doc_id: String) -> Result<Option<chemdraw_bridge::editor::history::DocumentStateDto>, String> {
-    let mut history = chemdraw_bridge::editor::global_history()
+fn doc_undo_session(doc_id: String) -> Result<Option<chemdraw_bridge::history::DocumentStateDto>, String> {
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     Ok(history.undo_session(&doc_id))
 }
 
 #[tauri::command]
-fn doc_redo_session(doc_id: String) -> Result<Option<chemdraw_bridge::editor::history::DocumentStateDto>, String> {
-    let mut history = chemdraw_bridge::editor::global_history()
+fn doc_redo_session(doc_id: String) -> Result<Option<chemdraw_bridge::history::DocumentStateDto>, String> {
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     Ok(history.redo_session(&doc_id))
 }
 
 #[tauri::command]
-fn doc_clean_up(doc_id: String, target_bond_len: Option<f32>, iterations: Option<usize>) -> Result<chemdraw_bridge::editor::history::DocumentStateDto, String> {
-    let mut history = chemdraw_bridge::editor::global_history()
+fn doc_select_at_point(
+    doc_id: String,
+    x: f32,
+    y: f32,
+    tolerance: Option<f32>,
+) -> Result<chemdraw_bridge::cdxml::SelectionResult, String> {
+    let history = chemdraw_bridge::history::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    Ok(history.select_at_point(&doc_id, x, y, tolerance.unwrap_or(8.0)))
+}
+
+#[tauri::command]
+fn doc_select_in_rect(
+    doc_id: String,
+    rect: [f32; 4],
+) -> Result<chemdraw_bridge::cdxml::SelectionResult, String> {
+    let history = chemdraw_bridge::history::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    Ok(history.select_in_rect(&doc_id, rect))
+}
+
+#[tauri::command]
+fn doc_select_in_polygon(
+    doc_id: String,
+    polygon: Vec<[f32; 2]>,
+) -> Result<chemdraw_bridge::cdxml::SelectionResult, String> {
+    let history = chemdraw_bridge::history::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    Ok(history.select_in_polygon(&doc_id, &polygon))
+}
+
+#[tauri::command]
+fn doc_translate_selection(
+    doc_id: String,
+    atom_ids: Vec<usize>,
+    bond_ids: Vec<usize>,
+    graphic_ids: Vec<usize>,
+    text_ids: Vec<usize>,
+    dx: f32,
+    dy: f32,
+) -> Result<chemdraw_bridge::history::DocumentStateDto, String> {
+    let mut history = chemdraw_bridge::history::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    history
+        .translate_selection(&doc_id, &atom_ids, &bond_ids, &graphic_ids, &text_ids, dx, dy)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn doc_clean_up(doc_id: String, target_bond_len: Option<f32>, _iterations: Option<usize>) -> Result<chemdraw_bridge::history::DocumentStateDto, String> {
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
@@ -1131,10 +1230,13 @@ fn doc_clean_up(doc_id: String, target_bond_len: Option<f32>, iterations: Option
         .ok_or_else(|| format!("Document not found: {}", doc_id))?;
     let prev = mol.clone();
     let bond_len = target_bond_len.unwrap_or(40.0);
-    let iters = iterations.unwrap_or(80);
-    chemdraw_structure::clean_up_structure(mol, bond_len, iters);
+    let options = chemdraw_bridge::CleanUpOptions {
+        target_bond_length: bond_len as f64,
+        ..Default::default()
+    };
+    let _ = chemdraw_bridge::cleanup_2d_core(mol, &options);
     let next = mol.clone();
-    history.push_op(&doc_id, chemdraw_bridge::editor::history::TransactionOp::SetFullMolecule {
+    history.push_op(&doc_id, chemdraw_bridge::history::TransactionOp::SetFullMolecule {
         prev: Box::new(prev),
         next: Box::new(next),
     });
@@ -1144,17 +1246,17 @@ fn doc_clean_up(doc_id: String, target_bond_len: Option<f32>, iterations: Option
 }
 
 #[tauri::command]
-fn doc_align_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Result<Option<chemdraw_bridge::editor::history::DocumentStateDto>, String> {
+fn doc_align_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Result<Option<chemdraw_bridge::history::DocumentStateDto>, String> {
     let align_mode = match mode.to_lowercase().as_str() {
-        "left" => chemdraw_structure::AlignmentMode::Left,
-        "right" => chemdraw_structure::AlignmentMode::Right,
-        "top" => chemdraw_structure::AlignmentMode::Top,
-        "bottom" => chemdraw_structure::AlignmentMode::Bottom,
-        "center_x" => chemdraw_structure::AlignmentMode::CenterX,
-        "center_y" => chemdraw_structure::AlignmentMode::CenterY,
+        "left" => chemdraw_bridge::selection::AlignmentMode::Left,
+        "right" => chemdraw_bridge::selection::AlignmentMode::Right,
+        "top" => chemdraw_bridge::selection::AlignmentMode::Top,
+        "bottom" => chemdraw_bridge::selection::AlignmentMode::Bottom,
+        "center_x" => chemdraw_bridge::selection::AlignmentMode::CenterX,
+        "center_y" => chemdraw_bridge::selection::AlignmentMode::CenterY,
         _ => return Err(format!("Unknown alignment mode: {}", mode)),
     };
-    let mut history = chemdraw_bridge::editor::global_history()
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = match history.get_molecule_mut(&doc_id) {
@@ -1162,9 +1264,9 @@ fn doc_align_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Res
         None => return Ok(None),
     };
     let prev = mol.clone();
-    chemdraw_structure::align_atoms(&mut mol.atoms, &atom_ids, align_mode);
+    chemdraw_bridge::selection::align_atoms(&mut mol.atoms, &atom_ids, align_mode);
     let next = mol.clone();
-    history.push_op(&doc_id, chemdraw_bridge::editor::history::TransactionOp::SetFullMolecule {
+    history.push_op(&doc_id, chemdraw_bridge::history::TransactionOp::SetFullMolecule {
         prev: Box::new(prev),
         next: Box::new(next),
     });
@@ -1172,13 +1274,13 @@ fn doc_align_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Res
 }
 
 #[tauri::command]
-fn doc_distribute_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Result<Option<chemdraw_bridge::editor::history::DocumentStateDto>, String> {
+fn doc_distribute_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -> Result<Option<chemdraw_bridge::history::DocumentStateDto>, String> {
     let dist_mode = match mode.to_lowercase().as_str() {
-        "horizontal" | "h" => chemdraw_structure::DistributionMode::Horizontal,
-        "vertical" | "v" => chemdraw_structure::DistributionMode::Vertical,
+        "horizontal" | "h" => chemdraw_bridge::selection::DistributionMode::Horizontal,
+        "vertical" | "v" => chemdraw_bridge::selection::DistributionMode::Vertical,
         _ => return Err(format!("Unknown distribution mode: {}", mode)),
     };
-    let mut history = chemdraw_bridge::editor::global_history()
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = match history.get_molecule_mut(&doc_id) {
@@ -1186,9 +1288,9 @@ fn doc_distribute_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -
         None => return Ok(None),
     };
     let prev = mol.clone();
-    chemdraw_structure::distribute_atoms(&mut mol.atoms, &atom_ids, dist_mode);
+    chemdraw_bridge::selection::distribute_atoms(&mut mol.atoms, &atom_ids, dist_mode);
     let next = mol.clone();
-    history.push_op(&doc_id, chemdraw_bridge::editor::history::TransactionOp::SetFullMolecule {
+    history.push_op(&doc_id, chemdraw_bridge::history::TransactionOp::SetFullMolecule {
         prev: Box::new(prev),
         next: Box::new(next),
     });
@@ -1196,36 +1298,36 @@ fn doc_distribute_selected(doc_id: String, mode: String, atom_ids: Vec<usize>) -
 }
 
 #[tauri::command]
-fn doc_calculate_properties(doc_id: String) -> Result<chemdraw_structure::ChemicalAnalysisData, String> {
-    let history = chemdraw_bridge::editor::global_history()
+fn doc_calculate_properties(doc_id: String) -> Result<chemdraw_bridge::chemistry::ChemicalAnalysisData, String> {
+    let history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
         .get_molecule(&doc_id)
         .ok_or_else(|| format!("Document not found: {}", doc_id))?;
-    Ok(chemdraw_structure::compute_chemical_analysis(mol))
+    Ok(chemdraw_bridge::chemistry::compute_chemical_analysis(mol))
 }
 
 #[tauri::command]
-fn doc_calculate_physical_props(doc_id: String) -> Result<chemdraw_structure::PhysicalPropertiesData, String> {
-    let history = chemdraw_bridge::editor::global_history()
+fn doc_calculate_physical_props(doc_id: String) -> Result<chemdraw_bridge::chemistry::PhysicalPropertiesData, String> {
+    let history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
         .get_molecule(&doc_id)
         .ok_or_else(|| format!("Document not found: {}", doc_id))?;
-    Ok(chemdraw_structure::compute_physical_properties(mol))
+    Ok(chemdraw_bridge::chemistry::compute_physical_properties(mol))
 }
 
 #[tauri::command]
-fn doc_validate_structure(doc_id: String) -> Result<Vec<chemdraw_structure::ChemicalWarningDetail>, String> {
-    let history = chemdraw_bridge::editor::global_history()
+fn doc_validate_structure(doc_id: String) -> Result<Vec<chemdraw_bridge::chemistry::ChemicalWarningDetail>, String> {
+    let history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
         .get_molecule(&doc_id)
         .ok_or_else(|| format!("Document not found: {}", doc_id))?;
-    Ok(chemdraw_structure::validate_structure_detailed(mol))
+    Ok(chemdraw_bridge::chemistry::validate_structure_detailed(mol))
 }
 
 #[derive(serde::Serialize)]
@@ -1316,7 +1418,7 @@ fn doc_extract_selected_fragment(
     doc_id: String,
     atom_ids: Vec<usize>,
 ) -> Result<SelectedFragmentDto, String> {
-    let history = chemdraw_bridge::editor::global_history()
+    let history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
@@ -1350,7 +1452,7 @@ struct ClipboardExportPayload {
 
 #[derive(serde::Serialize)]
 struct PasteResultDto {
-    document_state: chemdraw_bridge::editor::history::DocumentStateDto,
+    document_state: chemdraw_bridge::history::DocumentStateDto,
     added_atom_ids: Vec<usize>,
     added_bond_ids: Vec<usize>,
 }
@@ -1361,7 +1463,7 @@ fn doc_export_selection_clipboard(
     atom_ids: Vec<usize>,
     bond_ids: Vec<usize>,
 ) -> Result<ClipboardExportPayload, String> {
-    let history = chemdraw_bridge::editor::global_history()
+    let history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
@@ -1428,7 +1530,7 @@ fn doc_cut_selected(
 
     let export_payload = doc_export_selection_clipboard(doc_id.clone(), atom_ids.clone(), bond_ids.clone())?;
 
-    let mut history = chemdraw_bridge::editor::global_history()
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
@@ -1437,17 +1539,17 @@ fn doc_cut_selected(
 
     let mut ops = Vec::new();
     for &aid in &atom_ids {
-        if let Some(op) = chemdraw_bridge::editor::history::TransactionOp::remove_atom_with_bonds(aid, mol) {
+        if let Some(op) = chemdraw_bridge::history::TransactionOp::remove_atom_with_bonds(aid, mol) {
             ops.push(op);
         }
     }
     for &bid in &bond_ids {
         if let Some(b) = mol.get_bond(bid) {
-            ops.push(chemdraw_bridge::editor::history::TransactionOp::RemoveBond(b.clone()));
+            ops.push(chemdraw_bridge::history::TransactionOp::RemoveBond(b.clone()));
         }
     }
 
-    let batch_op = chemdraw_bridge::editor::history::TransactionOp::Batch(ops);
+    let batch_op = chemdraw_bridge::history::TransactionOp::Batch(ops);
     batch_op.apply(mol);
     history.push_op(&doc_id, batch_op);
 
@@ -1480,10 +1582,12 @@ fn doc_paste_text(
         return Err("Parsed structure contains no atoms or elements".to_string());
     }
 
-    let mut history = chemdraw_bridge::editor::global_history()
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
-    let mol = history.ensure_molecule_mut(&doc_id);
+    let mol = history
+        .get_molecule_mut(&doc_id)
+        .ok_or_else(|| format!("Document session '{}' not found in history registry", doc_id))?;
 
     // Calculate source bounding box center
     let mut min_x = f32::INFINITY;
@@ -1515,16 +1619,16 @@ fn doc_paste_text(
     let mut ops = Vec::new();
     for &aid in &new_atom_ids {
         if let Some(atom) = mol.get_atom(aid) {
-            ops.push(chemdraw_bridge::editor::history::TransactionOp::AddAtom(atom.clone()));
+            ops.push(chemdraw_bridge::history::TransactionOp::AddAtom(atom.clone()));
         }
     }
     for &bid in &new_bond_ids {
         if let Some(bond) = mol.get_bond(bid) {
-            ops.push(chemdraw_bridge::editor::history::TransactionOp::AddBond(bond.clone()));
+            ops.push(chemdraw_bridge::history::TransactionOp::AddBond(bond.clone()));
         }
     }
 
-    let batch_op = chemdraw_bridge::editor::history::TransactionOp::Batch(ops);
+    let batch_op = chemdraw_bridge::history::TransactionOp::Batch(ops);
     history.push_op(&doc_id, batch_op);
 
     let state = history
@@ -1555,19 +1659,19 @@ fn molecule_to_smiles(mol: chemdraw_bridge::Molecule) -> Result<String, String> 
 }
 
 #[tauri::command]
-fn doc_generate_3d(doc_id: String) -> Result<chemdraw_structure::Molecule3D, String> {
-    let history = chemdraw_bridge::editor::global_history()
+fn doc_generate_3d(doc_id: String) -> Result<chemdraw_bridge::chemistry::Molecule3D, String> {
+    let history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     let mol = history
         .get_molecule(&doc_id)
         .ok_or_else(|| format!("Document not found: {}", doc_id))?;
-    chemdraw_structure::generate_3d_coordinates(mol)
+    chemdraw_bridge::chemistry::generate_3d_coordinates(mol)
 }
 
 #[derive(serde::Serialize)]
 struct ApplyRingResultDto {
-    document_state: chemdraw_bridge::editor::history::DocumentStateDto,
+    document_state: chemdraw_bridge::history::DocumentStateDto,
     new_atom_ids: Vec<usize>,
     new_bond_ids: Vec<usize>,
     modified_bond_ids: Vec<usize>,
@@ -1575,7 +1679,7 @@ struct ApplyRingResultDto {
 
 #[derive(serde::Serialize)]
 struct ApplyChemToolResultDto {
-    document_state: chemdraw_bridge::editor::history::DocumentStateDto,
+    document_state: chemdraw_bridge::history::DocumentStateDto,
     new_atom_ids: Vec<usize>,
     new_bond_ids: Vec<usize>,
     modified_atom_ids: Vec<usize>,
@@ -1593,10 +1697,17 @@ fn doc_apply_chem_tool(
     let next_mol;
     let tool_res;
     {
-        let mut history = chemdraw_bridge::editor::global_history()
+        let mut history = chemdraw_bridge::history::global_history()
             .lock()
             .map_err(|e| e.to_string())?;
-        let mol = history.ensure_molecule_mut(&doc_id);
+        let mol = history
+            .get_molecule_mut(&doc_id)
+            .ok_or_else(|| {
+                format!(
+                    "Document session '{}' not found in history registry. Document must be opened before applying chem tools.",
+                    doc_id
+                )
+            })?;
 
         prev_mol = mol.clone();
         let bond_length = 42.0f32; // ChemDraw canonical bond length (14.4 pt)
@@ -1604,12 +1715,12 @@ fn doc_apply_chem_tool(
         next_mol = mol.clone();
     }
 
-    let mut history = chemdraw_bridge::editor::global_history()
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     history.push_op(
         &doc_id,
-        chemdraw_bridge::editor::history::TransactionOp::SetFullMolecule {
+        chemdraw_bridge::history::TransactionOp::SetFullMolecule {
             prev: Box::new(prev_mol),
             next: Box::new(next_mol),
         },
@@ -1634,25 +1745,32 @@ fn doc_apply_chem_tool(
 fn doc_apply_ring_tool(
     doc_id: String,
     ring_type: String,
-    target: chemdraw_bridge::editor::rings::RingTarget,
+    target: chemdraw_bridge::rings::RingTarget,
     custom_rotation: Option<f32>,
     custom_scale: Option<f32>,
 ) -> Result<ApplyRingResultDto, String> {
-    let kind = chemdraw_bridge::editor::rings::RingToolKind::from_str_id(&ring_type)
+    let kind = chemdraw_bridge::rings::RingToolKind::from_str_id(&ring_type)
         .ok_or_else(|| format!("Unsupported ring type: {}", ring_type))?;
 
     let prev_mol;
     let next_mol;
     let ring_res;
     {
-        let mut history = chemdraw_bridge::editor::global_history()
+        let mut history = chemdraw_bridge::history::global_history()
             .lock()
             .map_err(|e| e.to_string())?;
-        let mol = history.ensure_molecule_mut(&doc_id);
+        let mol = history
+            .get_molecule_mut(&doc_id)
+            .ok_or_else(|| {
+                format!(
+                    "Document session '{}' not found in history registry. Document must be opened before applying ring tools.",
+                    doc_id
+                )
+            })?;
 
         prev_mol = mol.clone();
         let bond_length = 42.0f32; // ChemDraw canonical bond length (14.4 pt)
-        ring_res = chemdraw_bridge::editor::rings::apply_ring_tool(
+        ring_res = chemdraw_bridge::rings::apply_ring_tool(
             mol,
             kind,
             target,
@@ -1663,13 +1781,13 @@ fn doc_apply_ring_tool(
         next_mol = mol.clone();
     }
 
-    let mut history = chemdraw_bridge::editor::global_history()
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     // Commit snapshot to history registry for undo/redo
     history.push_op(
         &doc_id,
-        chemdraw_bridge::editor::history::TransactionOp::SetFullMolecule {
+        chemdraw_bridge::history::TransactionOp::SetFullMolecule {
             prev: Box::new(prev_mol),
             next: Box::new(next_mol),
         },
@@ -1691,7 +1809,7 @@ fn doc_apply_ring_tool(
 fn doc_commit_snapshot(doc_id: String, prev_json: String, next_json: String) -> Result<bool, String> {
     let prev: chemdraw_bridge::Molecule = serde_json::from_str(&prev_json).map_err(|e| e.to_string())?;
     let next: chemdraw_bridge::Molecule = serde_json::from_str(&next_json).map_err(|e| e.to_string())?;
-    let mut history = chemdraw_bridge::editor::global_history()
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     Ok(history.commit_snapshot(&doc_id, &prev, &next))
@@ -1700,7 +1818,7 @@ fn doc_commit_snapshot(doc_id: String, prev_json: String, next_json: String) -> 
 #[tauri::command]
 fn doc_undo(doc_id: String, current_json: String) -> Result<Option<String>, String> {
     let mut mol: chemdraw_bridge::Molecule = serde_json::from_str(&current_json).map_err(|e| e.to_string())?;
-    let mut history = chemdraw_bridge::editor::global_history()
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     if history.undo(&doc_id, &mut mol) {
@@ -1714,7 +1832,7 @@ fn doc_undo(doc_id: String, current_json: String) -> Result<Option<String>, Stri
 #[tauri::command]
 fn doc_redo(doc_id: String, current_json: String) -> Result<Option<String>, String> {
     let mut mol: chemdraw_bridge::Molecule = serde_json::from_str(&current_json).map_err(|e| e.to_string())?;
-    let mut history = chemdraw_bridge::editor::global_history()
+    let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     if history.redo(&doc_id, &mut mol) {
@@ -1727,7 +1845,7 @@ fn doc_redo(doc_id: String, current_json: String) -> Result<Option<String>, Stri
 
 #[tauri::command]
 fn doc_can_undo_redo(doc_id: String) -> Result<(bool, bool), String> {
-    let history = chemdraw_bridge::editor::global_history()
+    let history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
     Ok((history.can_undo(&doc_id), history.can_redo(&doc_id)))
@@ -1738,10 +1856,10 @@ fn doc_can_undo_redo(doc_id: String) -> Result<(bool, bool), String> {
 pub struct FrontendMenuItemNode {
     pub id: String,
     pub label: String,
-    #[serde(rename = "commandId", default)]
+    #[serde(alias = "commandId", alias = "command_id", default)]
     pub command_id: Option<String>,
     pub shortcut: Option<String>,
-    pub order: Option<i32>,
+    pub order: Option<f64>,
     #[serde(rename = "type", default)]
     pub item_type: Option<String>,
     pub checked: Option<bool>,
@@ -1749,9 +1867,146 @@ pub struct FrontendMenuItemNode {
     pub children: Option<Vec<FrontendMenuItemNode>>,
 }
 
+#[derive(Debug, Clone, serde::Deserialize)]
+struct RawJsonMenuItem {
+    pub slot: String,
+    #[serde(default)]
+    pub path: Option<Vec<String>>,
+    pub id: String,
+    #[serde(alias = "commandId", default)]
+    pub command_id: Option<String>,
+    pub label: String,
+    pub shortcut: Option<String>,
+    pub order: Option<f64>,
+    #[serde(rename = "type", default)]
+    pub item_type: Option<String>,
+}
+
+fn load_bundled_menu_nodes() -> Vec<FrontendMenuItemNode> {
+    const FILE_JSON: &str = include_str!("../../frontend/src/menus/data/fileMenu.json");
+    const EDIT_JSON: &str = include_str!("../../frontend/src/menus/data/editMenu.json");
+    const VIEW_JSON: &str = include_str!("../../frontend/src/menus/data/viewMenu.json");
+    const OBJECT_JSON: &str = include_str!("../../frontend/src/menus/data/objectMenu.json");
+    const STRUCT_JSON: &str = include_str!("../../frontend/src/menus/data/structureMenu.json");
+    const HELP_JSON: &str = include_str!("../../frontend/src/menus/data/helpMenu.json");
+
+    let mut raw_items: Vec<RawJsonMenuItem> = Vec::new();
+    for content in [FILE_JSON, EDIT_JSON, VIEW_JSON, OBJECT_JSON, STRUCT_JSON, HELP_JSON] {
+        if let Ok(items) = serde_json::from_str::<Vec<RawJsonMenuItem>>(content) {
+            raw_items.extend(items);
+        }
+    }
+
+    fn format_label(raw: &str) -> String {
+        if raw.starts_with("menu.") {
+            let part = raw.split('.').last().unwrap_or(raw);
+            let mut words = Vec::new();
+            for seg in part.split('_') {
+                if !seg.is_empty() {
+                    let mut chars = seg.chars();
+                    if let Some(ch) = chars.next() {
+                        let first = ch.to_uppercase().to_string();
+                        words.push(format!("{}{}", first, chars.as_str()));
+                    }
+                }
+            }
+            words.join(" ")
+        } else {
+            raw.to_string()
+        }
+    }
+
+    let slot_definitions = [
+        ("File", "文件 (File)", 10.0),
+        ("Edit", "编辑 (Edit)", 20.0),
+        ("View", "视图 (View)", 30.0),
+        ("Object", "对象 (Object)", 40.0),
+        ("Structure", "结构 (Structure)", 50.0),
+        ("Help", "帮助 (Help)", 70.0),
+    ];
+
+    let mut root_nodes: Vec<FrontendMenuItemNode> = Vec::new();
+
+    for (slot_id, slot_label, slot_order) in slot_definitions {
+        let slot_items: Vec<&RawJsonMenuItem> = raw_items
+            .iter()
+            .filter(|it| it.slot.eq_ignore_ascii_case(slot_id))
+            .collect();
+
+        let mut children: Vec<FrontendMenuItemNode> = Vec::new();
+        let mut submenus: std::collections::BTreeMap<String, Vec<FrontendMenuItemNode>> =
+            std::collections::BTreeMap::new();
+
+        for item in slot_items {
+            let node = FrontendMenuItemNode {
+                id: item.id.clone(),
+                label: format_label(&item.label),
+                command_id: item.command_id.clone().or_else(|| Some(item.id.clone())),
+                shortcut: item.shortcut.clone(),
+                order: item.order,
+                item_type: item.item_type.clone(),
+                checked: None,
+                disabled: None,
+                children: None,
+            };
+
+            if let Some(ref path) = item.path {
+                if let Some(first_sub) = path.first() {
+                    let sub_name = format_label(first_sub);
+                    submenus.entry(sub_name).or_default().push(node);
+                    continue;
+                }
+            }
+            children.push(node);
+        }
+
+        for (sub_name, mut sub_items) in submenus {
+            sub_items.sort_by(|a, b| {
+                a.order
+                    .unwrap_or(50.0)
+                    .partial_cmp(&b.order.unwrap_or(50.0))
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            });
+            children.push(FrontendMenuItemNode {
+                id: format!("{}.{}", slot_id, sub_name.to_lowercase().replace(' ', "_")),
+                label: sub_name,
+                command_id: None,
+                shortcut: None,
+                order: Some(30.0),
+                item_type: Some("normal".to_string()),
+                checked: None,
+                disabled: None,
+                children: Some(sub_items),
+            });
+        }
+
+        children.sort_by(|a, b| {
+            a.order
+                .unwrap_or(50.0)
+                .partial_cmp(&b.order.unwrap_or(50.0))
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
+
+        root_nodes.push(FrontendMenuItemNode {
+            id: slot_id.to_string(),
+            label: slot_label.to_string(),
+            command_id: None,
+            shortcut: None,
+            order: Some(slot_order),
+            item_type: Some("normal".to_string()),
+            checked: None,
+            disabled: None,
+            children: Some(children),
+        });
+    }
+
+    root_nodes
+}
+
 fn build_submenu_recursive<R: tauri::Runtime>(
     handle: &tauri::AppHandle<R>,
     node: &FrontendMenuItemNode,
+    used_ids: &mut std::collections::HashSet<String>,
 ) -> Result<tauri::menu::Submenu<R>, tauri::Error> {
     use tauri::menu::{CheckMenuItemBuilder, MenuItemBuilder, SubmenuBuilder};
     let mut builder = SubmenuBuilder::new(handle, &node.label);
@@ -1759,42 +2014,109 @@ fn build_submenu_recursive<R: tauri::Runtime>(
         for child in children {
             if child.item_type.as_deref() == Some("separator") || child.label.trim().is_empty() {
                 builder = builder.separator();
-            } else if let Some(sub_children) = &child.children {
+                continue;
+            }
+
+            if let Some(sub_children) = &child.children {
                 if !sub_children.is_empty() {
-                    let sub = build_submenu_recursive(handle, child)?;
-                    builder = builder.item(&sub);
+                    match build_submenu_recursive(handle, child, used_ids) {
+                        Ok(sub) => {
+                            builder = builder.item(&sub);
+                        }
+                        Err(err) => {
+                            log::warn!("跳过构建子菜单 [{}]: {}", child.label, err);
+                        }
+                    }
                     continue;
                 }
-                let mut b = MenuItemBuilder::with_id(&child.id, &child.label);
-                if let Some(sc) = &child.shortcut {
-                    b = b.accelerator(sc);
+            }
+
+            // Deduplicate ID across the menu hierarchy to prevent muda::Error::AlreadyExists
+            let raw_id = if child.id.is_empty() {
+                child
+                    .command_id
+                    .clone()
+                    .unwrap_or_else(|| format!("menu_item_{}", used_ids.len()))
+            } else {
+                child.id.clone()
+            };
+
+            let mut effective_id = raw_id.clone();
+            if used_ids.contains(&effective_id) {
+                let mut counter = 2;
+                while used_ids.contains(&format!("{}__{}", effective_id, counter)) {
+                    counter += 1;
                 }
-                if child.disabled == Some(true) {
-                    b = b.enabled(false);
+                effective_id = format!("{}__{}", effective_id, counter);
+                log::warn!("菜单项 ID 重复，已自动去重: '{}' -> '{}'", raw_id, effective_id);
+            }
+            used_ids.insert(effective_id.clone());
+
+            let clean_shortcut = child.shortcut.as_ref().and_then(|sc| {
+                let s = sc.trim();
+                if !s.is_empty() && !s.ends_with('+') {
+                    Some(s.to_string())
+                } else {
+                    None
                 }
-                let item = b.build(handle)?;
-                builder = builder.item(&item);
-            } else if child.item_type.as_deref() == Some("checkbox") {
-                let mut b = CheckMenuItemBuilder::with_id(&child.id, &child.label);
-                if let Some(sc) = &child.shortcut {
+            });
+
+            if child.item_type.as_deref() == Some("checkbox") {
+                let mut b = CheckMenuItemBuilder::with_id(&effective_id, &child.label);
+                if let Some(sc) = &clean_shortcut {
                     b = b.accelerator(sc);
                 }
                 b = b.checked(child.checked.unwrap_or(false));
                 if child.disabled == Some(true) {
                     b = b.enabled(false);
                 }
-                let item = b.build(handle)?;
-                builder = builder.item(&item);
+                match b.build(handle) {
+                    Ok(item) => {
+                        builder = builder.item(&item);
+                    }
+                    Err(err) => {
+                        log::warn!(
+                            "构建勾选菜单项 [{}] 失败: {}，尝试降级无快捷键构建",
+                            effective_id,
+                            err
+                        );
+                        let mut fallback = CheckMenuItemBuilder::with_id(&effective_id, &child.label);
+                        fallback = fallback.checked(child.checked.unwrap_or(false));
+                        if child.disabled == Some(true) {
+                            fallback = fallback.enabled(false);
+                        }
+                        if let Ok(item) = fallback.build(handle) {
+                            builder = builder.item(&item);
+                        }
+                    }
+                }
             } else {
-                let mut b = MenuItemBuilder::with_id(&child.id, &child.label);
-                if let Some(sc) = &child.shortcut {
+                let mut b = MenuItemBuilder::with_id(&effective_id, &child.label);
+                if let Some(sc) = &clean_shortcut {
                     b = b.accelerator(sc);
                 }
                 if child.disabled == Some(true) {
                     b = b.enabled(false);
                 }
-                let item = b.build(handle)?;
-                builder = builder.item(&item);
+                match b.build(handle) {
+                    Ok(item) => {
+                        builder = builder.item(&item);
+                    }
+                    Err(err) => {
+                        log::warn!(
+                            "构建普通菜单项 [{}] 失败: {}，尝试降级无快捷键构建",
+                            effective_id,
+                            err
+                        );
+                        let mut fallback = MenuItemBuilder::with_id(&effective_id, &child.label);
+                        if child.disabled == Some(true) {
+                            fallback = fallback.enabled(false);
+                        }
+                        if let Ok(item) = fallback.build(handle) {
+                            builder = builder.item(&item);
+                        }
+                    }
+                }
             }
         }
     }
@@ -1803,21 +2125,35 @@ fn build_submenu_recursive<R: tauri::Runtime>(
 
 #[tauri::command]
 fn get_system_fonts() -> Result<Vec<String>, String> {
-    let font_reg = chemdraw_bridge::FontRegistry::global().read().map_err(|e| e.to_string())?;
-    Ok(font_reg.list_font_families())
+    Ok(chemdraw_bridge::list_system_font_families())
 }
 
 #[tauri::command]
-fn sync_native_menu(app: tauri::AppHandle, menu_nodes: Vec<FrontendMenuItemNode>) -> Result<(), String> {
+fn sync_native_menu(
+    app: tauri::AppHandle,
+    menu_nodes: Vec<FrontendMenuItemNode>,
+) -> Result<(), String> {
     use tauri::menu::{MenuBuilder, MenuItemBuilder, SubmenuBuilder};
     let mut menu_builder = MenuBuilder::new(&app);
+    let mut used_ids = std::collections::HashSet::new();
 
     #[cfg(target_os = "macos")]
     {
+        used_ids.insert("about".to_string());
+        used_ids.insert("settings".to_string());
         if let Ok(app_sub) = SubmenuBuilder::new(&app, "ChemDraw-RS")
-            .item(&MenuItemBuilder::with_id("about", "关于 ChemDraw-RS (About)...").build(&app).map_err(|e| e.to_string())?)
+            .item(
+                &MenuItemBuilder::with_id("about", "关于 ChemDraw-RS (About)...")
+                    .build(&app)
+                    .map_err(|e| e.to_string())?,
+            )
             .separator()
-            .item(&MenuItemBuilder::with_id("settings", "首选项与设置 (Settings)...").accelerator("CmdOrCtrl+,").build(&app).map_err(|e| e.to_string())?)
+            .item(
+                &MenuItemBuilder::with_id("settings", "首选项与设置 (Settings)...")
+                    .accelerator("CmdOrCtrl+,")
+                    .build(&app)
+                    .map_err(|e| e.to_string())?,
+            )
             .separator()
             .services()
             .separator()
@@ -1833,13 +2169,19 @@ fn sync_native_menu(app: tauri::AppHandle, menu_nodes: Vec<FrontendMenuItemNode>
     }
 
     for slot_node in &menu_nodes {
-        if let Ok(sub) = build_submenu_recursive(&app, slot_node) {
-            menu_builder = menu_builder.item(&sub);
+        match build_submenu_recursive(&app, slot_node, &mut used_ids) {
+            Ok(sub) => {
+                menu_builder = menu_builder.item(&sub);
+            }
+            Err(e) => {
+                log::error!("构建原生顶级槽位 [{}] 失败: {}", slot_node.label, e);
+            }
         }
     }
 
-    let menu = menu_builder.build().map_err(|e| e.to_string())?;
-    app.set_menu(menu).map_err(|e| e.to_string())?;
+    let menu = menu_builder.build().map_err(|e| format!("构建原生主菜单树失败: {}", e))?;
+    app.set_menu(menu).map_err(|e| format!("应用原生菜单到窗口失败: {}", e))?;
+    log::info!("原生菜单树同步成功，顶级槽位数: {}", menu_nodes.len());
     Ok(())
 }
 
@@ -1876,57 +2218,42 @@ pub fn run() {
                 )?;
             }
 
-            // Menu Slot Architecture: Top-level slots (File, Edit, View, Object, Structure, Plugins, Help)
-            // Initialized cleanly with base slots; dynamic contributions are pushed reactively from frontend via sync_native_menu.
+            // Menu Slot Architecture: Load bundled full menu nodes at startup to guarantee complete native menu
             use tauri::menu::{MenuBuilder, MenuItemBuilder, SubmenuBuilder};
             let handle = app.handle();
+            let mut used_ids = std::collections::HashSet::new();
+            let mut menu_builder = MenuBuilder::new(handle);
 
             #[cfg(target_os = "macos")]
-            let app_sub = SubmenuBuilder::new(handle, "ChemDraw-RS")
-                .item(&MenuItemBuilder::with_id("about", "关于 ChemDraw-RS (About)...").build(handle)?)
-                .separator()
-                .item(&MenuItemBuilder::with_id("settings", "首选项与设置 (Settings)...").accelerator("CmdOrCtrl+,").build(handle)?)
-                .separator()
-                .services()
-                .separator()
-                .hide()
-                .hide_others()
-                .show_all()
-                .separator()
-                .quit()
-                .build()?;
+            {
+                used_ids.insert("about".to_string());
+                used_ids.insert("settings".to_string());
+                if let Ok(app_sub) = SubmenuBuilder::new(handle, "ChemDraw-RS")
+                    .item(&MenuItemBuilder::with_id("about", "关于 ChemDraw-RS (About)...").build(handle)?)
+                    .separator()
+                    .item(&MenuItemBuilder::with_id("settings", "首选项与设置 (Settings)...").accelerator("CmdOrCtrl+,").build(handle)?)
+                    .separator()
+                    .services()
+                    .separator()
+                    .hide()
+                    .hide_others()
+                    .show_all()
+                    .separator()
+                    .quit()
+                    .build()
+                {
+                    menu_builder = menu_builder.item(&app_sub);
+                }
+            }
 
-            let file_sub = SubmenuBuilder::new(handle, "文件 (File)")
-                .item(&MenuItemBuilder::with_id("file.new", "新建画卷 (New Document)").accelerator("CmdOrCtrl+N").build(handle)?)
-                .item(&MenuItemBuilder::with_id("file.open", "打开文件 (Open File)...").accelerator("CmdOrCtrl+O").build(handle)?)
-                .item(&MenuItemBuilder::with_id("file.save", "保存画卷 (Save)").accelerator("CmdOrCtrl+S").build(handle)?)
-                .build()?;
+            let initial_nodes = load_bundled_menu_nodes();
+            for root_node in &initial_nodes {
+                if let Ok(sub) = build_submenu_recursive(handle, root_node, &mut used_ids) {
+                    menu_builder = menu_builder.item(&sub);
+                }
+            }
 
-            let edit_sub = SubmenuBuilder::new(handle, "编辑 (Edit)")
-                .item(&MenuItemBuilder::with_id("edit.undo", "撤销 (Undo)").accelerator("CmdOrCtrl+Z").build(handle)?)
-                .item(&MenuItemBuilder::with_id("edit.redo", "重做 (Redo)").accelerator("CmdOrCtrl+Shift+Z").build(handle)?)
-                .build()?;
-
-            let view_sub = SubmenuBuilder::new(handle, "视图 (View)").build()?;
-            let object_sub = SubmenuBuilder::new(handle, "对象 (Object)").build()?;
-            let struct_sub = SubmenuBuilder::new(handle, "结构 (Structure)").build()?;
-            let plugins_sub = SubmenuBuilder::new(handle, "插件 (Plugins)")
-                .item(&MenuItemBuilder::with_id("open_plugin_manager", "🧩 插件管理中心 (Plugin Manager)...").accelerator("CmdOrCtrl+Shift+X").build(handle)?)
-                .build()?;
-            let help_sub = SubmenuBuilder::new(handle, "帮助 (Help)")
-                .item(&MenuItemBuilder::with_id("open_help_center", "📖 知识与帮助中心 (Help Center)...").accelerator("CmdOrCtrl+/").build(handle)?)
-                .build()?;
-
-            #[cfg(target_os = "macos")]
-            let initial_menu = MenuBuilder::new(handle)
-                .items(&[&app_sub, &file_sub, &edit_sub, &view_sub, &object_sub, &struct_sub, &plugins_sub, &help_sub])
-                .build()?;
-
-            #[cfg(not(target_os = "macos"))]
-            let initial_menu = MenuBuilder::new(handle)
-                .items(&[&file_sub, &edit_sub, &view_sub, &object_sub, &struct_sub, &plugins_sub, &help_sub])
-                .build()?;
-
+            let initial_menu = menu_builder.build()?;
             app.set_menu(initial_menu)?;
 
             Ok(())
@@ -1975,6 +2302,7 @@ pub fn run() {
             export_binary_format,
             import_binary_format,
             render_cdxml_native_image,
+            render_molecule_native_image,
             render_cdxml_native_svg,
             parse_cdxml_structure,
             convert_format_to_xcdx,
@@ -1993,10 +2321,15 @@ pub fn run() {
             doc_open,
             doc_close,
             doc_get,
+            doc_render_raster,
             doc_apply_op,
             doc_set_molecule,
             doc_undo_session,
             doc_redo_session,
+            doc_select_at_point,
+            doc_select_in_rect,
+            doc_select_in_polygon,
+            doc_translate_selection,
             doc_clean_up,
             doc_align_selected,
             doc_distribute_selected,
@@ -2036,4 +2369,33 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod menu_tests {
+    use super::*;
+
+    #[test]
+    fn test_load_bundled_menu_nodes_success() {
+        let nodes = load_bundled_menu_nodes();
+        assert_eq!(nodes.len(), 6, "必须成功构建全部 6 个内置顶级槽位");
+
+        let slot_ids: Vec<&str> = nodes.iter().map(|n| n.id.as_str()).collect();
+        assert!(slot_ids.contains(&"File"));
+        assert!(slot_ids.contains(&"Edit"));
+        assert!(slot_ids.contains(&"View"));
+        assert!(slot_ids.contains(&"Object"));
+        assert!(slot_ids.contains(&"Structure"));
+        assert!(slot_ids.contains(&"Help"));
+
+        for node in &nodes {
+            let child_count = node.children.as_ref().map(|c| c.len()).unwrap_or(0);
+            assert!(
+                child_count > 0,
+                "槽位 {} 不能为空，当前子项数: {}",
+                node.id,
+                child_count
+            );
+        }
+    }
 }

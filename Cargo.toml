@@ -34,7 +34,6 @@ required-features = ["storage"]
 
 [dependencies]
 chemdraw-bridge = { path = "../crates/chemdraw-bridge" }
-chemdraw-structure = { path = "../crates/chemdraw-structure" }
 chemdraw-plugin-api = { path = "../crates/chemdraw-plugin-api" }
 chemdraw-storage = { path = "../crates/chemdraw-storage", optional = true }
 chemdraw-plugin-spectroscopy = { path = "plugins/spectroscopy", default-features = false }

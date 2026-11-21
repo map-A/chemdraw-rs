@@ -353,8 +353,10 @@ class WorkbenchLayoutManager {
 
   constructor() {
     this.loadState();
-    toolboxStore.registerLayoutPresetHandler((preset) => {
-      this.applyLayoutPreset(preset);
+    queueMicrotask(() => {
+      toolboxStore?.registerLayoutPresetHandler?.((preset) => {
+        this.applyLayoutPreset(preset);
+      });
     });
   }
 

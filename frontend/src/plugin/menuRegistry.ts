@@ -36,6 +36,14 @@ export const ROOT_MENU_SLOTS: { id: RootMenuSlot; label: string; order: number }
 
 class MenuRegistry {
   private customContributions: MenuContribution[] = [];
+  private wasmContributions: Array<{
+    menu_path: string[];
+    command_id: string;
+    label: string;
+    shortcut?: string;
+    order: number;
+    is_separator: boolean;
+  }> = [];
   private listeners = new Set<() => void>();
 
   constructor() {
@@ -44,6 +52,21 @@ class MenuRegistry {
     toolboxStore.subscribe(() => this.notify());
     documentStore.subscribe(() => this.notify());
     i18nManager.subscribe(() => this.notify());
+  }
+
+  public async loadWasmContributions(): Promise<void> {
+    if (isTauri) {
+      try {
+        const { getWasmPluginMenus } = await import('../api/modules/wasm_plugins');
+        const menus = await getWasmPluginMenus();
+        if (menus && menus.length > 0) {
+          this.wasmContributions = menus;
+          this.notify();
+        }
+      } catch (err) {
+        console.warn('[MenuRegistry] Failed to load Wasm plugin menus:', err);
+      }
+    }
   }
 
   public subscribe(listener: () => void): () => void {
@@ -475,6 +498,11 @@ class MenuRegistry {
           continue;
         }
 
+        // Defensive check: avoid duplicate ID in branch
+        if (cmdId && branch.some((it) => it.id === cmdId)) {
+          continue;
+        }
+
         branch.push({
           id: cmdId || `menu_${Date.now()}_${Math.random()}`,
           commandId: cmdId,
@@ -487,11 +515,40 @@ class MenuRegistry {
       }
     }
 
+    // 4.1 Collect declarative contributions from Wasm sandbox microkernel plugins
+    for (const wm of this.wasmContributions) {
+      const path = wm.menu_path && wm.menu_path.length > 0 ? wm.menu_path : ['Plugins'];
+      const branch = getOrCreateBranch(path);
+      const cmdId = wm.command_id;
+      if (wm.is_separator) {
+        branch.push({
+          id: `wasm_sep_${Math.random()}`,
+          label: '',
+          type: 'separator',
+          order: wm.order ?? 50,
+        });
+      } else if (cmdId) {
+        if (!branch.some((it) => it.id === cmdId)) {
+          branch.push({
+            id: cmdId,
+            commandId: cmdId,
+            label: wm.label || cmdId,
+            shortcut: wm.shortcut,
+            order: wm.order ?? 50,
+            type: 'normal',
+          });
+        }
+      }
+    }
+
     // 5. Append ad-hoc runtime contributions
     for (const m of this.customContributions) {
       const path = m.menu_path || ['Plugins'];
       const branch = getOrCreateBranch(path);
       const cmdId = m.command_id || m.command || '';
+      if (cmdId && branch.some((it) => it.id === cmdId)) {
+        continue;
+      }
       branch.push({
         id: cmdId,
         commandId: cmdId,
@@ -503,12 +560,28 @@ class MenuRegistry {
       });
     }
 
-    // 6. Sort recursively by order
-    const sortNodes = (nodes: MenuItemNode[]) => {
+    // 6. Sort recursively by order and sanitize all nodes
+    const sortAndSanitizeNodes = (nodes: MenuItemNode[], seenIds: Set<string>) => {
       nodes.sort((a, b) => (a.order ?? 50) - (b.order ?? 50));
       for (const n of nodes) {
+        // Sanitize shortcut
+        if (n.shortcut) {
+          const sc = n.shortcut.trim();
+          n.shortcut = !sc.endsWith('+') ? sc : undefined;
+        }
+
+        // Deduplicate non-separator IDs across the entire native tree
+        if (n.type !== 'separator') {
+          if (seenIds.has(n.id)) {
+            let counter = 2;
+            while (seenIds.has(`${n.id}__${counter}`)) counter++;
+            n.id = `${n.id}__${counter}`;
+          }
+          seenIds.add(n.id);
+        }
+
         if (n.children && n.children.length > 0) {
-          sortNodes(n.children);
+          sortAndSanitizeNodes(n.children, seenIds);
         }
       }
     };
@@ -516,7 +589,8 @@ class MenuRegistry {
     delete rootNodes['Plugins'];
     delete (rootNodes as any)['n'];
     const result = Object.values(rootNodes);
-    sortNodes(result);
+    const globalSeenIds = new Set<string>();
+    sortAndSanitizeNodes(result, globalSeenIds);
     return result;
   }
 

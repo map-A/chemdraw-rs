@@ -475,6 +475,11 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
     setOpenFlyout(null);
 
     if (isDoubleClick) {
+      const curDoc = store.activeDoc;
+      // Safeguard: accidental double-clicks on toolbar buttons must not mutate or overwrite an existing document
+      if (!curDoc || curDoc.molecule.atoms.length > 0) {
+        return;
+      }
       const targetDocId = store.activeDocId;
       if (toolId.startsWith('ring_')) {
         await store.applyRingTool(toolId, { type: 'BlankSpace', id: [400, 300] }, 0, 1.0, targetDocId);
@@ -485,7 +490,6 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
           store.addAtom(elem, [400, 300], targetDocId);
         }
       } else if (toolId === 'text') {
-        const curDoc = store.activeDoc;
         const pan = curDoc?.pan || [0, 0];
         const zoom = curDoc?.zoom || 1.0;
         // Open near viewport center

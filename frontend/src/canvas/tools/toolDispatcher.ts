@@ -1,6 +1,6 @@
 import type { ReactionArrow, Molecule, Atom } from '../../types/chem';
 import type { ToolContext, DragArrowState, DragBracketState, DragPlacementState, MarqueeBox, LassoPolygon } from './toolTypes';
-import { rotatePoint3D } from '../renderers/depthPerspective';
+import { rotatePoint3D } from './math3d';
 import {
   handleRingToolClick,
   handlePrimitivePlacement,
@@ -15,6 +15,7 @@ import {
   handleSelectionDrag,
   finalizeMarqueeSelection,
   finalizeLassoSelection,
+  finalizePointSelection,
   getConnectedFragment,
 } from './selectHandler';
 import {
@@ -35,12 +36,14 @@ export interface CanvasInteractiveState {
   selectionShift: boolean;
   draggingSelection: boolean;
   selectionDragStart: [number, number];
+  selectionDragOrigin?: [number, number];
   dragArrow: DragArrowState | null;
   dragBracket: DragBracketState | null;
   dragPlacement: DragPlacementState | null;
   placementRotation: number;
   placementScale: number;
   selectionInitialMolecule: Molecule | null;
+  selectionMoved?: boolean;
   isRotating3D: boolean;
   rotate3DStart: [number, number];
   rotate3DInitialAtoms: Array<{ id: number; pos3d: [number, number, number] }> | null;
@@ -96,6 +99,8 @@ export async function dispatchMouseDown(
   const hitBond = ctx.findBondNear(wx, wy);
   const hitShape = ctx.findShapeNear(wx, wy);
   const hitText = ctx.findTextNear(wx, wy);
+  const hitArrow = ctx.findArrowNear ? ctx.findArrowNear(wx, wy) : null;
+  const hitBracket = ctx.findBracketNear ? ctx.findBracketNear(wx, wy) : null;
   const tool = store.activeTool;
 
   // 1. Text Annotation Tool
@@ -135,7 +140,15 @@ export async function dispatchMouseDown(
         if (e.shiftKey) {
           const combinedA = new Set([...store.selectedAtomIds, ...frag.atomIds]);
           const combinedB = new Set([...store.selectedBondIds, ...frag.bondIds]);
-          store.setSelection(Array.from(combinedA), Array.from(combinedB), [], [], [], [], targetDocId);
+          store.setSelection(
+            Array.from(combinedA),
+            Array.from(combinedB),
+            Array.from(store.selectedArrowIds),
+            Array.from(store.selectedBracketIds),
+            Array.from(store.selectedTextIds),
+            Array.from(store.selectedShapeIds),
+            targetDocId
+          );
         } else {
           store.setSelection(frag.atomIds, frag.bondIds, [], [], [], [], targetDocId);
         }
@@ -147,7 +160,15 @@ export async function dispatchMouseDown(
         if (e.shiftKey) {
           const combinedA = new Set([...store.selectedAtomIds, ...frag.atomIds]);
           const combinedB = new Set([...store.selectedBondIds, ...frag.bondIds]);
-          store.setSelection(Array.from(combinedA), Array.from(combinedB), [], [], [], [], targetDocId);
+          store.setSelection(
+            Array.from(combinedA),
+            Array.from(combinedB),
+            Array.from(store.selectedArrowIds),
+            Array.from(store.selectedBracketIds),
+            Array.from(store.selectedTextIds),
+            Array.from(store.selectedShapeIds),
+            targetDocId
+          );
         } else {
           store.setSelection(frag.atomIds, frag.bondIds, [], [], [], [], targetDocId);
         }
@@ -163,14 +184,24 @@ export async function dispatchMouseDown(
         } else {
           const nextA = new Set(store.selectedAtomIds);
           nextA.add(hitAtom.id);
-          store.setSelection(Array.from(nextA), Array.from(store.selectedBondIds), [], [], [], [], targetDocId);
+          store.setSelection(
+            Array.from(nextA),
+            Array.from(store.selectedBondIds),
+            Array.from(store.selectedArrowIds),
+            Array.from(store.selectedBracketIds),
+            Array.from(store.selectedTextIds),
+            Array.from(store.selectedShapeIds),
+            targetDocId
+          );
         }
       }
       actions.setState(prev => ({
         ...prev,
         draggingSelection: true,
         selectionDragStart: [wx, wy],
+        selectionDragOrigin: [wx, wy],
         selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
+        selectionMoved: false,
       }));
     } else if (hitBond) {
       if (!store.selectedBondIds.has(hitBond.id)) {
@@ -182,36 +213,128 @@ export async function dispatchMouseDown(
           nextA.add(hitBond.source);
           nextA.add(hitBond.target);
           nextB.add(hitBond.id);
-          store.setSelection(Array.from(nextA), Array.from(nextB), [], [], [], [], targetDocId);
+          store.setSelection(
+            Array.from(nextA),
+            Array.from(nextB),
+            Array.from(store.selectedArrowIds),
+            Array.from(store.selectedBracketIds),
+            Array.from(store.selectedTextIds),
+            Array.from(store.selectedShapeIds),
+            targetDocId
+          );
         }
       }
       actions.setState(prev => ({
         ...prev,
         draggingSelection: true,
         selectionDragStart: [wx, wy],
+        selectionDragOrigin: [wx, wy],
         selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
+        selectionMoved: false,
       }));
     } else if (hitShape) {
       if (!store.selectedShapeIds.has(hitShape.id)) {
-        if (!e.shiftKey) store.clearSelection();
-        store.setSelection([], [], [], [], [], [hitShape.id], targetDocId);
+        if (!e.shiftKey) {
+          store.setSelection([], [], [], [], [], [hitShape.id], targetDocId);
+        } else {
+          const nextS = new Set(store.selectedShapeIds);
+          nextS.add(hitShape.id);
+          store.setSelection(
+            Array.from(store.selectedAtomIds),
+            Array.from(store.selectedBondIds),
+            Array.from(store.selectedArrowIds),
+            Array.from(store.selectedBracketIds),
+            Array.from(store.selectedTextIds),
+            Array.from(nextS),
+            targetDocId
+          );
+        }
       }
       actions.setState(prev => ({
         ...prev,
         draggingSelection: true,
         selectionDragStart: [wx, wy],
+        selectionDragOrigin: [wx, wy],
         selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
+        selectionMoved: false,
       }));
     } else if (hitText) {
       if (!store.selectedTextIds.has(hitText.id)) {
-        if (!e.shiftKey) store.clearSelection();
-        store.setSelection([], [], [], [], [hitText.id], [], targetDocId);
+        if (!e.shiftKey) {
+          store.setSelection([], [], [], [], [hitText.id], [], targetDocId);
+        } else {
+          const nextT = new Set(store.selectedTextIds);
+          nextT.add(hitText.id);
+          store.setSelection(
+            Array.from(store.selectedAtomIds),
+            Array.from(store.selectedBondIds),
+            Array.from(store.selectedArrowIds),
+            Array.from(store.selectedBracketIds),
+            Array.from(nextT),
+            Array.from(store.selectedShapeIds),
+            targetDocId
+          );
+        }
       }
       actions.setState(prev => ({
         ...prev,
         draggingSelection: true,
         selectionDragStart: [wx, wy],
+        selectionDragOrigin: [wx, wy],
         selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
+        selectionMoved: false,
+      }));
+    } else if (hitArrow) {
+      if (!store.selectedArrowIds.has(hitArrow.id)) {
+        if (!e.shiftKey) {
+          store.setSelection([], [], [hitArrow.id], [], [], [], targetDocId);
+        } else {
+          const nextArr = new Set(store.selectedArrowIds);
+          nextArr.add(hitArrow.id);
+          store.setSelection(
+            Array.from(store.selectedAtomIds),
+            Array.from(store.selectedBondIds),
+            Array.from(nextArr),
+            Array.from(store.selectedBracketIds),
+            Array.from(store.selectedTextIds),
+            Array.from(store.selectedShapeIds),
+            targetDocId
+          );
+        }
+      }
+      actions.setState(prev => ({
+        ...prev,
+        draggingSelection: true,
+        selectionDragStart: [wx, wy],
+        selectionDragOrigin: [wx, wy],
+        selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
+        selectionMoved: false,
+      }));
+    } else if (hitBracket) {
+      if (!store.selectedBracketIds.has(hitBracket.id)) {
+        if (!e.shiftKey) {
+          store.setSelection([], [], [], [hitBracket.id], [], [], targetDocId);
+        } else {
+          const nextB = new Set(store.selectedBracketIds);
+          nextB.add(hitBracket.id);
+          store.setSelection(
+            Array.from(store.selectedAtomIds),
+            Array.from(store.selectedBondIds),
+            Array.from(store.selectedArrowIds),
+            Array.from(nextB),
+            Array.from(store.selectedTextIds),
+            Array.from(store.selectedShapeIds),
+            targetDocId
+          );
+        }
+      }
+      actions.setState(prev => ({
+        ...prev,
+        draggingSelection: true,
+        selectionDragStart: [wx, wy],
+        selectionDragOrigin: [wx, wy],
+        selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
+        selectionMoved: false,
       }));
     } else {
       // Empty background: initiate box (marquee) or polygon (lasso) drag
@@ -599,8 +722,10 @@ export function dispatchMouseMove(
   if (state.draggingSelection) {
     const dx = wx - state.selectionDragStart[0];
     const dy = wy - state.selectionDragStart[1];
-    handleSelectionDrag(dx, dy, ctx);
-    actions.setState(prev => ({ ...prev, selectionDragStart: [wx, wy] }));
+    if (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05) {
+      handleSelectionDrag(dx, dy, ctx);
+      actions.setState(prev => ({ ...prev, selectionDragStart: [wx, wy], selectionMoved: true }));
+    }
     return;
   }
 
@@ -721,26 +846,68 @@ export async function dispatchMouseUp(
 
   if (state.isMarquee && state.marqueeBox) {
     const isShift = state.selectionShift;
+    const box = state.marqueeBox;
     actions.setState(prev => ({ ...prev, isMarquee: false, marqueeBox: null }));
-    finalizeMarqueeSelection(state.marqueeBox, ctx, isShift);
+    const dist = Math.hypot(box.x2 - box.x1, box.y2 - box.y1);
+    if (dist < 3.0) {
+      await finalizePointSelection(box.x1, box.y1, ctx, isShift);
+    } else {
+      await finalizeMarqueeSelection(box, ctx, isShift);
+    }
     return;
   }
 
   if (state.isLasso && state.lassoPolygon) {
     const isShift = state.selectionShift;
+    const poly = state.lassoPolygon;
     actions.setState(prev => ({ ...prev, isLasso: false, lassoPolygon: null }));
-    finalizeLassoSelection(state.lassoPolygon, ctx, isShift);
+    if (poly.length < 3) {
+      await finalizePointSelection(poly[0][0], poly[0][1], ctx, isShift);
+    } else {
+      await finalizeLassoSelection(poly, ctx, isShift);
+    }
     return;
   }
 
   if (state.draggingSelection) {
+    const wasMoved = !!state.selectionMoved;
     const initialMol = state.selectionInitialMolecule;
-    actions.setState(prev => ({ ...prev, draggingSelection: false, selectionInitialMolecule: null }));
-    const currentMol = ctx.store.getMolecule(ctx.targetDocId);
-    if (initialMol) {
-      ctx.store.setMoleculeWithPrev(currentMol, initialMol, ctx.targetDocId);
-    } else {
-      ctx.store.setMolecule(currentMol, true, ctx.targetDocId);
+    const origin = state.selectionDragOrigin || state.selectionDragStart;
+    const totalDx = wx - origin[0];
+    const totalDy = wy - origin[1];
+
+    actions.setState(prev => ({
+      ...prev,
+      draggingSelection: false,
+      selectionInitialMolecule: null,
+      selectionMoved: false,
+      selectionDragOrigin: undefined,
+    }));
+
+    if (wasMoved && (Math.abs(totalDx) > 0.01 || Math.abs(totalDy) > 0.01)) {
+      const atomIds = Array.from(ctx.store.selectedAtomIds);
+      const bondIds = Array.from(ctx.store.selectedBondIds);
+      const graphicIds = [
+        ...Array.from(ctx.store.selectedShapeIds),
+        ...Array.from(ctx.store.selectedArrowIds),
+        ...Array.from(ctx.store.selectedBracketIds),
+      ];
+      const textIds = Array.from(ctx.store.selectedTextIds);
+
+      const handled = await ctx.store.translateSelectionWithBackend(
+        ctx.targetDocId,
+        atomIds,
+        bondIds,
+        graphicIds,
+        textIds,
+        totalDx,
+        totalDy
+      );
+
+      if (!handled && initialMol) {
+        const currentMol = ctx.store.getMolecule(ctx.targetDocId);
+        ctx.store.setMoleculeWithPrev(currentMol, initialMol, ctx.targetDocId);
+      }
     }
     ctx.requestRepaint();
     return;

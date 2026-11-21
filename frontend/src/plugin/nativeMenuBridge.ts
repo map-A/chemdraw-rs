@@ -16,6 +16,9 @@ export function useNativeMenuBridge() {
   useEffect(() => {
     if (!isTauri) return;
 
+    // Load Wasm plugin contributions asynchronously then sync
+    menuRegistry.loadWasmContributions().catch(() => {});
+
     // Sync initial checkmarks with native top menu bar
     const syncInitial = () => {
       menuRegistry.syncNativeMenuTree();

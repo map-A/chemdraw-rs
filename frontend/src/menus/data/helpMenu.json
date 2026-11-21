@@ -1,0 +1,31 @@
+[
+  {
+    "slot": "Help",
+    "id": "help.documentation",
+    "commandId": "help.documentation",
+    "label": "menu.help.documentation",
+    "order": 10
+  },
+  {
+    "slot": "Help",
+    "id": "help.shortcuts",
+    "commandId": "help.shortcuts",
+    "label": "menu.help.shortcuts",
+    "shortcut": "CmdOrCtrl+/",
+    "order": 20
+  },
+  {
+    "slot": "Help",
+    "id": "help_sep_1",
+    "label": "",
+    "order": 30,
+    "type": "separator"
+  },
+  {
+    "slot": "Help",
+    "id": "help.about",
+    "commandId": "help.about",
+    "label": "menu.help.about",
+    "order": 40
+  }
+]

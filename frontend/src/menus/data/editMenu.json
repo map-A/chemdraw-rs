@@ -1,0 +1,262 @@
+[
+  {
+    "slot": "Edit",
+    "id": "edit.undo",
+    "commandId": "edit.undo",
+    "label": "Undo",
+    "shortcut": "CmdOrCtrl+Z",
+    "order": 10
+  },
+  {
+    "slot": "Edit",
+    "id": "edit.redo",
+    "commandId": "edit.redo",
+    "label": "Redo",
+    "shortcut": "CmdOrCtrl+Shift+Z",
+    "order": 11
+  },
+  {
+    "slot": "Edit",
+    "id": "edit.repeat",
+    "commandId": "edit.repeat",
+    "label": "Repeat Last Action",
+    "shortcut": "CmdOrCtrl+Y",
+    "order": 12
+  },
+  {
+    "slot": "Edit",
+    "id": "edit_sep_undo",
+    "label": "",
+    "order": 15,
+    "type": "separator"
+  },
+  {
+    "slot": "Edit",
+    "id": "edit.cut",
+    "commandId": "edit.cut",
+    "label": "Cut",
+    "shortcut": "CmdOrCtrl+X",
+    "order": 20
+  },
+  {
+    "slot": "Edit",
+    "id": "edit.copy",
+    "commandId": "edit.copy",
+    "label": "Copy",
+    "shortcut": "CmdOrCtrl+C",
+    "order": 21
+  },
+  {
+    "slot": "Edit",
+    "id": "edit.paste",
+    "commandId": "edit.paste",
+    "label": "Paste",
+    "shortcut": "CmdOrCtrl+V",
+    "order": 22
+  },
+  {
+    "slot": "Edit",
+    "id": "edit.clear",
+    "commandId": "edit.clear",
+    "label": "Clear Selection",
+    "shortcut": "Delete",
+    "order": 23
+  },
+  {
+    "slot": "Edit",
+    "id": "edit.select_all",
+    "commandId": "edit.select_all",
+    "label": "Select All",
+    "shortcut": "CmdOrCtrl+A",
+    "order": 24
+  },
+  {
+    "slot": "Edit",
+    "id": "edit.invert_selection",
+    "commandId": "edit.invert_selection",
+    "label": "Invert Selection",
+    "shortcut": "CmdOrCtrl+Shift+I",
+    "order": 25
+  },
+  {
+    "slot": "Edit",
+    "id": "edit_sep_select",
+    "label": "",
+    "order": 28,
+    "type": "separator"
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Copy As"
+    ],
+    "id": "edit.copy_smiles",
+    "commandId": "edit.copy_smiles",
+    "label": "Copy as SMILES String",
+    "shortcut": "Alt+CmdOrCtrl+C",
+    "order": 30
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Copy As"
+    ],
+    "id": "edit.copy_cdxml",
+    "commandId": "edit.copy_cdxml",
+    "label": "Copy as CDXML Text",
+    "shortcut": "CmdOrCtrl+D",
+    "order": 31
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Copy As"
+    ],
+    "id": "edit.copy_mol",
+    "commandId": "edit.copy_mol",
+    "label": "Copy as MDL Molfile (V2000)",
+    "shortcut": "Alt+Shift+CmdOrCtrl+O",
+    "order": 32
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Copy As"
+    ],
+    "id": "edit.copy_mol_v3000",
+    "commandId": "edit.copy_mol_v3000",
+    "label": "Copy as MDL Molfile (V3000)",
+    "shortcut": "Alt+CmdOrCtrl+O",
+    "order": 33
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Copy As"
+    ],
+    "id": "edit.copy_svg",
+    "commandId": "edit.copy_svg",
+    "label": "Copy as SVG Code",
+    "order": 34
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Copy As"
+    ],
+    "id": "edit.copy_inchi",
+    "commandId": "edit.copy_inchi",
+    "label": "Copy as InChI Identifier",
+    "order": 35
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Copy As"
+    ],
+    "id": "edit.copy_inchikey",
+    "commandId": "edit.copy_inchikey",
+    "label": "Copy as InChIKey Standard Hash",
+    "order": 36
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Copy As"
+    ],
+    "id": "edit.copy_png",
+    "commandId": "edit.copy_png",
+    "label": "Copy High-Res PNG Image to Clipboard",
+    "order": 37
+  },
+  {
+    "slot": "Edit",
+    "id": "edit_sep_copy_as",
+    "label": "",
+    "order": 38,
+    "type": "separator"
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Paste Special"
+    ],
+    "id": "edit.paste_smiles",
+    "commandId": "edit.paste_smiles",
+    "label": "Paste SMILES Structure...",
+    "shortcut": "Alt+CmdOrCtrl+P",
+    "order": 40
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Paste Special"
+    ],
+    "id": "edit.paste_name",
+    "commandId": "edit.paste_name",
+    "label": "Paste Name as Structure...",
+    "order": 41
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Paste Special"
+    ],
+    "id": "edit.paste_inchi",
+    "commandId": "edit.paste_inchi",
+    "label": "Paste InChI Structure...",
+    "order": 42
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Paste Special"
+    ],
+    "id": "edit.paste_mol",
+    "commandId": "edit.paste_mol",
+    "label": "Paste MDL Molfile (V2000/V3000)...",
+    "shortcut": "Alt+Shift+CmdOrCtrl+P",
+    "order": 43
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Paste Special"
+    ],
+    "id": "edit.paste_cdxml",
+    "commandId": "edit.paste_cdxml",
+    "label": "Paste CDXML Text...",
+    "order": 44
+  },
+  {
+    "slot": "Edit",
+    "path": [
+      "Paste Special"
+    ],
+    "id": "edit.paste_sequence",
+    "commandId": "edit.paste_sequence",
+    "label": "Paste Biopolymer Sequence...",
+    "order": 45
+  },
+  {
+    "slot": "Edit",
+    "id": "edit_sep_clipboard",
+    "label": "",
+    "order": 48,
+    "type": "separator"
+  },
+  {
+    "slot": "Edit",
+    "id": "edit.show_clipboard",
+    "commandId": "edit.show_clipboard",
+    "label": "Show Clipboard Viewer...",
+    "order": 50
+  },
+  {
+    "slot": "Edit",
+    "id": "edit.clear_canvas",
+    "commandId": "edit.clear_canvas",
+    "label": "Clear Entire Canvas",
+    "order": 60
+  }
+]

@@ -51,6 +51,11 @@ import {
   docSetMolecule,
   docUndoSession,
   docRedoSession,
+  docSelectAtPoint,
+  docSelectInRect,
+  docSelectInPolygon,
+  docTranslateSelection,
+  type SelectionResultDto,
   docCleanUp,
   docAlignSelected,
   docDistributeSelected,
@@ -68,6 +73,7 @@ import {
   openSamplesFolder,
   type SampleSummary,
   renderCdxmlNativeImage,
+  renderMoleculeNativeImage,
 } from '../api';
 import { STATIONERY_OFFICIAL_PRESETS } from '../types/chem';
 import { getChemicalSampleById, OFFICIAL_CHEMICAL_SAMPLES } from '../plugin/samples/chemicalSamples';
@@ -90,10 +96,12 @@ export interface DocumentItem {
   surfaceKind?: 'canvas' | 'markdown';
   tabLifecycleState?: TabLifecycleState;
   cdxmlContent?: string;
+  initialCdxmlContent?: string;
   nativeRenderResult?: NativeCdxmlRenderState;
   markdownContent?: string;
   markdownMode?: 'split' | 'edit' | 'preview';
   molecule: Molecule;
+  initialMolecule?: Molecule;
   historyManager: TransactionHistory;
   history: Molecule[];
   historyIndex: number;
@@ -144,7 +152,7 @@ export class DocumentManager {
   public activeDocId: string = '';
   public untitledCounter = 0;
 
-  public activeTool: ChemTool = 'bond_single';
+  public activeTool: ChemTool = 'marquee';
   public activeTemplate: ActiveTemplateState | null = null;
 
   // CAD Visual Styling & Modal State
@@ -234,6 +242,7 @@ export class DocumentManager {
       markdownContent: isMd ? DEFAULT_MARKDOWN_TEMPLATE : undefined,
       markdownMode: 'split',
       molecule: { atoms: [], bonds: [] },
+      initialMolecule: { atoms: [], bonds: [] },
       historyManager: new TransactionHistory(),
       history: [{ atoms: [], bonds: [] }],
       historyIndex: 0,
@@ -451,13 +460,82 @@ export class DocumentManager {
 
   private draftTimer: ReturnType<typeof setTimeout> | null = null;
   private queueSessionDraftSave(doc: DocumentItem) {
-    if (doc.nativeRenderResult) {
-      doc.nativeRenderResult = undefined;
-    }
     if (this.draftTimer) clearTimeout(this.draftTimer);
     this.draftTimer = setTimeout(() => {
       this.flushSessionDraft(doc);
     }, 800);
+  }
+
+  private rasterDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+  public async refreshNativeRaster(docId?: string, immediate = false): Promise<void> {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc || !isTauri) return;
+    if (doc.surfaceKind === 'markdown') return;
+
+    const doRender = async () => {
+      try {
+        const mol = doc.molecule;
+        if (!mol) return;
+        const hasElements = mol.atoms.length > 0 ||
+          (mol.shapes && mol.shapes.length > 0) ||
+          (mol.texts && mol.texts.length > 0) ||
+          (mol.arrows && mol.arrows.length > 0) ||
+          (mol.brackets && mol.brackets.length > 0);
+
+        if (!hasElements) {
+          doc.nativeRenderResult = undefined;
+          this.notify();
+          return;
+        }
+
+        let res: import('../api').CdxmlRenderOutput | null = null;
+        if (isTauri) {
+          const { docRenderRaster } = await import('../api/modules/documentSession');
+          res = await docRenderRaster(doc.id, 144);
+        }
+        if (!res) {
+          if (doc.format === 'cdxml' && doc.cdxmlContent && !doc.isDirty) {
+            res = await renderCdxmlNativeImage(doc.cdxmlContent, 144);
+          } else {
+            res = await renderMoleculeNativeImage(mol, 144);
+            if (res?.cdxml) {
+              doc.cdxmlContent = res.cdxml;
+            }
+          }
+        }
+
+        if (res && typeof createImageBitmap !== 'undefined') {
+          if (res.cdxml) {
+            doc.cdxmlContent = res.cdxml;
+          }
+          const blob = new Blob([new Uint8Array(res.png_bytes)], { type: 'image/png' });
+          const bmp = await createImageBitmap(blob);
+          doc.nativeRenderResult = {
+            imageBitmap: bmp,
+            bounds: res.bounds,
+            pageBounds: res.page_bounds,
+          };
+          this.notify();
+        }
+      } catch (err) {
+        console.warn('refreshNativeRaster failed:', err);
+      }
+    };
+
+    if (immediate) {
+      if (this.rasterDebounceTimer) {
+        clearTimeout(this.rasterDebounceTimer);
+        this.rasterDebounceTimer = null;
+      }
+      await doRender();
+    } else {
+      if (this.rasterDebounceTimer) {
+        clearTimeout(this.rasterDebounceTimer);
+      }
+      this.rasterDebounceTimer = setTimeout(() => {
+        doRender();
+      }, 50);
+    }
   }
 
   public async flushSessionDraft(doc: DocumentItem) {
@@ -530,6 +608,7 @@ export class DocumentManager {
               newDoc.isDirty = draft.is_dirty;
               this.documents.set(draft.doc_id, newDoc);
               if (!this.activeDocId) this.activeDocId = draft.doc_id;
+              this.refreshNativeRaster(draft.doc_id, true);
               restoredAny = true;
             }
           }
@@ -552,6 +631,7 @@ export class DocumentManager {
               doc.filePath = data.filePath || null;
               this.documents.set(data.id, doc);
               if (!this.activeDocId) this.activeDocId = data.id;
+              this.refreshNativeRaster(data.id, true);
               restoredAny = true;
             }
           } catch {}
@@ -569,6 +649,7 @@ export class DocumentManager {
 
   public closeDocument(id: string) {
     if (isTauri) {
+      docClose(id).catch(() => {});
       dbRemoveSessionDraft(id).catch(() => {});
     } else {
       localStorage.removeItem(`chemdraw_draft_${id}`);
@@ -646,12 +727,47 @@ export class DocumentManager {
       docApplyOp(doc.id, op).catch(() => {});
     }
     this.queueSessionDraftSave(doc);
+    this.refreshNativeRaster(doc.id, true);
     this.notify();
+  }
+
+  private preserveMoleculeMetadata(next: Molecule, prev?: Molecule): Molecule {
+    if (!prev) return next;
+    if (!next.cdxml_settings && prev.cdxml_settings) next.cdxml_settings = prev.cdxml_settings;
+    if (!next.cdxml_style && prev.cdxml_style) next.cdxml_style = prev.cdxml_style;
+    if ((!next.color_table || next.color_table.length === 0) && prev.color_table && prev.color_table.length > 0) {
+      next.color_table = prev.color_table;
+    }
+    if ((!next.font_table || Object.keys(next.font_table).length === 0) && prev.font_table && Object.keys(prev.font_table).length > 0) {
+      next.font_table = prev.font_table;
+    }
+    if (!next.page && prev.page) next.page = prev.page;
+    if ((!next.arrows || next.arrows.length === 0) && prev.arrows && prev.arrows.length > 0) {
+      next.arrows = prev.arrows;
+    }
+    if ((!next.brackets || next.brackets.length === 0) && prev.brackets && prev.brackets.length > 0) {
+      next.brackets = prev.brackets;
+    }
+    if ((!next.texts || next.texts.length === 0) && prev.texts && prev.texts.length > 0) {
+      next.texts = prev.texts;
+    }
+    if ((!next.shapes || next.shapes.length === 0) && prev.shapes && prev.shapes.length > 0) {
+      next.shapes = prev.shapes;
+    }
+    if ((!next.groups || next.groups.length === 0) && prev.groups && prev.groups.length > 0) {
+      next.groups = prev.groups;
+    }
+    if (!next.boundingBox && prev.boundingBox) next.boundingBox = prev.boundingBox;
+    return next;
   }
 
   public setMolecule(newMol: Molecule, commitHistory = true, docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
+    if (!doc.initialMolecule && doc.molecule) {
+      doc.initialMolecule = structuredClone(doc.molecule);
+    }
+    this.preserveMoleculeMetadata(newMol, doc.molecule);
     if (commitHistory) {
       const prevClone = structuredClone(doc.molecule);
       const nextClone = structuredClone(newMol);
@@ -671,12 +787,22 @@ export class DocumentManager {
     doc.molecule = newMol;
     doc.isDirty = true;
     this.queueSessionDraftSave(doc);
+    this.refreshNativeRaster(doc.id, commitHistory);
+    this.notify();
+  }
+
+  public setTransientMolecule(newMol: Molecule, docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    this.preserveMoleculeMetadata(newMol, doc.molecule);
+    doc.molecule = newMol;
     this.notify();
   }
 
   public setMoleculeWithPrev(newMol: Molecule, prevMol: Molecule, docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
+    this.preserveMoleculeMetadata(newMol, prevMol || doc.molecule);
     const prevClone = structuredClone(prevMol);
     const nextClone = structuredClone(newMol);
     doc.historyManager.push({
@@ -690,6 +816,7 @@ export class DocumentManager {
     doc.molecule = newMol;
     doc.isDirty = true;
     this.queueSessionDraftSave(doc);
+    this.refreshNativeRaster(doc.id, true);
     this.notify();
   }
 
@@ -701,9 +828,10 @@ export class DocumentManager {
       try {
         const state = await docUndoSession(doc.id);
         if (state) {
-          doc.molecule = state.molecule;
+          doc.molecule = this.preserveMoleculeMetadata(state.molecule, doc.molecule);
           doc.isDirty = true;
           this.queueSessionDraftSave(doc);
+          await this.refreshNativeRaster(doc.id, true);
           this.notify();
           return;
         }
@@ -714,9 +842,10 @@ export class DocumentManager {
 
     const nextMol = doc.historyManager.undo(doc.molecule);
     if (nextMol) {
-      doc.molecule = nextMol;
+      doc.molecule = this.preserveMoleculeMetadata(nextMol, doc.molecule);
       doc.isDirty = true;
       this.queueSessionDraftSave(doc);
+      await this.refreshNativeRaster(doc.id, true);
       this.notify();
     }
   }
@@ -729,9 +858,10 @@ export class DocumentManager {
       try {
         const state = await docRedoSession(doc.id);
         if (state) {
-          doc.molecule = state.molecule;
+          doc.molecule = this.preserveMoleculeMetadata(state.molecule, doc.molecule);
           doc.isDirty = true;
           this.queueSessionDraftSave(doc);
+          await this.refreshNativeRaster(doc.id, true);
           this.notify();
           return;
         }
@@ -742,9 +872,10 @@ export class DocumentManager {
 
     const nextMol = doc.historyManager.redo(doc.molecule);
     if (nextMol) {
-      doc.molecule = nextMol;
+      doc.molecule = this.preserveMoleculeMetadata(nextMol, doc.molecule);
       doc.isDirty = true;
       this.queueSessionDraftSave(doc);
+      await this.refreshNativeRaster(doc.id, true);
       this.notify();
     }
   }
@@ -1041,6 +1172,11 @@ export class DocumentManager {
       newDoc.markdownMode = 'split';
     }
     this.documents.set(id, newDoc);
+    if (isTauri) {
+      docOpen(id, newDoc.molecule).catch((e) => {
+        console.warn('Failed to initialize document session with backend:', e);
+      });
+    }
     this.activeDocId = id;
     for (const [dId, doc] of this.documents) {
       doc.tabLifecycleState = dId === id ? 'Resumed' : 'Paused';
@@ -1067,6 +1203,11 @@ export class DocumentManager {
     newDoc.markdownContent = content || DEFAULT_MARKDOWN_TEMPLATE;
     newDoc.markdownMode = 'split';
     this.documents.set(id, newDoc);
+    if (isTauri) {
+      docOpen(id, newDoc.molecule).catch((e) => {
+        console.warn('Failed to initialize document session with backend:', e);
+      });
+    }
     this.activeDocId = id;
     for (const [dId, doc] of this.documents) {
       doc.tabLifecycleState = dId === id ? 'Resumed' : 'Paused';
@@ -1175,9 +1316,10 @@ export class DocumentManager {
           }
           const syncState = await docGet(doc.id);
           if (syncState) {
-            doc.molecule = syncState.molecule;
+            doc.molecule = this.preserveMoleculeMetadata(syncState.molecule, doc.molecule);
             doc.isDirty = true;
             this.queueSessionDraftSave(doc);
+            await this.refreshNativeRaster(doc.id, true);
           }
           doc.selectedAtomIds.clear();
           doc.selectedBondIds.clear();
@@ -1248,9 +1390,10 @@ export class DocumentManager {
       try {
         const res = await docPasteText(doc.id, text.trim(), targetPos);
         if (res && res.document_state) {
-          doc.molecule = res.document_state.molecule;
+          doc.molecule = this.preserveMoleculeMetadata(res.document_state.molecule, doc.molecule);
           doc.isDirty = true;
           this.queueSessionDraftSave(doc);
+          await this.refreshNativeRaster(doc.id, true);
           // Set selection to the newly pasted items
           doc.selectedAtomIds.clear();
           doc.selectedBondIds.clear();
@@ -1677,9 +1820,10 @@ export class DocumentManager {
       try {
         const res = await docPasteText(doc.id, smiles.trim(), pos);
         if (res && res.document_state) {
-          doc.molecule = res.document_state.molecule;
+          doc.molecule = this.preserveMoleculeMetadata(res.document_state.molecule, doc.molecule);
           doc.isDirty = true;
           this.queueSessionDraftSave(doc);
+          await this.refreshNativeRaster(doc.id, true);
           doc.selectedAtomIds.clear();
           doc.selectedBondIds.clear();
           res.added_atom_ids.forEach(id => doc.selectedAtomIds.add(id));
@@ -1721,11 +1865,19 @@ export class DocumentManager {
 
     if (isTauri) {
       try {
+        if (doc.molecule && doc.molecule.atoms.length > 0) {
+          await docOpen(doc.id, doc.molecule);
+        }
         const res = await docApplyRingTool(doc.id, ringType, target, customRotation, customScale);
         if (res && res.document_state) {
-          doc.molecule = res.document_state.molecule;
+          if (doc.molecule.atoms.length > 0 && res.document_state.molecule.atoms.length < doc.molecule.atoms.length) {
+            console.error('docApplyRingTool dropped atoms unexpectedly; skipping destructive assignment');
+            return false;
+          }
+          doc.molecule = this.preserveMoleculeMetadata(res.document_state.molecule, doc.molecule);
           doc.isDirty = true;
           this.queueSessionDraftSave(doc);
+          await this.refreshNativeRaster(doc.id, true);
           // Auto select newly generated atoms & bonds
           doc.selectedAtomIds.clear();
           doc.selectedBondIds.clear();
@@ -1755,12 +1907,20 @@ export class DocumentManager {
 
     if (isTauri) {
       try {
+        if (doc.molecule && doc.molecule.atoms.length > 0) {
+          await docOpen(doc.id, doc.molecule);
+        }
         const { docApplyChemTool } = await import('../api/modules/documentSession');
         const res = await docApplyChemTool(doc.id, payload);
         if (res && res.document_state) {
-          doc.molecule = res.document_state.molecule;
+          if (doc.molecule.atoms.length > 0 && res.document_state.molecule.atoms.length < doc.molecule.atoms.length) {
+            console.error('docApplyChemTool dropped atoms unexpectedly; skipping destructive assignment');
+            return false;
+          }
+          doc.molecule = this.preserveMoleculeMetadata(res.document_state.molecule, doc.molecule);
           doc.isDirty = true;
           this.queueSessionDraftSave(doc);
+          await this.refreshNativeRaster(doc.id, true);
           // Auto select newly generated atoms & bonds, or keep selection cleanly
           if (res.new_atom_ids.length > 0 || res.new_bond_ids.length > 0) {
             doc.selectedAtomIds.clear();
@@ -1946,6 +2106,68 @@ export class DocumentManager {
     this.setMolecule({ ...this.molecule, atoms: nextAtoms }, true);
   }
 
+  public async translateSelectionWithBackend(
+    docId: string,
+    atomIds: number[],
+    bondIds: number[],
+    graphicIds: number[],
+    textIds: number[],
+    dx: number,
+    dy: number
+  ): Promise<boolean> {
+    const doc = this.documents.get(docId) || this.activeDoc;
+    if (!doc || !isTauri) return false;
+
+    try {
+      const state = await docTranslateSelection(doc.id, atomIds, bondIds, graphicIds, textIds, dx, dy);
+      if (state) {
+        if (state.raster && typeof createImageBitmap !== 'undefined') {
+          const blob = new Blob([new Uint8Array(state.raster.png_bytes)], { type: 'image/png' });
+          const bmp = await createImageBitmap(blob);
+          doc.nativeRenderResult = {
+            imageBitmap: bmp,
+            bounds: state.raster.bounds,
+            pageBounds: state.raster.page_bounds,
+          };
+        }
+        doc.molecule = this.preserveMoleculeMetadata(state.molecule, doc.molecule);
+        doc.isDirty = true;
+        this.queueSessionDraftSave(doc);
+        this.notify();
+        return true;
+      }
+    } catch (e) {
+      console.warn('docTranslateSelection failed:', e);
+    }
+    return false;
+  }
+
+  public async selectAtPointWithBackend(
+    docId: string,
+    x: number,
+    y: number,
+    tolerance?: number
+  ): Promise<SelectionResultDto | null> {
+    if (!isTauri) return null;
+    return await docSelectAtPoint(docId, x, y, tolerance);
+  }
+
+  public async selectInRectWithBackend(
+    docId: string,
+    rect: [number, number, number, number]
+  ): Promise<SelectionResultDto | null> {
+    if (!isTauri) return null;
+    return await docSelectInRect(docId, rect);
+  }
+
+  public async selectInPolygonWithBackend(
+    docId: string,
+    polygon: [number, number][]
+  ): Promise<SelectionResultDto | null> {
+    if (!isTauri) return null;
+    return await docSelectInPolygon(docId, polygon);
+  }
+
   public async alignSelected(mode: 'left' | 'right' | 'top' | 'bottom' | 'center_x' | 'center_y') {
     const doc = this.activeDoc;
     if (doc && isTauri) {
@@ -1956,6 +2178,7 @@ export class DocumentManager {
           doc.molecule = state.molecule;
           doc.isDirty = true;
           this.queueSessionDraftSave(doc);
+          await this.refreshNativeRaster(doc.id, true);
           this.notify();
           notificationService.success(t('msg.aligned_objects', 'Objects aligned: {mode}', { mode }), { source: 'Object' });
           return;
@@ -1977,6 +2200,7 @@ export class DocumentManager {
           doc.molecule = state.molecule;
           doc.isDirty = true;
           this.queueSessionDraftSave(doc);
+          await this.refreshNativeRaster(doc.id, true);
           this.notify();
           notificationService.success(t('msg.distributed_objects', 'Objects distributed: {direction}', { direction }), { source: 'Object' });
           return;
@@ -1995,9 +2219,10 @@ export class DocumentManager {
       try {
         const state = await docCleanUp(doc.id);
         if (state) {
-          doc.molecule = state.molecule;
+          doc.molecule = this.preserveMoleculeMetadata(state.molecule, doc.molecule);
           doc.isDirty = true;
           this.queueSessionDraftSave(doc);
+          await this.refreshNativeRaster(doc.id, true);
           this.notify();
           notificationService.success(t('msg.cleanup_success', 'Structure cleaned up by Rust engine'), { source: 'Structure' });
           return;
@@ -2313,8 +2538,25 @@ export class DocumentManager {
               };
             }
           } catch (e) {
-            console.warn('Native CDXML rasterization failed, falling back to 2D vector pass:', e);
+            console.warn('Native CDXML rasterization failed, falling back to molecule rasterizer:', e);
           }
+        }
+      }
+
+      if (!nativeRenderResult && !isMd && isTauri && (molecule.atoms.length > 0 || (molecule.shapes && molecule.shapes.length > 0) || (molecule.texts && molecule.texts.length > 0))) {
+        try {
+          const res = await renderMoleculeNativeImage(molecule, 144);
+          if (res && typeof createImageBitmap !== 'undefined') {
+            const blob = new Blob([new Uint8Array(res.png_bytes)], { type: 'image/png' });
+            const bmp = await createImageBitmap(blob);
+            nativeRenderResult = {
+              imageBitmap: bmp,
+              bounds: res.bounds,
+              pageBounds: res.page_bounds,
+            };
+          }
+        } catch (e) {
+          console.warn('Native molecule rasterization failed on file open:', e);
         }
       }
 
@@ -2325,6 +2567,7 @@ export class DocumentManager {
         current.format = loaded.format;
         current.originalFormat = loaded.original_format;
         current.molecule = molecule;
+        current.initialMolecule = JSON.parse(JSON.stringify(molecule));
         current.history = [molecule];
         current.historyIndex = 0;
         current.isDirty = false;
@@ -2332,10 +2575,18 @@ export class DocumentManager {
           current.surfaceKind = 'markdown';
           current.markdownContent = loaded.raw_content || DEFAULT_MARKDOWN_TEMPLATE;
           current.markdownMode = 'split';
-        } else if (isCdxml) {
+        } else {
           current.surfaceKind = 'canvas';
-          current.cdxmlContent = loaded.raw_content;
+          current.cdxmlContent = isCdxml ? loaded.raw_content : undefined;
+          current.initialCdxmlContent = isCdxml ? loaded.raw_content : undefined;
           current.nativeRenderResult = nativeRenderResult;
+        }
+        if (isTauri) {
+          try {
+            await docOpen(current.id, molecule, isCdxml ? loaded.raw_content : undefined);
+          } catch (e) {
+            console.warn('Failed to sync document session to backend:', e);
+          }
         }
         this.addRecentFileRecord(loaded.file_path, loaded.file_name, loaded.format, current.molecule);
         this.notify();
@@ -2355,16 +2606,26 @@ export class DocumentManager {
       newDoc.format = loaded.format;
       newDoc.originalFormat = loaded.original_format;
       newDoc.molecule = molecule;
+      newDoc.initialMolecule = JSON.parse(JSON.stringify(molecule));
       newDoc.history = [molecule];
       newDoc.metadata.title = loaded.file_name;
       if (isMd) {
         newDoc.surfaceKind = 'markdown';
         newDoc.markdownContent = loaded.raw_content || DEFAULT_MARKDOWN_TEMPLATE;
         newDoc.markdownMode = 'split';
-      } else if (isCdxml) {
+      } else {
         newDoc.surfaceKind = 'canvas';
-        newDoc.cdxmlContent = loaded.raw_content;
+        newDoc.cdxmlContent = isCdxml ? loaded.raw_content : undefined;
+        newDoc.initialCdxmlContent = isCdxml ? loaded.raw_content : undefined;
         newDoc.nativeRenderResult = nativeRenderResult;
+      }
+
+      if (isTauri) {
+        try {
+          await docOpen(newId, molecule, isCdxml ? loaded.raw_content : undefined);
+        } catch (e) {
+          console.warn('Failed to sync document session to backend:', e);
+        }
       }
 
       this.documents.set(newId, newDoc);
@@ -2675,6 +2936,11 @@ export class DocumentManager {
     const baseName = templateName ? (templateName.endsWith('.cdxml') ? templateName : `${templateName}.cdxml`) : `${t('doc.untitled_prefix', 'Untitled')}-${this.untitledCounter}.cdxml`;
     const newDoc = this.createDefaultDoc(id, baseName);
     this.documents.set(id, newDoc);
+    if (isTauri) {
+      docOpen(id, newDoc.molecule).catch((e) => {
+        console.warn('Failed to initialize document session with backend:', e);
+      });
+    }
     this.activeDocId = id;
     this.applyJournalPreset(preset, id);
     if (mol) {
@@ -2801,24 +3067,44 @@ export class DocumentManager {
               };
             }
           } catch {
-            doc.nativeRenderResult = undefined;
+            await this.refreshNativeRaster(doc.id, true);
           }
         } else {
-          doc.nativeRenderResult = undefined;
+          await this.refreshNativeRaster(doc.id, true);
         }
         reverted = true;
       } catch (e) {
         console.error('Failed to revert from file:', e);
       }
     }
-    if (!reverted && doc.history.length > 0) {
-      doc.molecule = JSON.parse(JSON.stringify(doc.history[0]));
+    if (!reverted && doc.initialMolecule) {
+      doc.molecule = JSON.parse(JSON.stringify(doc.initialMolecule));
+      if (doc.initialCdxmlContent) {
+        doc.cdxmlContent = doc.initialCdxmlContent;
+      }
+      doc.history = [doc.molecule];
       doc.historyIndex = 0;
       doc.isDirty = false;
-      doc.nativeRenderResult = undefined;
+      await this.refreshNativeRaster(doc.id, true);
+      reverted = true;
+    } else if (!reverted && doc.history.length > 0) {
+      doc.molecule = JSON.parse(JSON.stringify(doc.history[0]));
+      if (doc.initialCdxmlContent) {
+        doc.cdxmlContent = doc.initialCdxmlContent;
+      }
+      doc.historyIndex = 0;
+      doc.isDirty = false;
+      await this.refreshNativeRaster(doc.id, true);
       reverted = true;
     }
     if (reverted) {
+      if (isTauri) {
+        try {
+          await docOpen(doc.id, doc.molecule);
+        } catch (e) {
+          console.warn('Failed to sync reverted document session to backend:', e);
+        }
+      }
       doc.selectedAtomIds.clear();
       doc.selectedBondIds.clear();
       doc.selectedArrowIds.clear();

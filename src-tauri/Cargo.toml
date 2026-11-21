@@ -30,7 +30,6 @@ chemdraw-rs = { path = ".." }
 rfd = "0.17.2"
 extism = "1.41"
 chemdraw-plugin-api = { path = "../../crates/chemdraw-plugin-api" }
-chemdraw-structure = { path = "../../crates/chemdraw-structure" }
 chemdraw-storage = { path = "../../crates/chemdraw-storage" }
 chemdraw-bridge = { path = "../../crates/chemdraw-bridge" }
 

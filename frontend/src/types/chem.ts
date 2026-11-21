@@ -100,10 +100,12 @@ export interface ReactionArrow {
   start_pos: [number, number];
   end_pos: [number, number];
   arrow_type: 'reaction' | 'equilibrium' | 'resonance' | 'curved' | 'curved_half' | 'retrosynthetic' | 'failed' | 'dashed';
-  stroke_style?: 'plain' | 'dashed' | 'bold' | 'doubled';
+  stroke_style?: 'plain' | 'dashed' | 'bold' | 'doubled' | 'solid';
   arrowhead_start?: 'none' | 'full' | 'half_left' | 'half_right';
   arrowhead_end?: 'none' | 'full' | 'half_left' | 'half_right';
   fill_style?: 'plain' | 'closed' | 'filled' | 'shaded' | 'faded';
+  color?: string;
+  line_width?: number;
 }
 
 export interface DrawingBracket {
@@ -115,6 +117,20 @@ export interface DrawingBracket {
   usage?: string;
   repeat_pattern?: 'HeadToTail' | 'HeadToHead' | 'Either' | null;
   flip_type?: 'NoFlip' | 'Flip' | 'Unspecified' | null;
+  color?: string;
+  line_width?: number;
+}
+
+export interface TextRun {
+  text: string;
+  font_family?: string;
+  font_size?: number;
+  is_subscript?: boolean;
+  is_superscript?: boolean;
+  is_bold?: boolean;
+  is_italic?: boolean;
+  is_underline?: boolean;
+  color?: string;
 }
 
 export interface TextAnnotation {
@@ -129,6 +145,8 @@ export interface TextAnnotation {
   color?: string;
   alignment?: 'left' | 'center' | 'right';
   boundingBox?: [number, number, number, number];
+  rotation_angle?: number;
+  runs?: TextRun[];
 }
 
 export interface DrawingShape {
@@ -141,6 +159,9 @@ export interface DrawingShape {
   line_width?: number;
   line_style?: 'solid' | 'dashed' | 'dotted';
   svg_path?: string;
+  corner_radius?: number;
+  fill?: boolean;
+  fill_type?: string;
 }
 
 export interface ElementGroup {
@@ -162,6 +183,11 @@ export interface Molecule {
   shapes?: DrawingShape[];
   groups?: ElementGroup[];
   boundingBox?: [number, number, number, number];
+  cdxml_settings?: Record<string, unknown>;
+  cdxml_style?: Record<string, unknown>;
+  color_table?: [number, number, number][];
+  font_table?: Record<string, string>;
+  page?: Record<string, unknown>;
 }
 
 // Feature-specific types decoupled to respective plugins

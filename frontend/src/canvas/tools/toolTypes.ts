@@ -12,6 +12,8 @@ export interface ToolContext {
   findBondNear: (wx: number, wy: number, threshold?: number) => Bond | null;
   findShapeNear: (wx: number, wy: number, threshold?: number) => DrawingShape | null;
   findTextNear: (wx: number, wy: number, threshold?: number) => TextAnnotation | null;
+  findArrowNear?: (wx: number, wy: number, threshold?: number) => ReactionArrow | null;
+  findBracketNear?: (wx: number, wy: number, threshold?: number) => DrawingBracket | null;
   requestRepaint: () => void;
   openInlineEditor: (params: {
     wx: number;

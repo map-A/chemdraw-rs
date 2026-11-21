@@ -272,6 +272,7 @@ export interface CdxmlRenderOutput {
   png_bytes: number[];
   bounds: [number, number, number, number];
   page_bounds: [number, number, number, number];
+  cdxml?: string;
 }
 
 export async function renderCdxmlNativeImage(
@@ -286,6 +287,24 @@ export async function renderCdxmlNativeImage(
       });
     } catch (e) {
       console.warn('Native CDXML rendering failed, fallback to 2D vector pass:', e);
+      return null;
+    }
+  }
+  return null;
+}
+
+export async function renderMoleculeNativeImage(
+  molecule: Molecule,
+  dpi = 144
+): Promise<CdxmlRenderOutput | null> {
+  if (isTauri) {
+    try {
+      return await invoke<CdxmlRenderOutput>('render_molecule_native_image', {
+        molecule,
+        dpi,
+      });
+    } catch (e) {
+      console.warn('Native molecule rasterization failed:', e);
       return null;
     }
   }
