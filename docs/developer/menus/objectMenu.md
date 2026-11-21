@@ -2,7 +2,7 @@
 
 > **Slot**: `Object`  
 > **Source**: [`objectMenu.json`](../../frontend/src/menus/data/objectMenu.json)  
-> **Total Items**: 49
+> **Total Items**: 48
 
 | Order | ID | Command ID | Label / i18n Key | Shortcut | Submenu Path | Type |
 | :---: | :--- | :--- | :--- | :---: | :--- | :---: |
@@ -44,7 +44,6 @@
 | 95 | `object_sep_4` | - | *Separator* | - | - | `separator` |
 | 100 | `object.bring_front` | `object.bring_front` | menu.object.bring_front | `CmdOrCtrl+[` | - | normal |
 | 101 | `object.send_back` | `object.send_back` | menu.object.send_back | `CmdOrCtrl+]` | - | normal |
-| 102 | `object.flatten` | `object.flatten` | menu.object.flatten | - | - | normal |
 | 105 | `object_sep_5` | - | *Separator* | - | - | `separator` |
 | 110 | `object.flip_h` | `object.flip_h` | menu.object.flip_h | - | menu.submenu.flip | normal |
 | 111 | `object.flip_v` | `object.flip_v` | menu.object.flip_v | - | menu.submenu.flip | normal |

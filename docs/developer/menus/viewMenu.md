@@ -8,7 +8,7 @@
 | :---: | :--- | :--- | :--- | :---: | :--- | :---: |
 | 1 | `view.toggle_crosshair` | `view.toggle_crosshair` | + Crosshair | `Alt+CmdOrCtrl+X` | Guides & Rulers | normal |
 | 2 | `view.toggle_rulers` | `view.toggle_rulers` | 📏 Rulers | `Alt+CmdOrCtrl+R` | Guides & Rulers | normal |
-| 3 | `view.toggle_grid` | `view.toggle_grid` | 📐 Toggle CAD Grid | `CmdOrCtrl+` | Guides & Rulers | normal |
+| 3 | `view.toggle_grid` | `view.toggle_grid` | 📐 Toggle CAD Grid | `CmdOrCtrl+'` | Guides & Rulers | normal |
 | 5 | `view_sep_guides` | - | *Separator* | - | Guides & Rulers | `separator` |
 | 6 | `view.snap_to_grid` | `view.snap_to_grid` | 🧲 Snap to Grid | - | Guides & Rulers | normal |
 | 7 | `view.snap_to_guide` | `view.snap_to_guide` | 🧲 Snap to Guides | - | Guides & Rulers | normal |

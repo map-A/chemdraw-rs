@@ -7,9 +7,9 @@
 | Order | ID | Command ID | Label / i18n Key | Shortcut | Submenu Path | Type |
 | :---: | :--- | :--- | :--- | :---: | :--- | :---: |
 | 10 | `file.new` | `file.new` | New Document | `CmdOrCtrl+N` | - | normal |
-| 10.5 | `file.new_markdown` | `file.new_markdown` | New Markdown Note | `CmdOrCtrl+Shift+N` | - | normal |
-| 11 | `file.open` | `file.open` | Open File... | `CmdOrCtrl+O` | - | normal |
-| 12 | `file.open_folder` | `file.open_folder` | Open Folder... | `CmdOrCtrl+Shift+O` | - | normal |
+| 11 | `file.new_markdown` | `file.new_markdown` | New Markdown Note | `CmdOrCtrl+Shift+N` | - | normal |
+| 12 | `file.open` | `file.open` | Open File... | `CmdOrCtrl+O` | - | normal |
+| 13 | `file.open_folder` | `file.open_folder` | Open Folder... | `CmdOrCtrl+Shift+O` | - | normal |
 | 19 | `file_sep_open` | - | *Separator* | - | - | `separator` |
 | 20 | `file.save` | `file.save` | Save Document | `CmdOrCtrl+S` | - | normal |
 | 21 | `file.save_as` | `file.save_as` | Save As... | `CmdOrCtrl+Shift+S` | - | normal |
