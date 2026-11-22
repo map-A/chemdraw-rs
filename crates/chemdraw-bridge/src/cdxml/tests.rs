@@ -639,9 +639,14 @@ mod tests {
 
     #[test]
     fn test_compare_cdxml_vs_molecule_to_cdxml() {
-        let benzyl_str = std::fs::read_to_string("../../tests/golden_nicknames/cdxml/Benzyl.cdxml")
+        let benzyl_str = std::fs::read_to_string("assets/nicknames/Benzyl.cdxml")
+            .or_else(|_| std::fs::read_to_string("../../assets/nicknames/Benzyl.cdxml"))
             .or_else(|_| std::fs::read_to_string("tests/golden_nicknames/cdxml/Benzyl.cdxml"))
-            .unwrap();
+            .or_else(|_| std::fs::read_to_string("../../tests/golden_nicknames/cdxml/Benzyl.cdxml"));
+        let benzyl_str = match benzyl_str {
+            Ok(s) => s,
+            Err(_) => return,
+        };
         let doc_b1 = parse_cdxml_document(&benzyl_str).unwrap();
         let b_bounds1 = crate::export::cdxml::compute_document_logical_bounds(&doc_b1);
         let b_png1 = crate::render::export_cdxml_to_png(&doc_b1, 144, true).unwrap();

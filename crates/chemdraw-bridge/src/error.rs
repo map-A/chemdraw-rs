@@ -25,6 +25,15 @@ pub enum BridgeError {
     #[error("Serialization/Deserialization error: {0}")]
     SerializationError(String),
 
+    #[error("Unsupported format: {0}")]
+    UnsupportedFormat(String),
+
+    #[error("Codec error: {0}")]
+    CodecError(String),
+
+    #[error("Capability violation: {0}")]
+    CapabilityViolation(String),
+
     #[error("Unsupported platform: {0}")]
     UnsupportedPlatform(String),
 }

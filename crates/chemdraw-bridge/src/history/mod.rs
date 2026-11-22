@@ -383,6 +383,27 @@ impl TransactionOp {
             Self::Batch(ops) => Self::Batch(ops.iter().rev().map(|op| op.inverse()).collect()),
         }
     }
+
+    /// Verifies if this operation is allowed under the current document's capability constraint.
+    pub fn is_allowed_under_capability(&self, cap: crate::codec::DocumentCapability) -> bool {
+        match cap {
+            crate::codec::DocumentCapability::CadFull => true,
+            crate::codec::DocumentCapability::ReactionOnly => !matches!(
+                self,
+                TransactionOp::AddBracket(_)
+                    | TransactionOp::AddShape(_)
+                    | TransactionOp::AddGroup(_)
+            ),
+            crate::codec::DocumentCapability::MoleculeOnly => !matches!(
+                self,
+                TransactionOp::AddArrow(_)
+                    | TransactionOp::AddBracket(_)
+                    | TransactionOp::AddText(_)
+                    | TransactionOp::AddShape(_)
+                    | TransactionOp::AddGroup(_)
+            ),
+        }
+    }
 }
 
 const DEFAULT_MAX_HISTORY_DEPTH: usize = 1000;
@@ -505,6 +526,10 @@ pub struct DocumentStateDto {
     pub redo_count: usize,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub raster: Option<DocumentRasterDto>,
+    #[serde(default)]
+    pub capability: Option<crate::codec::DocumentCapability>,
+    #[serde(default)]
+    pub format: Option<crate::codec::FormatKind>,
 }
 
 /// Thread-safe central document transaction registry for multi-document workflows.
@@ -513,6 +538,8 @@ pub struct DocumentHistoryRegistry {
     histories: HashMap<String, TransactionManager>,
     molecules: HashMap<String, Molecule>,
     cdxml_documents: HashMap<String, CdxmlDocument>,
+    capabilities: HashMap<String, crate::codec::DocumentCapability>,
+    formats: HashMap<String, crate::codec::FormatKind>,
 }
 
 impl DocumentHistoryRegistry {
@@ -542,18 +569,46 @@ impl DocumentHistoryRegistry {
     }
 
     pub fn open_cdxml_document(&mut self, doc_id: &str, doc: CdxmlDocument) -> DocumentStateDto {
+        self.open_encoded_document(
+            doc_id,
+            doc,
+            crate::codec::FormatKind::Cdxml,
+            crate::codec::DocumentCapability::CadFull,
+        )
+    }
+
+    pub fn open_encoded_document(
+        &mut self,
+        doc_id: &str,
+        doc: CdxmlDocument,
+        format: crate::codec::FormatKind,
+        capability: crate::codec::DocumentCapability,
+    ) -> DocumentStateDto {
         let mol = doc.merged_molecule();
         self.molecules.insert(doc_id.to_string(), mol);
         self.cdxml_documents.insert(doc_id.to_string(), doc);
         self.histories.insert(doc_id.to_string(), TransactionManager::new());
+        self.formats.insert(doc_id.to_string(), format);
+        self.capabilities.insert(doc_id.to_string(), capability);
         self.get_document_state(doc_id)
             .expect("document session must be present immediately after insert")
+    }
+
+    pub fn promote_to_cad(&mut self, doc_id: &str) -> Option<DocumentStateDto> {
+        if self.molecules.contains_key(doc_id) {
+            self.capabilities.insert(doc_id.to_string(), crate::codec::DocumentCapability::CadFull);
+            self.formats.insert(doc_id.to_string(), crate::codec::FormatKind::Cdxml);
+            return self.get_document_state(doc_id);
+        }
+        None
     }
 
     pub fn close_document(&mut self, doc_id: &str) {
         self.molecules.remove(doc_id);
         self.cdxml_documents.remove(doc_id);
         self.histories.remove(doc_id);
+        self.capabilities.remove(doc_id);
+        self.formats.remove(doc_id);
     }
 
     pub fn get_molecule(&self, doc_id: &str) -> Option<&Molecule> {
@@ -682,6 +737,8 @@ impl DocumentHistoryRegistry {
             None => (false, false, 0, 0),
         };
         let raster = self.render_raster(doc_id, 144).ok();
+        let capability = self.capabilities.get(doc_id).copied();
+        let format = self.formats.get(doc_id).copied();
         Some(DocumentStateDto {
             molecule: mol.clone(),
             can_undo,
@@ -689,10 +746,16 @@ impl DocumentHistoryRegistry {
             undo_count,
             redo_count,
             raster,
+            capability,
+            format,
         })
     }
 
     pub fn apply_op(&mut self, doc_id: &str, op: TransactionOp) -> Option<DocumentStateDto> {
+        let cap = self.capabilities.get(doc_id).copied().unwrap_or(crate::codec::DocumentCapability::CadFull);
+        if !op.is_allowed_under_capability(cap) {
+            return None;
+        }
         let mol = self.molecules.entry(doc_id.to_string()).or_default();
         op.apply(mol);
         let history = self.histories.entry(doc_id.to_string()).or_default();
@@ -1215,5 +1278,53 @@ mod tests {
         let [u_min_x, _u_min_y, u_max_x, _u_max_y] = undo_raster.bounds;
         assert!(u_min_x <= 50.0);
         assert!(u_max_x >= 250.0);
+    }
+
+    #[test]
+    fn test_document_capability_enforcement_and_promotion() {
+        let mut registry = DocumentHistoryRegistry::new();
+        let doc_id = "mol_test_session";
+        let doc = CdxmlDocument::new_blank();
+
+        let state = registry.open_encoded_document(
+            doc_id,
+            doc,
+            crate::codec::FormatKind::MolfileV2000,
+            crate::codec::DocumentCapability::MoleculeOnly,
+        );
+        assert_eq!(state.capability, Some(crate::codec::DocumentCapability::MoleculeOnly));
+        assert_eq!(state.format, Some(crate::codec::FormatKind::MolfileV2000));
+
+        // 1. Molecule editing allowed
+        let op_add_atom = TransactionOp::AddAtom(Atom::new(1, "C", [100.0, 100.0]));
+        let res = registry.apply_op(doc_id, op_add_atom);
+        assert!(res.is_some(), "Atom edit must succeed under MoleculeOnly");
+
+        // 2. CAD graphic editing rejected
+        let arrow_op = TransactionOp::AddArrow(ReactionArrow {
+            id: 10,
+            start_pos: [50.0, 50.0],
+            end_pos: [150.0, 50.0],
+            arrow_type: "reaction".to_string(),
+            stroke_style: None,
+            arrowhead_start: None,
+            arrowhead_end: None,
+            fill_style: None,
+            color: None,
+            line_width: None,
+            head_size: None,
+            head_center_size: None,
+            head_width: None,
+        });
+        let res_cad = registry.apply_op(doc_id, arrow_op.clone());
+        assert!(res_cad.is_none(), "Arrow edit must be rejected under MoleculeOnly");
+
+        // 3. Promote to CAD allows full CAD operations
+        let promoted = registry.promote_to_cad(doc_id).expect("Promotion must succeed");
+        assert_eq!(promoted.capability, Some(crate::codec::DocumentCapability::CadFull));
+        assert_eq!(promoted.format, Some(crate::codec::FormatKind::Cdxml));
+
+        let res_cad_after = registry.apply_op(doc_id, arrow_op);
+        assert!(res_cad_after.is_some(), "Arrow edit must succeed after promotion to CadFull");
     }
 }

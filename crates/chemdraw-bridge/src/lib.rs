@@ -6,6 +6,7 @@
 pub mod cds;
 pub mod cdxml;
 pub mod chemistry;
+pub mod codec;
 pub mod core_bridge;
 pub mod editor;
 pub mod error;
@@ -17,9 +18,12 @@ pub mod page_setup;
 pub mod render;
 pub mod rings;
 pub mod selection;
+pub mod structures;
 pub mod writer;
 
 pub use cds::*;
+pub use codec::*;
+pub use structures::*;
 
 pub use core_bridge::{
     calc_properties_core, check_structure_core, cleanup_2d_core, render_cdxml_to_pdf,
