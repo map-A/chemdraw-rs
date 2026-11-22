@@ -255,6 +255,24 @@ pub fn apply_chem_tool(
                 });
             }
 
+            if normalized == "hollowwedge" || normalized == "hollowwedged" {
+                if bond.bond_type == BondType::HollowWedge {
+                    std::mem::swap(&mut bond.source, &mut bond.target);
+                } else {
+                    bond.bond_type = BondType::HollowWedge;
+                }
+                return Ok(ChemToolResult {
+                    success: true,
+                    new_atom_ids: vec![],
+                    new_bond_ids: vec![],
+                    modified_atom_ids: vec![],
+                    modified_bond_ids: vec![bond_id],
+                    new_text_ids: vec![],
+                    modified_text_ids: vec![],
+                    message: None,
+                });
+            }
+
             let btype = match normalized.as_str() {
                 "double" => BondType::Double,
                 "bolddouble" => BondType::BoldDouble,
@@ -269,8 +287,8 @@ pub fn apply_chem_tool(
                 "singleoraromatic" => BondType::SingleOrAromatic,
                 "doubleoraromatic" => BondType::DoubleOrAromatic,
                 "bold" => BondType::Bold,
-                "hollowwedge" => BondType::HollowWedge,
-                "wavy" => BondType::Wavy,
+                "hollowwedge" | "hollowwedged" => BondType::HollowWedge,
+                "wavy" | "wave" => BondType::Wavy,
                 "dotted" | "hydrogen" | "dottedhydrogen" => BondType::Dotted,
                 "dashed" | "hashedline" => BondType::HashedLine,
                 "hashed" | "hashparallel" | "parallelhash" => BondType::HashParallel,
@@ -1214,6 +1232,46 @@ mod tests {
         assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::Wedge);
         assert_eq!(mol.get_bond(b1).unwrap().source, a2);
         assert_eq!(mol.get_bond(b1).unwrap().target, a1);
+
+        // Convert to hollow_wedge bond
+        apply_chem_tool(
+            &mut mol,
+            ChemToolPayload::ModifyBond {
+                bond_id: b1,
+                new_bond_type: "hollow_wedge".to_string(),
+            },
+            42.0,
+        )
+        .unwrap();
+        assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::HollowWedge);
+        assert_eq!(mol.get_bond(b1).unwrap().source, a2);
+        assert_eq!(mol.get_bond(b1).unwrap().target, a1);
+
+        // Click again on hollow_wedge bond: stereochemical direction flips!
+        apply_chem_tool(
+            &mut mol,
+            ChemToolPayload::ModifyBond {
+                bond_id: b1,
+                new_bond_type: "hollow_wedge".to_string(),
+            },
+            42.0,
+        )
+        .unwrap();
+        assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::HollowWedge);
+        assert_eq!(mol.get_bond(b1).unwrap().source, a1);
+        assert_eq!(mol.get_bond(b1).unwrap().target, a2);
+
+        // Convert to wavy bond
+        apply_chem_tool(
+            &mut mol,
+            ChemToolPayload::ModifyBond {
+                bond_id: b1,
+                new_bond_type: "wavy".to_string(),
+            },
+            42.0,
+        )
+        .unwrap();
+        assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::Wavy);
 
         // Apply positive charge
         let res_sym = apply_chem_tool(

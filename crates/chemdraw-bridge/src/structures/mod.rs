@@ -157,4 +157,24 @@ mod tests {
         assert_eq!(frag_rev.bonds[0].1, 0);
         assert_eq!(frag_rev.bonds[0].2, crate::model::BondType::Wedge);
     }
+
+    #[test]
+    fn test_hollow_wedged_and_wavy_bonds_support() {
+        let mut mol = Molecule::new();
+        let target = StructureTarget::BlankSpace([100.0, 100.0]);
+        let placed_hw = apply_structure_to_molecule(&mut mol, "bond_hollow_wedge", target, 42.0, None, None).unwrap();
+        assert_eq!(placed_hw.new_atom_ids.len(), 2);
+        assert_eq!(placed_hw.new_bond_ids.len(), 1);
+        assert_eq!(mol.get_bond(placed_hw.new_bond_ids[0]).unwrap().bond_type, crate::model::BondType::HollowWedge);
+
+        let placed_wavy = apply_structure_to_molecule(&mut mol, "bond_wavy", target, 42.0, None, None).unwrap();
+        assert_eq!(placed_wavy.new_atom_ids.len(), 2);
+        assert_eq!(placed_wavy.new_bond_ids.len(), 1);
+        assert_eq!(mol.get_bond(placed_wavy.new_bond_ids[0]).unwrap().bond_type, crate::model::BondType::Wavy);
+
+        let frag_rev = generate_bond_with_options("hollow_wedge", 42.0, true);
+        assert_eq!(frag_rev.bonds[0].0, 1);
+        assert_eq!(frag_rev.bonds[0].1, 0);
+        assert_eq!(frag_rev.bonds[0].2, crate::model::BondType::HollowWedge);
+    }
 }

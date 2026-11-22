@@ -179,7 +179,8 @@ pub fn generate_bond(bond_type: &str, length: f32) -> StructureFragment {
         "hash" | "hashed_wedged" | "wedged_hash" | "hashedwedged" => BondType::Hash,
         "hashed" | "hash_parallel" | "hashparallel" | "parallel_hash" => BondType::HashParallel,
         "bold" => BondType::Bold,
-        "wavy" => BondType::Wavy,
+        "hollowwedge" | "hollow_wedge" | "hollowwedged" | "hollow_wedged" => BondType::HollowWedge,
+        "wavy" | "wave" => BondType::Wavy,
         _ => BondType::Single,
     };
     StructureFragment {
@@ -310,6 +311,27 @@ pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<St
             category: "Stereo Bonds".to_string(),
             relative_positions: vec![[0.0, 0.0], [bond_length, 0.0]],
             bonds: vec![(0, 1, BondType::Wedge, None)],
+            default_attach_idx: Some(0),
+        });
+    }
+    // Hollow Wedged & Wavy Bonds (ChemDraw Standalone Tools)
+    if tool_id == "bond_hollow_wedge" || tool_id == "bond_hollow_wedged" || tool_id == "hollow_wedge" || tool_id == "hollowwedge" {
+        return Ok(StructurePrimitive {
+            id: "bond_hollow_wedge".to_string(),
+            name: "Hollow Wedged Bond".to_string(),
+            category: "Stereo Bonds".to_string(),
+            relative_positions: vec![[0.0, 0.0], [bond_length, 0.0]],
+            bonds: vec![(0, 1, BondType::HollowWedge, None)],
+            default_attach_idx: Some(0),
+        });
+    }
+    if tool_id == "bond_wavy" || tool_id == "bond_wave" || tool_id == "wavy" || tool_id == "wave" {
+        return Ok(StructurePrimitive {
+            id: "bond_wavy".to_string(),
+            name: "Wavy Bond".to_string(),
+            category: "Stereo Bonds".to_string(),
+            relative_positions: vec![[0.0, 0.0], [bond_length, 0.0]],
+            bonds: vec![(0, 1, BondType::Wavy, None)],
             default_attach_idx: Some(0),
         });
     }
