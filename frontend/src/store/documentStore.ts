@@ -45,6 +45,8 @@ import {
   openStationeryFolder,
   type StationerySummary,
   docOpen,
+  docPromoteToCad,
+  type DocumentCapability,
   docClose,
   docGet,
   docApplyOp,
@@ -67,7 +69,11 @@ import {
   docCutSelected,
   docPasteText,
   docApplyRingTool,
+  docGetStructurePreview,
+  docApplyStructureTool,
   type RingTargetDto,
+  type StructureTargetDto,
+  type StructurePreviewDto,
   type StationeryFileResult,
   scanSampleFiles,
   openSamplesFolder,
@@ -93,6 +99,7 @@ export interface DocumentItem {
   filePath: string | null;
   format: string;
   originalFormat?: string;
+  capability?: DocumentCapability;
   surfaceKind?: 'canvas' | 'markdown';
   tabLifecycleState?: TabLifecycleState;
   cdxmlContent?: string;
@@ -238,6 +245,7 @@ export class DocumentManager {
       filePath: null,
       format: isMd ? 'markdown' : 'xcdx',
       originalFormat: undefined,
+      capability: 'CadFull',
       surfaceKind: isMd ? 'markdown' : 'canvas',
       markdownContent: isMd ? DEFAULT_MARKDOWN_TEMPLATE : undefined,
       markdownMode: 'split',
@@ -881,11 +889,54 @@ export class DocumentManager {
   }
 
   public setActiveTool(tool: ChemTool) {
+    if (
+      this.activeDoc &&
+      this.activeDoc.capability === 'MoleculeOnly' &&
+      (tool.startsWith('arrow_') ||
+        tool.startsWith('bracket') ||
+        tool === 'pen_curve' ||
+        tool === 'table' ||
+        tool === 'tlc_plate' ||
+        tool === 'text')
+    ) {
+      this.promoteActiveDocToCad(this.activeDoc.id).catch((e) => {
+        console.warn('Failed to promote to CAD on tool activation:', e);
+      });
+    }
+
     this.activeTool = tool;
     if (tool !== 'template') {
       this.activeTemplate = null;
     }
     this.notify();
+  }
+
+  public async promoteActiveDocToCad(docId?: string): Promise<boolean> {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return false;
+    if (doc.capability === 'CadFull') return true;
+    if (isTauri) {
+      try {
+        const res = await docPromoteToCad(doc.id);
+        if (res && res.capability) {
+          doc.capability = res.capability;
+        } else {
+          doc.capability = 'CadFull';
+        }
+      } catch (e) {
+        console.warn('Failed to promote document to CAD:', e);
+        doc.capability = 'CadFull';
+      }
+    } else {
+      doc.capability = 'CadFull';
+    }
+    this.notify();
+    window.dispatchEvent(
+      new CustomEvent('chemdraw-doc-capability-changed', {
+        detail: { id: doc.id, capability: doc.capability },
+      })
+    );
+    return true;
   }
 
   public setActiveTemplate(molecule: Molecule | null, name?: string, category?: string) {
@@ -1785,12 +1836,10 @@ export class DocumentManager {
     this.setMolecule(merged, true, doc?.id);
 
     if (doc) {
-      if (newAtoms.length > 0) {
-        doc.selectedAtomIds = new Set(newAtoms.map(a => a.id));
-        doc.selectedBondIds = new Set(newBonds.map(b => b.id));
-      }
-      if (newShapes.length > 0) {
-        doc.selectedShapeIds = new Set(newShapes.map(s => s.id));
+      doc.selectedAtomIds.clear();
+      doc.selectedBondIds.clear();
+      if (doc.selectedShapeIds) {
+        doc.selectedShapeIds.clear();
       }
       this.notify();
       if (typeof window !== 'undefined') {
@@ -1853,9 +1902,29 @@ export class DocumentManager {
     return false;
   }
 
-  public async applyRingTool(
-    ringType: string,
-    target: RingTargetDto,
+  public async getStructurePreview(
+    toolId: string,
+    target: StructureTargetDto,
+    customRotation?: number,
+    customScale?: number,
+    docId?: string
+  ): Promise<StructurePreviewDto | null> {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc || !isTauri) return null;
+    try {
+      if (doc.molecule && doc.molecule.atoms.length > 0) {
+        await docOpen(doc.id, doc.molecule);
+      }
+      return await docGetStructurePreview(doc.id, toolId, target, customRotation, customScale);
+    } catch (e) {
+      console.warn('docGetStructurePreview error:', e);
+      return null;
+    }
+  }
+
+  public async applyStructureTool(
+    toolId: string,
+    target: StructureTargetDto,
     customRotation?: number,
     customScale?: number,
     docId?: string
@@ -1868,34 +1937,42 @@ export class DocumentManager {
         if (doc.molecule && doc.molecule.atoms.length > 0) {
           await docOpen(doc.id, doc.molecule);
         }
-        const res = await docApplyRingTool(doc.id, ringType, target, customRotation, customScale);
+        const res = await docApplyStructureTool(doc.id, toolId, target, customRotation, customScale);
         if (res && res.document_state) {
           if (doc.molecule.atoms.length > 0 && res.document_state.molecule.atoms.length < doc.molecule.atoms.length) {
-            console.error('docApplyRingTool dropped atoms unexpectedly; skipping destructive assignment');
+            console.error('docApplyStructureTool dropped atoms unexpectedly; skipping destructive assignment');
             return false;
           }
           doc.molecule = this.preserveMoleculeMetadata(res.document_state.molecule, doc.molecule);
           doc.isDirty = true;
           this.queueSessionDraftSave(doc);
           await this.refreshNativeRaster(doc.id, true);
-          // Auto select newly generated atoms & bonds
+          // Clear selection so newly placed structure renders in its clean final shape without blue halo / wrapper
           doc.selectedAtomIds.clear();
           doc.selectedBondIds.clear();
-          res.new_atom_ids.forEach(id => doc.selectedAtomIds.add(id));
-          res.new_bond_ids.forEach(id => doc.selectedBondIds.add(id));
           this.notify();
           return true;
         }
       } catch (err: unknown) {
         notificationService.warn(
-          t('msg.ring_placement_failed', 'Failed to place ring: {err}', { err: String(err) }),
-          { source: 'RingTool' }
+          t('msg.structure_placement_failed', 'Failed to place structure: {err}', { err: String(err) }),
+          { source: 'StructureTool' }
         );
         return false;
       }
     }
 
     return false;
+  }
+
+  public async applyRingTool(
+    ringType: string,
+    target: RingTargetDto,
+    customRotation?: number,
+    customScale?: number,
+    docId?: string
+  ): Promise<boolean> {
+    return await this.applyStructureTool(ringType, target, customRotation, customScale, docId);
   }
 
   public async applyChemTool(
@@ -2566,6 +2643,7 @@ export class DocumentManager {
         current.filePath = loaded.file_path;
         current.format = loaded.format;
         current.originalFormat = loaded.original_format;
+        current.capability = loaded.capability || (loaded.format === 'mol' || loaded.format === 'smiles' ? 'MoleculeOnly' : 'CadFull');
         current.molecule = molecule;
         current.initialMolecule = JSON.parse(JSON.stringify(molecule));
         current.history = [molecule];
@@ -2583,7 +2661,7 @@ export class DocumentManager {
         }
         if (isTauri) {
           try {
-            await docOpen(current.id, molecule, isCdxml ? loaded.raw_content : undefined);
+            await docOpen(current.id, molecule, loaded.raw_content, loaded.format, current.capability);
           } catch (e) {
             console.warn('Failed to sync document session to backend:', e);
           }
@@ -2605,6 +2683,7 @@ export class DocumentManager {
       newDoc.filePath = loaded.file_path;
       newDoc.format = loaded.format;
       newDoc.originalFormat = loaded.original_format;
+      newDoc.capability = loaded.capability || (loaded.format === 'mol' || loaded.format === 'smiles' ? 'MoleculeOnly' : 'CadFull');
       newDoc.molecule = molecule;
       newDoc.initialMolecule = JSON.parse(JSON.stringify(molecule));
       newDoc.history = [molecule];
@@ -2622,7 +2701,7 @@ export class DocumentManager {
 
       if (isTauri) {
         try {
-          await docOpen(newId, molecule, isCdxml ? loaded.raw_content : undefined);
+          await docOpen(newId, molecule, loaded.raw_content, loaded.format, newDoc.capability);
         } catch (e) {
           console.warn('Failed to sync document session to backend:', e);
         }
@@ -2694,7 +2773,7 @@ export class DocumentManager {
       if (doc.surfaceKind === 'markdown' || ext === 'md' || ext === 'markdown') {
         await saveTextFile(doc.filePath, doc.markdownContent || '');
       } else {
-        await saveChemicalFile(doc.filePath, doc.molecule, ext);
+        await saveChemicalFile(doc.filePath, doc.molecule, ext, doc.id);
       }
       doc.isDirty = false;
       this.flushSessionDraft(doc);
@@ -2739,7 +2818,7 @@ export class DocumentManager {
         if (doc.surfaceKind === 'markdown' || chosenExt === 'md' || chosenExt === 'markdown') {
           await saveTextFile(chosenPath, doc.markdownContent || '');
         } else {
-          await saveChemicalFile(chosenPath, doc.molecule, chosenExt);
+          await saveChemicalFile(chosenPath, doc.molecule, chosenExt, doc.id);
         }
         doc.filePath = chosenPath;
         doc.fileName = fileName;
@@ -2771,7 +2850,7 @@ export class DocumentManager {
     for (const doc of this.documents.values()) {
       if (doc.filePath && doc.isDirty) {
         const ext = (doc.filePath.split('.').pop() || doc.fileName.split('.').pop() || 'cdxml').toLowerCase();
-        await saveChemicalFile(doc.filePath, doc.molecule, ext);
+        await saveChemicalFile(doc.filePath, doc.molecule, ext, doc.id);
         doc.isDirty = false;
         this.flushSessionDraft(doc);
       }
@@ -2788,7 +2867,7 @@ export class DocumentManager {
       const chosenPath = await saveFileDialog(`${baseName}.${format}`);
       if (chosenPath) {
         const ext = chosenPath.split('.').pop() || format;
-        await saveChemicalFile(chosenPath, this.molecule, ext);
+        await saveChemicalFile(chosenPath, this.molecule, ext, this.activeDoc?.id);
       }
     } catch (err) {
       console.error('Export failed:', err);

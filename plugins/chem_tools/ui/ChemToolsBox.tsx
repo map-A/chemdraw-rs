@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useDocumentStore } from '@/store';
-import { addRing } from './ringGeometry';
 import { useToolboxStore, type DockPosition } from '@/store/toolboxStore';
 import type { ChemTool, ElementSymbol } from '@/types/chem';
 import { ChemIcon } from '@/components/ui/ChemIcon';
@@ -481,8 +480,8 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
         return;
       }
       const targetDocId = store.activeDocId;
-      if (toolId.startsWith('ring_')) {
-        await store.applyRingTool(toolId, { type: 'BlankSpace', id: [400, 300] }, 0, 1.0, targetDocId);
+      if (toolId.startsWith('ring_') || toolId.startsWith('chain_')) {
+        await store.applyStructureTool(toolId, { type: 'BlankSpace', id: [400, 300] }, 0, 1.0, targetDocId);
       } else if (toolId.startsWith('atom_')) {
         const handled = await store.applyToolActionWithBackend(toolId, [400, 300], undefined, undefined, undefined, targetDocId);
         if (!handled) {

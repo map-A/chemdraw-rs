@@ -43,7 +43,7 @@ export async function handlePrimitivePlacement(
   return false;
 }
 
-export async function handleRingToolClick(
+export async function handleStructureToolClick(
   tool: string,
   wx: number,
   wy: number,
@@ -64,15 +64,17 @@ export async function handleRingToolClick(
     target = { type: 'BlankSpace', id: [Math.round(wx), Math.round(wy)] };
   }
 
-  const success = await ctx.store.applyRingTool(tool, target, rotationAngle, scale, ctx.targetDocId);
+  const success = await ctx.store.applyStructureTool(tool, target, rotationAngle, scale, ctx.targetDocId);
   if (success) {
     ctx.requestRepaint();
-    return;
   }
-
-  // Fallback if not in Tauri
-  await handlePrimitivePlacement(tool, wx, wy, ctx, rotationAngle, scale);
 }
+
+export function isStructureTool(tool: string): boolean {
+  return tool.startsWith('ring_') || tool.startsWith('chain_') || tool.startsWith('template_');
+}
+
+export const handleRingToolClick = handleStructureToolClick;
 
 export async function handleChargeToolClick(
   tool: string,

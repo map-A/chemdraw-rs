@@ -738,7 +738,8 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       interactiveState.dragStartAtom !== null || interactiveState.isPanning || interactiveState.isMarquee,
       store.activeTemplate,
       ghostAngle,
-      ghostScale
+      ghostScale,
+      interactiveState.structurePreview
     );
 
     // 14. Marquee Selection Box & Lasso Polygon

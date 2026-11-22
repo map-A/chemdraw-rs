@@ -1,7 +1,299 @@
-import { t } from '../../i18n';
 import { getElement } from '@/constants';
 import type { Molecule } from '../../types/chem';
+import type { StructurePreviewDto } from '../../api/modules/documentSession';
 import { primitiveRegistry } from '../tools/primitiveRegistry';
+
+export interface GhostTemplate {
+  molecule: Molecule;
+  name: string;
+  category?: string;
+}
+
+interface CanonicalPrimitive {
+  points: [number, number][];
+  bonds: [number, number, string, string | null][];
+}
+
+const CANONICAL_BOND_LENGTH = 42.0;
+
+function getCanonicalPrimitive(tool: string): CanonicalPrimitive | null {
+  const bondLength = CANONICAL_BOND_LENGTH;
+  const key = tool.toLowerCase().replace('ring_', '').replace('chain_', '');
+
+  if (
+    key === 'chair' ||
+    key === 'chair1' ||
+    key === 'chair_cyclohexane1' ||
+    key === 'chair2' ||
+    key === 'chair_cyclohexane2'
+  ) {
+    const isChair2 = key.includes('2');
+    const sign = isChair2 ? -1.0 : 1.0;
+    const dx1 = bondLength * 0.615 * sign;
+    const dy1 = bondLength * 0.405;
+    const dx2 = bondLength * 1.033 * sign;
+    const dy2 = bondLength * 0.516;
+    const dx3 = bondLength * 0.084 * sign;
+    const dy3 = bondLength * 0.237;
+
+    return {
+      points: [
+        [-dx1, -dy1],
+        [-dx2, dy2],
+        [-dx3, dy3],
+        [dx1, dy1],
+        [dx2, -dy2],
+        [dx3, -dy3],
+      ],
+      bonds: [
+        [0, 1, 'Single', null],
+        [1, 2, 'Single', null],
+        [2, 3, 'Single', null],
+        [3, 4, 'Single', null],
+        [4, 5, 'Single', null],
+        [5, 0, 'Single', null],
+      ],
+    };
+  }
+
+  // Canonical rings
+  let sides = 0;
+  let baseAngle = -Math.PI / 2;
+  let isBenzene = false;
+  let isCyclopentadiene = false;
+
+  if (key === 'cyclopropane') {
+    sides = 3;
+    baseAngle = 0.0;
+  } else if (key === 'cyclobutane') {
+    sides = 4;
+    baseAngle = (-3.0 * Math.PI) / 4.0;
+  } else if (key === 'cyclopentane') {
+    sides = 5;
+    baseAngle = 0.0;
+  } else if (key === 'cyclohexane') {
+    sides = 6;
+    baseAngle = -Math.PI / 2.0;
+  } else if (key === 'benzene') {
+    sides = 6;
+    baseAngle = -Math.PI / 2.0;
+    isBenzene = true;
+  } else if (key === 'cyclopentadiene') {
+    sides = 5;
+    baseAngle = -Math.PI / 2.0;
+    isCyclopentadiene = true;
+  } else if (key === 'cycloheptane') {
+    sides = 7;
+    baseAngle = -Math.PI / 2.0;
+  } else if (key === 'cyclooctane') {
+    sides = 8;
+    baseAngle = Math.PI / 8.0;
+  }
+
+  if (sides > 0) {
+    const radius = bondLength / (2.0 * Math.sin(Math.PI / sides));
+    const angleStep = (2.0 * Math.PI) / sides;
+    const points: [number, number][] = [];
+    for (let i = 0; i < sides; i++) {
+      const theta = baseAngle + i * angleStep;
+      points.push([radius * Math.cos(theta), radius * Math.sin(theta)]);
+    }
+
+    const bonds: [number, number, string, string | null][] = [];
+    for (let i = 0; i < sides; i++) {
+      const next = (i + 1) % sides;
+      let btype = 'Single';
+      let dpos: string | null = null;
+      if (isBenzene && i % 2 === 0) {
+        btype = 'Double';
+        const pI = points[i];
+        const pNext = points[next];
+        const dx = pNext[0] - pI[0];
+        const dy = pNext[1] - pI[1];
+        const midX = (pI[0] + pNext[0]) * 0.5;
+        const midY = (pI[1] + pNext[1]) * 0.5;
+        const dotRight = dy * -midX + -dx * -midY;
+        dpos = dotRight > 0 ? 'Right' : 'Left';
+      } else if (isCyclopentadiene && (i === 1 || i === 3)) {
+        btype = 'Double';
+        const pI = points[i];
+        const pNext = points[next];
+        const dx = pNext[0] - pI[0];
+        const dy = pNext[1] - pI[1];
+        const midX = (pI[0] + pNext[0]) * 0.5;
+        const midY = (pI[1] + pNext[1]) * 0.5;
+        const dotRight = dy * -midX + -dx * -midY;
+        dpos = dotRight > 0 ? 'Right' : 'Left';
+      }
+      bonds.push([i, next, btype, dpos]);
+    }
+    return { points, bonds };
+  }
+
+  // Canonical chains
+  if (key === 'acyclic' || key === 'snaking') {
+    const count = 6;
+    const dx = bondLength * Math.cos(Math.PI / 6.0);
+    const dy = bondLength * Math.sin(Math.PI / 6.0);
+    const points: [number, number][] = [];
+    const bonds: [number, number, string, string | null][] = [];
+    let curX = 0;
+    let curY = 0;
+    for (let i = 0; i < count; i++) {
+      points.push([curX, curY]);
+      if (i + 1 < count) {
+        bonds.push([i, i + 1, 'Single', null]);
+        curX += dx;
+        curY += i % 2 === 0 ? dy : -dy;
+      }
+    }
+    return { points, bonds };
+  }
+
+  return null;
+}
+
+export function drawGhostStructurePreview(
+  ctx: CanvasRenderingContext2D,
+  preview: StructurePreviewDto,
+  rotationAngle = 0,
+  scale = 1.0,
+  cursorPos?: [number, number]
+): void {
+  ctx.save();
+  // Render exact final shape matching placed molecule: solid crisp stroke, no dashed polygon, no blue fill
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.3;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.setLineDash([]);
+
+  // Draw bonds in authentic ChemDraw style
+  for (const [u, v, btype, dpos] of preview.bonds) {
+    const p1 = preview.points[u];
+    const p2 = preview.points[v];
+    if (!p1 || !p2) continue;
+
+    const dx = p2[0] - p1[0];
+    const dy = p2[1] - p1[1];
+    const len = Math.hypot(dx, dy) || 1.0;
+    const nx = -dy / len;
+    const ny = dx / len;
+    const offset = 3.6;
+
+    if (btype === 'Double' || btype === 'Aromatic') {
+      if (dpos === 'Right') {
+        // Main line on axis
+        ctx.beginPath();
+        ctx.moveTo(p1[0], p1[1]);
+        ctx.lineTo(p2[0], p2[1]);
+        ctx.stroke();
+        // Inner line offset
+        ctx.beginPath();
+        ctx.moveTo(p1[0] - nx * offset, p1[1] - ny * offset);
+        ctx.lineTo(p2[0] - nx * offset, p2[1] - ny * offset);
+        ctx.stroke();
+      } else if (dpos === 'Left') {
+        // Main line on axis
+        ctx.beginPath();
+        ctx.moveTo(p1[0], p1[1]);
+        ctx.lineTo(p2[0], p2[1]);
+        ctx.stroke();
+        // Inner line offset
+        ctx.beginPath();
+        ctx.moveTo(p1[0] + nx * offset, p1[1] + ny * offset);
+        ctx.lineTo(p2[0] + nx * offset, p2[1] + ny * offset);
+        ctx.stroke();
+      } else {
+        // Symmetric centered double bond
+        const half = offset * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(p1[0] + nx * half, p1[1] + ny * half);
+        ctx.lineTo(p2[0] + nx * half, p2[1] + ny * half);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(p1[0] - nx * half, p1[1] - ny * half);
+        ctx.lineTo(p2[0] - nx * half, p2[1] - ny * half);
+        ctx.stroke();
+      }
+    } else if (btype === 'Triple') {
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(p1[0] + nx * offset, p1[1] + ny * offset);
+      ctx.lineTo(p2[0] + nx * offset, p2[1] + ny * offset);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(p1[0] - nx * offset, p1[1] - ny * offset);
+      ctx.lineTo(p2[0] - nx * offset, p2[1] - ny * offset);
+      ctx.stroke();
+    } else {
+      // Single bond
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.stroke();
+    }
+  }
+
+  // Draw subtle rotation & scale indicator line if transformed during dragging
+  if (cursorPos && (rotationAngle !== 0 || scale !== 1.0)) {
+    const r = CANONICAL_BOND_LENGTH * scale;
+    ctx.save();
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+    ctx.lineWidth = 1.0;
+    ctx.setLineDash([3, 3]);
+    ctx.moveTo(cursorPos[0], cursorPos[1]);
+    ctx.lineTo(
+      cursorPos[0] + (r + 14) * Math.cos(-Math.PI / 2 + rotationAngle),
+      cursorPos[1] + (r + 14) * Math.sin(-Math.PI / 2 + rotationAngle)
+    );
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+export function drawCanonicalStructureGhost(
+  ctx: CanvasRenderingContext2D,
+  pos: [number, number],
+  tool: string,
+  rotationAngle = 0,
+  scale = 1.0
+): void {
+  const prim = getCanonicalPrimitive(tool);
+  if (!prim) return;
+
+  const cos = Math.cos(rotationAngle);
+  const sin = Math.sin(rotationAngle);
+  const effScale = Math.max(0.05, scale);
+
+  // Anchor at atom 0 instead of center
+  const attachIdx = 0;
+  const anchor = prim.points[attachIdx] || [0, 0];
+
+  const points: [number, number][] = prim.points.map(([px, py]) => {
+    const dx = (px - anchor[0]) * effScale;
+    const dy = (py - anchor[1]) * effScale;
+    const rx = dx * cos - dy * sin;
+    const ry = dx * sin + dy * cos;
+    return [pos[0] + rx, pos[1] + ry];
+  });
+
+  const preview: StructurePreviewDto = {
+    points,
+    bonds: prim.bonds,
+    is_fused: false,
+    is_spiro: false,
+    target_id: null,
+  };
+
+  drawGhostStructurePreview(ctx, preview, rotationAngle, scale, pos);
+}
 
 export function drawGhostRing(
   ctx: CanvasRenderingContext2D,
@@ -10,130 +302,7 @@ export function drawGhostRing(
   rotationAngle = 0,
   scale = 1.0
 ): void {
-  ctx.save();
-  ctx.strokeStyle = 'rgba(2, 132, 199, 0.55)';
-  ctx.fillStyle = 'rgba(2, 132, 199, 0.08)';
-  ctx.lineWidth = 1.8;
-  ctx.setLineDash([4, 3]);
-
-  if (tool === 'ring_chair' || tool === 'ring_chair2') {
-    const isChair2 = tool === 'ring_chair2';
-    const bondLen = 42 * Math.max(0.05, scale);
-    const sign = isChair2 ? -1 : 1;
-    const dx1 = bondLen * 0.615 * sign;
-    const dy1 = bondLen * 0.405;
-    const dx2 = bondLen * 1.033 * sign;
-    const dy2 = bondLen * 0.516;
-    const dx3 = bondLen * 0.084 * sign;
-    const dy3 = bondLen * 0.237;
-
-    const cos = Math.cos(rotationAngle);
-    const sin = Math.sin(rotationAngle);
-    const rotatePt = (p: [number, number]): [number, number] => {
-      const rx = p[0] * cos - p[1] * sin;
-      const ry = p[0] * sin + p[1] * cos;
-      return [pos[0] + rx, pos[1] + ry];
-    };
-
-    const pts: [number, number][] = [
-      rotatePt([-dx1, -dy1]),
-      rotatePt([-dx2, dy2]),
-      rotatePt([-dx3, dy3]),
-      rotatePt([dx1, dy1]),
-      rotatePt([dx2, -dy2]),
-      rotatePt([dx3, -dy3]),
-    ];
-
-    ctx.beginPath();
-    pts.forEach(([x, y], idx) => {
-      if (idx === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  let sides = 6;
-  let radius = 42;
-  // ChemDraw canonical ring orientations:
-  // - 6-ring (Benzene & Cyclohexane): vertical left/right edges, apices at North & South (-PI/2)
-  let baseAngle = -Math.PI / 2;
-
-  if (tool === 'ring_cyclopropane') {
-    sides = 3;
-    radius = 28;
-    baseAngle = 0; // Apex East (0 rad), left edge vertical
-  } else if (tool === 'ring_cyclobutane') {
-    sides = 4;
-    radius = 32;
-    baseAngle = (-3 * Math.PI) / 4; // Flat horizontal & vertical edges
-  } else if (tool === 'ring_cyclopentane') {
-    sides = 5;
-    radius = 38;
-    baseAngle = 0; // Apex East (0 rad), left edge vertical
-  } else if (tool === 'ring_cyclopentadiene') {
-    sides = 5;
-    radius = 38;
-    baseAngle = -Math.PI / 2; // Apex North (-PI/2), bottom edge horizontal
-  } else if (tool === 'ring_cyclohexane' || tool === 'ring_benzene') {
-    sides = 6;
-    radius = 42;
-    baseAngle = -Math.PI / 2; // Apices North & South, vertical side edges
-  } else if (tool === 'ring_cycloheptane') {
-    sides = 7;
-    radius = 45;
-    baseAngle = -Math.PI / 2; // Apex North (-PI/2), bottom horizontal
-  } else if (tool === 'ring_cyclooctane') {
-    sides = 8;
-    radius = 48;
-    baseAngle = Math.PI / 8; // Top/bottom horizontal, left/right vertical
-  }
-
-  const effRadius = radius * Math.max(0.05, scale);
-  const angleStep = (2 * Math.PI) / sides;
-  const startAngle = baseAngle + rotationAngle;
-  ctx.beginPath();
-  for (let i = 0; i < sides; i++) {
-    const angle = startAngle + i * angleStep;
-    const x = pos[0] + effRadius * Math.cos(angle);
-    const y = pos[1] + effRadius * Math.sin(angle);
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  if (tool === 'ring_benzene') {
-    ctx.beginPath();
-    ctx.arc(pos[0], pos[1], effRadius * 0.55, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  // Draw rotation & scale indicator line
-  if (rotationAngle !== 0 || scale !== 1.0) {
-    ctx.beginPath();
-    ctx.strokeStyle = 'rgba(2, 132, 199, 0.85)';
-    ctx.setLineDash([]);
-    ctx.lineWidth = 1.5;
-    ctx.moveTo(pos[0], pos[1]);
-    ctx.lineTo(
-      pos[0] + (effRadius + 14) * Math.cos(-Math.PI / 2 + rotationAngle),
-      pos[1] + (effRadius + 14) * Math.sin(-Math.PI / 2 + rotationAngle)
-    );
-    ctx.stroke();
-  }
-
-  ctx.restore();
-}
-
-export interface GhostTemplate {
-  molecule: Molecule;
-  name: string;
-  category?: string;
+  drawCanonicalStructureGhost(ctx, pos, tool, rotationAngle, scale);
 }
 
 export function renderGhosts(
@@ -143,20 +312,29 @@ export function renderGhosts(
   isInteracting: boolean,
   activeTemplate?: GhostTemplate | null,
   rotationAngle = 0,
-  scale = 1.0
+  scale = 1.0,
+  structurePreview?: StructurePreviewDto | null
 ): void {
   if (!cursorPos || isInteracting) return;
+
+  if (activeTool.startsWith('ring_') || activeTool.startsWith('chain_')) {
+    if (structurePreview) {
+      drawGhostStructurePreview(ctx, structurePreview, rotationAngle, scale, cursorPos);
+    } else {
+      drawCanonicalStructureGhost(ctx, cursorPos, activeTool, rotationAngle, scale);
+    }
+    return;
+  }
 
   if (primitiveRegistry.has(activeTool)) {
     const prim = primitiveRegistry.get(activeTool);
     if (prim?.renderGhost) {
       prim.renderGhost(ctx, cursorPos, rotationAngle, scale);
-    } else if (activeTool.startsWith('ring_')) {
-      drawGhostRing(ctx, cursorPos, activeTool, rotationAngle, scale);
+      return;
     }
-  } else if (activeTool.startsWith('ring_')) {
-    drawGhostRing(ctx, cursorPos, activeTool, rotationAngle, scale);
-  } else if (activeTool.startsWith('atom_')) {
+  }
+
+  if (activeTool.startsWith('atom_')) {
     const raw = activeTool.replace('atom_', '');
     const elem = getElement(raw)?.symbol || raw.toUpperCase();
     ctx.save();
@@ -195,10 +373,11 @@ export function renderGhosts(
     const [cx, cy] = cursorPos;
     const effScale = Math.max(0.05, scale);
     ctx.save();
-    ctx.strokeStyle = 'rgba(2, 132, 199, 0.65)';
-    ctx.fillStyle = 'rgba(2, 132, 199, 0.12)';
+    ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 1.3;
-    ctx.setLineDash([3, 2]);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.setLineDash([]);
 
     const cos = Math.cos(rotationAngle);
     const sin = Math.sin(rotationAngle);
@@ -231,7 +410,7 @@ export function renderGhosts(
       }
     }
 
-    // Ghost atoms & bonds
+    // Ghost atoms & bonds in authentic final shape
     if (mol.atoms && mol.atoms.length > 0) {
       const atomMap = new Map<number, [number, number]>();
       for (const a of mol.atoms) {
@@ -255,12 +434,8 @@ export function renderGhosts(
             ctx.font = 'bold 11px -apple-system, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#0284c7';
+            ctx.fillStyle = '#0f172a';
             ctx.fillText(a.element, p[0], p[1]);
-          } else {
-            ctx.beginPath();
-            ctx.arc(p[0], p[1], 2.5, 0, Math.PI * 2);
-            ctx.fill();
           }
           hasDrawn = true;
         }
@@ -270,19 +445,6 @@ export function renderGhosts(
     if (!hasDrawn) {
       ctx.strokeRect(cx - 20, cy - 20, 40, 40);
     }
-
-    // Target crosshair
-    ctx.beginPath();
-    ctx.arc(cx, cy, 3, 0, Math.PI * 2);
-    ctx.fillStyle = '#0284c7';
-    ctx.fill();
-
-    // Badge label
-    const shortLabel = activeTemplate.name ? activeTemplate.name.split(' (')[0] : t('canvas.entity', 'Entity');
-    ctx.font = 'bold 10px -apple-system, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#0284c7';
-    ctx.fillText(`+ ${t('canvas.click_to_place', 'Click to place')}: ${shortLabel}`, cx, cy + 34);
 
     ctx.restore();
   }

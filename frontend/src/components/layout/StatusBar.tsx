@@ -21,7 +21,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
   const notifStore = useNotificationStore();
 
   useEffect(() => {
-    let timer: any = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
     const handleSaved = (e: Event) => {
       const custom = e as CustomEvent<{ fileName?: string }>;
       const name = custom.detail?.fileName || t('app.name', 'Document');
@@ -123,8 +123,44 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
         <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
           UTF-8
         </div>
+        {store.activeDoc?.capability === 'MoleculeOnly' ? (
+          <div
+            onClick={() => {
+              store.promoteActiveDocToCad().catch((e) => {
+                console.warn('Failed to promote to CAD:', e);
+              });
+            }}
+            className="bg-amber-500/30 text-amber-200 hover:bg-amber-500/50 px-1.5 py-0.5 rounded cursor-pointer flex items-center gap-1 border border-amber-400/40"
+            title="当前为分子拓扑模式 (仅支持原子与键)，点击转为完整 CAD 画卷模式 (支持反应箭头、注释文本、括号等)"
+          >
+            <span>拓扑模式</span>
+            <span className="text-[9px] underline">转CAD</span>
+          </div>
+        ) : store.activeDoc?.capability === 'ReactionOnly' ? (
+          <div className="bg-purple-500/30 text-purple-200 px-1.5 py-0.5 rounded cursor-default border border-purple-400/40">
+            Reaction Only
+          </div>
+        ) : (
+          <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-default text-sky-200">
+            CAD Full
+          </div>
+        )}
         <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
-          ChemDraw CDXML
+          {store.activeDoc?.format === 'markdown'
+            ? 'Markdown'
+            : store.activeDoc?.format === 'cdxml'
+            ? 'ChemDraw CDXML'
+            : store.activeDoc?.format === 'mol' || store.activeDoc?.format === 'mol_v2000'
+            ? 'Molfile V2000'
+            : store.activeDoc?.format === 'mol_v3000'
+            ? 'Molfile V3000'
+            : store.activeDoc?.format === 'smiles'
+            ? 'SMILES'
+            : store.activeDoc?.format === 'cdx'
+            ? 'ChemDraw CDX'
+            : store.activeDoc?.format === 'json'
+            ? 'Chemical JSON'
+            : (store.activeDoc?.format || 'CDXML').toUpperCase()}
         </div>
 
         {/* VS Code Style Notification Bell Icon with Badge */}

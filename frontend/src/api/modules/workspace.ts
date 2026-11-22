@@ -19,6 +19,7 @@ export interface LoadedChemicalFile {
   file_name: string;
   format: string;
   original_format?: string;
+  capability?: 'CadFull' | 'MoleculeOnly' | 'ReactionOnly';
   molecule: Molecule;
   atom_count: number;
   bond_count: number;
@@ -123,9 +124,9 @@ export async function readChemicalFile(filePath: string): Promise<LoadedChemical
   throw new Error('Reading chemical file requires Tauri backend');
 }
 
-export async function saveChemicalFile(filePath: string, mol: Molecule, format: string): Promise<number> {
+export async function saveChemicalFile(filePath: string, mol: Molecule, format: string, docId?: string): Promise<number> {
   if (isTauri) {
-    return await invoke<number>('save_chemical_file', { filePath, mol, format });
+    return await invoke<number>('save_chemical_file', { filePath, mol, format, docId: docId || null });
   }
   // Browser mode fallback: export formatted file and trigger browser download
   const content = JSON.stringify(mol, null, 2);

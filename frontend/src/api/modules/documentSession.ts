@@ -2,6 +2,8 @@ import { invoke } from '@tauri-apps/api/core';
 import { isTauri } from './common';
 import type { Molecule } from '../../types/chem';
 
+export type DocumentCapability = 'CadFull' | 'MoleculeOnly' | 'ReactionOnly';
+
 export interface DocumentStateDto {
   molecule: Molecule;
   can_undo: boolean;
@@ -9,6 +11,8 @@ export interface DocumentStateDto {
   undo_count: number;
   redo_count: number;
   raster?: import('./workspace').CdxmlRenderOutput;
+  capability?: DocumentCapability;
+  format?: string;
 }
 
 export interface ChemicalAnalysisData {
@@ -72,6 +76,23 @@ export type RingTargetDto =
   | { type: 'BlankSpace'; id: [number, number] }
   | { type: 'Atom'; id: number }
   | { type: 'Bond'; id: number };
+
+export type StructureTargetDto = RingTargetDto;
+
+export interface StructurePreviewDto {
+  points: [number, number][];
+  bonds: [number, number, string, string | null][];
+  is_fused: boolean;
+  is_spiro: boolean;
+  target_id: number | null;
+}
+
+export interface ApplyStructureResultDto {
+  document_state: DocumentStateDto;
+  new_atom_ids: number[];
+  new_bond_ids: number[];
+  modified_bond_ids: number[];
+}
 
 export interface ApplyRingResultDto {
   document_state: DocumentStateDto;
@@ -317,6 +338,40 @@ export async function docApplyRingTool(
   });
 }
 
+export async function docGetStructurePreview(
+  docId: string,
+  toolId: string,
+  target: StructureTargetDto,
+  customRotation?: number,
+  customScale?: number
+): Promise<StructurePreviewDto | null> {
+  if (!isTauri) return null;
+  return await invoke<StructurePreviewDto>('doc_get_structure_preview', {
+    docId,
+    toolId,
+    target,
+    customRotation: customRotation ?? null,
+    customScale: customScale ?? null,
+  });
+}
+
+export async function docApplyStructureTool(
+  docId: string,
+  toolId: string,
+  target: StructureTargetDto,
+  customRotation?: number,
+  customScale?: number
+): Promise<ApplyStructureResultDto | null> {
+  if (!isTauri) return null;
+  return await invoke<ApplyStructureResultDto>('doc_apply_structure_tool', {
+    docId,
+    toolId,
+    target,
+    customRotation: customRotation ?? null,
+    customScale: customScale ?? null,
+  });
+}
+
 export async function docExportSelectionClipboard(
   docId: string,
   atomIds: number[],
@@ -359,14 +414,23 @@ export async function docPasteText(
 export async function docOpen(
   docId: string,
   initialMol?: Molecule,
-  cdxmlContent?: string
+  cdxmlContent?: string,
+  format?: string,
+  capability?: DocumentCapability
 ): Promise<DocumentStateDto | null> {
   if (!isTauri) return null;
   return await invoke<DocumentStateDto>('doc_open', {
     docId,
     initialMol: initialMol || null,
     cdxmlContent: cdxmlContent || null,
+    format: format || null,
+    capability: capability || null,
   });
+}
+
+export async function docPromoteToCad(docId: string): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto>('doc_promote_to_cad', { docId });
 }
 
 export async function docRenderRaster(
