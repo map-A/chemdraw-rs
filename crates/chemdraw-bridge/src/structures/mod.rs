@@ -137,4 +137,24 @@ mod tests {
         assert_eq!(placed.new_atom_ids.len(), 10);
         assert_eq!(placed.new_bond_ids.len(), 12);
     }
+
+    #[test]
+    fn test_bold_and_wedged_bonds_support() {
+        let mut mol = Molecule::new();
+        let target = StructureTarget::BlankSpace([100.0, 100.0]);
+        let placed_bold = apply_structure_to_molecule(&mut mol, "bond_bold", target, 42.0, None, None).unwrap();
+        assert_eq!(placed_bold.new_atom_ids.len(), 2);
+        assert_eq!(placed_bold.new_bond_ids.len(), 1);
+        assert_eq!(mol.get_bond(placed_bold.new_bond_ids[0]).unwrap().bond_type, crate::model::BondType::Bold);
+
+        let placed_wedge = apply_structure_to_molecule(&mut mol, "bond_wedged", target, 42.0, None, None).unwrap();
+        assert_eq!(placed_wedge.new_atom_ids.len(), 2);
+        assert_eq!(placed_wedge.new_bond_ids.len(), 1);
+        assert_eq!(mol.get_bond(placed_wedge.new_bond_ids[0]).unwrap().bond_type, crate::model::BondType::Wedge);
+
+        let frag_rev = generate_bond_with_options("wedge", 42.0, true);
+        assert_eq!(frag_rev.bonds[0].0, 1);
+        assert_eq!(frag_rev.bonds[0].1, 0);
+        assert_eq!(frag_rev.bonds[0].2, crate::model::BondType::Wedge);
+    }
 }

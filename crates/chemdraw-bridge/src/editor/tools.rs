@@ -1175,6 +1175,46 @@ mod tests {
         .unwrap();
         assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::Aromatic);
 
+        // Convert to bold bond
+        apply_chem_tool(
+            &mut mol,
+            ChemToolPayload::ModifyBond {
+                bond_id: b1,
+                new_bond_type: "bold".to_string(),
+            },
+            42.0,
+        )
+        .unwrap();
+        assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::Bold);
+
+        // Convert to wedged bond (Wedge)
+        apply_chem_tool(
+            &mut mol,
+            ChemToolPayload::ModifyBond {
+                bond_id: b1,
+                new_bond_type: "wedged".to_string(),
+            },
+            42.0,
+        )
+        .unwrap();
+        assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::Wedge);
+        assert_eq!(mol.get_bond(b1).unwrap().source, a1);
+        assert_eq!(mol.get_bond(b1).unwrap().target, a2);
+
+        // Click again on wedged bond: stereochemical direction flips!
+        apply_chem_tool(
+            &mut mol,
+            ChemToolPayload::ModifyBond {
+                bond_id: b1,
+                new_bond_type: "wedge".to_string(),
+            },
+            42.0,
+        )
+        .unwrap();
+        assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::Wedge);
+        assert_eq!(mol.get_bond(b1).unwrap().source, a2);
+        assert_eq!(mol.get_bond(b1).unwrap().target, a1);
+
         // Apply positive charge
         let res_sym = apply_chem_tool(
             &mut mol,

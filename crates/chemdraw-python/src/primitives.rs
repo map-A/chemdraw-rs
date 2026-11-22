@@ -126,6 +126,9 @@ pub fn list_structure_tools() -> Vec<String> {
         // Hashed & Hashed Wedged Bonds (ChemDraw Standalone Tools)
         "bond_hashed".to_string(),
         "bond_hashed_wedged".to_string(),
+        // Bold & Wedged Bonds (ChemDraw Standalone Tools)
+        "bond_bold".to_string(),
+        "bond_wedged".to_string(),
         // Multiple Bonds Suite (12 Canonical Tools)
         "bond_double".to_string(),
         "bond_dashed_double".to_string(),
