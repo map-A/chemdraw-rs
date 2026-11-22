@@ -238,7 +238,7 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
   },
   // --- Col 8 Row 1 ---
   {
-    col: 8, row: 1, id: 'BoldBond_ButtonID', title: 'Bold Bond (粗实线加重共价键)',
+    col: 8, row: 1, id: 'BoldBond_ButtonID', title: 'Bold Bond (粗实线加重共价键, B)',
     defaultTool: 'bond_bold', graphic: 'Main_Bold_Bond',
   },
   // --- Col 8 Row 2 ---
@@ -262,8 +262,8 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
   },
   // --- Col 9 Row 1 ---
   {
-    col: 9, row: 1, id: 'WedgedBond_ButtonID', title: 'Wedged Bond (朝向立体楔形键)',
-    defaultTool: 'bond_wedge', graphic: 'Main_Wedged_Bond',
+    col: 9, row: 1, id: 'WedgedBond_ButtonID', title: 'Wedged Bond (朝向立体楔形键, W)',
+    defaultTool: 'bond_wedged', graphic: 'Main_Wedged_Bond',
   },
   // --- Col 9 Row 2 ---
   {

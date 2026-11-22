@@ -979,6 +979,30 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
             );
             render();
             return;
+          } else if (!e.shiftKey && (e.key === 'b' || e.key === 'B')) {
+            // B: Bold Bond
+            e.preventDefault();
+            store.applyChemTool(
+              {
+                action: 'ModifyBond',
+                payload: { bond_id: hoveredBond.id, new_bond_type: 'bold' },
+              },
+              targetDocId
+            );
+            render();
+            return;
+          } else if (!e.shiftKey && (e.key === 'w' || e.key === 'W')) {
+            // W: Wedged Bond (flips wide/narrow if already wedge)
+            e.preventDefault();
+            store.applyChemTool(
+              {
+                action: 'ModifyBond',
+                payload: { bond_id: hoveredBond.id, new_bond_type: 'wedge' },
+              },
+              targetDocId
+            );
+            render();
+            return;
           }
         }
       }

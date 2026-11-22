@@ -235,6 +235,7 @@ export type ChemTool =
   | 'bond_single_or_aromatic'
   | 'bond_double_or_aromatic'
   | 'bond_wedge'
+  | 'bond_wedged'
   | 'bond_hash'
   | 'bond_hashed'
   | 'bond_hashed_wedged'

@@ -18,7 +18,7 @@ export function parseBondType(tool: string): BondType {
   if (bKey === 'single_or_double') return 'SingleOrDouble';
   if (bKey === 'single_or_aromatic') return 'SingleOrAromatic';
   if (bKey === 'double_or_aromatic') return 'DoubleOrAromatic';
-  if (bKey === 'wedge') return 'Wedge';
+  if (bKey === 'wedge' || bKey === 'wedged') return 'Wedge';
   if (bKey === 'hashed' || bKey === 'hash_parallel' || bKey === 'hashparallel') return 'HashParallel';
   if (bKey === 'hashed_wedged' || bKey === 'hash' || bKey === 'hashedwedged') return 'Hash';
   if (bKey === 'dashed' || bKey === 'hashed_line') return 'HashedLine';
@@ -106,20 +106,34 @@ export async function handleStructureToolClick(
 ): Promise<void> {
   const target: StructureTargetDto = explicitTarget ?? resolveStructureTarget(wx, wy, ctx);
 
-  if (target.type === 'Bond' && (tool === 'bond_hashed_wedged' || tool === 'bond_hash')) {
+  if (target.type === 'Bond') {
     const curMol = ctx.store.getMolecule(ctx.targetDocId);
     const existingBond = curMol.bonds.find(b => b.id === target.id);
-    if (existingBond && existingBond.bond_type === 'Hash') {
-      // ChemDraw rule: clicking an existing stereochemical hashed wedge bond flips its wide/narrow direction
-      await ctx.store.applyChemTool(
-        {
-          action: 'ModifyBond',
-          payload: { bond_id: target.id, new_bond_type: 'flip' },
-        },
-        ctx.targetDocId
-      );
-      ctx.requestRepaint();
-      return;
+    if (existingBond) {
+      if ((tool === 'bond_hashed_wedged' || tool === 'bond_hash') && existingBond.bond_type === 'Hash') {
+        // ChemDraw rule: clicking an existing stereochemical hashed wedge bond flips its wide/narrow direction
+        await ctx.store.applyChemTool(
+          {
+            action: 'ModifyBond',
+            payload: { bond_id: target.id, new_bond_type: 'flip' },
+          },
+          ctx.targetDocId
+        );
+        ctx.requestRepaint();
+        return;
+      }
+      if ((tool === 'bond_wedged' || tool === 'bond_wedge') && existingBond.bond_type === 'Wedge') {
+        // ChemDraw rule: clicking an existing stereochemical wedged bond flips its wide/narrow direction
+        await ctx.store.applyChemTool(
+          {
+            action: 'ModifyBond',
+            payload: { bond_id: target.id, new_bond_type: 'flip' },
+          },
+          ctx.targetDocId
+        );
+        ctx.requestRepaint();
+        return;
+      }
     }
   }
 
@@ -138,6 +152,9 @@ export function isStructureTool(tool: string): boolean {
     tool === 'bond_single' ||
     tool === 'bond_dotted' ||
     tool === 'bond_dashed' ||
+    tool === 'bond_bold' ||
+    tool === 'bond_wedged' ||
+    tool === 'bond_wedge' ||
     tool === 'bond_hashed' ||
     tool === 'bond_hashed_wedged' ||
     tool === 'bond_hash' ||

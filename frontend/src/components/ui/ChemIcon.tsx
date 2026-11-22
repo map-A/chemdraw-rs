@@ -142,6 +142,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
 
     // === Stereobonds ===
     case 'bond_wedge':
+    case 'bond_wedged':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className}>
           <polygon points="5,19 16,5 20,8" fill="currentColor" />
