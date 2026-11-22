@@ -6,10 +6,10 @@
 Primitive 1 离散生成原语。根据工具或模板 ID 生成不挂载画布的轻量拓扑几何片段。
 
 ### `chemdraw.generate_bond(bond_type: str = "single", length: float = 42.0) -> StructureFragment`
-Primitive 1 实键生成原语。生成包含 2 个原子、1 条指定键型的独立片段。
+Primitive 1 实键/多重键生成原语。生成包含 2 个原子、1 条指定键型的独立片段。支持 `single`, `double`, `dashed_double`, `double_either`, `triple`, `bold_double`, `double_dashed`, `dative`, `quadruple`, `any`, `single_or_double`, `single_or_aromatic`, `double_or_aromatic`, `wedge`, `hash` 等。
 
 ### `chemdraw.list_structure_tools() -> list[str]`
-枚举所有已注册的 36 种环、链、实键及复杂多环模板 ID。
+枚举所有已注册的 44 种规范工具（含 12 种多重键、实键、10 种环、8 种链、13 种复杂多环模板）的标识符列表。
 
 ### `chemdraw.tanimoto_similarity(vec1: list[float], vec2: list[float]) -> float`
 计算两个 2048 维 ECFP4 分子指纹向量间的 Tanimoto 相似度系数（取值范围 0.0 ~ 1.0）。

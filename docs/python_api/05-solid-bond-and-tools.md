@@ -1,4 +1,4 @@
-# 05. 实键 (Solid Bond) 与 36 种标准结构工具
+# 05. 实键 (Solid Bond) 与多重键 (Multiple Bonds) 工具套件
 
 ## 1. Solid Bond（实键工具）工业级交互规范
 
@@ -32,41 +32,114 @@ ChemDraw-RS 严格遵照 PerkinElmer ChemDraw 26 的黄金交互标准实现了 
 
 ---
 
-## 2. 36 种标准结构与模板工具清单
+## 2. Multiple Bonds（多重键工具套件：12 种化学键）
 
-通过 `chemdraw.list_structure_tools()` 可查询所有注册的工具标识：
+ChemTool 的多重键工具直接逆向对齐 ChemDraw 经典 3×4 矩阵布局：
 
-### 1. 实键与标准键工具
-- `bond_solid` / `bond_single`: 单键 / 实键（支持并环与分支生长）
+```
++--------------------+--------------------+--------------------+--------------------+
+| 1. Double Bond     | 2. Dashed Double   | 3. Double Either   | 4. Triple Bond     |
+|    双键            |    虚线双键        |    顺反未知双键    |    三键            |
++--------------------+--------------------+--------------------+--------------------+
+| 5. Bold Double     | 6. Double Dashed   | 7. Dative Bond     | 8. Quadruple Bond  |
+|    加粗双键        |    互变异构双键    |    配位配体键      |    四键            |
++--------------------+--------------------+--------------------+--------------------+
+| 9. Any Bond        | 10. Single/Double  | 11. Single/Aromat  | 12. Double/Aromat  |
+|    任意查询键      |    单键或双键      |    单键或芳香键    |    双键或芳香键    |
++--------------------+--------------------+--------------------+--------------------+
+```
 
-### 2. 规范环系统 (Canonical Rings)
-- `ring_cyclopropane`: 环丙烷 (3元环)
-- `ring_cyclobutane`: 环丁烷 (4元环)
-- `ring_cyclopentyl`: 环戊烷 (5元环)
-- `ring_cyclohexane`: 环己烷 (6元环)
-- `ring_cycloheptane`: 环庚烷 (7元环)
-- `ring_cyclooctane`: 环辛烷 (8元环)
-- `ring_chair_1`: 优势椅式环己烷构象 1
-- `ring_chair_2`: 优势椅式环己烷构象 2
-- `ring_cyclopentadiene`: 环戊二烯
-- `ring_benzene`: 芳香苯环
+### 12 种多重键工具规格表
 
-### 3. 饱和碳链工具 (Chains)
-- `chain_zigzag`: 标准 6 碳锯齿链
-- `chain_snaking`: 蛇形回折碳链
-- `chain_4`, `chain_6`, `chain_8`, `chain_10`, `chain_12`, `chain_16`: 指定碳原子数的直链
+| 序号 | 工具 ID | 官方名称 | CDXML Order | CDXML Display | 说明 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | `bond_double` | Double Bond | `2` | *(None)* | 标准共价双键，支持居中与单侧偏移切换 |
+| 2 | `bond_dashed_double` | Dashed Double Bond | `2` | `Dash` | 虚线双键，单侧或主辅线呈虚线 |
+| 3 | `bond_double_either` | Double Either Bond | `2` | `DoubleEither` | 顺反未知双键 (交叉或波浪双键) |
+| 4 | `bond_triple` | Triple Bond | `3` | *(None)* | 标准三键 (炔烃或氰基) |
+| 5 | `bond_bold_double` | Bold Double Bond | `2` | `Bold` | 加粗笔触双键 |
+| 6 | `bond_double_dashed` | Double Dashed Bond | `2` | `DoubleDashed` | 双虚线键 (互变异构体) |
+| 7 | `bond_dative` | Dative Bond | `1` | `Dative` | 配位键 (带方向指示箭头) |
+| 8 | `bond_quadruple` | Quadruple Bond | `4` | *(None)* | 金属-金属四重共价键 |
+| 9 | `bond_any` | Any Bond | `any` | `Any` | 查询用任意键 |
+| 10 | `bond_single_or_double` | Single or Double | `single or double` | *(None)* | 查询键：单键或双键 |
+| 11 | `bond_single_or_aromatic` | Single or Aromatic | `single or aromatic`| *(None)* | 查询键：单键或芳香键 |
+| 12 | `bond_double_or_aromatic` | Double or Aromatic | `double or aromatic`| *(None)* | 查询键：双键或芳香键 |
 
-### 4. 复杂多环与生物分子模板 (Templates)
-- `template_phenyl`: 苯基 (-Ph)
-- `template_tertbutyl`: 叔丁基 (-tBu)
-- `template_acetyl`: 乙酰基 (-Ac)
-- `template_methoxy`: 甲氧基 (-OMe)
-- `template_adamantane`: 金刚烷（金刚石晶格笼）
-- `template_cubane`: 立方烷多面体
-- `template_norbornane`: 降冰片烷 (双环[2.2.1]庚烷)
-- `template_steroid_chair`: 类固醇母核（椅式构象 ABCD 环）
-- `template_steroid_flat`: 类固醇母核（平面投影构象）
-- `template_ferrocene`: 二茂铁（三明治金属有机复合物）
-- `template_alanine`: 丙氨酸氨基酸模板
-- `template_glucose_pyranose`: D-吡喃葡萄糖
-- `template_fullerene_c20`: C20 富勒烯笼
+### 交互特性
+1. **左键点击主工具展开 3×4 矩阵**：点击主工具图标立即弹出 3 行 4 列浮动菜单，选择任一工具后主按钮图标更新为该工具的 SVG 矢量图标。
+2. **点击已有化学键 (Click Existing Bond)**：
+   - 若原键与所选键型不同，直接将其转换为选中的多重键（如将单键升级为三键或加粗双键）。
+   - 若原键已为双键且再次点击，自动循环切换双键侧向位置：`居中 (Center) -> 右偏 (Right) -> 左偏 (Left) -> 恢复默认`。
+3. **点击原子生长 (Sprout Multiple Bond)**：沿化学开阔角向外生长指定多重键与末端碳原子。
+
+---
+
+## 3. Python 双原语调用示例
+
+### 原语 1：离散生成不挂载画布的化学键片段
+```python
+import chemdraw
+
+# 生成三键片段 (Primitive 1)
+triple_frag = chemdraw.generate_bond("triple", length=42.0)
+print(triple_frag)  # <chemdraw.StructureFragment id='bond_triple' atoms=2 bonds=1>
+
+# 或者通过工具 ID 生成任意 12 种多重键
+dative_frag = chemdraw.generate_structure("bond_dative", bond_length=42.0)
+print(dative_frag)  # <chemdraw.StructureFragment id='bond_dative' atoms=2 bonds=1>
+
+# 序列化为 JSON 供 AI 管道或网络传输
+json_data = dative_frag.to_json()
+```
+
+### 原语 2：将片段放置或融合到分子/桌面画布
+```python
+import chemdraw
+
+# 方式 A：纯内存分子操作
+mol = chemdraw.Molecule()
+res1 = mol.place_structure(triple_frag, at=(200.0, 200.0))
+print(f"Placed triple bond: {res1['new_atom_ids']}")
+
+# 方式 B：桌面画布实时联动
+client = chemdraw.connect()
+doc = client.active_document
+
+# 在画布空白处放置加粗双键
+bold_double_frag = chemdraw.generate_bond("bold_double", length=42.0)
+doc.place_structure(bold_double_frag, at=(350.0, 250.0))
+
+# 点击已有化学键升级为四键
+doc.apply_structure("bond_quadruple", on_bond=res1['new_bond_ids'][0])
+```
+
+---
+
+## 4. 全量结构与模板工具汇总表 (44 种)
+
+通过 `chemdraw.list_structure_tools()` 查询：
+
+### 1. 实键与多重键 (13 种)
+- `bond_solid`: 单键 / 实键
+- `bond_double`: 双键
+- `bond_dashed_double`: 虚线双键
+- `bond_double_either`: 顺反未知双键
+- `bond_triple`: 三键
+- `bond_bold_double`: 加粗双键
+- `bond_double_dashed`: 互变异构双虚线键
+- `bond_dative`: 配位配体键
+- `bond_quadruple`: 四键
+- `bond_any`: 任意查询键
+- `bond_single_or_double`: 单键或双键查询键
+- `bond_single_or_aromatic`: 单键或芳香键查询键
+- `bond_double_or_aromatic`: 双键或芳香键查询键
+
+### 2. 规范环系统 (10 种)
+- `ring_cyclopropane` ~ `ring_cyclooctane`, `ring_chair_1`, `ring_chair_2`, `ring_cyclopentadiene`, `ring_benzene`
+
+### 3. 饱和碳链工具 (8 种)
+- `chain_zigzag`, `chain_snaking`, `chain_4` ~ `chain_16`
+
+### 4. 复杂多环与生物分子模板 (13 种)
+- `template_phenyl`, `template_tertbutyl`, `template_acetyl`, `template_methoxy`, `template_adamantane`, `template_cubane`, `template_norbornane`, `template_steroid_chair`, `template_steroid_flat`, `template_ferrocene`, `template_alanine`, `template_glucose_pyranose`, `template_fullerene_c20`

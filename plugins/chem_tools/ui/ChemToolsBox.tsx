@@ -163,18 +163,21 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
     col: 4, row: 1, id: 'MultipBonds_ButtonID', title: 'Multiple Bonds (双键/三键/多重键)',
     defaultTool: 'bond_double', graphic: 'MB_DoubleBond',
     variants: [
+      // Row 1
       { id: 'bond_double', label: 'Double Bond (双键)', graphic: 'MB_DoubleBond' },
+      { id: 'bond_dashed_double', label: 'Dashed Double Bond (虚线双键)', graphic: 'MB_DashedDoubleBond' },
+      { id: 'bond_double_either', label: 'Double Either Bond (顺反未知双键)', graphic: 'MB_DoubleEitherBond' },
       { id: 'bond_triple', label: 'Triple Bond (三键)', graphic: 'MB_TripleBond' },
-      { id: 'bond_quadruple', label: 'Quadruple Bond (四键)', graphic: 'MB_QuadrupleBond' },
-      { id: 'bond_bold', label: 'Bold Double Bond (加粗双键)', graphic: 'MB_BoldDoubleBond' },
-      { id: 'bond_double', label: 'Dashed Double Bond (虚线双键)', graphic: 'MB_DashedDoubleBond' },
-      { id: 'bond_double', label: 'Double Dashed Double Bond', graphic: 'MB_DoubleDashedDoubleBond' },
-      { id: 'bond_double', label: 'Double Either Bond (顺反未知双键)', graphic: 'MB_DoubleEitherBond' },
+      // Row 2
+      { id: 'bond_bold_double', label: 'Bold Double Bond (加粗双键)', graphic: 'MB_BoldDoubleBond' },
+      { id: 'bond_double_dashed', label: 'Double Dashed Double Bond (互变异构双键)', graphic: 'MB_DoubleDashedDoubleBond' },
       { id: 'bond_dative', label: 'Dative Bond (配位配体键)', graphic: 'MB_DativeBond' },
-      { id: 'bond_single', label: 'Single or Double Query Bond', graphic: 'MB_SingleOrDoubleBond' },
-      { id: 'bond_single', label: 'Single or Aromatic Query Bond', graphic: 'MB_SingleOrAromaticBond' },
-      { id: 'bond_double', label: 'Double or Aromatic Query Bond', graphic: 'MB_DoubleOrAromaticBond' },
-      { id: 'bond_single', label: 'Any Bond (任意查询键)', graphic: 'MB_AnyBond' },
+      { id: 'bond_quadruple', label: 'Quadruple Bond (四键)', graphic: 'MB_QuadrupleBond' },
+      // Row 3
+      { id: 'bond_any', label: 'Any Bond (任意查询键)', graphic: 'MB_AnyBond' },
+      { id: 'bond_single_or_double', label: 'Single or Double Query Bond (单键或双键)', graphic: 'MB_SingleOrDoubleBond' },
+      { id: 'bond_single_or_aromatic', label: 'Single or Aromatic Query Bond (单键或芳香键)', graphic: 'MB_SingleOrAromaticBond' },
+      { id: 'bond_double_or_aromatic', label: 'Double or Aromatic Query Bond (双键或芳香键)', graphic: 'MB_DoubleOrAromaticBond' },
     ],
   },
   // --- Col 4 Row 2 ---
@@ -522,10 +525,13 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
     return (
       <div key={btn.id} className="relative inline-flex flex-shrink-0">
         <button
-          onClick={() => {
+          onClick={e => {
             if (btn.isFloatingTool && btn.subToolbarId) {
               // Templates button toggles the floating template library window
               toolbox.toggleToolbar(btn.subToolbarId);
+            }
+            if (btn.id === 'MultipBonds_ButtonID') {
+              toggleFlyout(btn.id, e.currentTarget);
             }
             handleSelectTool(current.tool);
           }}
@@ -623,15 +629,15 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
             {btn.variants && !isTemplateBtn && (
               <div
                 className={
-                  btn.variants.length > 12
+                  btn.id === 'MultipBonds_ButtonID' || btn.variants.length > 12
                     ? 'grid grid-cols-4 gap-1 max-h-72 overflow-y-auto p-1'
                     : 'flex flex-col gap-0.5 max-h-72 overflow-y-auto'
                 }
               >
                 {btn.variants.map((v, idx) => {
                   const isSelected = current.graphic === v.graphic;
-                  if (btn.variants!.length > 12) {
-                    // Dense grid tile for 56 arrows
+                  if (btn.id === 'MultipBonds_ButtonID' || btn.variants!.length > 12) {
+                    // 3x4 grid for multiple bonds or dense grid for arrows
                     return (
                       <button
                         key={`${v.graphic}-${idx}`}

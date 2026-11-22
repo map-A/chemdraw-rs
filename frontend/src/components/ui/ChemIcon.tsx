@@ -654,6 +654,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_any':
     case 'MB_AnyBond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
@@ -662,6 +663,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_bold_double':
     case 'MB_BoldDoubleBond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
@@ -670,6 +672,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_dashed_double':
     case 'MB_DashedDoubleBond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
@@ -678,6 +681,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_dative':
     case 'MB_DativeBond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
@@ -686,6 +690,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_double':
     case 'MB_DoubleBond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
@@ -694,6 +699,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_double_dashed':
     case 'MB_DoubleDashedDoubleBond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
@@ -702,6 +708,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_double_either':
     case 'MB_DoubleEitherBond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
@@ -710,6 +717,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_double_or_aromatic':
     case 'MB_DoubleOrAromaticBond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
@@ -719,6 +727,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_quadruple':
     case 'MB_QuadrupleBond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
@@ -729,6 +738,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_single_or_aromatic':
     case 'MB_SingleOrAromaticBond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
@@ -737,6 +747,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_single_or_double':
     case 'MB_SingleOrDoubleBond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
@@ -745,6 +756,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_triple':
     case 'MB_TripleBond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">

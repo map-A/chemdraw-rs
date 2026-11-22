@@ -7,14 +7,22 @@ import type { StructureTargetDto } from '../../api/modules/documentSession';
 export function parseBondType(tool: string): BondType {
   const bKey = tool.startsWith('bond_') ? tool.replace('bond_', '') : tool;
   if (bKey === 'double') return 'Double';
+  if (bKey === 'bold_double' || bKey === 'bolddouble') return 'BoldDouble';
+  if (bKey === 'dashed_double' || bKey === 'dasheddouble') return 'DashedDouble';
+  if (bKey === 'double_dashed' || bKey === 'doubledashed') return 'DoubleDashed';
+  if (bKey === 'double_either' || bKey === 'doubleeither') return 'DoubleEither';
   if (bKey === 'triple') return 'Triple';
   if (bKey === 'quadruple') return 'Quadruple';
+  if (bKey === 'dative') return 'Dative';
+  if (bKey === 'any') return 'Any';
+  if (bKey === 'single_or_double') return 'SingleOrDouble';
+  if (bKey === 'single_or_aromatic') return 'SingleOrAromatic';
+  if (bKey === 'double_or_aromatic') return 'DoubleOrAromatic';
   if (bKey === 'wedge') return 'Wedge';
   if (bKey === 'hash') return 'Hash';
   if (bKey === 'hashed_line') return 'HashedLine';
   if (bKey === 'bold') return 'Bold';
   if (bKey === 'wavy') return 'Wavy';
-  if (bKey === 'dative') return 'Dative';
   if (bKey === 'hollow_wedge') return 'HollowWedge';
   return 'Single';
 }
@@ -108,7 +116,19 @@ export function isStructureTool(tool: string): boolean {
     tool.startsWith('chain_') ||
     tool.startsWith('template_') ||
     tool === 'bond_solid' ||
-    tool === 'bond_single'
+    tool === 'bond_single' ||
+    tool === 'bond_double' ||
+    tool === 'bond_bold_double' ||
+    tool === 'bond_dashed_double' ||
+    tool === 'bond_double_dashed' ||
+    tool === 'bond_double_either' ||
+    tool === 'bond_dative' ||
+    tool === 'bond_triple' ||
+    tool === 'bond_quadruple' ||
+    tool === 'bond_any' ||
+    tool === 'bond_single_or_double' ||
+    tool === 'bond_single_or_aromatic' ||
+    tool === 'bond_double_or_aromatic'
   );
 }
 
