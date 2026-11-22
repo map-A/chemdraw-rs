@@ -303,7 +303,7 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
   },
   // --- Col 11 Row 1 ---
   {
-    col: 11, row: 1, id: 'WavyBond_ButtonID', title: 'Wavy Bond (波浪键/立体异构未知键)',
+    col: 11, row: 1, id: 'WavyBond_ButtonID', title: 'Wavy Bond (波浪键/立体未知键, Y)',
     defaultTool: 'bond_wavy', graphic: 'Main_Wavy_Bond',
   },
   // --- Col 11 Row 2 ---

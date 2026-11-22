@@ -1003,6 +1003,18 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
             );
             render();
             return;
+          } else if (!e.shiftKey && (e.key === 'y' || e.key === 'Y')) {
+            // Y: Wavy Bond (ChemDraw default hotkey [Y])
+            e.preventDefault();
+            store.applyChemTool(
+              {
+                action: 'ModifyBond',
+                payload: { bond_id: hoveredBond.id, new_bond_type: 'wavy' },
+              },
+              targetDocId
+            );
+            render();
+            return;
           }
         }
       }

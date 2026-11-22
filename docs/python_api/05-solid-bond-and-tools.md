@@ -155,7 +155,36 @@ ChemTool 的加粗共价键与朝向立体楔形键独立工具直接逆向对�
 
 ---
 
-## 6. Python 双原语调用示例
+## 6. Hollow Wedged Bonds & Wavy Bonds（空心楔形键与波浪键）
+
+ChemTool 的空心楔形键与波浪键独立工具直接逆向对齐 ChemDraw 主工具栏的第 10 列与第 11 列独立按钮规范：
+
+```
++------------------------------------------+------------------------------------------+
+| Col 10 Row 1: HollowWedgedBond_ButtonID  | Col 11 Row 1: WavyBond_ButtonID          |
+| Hollow Wedged Bond (空心楔形键)          | Wavy Bond (波浪键 / 立体未定未知键)      |
+| 快捷键: 无默认单键 (工具箱点击切换)       | 快捷键: [Y]                              |
+| CDXML: Order="1" Display="HollowWedgeBegin" | CDXML: Order="1" Display="Wavy"        |
++------------------------------------------+------------------------------------------+
+```
+
+### 两种化学键规格表
+
+| 序号 | 工具 ID | 官方名称 | 快捷键 | CDXML 属性 | 说明 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | `bond_hollow_wedge` | Hollow Wedged Bond | 无默认 | `Order="1" Display="HollowWedgeBegin"` (反向为 `HollowWedgeEnd`) | 空心楔形立体键，用于指示特定相对立体化学（空心三角形轮廓） |
+| 2 | `bond_wavy` | Wavy Bond | `Y` | `Order="1" Display="Wavy"` | 波浪共价键，表示立体构型未定、顺反异构混合物或无极性共价键 |
+
+### 交互特性
+1. **独立主按钮**：第 10 列与第 11 列均为顶级独立按钮，与 ChemDraw 原生工具栏布局 100% 对齐。
+2. **立体朝向翻转 (Click to Flip)**：使用 `bond_hollow_wedge` 再次点击已有空心楔形键时，自动触发宽窄朝向翻转（`HollowWedgeBegin` ↔ `HollowWedgeEnd`）。
+3. **波浪键幂等保持 (Idempotent)**：使用 `bond_wavy` 点击已有波浪键时保持为波浪键，点击其他键型转换为波浪键。
+4. **原生悬停热键 (Hover Hotkeys)**：鼠标悬停在画布任意化学键上方时，按 `[Y]` 即时转换为波浪键。
+5. **空白拖拽拉伸 (Drag Placement)**：按下点为窄端起点，拖拽释放点为宽端终点，支持 15° 极坐标标尺吸附与标准 42px 键长吸附。
+
+---
+
+## 7. Python 双原语调用示例
 
 ### 原语 1：离散生成不挂载画布的化学键片段
 ```python
@@ -181,6 +210,16 @@ wedged_frag = chemdraw.generate_bond("wedged", length=42.0, reverse=False)
 
 # 生成反向朝向立体楔形键片段（起点为宽端）
 rev_wedged_frag = chemdraw.generate_bond("wedged", length=42.0, reverse=True)
+
+# 生成空心楔形键片段（默认起点为窄端）
+hollow_wedge_frag = chemdraw.generate_bond("hollow_wedge", length=42.0, reverse=False)
+
+# 生成反向空心楔形键片段（起点为宽端）
+rev_hollow_wedge_frag = chemdraw.generate_bond("hollow_wedge", length=42.0, reverse=True)
+
+# 生成波浪键片段
+wavy_frag = chemdraw.generate_bond("wavy", length=42.0)
+print(wavy_frag)  # <chemdraw.StructureFragment id='bond_wavy' atoms=2 bonds=1>
 ```
 
 ### 原语 2：将片段放置或融合到分子/桌面画布
@@ -189,7 +228,7 @@ import chemdraw
 
 # 方式 A：纯内存分子操作
 mol = chemdraw.Molecule()
-res1 = mol.place_structure(wedged_frag, at=(200.0, 200.0))
+res1 = mol.place_structure(hollow_wedge_frag, at=(200.0, 200.0))
 bond_id = res1['new_bond_ids'][0]
 
 # 翻转立体化学朝向
@@ -199,23 +238,23 @@ mol.flip_bond(bond_id)
 client = chemdraw.connect()
 doc = client.active_document
 
-# 在画布空白处放置朝向立体楔形键
-doc.place_structure(wedged_frag, at=(350.0, 250.0))
+# 在画布空白处放置空心楔形键
+doc.place_structure(hollow_wedge_frag, at=(350.0, 250.0))
 
 # 翻转画布上指定键的立体朝向
 doc.flip_bond(bond_id)
 
-# 点击已有化学键转换为加粗共价键
-doc.apply_structure("bond_bold", on_bond=bond_id)
+# 点击已有化学键转换为波浪键
+doc.apply_structure("bond_wavy", on_bond=bond_id)
 ```
 
 ---
 
-## 7. 全量结构与模板工具汇总表 (50 种)
+## 8. 全量结构与模板工具汇总表 (52 种)
 
 通过 `chemdraw.list_structure_tools()` 查询：
 
-### 1. 实键、点线键、虚线键、加粗键与多重键 (19 种)
+### 1. 实键、点线键、虚线键、加粗键、立体键与多重键 (21 种)
 - `bond_solid`: 单键 / 实键
 - `bond_dotted`: 点线氢键 (Hydrogen Bond)
 - `bond_dashed`: 普通虚线键 (Dashed Bond)
@@ -223,6 +262,8 @@ doc.apply_structure("bond_bold", on_bond=bond_id)
 - `bond_hashed_wedged`: 背向立体楔形虚键 (Hashed Wedged Bond)
 - `bond_bold`: 加粗共价键 (Bold Bond)
 - `bond_wedged`: 朝向立体楔形键 (Wedged Bond)
+- `bond_hollow_wedge`: 空心楔形键 (Hollow Wedged Bond)
+- `bond_wavy`: 波浪键 / 立体未定键 (Wavy Bond)
 - `bond_double`: 双键
 - `bond_dashed_double`: 虚线双键
 - `bond_double_either`: 顺反未知双键

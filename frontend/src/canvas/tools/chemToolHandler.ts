@@ -24,8 +24,8 @@ export function parseBondType(tool: string): BondType {
   if (bKey === 'dashed' || bKey === 'hashed_line') return 'HashedLine';
   if (bKey === 'dotted' || bKey === 'hydrogen') return 'Dotted';
   if (bKey === 'bold') return 'Bold';
-  if (bKey === 'wavy') return 'Wavy';
-  if (bKey === 'hollow_wedge') return 'HollowWedge';
+  if (bKey === 'wavy' || bKey === 'wave') return 'Wavy';
+  if (bKey === 'hollow_wedge' || bKey === 'hollowwedge' || bKey === 'hollow_wedged' || bKey === 'hollowwedged') return 'HollowWedge';
   return 'Single';
 }
 
@@ -134,6 +134,22 @@ export async function handleStructureToolClick(
         ctx.requestRepaint();
         return;
       }
+      if ((tool === 'bond_hollow_wedge' || tool === 'bond_hollow_wedged') && existingBond.bond_type === 'HollowWedge') {
+        // ChemDraw rule: clicking an existing stereochemical hollow wedged bond flips its wide/narrow direction
+        await ctx.store.applyChemTool(
+          {
+            action: 'ModifyBond',
+            payload: { bond_id: target.id, new_bond_type: 'flip' },
+          },
+          ctx.targetDocId
+        );
+        ctx.requestRepaint();
+        return;
+      }
+      if ((tool === 'bond_wavy' || tool === 'bond_wave') && existingBond.bond_type === 'Wavy') {
+        // ChemDraw rule: clicking an existing wavy bond is idempotent
+        return;
+      }
     }
   }
 
@@ -171,7 +187,11 @@ export function isStructureTool(tool: string): boolean {
     tool === 'bond_any' ||
     tool === 'bond_single_or_double' ||
     tool === 'bond_single_or_aromatic' ||
-    tool === 'bond_double_or_aromatic'
+    tool === 'bond_double_or_aromatic' ||
+    tool === 'bond_hollow_wedge' ||
+    tool === 'bond_hollow_wedged' ||
+    tool === 'bond_wavy' ||
+    tool === 'bond_wave'
   );
 }
 
