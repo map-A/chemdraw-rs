@@ -15,6 +15,25 @@ use chemdraw_bridge::chemistry::{
 use chemdraw_bridge::history::{
     global_history, TransactionOp,
 };
+use chemdraw_bridge::structures::{
+    apply_structure_to_molecule, StructureTarget,
+};
+
+fn resolve_py_target(
+    at: Option<(f32, f32)>,
+    on_bond: Option<usize>,
+    on_atom: Option<usize>,
+) -> StructureTarget {
+    if let Some(b) = on_bond {
+        StructureTarget::Bond(b)
+    } else if let Some(a) = on_atom {
+        StructureTarget::Atom(a)
+    } else if let Some((x, y)) = at {
+        StructureTarget::BlankSpace([x, y])
+    } else {
+        StructureTarget::BlankSpace([300.0, 300.0])
+    }
+}
 
 /// Python wrapper for chemical molecules
 #[pyclass(name = "Molecule")]
@@ -126,6 +145,55 @@ impl PyMolecule {
         let smiles = self.to_smiles();
         let mol = rdkit.call_method1("MolFromSmiles", (smiles,))?;
         Ok(mol.into())
+    }
+
+    /// Apply canonical ring, chain, or template onto this molecule.
+    /// Returns execution statistics including microsecond-level elapsed timing.
+    #[pyo3(signature = (tool_id, at = None, on_bond = None, on_atom = None, rotation = None, scale = None, bond_length = None))]
+    pub fn apply_structure<'py>(
+        &mut self,
+        py: Python<'py>,
+        tool_id: &str,
+        at: Option<(f32, f32)>,
+        on_bond: Option<usize>,
+        on_atom: Option<usize>,
+        rotation: Option<f32>,
+        scale: Option<f32>,
+        bond_length: Option<f32>,
+    ) -> PyResult<Bound<'py, PyDict>> {
+        let target = resolve_py_target(at, on_bond, on_atom);
+        let b_len = bond_length.unwrap_or(42.0);
+
+        let start = std::time::Instant::now();
+        let placed = apply_structure_to_molecule(
+            &mut self.inner,
+            tool_id,
+            target.clone(),
+            b_len,
+            rotation,
+            scale,
+        )
+        .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(e))?;
+        let elapsed_us = start.elapsed().as_nanos() as f64 / 1_000.0;
+
+        let dict = PyDict::new(py);
+        dict.set_item("success", true)?;
+        dict.set_item("tool_id", tool_id)?;
+        dict.set_item(
+            "target_type",
+            match target {
+                StructureTarget::BlankSpace(_) => "blank",
+                StructureTarget::Bond(_) => "bond",
+                StructureTarget::Atom(_) => "atom",
+            },
+        )?;
+        dict.set_item("new_atom_ids", placed.new_atom_ids)?;
+        dict.set_item("new_bond_ids", placed.new_bond_ids)?;
+        dict.set_item("modified_bond_ids", placed.modified_bond_ids)?;
+        dict.set_item("elapsed_us", elapsed_us)?;
+        dict.set_item("total_atoms", self.inner.atoms.len())?;
+        dict.set_item("total_bonds", self.inner.bonds.len())?;
+        Ok(dict)
     }
 
     fn __repr__(&self) -> String {
@@ -287,6 +355,81 @@ impl PyDocument {
         Ok(())
     }
 
+    /// Apply canonical ring, chain, or template onto the active canvas document.
+    /// Synchronizes desktop canvas via IPC and returns execution metrics.
+    #[pyo3(signature = (tool_id, at = None, on_bond = None, on_atom = None, rotation = None, scale = None, bond_length = None))]
+    pub fn apply_structure<'py>(
+        &mut self,
+        py: Python<'py>,
+        tool_id: &str,
+        at: Option<(f32, f32)>,
+        on_bond: Option<usize>,
+        on_atom: Option<usize>,
+        rotation: Option<f32>,
+        scale: Option<f32>,
+        bond_length: Option<f32>,
+    ) -> PyResult<Bound<'py, PyDict>> {
+        let target = resolve_py_target(at, on_bond, on_atom);
+        let b_len = bond_length.unwrap_or(42.0);
+
+        let mut history = global_history()
+            .lock()
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
+        let mol = history.ensure_molecule_mut(&self.doc_id);
+        let prev = mol.clone();
+
+        let start = std::time::Instant::now();
+        let placed = apply_structure_to_molecule(
+            mol,
+            tool_id,
+            target.clone(),
+            b_len,
+            rotation,
+            scale,
+        )
+        .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(e))?;
+        let elapsed_us = start.elapsed().as_nanos() as f64 / 1_000.0;
+        let next = mol.clone();
+
+        history.push_op(
+            &self.doc_id,
+            TransactionOp::SetFullMolecule {
+                prev: Box::new(prev),
+                next: Box::new(next.clone()),
+            },
+        );
+
+        let target_json = serde_json::to_value(&target).unwrap_or(serde_json::Value::Null);
+        let mol_json = serde_json::to_string(&next).unwrap_or_default();
+        println!(
+            "__CHEMDRAW_CANVAS_ACTION__:{{\"action\":\"apply_structure\",\"tool_id\":\"{}\",\"target\":{},\"rotation\":{},\"scale\":{},\"molecule\":{}}}",
+            tool_id,
+            target_json,
+            rotation.unwrap_or(0.0),
+            scale.unwrap_or(1.0),
+            mol_json
+        );
+
+        let dict = PyDict::new(py);
+        dict.set_item("success", true)?;
+        dict.set_item("tool_id", tool_id)?;
+        dict.set_item(
+            "target_type",
+            match target {
+                StructureTarget::BlankSpace(_) => "blank",
+                StructureTarget::Bond(_) => "bond",
+                StructureTarget::Atom(_) => "atom",
+            },
+        )?;
+        dict.set_item("new_atom_ids", placed.new_atom_ids)?;
+        dict.set_item("new_bond_ids", placed.new_bond_ids)?;
+        dict.set_item("modified_bond_ids", placed.modified_bond_ids)?;
+        dict.set_item("elapsed_us", elapsed_us)?;
+        dict.set_item("total_atoms", next.atoms.len())?;
+        dict.set_item("total_bonds", next.bonds.len())?;
+        Ok(dict)
+    }
+
     /// Add an atom to the active document canvas
     pub fn add_atom(&mut self, element: &str, x: f32, y: f32) -> PyResult<usize> {
         let mut history = global_history().lock().map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
@@ -408,6 +551,47 @@ pub fn tanimoto_similarity(vec1: Vec<f32>, vec2: Vec<f32>) -> f32 {
     fp1.tanimoto_similarity(&fp2)
 }
 
+/// List all registered canonical structure tools and template IDs
+#[pyfunction]
+pub fn list_structure_tools() -> Vec<String> {
+    vec![
+        // Canonical Rings (10)
+        "ring_cyclopropane".to_string(),
+        "ring_cyclobutane".to_string(),
+        "ring_cyclopentyl".to_string(),
+        "ring_cyclohexane".to_string(),
+        "ring_cycloheptane".to_string(),
+        "ring_cyclooctane".to_string(),
+        "ring_chair_1".to_string(),
+        "ring_chair_2".to_string(),
+        "ring_cyclopentadiene".to_string(),
+        "ring_benzene".to_string(),
+        // Chains
+        "chain_zigzag".to_string(),
+        "chain_snaking".to_string(),
+        "chain_4".to_string(),
+        "chain_6".to_string(),
+        "chain_8".to_string(),
+        "chain_10".to_string(),
+        "chain_12".to_string(),
+        "chain_16".to_string(),
+        // Common Templates
+        "template_phenyl".to_string(),
+        "template_tertbutyl".to_string(),
+        "template_acetyl".to_string(),
+        "template_methoxy".to_string(),
+        "template_adamantane".to_string(),
+        "template_cubane".to_string(),
+        "template_norbornane".to_string(),
+        "template_steroid_chair".to_string(),
+        "template_steroid_flat".to_string(),
+        "template_ferrocene".to_string(),
+        "template_alanine".to_string(),
+        "template_glucose_pyranose".to_string(),
+        "template_fullerene_c20".to_string(),
+    ]
+}
+
 /// ChemDraw Python SDK top-level module
 #[pymodule]
 fn chemdraw(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -416,6 +600,7 @@ fn chemdraw(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyClient>()?;
     m.add_function(wrap_pyfunction!(connect, m)?)?;
     m.add_function(wrap_pyfunction!(tanimoto_similarity, m)?)?;
+    m.add_function(wrap_pyfunction!(list_structure_tools, m)?)?;
     m.add("__version__", "0.1.0")?;
     Ok(())
 }

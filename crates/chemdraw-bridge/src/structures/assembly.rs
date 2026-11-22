@@ -48,6 +48,11 @@ pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<St
     if let Some(ckind) = ChainToolKind::from_str_id(tool_id) {
         return Ok(generate_canonical_chain(ckind, 6, bond_length));
     }
+    if let Some(stripped) = tool_id.strip_prefix("chain_") {
+        if let Ok(count) = stripped.parse::<usize>() {
+            return Ok(generate_canonical_chain(ChainToolKind::Acyclic, count.max(2), bond_length));
+        }
+    }
     if let Some(tpl) = get_template_primitive(tool_id, bond_length) {
         return Ok(tpl);
     }

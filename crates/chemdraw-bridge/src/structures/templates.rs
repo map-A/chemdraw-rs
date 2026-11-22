@@ -241,6 +241,185 @@ pub fn get_template_primitive(id: &str, bond_length: f32) -> Option<StructurePri
                 default_attach_idx: Some(0),
             })
         }
+        "methoxy" | "ome" => {
+            let cos30 = (std::f32::consts::PI / 6.0).cos();
+            let sin30 = (std::f32::consts::PI / 6.0).sin();
+            let rel = vec![
+                [0.0, 0.0],
+                [bond_length * cos30, -bond_length * sin30],
+                [bond_length * 2.0 * cos30, 0.0],
+            ];
+            let bonds = vec![
+                (0, 1, BondType::Single, None),
+                (1, 2, BondType::Single, None),
+            ];
+            Some(StructurePrimitive {
+                id: "template_methoxy".to_string(),
+                name: "Methoxy (-OMe)".to_string(),
+                category: "Functional Groups".to_string(),
+                relative_positions: rel,
+                bonds,
+                default_attach_idx: Some(0),
+            })
+        }
+        "cubane" => {
+            let d = bond_length * 0.6;
+            let rel = vec![
+                [-d, -d], [d, -d], [d, d], [-d, d],
+                [-d * 0.4, -d * 1.5], [d * 1.6, -d * 1.5], [d * 1.6, d * 0.5], [-d * 0.4, d * 0.5],
+            ];
+            let bonds = vec![
+                (0, 1, BondType::Single, None), (1, 2, BondType::Single, None), (2, 3, BondType::Single, None), (3, 0, BondType::Single, None),
+                (4, 5, BondType::Single, None), (5, 6, BondType::Single, None), (6, 7, BondType::Single, None), (7, 4, BondType::Single, None),
+                (0, 4, BondType::Single, None), (1, 5, BondType::Single, None), (2, 6, BondType::Single, None), (3, 7, BondType::Single, None),
+            ];
+            Some(StructurePrimitive {
+                id: "template_cubane".to_string(),
+                name: "Cubane".to_string(),
+                category: "Polyhedra".to_string(),
+                relative_positions: rel,
+                bonds,
+                default_attach_idx: Some(0),
+            })
+        }
+        "steroid_flat" | "steroid_chair" | "steroid" => {
+            // Cyclopentanoperhydrophenanthrene core (ABCD 17 carbons)
+            let r = bond_length;
+            let cos30 = (std::f32::consts::PI / 6.0).cos();
+            let sin30 = (std::f32::consts::PI / 6.0).sin();
+            let rel = vec![
+                [-r * 3.0 * cos30, -r * (1.0 + sin30)], // 0
+                [-r * 2.0 * cos30, -r],                 // 1
+                [-r * 2.0 * cos30, r * sin30],          // 2
+                [-r * 3.0 * cos30, r * (1.0 + sin30)],  // 3
+                [-r * 4.0 * cos30, r * sin30],          // 4
+                [-r * 4.0 * cos30, -r],                 // 5
+                [-r * cos30, -r * (1.0 + sin30)],       // 6
+                [0.0, -r],                              // 7
+                [0.0, r * sin30],                       // 8
+                [-r * cos30, r * (1.0 + sin30)],        // 9
+                [r * cos30, -r * (1.0 + sin30)],        // 10
+                [r * 2.0 * cos30, -r],                  // 11
+                [r * 2.0 * cos30, r * sin30],           // 12
+                [r * cos30, r * (1.0 + sin30)],         // 13
+                [r * 2.8 * cos30, -r * 0.2],            // 14
+                [r * 3.2 * cos30, r * 0.8],             // 15
+                [r * 2.6 * cos30, r * 1.5],             // 16
+            ];
+            let bonds = vec![
+                (5, 0, BondType::Single, None), (0, 1, BondType::Single, None), (1, 2, BondType::Single, None),
+                (2, 3, BondType::Single, None), (3, 4, BondType::Single, None), (4, 5, BondType::Single, None),
+                (1, 6, BondType::Single, None), (6, 7, BondType::Single, None), (7, 8, BondType::Single, None),
+                (8, 9, BondType::Single, None), (9, 2, BondType::Single, None),
+                (7, 10, BondType::Single, None), (10, 11, BondType::Single, None), (11, 12, BondType::Single, None),
+                (12, 13, BondType::Single, None), (13, 8, BondType::Single, None),
+                (11, 14, BondType::Single, None), (14, 15, BondType::Single, None), (15, 16, BondType::Single, None),
+                (16, 12, BondType::Single, None),
+            ];
+            Some(StructurePrimitive {
+                id: "template_steroid".to_string(),
+                name: "Steroid Core (Gonane)".to_string(),
+                category: "Conformers".to_string(),
+                relative_positions: rel,
+                bonds,
+                default_attach_idx: Some(3),
+            })
+        }
+        "alanine" => {
+            let cos30 = (std::f32::consts::PI / 6.0).cos();
+            let sin30 = (std::f32::consts::PI / 6.0).sin();
+            let rel = vec![
+                [0.0, 0.0],
+                [-bond_length * cos30, -bond_length * sin30],
+                [bond_length * cos30, -bond_length * sin30],
+                [bond_length * cos30, -bond_length * (1.0 + sin30)],
+                [bond_length * 2.0 * cos30, 0.0],
+                [0.0, bond_length],
+            ];
+            let bonds = vec![
+                (0, 1, BondType::Single, None),
+                (0, 2, BondType::Single, None),
+                (2, 3, BondType::Double, Some("Right".to_string())),
+                (2, 4, BondType::Single, None),
+                (0, 5, BondType::Single, None),
+            ];
+            Some(StructurePrimitive {
+                id: "template_alanine".to_string(),
+                name: "Alanine (Ala / A)".to_string(),
+                category: "Amino Acids".to_string(),
+                relative_positions: rel,
+                bonds,
+                default_attach_idx: Some(0),
+            })
+        }
+        "glucose_pyranose" | "glucose" => {
+            let cos30 = (std::f32::consts::PI / 6.0).cos();
+            let sin30 = (std::f32::consts::PI / 6.0).sin();
+            let r = bond_length;
+            let rel = vec![
+                [-r * cos30, -r * sin30],
+                [0.0, -r],
+                [r * cos30, -r * sin30],
+                [r * cos30, r * sin30],
+                [0.0, r],
+                [-r * cos30, r * sin30],
+                [r * 1.8 * cos30, -r * (sin30 + 0.8)],
+            ];
+            let bonds = vec![
+                (0, 1, BondType::Single, None),
+                (1, 2, BondType::Single, None),
+                (2, 3, BondType::Single, None),
+                (3, 4, BondType::Single, None),
+                (4, 5, BondType::Single, None),
+                (5, 0, BondType::Single, None),
+                (2, 6, BondType::Single, None),
+            ];
+            Some(StructurePrimitive {
+                id: "template_glucose_pyranose".to_string(),
+                name: "D-Glucopyranose".to_string(),
+                category: "Hexoses".to_string(),
+                relative_positions: rel,
+                bonds,
+                default_attach_idx: Some(0),
+            })
+        }
+        "fullerene_c20" | "c20" => {
+            let r = bond_length * 1.4;
+            let mut rel = Vec::with_capacity(20);
+            for i in 0..5 {
+                let th = (i as f32) * (2.0 * std::f32::consts::PI / 5.0) - std::f32::consts::FRAC_PI_2;
+                rel.push([r * 0.45 * th.cos(), r * 0.45 * th.sin()]);
+            }
+            for i in 0..5 {
+                let th = (i as f32) * (2.0 * std::f32::consts::PI / 5.0) - std::f32::consts::FRAC_PI_2;
+                rel.push([r * 0.8 * th.cos(), r * 0.8 * th.sin()]);
+            }
+            for i in 0..5 {
+                let th = (i as f32 + 0.5) * (2.0 * std::f32::consts::PI / 5.0) - std::f32::consts::FRAC_PI_2;
+                rel.push([r * 1.15 * th.cos(), r * 1.15 * th.sin()]);
+            }
+            for i in 0..5 {
+                let th = (i as f32 + 0.5) * (2.0 * std::f32::consts::PI / 5.0) - std::f32::consts::FRAC_PI_2;
+                rel.push([r * 1.45 * th.cos(), r * 1.45 * th.sin()]);
+            }
+            let mut bonds = Vec::new();
+            for i in 0..5 {
+                bonds.push((i, (i + 1) % 5, BondType::Single, None));
+                bonds.push((i, i + 5, BondType::Single, None));
+                bonds.push((i + 5, i + 10, BondType::Single, None));
+                bonds.push((i + 10, (i + 1) % 5 + 5, BondType::Single, None));
+                bonds.push((i + 10, i + 15, BondType::Single, None));
+                bonds.push((i + 15, (i + 1) % 5 + 15, BondType::Single, None));
+            }
+            Some(StructurePrimitive {
+                id: "template_fullerene_c20".to_string(),
+                name: "Fullerene C20 Cage".to_string(),
+                category: "Supramolecules".to_string(),
+                relative_positions: rel,
+                bonds,
+                default_attach_idx: Some(0),
+            })
+        }
         _ => None,
     }
 }

@@ -26,14 +26,14 @@ impl RingToolKind {
         match key {
             "cyclopropane" => Some(Self::Cyclopropane),
             "cyclobutane" => Some(Self::Cyclobutane),
-            "cyclopentane" => Some(Self::Cyclopentane),
-            "cyclohexane" => Some(Self::Cyclohexane),
-            "cycloheptane" => Some(Self::Cycloheptane),
-            "cyclooctane" => Some(Self::Cyclooctane),
-            "chair" | "chair1" | "chair_cyclohexane1" => Some(Self::Chair1),
-            "chair2" | "chair_cyclohexane2" => Some(Self::Chair2),
+            "cyclopentane" | "cyclopentyl" => Some(Self::Cyclopentane),
+            "cyclohexane" | "cyclohexyl" => Some(Self::Cyclohexane),
+            "cycloheptane" | "cycloheptyl" => Some(Self::Cycloheptane),
+            "cyclooctane" | "cyclooctyl" => Some(Self::Cyclooctane),
+            "chair" | "chair1" | "chair_1" | "chair_cyclohexane1" => Some(Self::Chair1),
+            "chair2" | "chair_2" | "chair_cyclohexane2" => Some(Self::Chair2),
             "cyclopentadiene" => Some(Self::Cyclopentadiene),
-            "benzene" => Some(Self::Benzene),
+            "benzene" | "phenyl" => Some(Self::Benzene),
             _ => None,
         }
     }
