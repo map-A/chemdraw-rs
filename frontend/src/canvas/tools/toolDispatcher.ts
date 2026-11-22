@@ -27,6 +27,39 @@ import {
   finalizeDragBracket,
 } from './shapeHandler';
 
+/**
+ * Snaps a drawn bond target to 15-degree standard angles and standard bond length (~42px).
+ */
+function snapBondPosition(
+  origin: [number, number],
+  current: [number, number],
+  bondLength = 42.0
+): [number, number] {
+  const dx = current[0] - origin[0];
+  const dy = current[1] - origin[1];
+  const dist = Math.hypot(dx, dy);
+  if (dist < 1.0) return current;
+
+  let angle = Math.atan2(dy, dx);
+  // Snap angle to 15 degrees (PI / 12)
+  const angleStep = Math.PI / 12.0;
+  const nearestAngle = Math.round(angle / angleStep) * angleStep;
+  if (Math.abs(angle - nearestAngle) < 0.12) {
+    angle = nearestAngle;
+  }
+
+  // Snap length to standard bond length ~42px if within 8px
+  let finalDist = dist;
+  if (Math.abs(dist - bondLength) < 8.0) {
+    finalDist = bondLength;
+  }
+
+  return [
+    Math.round(origin[0] + finalDist * Math.cos(angle)),
+    Math.round(origin[1] + finalDist * Math.sin(angle)),
+  ];
+}
+
 export interface CanvasInteractiveState {
   isPanning: boolean;
   panStart: [number, number];
@@ -541,13 +574,8 @@ export async function dispatchMouseDown(
     } else if (hitBond) {
       await handleBondToolClick(tool, hitBond.id, wx, wy, ctx);
     } else {
-      const newAtomId = store.addAtom('C', [Math.round(wx), Math.round(wy)], targetDocId);
-      actions.setState(prev => ({
-        ...prev,
-        dragStartAtom: newAtomId,
-        dragCurrentPos: [wx, wy],
-      }));
-      ctx.requestRepaint();
+      // ChemDraw canonical: clicking on blank space generates a standard 42px C-C bond
+      await handleStructureToolClick('bond_solid', wx, wy, ctx);
     }
     return;
   }
@@ -738,7 +766,10 @@ export function dispatchMouseMove(
   }
 
   if (state.dragStartAtom !== null) {
-    actions.setState(prev => ({ ...prev, dragCurrentPos: [wx, wy] }));
+    const currentMol = ctx.store.getMolecule(ctx.targetDocId);
+    const startAtom = currentMol.atoms.find((a: Atom) => a.id === state.dragStartAtom);
+    const snapped: [number, number] = startAtom ? snapBondPosition(startAtom.pos, [wx, wy]) : [wx, wy];
+    actions.setState(prev => ({ ...prev, dragCurrentPos: snapped }));
     ctx.requestRepaint();
     return;
   }
@@ -1007,8 +1038,17 @@ export async function dispatchMouseUp(
   if (state.dragStartAtom !== null) {
     const hitAtom = ctx.findAtomNear(wx, wy);
     const bType = parseBondType(ctx.store.activeTool);
+    const currentMol = ctx.store.getMolecule(ctx.targetDocId);
+    const startAtom = currentMol.atoms.find((a: Atom) => a.id === state.dragStartAtom);
+    const dragDist = startAtom ? Math.hypot(wx - startAtom.pos[0], wy - startAtom.pos[1]) : 0;
 
-    if (hitAtom && hitAtom.id !== state.dragStartAtom) {
+    if (dragDist < 6.0 && (!hitAtom || hitAtom.id === state.dragStartAtom)) {
+      // ChemDraw canonical: single-click on existing atom sprouts a bond at optimal outward angle!
+      await handleStructureToolClick('bond_solid', wx, wy, ctx, 0, 1.0, {
+        type: 'Atom',
+        id: state.dragStartAtom,
+      });
+    } else if (hitAtom && hitAtom.id !== state.dragStartAtom) {
       const handled = await ctx.store.applyToolActionWithBackend(
         ctx.store.activeTool,
         [Math.round(wx), Math.round(wy)],
@@ -1020,17 +1060,18 @@ export async function dispatchMouseUp(
       if (!handled) {
         ctx.store.addBond(state.dragStartAtom, hitAtom.id, bType, ctx.targetDocId);
       }
-    } else if (!hitAtom) {
+    } else if (!hitAtom && startAtom) {
+      const snapped = snapBondPosition(startAtom.pos, [wx, wy]);
       const handled = await ctx.store.applyToolActionWithBackend(
         ctx.store.activeTool,
-        [Math.round(wx), Math.round(wy)],
+        snapped,
         undefined,
         undefined,
         state.dragStartAtom,
         ctx.targetDocId
       );
       if (!handled) {
-        ctx.store.addAtomAndBond('C', [Math.round(wx), Math.round(wy)], state.dragStartAtom, bType, ctx.targetDocId);
+        ctx.store.addAtomAndBond('C', snapped, state.dragStartAtom, bType, ctx.targetDocId);
       }
     }
 

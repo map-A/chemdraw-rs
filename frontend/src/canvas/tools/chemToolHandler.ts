@@ -103,7 +103,13 @@ export async function handleStructureToolClick(
 }
 
 export function isStructureTool(tool: string): boolean {
-  return tool.startsWith('ring_') || tool.startsWith('chain_') || tool.startsWith('template_');
+  return (
+    tool.startsWith('ring_') ||
+    tool.startsWith('chain_') ||
+    tool.startsWith('template_') ||
+    tool === 'bond_solid' ||
+    tool === 'bond_single'
+  );
 }
 
 export const handleRingToolClick = handleStructureToolClick;
@@ -213,7 +219,23 @@ export async function handleBondToolClick(
   wy: number,
   ctx: ToolContext
 ): Promise<void> {
-  const bType = parseBondType(tool);
+  const currentMol = ctx.store.getMolecule(ctx.targetDocId);
+  const existingBond = currentMol.bonds.find((b: Bond) => b.id === hitBondId);
+  let bType = parseBondType(tool);
+
+  // ChemDraw canonical behavior: clicking with Solid Bond tool cycles Single -> Double -> Triple -> Single
+  if (tool === 'bond_solid' || tool === 'bond_single' || tool === 'bond') {
+    if (existingBond) {
+      if (existingBond.bond_type === 'Single') {
+        bType = 'Double';
+      } else if (existingBond.bond_type === 'Double') {
+        bType = 'Triple';
+      } else {
+        bType = 'Single';
+      }
+    }
+  }
+
   const success = await ctx.store.applyChemTool(
     {
       action: 'ModifyBond',
