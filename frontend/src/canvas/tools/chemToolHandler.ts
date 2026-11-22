@@ -2,6 +2,7 @@ import { primitiveRegistry } from './primitiveRegistry';
 import { getElement } from '@/constants';
 import type { ElementSymbol, BondType, Atom, Bond } from '../../types/chem';
 import type { ToolContext } from './toolTypes';
+import type { StructureTargetDto } from '../../api/modules/documentSession';
 
 export function parseBondType(tool: string): BondType {
   const bKey = tool.startsWith('bond_') ? tool.replace('bond_', '') : tool;
@@ -43,26 +44,57 @@ export async function handlePrimitivePlacement(
   return false;
 }
 
+export function resolveStructureTarget(
+  wx: number,
+  wy: number,
+  ctx: ToolContext
+): StructureTargetDto {
+  const hitAtom = ctx.findAtomNear(wx, wy);
+  const hitBond = ctx.findBondNear(wx, wy);
+
+  if (hitAtom && hitBond) {
+    const currentMol = ctx.store.getMolecule(ctx.targetDocId);
+    const a1 = currentMol.atoms.find(a => a.id === hitBond.source);
+    const a2 = currentMol.atoms.find(a => a.id === hitBond.target);
+    const distAtom = Math.hypot(wx - hitAtom.pos[0], wy - hitAtom.pos[1]);
+    let distBond = Infinity;
+    if (a1 && a2) {
+      const dx = a2.pos[0] - a1.pos[0];
+      const dy = a2.pos[1] - a1.pos[1];
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq > 1e-4) {
+        const t = Math.max(0, Math.min(1, ((wx - a1.pos[0]) * dx + (wy - a1.pos[1]) * dy) / lenSq));
+        const projX = a1.pos[0] + t * dx;
+        const projY = a1.pos[1] + t * dy;
+        distBond = Math.hypot(wx - projX, wy - projY);
+      }
+    }
+    // If clearly closer to bond than atom, pick bond; otherwise pick atom
+    if (distBond < distAtom - 2) {
+      return { type: 'Bond', id: hitBond.id };
+    }
+    return { type: 'Atom', id: hitAtom.id };
+  }
+
+  if (hitBond) {
+    return { type: 'Bond', id: hitBond.id };
+  }
+  if (hitAtom) {
+    return { type: 'Atom', id: hitAtom.id };
+  }
+  return { type: 'BlankSpace', id: [Math.round(wx), Math.round(wy)] };
+}
+
 export async function handleStructureToolClick(
   tool: string,
   wx: number,
   wy: number,
   ctx: ToolContext,
   rotationAngle = 0,
-  scale = 1.0
+  scale = 1.0,
+  explicitTarget?: StructureTargetDto
 ): Promise<void> {
-  const hitAtom = ctx.findAtomNear(wx, wy);
-  const hitBond = !hitAtom ? ctx.findBondNear(wx, wy) : null;
-
-  let target: { type: 'BlankSpace'; id: [number, number] } | { type: 'Atom'; id: number } | { type: 'Bond'; id: number };
-
-  if (hitBond) {
-    target = { type: 'Bond', id: hitBond.id };
-  } else if (hitAtom) {
-    target = { type: 'Atom', id: hitAtom.id };
-  } else {
-    target = { type: 'BlankSpace', id: [Math.round(wx), Math.round(wy)] };
-  }
+  const target: StructureTargetDto = explicitTarget ?? resolveStructureTarget(wx, wy, ctx);
 
   const success = await ctx.store.applyStructureTool(tool, target, rotationAngle, scale, ctx.targetDocId);
   if (success) {

@@ -1,5 +1,6 @@
 import type { Atom, Bond, DrawingShape, ReactionArrow, DrawingBracket, TextAnnotation } from '../../types/chem';
 import type { DocumentManager } from '../../store/documentStore';
+import type { StructureTargetDto } from '../../api/modules/documentSession';
 
 export interface ToolContext {
   store: DocumentManager;
@@ -44,6 +45,7 @@ export interface DragPlacementState {
   template?: any;
   angle: number;
   scale: number;
+  target?: StructureTargetDto;
 }
 
 export interface MarqueeBox {

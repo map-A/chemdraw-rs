@@ -11,6 +11,7 @@ import {
   handleBondToolClick,
   parseBondType,
   isStructureTool,
+  resolveStructureTarget,
 } from './chemToolHandler';
 import { primitiveRegistry } from './primitiveRegistry';
 import {
@@ -466,6 +467,7 @@ export async function dispatchMouseDown(
 
   // 4. Universal Rotatable & Scalable Primitives (Rings, Chains, Templates, or registered custom primitives)
   if (isStructureTool(tool) || primitiveRegistry.has(tool)) {
+    const snapTarget = isStructureTool(tool) ? resolveStructureTarget(wx, wy, ctx) : undefined;
     actions.setState(prev => ({
       ...prev,
       dragPlacement: {
@@ -475,6 +477,7 @@ export async function dispatchMouseDown(
         tool,
         angle: 0,
         scale: 1.0,
+        target: snapTarget,
       },
       placementRotation: 0,
       placementScale: 1.0,
@@ -746,7 +749,13 @@ export function dispatchMouseMove(
   ctx.store.setHovered(hitAtom?.id ?? null, hitBond?.id ?? null);
 
   if (isStructureTool(ctx.store.activeTool)) {
-    const targetKey = hitBond ? `bond_${hitBond.id}` : hitAtom ? `atom_${hitAtom.id}` : null;
+    const resolved = resolveStructureTarget(wx, wy, ctx);
+    const targetKey = resolved.type === 'Bond'
+      ? `bond_${resolved.id}`
+      : resolved.type === 'Atom'
+      ? `atom_${resolved.id}`
+      : null;
+
     if (targetKey !== state.structurePreviewTargetKey) {
       actions.setState(prev => ({
         ...prev,
@@ -754,11 +763,7 @@ export function dispatchMouseMove(
       }));
 
       if (targetKey) {
-        const target = hitBond
-          ? ({ type: 'Bond', id: hitBond.id } as const)
-          : ({ type: 'Atom', id: hitAtom!.id } as const);
-
-        ctx.store.getStructurePreview(ctx.store.activeTool, target, 0, 1.0, ctx.targetDocId).then(preview => {
+        ctx.store.getStructurePreview(ctx.store.activeTool, resolved, 0, 1.0, ctx.targetDocId).then(preview => {
           actions.setState(prev => {
             if (prev.structurePreviewTargetKey === targetKey) {
               return { ...prev, structurePreview: preview };
@@ -856,24 +861,62 @@ export async function dispatchMouseUp(
     const [cx, cy] = placement.start;
     const rotationAngle = placement.angle || 0;
     const scale = placement.scale || 1.0;
+    const target = placement.target;
 
     actions.setState(prev => ({
       ...prev,
       dragPlacement: null,
       placementRotation: 0,
       placementScale: 1.0,
-      structurePreview: null,
-      structurePreviewTargetKey: null,
     }));
 
     if (isStructureTool(placement.tool)) {
-      await handleStructureToolClick(placement.tool, cx, cy, ctx, rotationAngle, scale);
+      await handleStructureToolClick(placement.tool, cx, cy, ctx, rotationAngle, scale, target);
+      // Immediately evaluate preview after placement so ghost preview doesn't jump to an un-snapped canonical ring
+      const nextResolved = resolveStructureTarget(wx, wy, ctx);
+      const nextTargetKey = nextResolved.type === 'Bond'
+        ? `bond_${nextResolved.id}`
+        : nextResolved.type === 'Atom'
+        ? `atom_${nextResolved.id}`
+        : null;
+
+      actions.setState(prev => ({
+        ...prev,
+        structurePreviewTargetKey: nextTargetKey,
+      }));
+
+      if (nextTargetKey) {
+        const preview = await ctx.store.getStructurePreview(placement.tool, nextResolved, 0, 1.0, ctx.targetDocId);
+        actions.setState(prev => {
+          if (prev.structurePreviewTargetKey === nextTargetKey) {
+            return { ...prev, structurePreview: preview };
+          }
+          return prev;
+        });
+      } else {
+        actions.setState(prev => ({
+          ...prev,
+          structurePreview: null,
+          structurePreviewTargetKey: null,
+        }));
+      }
+      ctx.requestRepaint();
     } else if (primitiveRegistry.has(placement.tool)) {
+      actions.setState(prev => ({
+        ...prev,
+        structurePreview: null,
+        structurePreviewTargetKey: null,
+      }));
       const handled = await handlePrimitivePlacement(placement.tool, cx, cy, ctx, rotationAngle, scale);
       if (!handled) {
-        await handleStructureToolClick(placement.tool, cx, cy, ctx, rotationAngle, scale);
+        await handleStructureToolClick(placement.tool, cx, cy, ctx, rotationAngle, scale, target);
       }
     } else if (placement.tool === 'template' && placement.template?.molecule) {
+      actions.setState(prev => ({
+        ...prev,
+        structurePreview: null,
+        structurePreviewTargetKey: null,
+      }));
       ctx.store.stampMolecule(
         placement.template.molecule,
         [Math.round(cx), Math.round(cy)],
@@ -882,6 +925,12 @@ export async function dispatchMouseUp(
         scale
       );
       ctx.requestRepaint();
+    } else {
+      actions.setState(prev => ({
+        ...prev,
+        structurePreview: null,
+        structurePreviewTargetKey: null,
+      }));
     }
     return;
   }
