@@ -206,6 +206,9 @@ pub fn compute_culled_bond_render_primitives(
             BondType::HashedLine => {
                 push_dashed_line(&mut prims, [x1, y1], [x2, y2], bond, mol, stroke_w, hash_spacing, bond_color);
             }
+            BondType::Dotted => {
+                push_dotted_line(&mut prims, [x1, y1], [x2, y2], stroke_w, hash_spacing, bond_color);
+            }
             BondType::Bold => {
                 push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, mol, bold_w, bond_color);
             }
@@ -447,6 +450,36 @@ fn push_dashed_line(
         let s = [p1[0] + dx * t0, p1[1] + dy * t0];
         let e = [p1[0] + dx * t1, p1[1] + dy * t1];
         push_crossing_line(prims, s, e, bond, mol, stroke_width, color);
+    }
+}
+
+fn push_dotted_line(
+    prims: &mut Vec<VectorPrimitive>,
+    p1: [f32; 2],
+    p2: [f32; 2],
+    stroke_width: f32,
+    hash_spacing: f32,
+    color: Option<[f32; 3]>,
+) {
+    let dx = p2[0] - p1[0];
+    let dy = p2[1] - p1[1];
+    let len = (dx * dx + dy * dy).sqrt();
+    if len < 0.5 {
+        return;
+    }
+    let period = (hash_spacing * 1.5).max(3.0);
+    let n_dots = ((len / period).round() as usize).clamp(3, 36);
+    let r = (stroke_width * 0.9).max(1.0);
+    for i in 0..=n_dots {
+        let t = i as f32 / n_dots as f32;
+        let pt = [p1[0] + dx * t, p1[1] + dy * t];
+        prims.push(VectorPrimitive::Circle {
+            center: pt,
+            radius: r,
+            stroke_width: 0.0,
+            filled: true,
+            color,
+        });
     }
 }
 

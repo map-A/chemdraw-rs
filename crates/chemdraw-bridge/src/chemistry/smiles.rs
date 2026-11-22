@@ -187,6 +187,7 @@ fn bond_symbol(bt: BondType) -> &'static str {
         | BondType::Hash
         | BondType::HashParallel
         | BondType::HashedLine
+        | BondType::Dotted
         | BondType::Bold
         | BondType::Wavy
         | BondType::Dative

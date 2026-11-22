@@ -282,7 +282,9 @@ pub fn to_cdxml(mol: &Molecule) -> String {
                 BondType::Triple => ("3", ""),
                 BondType::Wedge => ("1", " Display=\"WedgeBegin\""),
                 BondType::HollowWedge => ("1", " Display=\"HollowWedgeBegin\""),
-                BondType::Hash | BondType::HashedLine => ("1", " Display=\"WedgedHashBegin\""),
+                BondType::Hash => ("1", " Display=\"WedgedHashBegin\""),
+                BondType::HashedLine => ("1", " Display=\"Dash\""),
+                BondType::Dotted => ("1", " Display=\"Dash\" Display2=\"Dot\""),
                 BondType::HashParallel => ("1", " Display=\"Hash\""),
                 BondType::Aromatic => ("4", ""),
                 BondType::Bold => ("1", " Display=\"Bold\""),
@@ -513,6 +515,7 @@ pub fn to_molfile(mol: &Molecule) -> String {
             | BondType::Hash
             | BondType::HashParallel
             | BondType::HashedLine
+            | BondType::Dotted
             | BondType::Bold
             | BondType::Wavy
             | BondType::Dative

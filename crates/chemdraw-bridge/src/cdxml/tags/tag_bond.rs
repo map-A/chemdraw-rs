@@ -69,10 +69,13 @@ pub fn traverse_cdxml_bonds<'a>(
             "Dash" => {
                 if order_str == "2" {
                     (BondType::DashedDouble, false)
+                } else if display2_str == "Dot" {
+                    (BondType::Dotted, false)
                 } else {
                     (BondType::HashedLine, false)
                 }
             }
+            "Dot" | "Dotted" => (BondType::Dotted, false),
             "Wavy" => (BondType::Wavy, false),
             "Dative" => (BondType::Dative, false),
             "DoubleEither" => (BondType::DoubleEither, false),

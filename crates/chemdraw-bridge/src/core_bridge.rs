@@ -72,6 +72,7 @@ pub fn cleanup_2d_core(mol: &mut Molecule, options: &CleanUpOptions) -> Result<(
                 | BondType::Hash
                 | BondType::HashParallel
                 | BondType::HashedLine
+                | BondType::Dotted
                 | BondType::Bold
                 | BondType::Wavy
                 | BondType::Dative
@@ -171,6 +172,7 @@ pub fn calc_properties_core(mol: &Molecule) -> Result<ChemicalProperties, Bridge
                 | BondType::Hash
                 | BondType::HashParallel
                 | BondType::HashedLine
+                | BondType::Dotted
                 | BondType::Bold
                 | BondType::Wavy
                 | BondType::Dative
@@ -317,7 +319,9 @@ pub fn to_cdxml_core(mol: &Molecule) -> Result<String, BridgeError> {
             BondType::Quadruple => ("4", ""),
             BondType::Wedge => ("1", " Display=\"WedgeBegin\""),
             BondType::HollowWedge => ("1", " Display=\"HollowWedgeBegin\""),
-            BondType::Hash | BondType::HashedLine => ("1", " Display=\"WedgedHashBegin\""),
+            BondType::Hash => ("1", " Display=\"WedgedHashBegin\""),
+            BondType::HashedLine => ("1", " Display=\"Dash\""),
+            BondType::Dotted => ("1", " Display=\"Dash\" Display2=\"Dot\""),
             BondType::HashParallel => ("1", " Display=\"Hash\""),
             BondType::Aromatic => ("4", ""),
             BondType::Bold => ("1", " Display=\"Bold\""),
@@ -399,6 +403,7 @@ pub fn check_structure_core(mol: &Molecule) -> Vec<String> {
             | BondType::Hash
             | BondType::HashParallel
             | BondType::HashedLine
+            | BondType::Dotted
             | BondType::Bold
             | BondType::Wavy
             | BondType::Dative

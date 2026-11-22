@@ -47,6 +47,7 @@ pub fn export_molfile_v2000(mol: &Molecule, name: &str) -> String {
                 | BondType::Wavy
                 | BondType::Dative
                 | BondType::HashedLine
+                | BondType::Dotted
                 | BondType::HollowWedge
                 | BondType::Any
                 | BondType::SingleOrDouble
@@ -202,6 +203,7 @@ pub fn export_molfile_v3000(mol: &Molecule, name: &str) -> String {
                 | BondType::Wavy
                 | BondType::Dative
                 | BondType::HashedLine
+                | BondType::Dotted
                 | BondType::HollowWedge
                 | BondType::Any
                 | BondType::SingleOrDouble

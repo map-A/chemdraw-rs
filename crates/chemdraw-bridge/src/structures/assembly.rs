@@ -172,6 +172,8 @@ pub fn generate_bond(bond_type: &str, length: f32) -> StructureFragment {
         "singleordouble" => BondType::SingleOrDouble,
         "singleoraromatic" => BondType::SingleOrAromatic,
         "doubleoraromatic" => BondType::DoubleOrAromatic,
+        "dotted" | "hydrogen" | "dottedhydrogen" => BondType::Dotted,
+        "dashed" | "hashedline" => BondType::HashedLine,
         "aromatic" => BondType::Aromatic,
         "wedge" => BondType::Wedge,
         "hash" => BondType::Hash,
@@ -231,6 +233,28 @@ pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<St
             category: "Multiple Bonds".to_string(),
             relative_positions: vec![[0.0, 0.0], [bond_length, 0.0]],
             bonds: vec![(0, 1, btype, None)],
+            default_attach_idx: Some(0),
+        });
+    }
+
+    // Dotted and Dashed Bonds Suite (ChemDraw 1x2 Matrix)
+    if tool_id == "bond_dotted" || tool_id == "dotted" || tool_id == "bond_hydrogen" || tool_id == "hydrogen" {
+        return Ok(StructurePrimitive {
+            id: "bond_dotted".to_string(),
+            name: "Dotted Hydrogen Bond".to_string(),
+            category: "Dotted & Dashed Bonds".to_string(),
+            relative_positions: vec![[0.0, 0.0], [bond_length, 0.0]],
+            bonds: vec![(0, 1, BondType::Dotted, None)],
+            default_attach_idx: Some(0),
+        });
+    }
+    if tool_id == "bond_dashed" || tool_id == "dashed" || tool_id == "bond_hashed_line" {
+        return Ok(StructurePrimitive {
+            id: "bond_dashed".to_string(),
+            name: "Dashed Bond".to_string(),
+            category: "Dotted & Dashed Bonds".to_string(),
+            relative_positions: vec![[0.0, 0.0], [bond_length, 0.0]],
+            bonds: vec![(0, 1, BondType::HashedLine, None)],
             default_attach_idx: Some(0),
         });
     }

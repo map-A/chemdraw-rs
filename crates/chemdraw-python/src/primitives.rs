@@ -119,6 +119,9 @@ pub fn list_structure_tools() -> Vec<String> {
         "ring_benzene".to_string(),
         // Solid & Standard Bonds
         "bond_solid".to_string(),
+        // Dotted & Dashed Bonds Suite (ChemDraw 1x2 Matrix)
+        "bond_dotted".to_string(),
+        "bond_dashed".to_string(),
         // Multiple Bonds Suite (12 Canonical Tools)
         "bond_double".to_string(),
         "bond_dashed_double".to_string(),

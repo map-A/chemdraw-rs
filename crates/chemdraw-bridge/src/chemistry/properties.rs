@@ -99,6 +99,7 @@ pub fn calculate_chemical_properties(mol: &Molecule) -> ChemicalProperties {
             | crate::model::BondType::Hash
             | crate::model::BondType::HashParallel
             | crate::model::BondType::HashedLine
+            | crate::model::BondType::Dotted
             | crate::model::BondType::Bold
             | crate::model::BondType::Wavy
             | crate::model::BondType::Dative

@@ -58,6 +58,7 @@ pub enum BondType {
     Hash,
     HashParallel,
     HashedLine,
+    Dotted,
     Bold,
     Wavy,
     Aromatic,
@@ -81,6 +82,7 @@ impl BondType {
             | BondType::Hash
             | BondType::HashParallel
             | BondType::HashedLine
+            | BondType::Dotted
             | BondType::Bold
             | BondType::Wavy
             | BondType::Dative
@@ -449,7 +451,7 @@ impl Molecule {
                     | BondType::DoubleOrAromatic => 2,
                     BondType::Triple | BondType::Quadruple => 3,
                     BondType::Wedge => 4,
-                    BondType::Hash | BondType::HashParallel | BondType::HashedLine => 5,
+                    BondType::Hash | BondType::HashParallel | BondType::HashedLine | BondType::Dotted => 5,
                     BondType::Aromatic => 6,
                     BondType::Bold
                     | BondType::Wavy

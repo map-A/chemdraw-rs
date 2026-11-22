@@ -26,13 +26,13 @@ if os.path.isdir(pkg_dir) and pkg_dir not in sys.path:
 import chemdraw
 
 def benchmark_tools(iterations=500):
+    tools = chemdraw.list_structure_tools()
     print("=" * 80)
-    print(f"1. BENCHMARK: 36 Canonical Structure Tools (N={iterations} iterations each)")
+    print(f"1. BENCHMARK: {len(tools)} Canonical Structure & Bond Tools (N={iterations} iterations each)")
     print("=" * 80)
     print(f"{'Tool ID':<28} | {'Atoms':<6} | {'Bonds':<6} | {'Mean (µs)':<10} | {'P50 (µs)':<9} | {'P95 (µs)':<9} | {'P99 (µs)':<9}")
     print("-" * 80)
 
-    tools = chemdraw.list_structure_tools()
     all_stats = {}
 
     for tool in tools:

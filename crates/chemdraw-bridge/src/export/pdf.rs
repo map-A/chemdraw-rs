@@ -148,6 +148,7 @@ pub fn export_to_pdf(
             | BondType::Wavy
             | BondType::Dative
             | BondType::HashedLine
+            | BondType::Dotted
             | BondType::Any => {
                 stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", x1, y1, x2, y2));
             }

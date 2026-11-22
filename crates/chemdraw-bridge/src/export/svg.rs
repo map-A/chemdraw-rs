@@ -342,8 +342,14 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
         let b_color = b_color_string.as_deref().unwrap_or("#1a1a1a");
 
         match bond.bond_type {
-            BondType::Single | BondType::Any => {
-                let dash = if matches!(bond.bond_type, BondType::Any) { " stroke-dasharray=\"3,3\"" } else { "" };
+            BondType::Single | BondType::Any | BondType::Dotted => {
+                let dash = if matches!(bond.bond_type, BondType::Dotted) {
+                    " stroke-dasharray=\"1,3\" stroke-linecap=\"round\""
+                } else if matches!(bond.bond_type, BondType::Any) {
+                    " stroke-dasharray=\"3,3\""
+                } else {
+                    ""
+                };
                 svg.push_str(&format!(
                     "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-width=\"{:.1}\"{}/>\n",
                     x1, y1, x2, y2, b_color, stroke_w, dash
