@@ -1945,12 +1945,14 @@ export class DocumentManager {
           }
           doc.molecule = this.preserveMoleculeMetadata(res.document_state.molecule, doc.molecule);
           doc.isDirty = true;
-          this.queueSessionDraftSave(doc);
-          await this.refreshNativeRaster(doc.id, true);
           // Clear selection so newly placed structure renders in its clean final shape without blue halo / wrapper
           doc.selectedAtomIds.clear();
           doc.selectedBondIds.clear();
+          // Optimistically notify canvas immediately for 0ms visual commit
           this.notify();
+          this.queueSessionDraftSave(doc);
+          // Refresh publisher-grade Skia raster asynchronously with debouncing
+          this.refreshNativeRaster(doc.id, false);
           return true;
         }
       } catch (err: unknown) {
@@ -1996,8 +1998,6 @@ export class DocumentManager {
           }
           doc.molecule = this.preserveMoleculeMetadata(res.document_state.molecule, doc.molecule);
           doc.isDirty = true;
-          this.queueSessionDraftSave(doc);
-          await this.refreshNativeRaster(doc.id, true);
           // Auto select newly generated atoms & bonds, or keep selection cleanly
           if (res.new_atom_ids.length > 0 || res.new_bond_ids.length > 0) {
             doc.selectedAtomIds.clear();
@@ -2012,6 +2012,8 @@ export class DocumentManager {
             res.new_text_ids.forEach(id => doc.selectedTextIds.add(id));
           }
           this.notify();
+          this.queueSessionDraftSave(doc);
+          this.refreshNativeRaster(doc.id, false);
           return true;
         }
       } catch (err: unknown) {

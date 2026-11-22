@@ -21,9 +21,13 @@ export interface PythonExecResult {
 }
 
 export interface CanvasAction {
-  action: 'paste_smiles' | 'stamp_ring' | 'stamp_molecule' | 'clear';
+  action: 'paste_smiles' | 'stamp_ring' | 'stamp_molecule' | 'clear' | 'apply_structure';
   smiles?: string;
   kind?: string;
+  tool_id?: string;
+  target?: import('./documentSession').StructureTargetDto;
+  rotation?: number;
+  scale?: number;
   molecule?: Molecule;
   center?: [number, number];
   bond_length?: number;
@@ -65,6 +69,10 @@ export async function executeCanvasAction(act: CanvasAction): Promise<void> {
       } else {
         await documentStore.pasteSmiles(act.smiles, act.center);
       }
+    } else if (act.action === 'apply_structure' && act.tool_id) {
+      const target: import('./documentSession').StructureTargetDto =
+        act.target || { type: 'BlankSpace', id: act.center || [400, 300] };
+      await documentStore.applyStructureTool(act.tool_id, target, act.rotation, act.scale);
     } else if (act.action === 'clear') {
       documentStore.clearCurrentCanvas();
     }
@@ -96,6 +104,8 @@ export async function interceptCanvasActions(rawStdout: string): Promise<string>
           visibleLines.push(`🎨 [Canvas Layout] Stamped ${action.kind || 'ring'} onto active canvas.`);
         } else if (action.action === 'paste_smiles' && action.smiles) {
           visibleLines.push(`🎨 [Canvas Layout] Inserted structure (${action.smiles}) onto canvas.`);
+        } else if (action.action === 'apply_structure' && action.tool_id) {
+          visibleLines.push(`🎨 [Canvas Layout] Applied structure '${action.tool_id}' onto active canvas.`);
         } else if (action.action === 'clear') {
           visibleLines.push('🎨 [Canvas Layout] Cleared active canvas.');
         }
