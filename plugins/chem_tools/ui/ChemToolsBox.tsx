@@ -423,6 +423,10 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (flyoutRef.current && !flyoutRef.current.contains(e.target as Node)) {
+        const target = e.target as HTMLElement;
+        if (target.closest('[data-flyout-trigger="true"]')) {
+          return;
+        }
         setOpenFlyout(null);
       }
     };
@@ -438,13 +442,22 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
       document.removeEventListener('keydown', handleKeyDown);
       if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     };
-  }, []);
+  }, [openFlyout]);
 
   const openButtonFlyout = (btnId: string, triggerEl: HTMLElement) => {
     const rect = triggerEl.getBoundingClientRect();
-    const popupHeight = 320;
-    const top = Math.max(8, Math.min(rect.top - 20, window.innerHeight - popupHeight - 16));
-    const left = Math.min(rect.right + 6, window.innerWidth - 320);
+    let estimatedWidth = 140;
+    if (btnId === 'DottedDashed_ButtonID' || btnId === 'Pen_ButtonID' || btnId === 'Chain_ButtonID' || btnId === 'ChromatographyToolsButtonID') {
+      estimatedWidth = 72;
+    } else if (btnId === 'MultipBonds_ButtonID' || btnId === 'Drawing_ButtonID') {
+      estimatedWidth = 136;
+    } else if (btnId === 'Templates_ButtonID') {
+      estimatedWidth = 230;
+    }
+
+    const fitsRight = rect.right + 6 + estimatedWidth <= window.innerWidth;
+    const left = fitsRight ? rect.right + 6 : Math.max(8, rect.left - 6 - estimatedWidth);
+    const top = Math.max(8, Math.min(rect.top, window.innerHeight - 200));
     setFlyoutCoords({ top, left });
     setOpenFlyout(btnId);
   };
@@ -472,9 +485,11 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
     }
   };
 
-  const handleSelectTool = async (toolId: ChemTool, isDoubleClick = false) => {
+  const handleSelectTool = async (toolId: ChemTool, isDoubleClick = false, closeFlyout = true) => {
     store.setActiveTool(toolId);
-    setOpenFlyout(null);
+    if (closeFlyout) {
+      setOpenFlyout(null);
+    }
 
     if (isDoubleClick) {
       const curDoc = store.activeDoc;
@@ -511,7 +526,7 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
       ...prev,
       [btnId]: { tool: variant.id, graphic: variant.graphic || '' },
     }));
-    handleSelectTool(variant.id);
+    handleSelectTool(variant.id, false, true);
   };
 
   // Render individual ChemDraw Button
@@ -525,24 +540,27 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
     return (
       <div key={btn.id} className="relative inline-flex flex-shrink-0">
         <button
+          data-flyout-trigger={hasFlyout ? 'true' : undefined}
           onClick={e => {
             if (btn.isFloatingTool && btn.subToolbarId) {
               // Templates button toggles the floating template library window
               toolbox.toggleToolbar(btn.subToolbarId);
             }
-            if (btn.id === 'MultipBonds_ButtonID' || btn.id === 'DottedDashed_ButtonID') {
+            if (hasFlyout) {
               toggleFlyout(btn.id, e.currentTarget);
+              handleSelectTool(current.tool, false, false);
+            } else {
+              handleSelectTool(current.tool, false, true);
             }
-            handleSelectTool(current.tool);
           }}
-          onDoubleClick={() => handleSelectTool(current.tool, true)}
+          onDoubleClick={() => handleSelectTool(current.tool, true, true)}
           onContextMenu={e => {
             e.preventDefault();
             if (hasFlyout) {
               toggleFlyout(btn.id, e.currentTarget);
             }
           }}
-          title={`${btn.title}${hasFlyout ? ' (右键或角标停留展开)' : ' (双击在画布中心放置)'}`}
+          title={`${btn.title}${hasFlyout ? ' (左键展开子菜单)' : ' (双击在画布中心放置)'}`}
           className={`w-7 h-7 relative rounded-md flex items-center justify-center transition-all border cursor-pointer ${
             isToolActive
               ? 'bg-slate-200 text-slate-900 border-slate-300/80 shadow-xs font-medium'
@@ -583,11 +601,13 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
               top: `${flyoutCoords.top}px`,
               left: `${flyoutCoords.left}px`,
             }}
-            className="z-50 bg-white border border-slate-200/90 rounded-xl shadow-2xl p-2 min-w-56 max-w-72 text-xs select-none animate-in fade-in zoom-in-95 duration-100 backdrop-blur-md"
+            className="z-50 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-lg shadow-md overflow-hidden select-none animate-in fade-in zoom-in-95 duration-100 flex flex-col"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between text-[11px] font-bold text-slate-600 px-2 py-1 mb-1.5 border-b border-slate-100">
-              <span className="truncate">{btn.title}</span>
+            {/* Header matching ChemTool's DockableToolbarFrame */}
+            <div className="h-6 px-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-slate-700 select-none shrink-0">
+              <span className="text-[11px] font-semibold text-slate-700 truncate tracking-tight pr-2">
+                {btn.title.split(' (')[0]}
+              </span>
               {btn.isFloatingTool && btn.subToolbarId && (
                 <button
                   onClick={() => {
@@ -604,7 +624,7 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
 
             {/* Template Library Categories */}
             {isTemplateBtn && (
-              <div className="flex flex-col gap-0.5 max-h-72 overflow-y-auto">
+              <div className="flex flex-col gap-0.5 p-1 max-h-72 overflow-y-auto min-w-56">
                 <div className="text-[10px] text-slate-400 px-2 py-0.5">选择模板库 (可点击打开浮动窗口):</div>
                 {CHEMDRAW_TEMPLATE_LIBRARIES.map(lib => (
                   <button
@@ -616,7 +636,7 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
                       );
                       setOpenFlyout(null);
                     }}
-                    className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition-colors"
+                    className="flex items-center justify-between px-2.5 py-1.5 rounded-md text-left text-slate-700 hover:bg-slate-100 transition-colors"
                   >
                     <span className="font-medium truncate">{lib.name}</span>
                     <span className="text-[10px] text-slate-400">打开 ↗</span>
@@ -625,49 +645,42 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
               </div>
             )}
 
-            {/* Regular Variants Grid or List */}
+            {/* Regular Variants Grid matching ChemTool main buttons */}
             {btn.variants && !isTemplateBtn && (
               <div
-                className={
-                  btn.id === 'MultipBonds_ButtonID' || btn.variants.length > 12
-                    ? 'grid grid-cols-4 gap-1 max-h-72 overflow-y-auto p-1'
-                    : btn.id === 'DottedDashed_ButtonID'
-                    ? 'grid grid-cols-2 gap-1.5 max-h-72 overflow-y-auto p-1'
-                    : 'flex flex-col gap-0.5 max-h-72 overflow-y-auto'
-                }
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns:
+                    btn.id === 'DottedDashed_ButtonID' || btn.variants.length === 2
+                      ? 'repeat(2, 28px)'
+                      : btn.id === 'MultipBonds_ButtonID'
+                      ? 'repeat(4, 28px)'
+                      : btn.variants.length <= 4
+                      ? `repeat(${btn.variants.length}, 28px)`
+                      : btn.variants.length <= 8
+                      ? 'repeat(4, 28px)'
+                      : btn.variants.length <= 12
+                      ? 'repeat(4, 28px)'
+                      : 'repeat(6, 28px)',
+                  gap: '4px',
+                  padding: '4px',
+                }}
+                className="select-none items-start content-start overflow-hidden"
               >
                 {btn.variants.map((v, idx) => {
                   const isSelected = current.graphic === v.graphic;
-                  if (btn.id === 'MultipBonds_ButtonID' || btn.id === 'DottedDashed_ButtonID' || btn.variants!.length > 12) {
-                    // 3x4 grid for multiple bonds, 1x2 grid for dotted/dashed, or dense grid for arrows
-                    return (
-                      <button
-                        key={`${v.graphic}-${idx}`}
-                        onClick={() => handleVariantSelect(btn.id, v)}
-                        className={`w-9 h-9 rounded flex items-center justify-center border transition-all hover:scale-105 active:scale-95 ${
-                          isSelected
-                            ? 'bg-sky-500 text-white border-sky-600 shadow-xs'
-                            : 'bg-slate-50 hover:bg-sky-50 border-slate-200/80 text-slate-700'
-                        }`}
-                        title={v.label}
-                      >
-                        <ChemIcon name={v.graphic} size={20} />
-                      </button>
-                    );
-                  }
-                  // Normal item row for other subtoolbars
                   return (
                     <button
                       key={`${v.graphic}-${idx}`}
                       onClick={() => handleVariantSelect(btn.id, v)}
-                      className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors ${
+                      className={`w-7 h-7 relative rounded-md flex items-center justify-center transition-all border cursor-pointer ${
                         isSelected
-                          ? 'bg-sky-500 text-white font-medium shadow-xs'
-                          : 'hover:bg-slate-100 text-slate-700'
+                          ? 'bg-slate-200 text-slate-900 border-slate-300/80 shadow-xs font-medium'
+                          : 'border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200/80'
                       }`}
+                      title={v.label}
                     >
                       <ChemIcon name={v.graphic || v.id} size={18} />
-                      <span className="truncate">{v.label}</span>
                     </button>
                   );
                 })}
