@@ -213,6 +213,32 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
                     ));
                 }
             }
+            "table" => {
+                let rx_val = s.corner_radius.unwrap_or(0.0);
+                let stroke = if stroke_c == "none" { "#000000" } else { stroke_c };
+                svg.push_str(&format!(
+                    "  <rect x=\"{:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{:.1}\" rx=\"{:.1}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
+                    min_sx, min_sy, sw, sh, rx_val, fill_c, stroke, lw
+                ));
+                let rows = s.rows.unwrap_or(2).max(1);
+                let cols = s.cols.unwrap_or(2).max(1);
+                let cell_w = sw / (cols as f32);
+                let cell_h = sh / (rows as f32);
+                for r in 1..rows {
+                    let y = min_sy + (r as f32) * cell_h;
+                    svg.push_str(&format!(
+                        "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
+                        min_sx, y, min_sx + sw, y, stroke, lw
+                    ));
+                }
+                for c in 1..cols {
+                    let x = min_sx + (c as f32) * cell_w;
+                    svg.push_str(&format!(
+                        "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
+                        x, min_sy, x, min_sy + sh, stroke, lw
+                    ));
+                }
+            }
             _ => {
                 let rx_val = s.corner_radius.unwrap_or(0.0);
                 svg.push_str(&format!(
@@ -819,6 +845,8 @@ mod tests {
             z_order: None,
             corner_radius: None,
             fill_type: None,
+            rows: None,
+            cols: None,
         });
         mol.texts.push(TextAnnotation {
             id: 2,

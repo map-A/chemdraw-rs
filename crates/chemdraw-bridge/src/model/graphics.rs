@@ -184,6 +184,14 @@ pub enum GraphicEntity {
         height: u32,
         #[serde(skip)] rgba: Vec<u8>,
     },
+    Table {
+        id: usize,
+        bounds: [f32; 4],
+        rows: usize,
+        cols: usize,
+        stroke_width: f32,
+        #[serde(default)] color_idx: Option<usize>,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -286,7 +294,7 @@ pub struct EmbeddedGraphic {
     pub z_order: Option<i32>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct DrawingShape {
     pub id: usize,
     pub shape_type: String,
@@ -308,6 +316,10 @@ pub struct DrawingShape {
     pub corner_radius: Option<f32>,
     #[serde(rename = "fillType", default, skip_serializing_if = "Option::is_none")]
     pub fill_type: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rows: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cols: Option<usize>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

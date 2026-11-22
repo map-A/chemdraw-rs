@@ -15,6 +15,10 @@ fn default_tool_pos() -> [f32; 2] {
     [350.0, 300.0]
 }
 
+fn default_table_stroke() -> f32 {
+    1.0
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "action", content = "payload")]
 pub enum ChemToolPayload {
@@ -55,6 +59,14 @@ pub enum ChemToolPayload {
     /// Authoritative text operations (Insert, Update, Format Formula)
     TextOperation {
         op: TextOperationPayload,
+    },
+    /// Add Table graphic grid
+    AddTable {
+        bounds: [f32; 4],
+        rows: usize,
+        cols: usize,
+        #[serde(default = "default_table_stroke")]
+        stroke_width: f32,
     },
 }
 
@@ -1009,6 +1021,24 @@ pub fn apply_chem_tool(
                     })
                 }
             }
+        }
+        ChemToolPayload::AddTable {
+            bounds,
+            rows,
+            cols,
+            stroke_width,
+        } => {
+            let id = mol.add_table(bounds, rows, cols, stroke_width);
+            Ok(ChemToolResult {
+                success: true,
+                new_atom_ids: vec![],
+                new_bond_ids: vec![],
+                modified_atom_ids: vec![],
+                modified_bond_ids: vec![],
+                new_text_ids: vec![],
+                modified_text_ids: vec![],
+                message: Some(format!("Added table id={id}")),
+            })
         }
     }
 }

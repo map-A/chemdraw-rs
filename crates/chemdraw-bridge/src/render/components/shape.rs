@@ -385,6 +385,51 @@ pub fn emit_shape_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &Cdxml
                 scene.push_path(z, 0, segs, fill, stroke);
             }
         }
+        GraphicEntity::Table { bounds, rows, cols, stroke_width, color_idx, .. } => {
+            let col = resolve_cdxml_color(*color_idx, &doc.color_table).unwrap_or(def_col);
+            let min_x = bounds[0].min(bounds[2]);
+            let max_x = bounds[0].max(bounds[2]);
+            let min_y = bounds[1].min(bounds[3]);
+            let max_y = bounds[1].max(bounds[3]);
+            let w = max_x - min_x;
+            let h = max_y - min_y;
+            let stroke = Some(SceneStroke {
+                width: stroke_width.max(0.4),
+                color: SceneColor::new(col, 255),
+                dash: None,
+                round_cap: false,
+            });
+
+            // Outer rectangle
+            let segs = rect_segments(min_x, min_y, w, h, None);
+            scene.push_path(z, 0, segs, None, stroke.clone());
+
+            let r_count = (*rows).max(1);
+            let c_count = (*cols).max(1);
+            let cell_w = w / (c_count as f32);
+            let cell_h = h / (r_count as f32);
+
+            for r in 1..r_count {
+                let y = min_y + (r as f32) * cell_h;
+                scene.push_path(
+                    z,
+                    0,
+                    vec![PathSegment::MoveTo([min_x, y]), PathSegment::LineTo([max_x, y])],
+                    None,
+                    stroke.clone(),
+                );
+            }
+            for c in 1..c_count {
+                let x = min_x + (c as f32) * cell_w;
+                scene.push_path(
+                    z,
+                    0,
+                    vec![PathSegment::MoveTo([x, min_y]), PathSegment::LineTo([x, max_y])],
+                    None,
+                    stroke.clone(),
+                );
+            }
+        }
         _ => {}
     }
 }

@@ -1221,6 +1221,8 @@ mod tests {
             z_order: None,
             corner_radius: Some(2.0),
             fill_type: Some("solid".to_string()),
+            rows: None,
+            cols: None,
         });
 
         mol.brackets.push(DrawingBracket {

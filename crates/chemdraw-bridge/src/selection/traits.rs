@@ -75,7 +75,8 @@ impl Selectable for GraphicEntity {
             | GraphicEntity::Curve { id, .. }
             | GraphicEntity::Polygon { id, .. }
             | GraphicEntity::Lobe { id, .. }
-            | GraphicEntity::Image { id, .. } => *id,
+            | GraphicEntity::Image { id, .. }
+            | GraphicEntity::Table { id, .. } => *id,
         }
     }
 
@@ -90,7 +91,8 @@ impl Selectable for GraphicEntity {
             ],
             GraphicEntity::Bracket { bounds, .. }
             | GraphicEntity::Rectangle { bounds, .. }
-            | GraphicEntity::Image { bounds, .. } => *bounds,
+            | GraphicEntity::Image { bounds, .. }
+            | GraphicEntity::Table { bounds, .. } => *bounds,
             GraphicEntity::TextBox { pos, bounding_box, .. } => {
                 bounding_box.unwrap_or([pos[0], pos[1], pos[0] + 40.0, pos[1] + 16.0])
             }
@@ -222,6 +224,9 @@ impl Selectable for GraphicEntity {
             GraphicEntity::Image { bounds, .. } => {
                 dist_to_rect(pt, *bounds) <= tolerance
             }
+            GraphicEntity::Table { bounds, .. } => {
+                dist_to_rect(pt, *bounds) <= tolerance
+            }
         }
     }
 
@@ -233,7 +238,8 @@ impl Selectable for GraphicEntity {
             }
             GraphicEntity::Bracket { bounds, .. }
             | GraphicEntity::Rectangle { bounds, .. }
-            | GraphicEntity::Image { bounds, .. } => {
+            | GraphicEntity::Image { bounds, .. }
+            | GraphicEntity::Table { bounds, .. } => {
                 let [rx1, ry1, rx2, ry2] = rect;
                 let [bx1, by1, bx2, by2] = bounds;
                 !(bx2 < &rx1 || bx1 > &rx2 || by2 < &ry1 || by1 > &ry2)
@@ -306,7 +312,8 @@ impl Selectable for GraphicEntity {
             }
             GraphicEntity::Bracket { bounds, .. }
             | GraphicEntity::Rectangle { bounds, .. }
-            | GraphicEntity::Image { bounds, .. } => {
+            | GraphicEntity::Image { bounds, .. }
+            | GraphicEntity::Table { bounds, .. } => {
                 rect_intersects_polygon(*bounds, poly)
             }
             GraphicEntity::TextBox { pos, bounding_box, .. } => {
@@ -384,7 +391,8 @@ impl Selectable for GraphicEntity {
             }
             GraphicEntity::Bracket { bounds, .. }
             | GraphicEntity::Rectangle { bounds, .. }
-            | GraphicEntity::Image { bounds, .. } => {
+            | GraphicEntity::Image { bounds, .. }
+            | GraphicEntity::Table { bounds, .. } => {
                 bounds[0] += dx;
                 bounds[1] += dy;
                 bounds[2] += dx;

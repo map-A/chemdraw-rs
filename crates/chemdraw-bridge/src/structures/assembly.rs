@@ -341,6 +341,20 @@ pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<St
     if let Some(ckind) = ChainToolKind::from_str_id(tool_id) {
         return Ok(generate_canonical_chain(ckind, 6, bond_length));
     }
+    if let Some((kind_part, count_part)) = tool_id.split_once(':').or_else(|| {
+        if tool_id.starts_with("chain_acyclic_") || tool_id.starts_with("chain_snaking_") {
+            let idx = tool_id.rfind('_')?;
+            Some((&tool_id[..idx], &tool_id[idx + 1..]))
+        } else {
+            None
+        }
+    }) {
+        if let Some(ckind) = ChainToolKind::from_str_id(kind_part) {
+            if let Ok(count) = count_part.parse::<usize>() {
+                return Ok(generate_canonical_chain(ckind, count.max(2), bond_length));
+            }
+        }
+    }
     if let Some(stripped) = tool_id.strip_prefix("chain_") {
         if let Ok(count) = stripped.parse::<usize>() {
             return Ok(generate_canonical_chain(ChainToolKind::Acyclic, count.max(2), bond_length));

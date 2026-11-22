@@ -324,6 +324,38 @@ pub fn to_cdxml(mol: &Molecule) -> String {
         let max_x = shape.start_pos[0].max(shape.end_pos[0]);
         let min_y = shape.start_pos[1].min(shape.end_pos[1]);
         let max_y = shape.start_pos[1].max(shape.end_pos[1]);
+
+        if shape.shape_type == "table" {
+            let rows = shape.rows.unwrap_or(2).max(1);
+            let cols = shape.cols.unwrap_or(2).max(1);
+            let lw = shape.line_width.unwrap_or(0.6);
+            let cell_w = (max_x - min_x) / (cols as f32);
+            let cell_h = (max_y - min_y) / (rows as f32);
+            out.push_str(&format!(
+                "  <table id=\"{}\" BoundingBox=\"{:.2} {:.2} {:.2} {:.2}\">\n",
+                shape.id, min_x, min_y, max_x, max_y
+            ));
+            for r in 0..rows {
+                for c in 0..cols {
+                    let r_min_x = min_x + (c as f32) * cell_w;
+                    let r_max_x = r_min_x + cell_w;
+                    let r_min_y = min_y + (r as f32) * cell_h;
+                    let r_max_y = r_min_y + cell_h;
+                    out.push_str(&format!(
+                        "    <page BoundsInParent=\"{:.2} {:.2} {:.2} {:.2}\">\n",
+                        r_min_x, r_min_y, r_max_x, r_max_y
+                    ));
+                    out.push_str(&format!("      <border Side=\"top\" LineWidth=\"{:.2}\"/>\n", lw));
+                    out.push_str(&format!("      <border Side=\"bottom\" LineWidth=\"{:.2}\"/>\n", lw));
+                    out.push_str(&format!("      <border Side=\"left\" LineWidth=\"{:.2}\"/>\n", lw));
+                    out.push_str(&format!("      <border Side=\"right\" LineWidth=\"{:.2}\"/>\n", lw));
+                    out.push_str("    </page>\n");
+                }
+            }
+            out.push_str("  </table>\n");
+            continue;
+        }
+
         let gtype = match shape.shape_type.as_str() {
             "line" => "Line",
             "oval" => "Oval",
@@ -615,6 +647,8 @@ pub mod tests {
             fill_color: None,
             svg_path: None,
             z_order: None,
+            rows: None,
+            cols: None,
         });
 
         // 4. Reaction arrows
@@ -764,6 +798,26 @@ pub mod tests {
 
         assert_eq!(w1, w2, "Rendered PNG width must match exactly");
         assert_eq!(h1, h2, "Rendered PNG height must match exactly");
+    }
+
+    #[test]
+    fn test_table_export_cdxml_and_svg() {
+        let mut mol = Molecule::new();
+        let table_id = mol.add_table([50.0, 50.0, 200.0, 150.0], 3, 2, 1.0);
+        assert_eq!(table_id, 1);
+        assert_eq!(mol.shapes.len(), 1);
+        assert_eq!(mol.shapes[0].shape_type, "table");
+        assert_eq!(mol.shapes[0].rows, Some(3));
+        assert_eq!(mol.shapes[0].cols, Some(2));
+
+        let cdxml = to_cdxml(&mol);
+        assert!(cdxml.contains("<table id=\"1\" BoundingBox=\"50.00 50.00 200.00 150.00\">"));
+        assert!(cdxml.contains("<page BoundsInParent="));
+        assert!(cdxml.contains("<border Side=\"top\""));
+
+        let svg = crate::export::svg::export_to_svg(&mol, &crate::model::ChemicalStyle::default());
+        assert!(svg.contains("width=\"150.0\" height=\"100.0\""));
+        assert!(svg.contains("<line x1="));
     }
 }
 

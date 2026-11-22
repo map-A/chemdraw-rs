@@ -61,6 +61,12 @@ impl PyMolecule {
         self.inner.add_bond(atom1, atom2, btype)
     }
 
+    /// Add a table graphic to the molecule
+    #[pyo3(signature = (bounds, rows = 2, cols = 2, stroke_width = 1.0))]
+    pub fn add_table(&mut self, bounds: (f32, f32, f32, f32), rows: usize, cols: usize, stroke_width: f32) -> usize {
+        self.inner.add_table([bounds.0, bounds.1, bounds.2, bounds.3], rows, cols, stroke_width)
+    }
+
     /// Sprout a new bond from an existing atom at the ChemDraw optimal outward valence angle.
     #[pyo3(signature = (atom_id, bond_type = None, length = None))]
     pub fn sprout_bond<'py>(
@@ -136,6 +142,11 @@ impl PyMolecule {
     /// Export molecule to CDXML format string
     pub fn to_cdxml(&self) -> String {
         chemdraw_bridge::cdxml::to_cdxml(&self.inner)
+    }
+
+    /// Export molecule to SVG format (ACS 1996 compliant)
+    pub fn to_svg(&self) -> String {
+        chemdraw_bridge::export::svg::export_to_svg(&self.inner, &chemdraw_bridge::model::ChemicalStyle::default())
     }
 
     /// Return the raw JSON representation of the Molecule

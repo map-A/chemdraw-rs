@@ -387,6 +387,31 @@ impl Molecule {
         atom_ids
     }
 
+    pub fn add_table(&mut self, bounds: [f32; 4], rows: usize, cols: usize, stroke_width: f32) -> usize {
+        let id = self.shapes.iter().map(|s| s.id).max().unwrap_or(0) + 1;
+        let min_x = bounds[0].min(bounds[2]);
+        let max_x = bounds[0].max(bounds[2]);
+        let min_y = bounds[1].min(bounds[3]);
+        let max_y = bounds[1].max(bounds[3]);
+        self.shapes.push(DrawingShape {
+            id,
+            shape_type: "table".to_string(),
+            start_pos: [min_x, min_y],
+            end_pos: [max_x, max_y],
+            stroke_color: Some("#000000".to_string()),
+            fill_color: None,
+            line_width: Some(stroke_width),
+            line_style: Some("solid".to_string()),
+            svg_path: None,
+            z_order: None,
+            corner_radius: None,
+            fill_type: None,
+            rows: Some(rows.max(1)),
+            cols: Some(cols.max(1)),
+        });
+        id
+    }
+
     pub fn find_atom_at(&self, pos: [f32; 2], radius: f32) -> Option<usize> {
         let r_sq = radius * radius;
         self.atoms.iter().find_map(|atom| {
@@ -1109,6 +1134,8 @@ impl CdxmlDocument {
                         z_order: None,
                         corner_radius: None,
                         fill_type: None,
+                        rows: None,
+                        cols: None,
                     });
                 }
                 GraphicEntity::Rectangle { id, bounds, stroke_width, filled, dashed, corner_radius, color_idx, fill_color_idx, .. } => {
@@ -1136,6 +1163,8 @@ impl CdxmlDocument {
                         z_order: None,
                         corner_radius: *corner_radius,
                         fill_type: if *filled { Some("solid".to_string()) } else { None },
+                        rows: None,
+                        cols: None,
                     });
                 }
                 GraphicEntity::Circle { id, center, radius, stroke_width, filled, dashed, color_idx, fill_color_idx, .. } => {
@@ -1159,6 +1188,8 @@ impl CdxmlDocument {
                         z_order: None,
                         corner_radius: None,
                         fill_type: if *filled { Some("solid".to_string()) } else { None },
+                        rows: None,
+                        cols: None,
                     });
                 }
                 GraphicEntity::Oval { id, center, radius_x, radius_y, stroke_width, filled, dashed, color_idx, fill_color_idx, .. } => {
@@ -1182,6 +1213,8 @@ impl CdxmlDocument {
                         z_order: None,
                         corner_radius: None,
                         fill_type: if *filled { Some("solid".to_string()) } else { None },
+                        rows: None,
+                        cols: None,
                     });
                 }
                 GraphicEntity::Polygon { id, points, stroke_width, filled, color_idx, .. } => {
@@ -1227,6 +1260,8 @@ impl CdxmlDocument {
                             z_order: None,
                             corner_radius: None,
                             fill_type: if *filled { Some("solid".to_string()) } else { None },
+                            rows: None,
+                            cols: None,
                         });
                     }
                 }
@@ -1275,6 +1310,8 @@ impl CdxmlDocument {
                             z_order: None,
                             corner_radius: None,
                             fill_type: if *filled { Some("solid".to_string()) } else { None },
+                            rows: None,
+                            cols: None,
                         });
                     }
                 }
@@ -1310,6 +1347,31 @@ impl CdxmlDocument {
                         z_order: None,
                         corner_radius: None,
                         fill_type: None,
+                        rows: None,
+                        cols: None,
+                    });
+                }
+                GraphicEntity::Table { id, bounds, rows, cols, stroke_width, color_idx } => {
+                    let min_x = bounds[0].min(bounds[2]);
+                    let max_x = bounds[0].max(bounds[2]);
+                    let min_y = bounds[1].min(bounds[3]);
+                    let max_y = bounds[1].max(bounds[3]);
+                    let stroke_color = resolve_color_hex(*color_idx, &self.color_table);
+                    merged.shapes.push(DrawingShape {
+                        id: *id,
+                        shape_type: "table".to_string(),
+                        start_pos: [min_x, min_y],
+                        end_pos: [max_x, max_y],
+                        stroke_color,
+                        fill_color: None,
+                        line_width: Some(*stroke_width),
+                        line_style: Some("solid".to_string()),
+                        svg_path: None,
+                        z_order: None,
+                        corner_radius: None,
+                        fill_type: None,
+                        rows: Some(*rows),
+                        cols: Some(*cols),
                     });
                 }
                 _ => {}

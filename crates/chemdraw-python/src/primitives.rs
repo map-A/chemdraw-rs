@@ -146,6 +146,7 @@ pub fn list_structure_tools() -> Vec<String> {
         "bond_single_or_aromatic".to_string(),
         "bond_double_or_aromatic".to_string(),
         // Chains
+        "chain_acyclic".to_string(),
         "chain_zigzag".to_string(),
         "chain_snaking".to_string(),
         "chain_4".to_string(),

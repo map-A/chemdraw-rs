@@ -377,6 +377,33 @@ impl PyDocument {
         Ok(atom_id)
     }
 
+    /// Add a table graphic to the active document canvas
+    #[pyo3(signature = (bounds, rows = 2, cols = 2, stroke_width = 1.0))]
+    pub fn add_table(
+        &mut self,
+        bounds: (f32, f32, f32, f32),
+        rows: usize,
+        cols: usize,
+        stroke_width: f32,
+    ) -> PyResult<usize> {
+        let mut history = global_history()
+            .lock()
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
+        let mol = history.ensure_molecule_mut(&self.doc_id);
+        let prev = mol.clone();
+        let table_id = mol.add_table([bounds.0, bounds.1, bounds.2, bounds.3], rows, cols, stroke_width);
+        let next = mol.clone();
+
+        history.push_op(
+            &self.doc_id,
+            TransactionOp::SetFullMolecule {
+                prev: Box::new(prev),
+                next: Box::new(next),
+            },
+        );
+        Ok(table_id)
+    }
+
     /// Run 2D layout cleanup on active document
     pub fn cleanup(&mut self) -> PyResult<()> {
         let mut history = global_history()

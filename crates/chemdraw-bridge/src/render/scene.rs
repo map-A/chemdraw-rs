@@ -327,6 +327,7 @@ pub fn build_render_scene_with_molecule(
             GraphicEntity::Oval { .. }
             | GraphicEntity::Circle { .. }
             | GraphicEntity::Rectangle { .. }
+            | GraphicEntity::Table { .. }
             | GraphicEntity::Polygon { .. }
             | GraphicEntity::Line { .. }
             | GraphicEntity::Arc { .. } => emit_shape_entity(&mut scene, g, doc, z),
