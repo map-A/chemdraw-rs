@@ -197,7 +197,65 @@ pub fn apply_chem_tool(
         }
 
         ChemToolPayload::ModifyBond { bond_id, new_bond_type } => {
-            let btype = match new_bond_type.to_lowercase().replace('_', "").as_str() {
+            let normalized = new_bond_type.to_lowercase().replace('_', "");
+            let bond = mol
+                .bonds
+                .iter_mut()
+                .find(|b| b.id == bond_id)
+                .ok_or_else(|| format!("Bond not found: {}", bond_id))?;
+
+            if normalized == "flip" {
+                std::mem::swap(&mut bond.source, &mut bond.target);
+                return Ok(ChemToolResult {
+                    success: true,
+                    new_atom_ids: vec![],
+                    new_bond_ids: vec![],
+                    modified_atom_ids: vec![],
+                    modified_bond_ids: vec![bond_id],
+                    new_text_ids: vec![],
+                    modified_text_ids: vec![],
+                    message: None,
+                });
+            }
+
+            if normalized == "hash" || normalized == "hashedwedged" || normalized == "wedgedhash" {
+                if bond.bond_type == BondType::Hash {
+                    // Clicking an existing Hashed Wedged bond flips its stereochemical direction
+                    std::mem::swap(&mut bond.source, &mut bond.target);
+                } else {
+                    bond.bond_type = BondType::Hash;
+                }
+                return Ok(ChemToolResult {
+                    success: true,
+                    new_atom_ids: vec![],
+                    new_bond_ids: vec![],
+                    modified_atom_ids: vec![],
+                    modified_bond_ids: vec![bond_id],
+                    new_text_ids: vec![],
+                    modified_text_ids: vec![],
+                    message: None,
+                });
+            }
+
+            if normalized == "wedge" || normalized == "wedged" {
+                if bond.bond_type == BondType::Wedge {
+                    std::mem::swap(&mut bond.source, &mut bond.target);
+                } else {
+                    bond.bond_type = BondType::Wedge;
+                }
+                return Ok(ChemToolResult {
+                    success: true,
+                    new_atom_ids: vec![],
+                    new_bond_ids: vec![],
+                    modified_atom_ids: vec![],
+                    modified_bond_ids: vec![bond_id],
+                    new_text_ids: vec![],
+                    modified_text_ids: vec![],
+                    message: None,
+                });
+            }
+
+            let btype = match normalized.as_str() {
                 "double" => BondType::Double,
                 "bolddouble" => BondType::BoldDouble,
                 "dasheddouble" => BondType::DashedDouble,
@@ -211,22 +269,14 @@ pub fn apply_chem_tool(
                 "singleoraromatic" => BondType::SingleOrAromatic,
                 "doubleoraromatic" => BondType::DoubleOrAromatic,
                 "bold" => BondType::Bold,
-                "hash" => BondType::Hash,
-                "wedge" => BondType::Wedge,
                 "hollowwedge" => BondType::HollowWedge,
                 "wavy" => BondType::Wavy,
                 "dotted" | "hydrogen" | "dottedhydrogen" => BondType::Dotted,
                 "dashed" | "hashedline" => BondType::HashedLine,
-                "hashparallel" => BondType::HashParallel,
+                "hashed" | "hashparallel" | "parallelhash" => BondType::HashParallel,
                 "aromatic" => BondType::Aromatic,
                 _ => BondType::Single,
             };
-
-            let bond = mol
-                .bonds
-                .iter_mut()
-                .find(|b| b.id == bond_id)
-                .ok_or_else(|| format!("Bond not found: {}", bond_id))?;
 
             bond.bond_type = btype;
 
@@ -1059,6 +1109,47 @@ mod tests {
         )
         .unwrap();
         assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::HashParallel);
+
+        // Convert to hashed_wedged bond (Hash)
+        apply_chem_tool(
+            &mut mol,
+            ChemToolPayload::ModifyBond {
+                bond_id: b1,
+                new_bond_type: "hashed_wedged".to_string(),
+            },
+            42.0,
+        )
+        .unwrap();
+        assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::Hash);
+        assert_eq!(mol.get_bond(b1).unwrap().source, a1);
+        assert_eq!(mol.get_bond(b1).unwrap().target, a2);
+
+        // Click again on hashed_wedged bond: stereochemical direction flips!
+        apply_chem_tool(
+            &mut mol,
+            ChemToolPayload::ModifyBond {
+                bond_id: b1,
+                new_bond_type: "hashed_wedged".to_string(),
+            },
+            42.0,
+        )
+        .unwrap();
+        assert_eq!(mol.get_bond(b1).unwrap().bond_type, BondType::Hash);
+        assert_eq!(mol.get_bond(b1).unwrap().source, a2);
+        assert_eq!(mol.get_bond(b1).unwrap().target, a1);
+
+        // Direct flip command flips it back
+        apply_chem_tool(
+            &mut mol,
+            ChemToolPayload::ModifyBond {
+                bond_id: b1,
+                new_bond_type: "flip".to_string(),
+            },
+            42.0,
+        )
+        .unwrap();
+        assert_eq!(mol.get_bond(b1).unwrap().source, a1);
+        assert_eq!(mol.get_bond(b1).unwrap().target, a2);
 
         // Convert to double_either bond
         apply_chem_tool(

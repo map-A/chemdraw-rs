@@ -332,6 +332,31 @@ impl PyDocument {
         Ok(dict)
     }
 
+    /// Flip the stereochemical direction of an existing bond on canvas.
+    pub fn flip_bond(&mut self, bond_id: usize) -> PyResult<bool> {
+        let mut history = global_history()
+            .lock()
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
+        let mol = history.ensure_molecule_mut(&self.doc_id);
+        let prev = mol.clone();
+        let flipped = mol.flip_bond(bond_id);
+        if flipped {
+            let next = mol.clone();
+            history.push_op(
+                &self.doc_id,
+                TransactionOp::SetFullMolecule {
+                    prev: Box::new(prev),
+                    next: Box::new(next.clone()),
+                },
+            );
+            println!(
+                "__CHEMDRAW_CANVAS_ACTION__:{{\"action\":\"flip_bond\",\"bond_id\":{}}}",
+                bond_id
+            );
+        }
+        Ok(flipped)
+    }
+
     /// Add an atom to the active document canvas
     pub fn add_atom(&mut self, element: &str, x: f32, y: f32) -> PyResult<usize> {
         let mut history = global_history()

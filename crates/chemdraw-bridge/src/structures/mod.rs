@@ -11,7 +11,7 @@ pub use templates::{
 };
 pub use assembly::{
     apply_structure_to_molecule, calculate_optimal_sprout_angle, compute_structure_preview,
-    generate_bond, generate_structure, place_structure_fragment, resolve_structure_primitive,
+    generate_bond, generate_bond_with_options, generate_structure, place_structure_fragment, resolve_structure_primitive,
     PlacedStructureResult, StructureFragment, StructurePreviewDto, StructureTarget,
 };
 

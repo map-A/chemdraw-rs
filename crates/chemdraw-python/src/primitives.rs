@@ -2,8 +2,8 @@
 
 use pyo3::prelude::*;
 use chemdraw_bridge::structures::{
-    generate_bond as bridge_generate_bond, generate_structure as bridge_generate_structure,
-    StructureFragment, StructureTarget,
+    generate_bond_with_options as bridge_generate_bond_with_options,
+    generate_structure as bridge_generate_structure, StructureFragment, StructureTarget,
 };
 
 /// Target on which the chemical structure tool is applied.
@@ -92,13 +92,14 @@ pub fn generate_structure(tool_id: &str, bond_length: Option<f32>) -> PyResult<P
     Ok(PyStructureFragment { inner: frag })
 }
 
-/// Primitive 1: Generates an isolated single, double, or wedge bond StructureFragment.
+/// Primitive 1: Generates an isolated single, double, wedge, or hashed bond StructureFragment.
 #[pyfunction]
-#[pyo3(signature = (bond_type = None, length = None))]
-pub fn generate_bond(bond_type: Option<&str>, length: Option<f32>) -> PyStructureFragment {
+#[pyo3(signature = (bond_type = None, length = None, reverse = None))]
+pub fn generate_bond(bond_type: Option<&str>, length: Option<f32>, reverse: Option<bool>) -> PyStructureFragment {
     let b_type = bond_type.unwrap_or("single");
     let l = length.unwrap_or(42.0);
-    let frag = bridge_generate_bond(b_type, l);
+    let rev = reverse.unwrap_or(false);
+    let frag = bridge_generate_bond_with_options(b_type, l, rev);
     PyStructureFragment { inner: frag }
 }
 
@@ -122,6 +123,9 @@ pub fn list_structure_tools() -> Vec<String> {
         // Dotted & Dashed Bonds Suite (ChemDraw 1x2 Matrix)
         "bond_dotted".to_string(),
         "bond_dashed".to_string(),
+        // Hashed & Hashed Wedged Bonds (ChemDraw Standalone Tools)
+        "bond_hashed".to_string(),
+        "bond_hashed_wedged".to_string(),
         // Multiple Bonds Suite (12 Canonical Tools)
         "bond_double".to_string(),
         "bond_dashed_double".to_string(),

@@ -246,6 +246,11 @@ impl PyMolecule {
         Ok(dict)
     }
 
+    /// Flip stereochemical direction of an existing bond (swaps source and target endpoints).
+    pub fn flip_bond(&mut self, bond_id: usize) -> bool {
+        self.inner.flip_bond(bond_id)
+    }
+
     fn __repr__(&self) -> String {
         let props = calculate_chemical_properties(&self.inner);
         format!(

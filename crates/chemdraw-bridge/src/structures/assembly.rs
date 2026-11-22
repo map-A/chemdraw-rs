@@ -176,7 +176,8 @@ pub fn generate_bond(bond_type: &str, length: f32) -> StructureFragment {
         "dashed" | "hashedline" => BondType::HashedLine,
         "aromatic" => BondType::Aromatic,
         "wedge" => BondType::Wedge,
-        "hash" => BondType::Hash,
+        "hash" | "hashed_wedged" | "wedged_hash" | "hashedwedged" => BondType::Hash,
+        "hashed" | "hash_parallel" | "hashparallel" | "parallel_hash" => BondType::HashParallel,
         "bold" => BondType::Bold,
         "wavy" => BondType::Wavy,
         _ => BondType::Single,
@@ -190,6 +191,16 @@ pub fn generate_bond(bond_type: &str, length: f32) -> StructureFragment {
         default_attach_idx: Some(0),
         elements: vec!["C".to_string(), "C".to_string()],
     }
+}
+
+/// Generates an isolated bond fragment with optional reverse stereochemical orientation.
+pub fn generate_bond_with_options(bond_type: &str, length: f32, reverse: bool) -> StructureFragment {
+    let mut frag = generate_bond(bond_type, length);
+    if reverse && !frag.bonds.is_empty() {
+        let btype = frag.bonds[0].2;
+        frag.bonds[0] = (1, 0, btype, None);
+    }
+    frag
 }
 
 /// Resolves a tool identifier into its canonical StructurePrimitive.
@@ -255,6 +266,28 @@ pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<St
             category: "Dotted & Dashed Bonds".to_string(),
             relative_positions: vec![[0.0, 0.0], [bond_length, 0.0]],
             bonds: vec![(0, 1, BondType::HashedLine, None)],
+            default_attach_idx: Some(0),
+        });
+    }
+
+    // Hashed & Hashed Wedged Bonds (ChemDraw Standalone Tools)
+    if tool_id == "bond_hashed" || tool_id == "hashed" || tool_id == "bond_hash_parallel" || tool_id == "hash_parallel" {
+        return Ok(StructurePrimitive {
+            id: "bond_hashed".to_string(),
+            name: "Hashed Bond (Parallel)".to_string(),
+            category: "Hashed Bonds".to_string(),
+            relative_positions: vec![[0.0, 0.0], [bond_length, 0.0]],
+            bonds: vec![(0, 1, BondType::HashParallel, None)],
+            default_attach_idx: Some(0),
+        });
+    }
+    if tool_id == "bond_hashed_wedged" || tool_id == "hashed_wedged" || tool_id == "bond_hash" || tool_id == "hash" {
+        return Ok(StructurePrimitive {
+            id: "bond_hashed_wedged".to_string(),
+            name: "Hashed Wedged Bond".to_string(),
+            category: "Hashed Bonds".to_string(),
+            relative_positions: vec![[0.0, 0.0], [bond_length, 0.0]],
+            bonds: vec![(0, 1, BondType::Hash, None)],
             default_attach_idx: Some(0),
         });
     }

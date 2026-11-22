@@ -504,6 +504,16 @@ impl Molecule {
     pub fn find_atom(&self, id: usize) -> Option<&Atom> { self.get_atom(id) }
     pub fn find_atom_mut(&mut self, id: usize) -> Option<&mut Atom> { self.get_atom_mut(id) }
 
+    /// Flip stereochemical direction of a bond (swaps source and target endpoints)
+    pub fn flip_bond(&mut self, id: usize) -> bool {
+        if let Some(b) = self.get_bond_mut(id) {
+            std::mem::swap(&mut b.source, &mut b.target);
+            true
+        } else {
+            false
+        }
+    }
+
     pub fn delete_selected(&mut self, atom_ids: &[usize], bond_ids: &[usize]) {
         self.atoms.retain(|a| !atom_ids.contains(&a.id));
         self.bonds.retain(|b| {
