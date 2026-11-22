@@ -1,5 +1,5 @@
 import type { ReactionArrow, Molecule, Atom } from '../../types/chem';
-import type { ToolContext, DragArrowState, DragBracketState, DragPlacementState, MarqueeBox, LassoPolygon } from './toolTypes';
+import type { ToolContext, DragArrowState, DragBracketState, DragPlacementState, DragTableState, DragChainState, MarqueeBox, LassoPolygon } from './toolTypes';
 import type { StructurePreviewDto } from '../../api/modules/documentSession';
 import { rotatePoint3D } from './math3d';
 import {
@@ -76,6 +76,8 @@ export interface CanvasInteractiveState {
   selectionDragOrigin?: [number, number];
   dragArrow: DragArrowState | null;
   dragBracket: DragBracketState | null;
+  dragTable?: DragTableState | null;
+  dragChain?: DragChainState | null;
   dragPlacement: DragPlacementState | null;
   placementRotation: number;
   placementScale: number;
@@ -498,6 +500,34 @@ export async function dispatchMouseDown(
     return;
   }
 
+  // Table Tool
+  if (tool === 'table') {
+    actions.setState(prev => ({
+      ...prev,
+      dragTable: {
+        start: [wx, wy],
+        current: [wx, wy],
+        rows: 2,
+        cols: 2,
+      },
+    }));
+    return;
+  }
+
+  // Chain Tools (Acyclic Chain & Snaking Chain)
+  if (tool === 'chain_acyclic' || tool === 'chain_snaking') {
+    actions.setState(prev => ({
+      ...prev,
+      dragChain: {
+        start: [wx, wy],
+        current: [wx, wy],
+        points: [[wx, wy]],
+        chainType: tool,
+      },
+    }));
+    return;
+  }
+
   // 4. Universal Rotatable & Scalable Primitives (Rings, Chains, Templates, or registered custom primitives)
   if (isStructureTool(tool) || primitiveRegistry.has(tool)) {
     const snapTarget = isStructureTool(tool) ? resolveStructureTarget(wx, wy, ctx) : undefined;
@@ -682,6 +712,74 @@ export function dispatchMouseMove(
     actions.setState(prev => ({
       ...prev,
       dragBracket: prev.dragBracket ? { ...prev.dragBracket, current: [wx, wy] } : null,
+    }));
+    ctx.requestRepaint();
+    return;
+  }
+
+  if (state.dragTable) {
+    const [sx, sy] = state.dragTable.start;
+    const w = Math.abs(wx - sx);
+    const h = Math.abs(wy - sy);
+    const dynamicCols = Math.max(2, Math.min(10, Math.round(w / 50)));
+    const dynamicRows = Math.max(2, Math.min(10, Math.round(h / 30)));
+    actions.setState(prev => ({
+      ...prev,
+      dragTable: prev.dragTable
+        ? {
+            ...prev.dragTable,
+            current: [wx, wy],
+            rows: dynamicRows,
+            cols: dynamicCols,
+          }
+        : null,
+    }));
+    ctx.requestRepaint();
+    return;
+  }
+
+  if (state.dragChain) {
+    const [sx, sy] = state.dragChain.start;
+    const dx = wx - sx;
+    const dy = wy - sy;
+    const dist = Math.hypot(dx, dy);
+    const bondLen = 42.0;
+    const count = Math.max(2, Math.min(30, Math.round(dist / (bondLen * 0.866)) + 1));
+    const baseAngle = Math.atan2(dy, dx);
+    const angleStep = Math.PI / 12;
+    const snappedBaseAngle = Math.round(baseAngle / angleStep) * angleStep;
+
+    const points: [number, number][] = [[sx, sy]];
+    let curX = sx;
+    let curY = sy;
+    const chainType = state.dragChain.chainType;
+
+    for (let i = 1; i < count; i++) {
+      let segmentAngle: number;
+      if (chainType === 'chain_snaking') {
+        const loopIdx = Math.floor((i - 1) / 6);
+        const posInLoop = (i - 1) % 6;
+        const forward = loopIdx % 2 === 0;
+        const sign = (posInLoop % 2 === 0 ? 1 : -1) * (forward ? 1 : -1);
+        segmentAngle = snappedBaseAngle + (forward ? 0 : Math.PI) + (sign * Math.PI) / 6;
+      } else {
+        const sign = i % 2 === 1 ? 1 : -1;
+        segmentAngle = snappedBaseAngle + (sign * Math.PI) / 6;
+      }
+      curX += bondLen * Math.cos(segmentAngle);
+      curY += bondLen * Math.sin(segmentAngle);
+      points.push([curX, curY]);
+    }
+
+    actions.setState(prev => ({
+      ...prev,
+      dragChain: prev.dragChain
+        ? {
+            ...prev.dragChain,
+            current: [wx, wy],
+            points,
+          }
+        : null,
     }));
     ctx.requestRepaint();
     return;
@@ -884,6 +982,67 @@ export async function dispatchMouseUp(
   if (state.dragBracket) {
     finalizeDragBracket(state.dragBracket, wx, wy, ctx);
     actions.setState(prev => ({ ...prev, dragBracket: null }));
+    return;
+  }
+
+  if (state.dragTable) {
+    const tableState = state.dragTable;
+    actions.setState(prev => ({ ...prev, dragTable: null }));
+    const [sx, sy] = tableState.start;
+    const dx = Math.abs(wx - sx);
+    const dy = Math.abs(wy - sy);
+    if (dx < 6 && dy < 6) {
+      // Single click: open in-place popover for rows x cols
+      ctx.openInputPopover?.({
+        wx: sx,
+        wy: sy,
+        type: 'table',
+      });
+    } else {
+      // Drag: commit table with dragged bounding box and calculated rows/cols
+      const minX = Math.min(sx, wx);
+      const maxX = Math.max(sx, wx);
+      const minY = Math.min(sy, wy);
+      const maxY = Math.max(sy, wy);
+      await ctx.store.applyChemTool(
+        {
+          action: 'AddTable',
+          payload: {
+            bounds: [minX, minY, maxX, maxY],
+            rows: tableState.rows,
+            cols: tableState.cols,
+            stroke_width: 1.0,
+          },
+        },
+        ctx.targetDocId
+      );
+      ctx.requestRepaint();
+    }
+    return;
+  }
+
+  if (state.dragChain) {
+    const chainState = state.dragChain;
+    actions.setState(prev => ({ ...prev, dragChain: null }));
+    const [sx, sy] = chainState.start;
+    const dx = Math.abs(wx - sx);
+    const dy = Math.abs(wy - sy);
+    if (dx < 6 && dy < 6) {
+      // Single click: open in-place popover for carbons count
+      ctx.openInputPopover?.({
+        wx: sx,
+        wy: sy,
+        type: 'chain',
+        chainType: chainState.chainType,
+      });
+    } else {
+      // Drag: commit generated chain points
+      const count = chainState.points.length;
+      const toolId = `${chainState.chainType}:${count}`;
+      const target = resolveStructureTarget(sx, sy, ctx);
+      await handleStructureToolClick(toolId, sx, sy, ctx, 0, 1.0, target);
+      ctx.requestRepaint();
+    }
     return;
   }
 

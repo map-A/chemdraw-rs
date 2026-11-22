@@ -161,7 +161,7 @@ export interface TextAnnotation {
 
 export interface DrawingShape {
   id: number;
-  shape_type: 'rectangle' | 'oval' | 'line' | 'path';
+  shape_type: 'rectangle' | 'oval' | 'line' | 'path' | 'table';
   start_pos: [number, number];
   end_pos: [number, number];
   stroke_color?: string;
@@ -172,6 +172,8 @@ export interface DrawingShape {
   corner_radius?: number;
   fill?: boolean;
   fill_type?: string;
+  rows?: number;
+  cols?: number;
 }
 
 export interface ElementGroup {

@@ -250,7 +250,74 @@ doc.apply_structure("bond_wavy", on_bond=bond_id)
 
 ---
 
-## 8. 全量结构与模板工具汇总表 (52 种)
+## 7. 数据表格与碳链工具 (Table & Chain Tools)
+
+### 7.1 功能与逆向规范对齐
+按照 ChemDraw 官方规范（参考 `Main_Toolbar.xml`、`Chain_Toolbar.xml` 与 `Tables.htm`）：
+1. **Table Tool (数据与物料表格绘制, Col 12 Row 1)**：
+   - ChemDraw 独立图元工具（`Table_ButtonID`）。
+   - 单击模式：弹出轻量级交互框设置行数与列数（默认 2×2，支持 Enter 确认、Esc 取消）。
+   - 拖拽模式：按住鼠标左键拖拽即时绘制网格边界虚线框，释放后按比例生成单元格边框线。
+   - 原生序列化：输出符合 ChemDraw 原生规范的 `<table><page BoundsInParent="..."><border Side="top|bottom|left|right" LineWidth="0.60"/>...</page></table>` 结构。
+2. **Chain Tools (碳链工具套件, Col 13 Row 1)**：
+   - ChemDraw 1×2 水平子工具栏（`ChainToolBarID`），包含：
+     - `chain_acyclic` (无环烷烃锯齿链，快捷键 `Shift+X`，ACS 120° 锯齿链角 ±30° 交替)。
+     - `chain_snaking` (蛇形弯曲长链，每 6 个碳原子作 120° U 型弯折)。
+   - 双模交互：单击空白处或原子弹出 Popover 输入碳原子数（默认 6）；拖拽时以 42px 键长和 15° 步长连续动态延伸链键。
+
+### 7.2 Python API 使用范例
+
+#### 1. 创建物料与反应数据表格
+```python
+import chemdraw
+
+# 纯内存分子模式
+mol = chemdraw.Molecule()
+table_id = mol.add_table(bounds=(50.0, 50.0, 250.0, 150.0), rows=3, cols=4, stroke_width=1.0)
+print(f"创建表格 ID: {table_id}")
+
+# 导出为包含 ChemDraw <table> 的标准 CDXML
+cdxml = mol.to_cdxml()
+# 导出为高分辨率 SVG 预览
+svg = mol.to_svg()
+
+# 桌面画布联动模式
+client = chemdraw.connect()
+doc = client.active_document
+doc.add_table(bounds=(100.0, 100.0, 340.0, 220.0), rows=4, cols=3)
+```
+
+#### 2. 生成饱和烷烃与蛇形长链 (Two-Primitive 架构)
+```python
+import chemdraw
+
+# 原语 1：离散生成任意长度碳链片段
+acyclic_6 = chemdraw.generate_structure("chain_acyclic", bond_length=42.0)
+print(acyclic_6)  # <chemdraw.StructureFragment id='chain_acyclic' atoms=6 bonds=5>
+
+acyclic_10 = chemdraw.generate_structure("chain_acyclic:10", bond_length=42.0)
+print(acyclic_10.atom_count)  # 10 个碳原子
+
+snaking_12 = chemdraw.generate_structure("chain_snaking:12", bond_length=42.0)
+print(snaking_12.atom_count)  # 12 个碳原子（蛇形 U-Turn 排布）
+
+# 原语 2：在空白处或原子接枝放置碳链
+mol = chemdraw.Molecule()
+# 空白处放置己烷
+res = mol.place_structure(acyclic_6, at=(150.0, 200.0))
+first_atom = res['new_atom_ids'][0]
+
+# 将蛇形长链接枝在分子指定原子上
+mol.apply_structure("chain_snaking:12", on_atom=first_atom)
+
+# 桌面画布实时操作
+doc = chemdraw.connect().active_document
+doc.apply_structure("chain_acyclic:8", at=(300.0, 300.0))
+```
+
+---
+
+## 8. 全量结构与模板工具汇总表 (53 种)
 
 通过 `chemdraw.list_structure_tools()` 查询：
 
@@ -280,8 +347,11 @@ doc.apply_structure("bond_wavy", on_bond=bond_id)
 ### 2. 规范环系统 (10 种)
 - `ring_cyclopropane` ~ `ring_cyclooctane`, `ring_chair_1`, `ring_chair_2`, `ring_cyclopentadiene`, `ring_benzene`
 
-### 3. 饱和碳链工具 (8 种)
-- `chain_zigzag`, `chain_snaking`, `chain_4` ~ `chain_16`
+### 3. 饱和碳链与蛇形长链工具 (9 种)
+- `chain_acyclic`: 无环烷烃锯齿链 (快捷键 `Shift+X`)
+- `chain_zigzag`: 锯齿烷烃链别名
+- `chain_snaking`: 蛇形弯曲长链 (每 6 碳 U 型转向)
+- `chain_4` ~ `chain_16`: 预制长度饱和碳链
 
 ### 4. 复杂多环与生物分子模板 (13 种)
 - `template_phenyl`, `template_tertbutyl`, `template_acetyl`, `template_methoxy`, `template_adamantane`, `template_cubane`, `template_norbornane`, `template_steroid_chair`, `template_steroid_flat`, `template_ferrocene`, `template_alanine`, `template_glucose_pyranose`, `template_fullerene_c20`

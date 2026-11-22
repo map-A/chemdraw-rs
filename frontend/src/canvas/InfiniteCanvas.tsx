@@ -30,12 +30,14 @@ import {
   dispatchMouseMove,
   dispatchMouseUp,
   commitInlineText,
+  resolveStructureTarget,
 } from './tools';
 
 // Modular Overlays
 import {
   CanvasContextMenu,
   CanvasInlineEditor,
+  CanvasInputPopover,
   WgpuStatusBadge,
 } from './overlays';
 
@@ -141,6 +143,14 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     targetAtomId: number | null;
     targetTextId?: number | null;
   }>({ visible: false, wx: 0, wy: 0, targetAtomId: null, targetTextId: null });
+
+  const [inputPopover, setInputPopover] = useState<{
+    visible: boolean;
+    wx: number;
+    wy: number;
+    type: 'table' | 'chain';
+    chainType?: 'chain_acyclic' | 'chain_snaking';
+  }>({ visible: false, wx: 0, wy: 0, type: 'table' });
   const [editorText, setEditorText] = useState('');
   const inlineInputRef = useRef<HTMLInputElement>(null);
 
@@ -233,7 +243,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
             dist = Math.hypot(wx - (x1 + t * dx), wy - (y1 + t * dy));
           }
           if (dist <= pad) return s;
-        } else if (s.shape_type === 'rectangle') {
+        } else if (s.shape_type === 'rectangle' || s.shape_type === 'table') {
           if (isFilled) {
             if (wx >= minX - pad && wx <= maxX + pad && wy >= minY - pad && wy <= maxY + pad) {
               return s;
@@ -721,6 +731,61 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       ctx.restore();
     }
 
+    // Interactive drag preview for Table
+    if (interactiveState.dragTable) {
+      const { start, current, rows, cols } = interactiveState.dragTable;
+      const minX = Math.min(start[0], current[0]);
+      const maxX = Math.max(start[0], current[0]);
+      const minY = Math.min(start[1], current[1]);
+      const maxY = Math.max(start[1], current[1]);
+      const w = maxX - minX;
+      const h = maxY - minY;
+      ctx.save();
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(minX, minY, w, h);
+      for (let r = 1; r < rows; r++) {
+        const y = minY + (h * r) / rows;
+        ctx.beginPath();
+        ctx.moveTo(minX, y);
+        ctx.lineTo(maxX, y);
+        ctx.stroke();
+      }
+      for (let c = 1; c < cols; c++) {
+        const x = minX + (w * c) / cols;
+        ctx.beginPath();
+        ctx.moveTo(x, minY);
+        ctx.lineTo(x, maxY);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Interactive drag preview for Chain
+    if (interactiveState.dragChain) {
+      const { points } = interactiveState.dragChain;
+      if (points && points.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(points[0][0], points[0][1]);
+        for (let i = 1; i < points.length; i++) {
+          ctx.lineTo(points[i][0], points[i][1]);
+        }
+        ctx.stroke();
+        for (const pt of points) {
+          ctx.beginPath();
+          ctx.arc(pt[0], pt[1], 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#0284c7';
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
     // 12. Temporary Bond Line during drag
     renderTemporaryBond(ctx, interactiveState.dragStartAtom, interactiveState.dragCurrentPos, atomMap);
 
@@ -811,6 +876,9 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       openInlineEditor: ({ wx, wy, targetAtomId, targetTextId, initialText }) => {
         setEditorText(initialText || '');
         setInlineEditor({ visible: true, wx, wy, targetAtomId: targetAtomId ?? null, targetTextId: targetTextId ?? null });
+      },
+      openInputPopover: ({ wx, wy, type, chainType }) => {
+        setInputPopover({ visible: true, wx, wy, type, chainType });
       },
     }),
     [store, store.activeTool, targetDocId, pan, zoom, screenToWorld, findAtomNear, findBondNear, findShapeNear, findTextNear, findArrowNear, findBracketNear, render]
@@ -951,6 +1019,21 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       // [Shift+H]: Hashed Bond (Parallel)
       const activeTag = (document.activeElement as HTMLElement)?.tagName;
       if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+        // [Shift+X]: Acyclic Chain Tool (ChemDraw default hotkey [Shift+X])
+        if (e.shiftKey && (e.key === 'x' || e.key === 'X') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          e.preventDefault();
+          const hoveredAtom = interactiveState.cursorPos
+            ? findAtomNear(interactiveState.cursorPos[0], interactiveState.cursorPos[1])
+            : null;
+          if (hoveredAtom) {
+            store.applyStructureTool('chain_acyclic', { type: 'Atom', id: hoveredAtom.id }, 0, 1.0, targetDocId);
+            render();
+          } else {
+            store.setActiveTool('chain_acyclic');
+          }
+          return;
+        }
+
         const hoveredBond = interactiveState.cursorPos
           ? findBondNear(interactiveState.cursorPos[0], interactiveState.cursorPos[1])
           : null;
@@ -1102,6 +1185,49 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         }}
         onCancel={() => setInlineEditor(prev => ({ ...prev, visible: false }))}
         inputRef={inlineInputRef}
+      />
+
+      {/* Table & Chain Input Popover Overlay */}
+      <CanvasInputPopover
+        visible={inputPopover.visible}
+        wx={inputPopover.wx}
+        wy={inputPopover.wy}
+        pan={pan}
+        zoom={zoom}
+        type={inputPopover.type}
+        chainType={inputPopover.chainType}
+        onCommitTable={async (rows, cols) => {
+          setInputPopover(prev => ({ ...prev, visible: false }));
+          const cellW = 60;
+          const cellH = 26;
+          const bounds: [number, number, number, number] = [
+            inputPopover.wx,
+            inputPopover.wy,
+            inputPopover.wx + cols * cellW,
+            inputPopover.wy + rows * cellH,
+          ];
+          await store.applyChemTool(
+            {
+              action: 'AddTable',
+              payload: {
+                bounds,
+                rows,
+                cols,
+                stroke_width: 1.0,
+              },
+            },
+            targetDocId
+          );
+          render();
+        }}
+        onCommitChain={async (carbons) => {
+          setInputPopover(prev => ({ ...prev, visible: false }));
+          const toolId = `${inputPopover.chainType || 'chain_acyclic'}:${carbons}`;
+          const target = resolveStructureTarget(inputPopover.wx, inputPopover.wy, toolContext);
+          await store.applyStructureTool(toolId, target, 0, 1.0, targetDocId);
+          render();
+        }}
+        onCancel={() => setInputPopover(prev => ({ ...prev, visible: false }))}
       />
 
       {/* Viewport Splitter Indicator & Controls */}

@@ -38,6 +38,7 @@ Primitive 1 实键/多重键/虚线键/点线键/加粗键/空心楔形键/波�
 - `to_smiles() -> str` - 输出 Canonical SMILES 字符串
 - `add_atom(element: str, x: float, y: float) -> int` - 添加原子并返回其 ID
 - `add_bond(atom1: int, atom2: int, bond_type: str = "single") -> int` - 连接两原子并返回键 ID
+- `add_table(bounds: tuple[float, float, float, float], rows: int = 2, cols: int = 2, stroke_width: float = 1.0) -> int` - 添加数据/物料表格图形元并返回图形 ID
 - `flip_bond(bond_id: int) -> bool` - 翻转化学键的立体朝向（交换 source 与 target 端点）
 - `sprout_bond(atom_id: int, bond_type: str = "single", length: float = 42.0) -> dict` - 沿化学最优空间角生长新单键
 - `cleanup_2d(bond_length: float = 42.0)` - 执行 2D 坐标排版美化
@@ -45,6 +46,7 @@ Primitive 1 实键/多重键/虚线键/点线键/加粗键/空心楔形键/波�
 - `fingerprint() -> list[float]` - 计算 2048 位 ECFP4/Morgan 指纹
 - `tanimoto_similarity(other: Molecule) -> float` - 计算与另一分子的相似度
 - `to_cdxml() -> str` - 输出 CDXML 格式文本
+- `to_svg() -> str` - 导出为符合 ACS 1996 规范的高清矢量 SVG 文本
 - `to_json() -> str` - 输出原始 JSON 拓扑文本
 - `to_rdkit() -> Any` - 转换为 `rdkit.Chem.Mol` 对象
 - `place_structure(fragment: StructureFragment, at=None, on_bond=None, on_atom=None, rotation=None, scale=None) -> dict` - Primitive 2 融合放置原语
@@ -60,6 +62,7 @@ Primitive 1 实键/多重键/虚线键/点线键/加粗键/空心楔形键/波�
 - `add_smiles(smiles: str)` - 粘贴 SMILES 结构至桌面画布
 - `clear()` - 清空当前文档画布
 - `add_ring(kind: str, center=(300.0, 300.0), bond_length=42.0)` - 在指定坐标放置规范环
+- `add_table(bounds: tuple[float, float, float, float], rows: int = 2, cols: int = 2, stroke_width: float = 1.0) -> int` - 在桌面画布上创建数据/物料表格并记录撤销重做
 - `place_structure(fragment: StructureFragment, at=None, on_bond=None, on_atom=None, rotation=None, scale=None) -> dict` - 将片段放置至桌面画布并实时触发渲染更新
 - `apply_structure(tool_id: str, at=None, on_bond=None, on_atom=None, rotation=None, scale=None, bond_length=None) -> dict` - 在桌面画布应用结构工具
 - `undo() -> bool` - 撤销一步

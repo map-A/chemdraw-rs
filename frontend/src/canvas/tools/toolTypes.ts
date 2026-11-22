@@ -23,6 +23,26 @@ export interface ToolContext {
     targetTextId?: number | null;
     initialText: string;
   }) => void;
+  openInputPopover?: (params: {
+    wx: number;
+    wy: number;
+    type: 'table' | 'chain';
+    chainType?: 'chain_acyclic' | 'chain_snaking';
+  }) => void;
+}
+
+export interface DragTableState {
+  start: [number, number];
+  current: [number, number];
+  rows: number;
+  cols: number;
+}
+
+export interface DragChainState {
+  start: [number, number];
+  current: [number, number];
+  points: [number, number][];
+  chainType: 'chain_acyclic' | 'chain_snaking';
 }
 
 export interface DragArrowState {

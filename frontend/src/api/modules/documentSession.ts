@@ -103,6 +103,15 @@ export interface ApplyRingResultDto {
 
 export type ChemToolPayloadDto =
   | {
+      action: 'AddTable';
+      payload: {
+        bounds: [number, number, number, number];
+        rows: number;
+        cols: number;
+        stroke_width?: number;
+      };
+    }
+  | {
       action: 'Chain';
       payload: {
         chain_type: string;
