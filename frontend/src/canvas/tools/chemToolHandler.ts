@@ -19,7 +19,8 @@ export function parseBondType(tool: string): BondType {
   if (bKey === 'single_or_aromatic') return 'SingleOrAromatic';
   if (bKey === 'double_or_aromatic') return 'DoubleOrAromatic';
   if (bKey === 'wedge') return 'Wedge';
-  if (bKey === 'hash') return 'Hash';
+  if (bKey === 'hashed' || bKey === 'hash_parallel' || bKey === 'hashparallel') return 'HashParallel';
+  if (bKey === 'hashed_wedged' || bKey === 'hash' || bKey === 'hashedwedged') return 'Hash';
   if (bKey === 'dashed' || bKey === 'hashed_line') return 'HashedLine';
   if (bKey === 'dotted' || bKey === 'hydrogen') return 'Dotted';
   if (bKey === 'bold') return 'Bold';
@@ -105,6 +106,23 @@ export async function handleStructureToolClick(
 ): Promise<void> {
   const target: StructureTargetDto = explicitTarget ?? resolveStructureTarget(wx, wy, ctx);
 
+  if (target.type === 'Bond' && (tool === 'bond_hashed_wedged' || tool === 'bond_hash')) {
+    const curMol = ctx.store.getMolecule(ctx.targetDocId);
+    const existingBond = curMol.bonds.find(b => b.id === target.id);
+    if (existingBond && existingBond.bond_type === 'Hash') {
+      // ChemDraw rule: clicking an existing stereochemical hashed wedge bond flips its wide/narrow direction
+      await ctx.store.applyChemTool(
+        {
+          action: 'ModifyBond',
+          payload: { bond_id: target.id, new_bond_type: 'flip' },
+        },
+        ctx.targetDocId
+      );
+      ctx.requestRepaint();
+      return;
+    }
+  }
+
   const success = await ctx.store.applyStructureTool(tool, target, rotationAngle, scale, ctx.targetDocId);
   if (success) {
     ctx.requestRepaint();
@@ -120,6 +138,10 @@ export function isStructureTool(tool: string): boolean {
     tool === 'bond_single' ||
     tool === 'bond_dotted' ||
     tool === 'bond_dashed' ||
+    tool === 'bond_hashed' ||
+    tool === 'bond_hashed_wedged' ||
+    tool === 'bond_hash' ||
+    tool === 'bond_hash_parallel' ||
     tool === 'bond_hashed_line' ||
     tool === 'bond_double' ||
     tool === 'bond_bold_double' ||

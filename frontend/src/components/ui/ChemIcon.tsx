@@ -148,13 +148,25 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
         </svg>
       );
 
+    case 'bond_hashed_wedged':
     case 'bond_hash':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
-          <line x1="5" y1="19" x2="6.5" y2="17.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          <line x1="6.5" y1="16" x2="9.5" y2="13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          <line x1="8.5" y1="13" x2="13" y2="8.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          <line x1="10.5" y1="10" x2="16.5" y2="4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="5.5" y1="16.5" x2="6.5" y2="17.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="7.5" y1="12.5" x2="10.5" y2="15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="9.5" y1="8.5" x2="14.5" y2="13.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="11.5" y1="4.5" x2="18.5" y2="11.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'bond_hashed':
+    case 'bond_hash_parallel':
+      return (
+        <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
+          <line x1="5" y1="15" x2="8" y2="18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="8" y1="12" x2="11" y2="15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="11" y1="9" x2="14" y2="12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="14" y1="6" x2="17" y2="9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       );
 
@@ -882,18 +894,21 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
     case 'Main_Hashed_Bond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
-        <line x1="5" y1="18" x2="19" y2="6" stroke="currentColor" strokeWidth="2.2" strokeDasharray="3 2" strokeLinecap="round" />
-      </svg>
+          <line x1="5" y1="15" x2="8" y2="18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="8" y1="12" x2="11" y2="15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="11" y1="9" x2="14" y2="12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="14" y1="6" x2="17" y2="9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
       );
 
     case 'Main_Hashed_Wedged_Bond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
-        <line x1="5" y1="19" x2="6.5" y2="17.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        <line x1="6.5" y1="16" x2="9.5" y2="13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        <line x1="8.5" y1="13" x2="13" y2="8.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        <line x1="10.5" y1="10" x2="16.5" y2="4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
+          <line x1="5.5" y1="16.5" x2="6.5" y2="17.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="7.5" y1="12.5" x2="10.5" y2="15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="9.5" y1="8.5" x2="14.5" y2="13.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="11.5" y1="4.5" x2="18.5" y2="11.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
       );
 
     case 'Main_Hollow_Wedged_Bond':

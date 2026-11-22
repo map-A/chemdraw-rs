@@ -945,11 +945,48 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         store.resetToSelectTool(targetDocId);
         render();
       }
+
+      // ChemDraw Hover Hotkeys on Bonds:
+      // [H] or [Shift+W]: Hashed Wedged Bond (toggle/flip if already Hashed Wedged)
+      // [Shift+H]: Hashed Bond (Parallel)
+      const activeTag = (document.activeElement as HTMLElement)?.tagName;
+      if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+        const hoveredBond = interactiveState.cursorPos
+          ? findBondNear(interactiveState.cursorPos[0], interactiveState.cursorPos[1])
+          : null;
+        if (hoveredBond && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          if ((e.key === 'h' || e.key === 'H') && e.shiftKey) {
+            // Shift+H: Hashed Bond (Parallel)
+            e.preventDefault();
+            store.applyChemTool(
+              {
+                action: 'ModifyBond',
+                payload: { bond_id: hoveredBond.id, new_bond_type: 'hash_parallel' },
+              },
+              targetDocId
+            );
+            render();
+            return;
+          } else if (e.key === 'h' || e.key === 'H' || (e.shiftKey && (e.key === 'w' || e.key === 'W'))) {
+            // H or Shift+W: Hashed Wedged Bond (flips wide/narrow if already hash)
+            e.preventDefault();
+            store.applyChemTool(
+              {
+                action: 'ModifyBond',
+                payload: { bond_id: hoveredBond.id, new_bond_type: 'hash' },
+              },
+              targetDocId
+            );
+            render();
+            return;
+          }
+        }
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [targetDocId, store]);
+  }, [targetDocId, store, interactiveState.cursorPos, findBondNear, render]);
 
   return (
     <div

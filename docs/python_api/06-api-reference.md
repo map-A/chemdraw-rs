@@ -5,11 +5,11 @@
 ### `chemdraw.generate_structure(tool_id: str, bond_length: float = 42.0) -> StructureFragment`
 Primitive 1 离散生成原语。根据工具或模板 ID 生成不挂载画布的轻量拓扑几何片段。
 
-### `chemdraw.generate_bond(bond_type: str = "single", length: float = 42.0) -> StructureFragment`
-Primitive 1 实键/多重键/点线键生成原语。生成包含 2 个原子、1 条指定键型的独立片段。支持 `single`, `dotted`, `dashed`, `double`, `dashed_double`, `double_either`, `triple`, `bold_double`, `double_dashed`, `dative`, `quadruple`, `any`, `single_or_double`, `single_or_aromatic`, `double_or_aromatic`, `wedge`, `hash` 等。
+### `chemdraw.generate_bond(bond_type: str = "single", length: float = 42.0, reverse: bool = False) -> StructureFragment`
+Primitive 1 实键/多重键/虚线键/点线键生成原语。生成包含 2 个原子、1 条指定键型的独立片段。支持 `single`, `dotted`, `dashed`, `hashed`, `hashed_wedged`, `double`, `dashed_double`, `double_either`, `triple`, `bold_double`, `double_dashed`, `dative`, `quadruple`, `any`, `single_or_double`, `single_or_aromatic`, `double_or_aromatic`, `wedge` 等。立体键支持 `reverse=True` 反转宽窄朝向。
 
 ### `chemdraw.list_structure_tools() -> list[str]`
-枚举所有已注册的 46 种规范工具（含 2 种点线/虚线键、12 种多重键、实键、10 种环、8 种链、13 种复杂多环模板）的标识符列表。
+枚举所有已注册的 48 种规范工具（含 2 种虚线键、2 种点线/虚线键、12 种多重键、实键、10 种环、8 种链、13 种复杂多环模板）的标识符列表。
 
 ### `chemdraw.tanimoto_similarity(vec1: list[float], vec2: list[float]) -> float`
 计算两个 2048 维 ECFP4 分子指纹向量间的 Tanimoto 相似度系数（取值范围 0.0 ~ 1.0）。
@@ -38,6 +38,7 @@ Primitive 1 实键/多重键/点线键生成原语。生成包含 2 个原子、
 - `to_smiles() -> str` - 输出 Canonical SMILES 字符串
 - `add_atom(element: str, x: float, y: float) -> int` - 添加原子并返回其 ID
 - `add_bond(atom1: int, atom2: int, bond_type: str = "single") -> int` - 连接两原子并返回键 ID
+- `flip_bond(bond_id: int) -> bool` - 翻转化学键的立体朝向（交换 source 与 target 端点）
 - `sprout_bond(atom_id: int, bond_type: str = "single", length: float = 42.0) -> dict` - 沿化学最优空间角生长新单键
 - `cleanup_2d(bond_length: float = 42.0)` - 执行 2D 坐标排版美化
 - `descriptors() -> dict` - 计算化学物理属性（formula, molecular_weight, exact_mass 等）

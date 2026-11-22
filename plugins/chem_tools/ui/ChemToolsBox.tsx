@@ -205,8 +205,8 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
   },
   // --- Col 6 Row 1 ---
   {
-    col: 6, row: 1, id: 'HashedBond_ButtonID', title: 'Hashed Bond (平行动力虚线键)',
-    defaultTool: 'bond_hashed_line', graphic: 'Main_Hashed_Bond',
+    col: 6, row: 1, id: 'HashedBond_ButtonID', title: 'Hashed Bond (平行动力虚线键, Shift+H)',
+    defaultTool: 'bond_hashed', graphic: 'Main_Hashed_Bond',
   },
   // --- Col 6 Row 2 ---
   {
@@ -216,8 +216,8 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
   },
   // --- Col 7 Row 1 ---
   {
-    col: 7, row: 1, id: 'HashedWedgedBond_ButtonID', title: 'Hashed Wedged Bond (背向立体楔形虚键)',
-    defaultTool: 'bond_hash', graphic: 'Main_Hashed_Wedged_Bond',
+    col: 7, row: 1, id: 'HashedWedgedBond_ButtonID', title: 'Hashed Wedged Bond (背向立体楔形虚键, H)',
+    defaultTool: 'bond_hashed_wedged', graphic: 'Main_Hashed_Wedged_Bond',
   },
   // --- Col 7 Row 2 ---
   {
