@@ -40,8 +40,162 @@ pub struct PlacedStructureResult {
     pub modified_bond_ids: Vec<usize>,
 }
 
+/// StructureFragment represents an unplaced, isolated chemical structure fragment.
+/// This is the core data transfer unit of Primitive 1 (generate_structure).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct StructureFragment {
+    pub id: String,
+    pub name: String,
+    pub category: String,
+    pub relative_positions: Vec<[f32; 2]>,
+    pub bonds: Vec<(usize, usize, BondType, Option<String>)>,
+    pub default_attach_idx: Option<usize>,
+    pub elements: Vec<String>,
+}
+
+impl From<StructurePrimitive> for StructureFragment {
+    fn from(prim: StructurePrimitive) -> Self {
+        let n = prim.relative_positions.len();
+        Self {
+            id: prim.id,
+            name: prim.name,
+            category: prim.category,
+            relative_positions: prim.relative_positions,
+            bonds: prim.bonds,
+            default_attach_idx: prim.default_attach_idx,
+            elements: vec!["C".to_string(); n],
+        }
+    }
+}
+
+/// Helper to normalize any angle to [-PI, PI]
+pub fn normalize_angle(mut a: f32) -> f32 {
+    while a > std::f32::consts::PI {
+        a -= 2.0 * std::f32::consts::PI;
+    }
+    while a < -std::f32::consts::PI {
+        a += 2.0 * std::f32::consts::PI;
+    }
+    a
+}
+
+/// Calculates the optimal outward valence sprout angle for a single bond or branch from an atom.
+/// Strictly follows standard ChemDraw geometry (sp2/sp3 120/109.5 degree zigzag and bisectors).
+pub fn calculate_optimal_sprout_angle(mol: &Molecule, atom_id: usize) -> f32 {
+    let atom_pos = match mol.get_atom(atom_id) {
+        Some(a) => a.pos,
+        None => return -std::f32::consts::PI / 6.0,
+    };
+
+    let mut connected_angles = Vec::new();
+    for b in &mol.bonds {
+        if b.source == atom_id {
+            if let Some(other) = mol.get_atom(b.target) {
+                connected_angles.push((other.pos[1] - atom_pos[1]).atan2(other.pos[0] - atom_pos[0]));
+            }
+        } else if b.target == atom_id {
+            if let Some(other) = mol.get_atom(b.source) {
+                connected_angles.push((other.pos[1] - atom_pos[1]).atan2(other.pos[0] - atom_pos[0]));
+            }
+        }
+    }
+
+    if connected_angles.is_empty() {
+        return -std::f32::consts::PI / 6.0;
+    }
+
+    if connected_angles.len() == 1 {
+        let in_angle = connected_angles[0];
+        let dy = in_angle.sin();
+        let sprout_delta = if dy > 0.0 {
+            -2.0 * std::f32::consts::PI / 3.0
+        } else {
+            2.0 * std::f32::consts::PI / 3.0
+        };
+        return normalize_angle(in_angle + sprout_delta);
+    }
+
+    if connected_angles.len() == 2 {
+        let mut a1 = connected_angles[0];
+        let mut a2 = connected_angles[1];
+        if a1 > a2 {
+            std::mem::swap(&mut a1, &mut a2);
+        }
+        let diff = a2 - a1;
+        if diff < std::f32::consts::PI {
+            let bisector = a1 - (2.0 * std::f32::consts::PI - diff) / 2.0;
+            return normalize_angle(bisector);
+        } else {
+            let bisector = a1 + diff / 2.0;
+            return normalize_angle(bisector);
+        }
+    }
+
+    connected_angles.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let mut max_gap = 0.0f32;
+    let mut best_bisector = 0.0f32;
+    for i in 0..connected_angles.len() {
+        let a_curr = connected_angles[i];
+        let a_next = if i + 1 < connected_angles.len() {
+            connected_angles[i + 1]
+        } else {
+            connected_angles[0] + 2.0 * std::f32::consts::PI
+        };
+        let gap = a_next - a_curr;
+        if gap > max_gap {
+            max_gap = gap;
+            best_bisector = a_curr + gap / 2.0;
+        }
+    }
+    normalize_angle(best_bisector)
+}
+
+/// Primitive 1: Generates a detached StructureFragment without side-effects.
+pub fn generate_structure(tool_id: &str, bond_length: f32) -> Result<StructureFragment, String> {
+    let prim = resolve_structure_primitive(tool_id, bond_length)?;
+    Ok(prim.into())
+}
+
+/// Primitive 1: Generates a standalone single, double, or wedge bond StructureFragment.
+pub fn generate_bond(bond_type: &str, length: f32) -> StructureFragment {
+    let btype = match bond_type.to_lowercase().as_str() {
+        "double" => BondType::Double,
+        "triple" => BondType::Triple,
+        "quadruple" => BondType::Quadruple,
+        "aromatic" => BondType::Aromatic,
+        "wedge" => BondType::Wedge,
+        "hash" => BondType::Hash,
+        "dative" => BondType::Dative,
+        _ => BondType::Single,
+    };
+    StructureFragment {
+        id: format!("bond_{}", bond_type.to_lowercase()),
+        name: format!("{} Bond", bond_type),
+        category: "Bonds".to_string(),
+        relative_positions: vec![[0.0, 0.0], [length, 0.0]],
+        bonds: vec![(0, 1, btype, None)],
+        default_attach_idx: Some(0),
+        elements: vec!["C".to_string(), "C".to_string()],
+    }
+}
+
 /// Resolves a tool identifier into its canonical StructurePrimitive.
 pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<StructurePrimitive, String> {
+    if tool_id == "bond_solid"
+        || tool_id == "solid_bond"
+        || tool_id == "bond_single"
+        || tool_id == "single_bond"
+        || tool_id == "bond"
+    {
+        return Ok(StructurePrimitive {
+            id: "bond_solid".to_string(),
+            name: "Solid Bond (Single)".to_string(),
+            category: "Bonds".to_string(),
+            relative_positions: vec![[0.0, 0.0], [bond_length, 0.0]],
+            bonds: vec![(0, 1, BondType::Single, None)],
+            default_attach_idx: Some(0),
+        });
+    }
     if let Some(rkind) = RingToolKind::from_str_id(tool_id) {
         return Ok(generate_canonical_ring(rkind, bond_length));
     }
@@ -222,39 +376,21 @@ pub fn compute_structure_preview(
                 .ok_or_else(|| format!("Target atom {} not found", atom_id))?;
             let atom_pos = target_atom.pos;
 
-            let mut connected_angles = Vec::new();
-            for b in &mol.bonds {
-                if b.source == atom_id {
-                    if let Some(other) = mol.get_atom(b.target) {
-                        connected_angles.push((other.pos[1] - atom_pos[1]).atan2(other.pos[0] - atom_pos[0]));
-                    }
-                } else if b.target == atom_id {
-                    if let Some(other) = mol.get_atom(b.source) {
-                        connected_angles.push((other.pos[1] - atom_pos[1]).atan2(other.pos[0] - atom_pos[0]));
-                    }
-                }
-            }
-
-            let outward_angle = if connected_angles.is_empty() {
-                -std::f32::consts::FRAC_PI_2
-            } else if connected_angles.len() == 1 {
-                connected_angles[0] + std::f32::consts::PI
+            let rot = if prim.relative_positions.len() <= 2 {
+                let sprout_angle = calculate_optimal_sprout_angle(mol, atom_id);
+                custom_rotation.unwrap_or(0.0) + sprout_angle
             } else {
-                let mut avg_dx = 0.0;
-                let mut avg_dy = 0.0;
-                for a in &connected_angles {
-                    avg_dx += a.cos();
-                    avg_dy += a.sin();
-                }
-                (-avg_dy).atan2(-avg_dx)
+                let outward_angle = calculate_optimal_sprout_angle(mol, atom_id);
+                let attach_idx = prim.default_attach_idx.unwrap_or(0);
+                let v_att = prim.relative_positions[attach_idx];
+                let v_att_angle = v_att[1].atan2(v_att[0]);
+                outward_angle - (v_att_angle + std::f32::consts::PI) + custom_rotation.unwrap_or(0.0)
             };
+            let cos = rot.cos();
+            let sin = rot.sin();
 
             let attach_idx = prim.default_attach_idx.unwrap_or(0);
             let v_att = prim.relative_positions[attach_idx];
-            let v_att_angle = v_att[1].atan2(v_att[0]);
-            let rot = outward_angle - (v_att_angle + std::f32::consts::PI);
-            let cos = rot.cos();
-            let sin = rot.sin();
 
             let points: Vec<[f32; 2]> = prim
                 .relative_positions
@@ -272,14 +408,30 @@ pub fn compute_structure_preview(
                 points,
                 bonds: bonds_dto,
                 is_fused: false,
-                is_spiro: true,
+                is_spiro: prim.relative_positions.len() > 2,
                 target_id: Some(atom_id),
             })
         }
     }
 }
 
-/// Authoritatively applies a structure or ring tool onto a Molecule.
+/// Primitive 2: Places an unplaced StructureFragment onto a target on the Molecule.
+pub fn place_structure_fragment(
+    mol: &mut Molecule,
+    frag: &StructureFragment,
+    target: StructureTarget,
+    custom_rotation: Option<f32>,
+    custom_scale: Option<f32>,
+) -> Result<PlacedStructureResult, String> {
+    let bond_length = if frag.relative_positions.len() >= 2 {
+        let p0 = frag.relative_positions[0];
+        let p1 = frag.relative_positions[1];
+        ((p1[0] - p0[0]).powi(2) + (p1[1] - p0[1]).powi(2)).sqrt().max(1.0)
+    } else {
+        42.0
+    };
+    apply_structure_to_molecule(mol, &frag.id, target, bond_length, custom_rotation, custom_scale)
+}
 pub fn apply_structure_to_molecule(
     mol: &mut Molecule,
     tool_id: &str,

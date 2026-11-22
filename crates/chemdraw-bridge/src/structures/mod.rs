@@ -10,8 +10,9 @@ pub use templates::{
     get_template_primitive, list_template_categories, TemplateSummary,
 };
 pub use assembly::{
-    apply_structure_to_molecule, compute_structure_preview, resolve_structure_primitive,
-    PlacedStructureResult, StructurePreviewDto, StructureTarget,
+    apply_structure_to_molecule, calculate_optimal_sprout_angle, compute_structure_preview,
+    generate_bond, generate_structure, place_structure_fragment, resolve_structure_primitive,
+    PlacedStructureResult, StructureFragment, StructurePreviewDto, StructureTarget,
 };
 
 #[cfg(test)]
