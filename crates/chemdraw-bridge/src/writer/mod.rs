@@ -275,6 +275,10 @@ pub fn to_cdxml(mol: &Molecule) -> String {
             let (order, display_attr) = match bond.bond_type {
                 BondType::Single => ("1", ""),
                 BondType::Double => ("2", ""),
+                BondType::BoldDouble => ("2", " Display=\"Bold\""),
+                BondType::DashedDouble => ("2", " Display=\"Dash\""),
+                BondType::DoubleDashed => ("2", " Display=\"DoubleDashed\""),
+                BondType::DoubleEither => ("2", " Display=\"DoubleEither\""),
                 BondType::Triple => ("3", ""),
                 BondType::Wedge => ("1", " Display=\"WedgeBegin\""),
                 BondType::HollowWedge => ("1", " Display=\"HollowWedgeBegin\""),
@@ -284,8 +288,11 @@ pub fn to_cdxml(mol: &Molecule) -> String {
                 BondType::Bold => ("1", " Display=\"Bold\""),
                 BondType::Wavy => ("1", " Display=\"Wavy\""),
                 BondType::Dative => ("1", " Display=\"Dative\""),
-                BondType::DoubleEither => ("2", " Display=\"DoubleEither\""),
                 BondType::Quadruple => ("4", ""),
+                BondType::Any => ("any", " Display=\"Any\""),
+                BondType::SingleOrDouble => ("single or double", ""),
+                BondType::SingleOrAromatic => ("single or aromatic", ""),
+                BondType::DoubleOrAromatic => ("double or aromatic", ""),
             };
             let mut extra = String::new();
             if let Some(ref d) = bond.display {
@@ -492,11 +499,26 @@ pub fn to_molfile(mol: &Molecule) -> String {
         let tgt = id_to_1based.get(&bond.target).copied().unwrap_or(1);
         let btype = match bond.bond_type {
             BondType::Single => 1,
-            BondType::Double | BondType::DoubleEither => 2,
+            BondType::Double
+            | BondType::DoubleEither
+            | BondType::BoldDouble
+            | BondType::DashedDouble
+            | BondType::DoubleDashed
+            | BondType::DoubleOrAromatic => 2,
             BondType::Triple => 3,
             BondType::Quadruple => 4,
             BondType::Aromatic => 4,
-            BondType::Wedge | BondType::HollowWedge | BondType::Hash | BondType::HashParallel | BondType::HashedLine | BondType::Bold | BondType::Wavy | BondType::Dative => 1,
+            BondType::Wedge
+            | BondType::HollowWedge
+            | BondType::Hash
+            | BondType::HashParallel
+            | BondType::HashedLine
+            | BondType::Bold
+            | BondType::Wavy
+            | BondType::Dative
+            | BondType::Any
+            | BondType::SingleOrDouble
+            | BondType::SingleOrAromatic => 1,
         };
         let bstereo = match bond.bond_type {
             BondType::Wedge | BondType::HollowWedge => 1,

@@ -140,7 +140,12 @@ pub fn calculate_ecfp4(mol: &Molecule) -> MorganFingerprint {
         if let (Some(&i1), Some(&i2)) = (id_to_idx.get(&b.source), id_to_idx.get(&b.target)) {
             let order = match b.bond_type {
                 BondType::Single => 1,
-                BondType::Double => 2,
+                BondType::Double
+                | BondType::BoldDouble
+                | BondType::DashedDouble
+                | BondType::DoubleDashed
+                | BondType::DoubleEither
+                | BondType::DoubleOrAromatic => 2,
                 BondType::Triple => 3,
                 BondType::Quadruple => 4,
                 BondType::Aromatic => 4,

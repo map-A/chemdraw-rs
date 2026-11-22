@@ -156,16 +156,27 @@ pub fn generate_structure(tool_id: &str, bond_length: f32) -> Result<StructureFr
     Ok(prim.into())
 }
 
-/// Primitive 1: Generates a standalone single, double, or wedge bond StructureFragment.
+/// Primitive 1: Generates a standalone bond StructureFragment for any of the 12 multiple bonds or standard bonds.
 pub fn generate_bond(bond_type: &str, length: f32) -> StructureFragment {
-    let btype = match bond_type.to_lowercase().as_str() {
+    let norm = bond_type.to_lowercase().replace('_', "");
+    let btype = match norm.as_str() {
         "double" => BondType::Double,
+        "bolddouble" => BondType::BoldDouble,
+        "dasheddouble" => BondType::DashedDouble,
+        "doubledashed" => BondType::DoubleDashed,
+        "doubleeither" => BondType::DoubleEither,
         "triple" => BondType::Triple,
         "quadruple" => BondType::Quadruple,
+        "dative" => BondType::Dative,
+        "any" => BondType::Any,
+        "singleordouble" => BondType::SingleOrDouble,
+        "singleoraromatic" => BondType::SingleOrAromatic,
+        "doubleoraromatic" => BondType::DoubleOrAromatic,
         "aromatic" => BondType::Aromatic,
         "wedge" => BondType::Wedge,
         "hash" => BondType::Hash,
-        "dative" => BondType::Dative,
+        "bold" => BondType::Bold,
+        "wavy" => BondType::Wavy,
         _ => BondType::Single,
     };
     StructureFragment {
@@ -193,6 +204,33 @@ pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<St
             category: "Bonds".to_string(),
             relative_positions: vec![[0.0, 0.0], [bond_length, 0.0]],
             bonds: vec![(0, 1, BondType::Single, None)],
+            default_attach_idx: Some(0),
+        });
+    }
+
+    // Multiple Bonds Suite (12 Canonical ChemDraw tools)
+    let mb_type = match tool_id {
+        "bond_double" | "double" => Some((BondType::Double, "Double Bond")),
+        "bond_bold_double" | "bold_double" => Some((BondType::BoldDouble, "Bold Double Bond")),
+        "bond_dashed_double" | "dashed_double" => Some((BondType::DashedDouble, "Dashed Double Bond")),
+        "bond_double_dashed" | "double_dashed" => Some((BondType::DoubleDashed, "Double Dashed Double Bond")),
+        "bond_double_either" | "double_either" => Some((BondType::DoubleEither, "Double Either Bond")),
+        "bond_dative" | "dative" => Some((BondType::Dative, "Dative Bond")),
+        "bond_triple" | "triple" => Some((BondType::Triple, "Triple Bond")),
+        "bond_quadruple" | "quadruple" => Some((BondType::Quadruple, "Quadruple Bond")),
+        "bond_any" | "any" => Some((BondType::Any, "Any Bond")),
+        "bond_single_or_double" | "single_or_double" => Some((BondType::SingleOrDouble, "Single or Double Query Bond")),
+        "bond_single_or_aromatic" | "single_or_aromatic" => Some((BondType::SingleOrAromatic, "Single or Aromatic Query Bond")),
+        "bond_double_or_aromatic" | "double_or_aromatic" => Some((BondType::DoubleOrAromatic, "Double or Aromatic Query Bond")),
+        _ => None,
+    };
+    if let Some((btype, name)) = mb_type {
+        return Ok(StructurePrimitive {
+            id: tool_id.to_string(),
+            name: name.to_string(),
+            category: "Multiple Bonds".to_string(),
+            relative_positions: vec![[0.0, 0.0], [bond_length, 0.0]],
+            bonds: vec![(0, 1, btype, None)],
             default_attach_idx: Some(0),
         });
     }
@@ -510,7 +548,25 @@ pub fn apply_structure_to_molecule(
                 if (u == existing_bond.source && v == existing_bond.target)
                     || (u == existing_bond.target && v == existing_bond.source)
                 {
-                    if *btype == BondType::Double && existing_bond.bond_type == BondType::Single {
+                    if prim.bonds.len() == 1 {
+                        // Single-bond tool clicked directly on an existing bond: modify type or cycle double bond side
+                        if let Some(b) = mol.get_bond_mut(bond_id) {
+                            if b.bond_type == *btype && matches!(b.bond_type, BondType::Double | BondType::BoldDouble | BondType::DashedDouble) {
+                                b.double_position = match b.double_position.as_deref() {
+                                    None => Some("Right".to_string()),
+                                    Some("Right") => Some("Left".to_string()),
+                                    Some("Left") => Some("Center".to_string()),
+                                    _ => None,
+                                };
+                            } else {
+                                b.bond_type = *btype;
+                                if dpos.is_some() {
+                                    b.double_position = dpos.clone();
+                                }
+                            }
+                            modified_bonds.push(bond_id);
+                        }
+                    } else if *btype == BondType::Double && existing_bond.bond_type == BondType::Single {
                         if let Some(b) = mol.get_bond_mut(bond_id) {
                             b.bond_type = BondType::Double;
                             b.double_position = dpos.clone();

@@ -342,10 +342,11 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
         let b_color = b_color_string.as_deref().unwrap_or("#1a1a1a");
 
         match bond.bond_type {
-            BondType::Single => {
+            BondType::Single | BondType::Any => {
+                let dash = if matches!(bond.bond_type, BondType::Any) { " stroke-dasharray=\"3,3\"" } else { "" };
                 svg.push_str(&format!(
-                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
-                    x1, y1, x2, y2, b_color, stroke_w
+                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-width=\"{:.1}\"{}/>\n",
+                    x1, y1, x2, y2, b_color, stroke_w, dash
                 ));
             }
             BondType::Double | BondType::DoubleEither => {
@@ -358,6 +359,46 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
                 ));
                 svg.push_str(&format!(
                     "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
+                    x1 - ox, y1 - oy, x2 - ox, y2 - oy, b_color, stroke_w
+                ));
+            }
+            BondType::BoldDouble => {
+                let off = style.double_bond_spacing * 0.5;
+                let ox = perp_x * off;
+                let oy = perp_y * off;
+                let bold_w = style.bold_width.max(stroke_w * 2.0);
+                svg.push_str(&format!(
+                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
+                    x1 + ox, y1 + oy, x2 + ox, y2 + oy, b_color, bold_w
+                ));
+                svg.push_str(&format!(
+                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
+                    x1 - ox, y1 - oy, x2 - ox, y2 - oy, b_color, bold_w
+                ));
+            }
+            BondType::DashedDouble | BondType::SingleOrDouble | BondType::SingleOrAromatic => {
+                let off = style.double_bond_spacing * 0.5;
+                let ox = perp_x * off;
+                let oy = perp_y * off;
+                svg.push_str(&format!(
+                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
+                    x1 + ox, y1 + oy, x2 + ox, y2 + oy, b_color, stroke_w
+                ));
+                svg.push_str(&format!(
+                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-dasharray=\"3,3\" stroke-width=\"{:.1}\"/>\n",
+                    x1 - ox, y1 - oy, x2 - ox, y2 - oy, b_color, stroke_w
+                ));
+            }
+            BondType::DoubleDashed | BondType::DoubleOrAromatic => {
+                let off = style.double_bond_spacing * 0.5;
+                let ox = perp_x * off;
+                let oy = perp_y * off;
+                svg.push_str(&format!(
+                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-dasharray=\"3,3\" stroke-width=\"{:.1}\"/>\n",
+                    x1 + ox, y1 + oy, x2 + ox, y2 + oy, b_color, stroke_w
+                ));
+                svg.push_str(&format!(
+                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" class=\"chem-bond\" stroke=\"{}\" stroke-dasharray=\"3,3\" stroke-width=\"{:.1}\"/>\n",
                     x1 - ox, y1 - oy, x2 - ox, y2 - oy, b_color, stroke_w
                 ));
             }

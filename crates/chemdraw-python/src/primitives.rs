@@ -119,6 +119,19 @@ pub fn list_structure_tools() -> Vec<String> {
         "ring_benzene".to_string(),
         // Solid & Standard Bonds
         "bond_solid".to_string(),
+        // Multiple Bonds Suite (12 Canonical Tools)
+        "bond_double".to_string(),
+        "bond_dashed_double".to_string(),
+        "bond_double_either".to_string(),
+        "bond_triple".to_string(),
+        "bond_bold_double".to_string(),
+        "bond_double_dashed".to_string(),
+        "bond_dative".to_string(),
+        "bond_quadruple".to_string(),
+        "bond_any".to_string(),
+        "bond_single_or_double".to_string(),
+        "bond_single_or_aromatic".to_string(),
+        "bond_double_or_aromatic".to_string(),
         // Chains
         "chain_zigzag".to_string(),
         "chain_snaking".to_string(),

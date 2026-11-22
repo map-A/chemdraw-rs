@@ -63,6 +63,13 @@ pub enum BondType {
     Aromatic,
     Dative,
     DoubleEither,
+    BoldDouble,
+    DashedDouble,
+    DoubleDashed,
+    Any,
+    SingleOrDouble,
+    SingleOrAromatic,
+    DoubleOrAromatic,
 }
 
 impl BondType {
@@ -76,8 +83,17 @@ impl BondType {
             | BondType::HashedLine
             | BondType::Bold
             | BondType::Wavy
-            | BondType::Dative => 1,
-            BondType::Double | BondType::Aromatic | BondType::DoubleEither => 2,
+            | BondType::Dative
+            | BondType::Any
+            | BondType::SingleOrDouble
+            | BondType::SingleOrAromatic => 1,
+            BondType::Double
+            | BondType::Aromatic
+            | BondType::DoubleEither
+            | BondType::BoldDouble
+            | BondType::DashedDouble
+            | BondType::DoubleDashed
+            | BondType::DoubleOrAromatic => 2,
             BondType::Triple => 3,
             BondType::Quadruple => 4,
         }
@@ -425,12 +441,22 @@ impl Molecule {
             .map(|b| {
                 let b_type = match b.bond_type {
                     BondType::Single => 1,
-                    BondType::Double | BondType::DoubleEither => 2,
+                    BondType::Double
+                    | BondType::DoubleEither
+                    | BondType::BoldDouble
+                    | BondType::DashedDouble
+                    | BondType::DoubleDashed
+                    | BondType::DoubleOrAromatic => 2,
                     BondType::Triple | BondType::Quadruple => 3,
                     BondType::Wedge => 4,
                     BondType::Hash | BondType::HashParallel | BondType::HashedLine => 5,
                     BondType::Aromatic => 6,
-                    BondType::Bold | BondType::Wavy | BondType::Dative => 1,
+                    BondType::Bold
+                    | BondType::Wavy
+                    | BondType::Dative
+                    | BondType::Any
+                    | BondType::SingleOrDouble
+                    | BondType::SingleOrAromatic => 1,
                     BondType::HollowWedge => 4,
                 };
                 PackedBondGpu {

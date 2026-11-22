@@ -47,8 +47,16 @@ pub fn export_molfile_v2000(mol: &Molecule, name: &str) -> String {
                 | BondType::Wavy
                 | BondType::Dative
                 | BondType::HashedLine
-                | BondType::HollowWedge => 1,
-                BondType::Double | BondType::DoubleEither => 2,
+                | BondType::HollowWedge
+                | BondType::Any
+                | BondType::SingleOrDouble
+                | BondType::SingleOrAromatic => 1,
+                BondType::Double
+                | BondType::DoubleEither
+                | BondType::BoldDouble
+                | BondType::DashedDouble
+                | BondType::DoubleDashed
+                | BondType::DoubleOrAromatic => 2,
                 BondType::Triple | BondType::Quadruple => 3,
                 BondType::Aromatic => 4,
                 BondType::Wedge | BondType::Hash | BondType::HashParallel => 1,
@@ -194,8 +202,16 @@ pub fn export_molfile_v3000(mol: &Molecule, name: &str) -> String {
                 | BondType::Wavy
                 | BondType::Dative
                 | BondType::HashedLine
-                | BondType::HollowWedge => 1,
-                BondType::Double | BondType::DoubleEither => 2,
+                | BondType::HollowWedge
+                | BondType::Any
+                | BondType::SingleOrDouble
+                | BondType::SingleOrAromatic => 1,
+                BondType::Double
+                | BondType::DoubleEither
+                | BondType::BoldDouble
+                | BondType::DashedDouble
+                | BondType::DoubleDashed
+                | BondType::DoubleOrAromatic => 2,
                 BondType::Triple | BondType::Quadruple => 3,
                 BondType::Aromatic => 4,
                 BondType::Wedge | BondType::Hash | BondType::HashParallel => 1,

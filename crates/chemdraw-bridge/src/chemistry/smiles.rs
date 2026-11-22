@@ -190,8 +190,16 @@ fn bond_symbol(bt: BondType) -> &'static str {
         | BondType::Bold
         | BondType::Wavy
         | BondType::Dative
-        | BondType::HollowWedge => "",
-        BondType::Double | BondType::DoubleEither => "=",
+        | BondType::HollowWedge
+        | BondType::Any
+        | BondType::SingleOrDouble
+        | BondType::SingleOrAromatic => "",
+        BondType::Double
+        | BondType::DoubleEither
+        | BondType::BoldDouble
+        | BondType::DashedDouble
+        | BondType::DoubleDashed
+        | BondType::DoubleOrAromatic => "=",
         BondType::Triple | BondType::Quadruple => "#",
         BondType::Aromatic => "",
     }

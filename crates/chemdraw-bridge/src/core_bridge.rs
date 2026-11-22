@@ -74,8 +74,17 @@ pub fn cleanup_2d_core(mol: &mut Molecule, options: &CleanUpOptions) -> Result<(
                 | BondType::HashedLine
                 | BondType::Bold
                 | BondType::Wavy
-                | BondType::Dative => 1,
-                BondType::Double | BondType::DoubleEither | BondType::Aromatic => 2,
+                | BondType::Dative
+                | BondType::Any
+                | BondType::SingleOrDouble
+                | BondType::SingleOrAromatic => 1,
+                BondType::Double
+                | BondType::DoubleEither
+                | BondType::BoldDouble
+                | BondType::DashedDouble
+                | BondType::DoubleDashed
+                | BondType::DoubleOrAromatic
+                | BondType::Aromatic => 2,
                 BondType::Triple | BondType::Quadruple => 3,
             };
             shim_bonds.push(ChemShimBond {
@@ -164,8 +173,17 @@ pub fn calc_properties_core(mol: &Molecule) -> Result<ChemicalProperties, Bridge
                 | BondType::HashedLine
                 | BondType::Bold
                 | BondType::Wavy
-                | BondType::Dative => 1,
-                BondType::Double | BondType::DoubleEither | BondType::Aromatic => 2,
+                | BondType::Dative
+                | BondType::Any
+                | BondType::SingleOrDouble
+                | BondType::SingleOrAromatic => 1,
+                BondType::Double
+                | BondType::DoubleEither
+                | BondType::BoldDouble
+                | BondType::DashedDouble
+                | BondType::DoubleDashed
+                | BondType::DoubleOrAromatic
+                | BondType::Aromatic => 2,
                 BondType::Triple | BondType::Quadruple => 3,
             };
             shim_bonds.push(ChemShimBond {
@@ -291,6 +309,9 @@ pub fn to_cdxml_core(mol: &Molecule) -> Result<String, BridgeError> {
         let (order, display) = match bond.bond_type {
             BondType::Single => ("1", ""),
             BondType::Double => ("2", ""),
+            BondType::BoldDouble => ("2", " Display=\"Bold\""),
+            BondType::DashedDouble => ("2", " Display=\"Dash\""),
+            BondType::DoubleDashed => ("2", " Display=\"DoubleDashed\""),
             BondType::DoubleEither => ("2", " Display=\"DoubleEither\""),
             BondType::Triple => ("3", ""),
             BondType::Quadruple => ("4", ""),
@@ -302,6 +323,10 @@ pub fn to_cdxml_core(mol: &Molecule) -> Result<String, BridgeError> {
             BondType::Bold => ("1", " Display=\"Bold\""),
             BondType::Wavy => ("1", " Display=\"Wavy\""),
             BondType::Dative => ("1", " Display=\"Dative\""),
+            BondType::Any => ("any", " Display=\"Any\""),
+            BondType::SingleOrDouble => ("single or double", ""),
+            BondType::SingleOrAromatic => ("single or aromatic", ""),
+            BondType::DoubleOrAromatic => ("double or aromatic", ""),
         };
         out.push_str(&format!(
             "  <b id=\"{}\" B=\"{}\" E=\"{}\" Order=\"{}\"{}/>\n",
@@ -376,8 +401,17 @@ pub fn check_structure_core(mol: &Molecule) -> Vec<String> {
             | BondType::HashedLine
             | BondType::Bold
             | BondType::Wavy
-            | BondType::Dative => 1,
-            BondType::Double | BondType::DoubleEither | BondType::Aromatic => 2,
+            | BondType::Dative
+            | BondType::Any
+            | BondType::SingleOrDouble
+            | BondType::SingleOrAromatic => 1,
+            BondType::Double
+            | BondType::DoubleEither
+            | BondType::BoldDouble
+            | BondType::DashedDouble
+            | BondType::DoubleDashed
+            | BondType::DoubleOrAromatic
+            | BondType::Aromatic => 2,
             BondType::Triple | BondType::Quadruple => 3,
         };
         *atom_bonds.entry(bond.source).or_insert(0) += order;

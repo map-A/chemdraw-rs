@@ -199,9 +199,17 @@ pub fn apply_chem_tool(
         ChemToolPayload::ModifyBond { bond_id, new_bond_type } => {
             let btype = match new_bond_type.to_lowercase().replace('_', "").as_str() {
                 "double" => BondType::Double,
+                "bolddouble" => BondType::BoldDouble,
+                "dasheddouble" => BondType::DashedDouble,
+                "doubledashed" => BondType::DoubleDashed,
+                "doubleeither" => BondType::DoubleEither,
                 "triple" => BondType::Triple,
                 "quadruple" => BondType::Quadruple,
                 "dative" => BondType::Dative,
+                "any" => BondType::Any,
+                "singleordouble" => BondType::SingleOrDouble,
+                "singleoraromatic" => BondType::SingleOrAromatic,
+                "doubleoraromatic" => BondType::DoubleOrAromatic,
                 "bold" => BondType::Bold,
                 "hash" => BondType::Hash,
                 "wedge" => BondType::Wedge,
@@ -209,7 +217,6 @@ pub fn apply_chem_tool(
                 "wavy" => BondType::Wavy,
                 "hashedline" => BondType::HashedLine,
                 "hashparallel" => BondType::HashParallel,
-                "doubleeither" => BondType::DoubleEither,
                 "aromatic" => BondType::Aromatic,
                 _ => BondType::Single,
             };

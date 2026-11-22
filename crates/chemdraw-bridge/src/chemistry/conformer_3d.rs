@@ -82,7 +82,12 @@ pub fn ideal_bond_length(e1: Element, e2: Element, btype: BondType) -> f32 {
     } else {
         match btype {
             BondType::Triple => 1.20,
-            BondType::Double => 1.34,
+            BondType::Double
+            | BondType::DoubleEither
+            | BondType::BoldDouble
+            | BondType::DashedDouble
+            | BondType::DoubleDashed
+            | BondType::DoubleOrAromatic => 1.34,
             BondType::Aromatic => 1.40,
             _ => match (e1, e2) {
                 (Element::C, Element::C) => 1.54,
@@ -198,8 +203,14 @@ pub fn generate_3d_coordinates(mol: &Molecule) -> Result<Molecule3D, String> {
                 target: bond.target,
                 bond_type: format!("{:?}", bond.bond_type),
                 order: match bond.bond_type {
+                    BondType::Quadruple => 4.0,
                     BondType::Triple => 3.0,
-                    BondType::Double => 2.0,
+                    BondType::Double
+                    | BondType::DoubleEither
+                    | BondType::BoldDouble
+                    | BondType::DashedDouble
+                    | BondType::DoubleDashed
+                    | BondType::DoubleOrAromatic => 2.0,
                     BondType::Aromatic => 1.5,
                     _ => 1.0,
                 },

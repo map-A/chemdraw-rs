@@ -147,10 +147,18 @@ pub fn export_to_pdf(
             | BondType::Bold
             | BondType::Wavy
             | BondType::Dative
-            | BondType::HashedLine => {
+            | BondType::HashedLine
+            | BondType::Any => {
                 stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", x1, y1, x2, y2));
             }
-            BondType::Double | BondType::DoubleEither => {
+            BondType::Double
+            | BondType::DoubleEither
+            | BondType::BoldDouble
+            | BondType::DashedDouble
+            | BondType::DoubleDashed
+            | BondType::SingleOrDouble
+            | BondType::SingleOrAromatic
+            | BondType::DoubleOrAromatic => {
                 let off = style.double_bond_spacing * 0.5 * scale;
                 let ox = perp_x * off;
                 let oy = perp_y * off;

@@ -101,8 +101,16 @@ pub fn calculate_chemical_properties(mol: &Molecule) -> ChemicalProperties {
             | crate::model::BondType::HashedLine
             | crate::model::BondType::Bold
             | crate::model::BondType::Wavy
-            | crate::model::BondType::Dative => 1.0,
-            crate::model::BondType::Double | crate::model::BondType::DoubleEither => 2.0,
+            | crate::model::BondType::Dative
+            | crate::model::BondType::Any
+            | crate::model::BondType::SingleOrDouble
+            | crate::model::BondType::SingleOrAromatic => 1.0,
+            crate::model::BondType::Double
+            | crate::model::BondType::DoubleEither
+            | crate::model::BondType::BoldDouble
+            | crate::model::BondType::DashedDouble
+            | crate::model::BondType::DoubleDashed
+            | crate::model::BondType::DoubleOrAromatic => 2.0,
             crate::model::BondType::Triple => 3.0,
             crate::model::BondType::Quadruple => 4.0,
             crate::model::BondType::Aromatic => 1.5,

@@ -302,6 +302,92 @@ pub fn compute_culled_bond_render_primitives(
                     color: bond_color,
                 });
             }
+            BondType::BoldDouble => {
+                match topo.compute_double_bond_layout(bond, atom_src, atom_tgt, x1, y1, x2, y2) {
+                    DoubleBondLayout::Centered => {
+                        let px = -uy * (double_spacing * 0.5);
+                        let py = ux * (double_spacing * 0.5);
+                        push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, mol, bold_w, bond_color);
+                        push_crossing_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, mol, bold_w, bond_color);
+                    }
+                    DoubleBondLayout::Offset { sign, trim_src, trim_tgt } => {
+                        let ox = -uy * (double_spacing * sign);
+                        let oy = ux * (double_spacing * sign);
+                        push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, mol, bold_w, bond_color);
+                        let trim = (len * 0.14).min(double_spacing * 1.6);
+                        let s_trim = if trim_src { trim } else { 0.0 };
+                        let t_trim = if trim_tgt { trim } else { 0.0 };
+                        push_crossing_line(
+                            &mut prims,
+                            [x1 + ox + ux * s_trim, y1 + oy + uy * s_trim],
+                            [x2 + ox - ux * t_trim, y2 + oy - uy * t_trim],
+                            bond,
+                            mol,
+                            bold_w,
+                            bond_color,
+                        );
+                    }
+                }
+            }
+            BondType::DashedDouble | BondType::SingleOrDouble | BondType::SingleOrAromatic => {
+                match topo.compute_double_bond_layout(bond, atom_src, atom_tgt, x1, y1, x2, y2) {
+                    DoubleBondLayout::Centered => {
+                        let px = -uy * (double_spacing * 0.5);
+                        let py = ux * (double_spacing * 0.5);
+                        push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, mol, stroke_w, bond_color);
+                        push_dashed_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, mol, stroke_w, hash_spacing, bond_color);
+                    }
+                    DoubleBondLayout::Offset { sign, trim_src, trim_tgt } => {
+                        let ox = -uy * (double_spacing * sign);
+                        let oy = ux * (double_spacing * sign);
+                        push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, mol, stroke_w, bond_color);
+                        let trim = (len * 0.14).min(double_spacing * 1.6);
+                        let s_trim = if trim_src { trim } else { 0.0 };
+                        let t_trim = if trim_tgt { trim } else { 0.0 };
+                        push_dashed_line(
+                            &mut prims,
+                            [x1 + ox + ux * s_trim, y1 + oy + uy * s_trim],
+                            [x2 + ox - ux * t_trim, y2 + oy - uy * t_trim],
+                            bond,
+                            mol,
+                            stroke_w,
+                            hash_spacing,
+                            bond_color,
+                        );
+                    }
+                }
+            }
+            BondType::DoubleDashed | BondType::DoubleOrAromatic => {
+                match topo.compute_double_bond_layout(bond, atom_src, atom_tgt, x1, y1, x2, y2) {
+                    DoubleBondLayout::Centered => {
+                        let px = -uy * (double_spacing * 0.5);
+                        let py = ux * (double_spacing * 0.5);
+                        push_dashed_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, mol, stroke_w, hash_spacing, bond_color);
+                        push_dashed_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, mol, stroke_w, hash_spacing, bond_color);
+                    }
+                    DoubleBondLayout::Offset { sign, trim_src, trim_tgt } => {
+                        let ox = -uy * (double_spacing * sign);
+                        let oy = ux * (double_spacing * sign);
+                        push_dashed_line(&mut prims, [x1, y1], [x2, y2], bond, mol, stroke_w, hash_spacing, bond_color);
+                        let trim = (len * 0.14).min(double_spacing * 1.6);
+                        let s_trim = if trim_src { trim } else { 0.0 };
+                        let t_trim = if trim_tgt { trim } else { 0.0 };
+                        push_dashed_line(
+                            &mut prims,
+                            [x1 + ox + ux * s_trim, y1 + oy + uy * s_trim],
+                            [x2 + ox - ux * t_trim, y2 + oy - uy * t_trim],
+                            bond,
+                            mol,
+                            stroke_w,
+                            hash_spacing,
+                            bond_color,
+                        );
+                    }
+                }
+            }
+            BondType::Any => {
+                push_dashed_line(&mut prims, [x1, y1], [x2, y2], bond, mol, stroke_w, hash_spacing, bond_color);
+            }
         }
 
         results.push(ComputedBondRender {

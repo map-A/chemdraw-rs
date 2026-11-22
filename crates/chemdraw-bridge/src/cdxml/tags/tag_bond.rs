@@ -57,14 +57,35 @@ pub fn traverse_cdxml_bonds<'a>(
             "WedgedHashBegin" | "HashBegin" => (BondType::Hash, false),
             "WedgedHashEnd" | "HashEnd" => (BondType::Hash, true),
             "Hash" => (BondType::HashParallel, false),
-            "Bold" => (BondType::Bold, false),
-            "Dash" => (BondType::HashedLine, false),
+            "DoubleBold" => (BondType::BoldDouble, false),
+            "DoubleDashed" => (BondType::DoubleDashed, false),
+            "Bold" => {
+                if order_str == "2" {
+                    (BondType::BoldDouble, false)
+                } else {
+                    (BondType::Bold, false)
+                }
+            }
+            "Dash" => {
+                if order_str == "2" {
+                    (BondType::DashedDouble, false)
+                } else {
+                    (BondType::HashedLine, false)
+                }
+            }
             "Wavy" => (BondType::Wavy, false),
             "Dative" => (BondType::Dative, false),
             "DoubleEither" => (BondType::DoubleEither, false),
+            "Any" => (BondType::Any, false),
             _ => match order_str {
                 "dative" | "Dative" | "coordinate" | "Coordinate" => (BondType::Dative, false),
-                "2" => (BondType::Double, false),
+                "2" => {
+                    if display2_str == "Dash" {
+                        (BondType::DashedDouble, false)
+                    } else {
+                        (BondType::Double, false)
+                    }
+                }
                 "2.5" => {
                     if display2_str == "Dash" || display_str == "Dash" {
                         (BondType::Aromatic, false)
@@ -73,7 +94,12 @@ pub fn traverse_cdxml_bonds<'a>(
                     }
                 }
                 "3" => (BondType::Triple, false),
-                "4" | "0.5" => (BondType::Aromatic, false),
+                "4" => (BondType::Quadruple, false),
+                "0.5" => (BondType::Aromatic, false),
+                "any" | "Any" => (BondType::Any, false),
+                "single or double" => (BondType::SingleOrDouble, false),
+                "single or aromatic" => (BondType::SingleOrAromatic, false),
+                "double or aromatic" => (BondType::DoubleOrAromatic, false),
                 "1.5" => {
                     if display2_str == "Dash" || display_str == "Dash" {
                         (BondType::Aromatic, false)
