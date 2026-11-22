@@ -170,32 +170,36 @@ pub fn compute_structure_preview(
             let p1 = prim.relative_positions[1];
             let canon_dx = p1[0] - p0[0];
             let canon_dy = p1[1] - p0[1];
+            let canon_len = (canon_dx * canon_dx + canon_dy * canon_dy).sqrt().max(1.0);
 
-            let angle_target = edge_dy.atan2(edge_dx);
-            let angle_canon = canon_dy.atan2(canon_dx);
-            let mut d_angle = angle_target - angle_canon;
+            let u_x = canon_dx / canon_len;
+            let u_y = canon_dy / canon_len;
+            let m_x = -u_y;
+            let m_y = u_x;
 
-            let cos_try = d_angle.cos();
-            let sin_try = d_angle.sin();
+            let t_x = edge_dx / edge_len;
+            let t_y = edge_dy / edge_len;
+
+            // Target outward normal is (nx, ny).
+            // Find reference vertex p2's perpendicular offset sign in canonical space:
             let p2 = prim.relative_positions[2 % n];
-            let test_vx = (p2[0] - p0[0]) * cos_try - (p2[1] - p0[1]) * sin_try;
-            let test_vy = (p2[0] - p0[0]) * sin_try + (p2[1] - p0[1]) * cos_try;
+            let beta2 = (p2[0] - p0[0]) * m_x + (p2[1] - p0[1]) * m_y;
+            let s = if beta2.abs() > 1e-4 { beta2.signum() } else { 1.0 };
 
-            if nx * test_vx + ny * test_vy < 0.0 {
-                // Flip orientation along edge
-                d_angle += std::f32::consts::PI;
-            }
-
-            let final_cos = d_angle.cos();
-            let final_sin = d_angle.sin();
+            let scale_factor = edge_len / canon_len;
 
             let points: Vec<[f32; 2]> = prim
                 .relative_positions
                 .iter()
                 .map(|p| {
-                    let rx = (p[0] - p0[0]) * final_cos - (p[1] - p0[1]) * final_sin;
-                    let ry = (p[0] - p0[0]) * final_sin + (p[1] - p0[1]) * final_cos;
-                    [a1[0] + rx, a1[1] + ry]
+                    let alpha = (p[0] - p0[0]) * u_x + (p[1] - p0[1]) * u_y;
+                    let beta = (p[0] - p0[0]) * m_x + (p[1] - p0[1]) * m_y;
+                    let target_alpha = alpha * scale_factor;
+                    let target_beta = (beta / s) * scale_factor;
+                    [
+                        a1[0] + target_alpha * t_x + target_beta * nx,
+                        a1[1] + target_alpha * t_y + target_beta * ny,
+                    ]
                 })
                 .collect();
 
