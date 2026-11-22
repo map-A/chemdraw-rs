@@ -47,7 +47,12 @@ pub fn compute_chemical_embedding(mol: &Molecule) -> Vec<f32> {
     for bond in &mol.bonds {
         let btype_val = match bond.bond_type {
             BondType::Single => 1,
-            BondType::Double | BondType::DoubleEither => 2,
+            BondType::Double
+            | BondType::DoubleEither
+            | BondType::BoldDouble
+            | BondType::DashedDouble
+            | BondType::DoubleDashed
+            | BondType::DoubleOrAromatic => 2,
             BondType::Triple => 3,
             BondType::Aromatic => 4,
             BondType::Wedge => 5,
@@ -58,6 +63,10 @@ pub fn compute_chemical_embedding(mol: &Molecule) -> Vec<f32> {
             BondType::Wavy => 10,
             BondType::Dative => 11,
             BondType::HollowWedge => 12,
+            BondType::Any => 13,
+            BondType::SingleOrDouble => 14,
+            BondType::SingleOrAromatic => 15,
+            BondType::Dotted => 16,
         };
         let h = (bond.source * 17 + bond.target * 37 + btype_val * 73) % 768;
         vec[h] += 1.0;

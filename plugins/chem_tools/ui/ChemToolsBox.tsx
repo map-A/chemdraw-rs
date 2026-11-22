@@ -187,11 +187,11 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
   },
   // --- Col 5 Row 1 ---
   {
-    col: 5, row: 1, id: 'DottedDashed_ButtonID', title: 'Dotted & Dashed Bonds (虚线键/氢键)',
-    defaultTool: 'bond_hashed_line', graphic: 'Main_Dashed_Bond',
+    col: 5, row: 1, id: 'DottedDashed_ButtonID', title: 'Dotted & Dashed Bonds (点线氢键/虚线键)',
+    defaultTool: 'bond_dashed', graphic: 'Main_Dashed_Bond',
     variants: [
-      { id: 'bond_hashed_line', label: 'Dashed Bond (普通虚线键)', graphic: 'Main_Dashed_Bond' },
-      { id: 'bond_hashed_line', label: 'Dotted Hydrogen Bond (氢键点线)', graphic: 'Main_Dotted_Bond' },
+      { id: 'bond_dotted', label: 'Hydrogen Bond (氢键点线)', graphic: 'Main_Dotted_Bond' },
+      { id: 'bond_dashed', label: 'Dashed Bond (普通虚线键)', graphic: 'Main_Dashed_Bond' },
     ],
   },
   // --- Col 5 Row 2 ---
@@ -530,7 +530,7 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
               // Templates button toggles the floating template library window
               toolbox.toggleToolbar(btn.subToolbarId);
             }
-            if (btn.id === 'MultipBonds_ButtonID') {
+            if (btn.id === 'MultipBonds_ButtonID' || btn.id === 'DottedDashed_ButtonID') {
               toggleFlyout(btn.id, e.currentTarget);
             }
             handleSelectTool(current.tool);
@@ -631,13 +631,15 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
                 className={
                   btn.id === 'MultipBonds_ButtonID' || btn.variants.length > 12
                     ? 'grid grid-cols-4 gap-1 max-h-72 overflow-y-auto p-1'
+                    : btn.id === 'DottedDashed_ButtonID'
+                    ? 'grid grid-cols-2 gap-1.5 max-h-72 overflow-y-auto p-1'
                     : 'flex flex-col gap-0.5 max-h-72 overflow-y-auto'
                 }
               >
                 {btn.variants.map((v, idx) => {
                   const isSelected = current.graphic === v.graphic;
-                  if (btn.id === 'MultipBonds_ButtonID' || btn.variants!.length > 12) {
-                    // 3x4 grid for multiple bonds or dense grid for arrows
+                  if (btn.id === 'MultipBonds_ButtonID' || btn.id === 'DottedDashed_ButtonID' || btn.variants!.length > 12) {
+                    // 3x4 grid for multiple bonds, 1x2 grid for dotted/dashed, or dense grid for arrows
                     return (
                       <button
                         key={`${v.graphic}-${idx}`}

@@ -6,6 +6,7 @@ export type BondType =
   | 'Wedge'
   | 'Hash'
   | 'HashedLine'
+  | 'Dotted'
   | 'Bold'
   | 'Wavy'
   | 'HollowWedge'
@@ -218,6 +219,8 @@ export type ChemTool =
   // Bonds
   | 'bond_single'
   | 'bond_solid'
+  | 'bond_dotted'
+  | 'bond_dashed'
   | 'bond_double'
   | 'bond_bold_double'
   | 'bond_dashed_double'

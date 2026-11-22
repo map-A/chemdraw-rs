@@ -853,6 +853,7 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_dashed':
     case 'Main_Dashed_Bond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">
@@ -860,6 +861,8 @@ export const ChemIcon: React.FC<ChemIconProps> = ({ name, className = '', size =
       </svg>
       );
 
+    case 'bond_dotted':
+    case 'bond_hydrogen':
     case 'Main_Dotted_Bond':
       return (
         <svg viewBox="0 0 24 24" width={s} height={s} className={className} fill="none">

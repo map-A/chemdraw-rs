@@ -20,7 +20,8 @@ export function parseBondType(tool: string): BondType {
   if (bKey === 'double_or_aromatic') return 'DoubleOrAromatic';
   if (bKey === 'wedge') return 'Wedge';
   if (bKey === 'hash') return 'Hash';
-  if (bKey === 'hashed_line') return 'HashedLine';
+  if (bKey === 'dashed' || bKey === 'hashed_line') return 'HashedLine';
+  if (bKey === 'dotted' || bKey === 'hydrogen') return 'Dotted';
   if (bKey === 'bold') return 'Bold';
   if (bKey === 'wavy') return 'Wavy';
   if (bKey === 'hollow_wedge') return 'HollowWedge';
@@ -117,6 +118,9 @@ export function isStructureTool(tool: string): boolean {
     tool.startsWith('template_') ||
     tool === 'bond_solid' ||
     tool === 'bond_single' ||
+    tool === 'bond_dotted' ||
+    tool === 'bond_dashed' ||
+    tool === 'bond_hashed_line' ||
     tool === 'bond_double' ||
     tool === 'bond_bold_double' ||
     tool === 'bond_dashed_double' ||

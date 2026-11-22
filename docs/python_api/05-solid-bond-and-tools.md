@@ -75,22 +75,48 @@ ChemTool 的多重键工具直接逆向对齐 ChemDraw 经典 3×4 矩阵布局�
 
 ---
 
-## 3. Python 双原语调用示例
+## 3. Dotted & Dashed Bonds（点线氢键与虚线键套件：1×2 矩阵）
+
+ChemTool 的点线氢键与虚线键工具直接逆向对齐 ChemDraw `DottedDashedToolBarID` 的 1×2 水平矩阵布局：
+
+```
++------------------------------------+------------------------------------+
+| 1. Dotted Bond (Hydrogen Bond)     | 2. Dashed Bond                     |
+|    点线氢键 (`Main_Dotted_Bond`)   |    普通虚线键 (`Main_Dashed_Bond`) |
++------------------------------------+------------------------------------+
+```
+
+### 两种化学键规格表
+
+| 序号 | 工具 ID | 官方名称 | CDXML 属性 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `bond_dotted` | Dotted Hydrogen Bond | `Order="1" Display="Dash" Display2="Dot"` (或 `Display="Dot"`) | 氢键点线，沿两原子连线均匀渲染圆形点阵 |
+| 2 | `bond_dashed` | Dashed Bond | `Order="1" Display="Dash"` | 普通单虚线键 (配向未知或部分键合) |
+
+### 交互特性
+1. **左键点击主工具展开 1×2 矩阵**：点击主工具图标立即弹出 1 行 2 列的紧凑浮动菜单，选择任一工具后主按钮图标更新为该工具的 SVG 矢量图标。
+2. **点击已有化学键 (Click Existing Bond)**：直接将原键转换为所选的点线氢键或普通虚线键。
+3. **点击原子生长 (Sprout Bond)**：沿化学开阔角向外生长点线键或虚线键及末端碳原子。
+4. **空白拖拽拉伸 (Drag Placement)**：在空白画布拖拽支持 15° 极坐标标尺吸附与标准 42px 键长吸附。
+
+---
+
+## 4. Python 双原语调用示例
 
 ### 原语 1：离散生成不挂载画布的化学键片段
 ```python
 import chemdraw
 
-# 生成三键片段 (Primitive 1)
-triple_frag = chemdraw.generate_bond("triple", length=42.0)
-print(triple_frag)  # <chemdraw.StructureFragment id='bond_triple' atoms=2 bonds=1>
+# 生成氢键点线片段 (Primitive 1)
+dotted_frag = chemdraw.generate_bond("dotted", length=42.0)
+print(dotted_frag)  # <chemdraw.StructureFragment id='bond_dotted' atoms=2 bonds=1>
 
-# 或者通过工具 ID 生成任意 12 种多重键
-dative_frag = chemdraw.generate_structure("bond_dative", bond_length=42.0)
-print(dative_frag)  # <chemdraw.StructureFragment id='bond_dative' atoms=2 bonds=1>
+# 生成普通虚线键片段
+dashed_frag = chemdraw.generate_bond("dashed", length=42.0)
+print(dashed_frag)  # <chemdraw.StructureFragment id='bond_dashed' atoms=2 bonds=1>
 
-# 序列化为 JSON 供 AI 管道或网络传输
-json_data = dative_frag.to_json()
+# 或者通过工具 ID 生成
+h_frag = chemdraw.generate_structure("bond_dotted", bond_length=42.0)
 ```
 
 ### 原语 2：将片段放置或融合到分子/桌面画布
@@ -99,29 +125,30 @@ import chemdraw
 
 # 方式 A：纯内存分子操作
 mol = chemdraw.Molecule()
-res1 = mol.place_structure(triple_frag, at=(200.0, 200.0))
-print(f"Placed triple bond: {res1['new_atom_ids']}")
+res1 = mol.place_structure(dotted_frag, at=(200.0, 200.0))
+print(f"Placed dotted hydrogen bond: {res1['new_atom_ids']}")
 
 # 方式 B：桌面画布实时联动
 client = chemdraw.connect()
 doc = client.active_document
 
-# 在画布空白处放置加粗双键
-bold_double_frag = chemdraw.generate_bond("bold_double", length=42.0)
-doc.place_structure(bold_double_frag, at=(350.0, 250.0))
+# 在画布空白处放置氢键点线
+doc.place_structure(dotted_frag, at=(350.0, 250.0))
 
-# 点击已有化学键升级为四键
-doc.apply_structure("bond_quadruple", on_bond=res1['new_bond_ids'][0])
+# 点击已有化学键转换为普通虚线键
+doc.apply_structure("bond_dashed", on_bond=res1['new_bond_ids'][0])
 ```
 
 ---
 
-## 4. 全量结构与模板工具汇总表 (44 种)
+## 5. 全量结构与模板工具汇总表 (46 种)
 
 通过 `chemdraw.list_structure_tools()` 查询：
 
-### 1. 实键与多重键 (13 种)
+### 1. 实键、点线键与多重键 (15 种)
 - `bond_solid`: 单键 / 实键
+- `bond_dotted`: 点线氢键 (Hydrogen Bond)
+- `bond_dashed`: 普通虚线键 (Dashed Bond)
 - `bond_double`: 双键
 - `bond_dashed_double`: 虚线双键
 - `bond_double_either`: 顺反未知双键
