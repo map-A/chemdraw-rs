@@ -485,20 +485,11 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
         case 'toggle_toolbar_helm':
           toolboxStore.toggleToolbar('helm');
           break;
-        case 'toggle_toolbar_biodraw':
-          toolboxStore.toggleToolbar('biodraw');
-          break;
         case 'toggle_toolbar_biomacromolecules':
           toolboxStore.toggleToolbar('biomacromolecules');
           break;
         case 'toggle_toolbar_polymorph_monomers':
           toolboxStore.toggleToolbar('polymorph_monomers');
-          break;
-        case 'toggle_toolbar_accessories':
-          toolboxStore.toggleToolbar('accessories');
-          break;
-        case 'toggle_toolbar_templates_plugin':
-          toolboxStore.toggleToolbar('templates_plugin');
           break;
         case 'toggle_toolbar_chromatography':
           toolboxStore.toggleToolbar('chromatography');

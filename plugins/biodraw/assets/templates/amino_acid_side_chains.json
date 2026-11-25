@@ -1,17 +1,18 @@
 [
   {
-    "name": "丙氨酸侧链 (甲基) (Alanine Side Chain, Ala)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Alanine Side Chain (Ala)",
+    "category": "Amino Acid Side Chains",
     "atomCount": 2,
     "bondCount": 1,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"40.0\" x2=\"67.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-1.4 -1.4 31.2 3.8\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"0.00\" x2=\"28.35\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.65\" y=\"-5.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 610,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             0.0
           ],
           "charge": 0
@@ -20,10 +21,11 @@
           "id": 612,
           "element": "C",
           "pos": [
-            14.2,
+            14.18,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         }
       ],
       "bonds": [
@@ -34,34 +36,66 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-CH3",
-    "keywords": [
-      "alanine side chain",
-      "ala",
-      "甲基",
-      "methyl",
-      "丙氨酸侧链 (甲基)",
-      "Alanine Side Chain",
-      "Ala",
-      "-CH3"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "精氨酸侧链 (胍丙基) (Arginine Side Chain, Arg)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Asparagine Side Chain (Asn)",
+    "category": "Amino Acid Side Chains",
     "atomCount": 8,
     "bondCount": 7,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"44.5\" x2=\"22.0\" y2=\"44.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"22.0\" y1=\"44.5\" x2=\"31.0\" y2=\"44.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"44.5\" x2=\"40.0\" y2=\"44.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"44.5\" x2=\"49.0\" y2=\"44.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"49.0\" y1=\"44.5\" x2=\"58.0\" y2=\"44.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"58.0\" y1=\"44.5\" x2=\"67.0\" y2=\"44.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"59.6\" y1=\"44.5\" x2=\"59.6\" y2=\"35.5\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.4\" y1=\"44.5\" x2=\"56.4\" y2=\"35.5\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"49.0\" cy=\"44.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"49.0\" y=\"48.3\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"67.0\" cy=\"44.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"48.3\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"58.0\" cy=\"35.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"58.0\" y=\"39.3\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-8.5 -8.5 187.1 45.4\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"85.05\" y1=\"28.35\" x2=\"113.40\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"113.40\" y1=\"28.35\" x2=\"141.75\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"141.75\" y1=\"28.35\" x2=\"170.10\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"143.25\" y1=\"28.35\" x2=\"143.25\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"140.25\" y1=\"28.35\" x2=\"140.25\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.65\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"46.00\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"74.35\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"105.60\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"113.40\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH</text><rect x=\"159.40\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"170.10\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"133.95\" y=\"-5.25\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"141.75\" y=\"3.20\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 36,
           "element": "C",
           "pos": [
-            -85.0,
-            14.2
+            -85.05,
+            14.18
           ],
           "charge": 0
         },
@@ -70,63 +104,70 @@
           "element": "C",
           "pos": [
             -56.7,
-            14.2
+            14.18
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 51,
           "element": "C",
           "pos": [
-            -28.3,
-            14.2
+            -28.35,
+            14.18
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 53,
           "element": "C",
           "pos": [
             0.0,
-            14.2
+            14.18
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 55,
           "element": "N",
           "pos": [
-            28.4,
-            14.2
+            28.35,
+            14.18
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH"
         },
         {
           "id": 57,
           "element": "C",
           "pos": [
             56.7,
-            14.2
+            14.18
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 59,
           "element": "N",
           "pos": [
-            85.1,
-            14.2
+            85.05,
+            14.18
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 62,
           "element": "N",
           "pos": [
             56.7,
-            -14.2
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH"
         }
       ],
       "bonds": [
@@ -173,34 +214,66 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-(CH2)3NHC(=NH)NH2",
-    "keywords": [
-      "arginine side chain",
-      "arg",
-      "胍基",
-      "guanidino",
-      "精氨酸侧链 (胍丙基)",
-      "Arginine Side Chain",
-      "Arg",
-      "-(CH2)3NHC(=NH)NH2"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "天冬酰胺侧链 (氨甲酰甲基) (Asparagine Side Chain, Asn)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Cysteine Side Chain (Cys)",
+    "category": "Amino Acid Side Chains",
     "atomCount": 5,
     "bondCount": 4,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"49.0\" x2=\"31.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"49.0\" x2=\"49.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"49.0\" y1=\"49.0\" x2=\"67.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"50.6\" y1=\"49.0\" x2=\"50.6\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"47.4\" y1=\"49.0\" x2=\"47.4\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"67.0\" cy=\"49.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"52.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"49.0\" cy=\"31.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"49.0\" y=\"34.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.3 -4.3 93.6 36.9\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"28.34\" x2=\"28.35\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"56.71\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.71\" y1=\"28.34\" x2=\"85.05\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.21\" y1=\"28.34\" x2=\"58.21\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.21\" y1=\"28.34\" x2=\"55.21\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.65\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"74.35\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.54\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"51.71\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.71\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 73,
           "element": "C",
           "pos": [
-            -42.5,
-            14.2
+            -42.53,
+            14.17
           ],
           "charge": 0
         },
@@ -208,37 +281,41 @@
           "id": 79,
           "element": "C",
           "pos": [
-            -14.2,
-            14.2
+            -14.18,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 88,
           "element": "C",
           "pos": [
-            14.2,
-            14.2
+            14.18,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 91,
           "element": "N",
           "pos": [
-            42.5,
-            14.2
+            42.52,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 94,
           "element": "O",
           "pos": [
-            14.2,
-            -14.2
+            14.18,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         }
       ],
       "bonds": [
@@ -267,34 +344,66 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-CH2CONH2",
-    "keywords": [
-      "asparagine side chain",
-      "asn",
-      "酰胺",
-      "amide",
-      "天冬酰胺侧链 (氨甲酰甲基)",
-      "Asparagine Side Chain",
-      "Asn",
-      "-CH2CONH2"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "天冬氨酸侧链 (羧甲基) (Aspartic Acid Side Chain, Asp)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Glutamine Side Chain (Gln)",
+    "category": "Amino Acid Side Chains",
     "atomCount": 5,
     "bondCount": 4,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"49.0\" x2=\"31.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"49.0\" x2=\"49.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"49.0\" y1=\"49.0\" x2=\"67.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"50.6\" y1=\"49.0\" x2=\"50.6\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"47.4\" y1=\"49.0\" x2=\"47.4\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"67.0\" cy=\"49.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"52.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"49.0\" cy=\"31.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"49.0\" y=\"34.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.3 -4.3 93.6 36.9\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.34\" x2=\"28.35\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"56.70\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.34\" x2=\"85.05\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.34\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.34\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.65\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.54\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 101,
           "element": "C",
           "pos": [
-            -42.5,
-            14.2
+            -42.52,
+            14.17
           ],
           "charge": 0
         },
@@ -302,37 +411,41 @@
           "id": 107,
           "element": "C",
           "pos": [
-            -14.2,
-            14.2
+            -14.17,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 116,
           "element": "C",
           "pos": [
-            14.2,
-            14.2
+            14.18,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 118,
           "element": "O",
           "pos": [
-            42.5,
-            14.2
+            42.53,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 120,
           "element": "O",
           "pos": [
-            14.2,
-            -14.2
+            14.18,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         }
       ],
       "bonds": [
@@ -361,33 +474,65 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-CH2COOH",
-    "keywords": [
-      "aspartic acid side chain",
-      "asp",
-      "羧基",
-      "carboxyl",
-      "天冬氨酸侧链 (羧甲基)",
-      "Aspartic Acid Side Chain",
-      "Asp",
-      "-CH2COOH"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "半胱氨酸侧链 (巯甲基) (Cysteine Side Chain, Cys)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Histidine Side Chain (His)",
+    "category": "Amino Acid Side Chains",
     "atomCount": 3,
     "bondCount": 2,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"40.0\" x2=\"40.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"40.0\" x2=\"67.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"67.0\" cy=\"40.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"43.8\" fill=\"#eab308\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">S</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.8 -2.8 62.4 6.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"0.00\" x2=\"28.34\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.34\" y1=\"0.00\" x2=\"56.69\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.64\" y=\"-5.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.34\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"48.89\" y=\"-5.25\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.69\" y=\"3.20\" fill=\"#eab308\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">SH</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 129,
           "element": "C",
           "pos": [
-            -28.3,
+            -28.34,
             0.0
           ],
           "charge": 0
@@ -399,16 +544,18 @@
             0.0,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 144,
           "element": "S",
           "pos": [
-            28.3,
+            28.34,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "SH"
         }
       ],
       "bonds": [
@@ -425,27 +572,58 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-CH2SH",
-    "keywords": [
-      "cysteine side chain",
-      "cys",
-      "巯基",
-      "thiol",
-      "sulfhydryl",
-      "半胱氨酸侧链 (巯甲基)",
-      "Cysteine Side Chain",
-      "Cys",
-      "-CH2SH"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "谷氨酸侧链 (羧乙基) (Glutamic Acid Side Chain, Glu)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Leucine Side Chain (Leu)",
+    "category": "Amino Acid Side Chains",
     "atomCount": 6,
     "bondCount": 5,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"46.8\" x2=\"26.5\" y2=\"46.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"26.5\" y1=\"46.8\" x2=\"40.0\" y2=\"46.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"46.8\" x2=\"53.5\" y2=\"46.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"53.5\" y1=\"46.8\" x2=\"67.0\" y2=\"46.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"55.1\" y1=\"46.8\" x2=\"55.1\" y2=\"33.2\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"51.9\" y1=\"46.8\" x2=\"51.9\" y2=\"33.2\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"67.0\" cy=\"46.8\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"50.6\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"53.5\" cy=\"33.2\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"53.5\" y=\"37.0\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.7 -5.7 124.7 39.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.34\" x2=\"28.35\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"56.70\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.34\" x2=\"85.05\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"85.05\" y1=\"28.34\" x2=\"113.40\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"86.55\" y1=\"28.34\" x2=\"86.55\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"83.55\" y1=\"28.34\" x2=\"83.55\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.65\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"46.00\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"105.60\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"113.40\" y=\"31.54\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"80.05\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
     "molecule": {
       "atoms": [
         {
@@ -453,7 +631,7 @@
           "element": "C",
           "pos": [
             -56.7,
-            14.2
+            14.17
           ],
           "charge": 0
         },
@@ -461,46 +639,51 @@
           "id": 159,
           "element": "C",
           "pos": [
-            -28.4,
-            14.2
+            -28.35,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 168,
           "element": "C",
           "pos": [
             0.0,
-            14.2
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 171,
           "element": "C",
           "pos": [
-            28.3,
-            14.2
+            28.35,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 174,
           "element": "O",
           "pos": [
             56.7,
-            14.2
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 176,
           "element": "O",
           "pos": [
-            28.3,
-            -14.2
+            28.35,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         }
       ],
       "bonds": [
@@ -535,25 +718,58 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-(CH2)2COOH",
-    "keywords": [
-      "glutamic acid side chain",
-      "glu",
-      "羧乙基",
-      "谷氨酸侧链 (羧乙基)",
-      "Glutamic Acid Side Chain",
-      "Glu",
-      "-(CH2)2COOH"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "谷氨酰胺侧链 (氨甲酰乙基) (Glutamine Side Chain, Gln)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Methionine Side Chain (Met)",
+    "category": "Amino Acid Side Chains",
     "atomCount": 6,
     "bondCount": 5,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"46.8\" x2=\"26.5\" y2=\"46.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"26.5\" y1=\"46.8\" x2=\"40.0\" y2=\"46.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"46.8\" x2=\"53.5\" y2=\"46.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"53.5\" y1=\"46.8\" x2=\"67.0\" y2=\"46.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"55.1\" y1=\"46.8\" x2=\"55.1\" y2=\"33.2\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"51.9\" y1=\"46.8\" x2=\"51.9\" y2=\"33.2\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"67.0\" cy=\"46.8\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"50.6\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"53.5\" cy=\"33.2\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"53.5\" y=\"37.0\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.7 -5.7 124.7 39.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.34\" x2=\"28.35\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"56.70\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.34\" x2=\"85.05\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"85.05\" y1=\"28.34\" x2=\"113.40\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"86.55\" y1=\"28.34\" x2=\"86.55\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"83.55\" y1=\"28.34\" x2=\"83.55\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.65\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"46.00\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"102.70\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"113.40\" y=\"31.54\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"80.05\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
     "molecule": {
       "atoms": [
         {
@@ -561,7 +777,7 @@
           "element": "C",
           "pos": [
             -56.7,
-            14.2
+            14.17
           ],
           "charge": 0
         },
@@ -569,46 +785,51 @@
           "id": 190,
           "element": "C",
           "pos": [
-            -28.4,
-            14.2
+            -28.35,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 199,
           "element": "C",
           "pos": [
             0.0,
-            14.2
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 201,
           "element": "C",
           "pos": [
-            28.3,
-            14.2
+            28.35,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 203,
           "element": "N",
           "pos": [
             56.7,
-            14.2
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 206,
           "element": "O",
           "pos": [
-            28.3,
-            -14.2
+            28.35,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         }
       ],
       "bonds": [
@@ -643,44 +864,78 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-(CH2)2CONH2",
-    "keywords": [
-      "glutamine side chain",
-      "gln",
-      "酰胺乙基",
-      "谷氨酰胺侧链 (氨甲酰乙基)",
-      "Glutamine Side Chain",
-      "Gln",
-      "-(CH2)2CONH2"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "甘氨酸侧链 (氢原子) (Glycine Side Chain, Gly)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Proline Side Chain (Pro)",
+    "category": "Amino Acid Side Chains",
     "atomCount": 2,
     "bondCount": 1,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"40.0\" x2=\"67.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"67.0\" cy=\"40.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"43.8\" fill=\"#64748b\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">H</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-1.4 -1.4 31.2 3.8\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"0.00\" x2=\"28.35\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"23.35\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">H</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 215,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             0.0
           ],
           "charge": 0
         },
         {
           "id": 221,
-          "element": "H",
+          "element": "C",
           "pos": [
-            14.2,
+            14.18,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "H"
         }
       ],
       "bonds": [
@@ -691,34 +946,66 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-H",
-    "keywords": [
-      "glycine side chain",
-      "gly",
-      "氢原子",
-      "hydrogen",
-      "甘氨酸侧链 (氢原子)",
-      "Glycine Side Chain",
-      "Gly",
-      "-H"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "组氨酸侧链 (咪唑甲基) (Histidine Side Chain, His)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Threonine Side Chain (Thr)",
+    "category": "Amino Acid Side Chains",
     "atomCount": 7,
     "bondCount": 7,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"40.0\" x2=\"28.3\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"28.3\" y1=\"40.0\" x2=\"43.5\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"43.5\" y1=\"40.0\" x2=\"52.5\" y2=\"52.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"53.0\" y1=\"53.8\" x2=\"67.5\" y2=\"49.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"52.0\" y1=\"50.8\" x2=\"66.5\" y2=\"46.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"67.0\" y1=\"47.6\" x2=\"67.0\" y2=\"32.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"67.0\" y1=\"32.4\" x2=\"52.5\" y2=\"27.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"44.8\" y1=\"40.9\" x2=\"53.8\" y2=\"28.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.2\" y1=\"39.1\" x2=\"51.2\" y2=\"26.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"52.5\" cy=\"52.3\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"52.5\" y=\"56.1\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"67.0\" cy=\"32.4\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"36.2\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.0 -5.0 110.4 55.8\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"22.84\" x2=\"28.35\" y2=\"22.84\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"22.84\" x2=\"56.69\" y2=\"22.84\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.69\" y1=\"22.84\" x2=\"73.44\" y2=\"45.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"73.91\" y1=\"47.18\" x2=\"100.85\" y2=\"38.37\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"72.98\" y1=\"44.33\" x2=\"99.92\" y2=\"35.52\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"100.38\" y1=\"36.95\" x2=\"100.38\" y2=\"8.64\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"100.38\" y1=\"8.64\" x2=\"73.44\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"57.90\" y1=\"23.73\" x2=\"74.65\" y2=\"0.88\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.49\" y1=\"21.96\" x2=\"72.24\" y2=\"-0.89\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.65\" y=\"17.59\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"26.04\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"68.44\" y=\"40.50\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"73.44\" y=\"48.95\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><rect x=\"92.58\" y=\"3.39\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"100.38\" y=\"11.84\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 234,
           "element": "C",
           "pos": [
-            -50.2,
-            -0.0
+            -50.19,
+            -0.03
           ],
           "charge": 0
         },
@@ -726,17 +1013,18 @@
           "id": 240,
           "element": "C",
           "pos": [
-            -21.8,
-            -0.0
+            -21.84,
+            -0.03
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 249,
           "element": "C",
           "pos": [
             6.5,
-            -0.0
+            -0.03
           ],
           "charge": 0
         },
@@ -744,17 +1032,18 @@
           "id": 252,
           "element": "N",
           "pos": [
-            23.2,
-            22.9
+            23.25,
+            22.88
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "N"
         },
         {
           "id": 253,
           "element": "C",
           "pos": [
-            50.2,
-            14.1
+            50.19,
+            14.07
           ],
           "charge": 0
         },
@@ -762,17 +1051,18 @@
           "id": 254,
           "element": "N",
           "pos": [
-            50.2,
-            -14.2
+            50.19,
+            -14.23
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH"
         },
         {
           "id": 255,
           "element": "C",
           "pos": [
-            23.2,
-            -22.9
+            23.25,
+            -22.88
           ],
           "charge": 0
         }
@@ -821,34 +1111,66 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-CH2-imidazole",
-    "keywords": [
-      "histidine side chain",
-      "his",
-      "咪唑",
-      "imidazole",
-      "组氨酸侧链 (咪唑甲基)",
-      "Histidine Side Chain",
-      "His",
-      "-CH2-imidazole"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "异亮氨酸侧链 (仲丁基) (Isoleucine Side Chain, Ile)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Tyrosine Side Chain (Tyr)",
+    "category": "Amino Acid Side Chains",
     "atomCount": 6,
     "bondCount": 5,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"42.6\" x2=\"33.0\" y2=\"42.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.0\" y1=\"42.6\" x2=\"47.0\" y2=\"28.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.0\" y1=\"42.6\" x2=\"47.0\" y2=\"56.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"47.0\" y1=\"56.7\" x2=\"67.0\" y2=\"56.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.0\" y1=\"42.6\" x2=\"38.1\" y2=\"23.3\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"35.1\" y1=\"43.2\" x2=\"40.2\" y2=\"23.9\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"30.9\" y1=\"42.0\" x2=\"36.0\" y2=\"22.7\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"38.1\" cy=\"23.3\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"38.1\" y=\"27.1\" fill=\"#64748b\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">H</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-3.8 -3.8 84.4 55.1\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"27.38\" x2=\"28.36\" y2=\"27.38\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.36\" y1=\"27.38\" x2=\"48.40\" y2=\"7.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.36\" y1=\"27.38\" x2=\"48.40\" y2=\"47.44\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.40\" y1=\"47.44\" x2=\"76.76\" y2=\"47.44\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.36\" y1=\"27.38\" x2=\"35.69\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"30.29\" y1=\"27.89\" x2=\"37.62\" y2=\"0.51\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"26.43\" y1=\"26.86\" x2=\"33.76\" y2=\"-0.52\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"37.70\" y=\"2.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"48.40\" y=\"10.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text><rect x=\"37.70\" y=\"42.19\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"48.40\" y=\"50.64\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"66.06\" y=\"42.19\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"76.76\" y=\"50.64\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text><rect x=\"30.69\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"35.69\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">H</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 266,
           "element": "C",
           "pos": [
-            -38.4,
-            3.7
+            -38.38,
+            3.66
           ],
           "charge": 0
         },
@@ -856,8 +1178,8 @@
           "id": 272,
           "element": "C",
           "pos": [
-            -10.0,
-            3.7
+            -10.02,
+            3.66
           ],
           "charge": 0
         },
@@ -865,37 +1187,41 @@
           "id": 281,
           "element": "C",
           "pos": [
-            10.0,
-            -16.4
+            10.02,
+            -16.38
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         },
         {
           "id": 283,
           "element": "C",
           "pos": [
-            10.0,
-            23.7
+            10.02,
+            23.72
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 750,
           "element": "C",
           "pos": [
-            38.4,
-            23.7
+            38.38,
+            23.72
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         },
         {
           "id": 752,
-          "element": "H",
+          "element": "C",
           "pos": [
-            -2.7,
-            -23.7
+            -2.69,
+            -23.72
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "H"
         }
       ],
       "bonds": [
@@ -930,34 +1256,66 @@
           "bond_type": "Triple"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-CH(CH3)CH2CH3",
-    "keywords": [
-      "isoleucine side chain",
-      "ile",
-      "仲丁基",
-      "sec-butyl",
-      "异亮氨酸侧链 (仲丁基)",
-      "Isoleucine Side Chain",
-      "Ile",
-      "-CH(CH3)CH2CH3"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "亮氨酸侧链 (异丁基) (Leucine Side Chain, Leu)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Leu",
+    "category": "Amino Acid Side Chains",
     "atomCount": 5,
     "bondCount": 4,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"49.0\" x2=\"31.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"49.0\" x2=\"49.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"49.0\" y1=\"49.0\" x2=\"49.0\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"49.0\" y1=\"49.0\" x2=\"67.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.3 -4.3 93.6 36.8\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.34\" x2=\"28.36\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.36\" y1=\"28.34\" x2=\"56.70\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.34\" x2=\"56.70\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.34\" x2=\"85.06\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.66\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.36\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"48.90\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"46.00\" y=\"-5.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text><rect x=\"74.36\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.06\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 296,
           "element": "C",
           "pos": [
-            -42.5,
-            14.2
+            -42.53,
+            14.17
           ],
           "charge": 0
         },
@@ -965,37 +1323,41 @@
           "id": 302,
           "element": "C",
           "pos": [
-            -14.2,
-            14.2
+            -14.17,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 311,
           "element": "C",
           "pos": [
-            14.2,
-            14.2
+            14.17,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 314,
           "element": "C",
           "pos": [
-            14.2,
-            -14.2
+            14.17,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         },
         {
           "id": 318,
           "element": "C",
           "pos": [
-            42.5,
-            14.2
+            42.53,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         }
       ],
       "bonds": [
@@ -1024,33 +1386,65 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-CH2CH(CH3)2",
-    "keywords": [
-      "leucine side chain",
-      "leu",
-      "异丁基",
-      "isobutyl",
-      "亮氨酸侧链 (异丁基)",
-      "Leucine Side Chain",
-      "Leu",
-      "-CH2CH(CH3)2"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "赖氨酸侧链 (氨丁基) (Lysine Side Chain, Lys)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Lys",
+    "category": "Amino Acid Side Chains",
     "atomCount": 6,
     "bondCount": 5,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"40.0\" x2=\"23.8\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"23.8\" y1=\"40.0\" x2=\"34.6\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"40.0\" x2=\"45.4\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"45.4\" y1=\"40.0\" x2=\"56.2\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"56.2\" y1=\"40.0\" x2=\"67.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"67.0\" cy=\"40.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"43.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-7.1 -7.1 155.9 15.2\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"0.00\" x2=\"28.35\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"0.00\" x2=\"56.70\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"0.00\" x2=\"85.06\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"85.06\" y1=\"0.00\" x2=\"113.40\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"113.40\" y1=\"0.00\" x2=\"141.75\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.65\" y=\"-5.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"46.00\" y=\"-5.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"74.36\" y=\"-5.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.06\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"102.70\" y=\"-5.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"113.40\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"131.06\" y=\"-5.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"141.75\" y=\"3.20\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 324,
           "element": "C",
           "pos": [
-            -70.9,
+            -70.88,
             0.0
           ],
           "charge": 0
@@ -1059,46 +1453,51 @@
           "id": 330,
           "element": "C",
           "pos": [
-            -42.5,
+            -42.52,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 339,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.18,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 341,
           "element": "C",
           "pos": [
-            14.2,
+            14.18,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 343,
           "element": "C",
           "pos": [
-            42.5,
+            42.52,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 345,
           "element": "N",
           "pos": [
-            70.9,
+            70.88,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         }
       ],
       "bonds": [
@@ -1133,26 +1532,58 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-(CH2)4NH2",
-    "keywords": [
-      "lysine side chain",
-      "lys",
-      "氨丁基",
-      "amino",
-      "赖氨酸侧链 (氨丁基)",
-      "Lysine Side Chain",
-      "Lys",
-      "-(CH2)4NH2"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "甲硫氨酸侧链 (甲硫乙基) (Methionine Side Chain, Met)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Met",
+    "category": "Amino Acid Side Chains",
     "atomCount": 5,
     "bondCount": 4,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"40.0\" x2=\"26.5\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"26.5\" y1=\"40.0\" x2=\"40.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"40.0\" x2=\"53.5\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"53.5\" y1=\"40.0\" x2=\"67.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"53.5\" cy=\"40.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"53.5\" y=\"43.8\" fill=\"#eab308\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">S</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.7 -5.7 124.7 12.3\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"0.00\" x2=\"28.35\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"0.00\" x2=\"56.70\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"0.00\" x2=\"85.05\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"85.05\" y1=\"0.00\" x2=\"113.40\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.65\" y=\"-5.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"46.00\" y=\"-5.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"80.05\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"3.20\" fill=\"#eab308\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">S</text><rect x=\"102.70\" y=\"-5.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"113.40\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text></svg>",
     "molecule": {
       "atoms": [
         {
@@ -1168,10 +1599,11 @@
           "id": 361,
           "element": "C",
           "pos": [
-            -28.3,
+            -28.35,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 370,
@@ -1180,16 +1612,18 @@
             0.0,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 372,
           "element": "S",
           "pos": [
-            28.4,
+            28.35,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "S"
         },
         {
           "id": 374,
@@ -1198,7 +1632,8 @@
             56.7,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         }
       ],
       "bonds": [
@@ -1227,34 +1662,66 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-(CH2)2SCH3",
-    "keywords": [
-      "methionine side chain",
-      "met",
-      "甲硫乙基",
-      "thioether",
-      "甲硫氨酸侧链 (甲硫乙基)",
-      "Methionine Side Chain",
-      "Met",
-      "-(CH2)2SCH3"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "苯丙氨酸侧链 (苄基) (Phenylalanine Side Chain, Phe)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Phe",
+    "category": "Amino Acid Side Chains",
     "atomCount": 8,
     "bondCount": 8,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"40.0\" x2=\"26.5\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"26.5\" y1=\"40.0\" x2=\"40.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"38.6\" y1=\"40.8\" x2=\"45.4\" y2=\"52.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.4\" y1=\"39.2\" x2=\"48.2\" y2=\"50.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"46.8\" y1=\"51.6\" x2=\"60.2\" y2=\"51.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"61.6\" y1=\"52.4\" x2=\"68.4\" y2=\"40.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.8\" y1=\"50.8\" x2=\"65.6\" y2=\"39.2\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"67.0\" y1=\"40.0\" x2=\"60.2\" y2=\"28.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"60.2\" y1=\"26.8\" x2=\"46.8\" y2=\"26.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"60.2\" y1=\"30.0\" x2=\"46.8\" y2=\"30.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"40.0\" x2=\"46.8\" y2=\"28.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.7 -5.7 124.9 60.4\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"24.50\" x2=\"28.35\" y2=\"24.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"24.50\" x2=\"56.70\" y2=\"24.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.40\" y1=\"25.25\" x2=\"69.65\" y2=\"49.81\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"57.99\" y1=\"23.74\" x2=\"72.24\" y2=\"48.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"70.95\" y1=\"49.06\" x2=\"99.35\" y2=\"49.06\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"100.64\" y1=\"49.81\" x2=\"114.84\" y2=\"25.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.05\" y1=\"48.30\" x2=\"112.25\" y2=\"23.74\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"113.55\" y1=\"24.50\" x2=\"99.35\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"99.35\" y1=\"-1.50\" x2=\"70.95\" y2=\"-1.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"99.35\" y1=\"1.50\" x2=\"70.95\" y2=\"1.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"24.50\" x2=\"70.95\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.65\" y=\"19.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"27.70\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 383,
           "element": "C",
           "pos": [
-            -56.8,
-            -0.0
+            -56.78,
+            -0.03
           ],
           "charge": 0
         },
@@ -1262,17 +1729,18 @@
           "id": 389,
           "element": "C",
           "pos": [
-            -28.4,
-            -0.0
+            -28.43,
+            -0.03
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 398,
           "element": "C",
           "pos": [
-            -0.1,
-            -0.0
+            -0.08,
+            -0.03
           ],
           "charge": 0
         },
@@ -1280,8 +1748,8 @@
           "id": 401,
           "element": "C",
           "pos": [
-            14.2,
-            24.5
+            14.17,
+            24.53
           ],
           "charge": 0
         },
@@ -1289,8 +1757,8 @@
           "id": 402,
           "element": "C",
           "pos": [
-            42.6,
-            24.5
+            42.57,
+            24.53
           ],
           "charge": 0
         },
@@ -1298,8 +1766,8 @@
           "id": 403,
           "element": "C",
           "pos": [
-            56.8,
-            -0.0
+            56.77,
+            -0.03
           ],
           "charge": 0
         },
@@ -1307,8 +1775,8 @@
           "id": 404,
           "element": "C",
           "pos": [
-            42.6,
-            -24.5
+            42.57,
+            -24.53
           ],
           "charge": 0
         },
@@ -1316,8 +1784,8 @@
           "id": 405,
           "element": "C",
           "pos": [
-            14.2,
-            -24.5
+            14.17,
+            -24.53
           ],
           "charge": 0
         }
@@ -1372,35 +1840,66 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-CH2Ph",
-    "keywords": [
-      "phenylalanine side chain",
-      "phe",
-      "苄基",
-      "benzyl",
-      "phenyl",
-      "苯丙氨酸侧链 (苄基)",
-      "Phenylalanine Side Chain",
-      "Phe",
-      "-CH2Ph"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "脯氨酸侧链 (吡咯烷环) (Proline Side Chain, Pro)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Pro",
+    "category": "Amino Acid Side Chains",
     "atomCount": 5,
     "bondCount": 4,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"65.7\" y1=\"56.7\" x2=\"65.7\" y2=\"23.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"65.7\" y1=\"23.3\" x2=\"34.0\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"14.3\" y1=\"40.0\" x2=\"34.0\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"65.7\" y1=\"56.7\" x2=\"34.0\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.3 -2.3 48.3 50.5\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"43.75\" y1=\"37.15\" x2=\"43.75\" y2=\"8.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.75\" y1=\"8.80\" x2=\"16.75\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"22.95\" x2=\"16.75\" y2=\"45.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.75\" y1=\"37.15\" x2=\"16.75\" y2=\"45.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 639,
           "element": "C",
           "pos": [
-            21.9,
-            14.2
+            21.88,
+            14.17
           ],
           "charge": 0
         },
@@ -1408,8 +1907,8 @@
           "id": 640,
           "element": "C",
           "pos": [
-            21.9,
-            -14.2
+            21.88,
+            -14.18
           ],
           "charge": 0
         },
@@ -1417,8 +1916,8 @@
           "id": 641,
           "element": "C",
           "pos": [
-            -5.1,
-            -23.0
+            -5.12,
+            -22.98
           ],
           "charge": 0
         },
@@ -1426,8 +1925,8 @@
           "id": 642,
           "element": "C",
           "pos": [
-            -21.9,
-            -0.0
+            -21.88,
+            -0.03
           ],
           "charge": 0
         },
@@ -1435,8 +1934,8 @@
           "id": 643,
           "element": "C",
           "pos": [
-            -5.1,
-            23.0
+            -5.12,
+            22.97
           ],
           "charge": 0
         }
@@ -1467,33 +1966,65 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-C3H6- ring",
-    "keywords": [
-      "proline side chain",
-      "pro",
-      "吡咯烷",
-      "pyrrolidine",
-      "脯氨酸侧链 (吡咯烷环)",
-      "Proline Side Chain",
-      "Pro",
-      "-C3H6- ring"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "丝氨酸侧链 (羟甲基) (Serine Side Chain, Ser)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Ser",
+    "category": "Amino Acid Side Chains",
     "atomCount": 3,
     "bondCount": 2,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"40.0\" x2=\"40.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"40.0\" x2=\"67.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"67.0\" cy=\"40.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"43.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.8 -2.8 62.4 6.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"0.00\" x2=\"28.35\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"0.00\" x2=\"56.70\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.65\" y=\"-5.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"48.90\" y=\"-5.25\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 439,
           "element": "C",
           "pos": [
-            -28.3,
+            -28.35,
             0.0
           ],
           "charge": 0
@@ -1505,16 +2036,18 @@
             0.0,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 454,
           "element": "O",
           "pos": [
-            28.4,
+            28.35,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         }
       ],
       "bonds": [
@@ -1531,26 +2064,58 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-CH2OH",
-    "keywords": [
-      "serine side chain",
-      "ser",
-      "羟甲基",
-      "hydroxymethyl",
-      "丝氨酸侧链 (羟甲基)",
-      "Serine Side Chain",
-      "Ser",
-      "-CH2OH"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "苏氨酸侧链 (羟乙基) (Threonine Side Chain, Thr)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Thr",
+    "category": "Amino Acid Side Chains",
     "atomCount": 5,
     "bondCount": 4,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"14.9\" y1=\"41.5\" x2=\"44.3\" y2=\"41.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"44.3\" y1=\"41.5\" x2=\"65.1\" y2=\"20.7\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.9\" y1=\"43.1\" x2=\"66.7\" y2=\"22.3\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.7\" y1=\"39.9\" x2=\"63.5\" y2=\"19.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"44.3\" y1=\"41.5\" x2=\"59.0\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"44.3\" y1=\"41.5\" x2=\"51.9\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"65.1\" cy=\"20.7\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"65.1\" y=\"24.5\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"51.9\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"51.9\" y=\"16.8\" fill=\"#64748b\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">H</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.6 -2.6 53.6 57.1\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"27.39\" x2=\"28.35\" y2=\"27.39\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"27.39\" x2=\"48.40\" y2=\"7.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"29.76\" y1=\"28.80\" x2=\"49.81\" y2=\"8.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"26.94\" y1=\"25.98\" x2=\"46.99\" y2=\"5.93\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"27.39\" x2=\"42.53\" y2=\"51.94\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"27.39\" x2=\"35.69\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"40.60\" y=\"2.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"48.40\" y=\"10.54\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"31.83\" y=\"46.69\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"42.53\" y=\"55.14\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text><rect x=\"30.69\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"35.69\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">H</text></svg>",
     "molecule": {
       "atoms": [
         {
@@ -1558,7 +2123,7 @@
           "element": "C",
           "pos": [
             -24.2,
-            1.4
+            1.42
           ],
           "charge": 0
         },
@@ -1566,8 +2131,8 @@
           "id": 467,
           "element": "C",
           "pos": [
-            4.1,
-            1.4
+            4.15,
+            1.42
           ],
           "charge": 0
         },
@@ -1576,27 +2141,30 @@
           "element": "O",
           "pos": [
             24.2,
-            -18.6
+            -18.63
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 480,
           "element": "C",
           "pos": [
-            18.3,
-            26.0
+            18.33,
+            25.97
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         },
         {
           "id": 748,
-          "element": "H",
+          "element": "C",
           "pos": [
-            11.5,
-            -26.0
+            11.49,
+            -25.97
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "H"
         }
       ],
       "bonds": [
@@ -1625,34 +2193,66 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-CH(OH)CH3",
-    "keywords": [
-      "threonine side chain",
-      "thr",
-      "羟乙基",
-      "hydroxyethyl",
-      "苏氨酸侧链 (羟乙基)",
-      "Threonine Side Chain",
-      "Thr",
-      "-CH(OH)CH3"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "色氨酸侧链 (吲哚甲基) (Tryptophan Side Chain, Trp)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Trp",
+    "category": "Amino Acid Side Chains",
     "atomCount": 11,
     "bondCount": 12,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"50.3\" x2=\"25.6\" y2=\"50.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"25.6\" y1=\"50.3\" x2=\"38.2\" y2=\"50.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"36.9\" y1=\"51.2\" x2=\"44.4\" y2=\"61.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.5\" y1=\"49.4\" x2=\"47.0\" y2=\"59.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.7\" y1=\"60.5\" x2=\"57.7\" y2=\"56.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"57.7\" y1=\"56.6\" x2=\"57.7\" y2=\"44.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"58.2\" y1=\"42.5\" x2=\"46.2\" y2=\"38.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"57.2\" y1=\"45.5\" x2=\"45.2\" y2=\"41.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"38.2\" y1=\"50.3\" x2=\"45.7\" y2=\"40.1\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"57.7\" y1=\"44.0\" x2=\"67.0\" y2=\"35.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"68.6\" y1=\"35.3\" x2=\"65.9\" y2=\"23.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"65.4\" y1=\"35.9\" x2=\"62.7\" y2=\"23.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"64.3\" y1=\"23.3\" x2=\"52.4\" y2=\"19.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"51.3\" y1=\"18.3\" x2=\"42.0\" y2=\"26.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"53.5\" y1=\"20.7\" x2=\"44.2\" y2=\"29.2\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.7\" y1=\"40.1\" x2=\"43.1\" y2=\"28.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"57.7\" cy=\"56.6\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"57.7\" y=\"60.4\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-6.1 -6.1 133.5 104.3\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"69.25\" x2=\"28.35\" y2=\"69.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"69.25\" x2=\"56.70\" y2=\"69.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.49\" y1=\"70.13\" x2=\"72.24\" y2=\"93.03\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"57.92\" y1=\"68.36\" x2=\"74.67\" y2=\"91.26\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"73.45\" y1=\"92.15\" x2=\"100.40\" y2=\"83.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"100.40\" y1=\"83.35\" x2=\"100.40\" y2=\"55.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"100.86\" y1=\"53.62\" x2=\"73.91\" y2=\"44.97\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"99.95\" y1=\"56.47\" x2=\"73.00\" y2=\"47.82\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"69.25\" x2=\"73.45\" y2=\"46.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"100.40\" y1=\"55.05\" x2=\"121.35\" y2=\"36.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"122.82\" y1=\"35.78\" x2=\"116.87\" y2=\"8.23\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"119.89\" y1=\"36.41\" x2=\"113.94\" y2=\"8.86\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"115.40\" y1=\"8.55\" x2=\"88.55\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"87.54\" y1=\"-1.11\" x2=\"66.69\" y2=\"17.94\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"89.57\" y1=\"1.10\" x2=\"68.72\" y2=\"20.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"73.45\" y1=\"46.40\" x2=\"67.70\" y2=\"19.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.65\" y=\"64.00\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"72.45\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"92.60\" y=\"78.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"100.40\" y=\"86.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 486,
           "element": "C",
           "pos": [
-            -60.7,
-            23.2
+            -60.67,
+            23.17
           ],
           "charge": 0
         },
@@ -1660,17 +2260,18 @@
           "id": 492,
           "element": "C",
           "pos": [
-            -32.3,
-            23.2
+            -32.32,
+            23.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 501,
           "element": "C",
           "pos": [
-            -4.0,
-            23.2
+            -3.97,
+            23.17
           ],
           "charge": 0
         },
@@ -1678,8 +2279,8 @@
           "id": 504,
           "element": "C",
           "pos": [
-            12.8,
-            46.1
+            12.78,
+            46.07
           ],
           "charge": 0
         },
@@ -1687,17 +2288,18 @@
           "id": 505,
           "element": "N",
           "pos": [
-            39.7,
-            37.3
+            39.73,
+            37.27
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH"
         },
         {
           "id": 506,
           "element": "C",
           "pos": [
-            39.7,
-            9.0
+            39.73,
+            8.97
           ],
           "charge": 0
         },
@@ -1705,8 +2307,8 @@
           "id": 507,
           "element": "C",
           "pos": [
-            12.8,
-            0.3
+            12.78,
+            0.32
           ],
           "charge": 0
         },
@@ -1714,8 +2316,8 @@
           "id": 514,
           "element": "C",
           "pos": [
-            60.7,
-            -10.0
+            60.68,
+            -9.98
           ],
           "charge": 0
         },
@@ -1723,8 +2325,8 @@
           "id": 515,
           "element": "C",
           "pos": [
-            54.7,
-            -37.5
+            54.73,
+            -37.53
           ],
           "charge": 0
         },
@@ -1732,8 +2334,8 @@
           "id": 516,
           "element": "C",
           "pos": [
-            27.9,
-            -46.1
+            27.88,
+            -46.08
           ],
           "charge": 0
         },
@@ -1741,8 +2343,8 @@
           "id": 517,
           "element": "C",
           "pos": [
-            7.0,
-            -27.0
+            7.03,
+            -27.03
           ],
           "charge": 0
         }
@@ -1821,34 +2423,66 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-CH2-indole",
-    "keywords": [
-      "tryptophan side chain",
-      "trp",
-      "吲哚",
-      "indole",
-      "色氨酸侧链 (吲哚甲基)",
-      "Tryptophan Side Chain",
-      "Trp",
-      "-CH2-indole"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "酪氨酸侧链 (对羟基苄基) (Tyrosine Side Chain, Tyr)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Tyr",
+    "category": "Amino Acid Side Chains",
     "atomCount": 9,
     "bondCount": 9,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"40.0\" x2=\"23.8\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"23.8\" y1=\"40.0\" x2=\"34.6\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"40.8\" x2=\"38.6\" y2=\"50.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"36.0\" y1=\"39.2\" x2=\"41.4\" y2=\"48.5\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"49.3\" x2=\"50.8\" y2=\"49.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"52.2\" y1=\"50.1\" x2=\"57.6\" y2=\"40.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.4\" y1=\"48.5\" x2=\"54.8\" y2=\"39.2\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.2\" y1=\"40.0\" x2=\"50.8\" y2=\"30.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"50.8\" y1=\"29.1\" x2=\"40.0\" y2=\"29.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"50.8\" y1=\"32.3\" x2=\"40.0\" y2=\"32.3\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"40.0\" x2=\"40.0\" y2=\"30.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"56.2\" y1=\"40.0\" x2=\"67.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"67.0\" cy=\"40.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"43.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-7.1 -7.1 156.1 63.2\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"24.49\" x2=\"28.35\" y2=\"24.49\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"24.49\" x2=\"56.70\" y2=\"24.49\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.40\" y1=\"25.25\" x2=\"69.65\" y2=\"49.81\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.00\" y1=\"23.74\" x2=\"72.25\" y2=\"48.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"70.95\" y1=\"49.05\" x2=\"99.35\" y2=\"49.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"100.65\" y1=\"49.81\" x2=\"114.85\" y2=\"25.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.05\" y1=\"48.30\" x2=\"112.25\" y2=\"23.74\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"113.55\" y1=\"24.49\" x2=\"99.35\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"99.35\" y1=\"-1.50\" x2=\"70.95\" y2=\"-1.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"99.35\" y1=\"1.50\" x2=\"70.95\" y2=\"1.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"24.49\" x2=\"70.95\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"113.55\" y1=\"24.49\" x2=\"141.90\" y2=\"24.49\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"17.65\" y=\"19.24\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"27.69\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"134.10\" y=\"19.24\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"141.90\" y=\"27.69\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 526,
           "element": "C",
           "pos": [
-            -71.0,
-            -0.0
+            -70.95,
+            -0.03
           ],
           "charge": 0
         },
@@ -1857,16 +2491,17 @@
           "element": "C",
           "pos": [
             -42.6,
-            -0.0
+            -0.03
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 541,
           "element": "C",
           "pos": [
-            -14.2,
-            -0.0
+            -14.25,
+            -0.03
           ],
           "charge": 0
         },
@@ -1875,7 +2510,7 @@
           "element": "C",
           "pos": [
             0.0,
-            24.5
+            24.53
           ],
           "charge": 0
         },
@@ -1884,7 +2519,7 @@
           "element": "C",
           "pos": [
             28.4,
-            24.5
+            24.53
           ],
           "charge": 0
         },
@@ -1893,7 +2528,7 @@
           "element": "C",
           "pos": [
             42.6,
-            -0.0
+            -0.03
           ],
           "charge": 0
         },
@@ -1902,7 +2537,7 @@
           "element": "C",
           "pos": [
             28.4,
-            -24.5
+            -24.52
           ],
           "charge": 0
         },
@@ -1911,7 +2546,7 @@
           "element": "C",
           "pos": [
             0.0,
-            -24.5
+            -24.52
           ],
           "charge": 0
         },
@@ -1919,10 +2554,11 @@
           "id": 555,
           "element": "O",
           "pos": [
-            70.9,
-            -0.0
+            70.95,
+            -0.03
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         }
       ],
       "bonds": [
@@ -1981,34 +2617,66 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-CH2-C6H4-OH",
-    "keywords": [
-      "tyrosine side chain",
-      "tyr",
-      "对羟基苄基",
-      "phenol",
-      "酪氨酸侧链 (对羟基苄基)",
-      "Tyrosine Side Chain",
-      "Tyr",
-      "-CH2-C6H4-OH"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "缬氨酸侧链 (异丙基) (Valine Side Chain, Val)",
-    "category": "氨基酸侧链 (Side Chains)",
+    "name": "Val",
+    "category": "Amino Acid Side Chains",
     "atomCount": 4,
     "bondCount": 3,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"53.5\" x2=\"40.0\" y2=\"53.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"53.5\" x2=\"40.0\" y2=\"26.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"53.5\" x2=\"67.0\" y2=\"53.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.8 -2.8 62.4 34.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"28.34\" x2=\"28.35\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"28.35\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"56.70\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"20.55\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"-5.25\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"3.20\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text><rect x=\"46.00\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 561,
           "element": "C",
           "pos": [
-            -28.3,
-            14.2
+            -28.35,
+            14.17
           ],
           "charge": 0
         },
@@ -2017,27 +2685,30 @@
           "element": "C",
           "pos": [
             0.0,
-            14.2
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 576,
           "element": "C",
           "pos": [
             0.0,
-            -14.2
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         },
         {
           "id": 580,
           "element": "C",
           "pos": [
-            28.4,
-            14.2
+            28.35,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         }
       ],
       "bonds": [
@@ -2060,18 +2731,49 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "-CH(CH3)2",
-    "keywords": [
-      "valine side chain",
-      "val",
-      "异丙基",
-      "isopropyl",
-      "缬氨酸侧链 (异丙基)",
-      "Valine Side Chain",
-      "Val",
-      "-CH(CH3)2"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   }
 ]

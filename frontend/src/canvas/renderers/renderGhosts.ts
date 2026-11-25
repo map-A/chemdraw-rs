@@ -403,7 +403,19 @@ export function renderGhosts(
           const minY = Math.min(shape.start_pos[1], shape.end_pos[1]);
           ctx.translate(minX, minY);
           const p = new Path2D(shape.svg_path);
-          ctx.stroke(p);
+          if (shape.fill_color && shape.fill_color !== 'none') {
+            ctx.fillStyle = shape.fill_color;
+            ctx.fill(p);
+          }
+          if (shape.stroke_color && shape.stroke_color !== 'none') {
+            ctx.strokeStyle = shape.stroke_color;
+            ctx.lineWidth = shape.line_width || 1.0;
+            ctx.stroke(p);
+          } else if (!shape.fill_color || shape.fill_color === 'none') {
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = shape.line_width || 1.0;
+            ctx.stroke(p);
+          }
           ctx.restore();
           hasDrawn = true;
         }

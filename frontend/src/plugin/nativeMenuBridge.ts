@@ -80,7 +80,6 @@ export function useNativeMenuBridge() {
 
         if (action in TEMPLATE_CATEGORY_MAP) {
           const targetCat = TEMPLATE_CATEGORY_MAP[action];
-          toolboxStore.setToolbarVisible('templates_plugin', true);
           window.dispatchEvent(
             new CustomEvent('chemdraw-select-template-category', { detail: targetCat })
           );

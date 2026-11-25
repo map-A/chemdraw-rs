@@ -1,1 +1,2747 @@
-[{"name": "Stereocenters #1", "category": "Stereocenters", "atomCount": 3, "bondCount": 2, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"24.4\" y1=\"67.0\" x2=\"55.6\" y2=\"49.1\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"55.6\" y1=\"49.1\" x2=\"55.6\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 3, "element": "C", "pos": [-9.8, 17.0], "charge": 0}, {"id": 4, "element": "C", "pos": [9.8, 5.7], "charge": 0}, {"id": 5, "element": "C", "pos": [9.8, -17.0], "charge": 0}], "bonds": [{"id": 6, "source": 3, "target": 4, "bond_type": "Single"}, {"id": 7, "source": 4, "target": 5, "bond_type": "Single"}], "shapes": []}}, {"name": "Stereocenters #2", "category": "Stereocenters", "atomCount": 3, "bondCount": 2, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"24.4\" y1=\"67.0\" x2=\"55.6\" y2=\"49.1\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"55.6\" y1=\"49.1\" x2=\"55.6\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"57.8\" y1=\"49.1\" x2=\"57.8\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"53.4\" y1=\"49.1\" x2=\"53.4\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 9, "element": "C", "pos": [-9.8, 17.0], "charge": 0}, {"id": 10, "element": "C", "pos": [9.8, 5.7], "charge": 0}, {"id": 11, "element": "C", "pos": [9.8, -17.0], "charge": 0}], "bonds": [{"id": 12, "source": 9, "target": 10, "bond_type": "Single"}, {"id": 13, "source": 10, "target": 11, "bond_type": "Triple"}], "shapes": []}}, {"name": "Stereocenters #3", "category": "Stereocenters", "atomCount": 4, "bondCount": 3, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"67.0\" x2=\"47.3\" y2=\"47.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"47.3\" y1=\"47.3\" x2=\"67.0\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"47.3\" y1=\"47.3\" x2=\"27.5\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.2\" y1=\"46.2\" x2=\"29.4\" y2=\"11.9\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.4\" y1=\"48.4\" x2=\"25.6\" y2=\"14.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 15, "element": "C", "pos": [-15.5, 15.5], "charge": 0}, {"id": 16, "element": "C", "pos": [4.2, 4.2], "charge": 0}, {"id": 17, "element": "C", "pos": [15.5, -15.5], "charge": 0}, {"id": 18, "element": "C", "pos": [-7.2, -15.5], "charge": 0}], "bonds": [{"id": 19, "source": 15, "target": 16, "bond_type": "Single"}, {"id": 20, "source": 16, "target": 17, "bond_type": "Single"}, {"id": 21, "source": 16, "target": 18, "bond_type": "Triple"}], "shapes": []}}, {"name": "Stereocenters #4", "category": "Stereocenters", "atomCount": 7, "bondCount": 6, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"17.9\" y1=\"45.6\" x2=\"37.2\" y2=\"34.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"37.2\" y1=\"34.4\" x2=\"56.3\" y2=\"45.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"37.2\" y1=\"34.4\" x2=\"42.9\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"56.3\" y1=\"45.6\" x2=\"50.6\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"56.3\" y1=\"45.6\" x2=\"62.1\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"54.2\" y1=\"46.2\" x2=\"60.0\" y2=\"67.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.4\" y1=\"45.0\" x2=\"64.2\" y2=\"66.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"37.2\" y1=\"34.4\" x2=\"31.4\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.3\" y1=\"33.8\" x2=\"33.5\" y2=\"12.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"35.1\" y1=\"35.0\" x2=\"29.3\" y2=\"13.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 23, "element": "C", "pos": [-22.6, 5.7], "charge": 0}, {"id": 29, "element": "C", "pos": [-2.9, -5.7], "charge": 0}, {"id": 25, "element": "C", "pos": [16.7, 5.7], "charge": 0}, {"id": 32, "element": "C", "pos": [3.0, -27.6], "charge": 0}, {"id": 27, "element": "C", "pos": [10.8, 27.6], "charge": 0}, {"id": 35, "element": "C", "pos": [22.6, 27.6], "charge": 0}, {"id": 37, "element": "C", "pos": [-8.8, -27.6], "charge": 0}], "bonds": [{"id": 39, "source": 23, "target": 29, "bond_type": "Single"}, {"id": 31, "source": 29, "target": 25, "bond_type": "Single"}, {"id": 40, "source": 29, "target": 32, "bond_type": "Single"}, {"id": 33, "source": 25, "target": 27, "bond_type": "Single"}, {"id": 34, "source": 25, "target": 35, "bond_type": "Triple"}, {"id": 41, "source": 29, "target": 37, "bond_type": "Triple"}], "shapes": []}}, {"name": "Stereocenters #5", "category": "Stereocenters", "atomCount": 5, "bondCount": 4, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"21.3\" y1=\"45.4\" x2=\"40.0\" y2=\"34.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"34.6\" x2=\"58.7\" y2=\"45.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"34.6\" x2=\"40.0\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"58.7\" y1=\"45.4\" x2=\"58.7\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 42, "element": "C", "pos": [-19.7, 5.7], "charge": 0}, {"id": 38, "element": "C", "pos": [0.0, -5.7], "charge": 0}, {"id": 45, "element": "C", "pos": [19.7, 5.7], "charge": 0}, {"id": 47, "element": "C", "pos": [0.0, -28.4], "charge": 0}, {"id": 49, "element": "C", "pos": [19.7, 28.4], "charge": 0}], "bonds": [{"id": 51, "source": 42, "target": 38, "bond_type": "Single"}, {"id": 43, "source": 38, "target": 45, "bond_type": "Single"}, {"id": 52, "source": 38, "target": 47, "bond_type": "Single"}, {"id": 53, "source": 45, "target": 49, "bond_type": "Single"}], "shapes": []}}, {"name": "Stereocenters #6", "category": "Stereocenters", "atomCount": 5, "bondCount": 4, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"21.3\" y1=\"45.4\" x2=\"40.0\" y2=\"34.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"34.6\" x2=\"58.7\" y2=\"45.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"34.6\" x2=\"40.0\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.2\" y1=\"34.6\" x2=\"42.2\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"37.8\" y1=\"34.6\" x2=\"37.8\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.7\" y1=\"45.4\" x2=\"58.7\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.5\" y1=\"45.4\" x2=\"56.5\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"60.9\" y1=\"45.4\" x2=\"60.9\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 54, "element": "C", "pos": [-19.7, 5.7], "charge": 0}, {"id": 48, "element": "C", "pos": [0.0, -5.7], "charge": 0}, {"id": 57, "element": "C", "pos": [19.7, 5.7], "charge": 0}, {"id": 50, "element": "C", "pos": [0.0, -28.4], "charge": 0}, {"id": 60, "element": "C", "pos": [19.7, 28.4], "charge": 0}], "bonds": [{"id": 55, "source": 54, "target": 48, "bond_type": "Single"}, {"id": 64, "source": 48, "target": 57, "bond_type": "Single"}, {"id": 63, "source": 48, "target": 50, "bond_type": "Triple"}, {"id": 62, "source": 57, "target": 60, "bond_type": "Triple"}], "shapes": []}}, {"name": "Stereocenters #7", "category": "Stereocenters", "atomCount": 5, "bondCount": 4, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"21.3\" y1=\"45.4\" x2=\"40.0\" y2=\"34.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"34.6\" x2=\"58.7\" y2=\"45.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"34.6\" x2=\"40.0\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"58.7\" y1=\"45.4\" x2=\"58.7\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.5\" y1=\"45.4\" x2=\"56.5\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"60.9\" y1=\"45.4\" x2=\"60.9\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 65, "element": "C", "pos": [-19.7, 5.7], "charge": 0}, {"id": 58, "element": "C", "pos": [0.0, -5.7], "charge": 0}, {"id": 59, "element": "C", "pos": [19.7, 5.7], "charge": 0}, {"id": 69, "element": "C", "pos": [0.0, -28.4], "charge": 0}, {"id": 71, "element": "C", "pos": [19.7, 28.4], "charge": 0}], "bonds": [{"id": 76, "source": 65, "target": 58, "bond_type": "Single"}, {"id": 75, "source": 58, "target": 59, "bond_type": "Single"}, {"id": 74, "source": 58, "target": 69, "bond_type": "Single"}, {"id": 73, "source": 59, "target": 71, "bond_type": "Triple"}], "shapes": []}}, {"name": "Stereocenters #8", "category": "Stereocenters", "atomCount": 5, "bondCount": 4, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"21.3\" y1=\"45.4\" x2=\"40.0\" y2=\"34.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"34.6\" x2=\"58.7\" y2=\"45.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"34.6\" x2=\"40.0\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.2\" y1=\"34.6\" x2=\"42.2\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"37.8\" y1=\"34.6\" x2=\"37.8\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.7\" y1=\"45.4\" x2=\"58.7\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 67, "element": "C", "pos": [-19.7, 5.7], "charge": 0}, {"id": 68, "element": "C", "pos": [0.0, -5.7], "charge": 0}, {"id": 79, "element": "C", "pos": [19.7, 5.7], "charge": 0}, {"id": 70, "element": "C", "pos": [0.0, -28.4], "charge": 0}, {"id": 82, "element": "C", "pos": [19.7, 28.4], "charge": 0}], "bonds": [{"id": 84, "source": 67, "target": 68, "bond_type": "Single"}, {"id": 85, "source": 68, "target": 79, "bond_type": "Single"}, {"id": 86, "source": 68, "target": 70, "bond_type": "Triple"}, {"id": 87, "source": 79, "target": 82, "bond_type": "Single"}], "shapes": []}}, {"name": "Stereocenters #9", "category": "Stereocenters", "atomCount": 4, "bondCount": 3, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"36.7\" x2=\"40.5\" y2=\"36.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.5\" y1=\"36.7\" x2=\"64.2\" y2=\"50.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.5\" y1=\"36.7\" x2=\"67.0\" y2=\"29.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.1\" y1=\"38.8\" x2=\"67.6\" y2=\"31.7\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.9\" y1=\"34.6\" x2=\"66.4\" y2=\"27.5\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 77, "element": "C", "pos": [-22.3, -2.7], "charge": 0}, {"id": 90, "element": "C", "pos": [0.4, -2.7], "charge": 0}, {"id": 92, "element": "C", "pos": [20.0, 8.6], "charge": 0}, {"id": 80, "element": "C", "pos": [22.3, -8.6], "charge": 0}], "bonds": [{"id": 81, "source": 77, "target": 90, "bond_type": "Single"}, {"id": 95, "source": 90, "target": 92, "bond_type": "Single"}, {"id": 83, "source": 90, "target": 80, "bond_type": "Triple"}], "shapes": []}}, {"name": "Stereocenters #10", "category": "Stereocenters", "atomCount": 4, "bondCount": 3, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"38.4\" y1=\"29.6\" x2=\"13.0\" y2=\"44.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"38.4\" y1=\"29.6\" x2=\"59.3\" y2=\"50.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"38.4\" y1=\"29.6\" x2=\"67.0\" y2=\"37.3\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"37.8\" y1=\"31.7\" x2=\"66.4\" y2=\"39.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.0\" y1=\"27.5\" x2=\"67.6\" y2=\"35.2\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 97, "element": "C", "pos": [-1.2, -8.0], "charge": 0}, {"id": 99, "element": "C", "pos": [-20.8, 3.3], "charge": 0}, {"id": 101, "element": "C", "pos": [14.9, 8.0], "charge": 0}, {"id": 88, "element": "C", "pos": [20.8, -2.1], "charge": 0}], "bonds": [{"id": 105, "source": 97, "target": 99, "bond_type": "Single"}, {"id": 104, "source": 97, "target": 101, "bond_type": "Single"}, {"id": 89, "source": 97, "target": 88, "bond_type": "Triple"}], "shapes": []}}, {"name": "Stereocenters #11", "category": "Stereocenters", "atomCount": 5, "bondCount": 4, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"38.6\" y1=\"14.8\" x2=\"38.6\" y2=\"44.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"38.6\" y1=\"44.3\" x2=\"13.0\" y2=\"59.1\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"38.6\" y1=\"44.3\" x2=\"59.3\" y2=\"65.2\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"38.6\" y1=\"44.3\" x2=\"67.0\" y2=\"51.9\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"38.0\" y1=\"46.4\" x2=\"66.4\" y2=\"54.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.2\" y1=\"42.2\" x2=\"67.6\" y2=\"49.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 93, "element": "C", "pos": [-1.1, -19.4], "charge": 0}, {"id": 94, "element": "C", "pos": [-1.1, 3.3], "charge": 0}, {"id": 109, "element": "C", "pos": [-20.8, 14.7], "charge": 0}, {"id": 96, "element": "C", "pos": [14.9, 19.4], "charge": 0}, {"id": 112, "element": "C", "pos": [20.8, 9.2], "charge": 0}], "bonds": [{"id": 98, "source": 93, "target": 94, "bond_type": "Single"}, {"id": 114, "source": 94, "target": 109, "bond_type": "Single"}, {"id": 100, "source": 94, "target": 96, "bond_type": "Single"}, {"id": 115, "source": 94, "target": 112, "bond_type": "Triple"}], "shapes": []}}, {"name": "Stereocenters #12", "category": "Stereocenters", "atomCount": 5, "bondCount": 4, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"40.6\" y1=\"38.8\" x2=\"13.0\" y2=\"51.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"38.8\" x2=\"15.3\" y2=\"28.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.4\" y1=\"36.8\" x2=\"16.1\" y2=\"26.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.8\" y1=\"40.8\" x2=\"14.5\" y2=\"30.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"38.8\" x2=\"65.7\" y2=\"28.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.4\" y1=\"40.8\" x2=\"66.5\" y2=\"30.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.8\" y1=\"36.8\" x2=\"64.9\" y2=\"26.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"38.8\" x2=\"67.0\" y2=\"51.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 116, "element": "C", "pos": [0.5, -1.0], "charge": 0}, {"id": 118, "element": "C", "pos": [-23.5, 10.0], "charge": 0}, {"id": 120, "element": "C", "pos": [-21.5, -9.9], "charge": 0}, {"id": 106, "element": "C", "pos": [22.4, -9.9], "charge": 0}, {"id": 107, "element": "C", "pos": [23.5, 10.0], "charge": 0}], "bonds": [{"id": 124, "source": 116, "target": 118, "bond_type": "Single"}, {"id": 125, "source": 116, "target": 120, "bond_type": "Triple"}, {"id": 110, "source": 116, "target": 106, "bond_type": "Triple"}, {"id": 111, "source": 116, "target": 107, "bond_type": "Single"}], "shapes": []}}, {"name": "Stereocenters #13", "category": "Stereocenters", "atomCount": 6, "bondCount": 5, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.5\" y1=\"40.0\" x2=\"40.5\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.5\" y1=\"40.0\" x2=\"63.8\" y2=\"53.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.5\" y1=\"40.0\" x2=\"66.5\" y2=\"33.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.1\" y1=\"42.1\" x2=\"67.1\" y2=\"35.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.9\" y1=\"37.9\" x2=\"65.9\" y2=\"30.9\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.5\" y1=\"40.0\" x2=\"40.5\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.5\" y1=\"40.0\" x2=\"40.5\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 113, "element": "C", "pos": [-22.3, 0.0], "charge": 0}, {"id": 128, "element": "C", "pos": [0.4, 0.0], "charge": 0}, {"id": 130, "element": "C", "pos": [20.0, 11.3], "charge": 0}, {"id": 132, "element": "C", "pos": [22.3, -5.9], "charge": 0}, {"id": 117, "element": "C", "pos": [0.4, -22.7], "charge": 0}, {"id": 135, "element": "C", "pos": [0.4, 22.7], "charge": 0}], "bonds": [{"id": 121, "source": 113, "target": 128, "bond_type": "Single"}, {"id": 138, "source": 128, "target": 130, "bond_type": "Single"}, {"id": 137, "source": 128, "target": 132, "bond_type": "Triple"}, {"id": 122, "source": 128, "target": 117, "bond_type": "Single"}, {"id": 123, "source": 128, "target": 135, "bond_type": "Single"}], "shapes": []}}, {"name": "Stereocenters #14", "category": "Stereocenters", "atomCount": 6, "bondCount": 5, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"40.6\" y1=\"45.1\" x2=\"13.0\" y2=\"61.1\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"45.1\" x2=\"15.3\" y2=\"38.3\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.2\" y1=\"43.0\" x2=\"15.9\" y2=\"36.2\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"47.2\" x2=\"14.7\" y2=\"40.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"45.1\" x2=\"65.7\" y2=\"38.3\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.2\" y1=\"47.2\" x2=\"66.3\" y2=\"40.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"43.0\" x2=\"65.1\" y2=\"36.2\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"45.1\" x2=\"67.0\" y2=\"61.1\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"45.1\" x2=\"40.6\" y2=\"18.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 140, "element": "C", "pos": [0.5, 4.4], "charge": 0}, {"id": 126, "element": "C", "pos": [-23.5, 18.4], "charge": 0}, {"id": 127, "element": "C", "pos": [-21.5, -1.5], "charge": 0}, {"id": 144, "element": "C", "pos": [22.4, -1.5], "charge": 0}, {"id": 129, "element": "C", "pos": [23.5, 18.4], "charge": 0}, {"id": 147, "element": "C", "pos": [0.5, -18.4], "charge": 0}], "bonds": [{"id": 134, "source": 140, "target": 126, "bond_type": "Single"}, {"id": 150, "source": 140, "target": 127, "bond_type": "Triple"}, {"id": 149, "source": 140, "target": 144, "bond_type": "Triple"}, {"id": 131, "source": 140, "target": 129, "bond_type": "Single"}, {"id": 151, "source": 140, "target": 147, "bond_type": "Single"}], "shapes": []}}, {"name": "Stereocenters #15", "category": "Stereocenters", "atomCount": 7, "bondCount": 6, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"40.6\" y1=\"40.0\" x2=\"13.0\" y2=\"52.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"40.0\" x2=\"15.4\" y2=\"29.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.4\" y1=\"38.0\" x2=\"16.2\" y2=\"27.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.8\" y1=\"42.0\" x2=\"14.6\" y2=\"31.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"40.0\" x2=\"65.7\" y2=\"29.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.4\" y1=\"42.0\" x2=\"66.5\" y2=\"31.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.8\" y1=\"38.0\" x2=\"64.9\" y2=\"27.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"40.0\" x2=\"67.0\" y2=\"52.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"40.0\" x2=\"40.6\" y2=\"13.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"40.0\" x2=\"40.6\" y2=\"66.1\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 152, "element": "C", "pos": [0.5, 0.0], "charge": 0}, {"id": 154, "element": "C", "pos": [-23.5, 11.0], "charge": 0}, {"id": 139, "element": "C", "pos": [-21.4, -8.9], "charge": 0}, {"id": 157, "element": "C", "pos": [22.4, -8.9], "charge": 0}, {"id": 141, "element": "C", "pos": [23.5, 11.0], "charge": 0}, {"id": 142, "element": "C", "pos": [0.5, -22.7], "charge": 0}, {"id": 143, "element": "C", "pos": [0.5, 22.7], "charge": 0}], "bonds": [{"id": 164, "source": 152, "target": 154, "bond_type": "Single"}, {"id": 163, "source": 152, "target": 139, "bond_type": "Triple"}, {"id": 145, "source": 152, "target": 157, "bond_type": "Triple"}, {"id": 162, "source": 152, "target": 141, "bond_type": "Single"}, {"id": 148, "source": 152, "target": 142, "bond_type": "Single"}, {"id": 165, "source": 152, "target": 143, "bond_type": "Single"}], "shapes": []}}, {"name": "Stereocenters #16", "category": "Stereocenters", "atomCount": 7, "bondCount": 6, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"40.1\" y1=\"43.3\" x2=\"49.2\" y2=\"16.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.1\" y1=\"43.3\" x2=\"67.0\" y2=\"50.5\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.5\" y1=\"45.4\" x2=\"66.4\" y2=\"52.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.7\" y1=\"41.2\" x2=\"67.6\" y2=\"48.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.1\" y1=\"43.3\" x2=\"59.7\" y2=\"63.1\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"16.9\" x2=\"40.1\" y2=\"43.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><polygon points=\"13.0,50.5 40.8,46.0 39.4,40.6\" fill=\"#0f172a\"/><line x1=\"20.3\" y1=\"63.1\" x2=\"40.1\" y2=\"43.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 167, "element": "C", "pos": [-7.4, -18.7], "charge": 0}, {"id": 169, "element": "C", "pos": [-22.0, 8.6], "charge": 0}, {"id": 153, "element": "C", "pos": [-16.1, 18.8], "charge": 0}, {"id": 172, "element": "C", "pos": [0.0, 2.7], "charge": 0}, {"id": 155, "element": "C", "pos": [7.4, -18.7], "charge": 0}, {"id": 156, "element": "C", "pos": [21.9, 8.6], "charge": 0}, {"id": 176, "element": "C", "pos": [16.0, 18.8], "charge": 0}], "bonds": [{"id": 160, "source": 172, "target": 155, "bond_type": "Single"}, {"id": 178, "source": 172, "target": 156, "bond_type": "Triple"}, {"id": 158, "source": 172, "target": 176, "bond_type": "Single"}, {"id": 161, "source": 167, "target": 172, "bond_type": "Single"}, {"id": 179, "source": 169, "target": 172, "bond_type": "Wedge"}, {"id": 180, "source": 153, "target": 172, "bond_type": "Single"}], "shapes": []}}, {"name": "Stereocenters #17", "category": "Stereocenters", "atomCount": 8, "bondCount": 7, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"33.6\" y1=\"53.9\" x2=\"41.8\" y2=\"39.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"13.0\" y1=\"39.6\" x2=\"41.8\" y2=\"39.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"67.0\" y1=\"48.4\" x2=\"41.8\" y2=\"39.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><polygon points=\"33.6,25.3 39.4,41.0 44.2,38.2\" fill=\"#0f172a\"/><polygon points=\"66.9,30.6 40.9,37.0 42.7,42.2\" fill=\"#0f172a\"/><line x1=\"41.8\" y1=\"39.6\" x2=\"41.8\" y2=\"13.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"41.8\" y1=\"39.6\" x2=\"41.8\" y2=\"66.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 182, "element": "C", "pos": [30.5, -10.6], "charge": 0}, {"id": 166, "element": "C", "pos": [-7.2, -16.7], "charge": 0}, {"id": 185, "element": "C", "pos": [-30.6, -0.5], "charge": 0}, {"id": 168, "element": "C", "pos": [-7.2, 15.7], "charge": 0}, {"id": 188, "element": "C", "pos": [30.6, 9.5], "charge": 0}, {"id": 170, "element": "C", "pos": [2.0, -0.5], "charge": 0}, {"id": 171, "element": "C", "pos": [2.0, -30.0], "charge": 0}, {"id": 192, "element": "C", "pos": [2.0, 30.0], "charge": 0}], "bonds": [{"id": 173, "source": 168, "target": 170, "bond_type": "Single"}, {"id": 174, "source": 185, "target": 170, "bond_type": "Single"}, {"id": 175, "source": 188, "target": 170, "bond_type": "Single"}, {"id": 194, "source": 166, "target": 170, "bond_type": "Wedge"}, {"id": 195, "source": 182, "target": 170, "bond_type": "Wedge"}, {"id": 196, "source": 170, "target": 171, "bond_type": "Single"}, {"id": 197, "source": 170, "target": 192, "bond_type": "Single"}], "shapes": []}}, {"name": "Stereocenters #18", "category": "Stereocenters", "atomCount": 8, "bondCount": 7, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"40.6\" y1=\"38.3\" x2=\"13.0\" y2=\"50.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"38.3\" x2=\"15.3\" y2=\"28.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.4\" y1=\"36.3\" x2=\"16.1\" y2=\"26.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.8\" y1=\"40.3\" x2=\"14.5\" y2=\"30.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"38.3\" x2=\"65.7\" y2=\"28.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.4\" y1=\"40.3\" x2=\"66.5\" y2=\"30.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.8\" y1=\"36.3\" x2=\"64.9\" y2=\"26.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"38.3\" x2=\"67.0\" y2=\"50.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"38.3\" x2=\"53.6\" y2=\"15.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"38.3\" x2=\"40.6\" y2=\"64.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.6\" y1=\"38.3\" x2=\"27.5\" y2=\"15.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 181, "element": "C", "pos": [0.5, -1.5], "charge": 0}, {"id": 200, "element": "C", "pos": [-23.5, 9.5], "charge": 0}, {"id": 183, "element": "C", "pos": [-21.5, -10.4], "charge": 0}, {"id": 184, "element": "C", "pos": [22.4, -10.4], "charge": 0}, {"id": 204, "element": "C", "pos": [23.5, 9.5], "charge": 0}, {"id": 186, "element": "C", "pos": [11.8, -21.2], "charge": 0}, {"id": 187, "element": "C", "pos": [0.5, 21.2], "charge": 0}, {"id": 208, "element": "C", "pos": [-10.9, -21.2], "charge": 0}], "bonds": [{"id": 191, "source": 181, "target": 200, "bond_type": "Single"}, {"id": 211, "source": 181, "target": 183, "bond_type": "Triple"}, {"id": 193, "source": 181, "target": 184, "bond_type": "Triple"}, {"id": 212, "source": 181, "target": 204, "bond_type": "Single"}, {"id": 210, "source": 181, "target": 186, "bond_type": "Single"}, {"id": 189, "source": 181, "target": 187, "bond_type": "Single"}, {"id": 213, "source": 181, "target": 208, "bond_type": "Single"}], "shapes": []}}, {"name": "Stereocenters #19", "category": "Stereocenters", "atomCount": 9, "bondCount": 8, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"39.9\" y1=\"40.0\" x2=\"20.3\" y2=\"20.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"39.9\" y1=\"40.0\" x2=\"20.3\" y2=\"59.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"39.9\" y1=\"40.0\" x2=\"59.7\" y2=\"20.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"39.9\" y1=\"40.0\" x2=\"59.7\" y2=\"59.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"39.9\" y1=\"40.0\" x2=\"13.0\" y2=\"47.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"39.9\" y1=\"40.0\" x2=\"67.0\" y2=\"47.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"39.9\" y1=\"40.0\" x2=\"13.0\" y2=\"32.7\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.5\" y1=\"37.9\" x2=\"13.6\" y2=\"30.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.3\" y1=\"42.1\" x2=\"12.4\" y2=\"34.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.9\" y1=\"40.0\" x2=\"67.0\" y2=\"32.7\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.5\" y1=\"42.1\" x2=\"67.6\" y2=\"34.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.3\" y1=\"37.9\" x2=\"66.4\" y2=\"30.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 215, "element": "C", "pos": [0.0, 0.0], "charge": 0}, {"id": 198, "element": "C", "pos": [-16.0, -16.0], "charge": 0}, {"id": 199, "element": "C", "pos": [-16.0, 16.0], "charge": 0}, {"id": 219, "element": "C", "pos": [16.1, -16.0], "charge": 0}, {"id": 201, "element": "C", "pos": [16.1, 16.0], "charge": 0}, {"id": 202, "element": "C", "pos": [-21.9, 5.9], "charge": 0}, {"id": 203, "element": "C", "pos": [22.0, 5.9], "charge": 0}, {"id": 224, "element": "C", "pos": [-21.9, -5.9], "charge": 0}, {"id": 205, "element": "C", "pos": [22.0, -5.9], "charge": 0}], "bonds": [{"id": 206, "source": 215, "target": 198, "bond_type": "Single"}, {"id": 227, "source": 215, "target": 199, "bond_type": "Single"}, {"id": 228, "source": 215, "target": 219, "bond_type": "Single"}, {"id": 209, "source": 215, "target": 201, "bond_type": "Single"}, {"id": 229, "source": 215, "target": 202, "bond_type": "Single"}, {"id": 230, "source": 215, "target": 203, "bond_type": "Single"}, {"id": 231, "source": 215, "target": 224, "bond_type": "Triple"}, {"id": 232, "source": 215, "target": 205, "bond_type": "Triple"}], "shapes": []}}, {"name": "Stereocenters #20", "category": "Stereocenters", "atomCount": 9, "bondCount": 8, "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"40.0\" y1=\"37.9\" x2=\"59.0\" y2=\"18.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"37.9\" x2=\"63.3\" y2=\"51.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"38.9\" y1=\"39.8\" x2=\"62.2\" y2=\"53.3\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.1\" y1=\"36.0\" x2=\"64.4\" y2=\"49.5\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"37.9\" x2=\"53.4\" y2=\"61.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"20.9\" y1=\"18.7\" x2=\"40.0\" y2=\"37.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><polygon points=\"16.6,51.4 41.4,40.3 38.6,35.5\" fill=\"#0f172a\"/><line x1=\"26.4\" y1=\"61.3\" x2=\"40.0\" y2=\"37.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"37.9\" x2=\"67.0\" y2=\"37.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"37.9\" x2=\"13.0\" y2=\"37.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "molecule": {"atoms": [{"id": 233, "element": "C", "pos": [-16.1, -17.9], "charge": 0}, {"id": 216, "element": "C", "pos": [-19.7, 9.6], "charge": 0}, {"id": 236, "element": "C", "pos": [-11.4, 17.9], "charge": 0}, {"id": 218, "element": "C", "pos": [0.0, -1.8], "charge": 0}, {"id": 239, "element": "C", "pos": [16.0, -17.9], "charge": 0}, {"id": 220, "element": "C", "pos": [19.6, 9.6], "charge": 0}, {"id": 221, "element": "C", "pos": [11.3, 17.9], "charge": 0}, {"id": 222, "element": "C", "pos": [22.7, -1.8], "charge": 0}, {"id": 223, "element": "C", "pos": [-22.7, -1.8], "charge": 0}], "bonds": [{"id": 246, "source": 218, "target": 239, "bond_type": "Single"}, {"id": 247, "source": 218, "target": 220, "bond_type": "Triple"}, {"id": 248, "source": 218, "target": 221, "bond_type": "Single"}, {"id": 226, "source": 233, "target": 218, "bond_type": "Single"}, {"id": 225, "source": 216, "target": 218, "bond_type": "Wedge"}, {"id": 245, "source": 236, "target": 218, "bond_type": "Single"}, {"id": 249, "source": 218, "target": 222, "bond_type": "Single"}, {"id": 250, "source": 218, "target": 223, "bond_type": "Single"}], "shapes": []}}]
+[
+  {
+    "name": "Stereocenters #1",
+    "category": "Stereocenters",
+    "atomCount": 3,
+    "bondCount": 2,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-1.7 -1.7 23.0 37.3\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"33.95\" x2=\"19.60\" y2=\"22.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.60\" y1=\"22.65\" x2=\"19.60\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -9.8,
+            16.98
+          ],
+          "charge": 0
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            9.8,
+            5.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            9.8,
+            -16.98
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 6,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 7,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #2",
+    "category": "Stereocenters",
+    "atomCount": 3,
+    "bondCount": 2,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-1.7 -1.7 23.0 37.3\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"33.95\" x2=\"19.60\" y2=\"22.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.60\" y1=\"22.65\" x2=\"19.60\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.60\" y1=\"22.65\" x2=\"21.60\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"17.60\" y1=\"22.65\" x2=\"17.60\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 9,
+          "element": "C",
+          "pos": [
+            -9.8,
+            16.98
+          ],
+          "charge": 0
+        },
+        {
+          "id": 10,
+          "element": "C",
+          "pos": [
+            9.8,
+            5.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 11,
+          "element": "C",
+          "pos": [
+            9.8,
+            -16.98
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 12,
+          "source": 9,
+          "target": 10,
+          "bond_type": "Single"
+        },
+        {
+          "id": 13,
+          "source": 10,
+          "target": 11,
+          "bond_type": "Triple"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #3",
+    "category": "Stereocenters",
+    "atomCount": 4,
+    "bondCount": 3,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-1.6 -1.6 34.1 34.1\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"31.00\" x2=\"19.65\" y2=\"19.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"19.65\" x2=\"31.00\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"19.65\" x2=\"8.30\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.38\" y1=\"18.65\" x2=\"10.03\" y2=\"-1.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"17.92\" y1=\"20.65\" x2=\"6.57\" y2=\"1.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 15,
+          "element": "C",
+          "pos": [
+            -15.5,
+            15.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 16,
+          "element": "C",
+          "pos": [
+            4.15,
+            4.15
+          ],
+          "charge": 0
+        },
+        {
+          "id": 17,
+          "element": "C",
+          "pos": [
+            15.5,
+            -15.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 18,
+          "element": "C",
+          "pos": [
+            -7.2,
+            -15.5
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 19,
+          "source": 15,
+          "target": 16,
+          "bond_type": "Single"
+        },
+        {
+          "id": 20,
+          "source": 16,
+          "target": 17,
+          "bond_type": "Single"
+        },
+        {
+          "id": 21,
+          "source": 16,
+          "target": 18,
+          "bond_type": "Triple"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #4",
+    "category": "Stereocenters",
+    "atomCount": 7,
+    "bondCount": 6,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.8 -2.8 50.7 60.8\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"33.30\" x2=\"19.65\" y2=\"21.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"21.95\" x2=\"39.30\" y2=\"33.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"21.95\" x2=\"25.55\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.30\" y1=\"33.30\" x2=\"33.45\" y2=\"55.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.30\" y1=\"33.30\" x2=\"45.20\" y2=\"55.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"37.37\" y1=\"33.81\" x2=\"43.27\" y2=\"55.76\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.23\" y1=\"32.78\" x2=\"47.13\" y2=\"54.73\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"21.95\" x2=\"13.80\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.58\" y1=\"21.44\" x2=\"15.73\" y2=\"-0.51\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"17.72\" y1=\"22.47\" x2=\"11.87\" y2=\"0.52\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 23,
+          "element": "C",
+          "pos": [
+            -22.6,
+            5.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 29,
+          "element": "C",
+          "pos": [
+            -2.95,
+            -5.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 25,
+          "element": "C",
+          "pos": [
+            16.7,
+            5.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 32,
+          "element": "C",
+          "pos": [
+            2.95,
+            -27.62
+          ],
+          "charge": 0
+        },
+        {
+          "id": 27,
+          "element": "C",
+          "pos": [
+            10.85,
+            27.62
+          ],
+          "charge": 0
+        },
+        {
+          "id": 35,
+          "element": "C",
+          "pos": [
+            22.6,
+            27.62
+          ],
+          "charge": 0
+        },
+        {
+          "id": 37,
+          "element": "C",
+          "pos": [
+            -8.8,
+            -27.62
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 39,
+          "source": 23,
+          "target": 29,
+          "bond_type": "Single"
+        },
+        {
+          "id": 31,
+          "source": 29,
+          "target": 25,
+          "bond_type": "Single"
+        },
+        {
+          "id": 40,
+          "source": 29,
+          "target": 32,
+          "bond_type": "Single"
+        },
+        {
+          "id": 33,
+          "source": 25,
+          "target": 27,
+          "bond_type": "Single"
+        },
+        {
+          "id": 34,
+          "source": 25,
+          "target": 35,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 41,
+          "source": 29,
+          "target": 37,
+          "bond_type": "Triple"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #5",
+    "category": "Stereocenters",
+    "atomCount": 5,
+    "bondCount": 4,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.8 -2.8 45.0 62.4\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"34.05\" x2=\"19.65\" y2=\"22.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"22.70\" x2=\"39.30\" y2=\"34.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"22.70\" x2=\"19.65\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.30\" y1=\"34.05\" x2=\"39.30\" y2=\"56.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 42,
+          "element": "C",
+          "pos": [
+            -19.65,
+            5.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 38,
+          "element": "C",
+          "pos": [
+            0.0,
+            -5.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 45,
+          "element": "C",
+          "pos": [
+            19.65,
+            5.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 47,
+          "element": "C",
+          "pos": [
+            0.0,
+            -28.38
+          ],
+          "charge": 0
+        },
+        {
+          "id": 49,
+          "element": "C",
+          "pos": [
+            19.65,
+            28.38
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 51,
+          "source": 42,
+          "target": 38,
+          "bond_type": "Single"
+        },
+        {
+          "id": 43,
+          "source": 38,
+          "target": 45,
+          "bond_type": "Single"
+        },
+        {
+          "id": 52,
+          "source": 38,
+          "target": 47,
+          "bond_type": "Single"
+        },
+        {
+          "id": 53,
+          "source": 45,
+          "target": 49,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #6",
+    "category": "Stereocenters",
+    "atomCount": 5,
+    "bondCount": 4,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.8 -2.8 45.0 62.4\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"34.05\" x2=\"19.65\" y2=\"22.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"22.70\" x2=\"39.30\" y2=\"34.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"22.70\" x2=\"19.65\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.65\" y1=\"22.70\" x2=\"21.65\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"17.65\" y1=\"22.70\" x2=\"17.65\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.30\" y1=\"34.05\" x2=\"39.30\" y2=\"56.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"37.30\" y1=\"34.05\" x2=\"37.30\" y2=\"56.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.30\" y1=\"34.05\" x2=\"41.30\" y2=\"56.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 54,
+          "element": "C",
+          "pos": [
+            -19.65,
+            5.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 48,
+          "element": "C",
+          "pos": [
+            0.0,
+            -5.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 57,
+          "element": "C",
+          "pos": [
+            19.65,
+            5.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 50,
+          "element": "C",
+          "pos": [
+            0.0,
+            -28.38
+          ],
+          "charge": 0
+        },
+        {
+          "id": 60,
+          "element": "C",
+          "pos": [
+            19.65,
+            28.38
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 55,
+          "source": 54,
+          "target": 48,
+          "bond_type": "Single"
+        },
+        {
+          "id": 64,
+          "source": 48,
+          "target": 57,
+          "bond_type": "Single"
+        },
+        {
+          "id": 63,
+          "source": 48,
+          "target": 50,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 62,
+          "source": 57,
+          "target": 60,
+          "bond_type": "Triple"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #7",
+    "category": "Stereocenters",
+    "atomCount": 5,
+    "bondCount": 4,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.8 -2.8 45.1 62.5\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"34.10\" x2=\"19.70\" y2=\"22.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.70\" y1=\"22.75\" x2=\"39.40\" y2=\"34.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.70\" y1=\"22.75\" x2=\"19.70\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.40\" y1=\"34.10\" x2=\"39.40\" y2=\"56.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"37.40\" y1=\"34.10\" x2=\"37.40\" y2=\"56.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.40\" y1=\"34.10\" x2=\"41.40\" y2=\"56.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 65,
+          "element": "C",
+          "pos": [
+            -19.7,
+            5.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 58,
+          "element": "C",
+          "pos": [
+            0.0,
+            -5.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 59,
+          "element": "C",
+          "pos": [
+            19.7,
+            5.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 69,
+          "element": "C",
+          "pos": [
+            0.0,
+            -28.43
+          ],
+          "charge": 0
+        },
+        {
+          "id": 71,
+          "element": "C",
+          "pos": [
+            19.7,
+            28.42
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 76,
+          "source": 65,
+          "target": 58,
+          "bond_type": "Single"
+        },
+        {
+          "id": 75,
+          "source": 58,
+          "target": 59,
+          "bond_type": "Single"
+        },
+        {
+          "id": 74,
+          "source": 58,
+          "target": 69,
+          "bond_type": "Single"
+        },
+        {
+          "id": 73,
+          "source": 59,
+          "target": 71,
+          "bond_type": "Triple"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #8",
+    "category": "Stereocenters",
+    "atomCount": 5,
+    "bondCount": 4,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.8 -2.8 45.0 62.4\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"34.05\" x2=\"19.65\" y2=\"22.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"22.70\" x2=\"39.30\" y2=\"34.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"22.70\" x2=\"19.65\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.65\" y1=\"22.70\" x2=\"21.65\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"17.65\" y1=\"22.70\" x2=\"17.65\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.30\" y1=\"34.05\" x2=\"39.30\" y2=\"56.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 67,
+          "element": "C",
+          "pos": [
+            -19.65,
+            5.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 68,
+          "element": "C",
+          "pos": [
+            0.0,
+            -5.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 79,
+          "element": "C",
+          "pos": [
+            19.65,
+            5.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 70,
+          "element": "C",
+          "pos": [
+            0.0,
+            -28.38
+          ],
+          "charge": 0
+        },
+        {
+          "id": 82,
+          "element": "C",
+          "pos": [
+            19.65,
+            28.38
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 84,
+          "source": 67,
+          "target": 68,
+          "bond_type": "Single"
+        },
+        {
+          "id": 85,
+          "source": 68,
+          "target": 79,
+          "bond_type": "Single"
+        },
+        {
+          "id": 86,
+          "source": 68,
+          "target": 70,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 87,
+          "source": 79,
+          "target": 82,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #9",
+    "category": "Stereocenters",
+    "atomCount": 4,
+    "bondCount": 3,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.2 -2.2 49.1 21.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"5.90\" x2=\"22.70\" y2=\"5.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.70\" y1=\"5.90\" x2=\"42.35\" y2=\"17.24\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.70\" y1=\"5.90\" x2=\"44.65\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.22\" y1=\"7.84\" x2=\"45.17\" y2=\"1.94\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.19\" y1=\"3.97\" x2=\"44.14\" y2=\"-1.93\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 77,
+          "element": "C",
+          "pos": [
+            -22.32,
+            -2.72
+          ],
+          "charge": 0
+        },
+        {
+          "id": 90,
+          "element": "C",
+          "pos": [
+            0.38,
+            -2.72
+          ],
+          "charge": 0
+        },
+        {
+          "id": 92,
+          "element": "C",
+          "pos": [
+            20.03,
+            8.62
+          ],
+          "charge": 0
+        },
+        {
+          "id": 80,
+          "element": "C",
+          "pos": [
+            22.33,
+            -8.62
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 81,
+          "source": 77,
+          "target": 90,
+          "bond_type": "Single"
+        },
+        {
+          "id": 95,
+          "source": 90,
+          "target": 92,
+          "bond_type": "Single"
+        },
+        {
+          "id": 83,
+          "source": 90,
+          "target": 80,
+          "bond_type": "Triple"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #10",
+    "category": "Stereocenters",
+    "atomCount": 4,
+    "bondCount": 3,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.1 -2.1 45.8 20.2\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"19.65\" y1=\"0.00\" x2=\"0.00\" y2=\"11.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"0.00\" x2=\"35.70\" y2=\"16.04\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"0.00\" x2=\"41.60\" y2=\"5.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.13\" y1=\"1.94\" x2=\"41.08\" y2=\"7.84\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"20.17\" y1=\"-1.93\" x2=\"42.12\" y2=\"3.97\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 97,
+          "element": "C",
+          "pos": [
+            -1.15,
+            -8.02
+          ],
+          "charge": 0
+        },
+        {
+          "id": 99,
+          "element": "C",
+          "pos": [
+            -20.8,
+            3.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 101,
+          "element": "C",
+          "pos": [
+            14.9,
+            8.02
+          ],
+          "charge": 0
+        },
+        {
+          "id": 88,
+          "element": "C",
+          "pos": [
+            20.8,
+            -2.12
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 105,
+          "source": 97,
+          "target": 99,
+          "bond_type": "Single"
+        },
+        {
+          "id": 104,
+          "source": 97,
+          "target": 101,
+          "bond_type": "Single"
+        },
+        {
+          "id": 89,
+          "source": 97,
+          "target": 88,
+          "bond_type": "Triple"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #11",
+    "category": "Stereocenters",
+    "atomCount": 5,
+    "bondCount": 4,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.1 -2.1 45.8 42.9\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"19.65\" y1=\"-0.00\" x2=\"19.65\" y2=\"22.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"22.70\" x2=\"-0.00\" y2=\"34.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"22.70\" x2=\"35.70\" y2=\"38.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"22.70\" x2=\"41.60\" y2=\"28.59\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.13\" y1=\"24.64\" x2=\"41.08\" y2=\"30.53\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"20.17\" y1=\"20.77\" x2=\"42.12\" y2=\"26.66\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 93,
+          "element": "C",
+          "pos": [
+            -1.15,
+            -19.38
+          ],
+          "charge": 0
+        },
+        {
+          "id": 94,
+          "element": "C",
+          "pos": [
+            -1.15,
+            3.33
+          ],
+          "charge": 0
+        },
+        {
+          "id": 109,
+          "element": "C",
+          "pos": [
+            -20.8,
+            14.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 96,
+          "element": "C",
+          "pos": [
+            14.9,
+            19.38
+          ],
+          "charge": 0
+        },
+        {
+          "id": 112,
+          "element": "C",
+          "pos": [
+            20.8,
+            9.22
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 98,
+          "source": 93,
+          "target": 94,
+          "bond_type": "Single"
+        },
+        {
+          "id": 114,
+          "source": 94,
+          "target": 109,
+          "bond_type": "Single"
+        },
+        {
+          "id": 100,
+          "source": 94,
+          "target": 96,
+          "bond_type": "Single"
+        },
+        {
+          "id": 115,
+          "source": 94,
+          "target": 112,
+          "bond_type": "Triple"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #12",
+    "category": "Stereocenters",
+    "atomCount": 5,
+    "bondCount": 4,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.4 -2.4 51.7 24.6\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"24.00\" y1=\"8.90\" x2=\"0.00\" y2=\"19.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"8.90\" x2=\"2.05\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.75\" y1=\"7.05\" x2=\"2.80\" y2=\"-1.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.25\" y1=\"10.75\" x2=\"1.30\" y2=\"1.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"8.90\" x2=\"45.95\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.75\" y1=\"10.75\" x2=\"46.70\" y2=\"1.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.25\" y1=\"7.05\" x2=\"45.20\" y2=\"-1.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"8.90\" x2=\"47.00\" y2=\"19.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 116,
+          "element": "C",
+          "pos": [
+            0.5,
+            -1.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 118,
+          "element": "C",
+          "pos": [
+            -23.5,
+            9.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 120,
+          "element": "C",
+          "pos": [
+            -21.45,
+            -9.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 106,
+          "element": "C",
+          "pos": [
+            22.45,
+            -9.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 107,
+          "element": "C",
+          "pos": [
+            23.5,
+            9.95
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 124,
+          "source": 116,
+          "target": 118,
+          "bond_type": "Single"
+        },
+        {
+          "id": 125,
+          "source": 116,
+          "target": 120,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 110,
+          "source": 116,
+          "target": 106,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 111,
+          "source": 116,
+          "target": 107,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #13",
+    "category": "Stereocenters",
+    "atomCount": 6,
+    "bondCount": 5,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.3 -2.3 49.2 49.9\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"22.70\" x2=\"22.70\" y2=\"22.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.70\" y1=\"22.70\" x2=\"42.35\" y2=\"34.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.70\" y1=\"22.70\" x2=\"44.65\" y2=\"16.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.21\" y1=\"24.63\" x2=\"45.16\" y2=\"18.73\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.18\" y1=\"20.77\" x2=\"44.13\" y2=\"14.87\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.70\" y1=\"22.70\" x2=\"22.70\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.70\" y1=\"22.70\" x2=\"22.70\" y2=\"45.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 113,
+          "element": "C",
+          "pos": [
+            -22.33,
+            0.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 128,
+          "element": "C",
+          "pos": [
+            0.37,
+            0.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 130,
+          "element": "C",
+          "pos": [
+            20.02,
+            11.35
+          ],
+          "charge": 0
+        },
+        {
+          "id": 132,
+          "element": "C",
+          "pos": [
+            22.32,
+            -5.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 117,
+          "element": "C",
+          "pos": [
+            0.37,
+            -22.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 135,
+          "element": "C",
+          "pos": [
+            0.37,
+            22.7
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 121,
+          "source": 113,
+          "target": 128,
+          "bond_type": "Single"
+        },
+        {
+          "id": 138,
+          "source": 128,
+          "target": 130,
+          "bond_type": "Single"
+        },
+        {
+          "id": 137,
+          "source": 128,
+          "target": 132,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 122,
+          "source": 128,
+          "target": 117,
+          "bond_type": "Single"
+        },
+        {
+          "id": 123,
+          "source": 128,
+          "target": 135,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #14",
+    "category": "Stereocenters",
+    "atomCount": 6,
+    "bondCount": 5,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.4 -2.4 51.7 41.4\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"24.00\" y1=\"22.70\" x2=\"0.00\" y2=\"36.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"22.70\" x2=\"2.05\" y2=\"16.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.52\" y1=\"20.77\" x2=\"2.57\" y2=\"14.87\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.48\" y1=\"24.63\" x2=\"1.53\" y2=\"18.73\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"22.70\" x2=\"45.95\" y2=\"16.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.52\" y1=\"24.63\" x2=\"46.47\" y2=\"18.73\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.48\" y1=\"20.77\" x2=\"45.43\" y2=\"14.87\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"22.70\" x2=\"47.00\" y2=\"36.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"22.70\" x2=\"24.00\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 140,
+          "element": "C",
+          "pos": [
+            0.5,
+            4.35
+          ],
+          "charge": 0
+        },
+        {
+          "id": 126,
+          "element": "C",
+          "pos": [
+            -23.5,
+            18.35
+          ],
+          "charge": 0
+        },
+        {
+          "id": 127,
+          "element": "C",
+          "pos": [
+            -21.45,
+            -1.55
+          ],
+          "charge": 0
+        },
+        {
+          "id": 144,
+          "element": "C",
+          "pos": [
+            22.45,
+            -1.55
+          ],
+          "charge": 0
+        },
+        {
+          "id": 129,
+          "element": "C",
+          "pos": [
+            23.5,
+            18.35
+          ],
+          "charge": 0
+        },
+        {
+          "id": 147,
+          "element": "C",
+          "pos": [
+            0.5,
+            -18.35
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 134,
+          "source": 140,
+          "target": 126,
+          "bond_type": "Single"
+        },
+        {
+          "id": 150,
+          "source": 140,
+          "target": 127,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 149,
+          "source": 140,
+          "target": 144,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 131,
+          "source": 140,
+          "target": 129,
+          "bond_type": "Single"
+        },
+        {
+          "id": 151,
+          "source": 140,
+          "target": 147,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #15",
+    "category": "Stereocenters",
+    "atomCount": 7,
+    "bondCount": 6,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.4 -2.4 51.7 50.1\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"24.00\" y1=\"22.70\" x2=\"0.00\" y2=\"33.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"22.70\" x2=\"2.05\" y2=\"13.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.75\" y1=\"20.85\" x2=\"2.80\" y2=\"11.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.25\" y1=\"24.55\" x2=\"1.30\" y2=\"15.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"22.70\" x2=\"45.95\" y2=\"13.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.75\" y1=\"24.55\" x2=\"46.70\" y2=\"15.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.25\" y1=\"20.85\" x2=\"45.20\" y2=\"11.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"22.70\" x2=\"47.00\" y2=\"33.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"22.70\" x2=\"24.00\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"22.70\" x2=\"24.00\" y2=\"45.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 152,
+          "element": "C",
+          "pos": [
+            0.5,
+            0.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 154,
+          "element": "C",
+          "pos": [
+            -23.5,
+            11.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 139,
+          "element": "C",
+          "pos": [
+            -21.45,
+            -8.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 157,
+          "element": "C",
+          "pos": [
+            22.45,
+            -8.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 141,
+          "element": "C",
+          "pos": [
+            23.5,
+            11.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 142,
+          "element": "C",
+          "pos": [
+            0.5,
+            -22.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 143,
+          "element": "C",
+          "pos": [
+            0.5,
+            22.7
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 164,
+          "source": 152,
+          "target": 154,
+          "bond_type": "Single"
+        },
+        {
+          "id": 163,
+          "source": 152,
+          "target": 139,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 145,
+          "source": 152,
+          "target": 157,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 162,
+          "source": 152,
+          "target": 141,
+          "bond_type": "Single"
+        },
+        {
+          "id": 148,
+          "source": 152,
+          "target": 142,
+          "bond_type": "Single"
+        },
+        {
+          "id": 165,
+          "source": 152,
+          "target": 143,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #16",
+    "category": "Stereocenters",
+    "atomCount": 7,
+    "bondCount": 6,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.2 -2.2 48.3 41.9\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"21.95\" y1=\"21.45\" x2=\"29.35\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.95\" y1=\"21.45\" x2=\"43.90\" y2=\"27.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.43\" y1=\"23.38\" x2=\"43.38\" y2=\"29.28\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.47\" y1=\"19.52\" x2=\"44.42\" y2=\"25.42\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.95\" y1=\"21.45\" x2=\"38.00\" y2=\"37.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"14.55\" y1=\"-0.00\" x2=\"21.95\" y2=\"21.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><polygon points=\"0.00,27.35 22.62,23.96 21.28,18.94\" fill=\"#0f172a\"/><line x1=\"5.90\" y1=\"37.50\" x2=\"21.95\" y2=\"21.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 167,
+          "element": "C",
+          "pos": [
+            -7.4,
+            -18.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 169,
+          "element": "C",
+          "pos": [
+            -21.95,
+            8.6
+          ],
+          "charge": 0
+        },
+        {
+          "id": 153,
+          "element": "C",
+          "pos": [
+            -16.05,
+            18.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 172,
+          "element": "C",
+          "pos": [
+            0.0,
+            2.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 155,
+          "element": "C",
+          "pos": [
+            7.4,
+            -18.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 156,
+          "element": "C",
+          "pos": [
+            21.95,
+            8.6
+          ],
+          "charge": 0
+        },
+        {
+          "id": 176,
+          "element": "C",
+          "pos": [
+            16.05,
+            18.75
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 160,
+          "source": 172,
+          "target": 155,
+          "bond_type": "Single"
+        },
+        {
+          "id": 178,
+          "source": 172,
+          "target": 156,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 158,
+          "source": 172,
+          "target": 176,
+          "bond_type": "Single"
+        },
+        {
+          "id": 161,
+          "source": 167,
+          "target": 172,
+          "bond_type": "Single"
+        },
+        {
+          "id": 179,
+          "source": 169,
+          "target": 172,
+          "bond_type": "Wedge"
+        },
+        {
+          "id": 180,
+          "source": 153,
+          "target": 172,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #17",
+    "category": "Stereocenters",
+    "atomCount": 8,
+    "bondCount": 7,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-3.1 -3.1 67.3 66.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"23.40\" y1=\"45.65\" x2=\"32.60\" y2=\"29.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"29.45\" x2=\"32.60\" y2=\"29.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"61.15\" y1=\"39.50\" x2=\"32.60\" y2=\"29.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><polygon points=\"23.35,13.25 30.34,30.74 34.85,28.16\" fill=\"#0f172a\"/><polygon points=\"61.10,19.40 31.73,27.00 33.46,31.90\" fill=\"#0f172a\"/><line x1=\"32.60\" y1=\"29.45\" x2=\"32.60\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"32.60\" y1=\"29.45\" x2=\"32.60\" y2=\"59.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 182,
+          "element": "C",
+          "pos": [
+            30.52,
+            -10.55
+          ],
+          "charge": 0
+        },
+        {
+          "id": 166,
+          "element": "C",
+          "pos": [
+            -7.23,
+            -16.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 185,
+          "element": "C",
+          "pos": [
+            -30.58,
+            -0.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 168,
+          "element": "C",
+          "pos": [
+            -7.18,
+            15.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 188,
+          "element": "C",
+          "pos": [
+            30.57,
+            9.55
+          ],
+          "charge": 0
+        },
+        {
+          "id": 170,
+          "element": "C",
+          "pos": [
+            2.02,
+            -0.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 171,
+          "element": "C",
+          "pos": [
+            2.02,
+            -29.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 192,
+          "element": "C",
+          "pos": [
+            2.02,
+            29.95
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 173,
+          "source": 168,
+          "target": 170,
+          "bond_type": "Single"
+        },
+        {
+          "id": 174,
+          "source": 185,
+          "target": 170,
+          "bond_type": "Single"
+        },
+        {
+          "id": 175,
+          "source": 188,
+          "target": 170,
+          "bond_type": "Single"
+        },
+        {
+          "id": 194,
+          "source": 166,
+          "target": 170,
+          "bond_type": "Wedge"
+        },
+        {
+          "id": 195,
+          "source": 182,
+          "target": 170,
+          "bond_type": "Wedge"
+        },
+        {
+          "id": 196,
+          "source": 170,
+          "target": 171,
+          "bond_type": "Single"
+        },
+        {
+          "id": 197,
+          "source": 170,
+          "target": 192,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #18",
+    "category": "Stereocenters",
+    "atomCount": 8,
+    "bondCount": 7,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.4 -2.4 51.7 47.1\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"24.00\" y1=\"19.65\" x2=\"0.00\" y2=\"30.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"19.65\" x2=\"2.05\" y2=\"10.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.75\" y1=\"17.79\" x2=\"2.80\" y2=\"8.89\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.25\" y1=\"21.50\" x2=\"1.30\" y2=\"12.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"19.65\" x2=\"45.95\" y2=\"10.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.75\" y1=\"21.50\" x2=\"46.70\" y2=\"12.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.25\" y1=\"17.79\" x2=\"45.20\" y2=\"8.89\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"19.65\" x2=\"47.00\" y2=\"30.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"19.65\" x2=\"35.35\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"19.65\" x2=\"24.00\" y2=\"42.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.00\" y1=\"19.65\" x2=\"12.65\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 181,
+          "element": "C",
+          "pos": [
+            0.5,
+            -1.53
+          ],
+          "charge": 0
+        },
+        {
+          "id": 200,
+          "element": "C",
+          "pos": [
+            -23.5,
+            9.47
+          ],
+          "charge": 0
+        },
+        {
+          "id": 183,
+          "element": "C",
+          "pos": [
+            -21.45,
+            -10.43
+          ],
+          "charge": 0
+        },
+        {
+          "id": 184,
+          "element": "C",
+          "pos": [
+            22.45,
+            -10.43
+          ],
+          "charge": 0
+        },
+        {
+          "id": 204,
+          "element": "C",
+          "pos": [
+            23.5,
+            9.47
+          ],
+          "charge": 0
+        },
+        {
+          "id": 186,
+          "element": "C",
+          "pos": [
+            11.85,
+            -21.18
+          ],
+          "charge": 0
+        },
+        {
+          "id": 187,
+          "element": "C",
+          "pos": [
+            0.5,
+            21.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 208,
+          "element": "C",
+          "pos": [
+            -10.85,
+            -21.18
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 191,
+          "source": 181,
+          "target": 200,
+          "bond_type": "Single"
+        },
+        {
+          "id": 211,
+          "source": 181,
+          "target": 183,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 193,
+          "source": 181,
+          "target": 184,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 212,
+          "source": 181,
+          "target": 204,
+          "bond_type": "Single"
+        },
+        {
+          "id": 210,
+          "source": 181,
+          "target": 186,
+          "bond_type": "Single"
+        },
+        {
+          "id": 189,
+          "source": 181,
+          "target": 187,
+          "bond_type": "Single"
+        },
+        {
+          "id": 213,
+          "source": 181,
+          "target": 208,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #19",
+    "category": "Stereocenters",
+    "atomCount": 9,
+    "bondCount": 8,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.2 -2.2 48.3 36.5\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"21.95\" y1=\"16.05\" x2=\"5.90\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.95\" y1=\"16.05\" x2=\"5.90\" y2=\"32.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.95\" y1=\"16.05\" x2=\"38.00\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.95\" y1=\"16.05\" x2=\"38.00\" y2=\"32.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.95\" y1=\"16.05\" x2=\"-0.00\" y2=\"21.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.95\" y1=\"16.05\" x2=\"43.90\" y2=\"21.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.95\" y1=\"16.05\" x2=\"-0.00\" y2=\"10.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.47\" y1=\"14.12\" x2=\"0.52\" y2=\"8.22\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.43\" y1=\"17.98\" x2=\"-0.52\" y2=\"12.08\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.95\" y1=\"16.05\" x2=\"43.90\" y2=\"10.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.47\" y1=\"17.98\" x2=\"44.42\" y2=\"12.08\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.43\" y1=\"14.12\" x2=\"43.38\" y2=\"8.22\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 215,
+          "element": "C",
+          "pos": [
+            0.0,
+            0.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 198,
+          "element": "C",
+          "pos": [
+            -16.05,
+            -16.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 199,
+          "element": "C",
+          "pos": [
+            -16.05,
+            16.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 219,
+          "element": "C",
+          "pos": [
+            16.05,
+            -16.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 201,
+          "element": "C",
+          "pos": [
+            16.05,
+            16.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 202,
+          "element": "C",
+          "pos": [
+            -21.95,
+            5.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 203,
+          "element": "C",
+          "pos": [
+            21.95,
+            5.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 224,
+          "element": "C",
+          "pos": [
+            -21.95,
+            -5.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 205,
+          "element": "C",
+          "pos": [
+            21.95,
+            -5.9
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 206,
+          "source": 215,
+          "target": 198,
+          "bond_type": "Single"
+        },
+        {
+          "id": 227,
+          "source": 215,
+          "target": 199,
+          "bond_type": "Single"
+        },
+        {
+          "id": 228,
+          "source": 215,
+          "target": 219,
+          "bond_type": "Single"
+        },
+        {
+          "id": 209,
+          "source": 215,
+          "target": 201,
+          "bond_type": "Single"
+        },
+        {
+          "id": 229,
+          "source": 215,
+          "target": 202,
+          "bond_type": "Single"
+        },
+        {
+          "id": 230,
+          "source": 215,
+          "target": 203,
+          "bond_type": "Single"
+        },
+        {
+          "id": 231,
+          "source": 215,
+          "target": 224,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 232,
+          "source": 215,
+          "target": 205,
+          "bond_type": "Triple"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Stereocenters #20",
+    "category": "Stereocenters",
+    "atomCount": 9,
+    "bondCount": 8,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.3 -2.3 49.9 40.2\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"22.70\" y1=\"16.05\" x2=\"38.75\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.70\" y1=\"16.05\" x2=\"42.35\" y2=\"27.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.70\" y1=\"17.78\" x2=\"41.35\" y2=\"29.13\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.70\" y1=\"14.32\" x2=\"43.35\" y2=\"25.67\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.70\" y1=\"16.05\" x2=\"34.05\" y2=\"35.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"6.65\" y1=\"0.00\" x2=\"22.70\" y2=\"16.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><polygon points=\"3.05,27.40 24.00,18.30 21.40,13.80\" fill=\"#0f172a\"/><line x1=\"11.35\" y1=\"35.70\" x2=\"22.70\" y2=\"16.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.70\" y1=\"16.05\" x2=\"45.40\" y2=\"16.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.70\" y1=\"16.05\" x2=\"0.00\" y2=\"16.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 233,
+          "element": "C",
+          "pos": [
+            -16.05,
+            -17.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 216,
+          "element": "C",
+          "pos": [
+            -19.65,
+            9.55
+          ],
+          "charge": 0
+        },
+        {
+          "id": 236,
+          "element": "C",
+          "pos": [
+            -11.35,
+            17.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 218,
+          "element": "C",
+          "pos": [
+            0.0,
+            -1.8
+          ],
+          "charge": 0
+        },
+        {
+          "id": 239,
+          "element": "C",
+          "pos": [
+            16.05,
+            -17.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 220,
+          "element": "C",
+          "pos": [
+            19.65,
+            9.55
+          ],
+          "charge": 0
+        },
+        {
+          "id": 221,
+          "element": "C",
+          "pos": [
+            11.35,
+            17.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 222,
+          "element": "C",
+          "pos": [
+            22.7,
+            -1.8
+          ],
+          "charge": 0
+        },
+        {
+          "id": 223,
+          "element": "C",
+          "pos": [
+            -22.7,
+            -1.8
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 246,
+          "source": 218,
+          "target": 239,
+          "bond_type": "Single"
+        },
+        {
+          "id": 247,
+          "source": 218,
+          "target": 220,
+          "bond_type": "Triple"
+        },
+        {
+          "id": 248,
+          "source": 218,
+          "target": 221,
+          "bond_type": "Single"
+        },
+        {
+          "id": 226,
+          "source": 233,
+          "target": 218,
+          "bond_type": "Single"
+        },
+        {
+          "id": 225,
+          "source": 216,
+          "target": 218,
+          "bond_type": "Wedge"
+        },
+        {
+          "id": 245,
+          "source": 236,
+          "target": 218,
+          "bond_type": "Single"
+        },
+        {
+          "id": 249,
+          "source": 218,
+          "target": 222,
+          "bond_type": "Single"
+        },
+        {
+          "id": 250,
+          "source": 218,
+          "target": 223,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  }
+]

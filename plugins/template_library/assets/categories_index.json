@@ -3,21 +3,21 @@
     "category": "Advanced BioDraw",
     "slug": "advanced_biodraw",
     "domain": "biodraw",
-    "count": 48,
+    "count": 44,
     "file": "advanced_biodraw.json"
   },
   {
     "category": "Amino Acid Side Chains",
     "slug": "amino_acid_side_chains",
     "domain": "biodraw",
-    "count": 30,
+    "count": 20,
     "file": "amino_acid_side_chains.json"
   },
   {
     "category": "Amino Acids",
     "slug": "amino_acids",
     "domain": "biodraw",
-    "count": 30,
+    "count": 20,
     "file": "amino_acids.json"
   },
   {
@@ -59,7 +59,7 @@
     "category": "BioArt",
     "slug": "bioart",
     "domain": "biodraw",
-    "count": 32,
+    "count": 18,
     "file": "bioart.json"
   },
   {
@@ -108,7 +108,7 @@
     "category": "DNA Templates",
     "slug": "dna_templates",
     "domain": "biodraw",
-    "count": 25,
+    "count": 24,
     "file": "dna_templates.json"
   },
   {
@@ -122,7 +122,7 @@
     "category": "Hexoses",
     "slug": "hexoses",
     "domain": "template_library",
-    "count": 54,
+    "count": 53,
     "file": "hexoses.json"
   },
   {
@@ -143,7 +143,7 @@
     "category": "Nanotubes",
     "slug": "nanotubes",
     "domain": "template_library",
-    "count": 18,
+    "count": 16,
     "file": "nanotubes.json"
   },
   {
@@ -178,7 +178,7 @@
     "category": "RNA Templates",
     "slug": "rna_templates",
     "domain": "biodraw",
-    "count": 25,
+    "count": 24,
     "file": "rna_templates.json"
   },
   {
@@ -187,6 +187,13 @@
     "domain": "accessories",
     "count": 35,
     "file": "shapes.json"
+  },
+  {
+    "category": "Solvents",
+    "slug": "solvents",
+    "domain": "accessories",
+    "count": 35,
+    "file": "solvents.json"
   },
   {
     "category": "Stereocenters",

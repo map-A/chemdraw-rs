@@ -6,16 +6,7 @@
   "description": "提供化学与生物实验室常用仪器图元、冷凝装配配件、标准玻璃器皿、科学图表符号，以及35种常用有机/无机溶剂的2D精确分子结构与物性参数的快速检索与一键置入。",
   "author": "ChemDraw-RS Community",
   "homepage": "https://github.com/chemdraw-rs",
-  "type": "toolbar",
-  "toolbar": {
-    "id": "accessories",
-    "title": "实验仪器与溶剂 (Accessories)",
-    "category": "plugin",
-    "dock": "floating",
-    "pos": { "x": 300, "y": 220 },
-    "defaultWidth": 240,
-    "minWidth": 200
-  },
+  "type": "assets",
   "categories": [
     { "id": "solvents", "name": "常用溶剂 (Solvents)", "count": 35 },
     { "id": "clipware_part_1", "name": "标准玻璃仪器 (Glassware 1)", "count": 45 },

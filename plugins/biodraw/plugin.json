@@ -6,16 +6,7 @@
   "description": "提供天然氨基酸、侧链基团、DNA/RNA脱氧核苷酸与核糖核苷酸链、多肽主链、细胞膜磷脂双分子层、跨膜离子通道、GPCR受体、IgG抗体、细胞器、微生物、模式动物及人体解剖等 288 种专业生物矢量图元与拓扑结构的检索与一键置入。",
   "author": "ChemDraw-RS Community",
   "homepage": "https://github.com/chemdraw-rs",
-  "type": "toolbar",
-  "toolbar": {
-    "id": "biodraw",
-    "title": "BioDraw 生物绘制 (BioDraw)",
-    "category": "standard",
-    "dock": "floating",
-    "pos": { "x": 200, "y": 120 },
-    "defaultWidth": 240,
-    "minWidth": 200
-  },
+  "type": "assets",
   "categories": [
     { "id": "amino_acids", "name": "天然氨基酸 (Amino Acids)", "count": 20 },
     { "id": "amino_acid_side_chains", "name": "侧链基团 (Side Chains)", "count": 20 },

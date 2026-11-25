@@ -546,6 +546,86 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       ctx.drawImage(bmp, minX, minY, w, h);
     }
 
+    // 1b. Drawing Shapes & BioDraw Vector Layer
+    for (const shape of mol.shapes || []) {
+      const minX = Math.min(shape.start_pos[0], shape.end_pos[0]);
+      const minY = Math.min(shape.start_pos[1], shape.end_pos[1]);
+      const maxX = Math.max(shape.start_pos[0], shape.end_pos[0]);
+      const maxY = Math.max(shape.start_pos[1], shape.end_pos[1]);
+      const sw = Math.max(1, maxX - minX);
+      const sh = Math.max(1, maxY - minY);
+
+      ctx.save();
+      if (shape.svg_path) {
+        ctx.translate(minX, minY);
+        const p = new Path2D(shape.svg_path);
+        if (shape.fill_color && shape.fill_color !== 'none') {
+          ctx.fillStyle = shape.fill_color;
+          ctx.fill(p);
+        }
+        if (shape.stroke_color && shape.stroke_color !== 'none') {
+          ctx.strokeStyle = shape.stroke_color;
+          ctx.lineWidth = shape.line_width || 1.0;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke(p);
+        } else if (!shape.fill_color || shape.fill_color === 'none') {
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = shape.line_width || 1.0;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke(p);
+        }
+      } else if (shape.shape_type === 'oval') {
+        const cx = minX + sw / 2;
+        const cy = minY + sh / 2;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, sw / 2, sh / 2, 0, 0, Math.PI * 2);
+        if (shape.fill_color && shape.fill_color !== 'none') {
+          ctx.fillStyle = shape.fill_color;
+          ctx.fill();
+        }
+        if (shape.stroke_color && shape.stroke_color !== 'none') {
+          ctx.strokeStyle = shape.stroke_color;
+          ctx.lineWidth = shape.line_width || 1.0;
+          ctx.stroke();
+        } else if (!shape.fill_color || shape.fill_color === 'none') {
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = shape.line_width || 1.0;
+          ctx.stroke();
+        }
+      } else if (shape.shape_type === 'line') {
+        ctx.beginPath();
+        ctx.moveTo(shape.start_pos[0], shape.start_pos[1]);
+        ctx.lineTo(shape.end_pos[0], shape.end_pos[1]);
+        ctx.strokeStyle = shape.stroke_color || '#0f172a';
+        ctx.lineWidth = shape.line_width || 1.0;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      } else if (shape.shape_type === 'rectangle') {
+        ctx.beginPath();
+        if (shape.corner_radius && shape.corner_radius > 0) {
+          ctx.roundRect(minX, minY, sw, sh, shape.corner_radius);
+        } else {
+          ctx.rect(minX, minY, sw, sh);
+        }
+        if (shape.fill_color && shape.fill_color !== 'none') {
+          ctx.fillStyle = shape.fill_color;
+          ctx.fill();
+        }
+        if (shape.stroke_color && shape.stroke_color !== 'none') {
+          ctx.strokeStyle = shape.stroke_color;
+          ctx.lineWidth = shape.line_width || 1.0;
+          ctx.stroke();
+        } else if (!shape.fill_color || shape.fill_color === 'none') {
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = shape.line_width || 1.0;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
     // 2. Selection Halos for selected atoms on top of native bitmap
     for (const atomId of targetDoc.selectedAtomIds) {
       const atom = atomMap.get(atomId);

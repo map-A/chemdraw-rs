@@ -14,6 +14,21 @@ Primitive 1 实键/多重键/虚线键/点线键/加粗键/空心楔形键/波�
 ### `chemdraw.tanimoto_similarity(vec1: list[float], vec2: list[float]) -> float`
 计算两个 2048 维 ECFP4 分子指纹向量间的 Tanimoto 相似度系数（取值范围 0.0 ~ 1.0）。
 
+### `chemdraw.list_template_categories() -> list[dict]`
+枚举所有内置的 30 个模板领域分类信息清单（如 Aromatics, BioDraw, Clipware, Anatomy 等）。
+
+### `chemdraw.list_templates(category: str | None = None) -> list[dict]`
+列出指定分类（或全量 30 个分类）下的所有 868 种内置模板简要列表。
+
+### `chemdraw.get_template(id_or_alias: str) -> TemplateItem`
+根据模板 ID（如 `"aromatics/1"`）或常用别名（如 `"benzene"`, `"ferrocene"`, `"alanine"`, `"glycine"`）获取图元对象。
+
+### `chemdraw.search_templates(query: str) -> list[dict]`
+在 868 种内置原生图元中执行全文不区分大小写的名称/分类检索。
+
+### `chemdraw.stamp_template(target: Molecule | Document, template_id: str | TemplateItem, at=(300.0, 300.0), angle=0.0, scale=1.0) -> dict`
+通用独立无损盖印原语。将指定模板盖印至内存分子或桌面画布，中心对齐目标坐标，保持原有结构拓扑完好。
+
 ### `chemdraw.connect(endpoint: str = "127.0.0.1:4576") -> Client`
 连接到运行中的 ChemDraw-RS 桌面应用实例。
 
@@ -51,6 +66,27 @@ Primitive 1 实键/多重键/虚线键/点线键/加粗键/空心楔形键/波�
 - `to_rdkit() -> Any` - 转换为 `rdkit.Chem.Mol` 对象
 - `place_structure(fragment: StructureFragment, at=None, on_bond=None, on_atom=None, rotation=None, scale=None) -> dict` - Primitive 2 融合放置原语
 - `apply_structure(tool_id: str, at=None, on_bond=None, on_atom=None, rotation=None, scale=None, bond_length=None) -> dict` - 一体化结构工具应用
+- `stamp_template(template_or_id: str | TemplateItem, at=(300.0, 300.0), angle=0.0, scale=1.0) -> dict` - 独立无损盖印模板图元至当前分子
+
+---
+
+## `chemdraw.TemplateItem`
+
+- `id: str` (只读) - 模板唯一标识符（如 `"aromatics/1"`）
+- `name: str` (只读) - 模板标准中文/英文显示名称
+- `category: str` (只读) - 模板所属分类名称（如 `"Aromatics"`）
+- `category_slug: str` (只读) - 分类规范化英文标识（如 `"aromatics"`）
+- `item_index: int` (只读) - 分类内序号 (1-based)
+- `aliases: list[str]` (只读) - 支持的常用化学/英文检索别名列表
+- `atom_count: int` (只读) - 包含的化学原子数
+- `bond_count: int` (只读) - 包含的化学键数
+- `shape_count: int` (只读) - 包含的矢量 CAD 形状数（BioDraw、玻璃仪器等）
+- `is_chemical: bool` (只读) - 是否为含原子/化学键的化学分子图元
+- `to_svg(scale: float = 1.0) -> str` - 原生 Skia 动态矢量高保真 SVG 渲染
+- `to_molecule() -> Molecule` - 转换为独立的 `chemdraw.Molecule` 对象
+- `to_structure_primitive(bond_length: float = 42.0) -> StructureFragment | None` - 转换为可供键融合的结构片段
+- `to_json() -> str` - 导出紧凑 JSON 拓扑文本
+- `from_json(json_str: str) -> TemplateItem` (静态方法) - 从 JSON 字符串重建模板图元
 
 ---
 
@@ -65,6 +101,7 @@ Primitive 1 实键/多重键/虚线键/点线键/加粗键/空心楔形键/波�
 - `add_table(bounds: tuple[float, float, float, float], rows: int = 2, cols: int = 2, stroke_width: float = 1.0) -> int` - 在桌面画布上创建数据/物料表格并记录撤销重做
 - `place_structure(fragment: StructureFragment, at=None, on_bond=None, on_atom=None, rotation=None, scale=None) -> dict` - 将片段放置至桌面画布并实时触发渲染更新
 - `apply_structure(tool_id: str, at=None, on_bond=None, on_atom=None, rotation=None, scale=None, bond_length=None) -> dict` - 在桌面画布应用结构工具
+- `stamp_template(template_or_id: str | TemplateItem, at=(300.0, 300.0), angle=0.0, scale=1.0) -> dict` - 在桌面画布独立盖印模板图元并同步撤销历史与前端渲染
 - `undo() -> bool` - 撤销一步
 - `redo() -> bool` - 重做一步
 - `transaction(name: str)` - 上下文管理器，用于开启原子操作事务块

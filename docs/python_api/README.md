@@ -32,3 +32,5 @@
   ChemDraw 26 工业级 Solid Bond 交互规范、芳香环、脂肪环与复杂多环模板库速查。
 - [06. 全量 API 速查手册](./06-api-reference.md)
   类、方法、函数、参数类型与返回值完整速查表。
+- [07. 模板库与原生图元 (Templates & Native Figures)](./07-templates-and-figures.md)
+  30 大原生领域分类、868 种原装矢量图元、两阶段独立盖印原语与微秒级检索基准。

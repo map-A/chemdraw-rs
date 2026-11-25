@@ -1745,6 +1745,91 @@ export class DocumentManager {
     this.setMolecule({ ...mol, brackets: nextBrackets }, true, doc.id);
   }
 
+  private transformSvgPath(
+  d: string,
+  origStart: [number, number],
+  origEnd: [number, number],
+  transformCoord: (p: [number, number]) => [number, number]
+): { transformedPath: string; newStart: [number, number]; newEnd: [number, number] } {
+  if (!d) {
+    return {
+      transformedPath: d,
+      newStart: transformCoord(origStart),
+      newEnd: transformCoord(origEnd),
+    };
+  }
+
+  const cmdRegex = /([a-df-z])([^a-df-z]*)/gi;
+  let match: RegExpExecArray | null;
+  const parsedCommands: { cmd: string; points: [number, number][] }[] = [];
+  const allCanvasPoints: [number, number][] = [];
+  const minOrigX = Math.min(origStart[0], origEnd[0]);
+  const minOrigY = Math.min(origStart[1], origEnd[1]);
+
+  while ((match = cmdRegex.exec(d)) !== null) {
+    const cmd = match[1];
+    const numStr = match[2].trim();
+    const numbers: number[] = [];
+    if (numStr) {
+      const matches = numStr.match(/[-+]?(?:[0-9]*\.[0-9]+|[0-9]+)(?:[eE][-+]?[0-9]+)?/g);
+      if (matches) {
+        for (const p of matches) {
+          const val = parseFloat(p);
+          if (!isNaN(val)) {
+            numbers.push(val);
+          }
+        }
+      }
+    }
+    const pts: [number, number][] = [];
+    for (let i = 0; i < numbers.length; i += 2) {
+      if (i + 1 < numbers.length) {
+        const localX = numbers[i];
+        const localY = numbers[i + 1];
+        const templateX = minOrigX + localX;
+        const templateY = minOrigY + localY;
+        const canvasPt = transformCoord([templateX, templateY]);
+        pts.push(canvasPt);
+        allCanvasPoints.push(canvasPt);
+      }
+    }
+    parsedCommands.push({ cmd, points: pts });
+  }
+
+  if (allCanvasPoints.length === 0) {
+    return {
+      transformedPath: d,
+      newStart: transformCoord(origStart),
+      newEnd: transformCoord(origEnd),
+    };
+  }
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const pt of allCanvasPoints) {
+    if (pt[0] < minX) minX = pt[0];
+    if (pt[0] > maxX) maxX = pt[0];
+    if (pt[1] < minY) minY = pt[1];
+    if (pt[1] > maxY) maxY = pt[1];
+  }
+
+  const newTokens: string[] = [];
+  for (const item of parsedCommands) {
+    newTokens.push(item.cmd);
+    for (let j = 0; j < item.points.length; j++) {
+      const pt = item.points[j];
+      const relX = (pt[0] - minX).toFixed(2);
+      const relY = (pt[1] - minY).toFixed(2);
+      newTokens.push(`${relX} ${relY}`);
+    }
+  }
+
+  return {
+    transformedPath: newTokens.join(' '),
+    newStart: [Math.round(minX * 100) / 100, Math.round(minY * 100) / 100],
+    newEnd: [Math.round(maxX * 100) / 100, Math.round(maxY * 100) / 100],
+  };
+}
+
   /**
    * Generic CAD graph stamper / merger with optional rotation angle (in radians) and scale factor
    */
@@ -1759,7 +1844,8 @@ export class DocumentManager {
     if (!templateMol) return;
     const hasAtoms = Boolean(templateMol.atoms && templateMol.atoms.length > 0);
     const hasShapes = Boolean(templateMol.shapes && templateMol.shapes.length > 0);
-    if (!hasAtoms && !hasShapes) return;
+    const hasTexts = Boolean(templateMol.texts && templateMol.texts.length > 0);
+    if (!hasAtoms && !hasShapes && !hasTexts) return;
 
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     let cx = 400, cy = 300;
@@ -1775,6 +1861,18 @@ export class DocumentManager {
       if (a.pos[0] > maxX) maxX = a.pos[0];
       if (a.pos[1] < minY) minY = a.pos[1];
       if (a.pos[1] > maxY) maxY = a.pos[1];
+    }
+    for (const s of (templateMol.shapes || [])) {
+      minX = Math.min(minX, s.start_pos[0], s.end_pos[0]);
+      maxX = Math.max(maxX, s.start_pos[0], s.end_pos[0]);
+      minY = Math.min(minY, s.start_pos[1], s.end_pos[1]);
+      maxY = Math.max(maxY, s.start_pos[1], s.end_pos[1]);
+    }
+    for (const t of (templateMol.texts || [])) {
+      minX = Math.min(minX, t.pos[0]);
+      maxX = Math.max(maxX, t.pos[0]);
+      minY = Math.min(minY, t.pos[1]);
+      maxY = Math.max(maxY, t.pos[1]);
     }
     const t_cx = isFinite(minX) && isFinite(maxX) ? (minX + maxX) / 2 : 0;
     const t_cy = isFinite(minY) && isFinite(maxY) ? (minY + maxY) / 2 : 0;
@@ -1798,6 +1896,7 @@ export class DocumentManager {
     const maxAtomId = base.atoms.reduce((m, a) => Math.max(m, a.id), 0);
     const maxBondId = base.bonds.reduce((m, b) => Math.max(m, b.id), 0);
     const maxShapeId = (base.shapes || []).reduce((m, s) => Math.max(m, s.id), 0);
+    const maxTextId = (base.texts || []).reduce((m, t) => Math.max(m, t.id), 0);
 
     const idMap = new Map<number, number>();
     const newAtoms: Atom[] = hasAtoms ? templateMol.atoms.map((a, i) => {
@@ -1819,18 +1918,49 @@ export class DocumentManager {
         target: idMap.get(b.target)!,
       })) : [];
 
-    const newShapes: DrawingShape[] = hasShapes ? templateMol.shapes!.map((s, i) => ({
-      ...s,
-      id: maxShapeId + 1 + i,
-      start_pos: transformCoord(s.start_pos),
-      end_pos: transformCoord(s.end_pos),
+    const newShapes: DrawingShape[] = hasShapes ? templateMol.shapes!.map((s, i) => {
+      let transformedPath = s.svg_path;
+      let start_pos = transformCoord(s.start_pos);
+      let end_pos = transformCoord(s.end_pos);
+
+      if (s.svg_path) {
+        const res = this.transformSvgPath(s.svg_path, s.start_pos, s.end_pos, transformCoord);
+        transformedPath = res.transformedPath;
+        start_pos = res.newStart;
+        end_pos = res.newEnd;
+      }
+
+      return {
+        ...s,
+        id: maxShapeId + 1 + i,
+        start_pos,
+        end_pos,
+        svg_path: transformedPath,
+      };
+    }) : [];
+
+    const newTexts: TextAnnotation[] = hasTexts ? templateMol.texts!.map((t, i) => ({
+      ...t,
+      id: maxTextId + 1 + i,
+      pos: transformCoord(t.pos),
     })) : [];
+
+    const mergedColorTable = [...(base.color_table || [])];
+    if (templateMol.color_table) {
+      for (const col of templateMol.color_table) {
+        if (!mergedColorTable.some(c => Math.abs(c[0] - col[0]) < 1e-3 && Math.abs(c[1] - col[1]) < 1e-3 && Math.abs(c[2] - col[2]) < 1e-3)) {
+          mergedColorTable.push(col);
+        }
+      }
+    }
 
     const merged: Molecule = {
       ...base,
       atoms: [...base.atoms, ...newAtoms],
       bonds: [...base.bonds, ...newBonds],
       shapes: [...(base.shapes || []), ...newShapes],
+      texts: [...(base.texts || []), ...newTexts],
+      color_table: mergedColorTable,
     };
 
     this.setMolecule(merged, true, doc?.id);
@@ -1838,9 +1968,16 @@ export class DocumentManager {
     if (doc) {
       doc.selectedAtomIds.clear();
       doc.selectedBondIds.clear();
-      if (doc.selectedShapeIds) {
-        doc.selectedShapeIds.clear();
-      }
+      if (!doc.selectedShapeIds) doc.selectedShapeIds = new Set();
+      doc.selectedShapeIds.clear();
+      if (!doc.selectedTextIds) doc.selectedTextIds = new Set();
+      doc.selectedTextIds.clear();
+
+      newAtoms.forEach(a => doc.selectedAtomIds.add(a.id));
+      newBonds.forEach(b => doc.selectedBondIds.add(b.id));
+      newShapes.forEach(s => doc.selectedShapeIds.add(s.id));
+      newTexts.forEach(t => doc.selectedTextIds.add(t.id));
+
       this.notify();
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('chemdraw-canvas-refresh'));

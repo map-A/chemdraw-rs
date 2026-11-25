@@ -5,6 +5,7 @@ import { useToolboxStore, type DockPosition } from '@/store/toolboxStore';
 import type { ChemTool, ElementSymbol } from '@/types/chem';
 import { ChemIcon } from '@/components/ui/ChemIcon';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
+import { TemplateThreeLevelMenu } from './TemplateThreeLevelMenu';
 
 interface SubToolItem {
   id: ChemTool;
@@ -19,8 +20,6 @@ interface ChemDrawButtonDef {
   title: string;
   defaultTool: ChemTool;
   graphic: string;
-  subToolbarId?: string;
-  isFloatingTool?: boolean; // If true, clicking or flyout header can launch a floating window (e.g. templates)
   variants?: SubToolItem[];
 }
 
@@ -102,6 +101,7 @@ const CHEMDRAW_TEMPLATE_LIBRARIES = [
   { id: 'RNA Templates', name: 'RNA 结构模板 (RNA Templates)' },
   { id: 'Stereocenters', name: '立体中心/手性 (Stereocenters)' },
   { id: 'Cp Rings', name: '环戊二烯基金属配体 (Cp Rings)' },
+  { id: 'Ph Rings', name: '苯基/取代芳环 (Ph Rings)' },
   { id: 'Metallocenes', name: '茂金属 (Metallocenes)' },
   { id: 'Conformers', name: '构象图元 (Conformers)' },
   { id: 'Supramolecules', name: '超分子化学 (Supramolecules)' },
@@ -109,6 +109,7 @@ const CHEMDRAW_TEMPLATE_LIBRARIES = [
   { id: 'Polyhedra', name: '配位多面体 (Polyhedra)' },
   { id: 'Polypeptides', name: '多肽二级结构 (Polypeptides)' },
   { id: 'Shapes', name: '科研图表形状 (Shapes)' },
+  { id: 'Solvents', name: '常用溶剂 (Solvents)' },
   { id: 'Advanced BioDraw', name: '高级生物绘制 (Advanced BioDraw)' },
   { id: 'Bio Instruments', name: '生物实验仪器 (Bio Instruments)' },
   { id: 'BioArt', name: '生物艺术图元 (BioArt)' },
@@ -346,8 +347,6 @@ const CHEMDRAW_MAIN_BUTTONS: ChemDrawButtonDef[] = [
   {
     col: 13, row: 2, id: 'Templates_ButtonID', title: 'Templates Library (化学与生物结构模板库)',
     defaultTool: 'template', graphic: 'Main_Templates',
-    subToolbarId: 'templates_plugin',
-    isFloatingTool: true,
   },
   // --- Col 14 Row 1 ---
   {
@@ -452,12 +451,12 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
     } else if (btnId === 'MultipBonds_ButtonID' || btnId === 'Drawing_ButtonID') {
       estimatedWidth = 136;
     } else if (btnId === 'Templates_ButtonID') {
-      estimatedWidth = 230;
+      estimatedWidth = 660;
     }
 
     const fitsRight = rect.right + 6 + estimatedWidth <= window.innerWidth;
-    const left = fitsRight ? rect.right + 6 : Math.max(8, rect.left - 6 - estimatedWidth);
-    const top = Math.max(8, Math.min(rect.top, window.innerHeight - 200));
+    const left = fitsRight ? rect.right + 6 : Math.max(8, window.innerWidth - estimatedWidth - 12);
+    const top = Math.max(8, Math.min(rect.top, window.innerHeight - (btnId === 'Templates_ButtonID' ? 410 : 200)));
     setFlyoutCoords({ top, left });
     setOpenFlyout(btnId);
   };
@@ -542,9 +541,10 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
         <button
           data-flyout-trigger={hasFlyout ? 'true' : undefined}
           onClick={e => {
-            if (btn.isFloatingTool && btn.subToolbarId) {
-              // Templates button toggles the floating template library window
-              toolbox.toggleToolbar(btn.subToolbarId);
+            if (isTemplateBtn) {
+              toggleFlyout(btn.id, e.currentTarget);
+              handleSelectTool(current.tool, false, false);
+              return;
             }
             if (hasFlyout) {
               toggleFlyout(btn.id, e.currentTarget);
@@ -601,90 +601,74 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
               top: `${flyoutCoords.top}px`,
               left: `${flyoutCoords.left}px`,
             }}
-            className="z-50 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-lg shadow-md overflow-hidden select-none animate-in fade-in zoom-in-95 duration-100 flex flex-col"
+            className={`z-50 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-lg shadow-xl overflow-hidden select-none animate-in fade-in zoom-in-95 duration-100 flex flex-col ${
+              isTemplateBtn ? 'p-0 border-slate-300 shadow-2xl' : ''
+            }`}
           >
-            {/* Header matching ChemTool's DockableToolbarFrame */}
-            <div className="h-6 px-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-slate-700 select-none shrink-0">
-              <span className="text-[11px] font-semibold text-slate-700 truncate tracking-tight pr-2">
-                {btn.title.split(' (')[0]}
-              </span>
-              {btn.isFloatingTool && btn.subToolbarId && (
-                <button
-                  onClick={() => {
-                    toolbox.setToolbarVisible(btn.subToolbarId!, true);
-                    setOpenFlyout(null);
-                  }}
-                  className="text-sky-600 hover:text-sky-700 hover:underline normal-case font-medium text-[10px] shrink-0 ml-2"
-                  title="在独立浮动窗口中打开"
-                >
-                  独立窗口 ↗
-                </button>
-              )}
-            </div>
-
-            {/* Template Library Categories */}
-            {isTemplateBtn && (
-              <div className="flex flex-col gap-0.5 p-1 max-h-72 overflow-y-auto min-w-56">
-                <div className="text-[10px] text-slate-400 px-2 py-0.5">选择模板库 (可点击打开浮动窗口):</div>
-                {CHEMDRAW_TEMPLATE_LIBRARIES.map(lib => (
-                  <button
-                    key={lib.id}
-                    onClick={() => {
-                      toolbox.setToolbarVisible('templates_plugin', true);
-                      window.dispatchEvent(
-                        new CustomEvent('chemdraw-select-template-category', { detail: lib.id })
-                      );
-                      setOpenFlyout(null);
-                    }}
-                    className="flex items-center justify-between px-2.5 py-1.5 rounded-md text-left text-slate-700 hover:bg-slate-100 transition-colors"
-                  >
-                    <span className="font-medium truncate">{lib.name}</span>
-                    <span className="text-[10px] text-slate-400">打开 ↗</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Regular Variants Grid matching ChemTool main buttons */}
-            {btn.variants && !isTemplateBtn && (
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns:
-                    btn.id === 'DottedDashed_ButtonID' || btn.variants.length === 2
-                      ? 'repeat(2, 28px)'
-                      : btn.id === 'MultipBonds_ButtonID'
-                      ? 'repeat(4, 28px)'
-                      : btn.variants.length <= 4
-                      ? `repeat(${btn.variants.length}, 28px)`
-                      : btn.variants.length <= 8
-                      ? 'repeat(4, 28px)'
-                      : btn.variants.length <= 12
-                      ? 'repeat(4, 28px)'
-                      : 'repeat(6, 28px)',
-                  gap: '4px',
-                  padding: '4px',
+            {/* If template button, render ChemDraw authentic 3-level menu with table display */}
+            {isTemplateBtn ? (
+              <TemplateThreeLevelMenu
+                onSelectTemplate={(item) => {
+                  store.setActiveTemplate(item.molecule, item.name, item.category);
+                  setOpenFlyout(null);
                 }}
-                className="select-none items-start content-start overflow-hidden"
-              >
-                {btn.variants.map((v, idx) => {
-                  const isSelected = current.graphic === v.graphic;
-                  return (
-                    <button
-                      key={`${v.graphic}-${idx}`}
-                      onClick={() => handleVariantSelect(btn.id, v)}
-                      className={`w-7 h-7 relative rounded-md flex items-center justify-center transition-all border cursor-pointer ${
-                        isSelected
-                          ? 'bg-slate-200 text-slate-900 border-slate-300/80 shadow-xs font-medium'
-                          : 'border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200/80'
-                      }`}
-                      title={v.label}
-                    >
-                      <ChemIcon name={v.graphic || v.id} size={18} />
-                    </button>
-                  );
-                })}
-              </div>
+                onDoubleClickTemplate={(item) => {
+                  store.stampMolecule(item.molecule, undefined, item.name);
+                  setOpenFlyout(null);
+                }}
+                onClose={() => setOpenFlyout(null)}
+              />
+            ) : (
+              <>
+                {/* Header matching ChemTool's DockableToolbarFrame */}
+                <div className="h-6 px-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-slate-700 select-none shrink-0">
+                  <span className="text-[11px] font-semibold text-slate-700 truncate tracking-tight pr-2">
+                    {btn.title.split(' (')[0]}
+                  </span>
+                </div>
+
+                {/* Regular Variants Grid matching ChemTool main buttons */}
+                {btn.variants && (
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns:
+                        btn.id === 'DottedDashed_ButtonID' || btn.variants.length === 2
+                          ? 'repeat(2, 28px)'
+                          : btn.id === 'MultipBonds_ButtonID'
+                          ? 'repeat(4, 28px)'
+                          : btn.variants.length <= 4
+                          ? `repeat(${btn.variants.length}, 28px)`
+                          : btn.variants.length <= 8
+                          ? 'repeat(4, 28px)'
+                          : btn.variants.length <= 12
+                          ? 'repeat(4, 28px)'
+                          : 'repeat(6, 28px)',
+                      gap: '4px',
+                      padding: '4px',
+                    }}
+                    className="select-none items-start content-start overflow-hidden"
+                  >
+                    {btn.variants.map((v, idx) => {
+                      const isSelected = current.graphic === v.graphic;
+                      return (
+                        <button
+                          key={`${v.graphic}-${idx}`}
+                          onClick={() => handleVariantSelect(btn.id, v)}
+                          className={`w-7 h-7 relative rounded-md flex items-center justify-center transition-all border cursor-pointer ${
+                            isSelected
+                              ? 'bg-slate-200 text-slate-900 border-slate-300/80 shadow-xs font-medium'
+                              : 'border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200/80'
+                          }`}
+                          title={v.label}
+                        >
+                          <ChemIcon name={v.graphic} size={18} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
             )}
           </div>,
           document.body

@@ -1,65 +1,72 @@
 [
   {
-    "name": "丙氨酸 (Alanine, Ala, A)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Alanine (Ala)",
+    "category": "Amino Acids",
     "atomCount": 6,
     "bondCount": 5,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"40.0\" x2=\"31.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"40.0\" x2=\"49.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"40.0\" x2=\"31.0\" y2=\"58.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"49.0\" y1=\"40.0\" x2=\"67.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"50.6\" y1=\"40.0\" x2=\"50.6\" y2=\"22.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"47.4\" y1=\"40.0\" x2=\"47.4\" y2=\"22.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"13.0\" cy=\"40.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"13.0\" y=\"43.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"67.0\" cy=\"40.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"43.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"49.0\" cy=\"22.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"49.0\" y=\"25.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.3 -4.3 93.6 65.2\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.35\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.35\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text><rect x=\"77.25\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 609,
           "element": "N",
           "pos": [
-            -42.5,
+            -42.52,
             -0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 610,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             -0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 611,
           "element": "C",
           "pos": [
-            14.2,
+            14.18,
             -0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 612,
           "element": "C",
           "pos": [
-            -14.2,
-            28.3
+            -14.17,
+            28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         },
         {
           "id": 613,
           "element": "O",
           "pos": [
-            42.5,
+            42.53,
             -0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 614,
           "element": "O",
           "pos": [
-            14.2,
-            -28.4
+            14.18,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         }
       ],
       "bonds": [
@@ -94,143 +101,179 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C3H7NO2",
-    "smiles": "CC(N)C(=O)O",
-    "cas": "56-41-7",
-    "type": "脂肪族/非极性疏水",
-    "keywords": [
-      "alanine",
-      "ala",
-      "a",
-      "丙氨酸",
-      "疏水",
-      "非极性",
-      "脂肪族",
-      "丙氨酸",
-      "Alanine",
-      "Ala",
-      "A",
-      "C3H7NO2",
-      "56-41-7"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "精氨酸 (Arginine, Arg, R)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Arginine (Arg)",
+    "category": "Amino Acids",
     "atomCount": 12,
     "bondCount": 11,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"28.4\" y1=\"20.7\" x2=\"36.1\" y2=\"20.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"36.1\" y1=\"20.7\" x2=\"43.9\" y2=\"20.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"36.1\" y1=\"20.7\" x2=\"36.1\" y2=\"28.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"43.9\" y1=\"20.7\" x2=\"51.6\" y2=\"20.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"45.5\" y1=\"20.7\" x2=\"45.5\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.3\" y1=\"20.7\" x2=\"42.3\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"36.1\" y1=\"28.4\" x2=\"36.1\" y2=\"36.1\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"36.1\" y1=\"36.1\" x2=\"36.1\" y2=\"43.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"36.1\" y1=\"43.9\" x2=\"36.1\" y2=\"51.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"36.1\" y1=\"51.6\" x2=\"36.1\" y2=\"59.3\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"36.1\" y1=\"59.3\" x2=\"36.1\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"36.1\" y1=\"60.9\" x2=\"43.9\" y2=\"60.9\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"36.1\" y1=\"57.7\" x2=\"43.9\" y2=\"57.7\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"28.4\" cy=\"20.7\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"28.4\" y=\"24.5\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"51.6\" cy=\"20.7\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"51.6\" y=\"24.5\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"43.9\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"43.9\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"36.1\" cy=\"51.6\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"36.1\" y=\"55.4\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"36.1\" cy=\"67.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"36.1\" y=\"70.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"43.9\" cy=\"59.3\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"43.9\" y=\"63.1\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-9.9 -9.9 104.9 218.3\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.34\" x2=\"28.35\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"56.70\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"28.35\" y2=\"56.69\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.34\" x2=\"85.05\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.34\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.34\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.69\" x2=\"28.35\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"28.35\" y2=\"113.41\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"113.41\" x2=\"28.35\" y2=\"141.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"141.75\" x2=\"28.35\" y2=\"170.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"170.10\" x2=\"28.35\" y2=\"198.44\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"171.60\" x2=\"56.70\" y2=\"171.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"168.60\" x2=\"56.70\" y2=\"168.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.54\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.44\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.89\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.54\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"17.65\" y=\"79.80\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"88.25\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"17.65\" y=\"108.16\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"116.61\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"20.55\" y=\"136.50\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"144.95\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH</text><rect x=\"17.65\" y=\"193.19\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"201.64\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"48.90\" y=\"164.85\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"173.30\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 35,
           "element": "N",
           "pos": [
-            -42.5,
-            -70.9
+            -42.52,
+            -70.88
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 36,
           "element": "C",
           "pos": [
-            -14.2,
-            -70.9
+            -14.17,
+            -70.88
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 40,
           "element": "C",
           "pos": [
-            14.2,
-            -70.9
+            14.18,
+            -70.88
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 42,
           "element": "C",
           "pos": [
-            -14.2,
-            -42.5
+            -14.17,
+            -42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 44,
           "element": "O",
           "pos": [
-            42.5,
-            -70.9
+            42.53,
+            -70.88
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 46,
           "element": "O",
           "pos": [
-            14.2,
-            -99.2
+            14.18,
+            -99.22
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 51,
           "element": "C",
           "pos": [
-            -14.2,
-            -14.2
+            -14.17,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 53,
           "element": "C",
           "pos": [
-            -14.2,
-            14.2
+            -14.17,
+            14.18
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 55,
           "element": "N",
           "pos": [
-            -14.2,
-            42.5
+            -14.17,
+            42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH"
         },
         {
           "id": 57,
           "element": "C",
           "pos": [
-            -14.2,
-            70.9
+            -14.17,
+            70.88
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 59,
           "element": "N",
           "pos": [
-            -14.2,
-            99.2
+            -14.17,
+            99.22
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 62,
           "element": "N",
           "pos": [
-            14.2,
-            70.9
+            14.18,
+            70.88
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH"
         }
       ],
       "bonds": [
@@ -301,116 +344,149 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C6H14N4O2",
-    "smiles": "NC(=N)NCCCC(N)C(=O)O",
-    "cas": "74-79-3",
-    "type": "碱性/带正电",
-    "keywords": [
-      "arginine",
-      "arg",
-      "r",
-      "精氨酸",
-      "碱性",
-      "胍基",
-      "带正电",
-      "精氨酸",
-      "Arginine",
-      "Arg",
-      "R",
-      "C6H14N4O2",
-      "74-79-3"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "天冬酰胺 (Asparagine, Asn, N)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Asparagine (Asn)",
+    "category": "Amino Acids",
     "atomCount": 9,
     "bondCount": 8,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"19.8\" y1=\"26.5\" x2=\"33.2\" y2=\"26.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"26.5\" x2=\"46.8\" y2=\"26.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"26.5\" x2=\"33.2\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"46.8\" y1=\"26.5\" x2=\"60.2\" y2=\"26.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"48.4\" y1=\"26.5\" x2=\"48.4\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.2\" y1=\"26.5\" x2=\"45.2\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"40.0\" x2=\"33.2\" y2=\"53.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"53.5\" x2=\"33.2\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"55.1\" x2=\"46.8\" y2=\"55.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"51.9\" x2=\"46.8\" y2=\"51.9\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"19.8\" cy=\"26.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"19.8\" y=\"30.3\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"60.2\" cy=\"26.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"60.2\" y=\"30.3\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"46.8\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"46.8\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"33.2\" cy=\"67.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"33.2\" y=\"70.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"46.8\" cy=\"53.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"46.8\" y=\"57.3\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.7 -5.7 96.4 124.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.35\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.35\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"28.35\" y2=\"113.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"86.55\" x2=\"56.70\" y2=\"86.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"83.55\" x2=\"56.70\" y2=\"83.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"17.65\" y=\"108.15\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"116.60\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"51.70\" y=\"79.80\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"88.25\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 72,
           "element": "N",
           "pos": [
-            -42.5,
-            -28.4
+            -42.52,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 73,
           "element": "C",
           "pos": [
-            -14.2,
-            -28.4
+            -14.17,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 77,
           "element": "C",
           "pos": [
-            14.2,
-            -28.4
+            14.18,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 79,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             -0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 81,
           "element": "O",
           "pos": [
-            42.5,
-            -28.4
+            42.53,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 83,
           "element": "O",
           "pos": [
-            14.2,
+            14.18,
             -56.7
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 88,
           "element": "C",
           "pos": [
-            -14.2,
-            28.3
+            -14.17,
+            28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 91,
           "element": "N",
           "pos": [
-            -14.2,
+            -14.17,
             56.7
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 94,
           "element": "O",
           "pos": [
-            14.2,
-            28.3
+            14.18,
+            28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         }
       ],
       "bonds": [
@@ -463,115 +539,149 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C4H8N2O3",
-    "smiles": "NC(=O)CC(N)C(=O)O",
-    "cas": "70-47-3",
-    "type": "极性不带电/酰胺",
-    "keywords": [
-      "asparagine",
-      "asn",
-      "n",
-      "天冬酰胺",
-      "极性",
-      "酰胺",
-      "天冬酰胺",
-      "Asparagine",
-      "Asn",
-      "N",
-      "C4H8N2O3",
-      "70-47-3"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "天冬氨酸 (Aspartic Acid, Asp, D)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Aspartic Acid (Asp)",
+    "category": "Amino Acids",
     "atomCount": 9,
     "bondCount": 8,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"19.8\" y1=\"26.5\" x2=\"33.2\" y2=\"26.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"26.5\" x2=\"46.8\" y2=\"26.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"26.5\" x2=\"33.2\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"46.8\" y1=\"26.5\" x2=\"60.2\" y2=\"26.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"48.4\" y1=\"26.5\" x2=\"48.4\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.2\" y1=\"26.5\" x2=\"45.2\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"40.0\" x2=\"33.2\" y2=\"53.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"53.5\" x2=\"33.2\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"55.1\" x2=\"46.8\" y2=\"55.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"51.9\" x2=\"46.8\" y2=\"51.9\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"19.8\" cy=\"26.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"19.8\" y=\"30.3\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"60.2\" cy=\"26.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"60.2\" y=\"30.3\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"46.8\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"46.8\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"33.2\" cy=\"67.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"33.2\" y=\"70.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"46.8\" cy=\"53.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"46.8\" y=\"57.3\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.7 -5.7 96.4 124.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.35\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.35\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"28.35\" y2=\"113.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"86.55\" x2=\"56.70\" y2=\"86.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"83.55\" x2=\"56.70\" y2=\"83.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"20.55\" y=\"108.15\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"116.60\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"79.80\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"88.25\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 100,
           "element": "N",
           "pos": [
-            -42.5,
-            -28.4
+            -42.52,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 101,
           "element": "C",
           "pos": [
-            -14.2,
-            -28.4
+            -14.17,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 105,
           "element": "C",
           "pos": [
-            14.2,
-            -28.4
+            14.18,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 107,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             -0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 109,
           "element": "O",
           "pos": [
-            42.5,
-            -28.4
+            42.53,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 111,
           "element": "O",
           "pos": [
-            14.2,
+            14.18,
             -56.7
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 116,
           "element": "C",
           "pos": [
-            -14.2,
-            28.3
+            -14.17,
+            28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 118,
           "element": "O",
           "pos": [
-            -14.2,
+            -14.17,
             56.7
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 120,
           "element": "O",
           "pos": [
-            14.2,
-            28.3
+            14.18,
+            28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         }
       ],
       "bonds": [
@@ -624,98 +734,129 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C4H7NO4",
-    "smiles": "OC(=O)CC(N)C(=O)O",
-    "cas": "56-84-8",
-    "type": "酸性/带负电",
-    "keywords": [
-      "aspartic acid",
-      "asp",
-      "d",
-      "天冬氨酸",
-      "酸性",
-      "带负电",
-      "羧基",
-      "天冬氨酸",
-      "Aspartic Acid",
-      "Asp",
-      "D",
-      "C4H7NO4",
-      "56-84-8"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "半胱氨酸 (Cysteine, Cys, C)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Cysteine (Cys)",
+    "category": "Amino Acids",
     "atomCount": 7,
     "bondCount": 6,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"31.0\" x2=\"31.0\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"31.0\" x2=\"49.0\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"31.0\" x2=\"31.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"49.0\" y1=\"31.0\" x2=\"67.0\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"50.6\" y1=\"31.0\" x2=\"50.6\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"47.4\" y1=\"31.0\" x2=\"47.4\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"49.0\" x2=\"31.0\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"13.0\" cy=\"31.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"13.0\" y=\"34.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"67.0\" cy=\"31.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"34.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"49.0\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"49.0\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"31.0\" cy=\"67.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"31.0\" y=\"70.8\" fill=\"#eab308\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">S</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.3 -4.3 93.6 93.6\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.35\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.35\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.06\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"20.55\" y=\"79.81\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"88.26\" fill=\"#eab308\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">SH</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 128,
           "element": "N",
           "pos": [
-            -42.5,
-            -14.2
+            -42.52,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 129,
           "element": "C",
           "pos": [
-            -14.2,
-            -14.2
+            -14.17,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 133,
           "element": "C",
           "pos": [
-            14.2,
-            -14.2
+            14.18,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 135,
           "element": "C",
           "pos": [
-            -14.2,
-            14.2
+            -14.17,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 137,
           "element": "O",
           "pos": [
-            42.5,
-            -14.2
+            42.53,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 139,
           "element": "O",
           "pos": [
-            14.2,
-            -42.5
+            14.18,
+            -42.52
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 144,
           "element": "S",
           "pos": [
-            -14.2,
-            42.5
+            -14.17,
+            42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "SH"
         }
       ],
       "bonds": [
@@ -756,125 +897,159 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C3H7NO2S",
-    "smiles": "SCC(N)C(=O)O",
-    "cas": "52-90-4",
-    "type": "含硫/二硫键",
-    "keywords": [
-      "cysteine",
-      "cys",
-      "c",
-      "半胱氨酸",
-      "巯基",
-      "二硫键",
-      "含硫",
-      "半胱氨酸",
-      "Cysteine",
-      "Cys",
-      "C",
-      "C3H7NO2S",
-      "52-90-4"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "谷氨酸 (Glutamic Acid, Glu, E)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Glutamic Acid (Glu)",
+    "category": "Amino Acids",
     "atomCount": 10,
     "bondCount": 9,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"23.8\" y1=\"23.8\" x2=\"34.6\" y2=\"23.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"23.8\" x2=\"45.4\" y2=\"23.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"23.8\" x2=\"34.6\" y2=\"34.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"45.4\" y1=\"23.8\" x2=\"56.2\" y2=\"23.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"47.0\" y1=\"23.8\" x2=\"47.0\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.8\" y1=\"23.8\" x2=\"43.8\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"34.6\" x2=\"34.6\" y2=\"45.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"45.4\" x2=\"34.6\" y2=\"56.2\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"56.2\" x2=\"34.6\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"57.8\" x2=\"45.4\" y2=\"57.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"54.6\" x2=\"45.4\" y2=\"54.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"23.8\" cy=\"23.8\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"23.8\" y=\"27.6\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"56.2\" cy=\"23.8\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"56.2\" y=\"27.6\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"45.4\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"45.4\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"34.6\" cy=\"67.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"34.6\" y=\"70.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"45.4\" cy=\"56.2\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"45.4\" y=\"60.0\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-7.1 -7.1 99.2 155.9\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.34\" x2=\"28.35\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"56.70\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.34\" x2=\"85.05\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.34\" x2=\"58.20\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.34\" x2=\"55.20\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"28.35\" y2=\"113.41\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"113.41\" x2=\"28.35\" y2=\"141.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"114.91\" x2=\"56.70\" y2=\"114.91\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"111.91\" x2=\"56.70\" y2=\"111.91\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.54\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.54\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"17.65\" y=\"79.80\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"88.25\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"20.55\" y=\"136.50\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"144.95\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"108.16\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"116.61\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 152,
           "element": "N",
           "pos": [
-            -42.5,
-            -42.5
+            -42.52,
+            -42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 153,
           "element": "C",
           "pos": [
-            -14.2,
-            -42.5
+            -14.17,
+            -42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 157,
           "element": "C",
           "pos": [
-            14.2,
-            -42.5
+            14.18,
+            -42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 159,
           "element": "C",
           "pos": [
-            -14.2,
-            -14.2
+            -14.17,
+            -14.18
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 161,
           "element": "O",
           "pos": [
-            42.5,
-            -42.5
+            42.53,
+            -42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 163,
           "element": "O",
           "pos": [
-            14.2,
-            -70.9
+            14.18,
+            -70.88
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 168,
           "element": "C",
           "pos": [
-            -14.2,
-            14.2
+            -14.17,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 171,
           "element": "C",
           "pos": [
-            -14.2,
-            42.5
+            -14.17,
+            42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 174,
           "element": "O",
           "pos": [
-            -14.2,
-            70.9
+            -14.17,
+            70.88
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 176,
           "element": "O",
           "pos": [
-            14.2,
-            42.5
+            14.18,
+            42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         }
       ],
       "bonds": [
@@ -933,125 +1108,159 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C5H9NO4",
-    "smiles": "OC(=O)CCC(N)C(=O)O",
-    "cas": "56-86-0",
-    "type": "酸性/带负电",
-    "keywords": [
-      "glutamic acid",
-      "glu",
-      "e",
-      "谷氨酸",
-      "酸性",
-      "带负电",
-      "羧基",
-      "谷氨酸",
-      "Glutamic Acid",
-      "Glu",
-      "E",
-      "C5H9NO4",
-      "56-86-0"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "谷氨酰胺 (Glutamine, Gln, Q)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Glutamine (Gln)",
+    "category": "Amino Acids",
     "atomCount": 10,
     "bondCount": 9,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"23.8\" y1=\"23.8\" x2=\"34.6\" y2=\"23.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"23.8\" x2=\"45.4\" y2=\"23.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"23.8\" x2=\"34.6\" y2=\"34.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"45.4\" y1=\"23.8\" x2=\"56.2\" y2=\"23.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"47.0\" y1=\"23.8\" x2=\"47.0\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.8\" y1=\"23.8\" x2=\"43.8\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"34.6\" x2=\"34.6\" y2=\"45.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"45.4\" x2=\"34.6\" y2=\"56.2\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"56.2\" x2=\"34.6\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"57.8\" x2=\"45.4\" y2=\"57.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"54.6\" x2=\"45.4\" y2=\"54.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"23.8\" cy=\"23.8\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"23.8\" y=\"27.6\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"56.2\" cy=\"23.8\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"56.2\" y=\"27.6\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"45.4\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"45.4\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"34.6\" cy=\"67.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"34.6\" y=\"70.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"45.4\" cy=\"56.2\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"45.4\" y=\"60.0\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-7.1 -7.1 99.2 155.9\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.34\" x2=\"28.35\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"56.70\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.34\" x2=\"85.05\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.34\" x2=\"58.20\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.34\" x2=\"55.20\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"28.35\" y2=\"113.41\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"113.41\" x2=\"28.35\" y2=\"141.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"114.91\" x2=\"56.70\" y2=\"114.91\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"111.91\" x2=\"56.70\" y2=\"111.91\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.54\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.54\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"17.65\" y=\"79.80\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"88.25\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"17.65\" y=\"136.50\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"144.95\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"51.70\" y=\"108.16\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"116.61\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 183,
           "element": "N",
           "pos": [
-            -42.5,
-            -42.5
+            -42.52,
+            -42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 184,
           "element": "C",
           "pos": [
-            -14.2,
-            -42.5
+            -14.17,
+            -42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 188,
           "element": "C",
           "pos": [
-            14.2,
-            -42.5
+            14.18,
+            -42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 190,
           "element": "C",
           "pos": [
-            -14.2,
-            -14.2
+            -14.17,
+            -14.18
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 192,
           "element": "O",
           "pos": [
-            42.5,
-            -42.5
+            42.53,
+            -42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 194,
           "element": "O",
           "pos": [
-            14.2,
-            -70.9
+            14.18,
+            -70.88
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 199,
           "element": "C",
           "pos": [
-            -14.2,
-            14.2
+            -14.17,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 201,
           "element": "C",
           "pos": [
-            -14.2,
-            42.5
+            -14.17,
+            42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 203,
           "element": "N",
           "pos": [
-            -14.2,
-            70.9
+            -14.17,
+            70.88
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 206,
           "element": "O",
           "pos": [
-            14.2,
-            42.5
+            14.18,
+            42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         }
       ],
       "bonds": [
@@ -1110,88 +1319,119 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C5H10N2O3",
-    "smiles": "NC(=O)CCC(N)C(=O)O",
-    "cas": "56-85-9",
-    "type": "极性不带电/酰胺",
-    "keywords": [
-      "glutamine",
-      "gln",
-      "q",
-      "谷氨酰胺",
-      "极性",
-      "酰胺",
-      "谷氨酰胺",
-      "Glutamine",
-      "Gln",
-      "Q",
-      "C5H10N2O3",
-      "56-85-9"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "甘氨酸 (Glycine, Gly, G)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Glycine (Gly)",
+    "category": "Amino Acids",
     "atomCount": 6,
     "bondCount": 5,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"40.0\" x2=\"31.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"40.0\" x2=\"49.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"40.0\" x2=\"31.0\" y2=\"58.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"49.0\" y1=\"40.0\" x2=\"67.0\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"50.6\" y1=\"40.0\" x2=\"50.6\" y2=\"22.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"47.4\" y1=\"40.0\" x2=\"47.4\" y2=\"22.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"13.0\" cy=\"40.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"13.0\" y=\"43.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"31.0\" cy=\"58.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"31.0\" y=\"61.8\" fill=\"#64748b\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">H</text><circle cx=\"67.0\" cy=\"40.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"43.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"49.0\" cy=\"22.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"49.0\" y=\"25.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.3 -4.3 93.6 65.2\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.35\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.35\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"23.35\" y=\"51.45\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">H</text><rect x=\"77.25\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 214,
           "element": "N",
           "pos": [
-            -42.5,
+            -42.52,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 215,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 219,
           "element": "C",
           "pos": [
-            14.2,
+            14.18,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 221,
-          "element": "H",
+          "element": "C",
           "pos": [
-            -14.2,
-            28.3
+            -14.17,
+            28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "H"
         },
         {
           "id": 223,
           "element": "O",
           "pos": [
-            42.5,
+            42.53,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 225,
           "element": "O",
           "pos": [
-            14.2,
-            -28.4
+            14.18,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         }
       ],
       "bonds": [
@@ -1226,95 +1466,126 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C2H5NO2",
-    "smiles": "NCC(=O)O",
-    "cas": "56-40-6",
-    "type": "非极性/最小氨基酸",
-    "keywords": [
-      "glycine",
-      "gly",
-      "g",
-      "甘氨酸",
-      "非极性",
-      "无手性",
-      "甘氨酸",
-      "Glycine",
-      "Gly",
-      "G",
-      "C2H5NO2",
-      "56-40-6"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "组氨酸 (Histidine, His, H)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Histidine (His)",
+    "category": "Amino Acids",
     "atomCount": 11,
     "bondCount": 11,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"22.2\" y1=\"24.9\" x2=\"34.0\" y2=\"24.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.0\" y1=\"24.9\" x2=\"46.0\" y2=\"24.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.0\" y1=\"24.9\" x2=\"34.0\" y2=\"36.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"46.0\" y1=\"24.9\" x2=\"57.8\" y2=\"24.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"47.6\" y1=\"24.9\" x2=\"47.6\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"44.4\" y1=\"24.9\" x2=\"44.4\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.0\" y1=\"36.8\" x2=\"34.0\" y2=\"48.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.0\" y1=\"48.7\" x2=\"24.4\" y2=\"55.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"22.9\" y1=\"56.2\" x2=\"26.6\" y2=\"67.5\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"25.9\" y1=\"55.2\" x2=\"29.6\" y2=\"66.5\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.1\" y1=\"67.0\" x2=\"40.0\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"40.0\" y1=\"67.0\" x2=\"43.6\" y2=\"55.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.1\" y1=\"50.0\" x2=\"42.7\" y2=\"57.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.9\" y1=\"47.4\" x2=\"44.5\" y2=\"54.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"22.2\" cy=\"24.9\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"22.2\" y=\"28.7\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"57.8\" cy=\"24.9\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"57.8\" y=\"28.7\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"46.0\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"46.0\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"24.4\" cy=\"55.7\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"24.4\" y=\"59.5\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"40.0\" cy=\"67.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"40.0\" y=\"70.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-6.4 -6.4 97.9 141.6\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.34\" x2=\"28.35\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"56.70\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.34\" x2=\"85.05\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.34\" x2=\"58.20\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.34\" x2=\"55.20\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"5.45\" y2=\"101.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"4.03\" y1=\"102.26\" x2=\"12.83\" y2=\"129.22\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"6.88\" y1=\"101.33\" x2=\"15.68\" y2=\"128.29\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"14.25\" y1=\"128.75\" x2=\"42.55\" y2=\"128.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.55\" y1=\"128.75\" x2=\"51.20\" y2=\"101.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"27.47\" y1=\"86.25\" x2=\"50.32\" y2=\"103.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"29.24\" y1=\"83.84\" x2=\"52.09\" y2=\"100.59\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.54\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.54\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"0.45\" y=\"96.55\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"5.45\" y=\"105.00\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><rect x=\"34.75\" y=\"123.50\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"42.55\" y=\"131.95\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 233,
           "element": "N",
           "pos": [
-            -42.5,
-            -36.0
+            -42.52,
+            -36.03
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 234,
           "element": "C",
           "pos": [
-            -14.2,
-            -36.0
+            -14.17,
+            -36.03
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 238,
           "element": "C",
           "pos": [
-            14.2,
-            -36.0
+            14.18,
+            -36.03
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 240,
           "element": "C",
           "pos": [
-            -14.2,
-            -7.7
+            -14.17,
+            -7.68
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 242,
           "element": "O",
           "pos": [
-            42.5,
-            -36.0
+            42.53,
+            -36.03
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 244,
           "element": "O",
           "pos": [
-            14.2,
-            -64.4
+            14.18,
+            -64.38
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 249,
           "element": "C",
           "pos": [
-            -14.2,
-            20.7
+            -14.17,
+            20.67
           ],
           "charge": 0
         },
@@ -1322,17 +1593,18 @@
           "id": 252,
           "element": "N",
           "pos": [
-            -37.1,
-            37.4
+            -37.07,
+            37.42
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "N"
         },
         {
           "id": 253,
           "element": "C",
           "pos": [
-            -28.3,
-            64.4
+            -28.27,
+            64.38
           ],
           "charge": 0
         },
@@ -1340,17 +1612,18 @@
           "id": 254,
           "element": "N",
           "pos": [
-            0.0,
-            64.4
+            0.03,
+            64.38
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH"
         },
         {
           "id": 255,
           "element": "C",
           "pos": [
-            8.7,
-            37.4
+            8.68,
+            37.42
           ],
           "charge": 0
         }
@@ -1423,115 +1696,149 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C6H9N3O2",
-    "smiles": "c1c[nH]cn1CC(N)C(=O)O",
-    "cas": "71-00-1",
-    "type": "碱性/芳香族/咪唑",
-    "keywords": [
-      "histidine",
-      "his",
-      "h",
-      "组氨酸",
-      "碱性",
-      "咪唑环",
-      "组氨酸",
-      "Histidine",
-      "His",
-      "H",
-      "C6H9N3O2",
-      "71-00-1"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "异亮氨酸 (Isoleucine, Ile, I)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Isoleucine (Ile)",
+    "category": "Amino Acids",
     "atomCount": 9,
     "bondCount": 8,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"19.8\" y1=\"26.5\" x2=\"33.2\" y2=\"26.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"26.5\" x2=\"46.8\" y2=\"26.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"26.5\" x2=\"33.2\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"46.8\" y1=\"26.5\" x2=\"60.2\" y2=\"26.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"48.4\" y1=\"26.5\" x2=\"48.4\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.2\" y1=\"26.5\" x2=\"45.2\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"40.0\" x2=\"46.8\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"40.0\" x2=\"33.2\" y2=\"53.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"53.5\" x2=\"33.2\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"19.8\" cy=\"26.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"19.8\" y=\"30.3\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"60.2\" cy=\"26.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"60.2\" y=\"30.3\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"46.8\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"46.8\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.7 -5.7 96.4 124.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.35\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.35\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"56.70\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"28.35\" y2=\"113.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"20.55\" y=\"51.45\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"77.25\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"46.00\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text><rect x=\"17.65\" y=\"79.80\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"88.25\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"17.65\" y=\"108.15\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"116.60\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 265,
           "element": "N",
           "pos": [
-            -42.5,
-            -28.4
+            -42.52,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 266,
           "element": "C",
           "pos": [
-            -14.2,
-            -28.4
+            -14.17,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 270,
           "element": "C",
           "pos": [
-            14.2,
-            -28.4
+            14.18,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 272,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             -0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 274,
           "element": "O",
           "pos": [
-            42.5,
-            -28.4
+            42.53,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 276,
           "element": "O",
           "pos": [
-            14.2,
+            14.18,
             -56.7
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 281,
           "element": "C",
           "pos": [
-            14.2,
+            14.18,
             -0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         },
         {
           "id": 283,
           "element": "C",
           "pos": [
-            -14.2,
-            28.3
+            -14.17,
+            28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 285,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             56.7
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         }
       ],
       "bonds": [
@@ -1584,116 +1891,149 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C6H13NO2",
-    "smiles": "CCC(C)C(N)C(=O)O",
-    "cas": "73-32-5",
-    "type": "脂肪族/支链疏水",
-    "keywords": [
-      "isoleucine",
-      "ile",
-      "i",
-      "异亮氨酸",
-      "疏水",
-      "支链氨基酸",
-      "BCAA",
-      "异亮氨酸",
-      "Isoleucine",
-      "Ile",
-      "I",
-      "C6H13NO2",
-      "73-32-5"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "亮氨酸 (Leucine, Leu, L)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Leucine (Leu)",
+    "category": "Amino Acids",
     "atomCount": 9,
     "bondCount": 8,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"19.8\" y1=\"26.5\" x2=\"33.2\" y2=\"26.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"26.5\" x2=\"46.8\" y2=\"26.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"26.5\" x2=\"33.2\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"46.8\" y1=\"26.5\" x2=\"60.2\" y2=\"26.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"48.4\" y1=\"26.5\" x2=\"48.4\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.2\" y1=\"26.5\" x2=\"45.2\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"40.0\" x2=\"33.2\" y2=\"53.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"53.5\" x2=\"46.8\" y2=\"53.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.2\" y1=\"53.5\" x2=\"33.2\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"19.8\" cy=\"26.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"19.8\" y=\"30.3\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"60.2\" cy=\"26.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"60.2\" y=\"30.3\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"46.8\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"46.8\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.7 -5.7 96.4 124.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.35\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.35\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"56.70\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"28.35\" y2=\"113.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"20.55\" y=\"79.80\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"88.25\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"46.00\" y=\"79.80\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"88.25\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text><rect x=\"17.65\" y=\"108.15\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"116.60\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 295,
           "element": "N",
           "pos": [
-            -42.5,
-            -28.4
+            -42.52,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 296,
           "element": "C",
           "pos": [
-            -14.2,
-            -28.4
+            -14.17,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 300,
           "element": "C",
           "pos": [
-            14.2,
-            -28.4
+            14.18,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 302,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             -0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 304,
           "element": "O",
           "pos": [
-            42.5,
-            -28.4
+            42.53,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 306,
           "element": "O",
           "pos": [
-            14.2,
+            14.18,
             -56.7
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 311,
           "element": "C",
           "pos": [
-            -14.2,
-            28.3
+            -14.17,
+            28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 314,
           "element": "C",
           "pos": [
-            14.2,
-            28.3
+            14.18,
+            28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         },
         {
           "id": 318,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             56.7
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         }
       ],
       "bonds": [
@@ -1746,125 +2086,159 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C6H13NO2",
-    "smiles": "CC(C)CC(N)C(=O)O",
-    "cas": "61-90-5",
-    "type": "脂肪族/支链疏水",
-    "keywords": [
-      "leucine",
-      "leu",
-      "l",
-      "亮氨酸",
-      "疏水",
-      "支链氨基酸",
-      "BCAA",
-      "亮氨酸",
-      "Leucine",
-      "Leu",
-      "L",
-      "C6H13NO2",
-      "61-90-5"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "赖氨酸 (Lysine, Lys, K)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Lysine (Lys)",
+    "category": "Amino Acids",
     "atomCount": 10,
     "bondCount": 9,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"26.5\" y1=\"22.0\" x2=\"35.5\" y2=\"22.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"35.5\" y1=\"22.0\" x2=\"44.5\" y2=\"22.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"35.5\" y1=\"22.0\" x2=\"35.5\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"44.5\" y1=\"22.0\" x2=\"53.5\" y2=\"22.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"46.1\" y1=\"22.0\" x2=\"46.1\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.9\" y1=\"22.0\" x2=\"42.9\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"35.5\" y1=\"31.0\" x2=\"35.5\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"35.5\" y1=\"40.0\" x2=\"35.5\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"35.5\" y1=\"49.0\" x2=\"35.5\" y2=\"58.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"35.5\" y1=\"58.0\" x2=\"35.5\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"26.5\" cy=\"22.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"26.5\" y=\"25.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"53.5\" cy=\"22.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"53.5\" y=\"25.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"44.5\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"44.5\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"35.5\" cy=\"67.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"35.5\" y=\"70.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-8.5 -8.5 102.1 187.1\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.35\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.35\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"28.35\" y2=\"113.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"113.40\" x2=\"28.35\" y2=\"141.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"141.75\" x2=\"28.35\" y2=\"170.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"17.65\" y=\"79.80\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"88.25\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"17.65\" y=\"108.15\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"116.60\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"17.65\" y=\"136.50\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"144.95\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"17.65\" y=\"164.85\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"173.30\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 323,
           "element": "N",
           "pos": [
-            -42.5,
+            -42.52,
             -56.7
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 324,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             -56.7
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 328,
           "element": "C",
           "pos": [
-            14.2,
+            14.18,
             -56.7
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 330,
           "element": "C",
           "pos": [
-            -14.2,
-            -28.4
+            -14.17,
+            -28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 332,
           "element": "O",
           "pos": [
-            42.5,
+            42.53,
             -56.7
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 334,
           "element": "O",
           "pos": [
-            14.2,
-            -85.1
+            14.18,
+            -85.05
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 339,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             0.0
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 341,
           "element": "C",
           "pos": [
-            -14.2,
-            28.4
+            -14.17,
+            28.35
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 343,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             56.7
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 345,
           "element": "N",
           "pos": [
-            -14.2,
-            85.0
+            -14.17,
+            85.05
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         }
       ],
       "bonds": [
@@ -1923,116 +2297,149 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C6H14N2O2",
-    "smiles": "NCCCCC(N)C(=O)O",
-    "cas": "56-87-1",
-    "type": "碱性/带正电",
-    "keywords": [
-      "lysine",
-      "lys",
-      "k",
-      "赖氨酸",
-      "碱性",
-      "氨基",
-      "带正电",
-      "赖氨酸",
-      "Lysine",
-      "Lys",
-      "K",
-      "C6H14N2O2",
-      "56-87-1"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "甲硫氨酸 (蛋氨酸) (Methionine, Met, M)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Methionine (Met)",
+    "category": "Amino Acids",
     "atomCount": 9,
     "bondCount": 8,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"23.8\" y1=\"23.8\" x2=\"34.6\" y2=\"23.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"23.8\" x2=\"45.4\" y2=\"23.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"23.8\" x2=\"34.6\" y2=\"34.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"45.4\" y1=\"23.8\" x2=\"56.2\" y2=\"23.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"47.0\" y1=\"23.8\" x2=\"47.0\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.8\" y1=\"23.8\" x2=\"43.8\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"34.6\" x2=\"34.6\" y2=\"45.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"45.4\" x2=\"34.6\" y2=\"56.2\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"56.2\" x2=\"34.6\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"23.8\" cy=\"23.8\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"23.8\" y=\"27.6\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"56.2\" cy=\"23.8\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"56.2\" y=\"27.6\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"45.4\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"45.4\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"34.6\" cy=\"56.2\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"34.6\" y=\"60.0\" fill=\"#eab308\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">S</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-7.1 -7.1 99.2 155.9\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.34\" x2=\"28.35\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"56.70\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.34\" x2=\"85.05\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.34\" x2=\"58.20\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.34\" x2=\"55.20\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"28.35\" y2=\"113.41\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"113.41\" x2=\"28.35\" y2=\"141.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.54\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.54\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"17.65\" y=\"79.80\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"88.25\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"23.35\" y=\"108.16\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"116.61\" fill=\"#eab308\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">S</text><rect x=\"17.65\" y=\"136.50\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"144.95\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 354,
           "element": "N",
           "pos": [
-            -42.5,
-            -42.5
+            -42.52,
+            -42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 355,
           "element": "C",
           "pos": [
-            -14.2,
-            -42.5
+            -14.17,
+            -42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 359,
           "element": "C",
           "pos": [
-            14.2,
-            -42.5
+            14.18,
+            -42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 361,
           "element": "C",
           "pos": [
-            -14.2,
-            -14.2
+            -14.17,
+            -14.18
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 363,
           "element": "O",
           "pos": [
-            42.5,
-            -42.5
+            42.53,
+            -42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 365,
           "element": "O",
           "pos": [
-            14.2,
-            -70.9
+            14.18,
+            -70.88
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 370,
           "element": "C",
           "pos": [
-            -14.2,
-            14.2
+            -14.17,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 372,
           "element": "S",
           "pos": [
-            -14.2,
-            42.5
+            -14.17,
+            42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "S"
         },
         {
           "id": 374,
           "element": "C",
           "pos": [
-            -14.2,
-            70.9
+            -14.17,
+            70.88
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         }
       ],
       "bonds": [
@@ -2085,95 +2492,125 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C5H11NO2S",
-    "smiles": "CSCCC(N)C(=O)O",
-    "cas": "63-68-3",
-    "type": "含硫/非极性",
-    "keywords": [
-      "methionine",
-      "met",
-      "m",
-      "甲硫氨酸",
-      "蛋氨酸",
-      "含硫",
-      "起始密码子",
-      "甲硫氨酸 (蛋氨酸)",
-      "Methionine",
-      "Met",
-      "M",
-      "C5H11NO2S",
-      "63-68-3"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "苯丙氨酸 (Phenylalanine, Phe, F)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Phenylalanine (Phe)",
+    "category": "Amino Acids",
     "atomCount": 12,
     "bondCount": 12,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"23.8\" y1=\"23.8\" x2=\"34.6\" y2=\"23.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"23.8\" x2=\"45.4\" y2=\"23.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"23.8\" x2=\"34.6\" y2=\"34.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"45.4\" y1=\"23.8\" x2=\"56.2\" y2=\"23.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"47.0\" y1=\"23.8\" x2=\"47.0\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.8\" y1=\"23.8\" x2=\"43.8\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"34.6\" x2=\"34.6\" y2=\"45.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"33.8\" y1=\"44.0\" x2=\"24.5\" y2=\"49.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"35.4\" y1=\"46.8\" x2=\"26.1\" y2=\"52.2\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"25.3\" y1=\"50.8\" x2=\"25.3\" y2=\"61.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"24.5\" y1=\"63.0\" x2=\"33.8\" y2=\"68.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"26.1\" y1=\"60.2\" x2=\"35.4\" y2=\"65.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"67.0\" x2=\"43.9\" y2=\"61.6\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"45.5\" y1=\"61.6\" x2=\"45.5\" y2=\"50.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.3\" y1=\"61.6\" x2=\"42.3\" y2=\"50.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.6\" y1=\"45.4\" x2=\"43.9\" y2=\"50.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"23.8\" cy=\"23.8\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"23.8\" y=\"27.6\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"56.2\" cy=\"23.8\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"56.2\" y=\"27.6\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"45.4\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"45.4\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-7.1 -7.1 99.2 156.1\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.35\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.35\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"27.60\" y1=\"83.75\" x2=\"3.05\" y2=\"98.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"29.11\" y1=\"86.35\" x2=\"4.56\" y2=\"100.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"3.80\" y1=\"99.30\" x2=\"3.80\" y2=\"127.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"3.05\" y1=\"129.00\" x2=\"27.60\" y2=\"143.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"4.56\" y1=\"126.40\" x2=\"29.11\" y2=\"140.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"141.90\" x2=\"52.85\" y2=\"127.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"54.35\" y1=\"127.70\" x2=\"54.35\" y2=\"99.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"51.35\" y1=\"127.70\" x2=\"51.35\" y2=\"99.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"52.85\" y2=\"99.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 382,
           "element": "N",
           "pos": [
-            -42.5,
+            -42.52,
             -42.6
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 383,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             -42.6
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 387,
           "element": "C",
           "pos": [
-            14.2,
+            14.18,
             -42.6
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 389,
           "element": "C",
           "pos": [
-            -14.2,
-            -14.3
+            -14.17,
+            -14.25
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 391,
           "element": "O",
           "pos": [
-            42.5,
+            42.53,
             -42.6
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 393,
           "element": "O",
           "pos": [
-            14.2,
-            -71.0
+            14.18,
+            -70.95
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 398,
           "element": "C",
           "pos": [
-            -14.2,
+            -14.17,
             14.1
           ],
           "charge": 0
@@ -2182,8 +2619,8 @@
           "id": 401,
           "element": "C",
           "pos": [
-            -38.7,
-            28.3
+            -38.72,
+            28.35
           ],
           "charge": 0
         },
@@ -2191,8 +2628,8 @@
           "id": 402,
           "element": "C",
           "pos": [
-            -38.7,
-            56.7
+            -38.72,
+            56.75
           ],
           "charge": 0
         },
@@ -2200,8 +2637,8 @@
           "id": 403,
           "element": "C",
           "pos": [
-            -14.2,
-            71.0
+            -14.17,
+            70.95
           ],
           "charge": 0
         },
@@ -2209,8 +2646,8 @@
           "id": 404,
           "element": "C",
           "pos": [
-            10.3,
-            56.7
+            10.33,
+            56.75
           ],
           "charge": 0
         },
@@ -2218,8 +2655,8 @@
           "id": 405,
           "element": "C",
           "pos": [
-            10.3,
-            28.3
+            10.33,
+            28.35
           ],
           "charge": 0
         }
@@ -2298,34 +2735,58 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C9H11NO2",
-    "smiles": "c1ccccc1CC(N)C(=O)O",
-    "cas": "63-91-2",
-    "type": "芳香族/疏水",
-    "keywords": [
-      "phenylalanine",
-      "phe",
-      "f",
-      "苯丙氨酸",
-      "芳香族",
-      "疏水",
-      "苯环",
-      "苯丙氨酸",
-      "Phenylalanine",
-      "Phe",
-      "F",
-      "C9H11NO2",
-      "63-91-2"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "脯氨酸 (Proline, Pro, P)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Proline (Pro)",
+    "category": "Amino Acids",
     "atomCount": 8,
     "bondCount": 8,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"51.2\" y1=\"62.4\" x2=\"51.2\" y2=\"47.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"51.2\" y1=\"47.5\" x2=\"36.9\" y2=\"42.8\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"36.9\" y1=\"42.8\" x2=\"28.1\" y2=\"54.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"28.1\" y1=\"54.9\" x2=\"36.9\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"51.2\" y1=\"62.4\" x2=\"36.9\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"36.9\" y1=\"42.8\" x2=\"36.9\" y2=\"27.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"36.9\" y1=\"27.9\" x2=\"51.9\" y2=\"27.9\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"38.5\" y1=\"27.9\" x2=\"38.5\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"35.3\" y1=\"27.9\" x2=\"35.3\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"28.1\" cy=\"54.9\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"28.1\" y=\"58.7\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"51.9\" cy=\"27.9\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"51.9\" y=\"31.7\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"36.9\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"36.9\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.1 -5.1 55.4 112.9\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"43.75\" y1=\"93.84\" x2=\"43.75\" y2=\"65.49\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.75\" y1=\"65.49\" x2=\"16.75\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"16.75\" y1=\"56.70\" x2=\"0.00\" y2=\"79.66\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"79.66\" x2=\"16.75\" y2=\"102.66\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.75\" y1=\"93.84\" x2=\"16.75\" y2=\"102.66\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"16.75\" y1=\"56.70\" x2=\"16.75\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"16.75\" y1=\"28.35\" x2=\"45.10\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"18.25\" y1=\"28.35\" x2=\"18.25\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"15.25\" y1=\"28.35\" x2=\"15.25\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-7.80\" y=\"74.41\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"82.86\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH</text><rect x=\"37.30\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"45.10\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"11.75\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"16.75\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
     "molecule": {
       "atoms": [
         {
@@ -2333,7 +2794,7 @@
           "element": "C",
           "pos": [
             21.2,
-            42.5
+            42.52
           ],
           "charge": 0
         },
@@ -2342,7 +2803,7 @@
           "element": "C",
           "pos": [
             21.2,
-            14.2
+            14.17
           ],
           "charge": 0
         },
@@ -2351,7 +2812,7 @@
           "element": "C",
           "pos": [
             -5.8,
-            5.4
+            5.38
           ],
           "charge": 0
         },
@@ -2359,17 +2820,18 @@
           "id": 642,
           "element": "N",
           "pos": [
-            -22.6,
-            28.3
+            -22.55,
+            28.33
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH"
         },
         {
           "id": 643,
           "element": "C",
           "pos": [
             -5.8,
-            51.3
+            51.33
           ],
           "charge": 0
         },
@@ -2378,27 +2840,30 @@
           "element": "C",
           "pos": [
             -5.8,
-            -23.0
+            -22.97
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 645,
           "element": "O",
           "pos": [
-            22.6,
-            -23.0
+            22.55,
+            -22.97
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 646,
           "element": "O",
           "pos": [
             -5.8,
-            -51.3
+            -51.32
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         }
       ],
       "bonds": [
@@ -2451,97 +2916,129 @@
           "bond_type": "Double"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C5H9NO2",
-    "smiles": "O=C(O)C1CCCN1",
-    "cas": "147-85-3",
-    "type": "环状/亚氨基酸",
-    "keywords": [
-      "proline",
-      "pro",
-      "p",
-      "脯氨酸",
-      "亚氨基酸",
-      "转角",
-      "脯氨酸",
-      "Proline",
-      "Pro",
-      "P",
-      "C5H9NO2",
-      "147-85-3"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "丝氨酸 (Serine, Ser, S)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Serine (Ser)",
+    "category": "Amino Acids",
     "atomCount": 7,
     "bondCount": 6,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"31.0\" x2=\"31.0\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"31.0\" x2=\"49.0\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"31.0\" x2=\"31.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"49.0\" y1=\"31.0\" x2=\"67.0\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"50.6\" y1=\"31.0\" x2=\"50.6\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"47.4\" y1=\"31.0\" x2=\"47.4\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"49.0\" x2=\"31.0\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"13.0\" cy=\"31.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"13.0\" y=\"34.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"67.0\" cy=\"31.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"34.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"49.0\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"49.0\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"31.0\" cy=\"67.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"31.0\" y=\"70.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.3 -4.3 93.6 93.6\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.35\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.35\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.06\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"20.55\" y=\"79.81\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"88.26\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 438,
           "element": "N",
           "pos": [
-            -42.5,
-            -14.2
+            -42.52,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 439,
           "element": "C",
           "pos": [
-            -14.2,
-            -14.2
+            -14.17,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 443,
           "element": "C",
           "pos": [
-            14.2,
-            -14.2
+            14.18,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 445,
           "element": "C",
           "pos": [
-            -14.2,
-            14.2
+            -14.17,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 447,
           "element": "O",
           "pos": [
-            42.5,
-            -14.2
+            42.53,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 449,
           "element": "O",
           "pos": [
-            14.2,
-            -42.5
+            14.18,
+            -42.52
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 454,
           "element": "O",
           "pos": [
-            -14.2,
-            42.5
+            -14.17,
+            42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         }
       ],
       "bonds": [
@@ -2582,107 +3079,139 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C3H7NO3",
-    "smiles": "OCC(N)C(=O)O",
-    "cas": "56-45-1",
-    "type": "极性不带电/羟基",
-    "keywords": [
-      "serine",
-      "ser",
-      "s",
-      "丝氨酸",
-      "极性",
-      "羟基",
-      "磷酸化",
-      "丝氨酸",
-      "Serine",
-      "Ser",
-      "S",
-      "C3H7NO3",
-      "56-45-1"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "苏氨酸 (Threonine, Thr, T)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Threonine (Thr)",
+    "category": "Amino Acids",
     "atomCount": 8,
     "bondCount": 7,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"31.0\" x2=\"31.0\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"31.0\" x2=\"49.0\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"31.0\" x2=\"31.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"49.0\" y1=\"31.0\" x2=\"67.0\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"50.6\" y1=\"31.0\" x2=\"50.6\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"47.4\" y1=\"31.0\" x2=\"47.4\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"49.0\" x2=\"49.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"49.0\" x2=\"31.0\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"13.0\" cy=\"31.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"13.0\" y=\"34.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"67.0\" cy=\"31.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"34.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"49.0\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"49.0\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"49.0\" cy=\"49.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"49.0\" y=\"52.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.3 -4.3 93.6 93.6\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.35\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.35\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"56.70\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.06\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"20.55\" y=\"51.45\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"77.25\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"48.90\" y=\"51.45\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"59.90\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"17.65\" y=\"79.81\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"88.26\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 460,
           "element": "N",
           "pos": [
-            -42.5,
-            -14.2
+            -42.52,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 461,
           "element": "C",
           "pos": [
-            -14.2,
-            -14.2
+            -14.17,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 465,
           "element": "C",
           "pos": [
-            14.2,
-            -14.2
+            14.18,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 467,
           "element": "C",
           "pos": [
-            -14.2,
-            14.2
+            -14.17,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 469,
           "element": "O",
           "pos": [
-            42.5,
-            -14.2
+            42.53,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 471,
           "element": "O",
           "pos": [
-            14.2,
-            -42.5
+            14.18,
+            -42.52
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 476,
           "element": "O",
           "pos": [
-            14.2,
-            14.2
+            14.18,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 480,
           "element": "C",
           "pos": [
-            -14.2,
-            42.5
+            -14.17,
+            42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         }
       ],
       "bonds": [
@@ -2729,34 +3258,58 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C4H9NO3",
-    "smiles": "CC(O)C(N)C(=O)O",
-    "cas": "72-19-5",
-    "type": "极性不带电/羟基",
-    "keywords": [
-      "threonine",
-      "thr",
-      "t",
-      "苏氨酸",
-      "极性",
-      "羟基",
-      "磷酸化",
-      "苏氨酸",
-      "Threonine",
-      "Thr",
-      "T",
-      "C4H9NO3",
-      "72-19-5"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "色氨酸 (Tryptophan, Trp, W)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Tryptophan (Trp)",
+    "category": "Amino Acids",
     "atomCount": 15,
     "bondCount": 16,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"22.4\" y1=\"23.2\" x2=\"32.6\" y2=\"23.2\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"32.6\" y1=\"23.2\" x2=\"42.9\" y2=\"23.2\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"32.6\" y1=\"23.2\" x2=\"32.6\" y2=\"33.4\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"42.9\" y1=\"23.2\" x2=\"53.1\" y2=\"23.2\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"44.5\" y1=\"23.2\" x2=\"44.5\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.3\" y1=\"23.2\" x2=\"41.3\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"32.6\" y1=\"33.4\" x2=\"32.6\" y2=\"43.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.7\" y1=\"42.4\" x2=\"23.4\" y2=\"48.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.5\" y1=\"45.0\" x2=\"25.2\" y2=\"51.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.3\" y1=\"49.7\" x2=\"27.5\" y2=\"59.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"27.5\" y1=\"59.5\" x2=\"37.8\" y2=\"59.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"39.3\" y1=\"60.0\" x2=\"42.4\" y2=\"50.2\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"36.3\" y1=\"59.0\" x2=\"39.4\" y2=\"49.2\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"32.6\" y1=\"43.7\" x2=\"40.9\" y2=\"49.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"37.8\" y1=\"59.5\" x2=\"44.6\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"44.9\" y1=\"68.6\" x2=\"54.8\" y2=\"66.5\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"44.3\" y1=\"65.4\" x2=\"54.2\" y2=\"63.3\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"54.5\" y1=\"64.9\" x2=\"57.6\" y2=\"55.2\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"58.8\" y1=\"54.1\" x2=\"52.0\" y2=\"46.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.4\" y1=\"56.3\" x2=\"49.6\" y2=\"48.8\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"40.9\" y1=\"49.7\" x2=\"50.8\" y2=\"47.7\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"22.4\" cy=\"23.2\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"22.4\" y=\"27.0\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"53.1\" cy=\"23.2\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"53.1\" y=\"27.0\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"42.9\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"42.9\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"27.5\" cy=\"59.5\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"27.5\" y=\"63.3\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-7.5 -7.5 112.6 164.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.35\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.35\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"27.46\" y1=\"83.84\" x2=\"4.56\" y2=\"100.59\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"29.24\" y1=\"86.26\" x2=\"6.34\" y2=\"103.01\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"5.45\" y1=\"101.80\" x2=\"14.25\" y2=\"128.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"14.25\" y1=\"128.75\" x2=\"42.55\" y2=\"128.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.98\" y1=\"129.21\" x2=\"52.63\" y2=\"102.26\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.12\" y1=\"128.29\" x2=\"49.77\" y2=\"101.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"51.20\" y2=\"101.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.55\" y1=\"128.75\" x2=\"61.50\" y2=\"149.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"61.82\" y1=\"151.17\" x2=\"89.37\" y2=\"145.22\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"61.18\" y1=\"148.23\" x2=\"88.73\" y2=\"142.28\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"89.05\" y1=\"143.75\" x2=\"97.60\" y2=\"116.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.71\" y1=\"115.89\" x2=\"79.66\" y2=\"95.04\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"96.49\" y1=\"117.91\" x2=\"77.44\" y2=\"97.06\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"51.20\" y1=\"101.80\" x2=\"78.55\" y2=\"96.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"6.45\" y=\"123.50\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"14.25\" y=\"131.95\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH</text></svg>",
     "molecule": {
       "atoms": [
         {
@@ -2766,16 +3319,18 @@
             -48.8,
             -46.5
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 486,
           "element": "C",
           "pos": [
-            -20.4,
+            -20.45,
             -46.5
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 490,
@@ -2784,40 +3339,44 @@
             7.9,
             -46.5
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 492,
           "element": "C",
           "pos": [
-            -20.4,
-            -18.2
+            -20.45,
+            -18.15
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 494,
           "element": "O",
           "pos": [
-            36.2,
+            36.25,
             -46.5
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 496,
           "element": "O",
           "pos": [
             7.9,
-            -74.8
+            -74.85
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 501,
           "element": "C",
           "pos": [
-            -20.4,
+            -20.45,
             10.2
           ],
           "charge": 0
@@ -2826,8 +3385,8 @@
           "id": 504,
           "element": "C",
           "pos": [
-            -43.4,
-            26.9
+            -43.35,
+            26.95
           ],
           "charge": 0
         },
@@ -2835,16 +3394,17 @@
           "id": 505,
           "element": "N",
           "pos": [
-            -34.6,
+            -34.55,
             53.9
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH"
         },
         {
           "id": 506,
           "element": "C",
           "pos": [
-            -6.2,
+            -6.25,
             53.9
           ],
           "charge": 0
@@ -2854,7 +3414,7 @@
           "element": "C",
           "pos": [
             2.4,
-            26.9
+            26.95
           ],
           "charge": 0
         },
@@ -2863,7 +3423,7 @@
           "element": "C",
           "pos": [
             12.7,
-            74.8
+            74.85
           ],
           "charge": 0
         },
@@ -2871,7 +3431,7 @@
           "id": 515,
           "element": "C",
           "pos": [
-            40.2,
+            40.25,
             68.9
           ],
           "charge": 0
@@ -2881,7 +3441,7 @@
           "element": "C",
           "pos": [
             48.8,
-            42.1
+            42.05
           ],
           "charge": 0
         },
@@ -2889,7 +3449,7 @@
           "id": 517,
           "element": "C",
           "pos": [
-            29.8,
+            29.75,
             21.2
           ],
           "charge": 0
@@ -2993,95 +3553,126 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C11H12N2O2",
-    "smiles": "c1ccc2c(c1)c(c[nH]2)CC(N)C(=O)O",
-    "cas": "73-22-3",
-    "type": "芳香族/杂环/吲哚",
-    "keywords": [
-      "tryptophan",
-      "trp",
-      "w",
-      "色氨酸",
-      "芳香族",
-      "吲哚环",
-      "色氨酸",
-      "Tryptophan",
-      "Trp",
-      "W",
-      "C11H12N2O2",
-      "73-22-3"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "酪氨酸 (Tyrosine, Tyr, Y)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Tyrosine (Tyr)",
+    "category": "Amino Acids",
     "atomCount": 13,
     "bondCount": 13,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"26.5\" y1=\"22.0\" x2=\"35.5\" y2=\"22.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"35.5\" y1=\"22.0\" x2=\"44.5\" y2=\"22.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"35.5\" y1=\"22.0\" x2=\"35.5\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"44.5\" y1=\"22.0\" x2=\"53.5\" y2=\"22.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"46.1\" y1=\"22.0\" x2=\"46.1\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.9\" y1=\"22.0\" x2=\"42.9\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"35.5\" y1=\"31.0\" x2=\"35.5\" y2=\"40.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"34.7\" y1=\"38.6\" x2=\"26.9\" y2=\"43.1\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"36.3\" y1=\"41.4\" x2=\"28.5\" y2=\"45.9\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"27.7\" y1=\"44.5\" x2=\"27.7\" y2=\"53.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"26.9\" y1=\"54.9\" x2=\"34.7\" y2=\"59.4\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.5\" y1=\"52.1\" x2=\"36.3\" y2=\"56.6\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"35.5\" y1=\"58.0\" x2=\"43.3\" y2=\"53.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"44.9\" y1=\"53.5\" x2=\"44.9\" y2=\"44.5\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.7\" y1=\"53.5\" x2=\"41.7\" y2=\"44.5\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"35.5\" y1=\"40.0\" x2=\"43.3\" y2=\"44.5\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"35.5\" y1=\"58.0\" x2=\"35.5\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"26.5\" cy=\"22.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"26.5\" y=\"25.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"53.5\" cy=\"22.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"53.5\" y=\"25.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"44.5\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"44.5\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"35.5\" cy=\"67.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"35.5\" y=\"70.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-8.5 -8.5 102.1 187.3\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.34\" x2=\"28.35\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"56.70\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.34\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.34\" x2=\"85.05\" y2=\"28.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.34\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.34\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"27.60\" y1=\"83.75\" x2=\"3.05\" y2=\"98.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"29.11\" y1=\"86.34\" x2=\"4.56\" y2=\"100.59\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"3.80\" y1=\"99.30\" x2=\"3.80\" y2=\"127.69\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"3.05\" y1=\"128.99\" x2=\"27.60\" y2=\"143.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"4.56\" y1=\"126.40\" x2=\"29.11\" y2=\"140.61\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"141.91\" x2=\"52.85\" y2=\"127.69\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"54.35\" y1=\"127.69\" x2=\"54.35\" y2=\"99.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"51.35\" y1=\"127.69\" x2=\"51.35\" y2=\"99.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"85.05\" x2=\"52.85\" y2=\"99.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"141.91\" x2=\"28.35\" y2=\"170.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.09\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.54\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.54\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"17.65\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH2</text><rect x=\"77.25\" y=\"23.09\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.54\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"20.55\" y=\"165.00\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"173.44\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 525,
           "element": "N",
           "pos": [
-            -42.5,
-            -56.8
+            -42.52,
+            -56.78
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 526,
           "element": "C",
           "pos": [
-            -14.2,
-            -56.8
+            -14.17,
+            -56.78
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 530,
           "element": "C",
           "pos": [
-            14.2,
-            -56.8
+            14.18,
+            -56.78
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 532,
           "element": "C",
           "pos": [
-            -14.2,
-            -28.4
+            -14.17,
+            -28.43
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH2"
         },
         {
           "id": 534,
           "element": "O",
           "pos": [
-            42.5,
-            -56.8
+            42.53,
+            -56.78
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 536,
           "element": "O",
           "pos": [
-            14.2,
-            -85.1
+            14.18,
+            -85.12
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 541,
           "element": "C",
           "pos": [
-            -14.2,
-            -0.1
+            -14.17,
+            -0.08
           ],
           "charge": 0
         },
@@ -3089,8 +3680,8 @@
           "id": 544,
           "element": "C",
           "pos": [
-            -38.7,
-            14.2
+            -38.72,
+            14.17
           ],
           "charge": 0
         },
@@ -3098,8 +3689,8 @@
           "id": 545,
           "element": "C",
           "pos": [
-            -38.7,
-            42.6
+            -38.72,
+            42.57
           ],
           "charge": 0
         },
@@ -3107,8 +3698,8 @@
           "id": 546,
           "element": "C",
           "pos": [
-            -14.2,
-            56.8
+            -14.17,
+            56.78
           ],
           "charge": 0
         },
@@ -3116,8 +3707,8 @@
           "id": 547,
           "element": "C",
           "pos": [
-            10.3,
-            42.6
+            10.33,
+            42.57
           ],
           "charge": 0
         },
@@ -3125,8 +3716,8 @@
           "id": 548,
           "element": "C",
           "pos": [
-            10.3,
-            14.2
+            10.33,
+            14.17
           ],
           "charge": 0
         },
@@ -3134,10 +3725,11 @@
           "id": 555,
           "element": "O",
           "pos": [
-            -14.2,
-            85.1
+            -14.17,
+            85.12
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         }
       ],
       "bonds": [
@@ -3220,107 +3812,139 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C9H11NO3",
-    "smiles": "Oc1ccc(cc1)CC(N)C(=O)O",
-    "cas": "60-18-4",
-    "type": "芳香族/酚羟基",
-    "keywords": [
-      "tyrosine",
-      "tyr",
-      "y",
-      "酪氨酸",
-      "芳香族",
-      "酚羟基",
-      "磷酸化",
-      "酪氨酸",
-      "Tyrosine",
-      "Tyr",
-      "Y",
-      "C9H11NO3",
-      "60-18-4"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   },
   {
-    "name": "缬氨酸 (Valine, Val, V)",
-    "category": "天然氨基酸 (Amino Acids)",
+    "name": "Valine (Val)",
+    "category": "Amino Acids",
     "atomCount": 8,
     "bondCount": 7,
-    "previewSvg": "<svg viewBox=\"0 0 80 80\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"13.0\" y1=\"31.0\" x2=\"31.0\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"31.0\" x2=\"49.0\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"31.0\" x2=\"31.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"49.0\" y1=\"31.0\" x2=\"67.0\" y2=\"31.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"50.6\" y1=\"31.0\" x2=\"50.6\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"47.4\" y1=\"31.0\" x2=\"47.4\" y2=\"13.0\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"49.0\" x2=\"49.0\" y2=\"49.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><line x1=\"31.0\" y1=\"49.0\" x2=\"31.0\" y2=\"67.0\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"13.0\" cy=\"31.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"13.0\" y=\"34.8\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">N</text><circle cx=\"67.0\" cy=\"31.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"67.0\" y=\"34.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><circle cx=\"49.0\" cy=\"13.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"0.5\"/><text x=\"49.0\" y=\"16.8\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text></svg>",
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.3 -4.3 93.6 93.6\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"56.70\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.70\" y1=\"28.35\" x2=\"85.05\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.20\" y1=\"28.35\" x2=\"58.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.20\" y1=\"28.35\" x2=\"55.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"56.70\" y2=\"56.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"56.70\" x2=\"28.35\" y2=\"85.06\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"-10.70\" y=\"23.10\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"0.00\" y=\"31.55\" fill=\"#3b82f6\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">NH2</text><rect x=\"20.55\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"31.55\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"20.55\" y=\"51.45\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH</text><rect x=\"77.25\" y=\"23.10\" width=\"15.60\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"85.05\" y=\"31.55\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">OH</text><rect x=\"51.70\" y=\"-5.25\" width=\"10.00\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"3.20\" fill=\"#ef4444\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">O</text><rect x=\"46.00\" y=\"51.45\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"56.70\" y=\"59.90\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text><rect x=\"17.65\" y=\"79.81\" width=\"21.40\" height=\"10.50\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.95\"/><text x=\"28.35\" y=\"88.26\" fill=\"#0f172a\" font-size=\"9\" font-family=\"Arial,sans-serif\" font-weight=\"bold\" text-anchor=\"middle\">CH3</text></svg>",
     "molecule": {
       "atoms": [
         {
           "id": 560,
           "element": "N",
           "pos": [
-            -42.5,
-            -14.2
+            -42.52,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "NH2"
         },
         {
           "id": 561,
           "element": "C",
           "pos": [
-            -14.2,
-            -14.2
+            -14.17,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 565,
           "element": "C",
           "pos": [
-            14.2,
-            -14.2
+            14.18,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "C"
         },
         {
           "id": 567,
           "element": "C",
           "pos": [
-            -14.2,
-            14.2
+            -14.17,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH"
         },
         {
           "id": 569,
           "element": "O",
           "pos": [
-            42.5,
-            -14.2
+            42.53,
+            -14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "OH"
         },
         {
           "id": 571,
           "element": "O",
           "pos": [
-            14.2,
-            -42.5
+            14.18,
+            -42.52
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "O"
         },
         {
           "id": 576,
           "element": "C",
           "pos": [
-            14.2,
-            14.2
+            14.18,
+            14.17
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         },
         {
           "id": 580,
           "element": "C",
           "pos": [
-            -14.2,
-            42.5
+            -14.17,
+            42.53
           ],
-          "charge": 0
+          "charge": 0,
+          "custom_label": "CH3"
         }
       ],
       "bonds": [
@@ -3367,26 +3991,49 @@
           "bond_type": "Single"
         }
       ],
-      "shapes": []
-    },
-    "formula": "C5H11NO2",
-    "smiles": "CC(C)C(N)C(=O)O",
-    "cas": "72-18-4",
-    "type": "脂肪族/支链疏水",
-    "keywords": [
-      "valine",
-      "val",
-      "v",
-      "缬氨酸",
-      "疏水",
-      "支链氨基酸",
-      "BCAA",
-      "缬氨酸",
-      "Valine",
-      "Val",
-      "V",
-      "C5H11NO2",
-      "72-18-4"
-    ]
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
   }
 ]
