@@ -192,6 +192,16 @@ pub enum GraphicEntity {
         stroke_width: f32,
         #[serde(default)] color_idx: Option<usize>,
     },
+    Path {
+        id: usize,
+        d: String,
+        bounds: [f32; 4],
+        offset: [f32; 2],
+        stroke_width: f32,
+        #[serde(default)] color_idx: Option<usize>,
+        #[serde(default)] fill_color_idx: Option<usize>,
+        #[serde(default)] filled: bool,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

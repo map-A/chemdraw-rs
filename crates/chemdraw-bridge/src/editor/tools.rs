@@ -68,6 +68,16 @@ pub enum ChemToolPayload {
         #[serde(default = "default_table_stroke")]
         stroke_width: f32,
     },
+    /// Stamp an authentic ChemDraw template (chemical molecule or vector graphics figure)
+    StampTemplate {
+        template_id: String,
+        #[serde(default = "default_tool_pos", alias = "pos")]
+        target_pos: [f32; 2],
+        #[serde(default)]
+        angle_rad: Option<f32>,
+        #[serde(default)]
+        scale: Option<f32>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1038,6 +1048,28 @@ pub fn apply_chem_tool(
                 new_text_ids: vec![],
                 modified_text_ids: vec![],
                 message: Some(format!("Added table id={id}")),
+            })
+        }
+        ChemToolPayload::StampTemplate {
+            template_id,
+            target_pos,
+            angle_rad,
+            scale,
+        } => {
+            let tmpl = crate::structures::get_template(&template_id)
+                .ok_or_else(|| format!("Unknown template ID or alias: '{}'", template_id))?;
+            let angle = angle_rad.unwrap_or(0.0);
+            let s = scale.unwrap_or(1.0);
+            let placed = crate::structures::stamp_template_to_molecule(mol, tmpl, target_pos, angle, s);
+            Ok(ChemToolResult {
+                success: true,
+                new_atom_ids: placed.new_atom_ids,
+                new_bond_ids: placed.new_bond_ids,
+                modified_atom_ids: vec![],
+                modified_bond_ids: placed.modified_bond_ids,
+                new_text_ids: vec![],
+                modified_text_ids: vec![],
+                message: Some(format!("Stamped template '{}'", tmpl.name)),
             })
         }
     }

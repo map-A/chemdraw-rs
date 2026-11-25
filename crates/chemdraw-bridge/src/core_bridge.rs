@@ -239,107 +239,7 @@ pub fn calc_properties_core(mol: &Molecule) -> Result<ChemicalProperties, Bridge
 
 /// Serialize a `chemdraw_core::Molecule` into official CambridgeSoft CDXML format.
 pub fn to_cdxml_core(mol: &Molecule) -> Result<String, BridgeError> {
-    let mut out = String::with_capacity(4096);
-    out.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n");
-    out.push_str("<!DOCTYPE CDXML SYSTEM \"http://www.cambridgesoft.com/xml/cdxml.dtd\" >\n");
-
-    let (min_x, min_y, max_x, max_y) = if mol.atoms.is_empty() {
-        (0.0f32, 0.0f32, 500.0f32, 500.0f32)
-    } else {
-        let mut min_x = f32::MAX;
-        let mut min_y = f32::MAX;
-        let mut max_x = f32::MIN;
-        let mut max_y = f32::MIN;
-        for atom in &mol.atoms {
-            min_x = min_x.min(atom.pos[0]);
-            min_y = min_y.min(atom.pos[1]);
-            max_x = max_x.max(atom.pos[0]);
-            max_y = max_y.max(atom.pos[1]);
-        }
-        let pad = 20.0f32;
-        (min_x - pad, min_y - pad, max_x + pad, max_y + pad)
-    };
-
-    out.push_str(&format!(
-        "<CDXML CreationProgram=\"ChemDraw-RS Bridge\" BoundingBox=\"{:.2} {:.2} {:.2} {:.2}\" WindowPosition=\"0 0\">\n",
-        min_x, min_y, max_x, max_y
-    ));
-    out.push_str("<colortable>\n");
-    out.push_str(" <color r=\"1\" g=\"1\" b=\"1\"/>\n");
-    out.push_str(" <color r=\"0\" g=\"0\" b=\"0\"/>\n");
-    out.push_str(" <color r=\"1\" g=\"0\" b=\"0\"/>\n");
-    out.push_str(" <color r=\"0\" g=\"0\" b=\"1\"/>\n");
-    out.push_str("</colortable>\n");
-    out.push_str("<fonttable>\n");
-    out.push_str(" <font id=\"1\" charset=\"utf-8\" name=\"Arial\"/>\n");
-    out.push_str("</fonttable>\n");
-    out.push_str("<page id=\"1\">\n");
-    out.push_str("<fragment id=\"2\">\n");
-
-    for atom in &mol.atoms {
-        let elem_num = atom.element_enum().atomic_number();
-        let charge_attr = if atom.charge != 0 {
-            format!(" Charge=\"{}\"", atom.charge)
-        } else {
-            String::new()
-        };
-        let h_attr = if let Some(h) = atom.explicit_hydrogens {
-            format!(" NumHydrogens=\"{}\"", h)
-        } else {
-            String::new()
-        };
-
-        if let Some(ref lbl) = atom.custom_label {
-            out.push_str(&format!(
-                "  <n id=\"{}\" Element=\"{}\" p=\"{:.2} {:.2}\"{}{}>\n",
-                atom.id, elem_num, atom.pos[0], atom.pos[1], charge_attr, h_attr
-            ));
-            out.push_str(&format!(
-                "   <t><s font=\"1\" size=\"10\">{}</s></t>\n",
-                escape_xml(lbl)
-            ));
-            out.push_str("  </n>\n");
-        } else {
-            out.push_str(&format!(
-                "  <n id=\"{}\" Element=\"{}\" p=\"{:.2} {:.2}\"{}{}/>\n",
-                atom.id, elem_num, atom.pos[0], atom.pos[1], charge_attr, h_attr
-            ));
-        }
-    }
-
-    for bond in &mol.bonds {
-        let (order, display) = match bond.bond_type {
-            BondType::Single => ("1", ""),
-            BondType::Double => ("2", ""),
-            BondType::BoldDouble => ("2", " Display=\"Bold\""),
-            BondType::DashedDouble => ("2", " Display=\"Dash\""),
-            BondType::DoubleDashed => ("2", " Display=\"DoubleDashed\""),
-            BondType::DoubleEither => ("2", " Display=\"DoubleEither\""),
-            BondType::Triple => ("3", ""),
-            BondType::Quadruple => ("4", ""),
-            BondType::Wedge => ("1", " Display=\"WedgeBegin\""),
-            BondType::HollowWedge => ("1", " Display=\"HollowWedgeBegin\""),
-            BondType::Hash => ("1", " Display=\"WedgedHashBegin\""),
-            BondType::HashedLine => ("1", " Display=\"Dash\""),
-            BondType::Dotted => ("1", " Display=\"Dash\" Display2=\"Dot\""),
-            BondType::HashParallel => ("1", " Display=\"Hash\""),
-            BondType::Aromatic => ("4", ""),
-            BondType::Bold => ("1", " Display=\"Bold\""),
-            BondType::Wavy => ("1", " Display=\"Wavy\""),
-            BondType::Dative => ("1", " Display=\"Dative\""),
-            BondType::Any => ("any", " Display=\"Any\""),
-            BondType::SingleOrDouble => ("single or double", ""),
-            BondType::SingleOrAromatic => ("single or aromatic", ""),
-            BondType::DoubleOrAromatic => ("double or aromatic", ""),
-        };
-        out.push_str(&format!(
-            "  <b id=\"{}\" B=\"{}\" E=\"{}\" Order=\"{}\"{}/>\n",
-            bond.id, bond.source, bond.target, order, display
-        ));
-    }
-
-    out.push_str("</fragment>\n</page>\n</CDXML>\n");
-    Ok(out)
+    Ok(crate::molecule_to_cdxml(mol))
 }
 
 /// Render a CDXML document string directly into high-fidelity PNG bytes using native ChemDraw SDK.
@@ -444,6 +344,7 @@ pub fn check_structure_core(mol: &Molecule) -> Vec<String> {
     warnings
 }
 
+#[allow(dead_code)]
 fn escape_xml(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")

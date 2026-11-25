@@ -262,6 +262,55 @@ impl PyMolecule {
         self.inner.flip_bond(bond_id)
     }
 
+    /// Stamp an authentic ChemDraw template (chemical molecule or vector figure) independently onto this molecule.
+    /// Does not merge or mutate existing bonds/atoms.
+    #[pyo3(signature = (template_or_id, at = None, angle = None, scale = None))]
+    pub fn stamp_template<'py>(
+        &mut self,
+        py: Python<'py>,
+        template_or_id: &Bound<'py, PyAny>,
+        at: Option<(f32, f32)>,
+        angle: Option<f32>,
+        scale: Option<f32>,
+    ) -> PyResult<Bound<'py, PyDict>> {
+        let (tmpl_item, tmpl_id) = if let Ok(py_tmpl) = template_or_id.extract::<crate::templates::PyTemplateItem>() {
+            (py_tmpl.inner.clone(), py_tmpl.inner.id.clone())
+        } else if let Ok(id_str) = template_or_id.extract::<String>() {
+            let found = chemdraw_bridge::structures::get_template(&id_str)
+                .ok_or_else(|| PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Template '{}' not found", id_str)))?;
+            (found.clone(), id_str)
+        } else {
+            return Err(PyErr::new::<pyo3::exceptions::PyTypeError, _>(
+                "template_or_id must be a TemplateItem or template ID string",
+            ));
+        };
+
+        let target_pos = at.map(|(x, y)| [x, y]).unwrap_or([300.0, 300.0]);
+        let angle_rad = angle.unwrap_or(0.0);
+        let s = scale.unwrap_or(1.0);
+
+        let start = std::time::Instant::now();
+        let placed = chemdraw_bridge::structures::stamp_template_to_molecule(
+            &mut self.inner,
+            &tmpl_item,
+            target_pos,
+            angle_rad,
+            s,
+        );
+        let elapsed_us = start.elapsed().as_nanos() as f64 / 1_000.0;
+
+        let dict = PyDict::new(py);
+        dict.set_item("success", true)?;
+        dict.set_item("template_id", tmpl_id)?;
+        dict.set_item("new_atom_ids", placed.new_atom_ids)?;
+        dict.set_item("new_bond_ids", placed.new_bond_ids)?;
+        dict.set_item("elapsed_us", elapsed_us)?;
+        dict.set_item("total_atoms", self.inner.atoms.len())?;
+        dict.set_item("total_bonds", self.inner.bonds.len())?;
+        dict.set_item("total_shapes", self.inner.shapes.len())?;
+        Ok(dict)
+    }
+
     fn __repr__(&self) -> String {
         let props = calculate_chemical_properties(&self.inner);
         format!(

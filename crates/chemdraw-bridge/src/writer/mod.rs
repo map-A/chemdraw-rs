@@ -173,9 +173,74 @@ pub fn to_cdxml(mol: &Molecule) -> String {
     out.push_str(" WindowPosition=\"0 0\">\n");
 
     // Color table
+    let mut effective_color_table = mol.color_table.clone();
+    let mut register_color = |rgb: [f32; 3]| {
+        if (rgb[0].abs() < 1e-4 && rgb[1].abs() < 1e-4 && rgb[2].abs() < 1e-4)
+            || ((rgb[0] - 1.0).abs() < 1e-4 && (rgb[1] - 1.0).abs() < 1e-4 && (rgb[2] - 1.0).abs() < 1e-4)
+        {
+            return;
+        }
+        if !effective_color_table.iter().any(|c| (c[0] - rgb[0]).abs() < 1e-3 && (c[1] - rgb[1]).abs() < 1e-3 && (c[2] - rgb[2]).abs() < 1e-3) {
+            effective_color_table.push(rgb);
+        }
+    };
+
+    for atom in &mol.atoms {
+        if let Some(c) = atom.color {
+            register_color(c);
+        }
+    }
+    for bond in &mol.bonds {
+        if let Some(c) = bond.color {
+            register_color(c);
+        }
+    }
+    for shape in &mol.shapes {
+        if let Some(ref hex) = shape.stroke_color {
+            if let Some(rgb) = parse_hex_color(hex) {
+                register_color(rgb);
+            }
+        }
+        if let Some(ref hex) = shape.fill_color {
+            if let Some(rgb) = parse_hex_color(hex) {
+                register_color(rgb);
+            }
+        }
+    }
+    for arr in &mol.arrows {
+        if let Some(ref hex) = arr.color {
+            if let Some(rgb) = parse_hex_color(hex) {
+                register_color(rgb);
+            }
+        }
+    }
+    for br in &mol.brackets {
+        if let Some(ref hex) = br.color {
+            if let Some(rgb) = parse_hex_color(hex) {
+                register_color(rgb);
+            }
+        }
+    }
+    for text in &mol.texts {
+        if let Some(ref hex) = text.color {
+            if let Some(rgb) = parse_hex_color(hex) {
+                register_color(rgb);
+            }
+        }
+        if let Some(ref runs) = text.runs {
+            for run in runs {
+                if let Some(ref hex) = run.color {
+                    if let Some(rgb) = parse_hex_color(hex) {
+                        register_color(rgb);
+                    }
+                }
+            }
+        }
+    }
+
     out.push_str("<colortable>\n");
-    if !mol.color_table.is_empty() {
-        for c in &mol.color_table {
+    if !effective_color_table.is_empty() {
+        for c in &effective_color_table {
             out.push_str(&format!(" <color r=\"{:.3}\" g=\"{:.3}\" b=\"{:.3}\"/>\n", c[0], c[1], c[2]));
         }
     } else {
@@ -232,7 +297,7 @@ pub fn to_cdxml(mol: &Molecule) -> String {
                 attrs.push_str(&format!(" NodeType=\"{}\"", nt));
             }
             if let Some(c) = atom.color {
-                if let Some(slot) = find_color_slot(c, &mol.color_table) {
+                if let Some(slot) = find_color_slot(c, &effective_color_table) {
                     attrs.push_str(&format!(" color=\"{}\"", slot));
                 }
             }
@@ -306,7 +371,7 @@ pub fn to_cdxml(mol: &Molecule) -> String {
                 extra.push_str(&format!(" DoublePosition=\"{}\"", dp));
             }
             if let Some(c) = bond.color {
-                if let Some(slot) = find_color_slot(c, &mol.color_table) {
+                if let Some(slot) = find_color_slot(c, &effective_color_table) {
                     extra.push_str(&format!(" color=\"{}\"", slot));
                 }
             }
@@ -356,6 +421,41 @@ pub fn to_cdxml(mol: &Molecule) -> String {
             continue;
         }
 
+        if shape.shape_type == "path" {
+            let mut extra = String::new();
+            if shape.fill_color.is_some() || shape.fill_type.as_deref() == Some("solid") {
+                extra.push_str(" FillType=\"Solid\"");
+            }
+            if let Some(lw) = shape.line_width {
+                extra.push_str(&format!(" LineWidth=\"{:.2}\"", lw));
+            }
+            if let Some(ref hex) = shape.stroke_color {
+                if let Some(rgb) = parse_hex_color(hex) {
+                    if let Some(slot) = find_color_slot(rgb, &effective_color_table) {
+                        extra.push_str(&format!(" color=\"{}\"", slot));
+                    }
+                }
+            }
+            if let Some(ref hex) = shape.fill_color {
+                if hex != "none" {
+                    if let Some(rgb) = parse_hex_color(hex) {
+                        if let Some(slot) = find_color_slot(rgb, &effective_color_table) {
+                            extra.push_str(&format!(" FillColor=\"{}\"", slot));
+                        }
+                    }
+                }
+            }
+            out.push_str(&format!(
+                "  <graphic id=\"{}\" GraphicType=\"Path\" BoundingBox=\"{:.2} {:.2} {:.2} {:.2}\"{}>\n",
+                shape.id, min_x, min_y, max_x, max_y, extra
+            ));
+            if let Some(ref p) = shape.svg_path {
+                out.push_str(&format!("    <path data=\"{}\"/>\n", p.replace('"', "&quot;")));
+            }
+            out.push_str("  </graphic>\n");
+            continue;
+        }
+
         let gtype = match shape.shape_type.as_str() {
             "line" => "Line",
             "oval" => "Oval",
@@ -378,7 +478,7 @@ pub fn to_cdxml(mol: &Molecule) -> String {
         }
         if let Some(ref hex) = shape.stroke_color {
             if let Some(rgb) = parse_hex_color(hex) {
-                if let Some(slot) = find_color_slot(rgb, &mol.color_table) {
+                if let Some(slot) = find_color_slot(rgb, &effective_color_table) {
                     extra.push_str(&format!(" color=\"{}\"", slot));
                 }
             }
@@ -413,7 +513,7 @@ pub fn to_cdxml(mol: &Molecule) -> String {
         }
         if let Some(ref hex) = arr.color {
             if let Some(rgb) = parse_hex_color(hex) {
-                if let Some(slot) = find_color_slot(rgb, &mol.color_table) {
+                if let Some(slot) = find_color_slot(rgb, &effective_color_table) {
                     extra.push_str(&format!(" color=\"{}\"", slot));
                 }
             }
@@ -433,7 +533,7 @@ pub fn to_cdxml(mol: &Molecule) -> String {
         let mut extra = String::new();
         if let Some(ref hex) = br.color {
             if let Some(rgb) = parse_hex_color(hex) {
-                if let Some(slot) = find_color_slot(rgb, &mol.color_table) {
+                if let Some(slot) = find_color_slot(rgb, &effective_color_table) {
                     extra.push_str(&format!(" color=\"{}\"", slot));
                 }
             }
@@ -475,7 +575,7 @@ pub fn to_cdxml(mol: &Molecule) -> String {
                     s_attrs.push_str(&format!(" font=\"{}\"", fid));
                     if let Some(ref hex) = run.color {
                         if let Some(rgb) = parse_hex_color(hex) {
-                            if let Some(slot) = find_color_slot(rgb, &mol.color_table) {
+                            if let Some(slot) = find_color_slot(rgb, &effective_color_table) {
                                 s_attrs.push_str(&format!(" color=\"{}\"", slot));
                             }
                         }
@@ -494,7 +594,7 @@ pub fn to_cdxml(mol: &Molecule) -> String {
         s_attrs.push_str(&format!(" font=\"{}\"", fid));
         if let Some(ref hex) = text.color {
             if let Some(rgb) = parse_hex_color(hex) {
-                if let Some(slot) = find_color_slot(rgb, &mol.color_table) {
+                if let Some(slot) = find_color_slot(rgb, &effective_color_table) {
                     s_attrs.push_str(&format!(" color=\"{}\"", slot));
                 }
             }

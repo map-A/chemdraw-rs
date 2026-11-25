@@ -20,6 +20,8 @@ image = { workspace = true }
 zip = { workspace = true }
 fontdb = "0.24"
 ab_glyph = "0.2"
+flate2 = "1.0"
+bincode = "1.3"
 
 [build-dependencies]
 cc = "1.2"

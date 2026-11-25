@@ -445,6 +445,81 @@ impl PyDocument {
         Ok(history.redo_session(&self.doc_id).is_some())
     }
 
+    /// Stamp an authentic ChemDraw template (chemical molecule or vector figure) independently onto canvas document.
+    /// Synchronizes desktop canvas via IPC and updates undo/redo history.
+    #[pyo3(signature = (template_or_id, at = None, angle = None, scale = None))]
+    pub fn stamp_template<'py>(
+        &mut self,
+        py: Python<'py>,
+        template_or_id: &Bound<'py, PyAny>,
+        at: Option<(f32, f32)>,
+        angle: Option<f32>,
+        scale: Option<f32>,
+    ) -> PyResult<Bound<'py, PyDict>> {
+        let (tmpl_item, tmpl_id) = if let Ok(py_tmpl) = template_or_id.extract::<crate::templates::PyTemplateItem>() {
+            (py_tmpl.inner.clone(), py_tmpl.inner.id.clone())
+        } else if let Ok(id_str) = template_or_id.extract::<String>() {
+            let found = chemdraw_bridge::structures::get_template(&id_str)
+                .ok_or_else(|| PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Template '{}' not found", id_str)))?;
+            (found.clone(), id_str)
+        } else {
+            return Err(PyErr::new::<pyo3::exceptions::PyTypeError, _>(
+                "template_or_id must be a TemplateItem or template ID string",
+            ));
+        };
+
+        let target_pos = at.map(|(x, y)| [x, y]).unwrap_or([300.0, 300.0]);
+        let angle_rad = angle.unwrap_or(0.0);
+        let s = scale.unwrap_or(1.0);
+
+        let mut history = global_history()
+            .lock()
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
+        let mol = history.ensure_molecule_mut(&self.doc_id);
+        let prev = mol.clone();
+
+        let start = std::time::Instant::now();
+        let placed = chemdraw_bridge::structures::stamp_template_to_molecule(
+            mol,
+            &tmpl_item,
+            target_pos,
+            angle_rad,
+            s,
+        );
+        let elapsed_us = start.elapsed().as_nanos() as f64 / 1_000.0;
+        let next = mol.clone();
+
+        history.push_op(
+            &self.doc_id,
+            TransactionOp::SetFullMolecule {
+                prev: Box::new(prev),
+                next: Box::new(next.clone()),
+            },
+        );
+
+        let mol_json = serde_json::to_string(&next).unwrap_or_default();
+        println!(
+            "__CHEMDRAW_CANVAS_ACTION__:{{\"action\":\"stamp_template\",\"template_id\":\"{}\",\"pos\":[{},{}],\"angle\":{},\"scale\":{},\"molecule\":{}}}",
+            tmpl_id,
+            target_pos[0],
+            target_pos[1],
+            angle_rad,
+            s,
+            mol_json
+        );
+
+        let dict = PyDict::new(py);
+        dict.set_item("success", true)?;
+        dict.set_item("template_id", tmpl_id)?;
+        dict.set_item("new_atom_ids", placed.new_atom_ids)?;
+        dict.set_item("new_bond_ids", placed.new_bond_ids)?;
+        dict.set_item("elapsed_us", elapsed_us)?;
+        dict.set_item("total_atoms", next.atoms.len())?;
+        dict.set_item("total_bonds", next.bonds.len())?;
+        dict.set_item("total_shapes", next.shapes.len())?;
+        Ok(dict)
+    }
+
     /// Context manager support: with doc.transaction("name"):
     pub fn transaction<'a>(mut slf: PyRefMut<'a, Self>, name: &str) -> PyRefMut<'a, Self> {
         slf.transaction_name = Some(name.to_string());

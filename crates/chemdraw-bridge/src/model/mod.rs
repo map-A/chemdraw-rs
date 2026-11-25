@@ -131,8 +131,8 @@ pub struct Atom {
     pub charge: i8,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub explicit_hydrogens: Option<u8>,
-    pub custom_label: Option<String>,
-    pub label_bbox: Option<[f32; 4]>, // [min_x, min_y, max_x, max_y]
+    #[serde(default)] pub custom_label: Option<String>,
+    #[serde(default)] pub label_bbox: Option<[f32; 4]>, // [min_x, min_y, max_x, max_y]
     #[serde(default)] pub label_pos: Option<[f32; 2]>,
     #[serde(default)] pub formatted_spans: Vec<TextSpan>,
     #[serde(default)] pub color: Option<[f32; 3]>,
@@ -1372,6 +1372,31 @@ impl CdxmlDocument {
                         fill_type: None,
                         rows: Some(*rows),
                         cols: Some(*cols),
+                    });
+                }
+                GraphicEntity::Path { id, d, bounds, stroke_width, color_idx, fill_color_idx, filled, .. } => {
+                    let stroke_color = resolve_color_hex(*color_idx, &self.color_table);
+                    let fill_color = if *filled {
+                        resolve_color_hex(fill_color_idx.or(*color_idx), &self.color_table)
+                            .or(Some("#000000".to_string()))
+                    } else {
+                        None
+                    };
+                    merged.shapes.push(DrawingShape {
+                        id: *id,
+                        shape_type: "path".to_string(),
+                        start_pos: [bounds[0], bounds[1]],
+                        end_pos: [bounds[2], bounds[3]],
+                        stroke_color,
+                        fill_color,
+                        line_width: Some(*stroke_width),
+                        line_style: Some("solid".to_string()),
+                        svg_path: Some(d.clone()),
+                        z_order: None,
+                        corner_radius: None,
+                        fill_type: if *filled { Some("solid".to_string()) } else { None },
+                        rows: None,
+                        cols: None,
                     });
                 }
                 _ => {}

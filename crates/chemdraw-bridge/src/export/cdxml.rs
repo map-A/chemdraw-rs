@@ -185,7 +185,8 @@ pub fn compute_document_logical_bounds(doc: &CdxmlDocument) -> [f32; 4] {
         match g {
             GraphicEntity::Rectangle { bounds, .. }
             | GraphicEntity::Bracket { bounds, .. }
-            | GraphicEntity::Image { bounds, .. } => {
+            | GraphicEntity::Image { bounds, .. }
+            | GraphicEntity::Path { bounds, .. } => {
                 acc.update_box(bounds[0], bounds[1], bounds[2], bounds[3]);
             }
             GraphicEntity::Line { start, end, .. }

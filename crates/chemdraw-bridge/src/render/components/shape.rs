@@ -198,6 +198,94 @@ fn emit_shaded_poly_layers(scene: &mut RenderScene, z: usize, points: &[[f32; 2]
     }
 }
 
+pub fn parse_svg_path_to_segments(d: &str, offset: [f32; 2]) -> Vec<PathSegment> {
+    let mut segs = Vec::new();
+    let mut cur_cmd = ' ';
+    let mut numbers = Vec::new();
+
+    let flush_cmd = |cmd: char, nums: &[f32], segs: &mut Vec<PathSegment>| {
+        match cmd {
+            'M' => {
+                let mut i = 0;
+                while i + 1 < nums.len() {
+                    let pt = [nums[i] + offset[0], nums[i + 1] + offset[1]];
+                    if i == 0 {
+                        segs.push(PathSegment::MoveTo(pt));
+                    } else {
+                        segs.push(PathSegment::LineTo(pt));
+                    }
+                    i += 2;
+                }
+            }
+            'L' => {
+                let mut i = 0;
+                while i + 1 < nums.len() {
+                    segs.push(PathSegment::LineTo([nums[i] + offset[0], nums[i + 1] + offset[1]]));
+                    i += 2;
+                }
+            }
+            'C' => {
+                let mut i = 0;
+                while i + 5 < nums.len() {
+                    let cp1 = [nums[i] + offset[0], nums[i + 1] + offset[1]];
+                    let cp2 = [nums[i + 2] + offset[0], nums[i + 3] + offset[1]];
+                    let p = [nums[i + 4] + offset[0], nums[i + 5] + offset[1]];
+                    segs.push(PathSegment::CubicTo(cp1, cp2, p));
+                    i += 6;
+                }
+            }
+            'Z' | 'z' => {
+                segs.push(PathSegment::Close);
+            }
+            _ => {}
+        }
+    };
+
+    let mut token = String::new();
+    for ch in d.chars() {
+        if ch.is_ascii_alphabetic() {
+            if !token.is_empty() {
+                if let Ok(n) = token.trim().parse::<f32>() {
+                    numbers.push(n);
+                }
+                token.clear();
+            }
+            if cur_cmd != ' ' {
+                flush_cmd(cur_cmd, &numbers, &mut segs);
+                numbers.clear();
+            }
+            cur_cmd = ch;
+        } else if ch == ',' || ch.is_whitespace() {
+            if !token.is_empty() {
+                if let Ok(n) = token.trim().parse::<f32>() {
+                    numbers.push(n);
+                }
+                token.clear();
+            }
+        } else if ch == '-' {
+            if !token.is_empty() {
+                if let Ok(n) = token.trim().parse::<f32>() {
+                    numbers.push(n);
+                }
+                token.clear();
+            }
+            token.push(ch);
+        } else {
+            token.push(ch);
+        }
+    }
+    if !token.is_empty() {
+        if let Ok(n) = token.trim().parse::<f32>() {
+            numbers.push(n);
+        }
+    }
+    if cur_cmd != ' ' {
+        flush_cmd(cur_cmd, &numbers, &mut segs);
+    }
+
+    segs
+}
+
 pub fn emit_shape_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &CdxmlDocument, z: usize) {
     let hs = doc.style.hash_spacing;
     let bg = scene.bg_color;
@@ -429,6 +517,27 @@ pub fn emit_shape_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &Cdxml
                     stroke.clone(),
                 );
             }
+        }
+        GraphicEntity::Path { d, offset, stroke_width, color_idx, fill_color_idx, filled, .. } => {
+            let segs = parse_svg_path_to_segments(d, *offset);
+            let fill = if *filled {
+                let fcol = resolve_cdxml_color(fill_color_idx.or(*color_idx), &doc.color_table).unwrap_or(def_col);
+                Some(SceneFill::Solid(SceneColor::new(fcol, 255)))
+            } else {
+                None
+            };
+            let stroke = if *stroke_width > 0.02 || !*filled {
+                let scol = resolve_cdxml_color(*color_idx, &doc.color_table).unwrap_or(def_col);
+                Some(SceneStroke {
+                    width: stroke_width.max(0.4),
+                    color: SceneColor::new(scol, 255),
+                    dash: None,
+                    round_cap: true,
+                })
+            } else {
+                None
+            };
+            scene.push_path(z, 0, segs, fill, stroke);
         }
         _ => {}
     }

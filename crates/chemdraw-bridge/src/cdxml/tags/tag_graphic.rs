@@ -134,6 +134,33 @@ pub fn parse_single_graphic(
             color_idx: raw_color_idx,
         }));
         *next_id += 1;
+    } else if graphic_type == "Path" {
+        let bounds = parse_bbox(node.attr("BoundingBox"), offset);
+        let d = node
+            .children
+            .iter()
+            .find(|c| c.tag == "path")
+            .and_then(|c| c.attr("data"))
+            .or_else(|| node.attr("data"))
+            .unwrap_or("")
+            .to_string();
+        let ft = node.attr("FillType").unwrap_or("");
+        let filled = ft == "Solid" || ft == "Shaded" || node.attr("FillColor").is_some();
+        let fill_color_idx = node
+            .attr("FillColor")
+            .and_then(|s| s.parse::<usize>().ok())
+            .or(if filled { raw_color_idx } else { None });
+        graphics.push((z, GraphicEntity::Path {
+            id: *next_id,
+            d,
+            bounds,
+            offset: [bounds[0], bounds[1]],
+            stroke_width,
+            color_idx: raw_color_idx,
+            fill_color_idx,
+            filled,
+        }));
+        *next_id += 1;
     }
 }
 

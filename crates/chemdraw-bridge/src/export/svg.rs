@@ -184,36 +184,37 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
         let sw = (x2 - x1).abs().max(1.0);
         let sh = (y2 - y1).abs().max(1.0);
 
-        let stroke_c = s.stroke_color.as_deref().unwrap_or("none");
         let fill_c = s.fill_color.as_deref().unwrap_or("none");
+        let stroke_c = s.stroke_color.as_deref().unwrap_or(if fill_c == "none" { "#000000" } else { "none" });
         let lw = s.line_width.unwrap_or(1.5);
 
-        match s.shape_type.as_str() {
-            "oval" => {
-                let cx = min_sx + sw * 0.5;
-                let cy = min_sy + sh * 0.5;
-                let rx = sw * 0.5;
-                let ry = sh * 0.5;
-                svg.push_str(&format!(
-                    "  <ellipse cx=\"{:.1}\" cy=\"{:.1}\" rx=\"{:.1}\" ry=\"{:.1}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
-                    cx, cy, rx, ry, fill_c, stroke_c, lw
-                ));
-            }
-            "line" => {
-                svg.push_str(&format!(
-                    "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
-                    x1, y1, x2, y2, stroke_c, lw
-                ));
-            }
-            "path" | "bioshape" | "polygon" => {
-                if let Some(ref d) = s.svg_path {
+        if let Some(ref d) = s.svg_path {
+            svg.push_str(&format!(
+                "  <g transform=\"translate({:.2}, {:.2})\"><path d=\"{}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{:.1}\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g>\n",
+                min_sx, min_sy, d, fill_c, stroke_c, lw
+            ));
+        } else {
+            match s.shape_type.as_str() {
+                "oval" => {
+                    let cx = min_sx + sw * 0.5;
+                    let cy = min_sy + sh * 0.5;
+                    let rx = sw * 0.5;
+                    let ry = sh * 0.5;
                     svg.push_str(&format!(
-                        "  <g transform=\"translate({:.2}, {:.2})\"><path d=\"{}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{:.1}\"/></g>\n",
-                        offset_x, offset_y, d, fill_c, stroke_c, lw
+                        "  <ellipse cx=\"{:.1}\" cy=\"{:.1}\" rx=\"{:.1}\" ry=\"{:.1}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
+                        cx, cy, rx, ry, fill_c, stroke_c, lw
                     ));
                 }
-            }
-            "table" => {
+                "line" => {
+                    svg.push_str(&format!(
+                        "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
+                        x1, y1, x2, y2, stroke_c, lw
+                    ));
+                }
+                "path" | "bioshape" | "polygon" => {
+                    // Handled above in if let Some(ref d)
+                }
+                "table" => {
                 let rx_val = s.corner_radius.unwrap_or(0.0);
                 let stroke = if stroke_c == "none" { "#000000" } else { stroke_c };
                 svg.push_str(&format!(
@@ -246,6 +247,7 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
                     min_sx, min_sy, sw, sh, rx_val, fill_c, stroke_c, lw
                 ));
             }
+        }
         }
     }
 

@@ -7,7 +7,9 @@ pub use canonical::{
     StructurePrimitive,
 };
 pub use templates::{
-    get_template_primitive, list_template_categories, TemplateSummary,
+    get_template, get_template_primitive, list_template_categories, list_template_category_names,
+    list_templates_in_category, search_templates, stamp_template_to_molecule, TemplateCategory,
+    TemplateItem, TemplateSummary,
 };
 pub use assembly::{
     apply_structure_to_molecule, calculate_optimal_sprout_angle, compute_structure_preview,
@@ -176,5 +178,76 @@ mod tests {
         assert_eq!(frag_rev.bonds[0].0, 1);
         assert_eq!(frag_rev.bonds[0].1, 0);
         assert_eq!(frag_rev.bonds[0].2, crate::model::BondType::HollowWedge);
+    }
+
+    #[test]
+    fn test_builtin_templates_registry_and_stamping() {
+        // 1. Categories check
+        let cats = list_template_categories();
+        assert_eq!(cats.len(), 30, "Should have exactly 30 ChemDraw template categories");
+
+        // 2. Exact ID lookup
+        let tmpl_benzene = get_template("aromatics/10").expect("aromatics/10 should exist");
+        assert_eq!(tmpl_benzene.id, "aromatics/10");
+        assert!(tmpl_benzene.is_chemical());
+        assert_eq!(tmpl_benzene.atom_count(), 6); // Benzene has 6 atoms
+        assert_eq!(tmpl_benzene.bond_count(), 6);
+
+        // 3. Alias lookup
+        let tmpl_alias = get_template("benzene").expect("alias 'benzene' should resolve");
+        assert_eq!(tmpl_alias.id, "aromatics/10");
+        assert_eq!(tmpl_alias.atom_count(), 6);
+
+        let tmpl_fc = get_template("ferrocene").expect("alias 'ferrocene' should resolve");
+        assert_eq!(tmpl_fc.category_slug, "metallocenes");
+
+        let tmpl_clip = get_template("clipware_part_1/1").expect("clipware_part_1/1 should exist");
+        assert_eq!(tmpl_clip.category_slug, "clipware_part_1");
+        assert!(tmpl_clip.shape_count() > 0);
+
+        // 4. Dynamic SVG rendering
+        let svg = tmpl_fc.to_svg(None);
+        assert!(svg.contains("<svg"));
+        assert!(svg.contains("</svg>"));
+
+        let svg_clip = tmpl_clip.to_svg(None);
+        assert!(svg_clip.contains("<svg"));
+        assert!(svg_clip.contains("</svg>"));
+
+        // 5. Stamping onto Molecule (independent placement)
+        let mut mol = Molecule::new();
+        let placed = stamp_template_to_molecule(&mut mol, tmpl_fc, [200.0, 300.0], 0.0, 1.0);
+        assert_eq!(placed.new_atom_ids.len(), tmpl_fc.atom_count());
+        assert_eq!(placed.new_bond_ids.len(), tmpl_fc.bond_count());
+        assert_eq!(mol.atoms.len(), tmpl_fc.atom_count());
+        assert_eq!(mol.bonds.len(), tmpl_fc.bond_count());
+
+        // Stamping again does not mutate prior atoms/bonds
+        let placed2 = stamp_template_to_molecule(&mut mol, tmpl_clip, [500.0, 500.0], 0.0, 1.0);
+        assert_eq!(placed2.new_atom_ids.len(), 0);
+        assert_eq!(mol.shapes.len(), tmpl_fc.shape_count() + tmpl_clip.shape_count());
+
+        // 6. Verify heteroatoms in Hexoses have custom_label preserved
+        let tmpl_hexose = get_template("hexoses/1").expect("hexoses/1 should exist");
+        let heteroatoms = tmpl_hexose.molecule.atoms.iter().filter(|a| a.custom_label.as_deref() == Some("O") || a.element == "O").count();
+        assert!(heteroatoms > 0, "Hexoses must contain oxygen heteroatoms");
+
+        // 7. Verify color extraction, CDXML roundtrip, and Skia rasterization for BioDraw templates
+        let tmpl_bio = get_template("advanced_biodraw/4").expect("advanced_biodraw/4 should exist");
+        assert!(tmpl_bio.shape_count() > 0, "BioDraw template must contain shapes");
+        assert!(!tmpl_bio.molecule.color_table.is_empty(), "BioDraw template must contain custom color_table");
+
+        let cdxml = crate::to_cdxml(&tmpl_bio.molecule);
+        assert!(cdxml.contains("<colortable>"), "CDXML must contain colortable");
+        assert!(cdxml.contains("GraphicType=\"Path\""), "CDXML must contain GraphicType=Path");
+        assert!(cdxml.contains("color="), "CDXML must contain color attribute referencing colortable slot");
+
+        let doc = crate::cdxml::parser::parse_cdxml_document(&cdxml).expect("parse_cdxml_document must succeed");
+        let path_entities = doc.graphics.iter().filter(|g| matches!(g, crate::model::GraphicEntity::Path { .. })).count();
+        assert!(path_entities > 0, "Parsed document must contain GraphicEntity::Path");
+
+        let (pixmap, bounds) = crate::export::cdxml::render_cdxml_document_with_bounds(&doc, 144, true).expect("render_cdxml_document_with_bounds must succeed");
+        assert!(pixmap.width() > 0 && pixmap.height() > 0, "Pixmap must have non-zero dimensions");
+        assert!(bounds[2] > bounds[0] && bounds[3] > bounds[1], "Rendered bounds must have positive width/height");
     }
 }
