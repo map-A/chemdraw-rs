@@ -1,0 +1,41 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.spectroscopy",
+  "name": "核磁共振波谱分析 (NMR Spectroscopy)",
+  "version": "1.2.0",
+  "description": "基于原生化学内核的 ¹H-NMR 与 ¹³C-NMR 波谱预测、模拟图谱渲染、峰位分裂度及化学位移归属。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "bottom-panel",
+  "slot": "bottom-panel",
+  "slotConfig": {
+    "slot": "bottom-panel",
+    "id": "nmr",
+    "title": "📈 NMR 谱图 (NMR Spectrum)",
+    "icon": "Activity"
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["Spectroscopy"],
+        "command_id": "spec.predict_1h_nmr",
+        "label": "📈 预测 ¹H-NMR 核磁共振氢谱",
+        "order": 10
+      },
+      {
+        "menu_path": ["Spectroscopy"],
+        "command_id": "spec.predict_13c_nmr",
+        "label": "📈 预测 ¹³C-NMR 核磁共振碳谱",
+        "order": 11
+      }
+    ],
+    "views": [
+      {
+        "id": "nmr",
+        "title": "📈 NMR 谱图 (NMR Spectrum)",
+        "slot": "bottom-panel",
+        "component": "NmrPanel"
+      }
+    ]
+  }
+}

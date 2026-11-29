@@ -1,0 +1,7 @@
+{
+  "name": "chemdraw-lang-ja",
+  "version": "1.0.0",
+  "description": "Japanese Language Pack for ChemDraw-RS",
+  "main": "src/index.ts",
+  "type": "module"
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.quick_toolbar",
+  "name": "快速格式与排版工具栏 (Quick Format Toolbar)",
+  "version": "1.0.0",
+  "description": "提供化学结构与文字的快速字体、字号、颜色拾取、撤销重做、水平垂直镜像翻转与 2D 美化快捷操作。",
+  "author": "ChemDraw-RS Official",
+  "entry": {
+    "ui": "./ui/index.ts"
+  },
+  "contributes": {
+    "toolbars": [
+      {
+        "id": "quick",
+        "title": "快捷排版格式栏 (Quick Formatting)",
+        "component": "QuickToolbar"
+      }
+    ]
+  }
+}

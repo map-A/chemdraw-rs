@@ -1,0 +1,49 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.structure_analysis",
+  "name": "结构理化属性与元素分析 (Chemical Structure Analysis)",
+  "version": "1.2.0",
+  "description": "提供分子式 (Hill 命名法)、平均分子量 MW、高分辨精确单同位素质量、CHN 元素质量百分比分析及化合价异常检测，支持一键生成规范画稿报告。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "toolbar",
+  "toolbar": {
+    "id": "analysis_window",
+    "title": "元素分析视窗 (Analysis Window)",
+    "category": "standard",
+    "dock": "floating",
+    "pos": { "x": 260, "y": 140 },
+    "defaultWidth": 240,
+    "minWidth": 200
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "分析与视窗 (Windows)"],
+        "command_id": "toggle_toolbar_analysis_window",
+        "label": "📊 元素分析视窗 (Analysis Window)...",
+        "order": 15
+      },
+      {
+        "menu_path": ["View", "分析与视窗 (Windows)"],
+        "command_id": "toggle_toolbar_properties_window",
+        "label": "🔬 理化特性报表 (Chemical Properties)...",
+        "order": 16
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_analysis_window",
+        "title": "切换元素分析视窗",
+        "handler": "builtin:toggleToolbar",
+        "description": "打开或隐藏分子式与元素分析悬浮视窗"
+      },
+      {
+        "id": "toggle_toolbar_properties_window",
+        "title": "切换物理化学特性视窗",
+        "handler": "builtin:toggleToolbar",
+        "description": "打开或隐藏分子精确质量与物理化学特性浮动视窗"
+      }
+    ]
+  }
+}

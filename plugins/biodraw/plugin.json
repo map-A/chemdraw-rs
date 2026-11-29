@@ -1,0 +1,81 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.biodraw",
+  "name": "BioDraw 生物绘制图元扩展 (BioDraw Toolbar)",
+  "version": "1.2.0",
+  "description": "提供天然氨基酸、侧链基团、DNA/RNA脱氧核苷酸与核糖核苷酸链、多肽主链、细胞膜磷脂双分子层、跨膜离子通道、GPCR受体、IgG抗体、细胞器、微生物、模式动物及人体解剖等 288 种专业生物矢量图元与拓扑结构的检索与一键置入。",
+  "author": "ChemDraw-RS Community",
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "assets",
+  "categories": [
+    { "id": "amino_acids", "name": "天然氨基酸 (Amino Acids)", "count": 20 },
+    { "id": "amino_acid_side_chains", "name": "侧链基团 (Side Chains)", "count": 20 },
+    { "id": "dna_templates", "name": "DNA 结构 (DNA Templates)", "count": 16 },
+    { "id": "rna_templates", "name": "RNA 结构 (RNA Templates)", "count": 16 },
+    { "id": "polypeptides", "name": "多肽链 (Polypeptides)", "count": 15 },
+    { "id": "anatomy", "name": "人体解剖 (Anatomy)", "count": 54 },
+    { "id": "animals", "name": "动物模型 (Animals)", "count": 48 },
+    { "id": "organelles", "name": "细胞器 (Organelles)", "count": 14 },
+    { "id": "microorganisms", "name": "微生物/菌类 (Microbes)", "count": 9 },
+    { "id": "bugs", "name": "模式昆虫 (Bugs)", "count": 18 },
+    { "id": "advanced_biodraw", "name": "高级生物绘制 (Advanced)", "count": 44 },
+    { "id": "bioart", "name": "科研图示 (BioArt)", "count": 14 }
+  ],
+  "keywords": [
+    "biodraw",
+    "biology",
+    "amino acids",
+    "side chains",
+    "dna",
+    "rna",
+    "polypeptides",
+    "anatomy",
+    "animals",
+    "organelles",
+    "microorganisms",
+    "bugs",
+    "bioart",
+    "membrane",
+    "channel",
+    "antibody",
+    "igg",
+    "gpcr",
+    "receptor",
+    "virus",
+    "bacteria",
+    "cell",
+    "生物绘制",
+    "氨基酸",
+    "脱氧核糖核酸",
+    "核糖核酸",
+    "多肽",
+    "细胞膜",
+    "跨膜蛋白",
+    "抗体",
+    "受体",
+    "线粒体",
+    "细胞核",
+    "人体解剖",
+    "模式生物"
+  ],
+  "commands": [
+    {
+      "id": "toggle_toolbar_biodraw",
+      "title": "切换 BioDraw 生物绘制工具栏显示",
+      "handler": "builtin:toggleToolbar",
+      "description": "显示或隐藏 BioDraw 浮动工具栏面板"
+    },
+    {
+      "id": "stamp_biodraw_template",
+      "title": "置入生物绘制图元",
+      "handler": "builtin:stampMolecule",
+      "description": "将选中的生物大分子、亚细胞器或解剖矢量图元置入画布"
+    },
+    {
+      "id": "stamp_bio_structure",
+      "title": "置入生物分子母核",
+      "handler": "builtin:stampSmiles",
+      "description": "置入 ATP、葡萄糖等高频生物核心分子"
+    }
+  ]
+}

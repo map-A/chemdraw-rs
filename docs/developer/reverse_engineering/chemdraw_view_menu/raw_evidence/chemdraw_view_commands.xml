@@ -1,0 +1,401 @@
+<CommandDefinitions xmlns="http://www.cambridgesoft.com/software/ChemDraw/gui">
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="chooseZoom" />
+        <ns0:Tooltip localizationName="ZoomButtonTooltip">Zoom</ns0:Tooltip>
+        <ns0:Tooltip localizationName="ZoomButtonLongTooltip" longForm="true">Sets the specific magnification level of the document</ns0:Tooltip>
+        <ns0:Handler name="chooseZoomHandler" />
+        <ns0:Data askUser="true" />
+        <ns0:Graphic sharedGraphic="General_Choose_Zoom" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleTemplateWindow" />
+        <ns0:Tooltip localizationName="openRecentDocument_LongTooltip" longForm="true">Shows or hides a window containing a template toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleToolbarHandler" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="setZoomLevel12" />
+        <ns0:Tooltip localizationName="setZoomLevel12_LongTooltip" longForm="true">Scale the view of the document to 12%</ns0:Tooltip>
+        <ns0:Handler name="setZoomHandler" />
+        <ns0:Data zoomLevel="12" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="setZoomLevel25" />
+        <ns0:Tooltip localizationName="setZoomLevel25_LongTooltip" longForm="true">Scale the view of the document to 25%</ns0:Tooltip>
+        <ns0:Handler name="setZoomHandler" />
+        <ns0:Data zoomLevel="25" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="setZoomLevel50" />
+        <ns0:Tooltip localizationName="setZoomLevel75_LongTooltip" longForm="true">Scale the view of the document to 50%</ns0:Tooltip>
+        <ns0:Handler name="setZoomHandler" />
+        <ns0:Data zoomLevel="50" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="setZoomLevel75" />
+        <ns0:Tooltip localizationName="setZoomLevel75_LongTooltip" longForm="true">Scale the view of the document to 75%</ns0:Tooltip>
+        <ns0:Handler name="setZoomHandler" />
+        <ns0:Data zoomLevel="75" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="setZoomLevel100" />
+        <ns0:Tooltip localizationName="setZoomLevel100_LongTooltip" longForm="true">Scale the view of the document to 100%</ns0:Tooltip>
+        <ns0:Handler name="setZoomHandler" />
+        <ns0:Data zoomLevel="100" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="setZoomLevel150" />
+        <ns0:Tooltip localizationName="setZoomLevel150_LongTooltip" longForm="true">Scale the view of the document to 150%</ns0:Tooltip>
+        <ns0:Handler name="setZoomHandler" />
+        <ns0:Data zoomLevel="150" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="setZoomLevel200" />
+        <ns0:Tooltip localizationName="setZoomLevel200_LongTooltip" longForm="true">Scale the view of the document to 200%</ns0:Tooltip>
+        <ns0:Handler name="setZoomHandler" />
+        <ns0:Data zoomLevel="200" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="setZoomLevel400" />
+        <ns0:Tooltip localizationName="setZoomLevel400_LongTooltip" longForm="true">Scale the view of the document to 400%</ns0:Tooltip>
+        <ns0:Handler name="setZoomHandler" />
+        <ns0:Data zoomLevel="400" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="setZoomLevel800" />
+        <ns0:Tooltip localizationName="setZoomLevel800_LongTooltip" longForm="true">Scale the view of the document to 800%</ns0:Tooltip>
+        <ns0:Handler name="setZoomHandler" />
+        <ns0:Data zoomLevel="800" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="setZoomLevel600" />
+        <ns0:Tooltip localizationName="setZoomLevel800_LongTooltip" longForm="true">Scale the view of the document to 600%</ns0:Tooltip>
+        <ns0:Handler name="setZoomHandler" />
+        <ns0:Data zoomLevel="600" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="setZoomLevel" />
+        <ns0:Tooltip localizationName="setZoomLevel800_LongTooltip" longForm="true">Scale the view of the document to a user entered value</ns0:Tooltip>
+        <ns0:Handler name="setZoomHandler" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleCrosshairs" />
+        <ns0:Tooltip localizationName="toggleCrosshairs_LongTooltip" longForm="true">Shows or hides a crosshair over the document</ns0:Tooltip>
+        <ns0:Handler name="toggleCrosshairsHandler" />
+        <ns0:CommandEquivalent keyCharacter="H" platformSpecific="Windows" />
+        <ns0:CommandEquivalent keyCharacter="X" optionDown="true" platformSpecific="Mac" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleRulers" />
+        <ns0:Tooltip localizationName="toggleRulers_LongTooltip" longForm="true">Shows or hides rulers along the edges of the document</ns0:Tooltip>
+        <ns0:Handler name="toggleRulersHandler" />
+        <ns0:CommandEquivalent keyCharacter=";" platformSpecific="Mac" />
+        <ns0:CommandEquivalent keyCharacter="f11" commandDown="false" platformSpecific="Windows" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="zoomToActualSize" />
+        <ns0:Tooltip localizationName="zoomToActualSize_LongTooltip" longForm="true">Display the document at its actual size</ns0:Tooltip>
+        <ns0:Handler name="setZoomLevelHandler" />
+        <ns0:CommandEquivalent keyCharacter="\" platformSpecific="Mac" />
+        <ns0:CommandEquivalent keyCharacter="f5" commandDown="false" platformSpecific="Windows" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="zoomToFit" />
+        <ns0:Tooltip localizationName="zoomToFit_LongTooltip" longForm="true">Shrink the view, if necessary, to display the entire document</ns0:Tooltip>
+        <ns0:Handler name="setZoomLevelHandler" />
+        <ns0:CommandEquivalent keyCharacter="/" platformSpecific="Mac" />
+        <ns0:CommandEquivalent keyCharacter="f6" commandDown="false" platformSpecific="Windows" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="zoomIn" />
+        <ns0:Tooltip localizationName="ZoomInToolTip">Magnify</ns0:Tooltip>
+        <ns0:Tooltip localizationName="zoomIn_LongTooltip" longForm="true">Magnify the view of the document</ns0:Tooltip>
+        <ns0:Handler name="setZoomLevelHandler" />
+        <ns0:CommandEquivalent keyCharacter="greaterThan" shiftDown="true" platformSpecific="Mac" />
+        <ns0:CommandEquivalent keyCharacter="f7" commandDown="false" platformSpecific="Windows" />
+        <ns0:Graphic sharedGraphic="General_Zoom_In" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="zoomOut" />
+        <ns0:Tooltip localizationName="ZoomOutToolTip">Reduce</ns0:Tooltip>
+        <ns0:Tooltip localizationName="zoomOut_LongTooltip" longForm="true">Reduce the view of the document</ns0:Tooltip>
+        <ns0:Handler name="setZoomLevelHandler" />
+        <ns0:CommandEquivalent keyCharacter="lessThan" shiftDown="true" platformSpecific="Mac" />
+        <ns0:CommandEquivalent keyCharacter="f8" commandDown="false" platformSpecific="Windows" />
+        <ns0:Graphic sharedGraphic="General_Zoom_Out" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="addSplitter" />
+        <ns0:Tooltip localizationName="AddSplitterToolTip">Add Splitter</ns0:Tooltip>
+        <ns0:Tooltip localizationName="zoomOut_LongTooltip" longForm="true">Add a splitter to the document</ns0:Tooltip>
+        <ns0:Handler name="addSplitterHandler" />
+        <ns0:CommandEquivalent keyCharacter="S" shiftDown="true" optionDown="true" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleDottedDashedToolbar" />
+        <ns0:Tooltip localizationName="toggleDottedDashedToolbar_LongTooltip" longForm="true">Show (hide) the Dotted/Dashed Bond toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="DottedDashedToolBarID" />
+    </ns0:CommandDefinition>
+
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="togglePenToolbar" />
+        <ns0:Tooltip localizationName="togglePenToolbar_LongTooltip" longForm="true">Show (hide) the Pen toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="PenToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleChromatographyToolbar" />
+        <ns0:Tooltip localizationName="toggleChromatographyToolbar_LongTooltip" longForm="true">Show (hide) the Chromatography toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="ChromatographyToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleColorToolbar" />
+        <ns0:Tooltip localizationName="toggleColorToolbar_LongTooltip" longForm="true">Show (hide) the Colors toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="ColorPickerToolbarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleRingFillColorToolbar" />
+        <ns0:Tooltip localizationName="toggleRingFillColorToolbar_LongTooltip" longForm="true">Show (hide) the Ring Fill Colors toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="RingFillColorPickerToolbarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleHighlightColorToolbar" />
+        <ns0:Tooltip localizationName="toggleHighlightColorToolbar_LongTooltip" longForm="true">Show (hide) the Highlight Colors toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="HighlightColorPickerToolbarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleFragmentationToolbar" />
+        <ns0:Tooltip localizationName="toggleFragmentationToolbar_LongTooltip" longForm="true">Show (hide) the Fragmentation toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="FragmentationToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleQueryToobar" />
+        <ns0:Tooltip localizationName="toggleQueryToobar_LongTooltip" longForm="true">Show (hide) the Query toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="QueryToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleChemicalSymbolsToolbar" />
+        <ns0:Tooltip localizationName="toggleChemicalSymbolsToolbar_LongTooltip" longForm="true">Show (hide) the Chemical Symbols toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="ChemicalSymbolsToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleBracketsToolbar" />
+        <ns0:Tooltip localizationName="toggleBracketsToolbar_LongTooltip" longForm="true">Show (hide) the Brackets toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="BracketToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleDrawingElementsToolbar" />
+        <ns0:Tooltip localizationName="toggleDrawingElementsToolbar_LongTooltip" longForm="true">Show (hide) the Drawing Elements toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="DrawingToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleOrbitalsToolbar" />
+        <ns0:Tooltip localizationName="toggleOrbitalsToolbar_LongTooltip" longForm="true">Show (hide) the Orbitals toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="OrbitalsToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleCurvesToolbar" />
+        <ns0:Tooltip localizationName="toggleCurvesToolbar_LongTooltip" longForm="true">Show (hide) the Curves toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="CurvesToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleStructureToolbar" />
+        <ns0:Tooltip localizationName="toggleStructureToolbar_LongTooltip" longForm="true">Show (hide) the Structure toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLStructureToolbarHandler" />
+        <ns0:Data toolbarID="StructureToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleWindowsToolbar" />
+        <ns0:Tooltip localizationName="toggleWindowsToolbar_LongTooltip" longForm="true">Show (hide) the Windows toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="WindowsToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleAddinsToolbar" />
+      <ns0:Tooltip localizationName="toggleAddinsToolbar_LongTooltip" longForm="true">Show (hide) the Add-ins toolbar</ns0:Tooltip>
+      <ns0:Handler name="toggleXMLBioDrawToolbarHandler" />
+      <ns0:Data toolbarID="AddinsToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleAccessoriesToolbar" />
+        <ns0:Tooltip localizationName="toggleAccessoriesToolbar_LongTooltip" longForm="true">Show (hide) the Accessories toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="AccessoriesToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleArrowsToolbar" />
+        <ns0:Tooltip localizationName="toggleArrowsToolbar_LongTooltip" longForm="true">Show (hide) the Arrows toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="ArrowToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleChainsToolbar" />
+        <ns0:Tooltip localizationName="toggleChainsToolbar_LongTooltip" longForm="true">Show (hide) the Chains toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="ChainToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleMultipleBondsToolbar" />
+        <ns0:Tooltip localizationName="toggleMultipleBondsToolbar_LongTooltip" longForm="true">Show (hide) the Multiple Bonds toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="MultipleBondsToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleObjectToolbar" />
+        <ns0:Tooltip localizationName="toggleObjectToolbar_LongTooltip" longForm="true">Show (hide) the Objects toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="ObjectToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleTextStylesToolbar" />
+        <ns0:Tooltip localizationName="toggleTextStylesToolbar_LongTooltip" longForm="true">Show (hide) the Text Styles toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="TextStylesToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleExtendedGeneralToolbar" />
+        <ns0:Tooltip localizationName="toggleGeneralToolbar_LongTooltip" longForm="true">Show (hide) the General toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="GeneralToolbarID_Ext" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleBioDrawToolbar" />
+        <ns0:Tooltip localizationName="toggleBioDrawToolbar_LongTooltip" longForm="true">Show (hide) the BioDraw toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLBioDrawToolbarHandler" />
+        <ns0:Data toolbarID="BioDrawToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleMainToolbar" />
+        <ns0:Tooltip localizationName="toggleMainToolbar_LongTooltip" longForm="true">Show (hide) the Tools toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleXMLToolbarHandler" />
+        <ns0:Data toolbarID="MainToolBarID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleAnalysisWindow" />
+        <ns0:Tooltip localizationName="toggleAnalysisWindow_Tooltip">Analysis Window</ns0:Tooltip>
+        <ns0:Tooltip localizationName="toggleAnalysisWindow_LongTooltip" longForm="true">Shows or hides a window with basic chemical properties</ns0:Tooltip>
+        <ns0:Handler name="toggleDialog" />
+        <ns0:Graphic sharedGraphic="View_Analysis" />
+        <ns0:Data toolbarID="AnalysisWindowID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleChemicalPropertiesWindow" />
+        <ns0:Tooltip localizationName="toggleChemicalPropertiesWindow_Tooltip">Chemical Properties Window</ns0:Tooltip>
+        <ns0:Tooltip localizationName="toggleChemicalPropertiesWindow_LongTooltip" longForm="true">Shows or hides a window with advanced chemical properties</ns0:Tooltip>
+        <ns0:Handler name="toggleDialog" />
+        <ns0:Graphic sharedGraphic="View_ChemicalProperties" />
+        <ns0:Data toolbarID="ChemicalPropertiesWindowID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleInfoWindow" />
+        <ns0:Tooltip localizationName="toggleInfoWindow_LongTooltip" longForm="true">Shows or hides a window with positional information</ns0:Tooltip>
+        <ns0:Handler name="toggleDialog" />
+        <ns0:Data toolbarID="InfoWindowID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleCharacterMapWindow" />
+        <ns0:Tooltip localizationName="toggleCharacterMapWindow_Tooltip">Character Map Window</ns0:Tooltip>
+        <ns0:Tooltip localizationName="toggleCharacterMapWindow_LongTooltip" longForm="true">Shows or hides a window listing all characters in each font</ns0:Tooltip>
+        <ns0:Handler name="toggleDialog" />
+        <ns0:Graphic sharedGraphic="View_CharacterMap" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleChemicalWarnings" />
+        <ns0:Tooltip localizationName="toggleChemicalWarnings_LongTooltip" longForm="true">When checked, highlights parts of the drawing which can not be perceived as chemically valid</ns0:Tooltip>
+        <ns0:Handler name="toggleChemicalWarningsHandler" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleReactionInterpretation" />
+        <ns0:Tooltip localizationName="toggleReactionInterpretation_Tooltip">Reaction Interpretation</ns0:Tooltip>
+        <ns0:Tooltip localizationName="toggleReactionInterpretation_LongTooltip" longForm="true">When checked, highlights parts of the reaction which are reactants, products or conditions</ns0:Tooltip>
+        <ns0:Handler name="toggleReactionInterpretationHandler" />
+        <ns0:Graphic sharedGraphic="View_RxnInterpretation" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="togglePeriodicTableWindow" />
+        <ns0:Tooltip localizationName="togglePeriodicTableWindow_Tooltip">Periodic Table Window</ns0:Tooltip>
+        <ns0:Tooltip localizationName="togglePeriodicTableWindow_LongTooltip" longForm="true">Shows or hides a window containing a periodic table</ns0:Tooltip>
+        <ns0:Handler name="toggleDialog" />
+        <ns0:Graphic sharedGraphic="View_PeriodicTable" />
+        <ns0:Data toolbarID="PeriodicTableWindowID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggleMonomerWindow" />
+        <ns0:Tooltip localizationName="toggleMonomerWindow_Tooltip">HELM Monomer Toolbar Window</ns0:Tooltip>
+        <ns0:Tooltip localizationName="toggleMonomerWindow_LongTooltip" longForm="true">Shows or hides a window containing HELM Monomer Toolbar</ns0:Tooltip>
+        <ns0:Handler name="toggleDialog" />
+        <ns0:Data toolbarID="MonomerWindowID" />
+    </ns0:CommandDefinition>
+    
+<ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="toggle3DWindow" />
+        <ns0:Tooltip localizationName="toggle3DPreviewWindow_Tooltip">3D Preview Window</ns0:Tooltip>
+        <ns0:Tooltip localizationName="toggle3DPreviewWindow_LongTooltip" longForm="true">Shows or hides a preview of structures in Chem3D</ns0:Tooltip>
+        <ns0:Handler name="toggleDialog" />
+        <ns0:Graphic sharedGraphic="View_Chem3D" />
+    </ns0:CommandDefinition>
+    
+</CommandDefinitions>

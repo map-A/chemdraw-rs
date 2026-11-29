@@ -1,0 +1,454 @@
+NIBArchive
+NSContentView
+NSGestureRecognizer.target
+NSDestination
+NSWTFlags
+UINibEncoderEmptyKey
+NSViewClass
+NSLMFlags
+NSICC
+NSControlRefusesFirstResponder
+NSTransparent
+NSLabel
+NSHScroller
+NSDocView
+NSRoot
+NSScreenRect
+NSOidsValues
+IB.systemFontUpdateVersion
+NSPanGestureRecognizer.buttonMask
+NSAutomaticTextCompletionDisabled
+NSSelectedTabViewItem
+NSObjectsValues
+NSMinMagnification
+NSCustomColorSpace
+NS.intval
+NSControlTextAlignment
+NSTitlePosition
+NSMinFullScreenContentSize
+NSNibTouchBar
+NSAllowedInputLocales
+NSBorderType
+NSImageViewPlaceholderPrecedence
+NSAccessibilityOidsKeys
+NSHuggingPriority
+NSWindowBacking
+NSfFlags
+NSAlign
+NSTextViewTextColor
+NSSource
+NSOffsets
+NSIdentifier
+NSTextFinder
+NSFont
+NSColor
+NSCell
+NSSelectedAttributes
+NSTextView
+NSScale
+NSControlAction
+NSBackgroundColor
+NSMinWidth
+IBNSSafeAreaLayoutGuide
+NSMaxFullScreenContentSize
+NSTabViewItems
+NSBoxType
+NSMarkedAttributes
+NSGestureRecognizer.allowedTouchTypes
+NSControlContinuous
+NSString
+NSInsertionColor
+NSWindowSubtitle
+NSTitleCell
+IBClassName
+IB.objectdata
+NSFrameSize
+NSWidth
+NSTextContainer
+NSFlags
+NSDragTypes
+NSBorderColor2
+NSMaxSize
+NSVScroller
+NSCursorType
+NSBGColor
+NSSubviews
+NSTvFlags
+NSTCFlags
+NSAnimates
+NSDelegate
+NSControlSize2
+NSObjectsKeys
+NSAutomaticallyAdjustsContentInsets
+NSInlinedValue
+NSMagnification
+IBModuleProvider
+NSControlSize
+NSComponents
+NSContents
+NSVisibleWindows
+NSAllowTruncatedLabels
+NSPreferredTextFinderStyle
+NSOidsKeys
+IBNSShadowedSymbolConfiguration
+NSBorderWidth2
+NSWindowTitle
+NSSuperview
+NSTextFieldAlignmentRectInsetsVersion
+NS.bytes
+NSGestureRecognizers
+NSWindowView
+NSTextCheckingTypes
+NSLayoutManager
+NSChildControllerCreationSelectorName
+NSWhite
+NSControlView
+NSEditable
+NSGestureRecognizer.action
+NSTVFlags
+IBNSLayoutMarginsGuide
+NSCellFlags2
+NSNextKeyView
+NSMinSize
+NSStyle
+NSView
+NSAction
+NSRGB
+NSWindowIsRestorable
+NSConnections
+NSPanGestureRecognizer.numberOfTouchesRequired
+NSWindowRect
+NSUserInterfaceItemIdentifier
+NSLinkAttributes
+NSvFlags
+NSMoreFlags
+NSControlLineBreakMode
+NSDrawsBackground
+NSCursor
+NSFrame
+NSModel
+NSAccessibilityConnectors
+NSCatalogName
+NSsFlags
+NSAllowsLogicalLayoutDirection
+NSSize
+NSMaxMagnification
+NSMinize
+NSGestureRecognizer.delegate
+NSTextColor
+IBModuleName
+NSTarget
+NSControlUsesSingleLineMode
+NSWindowContentMinSize
+NSControlTarget
+NSCurValue
+IBNSClipsToBounds
+NSTextStorage
+NSDefaultParagraphStyle
+NSFillColor2
+NSColorSpace
+NSID
+NSWindowClass
+NSSharedData
+NSViewWantsBestResolutionOpenGLSurface
+NSNextResponder
+NSAccessibilityOidsValues
+NSName
+NSCellFlags
+NSTextLayoutManager
+NSTabView
+NSControlWritingDirection
+NSTextContainers
+NSColorName
+IBClassReference
+NS.dblval
+NSEnabled
+NSSupport
+NSWindowStyleMask
+NSClassName
+NSHotSpot
+NSControlSendActionMask
+ClipboardWindowController
+Apple PDF pasteboard type
+Apple PICT pasteboard type
+Apple PNG pasteboard type
+NSFilenamesPboardType
+NeXT TIFF v4.0 pasteboard type
+com.apple.NSFilePromiseItemMetaData
+com.apple.pasteboard.promised-file-content-type
+dyn.ah62d4rv4gu8yc6durvwwa3xmrvw1gkdusm1044pxqyuha2pxsvw0e55bsmwca7d3sbwu
+{494, 340}
+{251, 251}
+imageView
+{{3, 3}, {487, 14}}
+Clipboard contents: text
+.AppleSystemUIFont
+System
+headerColor
+appl
+mntrGRAYXYZ 
+acspAPPL
+none
+-appl
+desc
+ydscm
+cprt
+#wtpt
+kTRC
+desc
+Generic Gray Gamma 2.2 Profile
+mluc
+skSK
+daDK
+caES
+viVN
+$ptBR
+dukUA
+frFU
+huHU
+zhTW
+LkoKR
+fnbNO
+csCZ
+heIL
+roRO
+deDE
+8itIT
+svSE
+zhCN
+jaJP
+&elGR
+LptPO
+vnlNL
+esES
+thTH
+TtrTR
+fiFI
+hrHR
+plPL
+.arEG
+xruRU
+enUS
+u(pp
+r_ic
+text
+Copyright Apple Inc., 2012
+XYZ 
+curv
+*C\u
+ A l 
+!H!u!
+"'"U"
+#8#f#
+$M$|$
+%8%h%
+&'&W&
+'I'z'
+(?(q(
+)8)k)
+*5*h*
++6+i+
+,9,n,
+--A-v-
+/$/Z/
+050l0
+2*2c2
+4+4e4
+676r6
+7$7`7
+:6:t:
+;-;k;
+<'<e<
+="=a=
+> >`>
+?!?a?
+@#@d@
+A)AjA
+B0BrB
+C:C}C
+F"FgF
+G5G{G
+J7J}J
+KKSK
+L*LrL
+N%NnN
+P'PqP
+R1R|R
+U(UuU
+X/X}X
+]']x]
+controlTextColor
+NSAllRomanInputSourcesLocaleIdentifier
+mimeLabel
+{0, 0}
+textBackgroundColor
+labelColor"
+1 1 1
+{{0, 20}, {494, 340}}
+Image
+controlColor
+0.602715373
+0.6666666667 1
+NSBackgroundColor
+selectedTextBackgroundColor
+NSColor
+selectedTextColor
+linkColor
+0 0 0.9981992245
+0 0 1 1
+HLino
+mntrRGB XYZ 
+acspMSFT
+IEC sRGB
+-HP  
+cprt
+3desc
+lwtpt
+bkpt
+rXYZ
+gXYZ
+bXYZ
+dmnd
+pdmdd
+vued
+view
+$lumi
+meas
+$tech
+rTRC
+gTRC
+bTRC
+text
+Copyright (c) 1998 Hewlett-Packard Company
+desc
+sRGB IEC61966-2.1
+sRGB IEC61966-2.1
+XYZ 
+XYZ 
+XYZ 
+XYZ 
+XYZ 
+desc
+IEC http://www.iec.ch
+IEC http://www.iec.ch
+desc
+.IEC 61966-2.1 Default RGB colour space - sRGB
+.IEC 61966-2.1 Default RGB colour space - sRGB
+desc
+,Reference Viewing Condition in IEC61966-2.1
+,Reference Viewing Condition in IEC61966-2.1
+view
+XYZ 
+meas
+sig 
+CRT curv
+*C\u
+ A l 
+!H!u!
+"'"U"
+#8#f#
+$M$|$
+%8%h%
+&'&W&
+'I'z'
+(?(q(
+)8)k)
+*5*h*
++6+i+
+,9,n,
+--A-v-
+/$/Z/
+050l0
+2*2c2
+4+4e4
+676r6
+7$7`7
+:6:t:
+;-;k;
+<'<e<
+="=a=
+> >`>
+?!?a?
+@#@d@
+A)AjA
+B0BrB
+C:C}C
+F"FgF
+G5G{G
+J7J}J
+KKSK
+L*LrL
+N%NnN
+P'PqP
+R1R|R
+U(UuU
+X/X}X
+]']x]
+NSCursor'
+{8, -8}
+NSUnderline
+{494, 10000000}
+{479, 340}
+textColor
+controlBackgroundColor'
+{1, -1}
+{{-100, -100}, {87, 18}}
+_doScroller:
+{{479, 0}, {15, 340}}
+_panWithGestureRecognizer:
+Text
+tabView
+textView
+{{50, 340}, {494, 360}}
+Clipboard
+NSPanel
+{300, 200}
+{494, 1}
+{{0, 19}, {494, 1}}
+0 0.42
+gridColor
+0.4246723652
+0.5 1
+{494, 360}
+{{0, 0}, {1280, 778}}
+{300, 228}
+{10000000000000, 10000000000000}
+window
+delegate
+NSObject
+NSApplication
+NSObject
+NSIBObjectData
+NSCustomObject
+IBClassReference
+NSString
+NSMutableSet
+NSMutableArray
+NSNibOutletConnector
+NSImageView
+NSImageCell
+NSTextField
+NSTextFieldCell
+NSFont
+NSColor
+NSColorSpace
+NSData
+NSTabView
+NSView
+NSBox
+NSNumber
+NSTabViewItem
+NSScrollView
+NSClipView
+NSTextView
+NSTextContainer
+NSLayoutManager
+NSTextStorage
+NSMutableString
+NSTextViewSharedData
+NSDictionary
+NSCursor
+NSScroller
+NSArray
+NSPanGestureRecognizer
+NSWindowTemplate

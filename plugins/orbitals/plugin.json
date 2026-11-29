@@ -1,0 +1,25 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.orbitals",
+  "name": "原子与分子轨道扩展 (Orbitals Toolbar)",
+  "version": "1.0.0",
+  "description": "提供 s、p、d 电子轨道瓣以及 sp3、sp2、sp 杂化对称性基元结构。",
+  "author": "ChemDraw-RS Community",
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "toolbar",
+  "toolbar": {
+    "id": "orbitals",
+    "title": "原子分子轨道 (Orbitals)",
+    "category": "other",
+    "dock": "floating",
+    "pos": { "x": 400, "y": 380 }
+  },
+  "commands": [
+    {
+      "id": "stamp_orbital",
+      "title": "置入轨道对称性分子结构",
+      "handler": "builtin:stampSmiles",
+      "description": "置入对应杂化态标准结构"
+    }
+  ]
+}

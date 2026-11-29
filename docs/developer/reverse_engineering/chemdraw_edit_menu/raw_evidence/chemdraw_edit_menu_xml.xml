@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ChemDrawEditMenuSet xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui" source="/Applications/ChemDraw.app/Contents/Resources/SpecialPurpose/GUI/Common/XML/Menus/Menus.xml" appVersion="26.0.0.6599">
+  <Menus>
+    <ns0:Menu uniqueID="EditMenuID">
+      <ns0:Title localizationName="MenuTitle_Edit">Edit</ns0:Title>
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_Undo" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_Redo_Mac" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_Redo_Windows" />
+      <ns0:TextMenuItem isSeparator="true" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_Cut" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_Copy" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_Paste" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_Clear" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_SelectAll" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_InvertSelection" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_Repeat" />
+      <ns0:TextMenuItem isSeparator="true" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_Edit_CopyAs" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_Edit_PasteSpecial" />
+      <ns0:TextMenuItem isSeparator="true" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_EditInChemDraw" platformSpecific="Windows" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_InsertFile" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_InsertOLEObject" platformSpecific="Windows" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_OLEMenuPlaceholder" platformSpecific="Windows" />
+      <ns0:TextMenuItem isSeparator="true" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_AddRowBeforeTemplate" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_AddRowAfterTemplate" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_AddColumnBeforeTemplate" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_AddColumnAfterTemplate" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_DeleteRowTemplate" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_DeleteColumnTemplate" />
+      <ns0:TextMenuItem isSeparator="true" platformSpecific="Mac" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_ShowClipboard" platformSpecific="Mac" />
+    </ns0:Menu>
+    <ns0:Menu uniqueID="CopyAsMenuID">
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_CopyAs_Smiles" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_CopyAs_SLN" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_CopyAs_InChi" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_CopyAs_InChiKey" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_CopyAs_Cdxml" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_CopyAs_MolV3000" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_CopyAs_Mol" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_CopyAs_3MF" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_CopyAs_3MF_StickOnly" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_CopyAs_PNG" />
+    </ns0:Menu>
+    <ns0:Menu uniqueID="PasteSpecialMenuID">
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_PasteSpecial_Smiles" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_PasteSpecial_NameAsStructure" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_PasteSpecial_InChi" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_PasteSpecial_Cdxml" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_PasteSpecial_Mol" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_PasteSpecial_Sequence" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_PasteSpecial_Peptide" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_PasteSpecial_DNA" />
+      <ns0:TextMenuItem sharedMenuItem="MenuItem_PasteSpecial_RNA" />
+    </ns0:Menu>
+  </Menus>
+  <SharedMenuItems>
+    <ns0:TextMenuItem uniqueID="MenuItem_Undo">
+      <ns0:Title textSource="undoMenuItemTitle" />
+      <ns0:Command command="undo" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_Redo_Mac" platformSpecific="Mac">
+      <ns0:Title textSource="redoMenuItemTitle" />
+      <ns0:Command command="redo" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_Redo_Windows" platformSpecific="Windows">
+      <ns0:Title textSource="redoMenuItemTitle" />
+      <ns0:Command command="redo" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_Cut">
+      <ns0:Title localizationName="MenuItem_Edit_Cut">Cu&amp;t</ns0:Title>
+      <ns0:Command command="cut" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_Copy">
+      <ns0:Title localizationName="MenuItem_Edit_Copy">&amp;Copy</ns0:Title>
+      <ns0:Command command="copy" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_Paste">
+      <ns0:Title localizationName="MenuItem_Edit_Paste">&amp;Paste</ns0:Title>
+      <ns0:Command command="paste" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_Clear">
+      <ns0:Title localizationName="MenuItem_Edit_Clear">Cle&amp;ar</ns0:Title>
+      <ns0:Command command="clear" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_SelectAll">
+      <ns0:Title localizationName="MenuItem_Edit_SelectAll">Select Al&amp;l</ns0:Title>
+      <ns0:Command command="selectAll" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_InvertSelection">
+      <ns0:Title localizationName="MenuItem_Edit_InvertSelection">Inve&amp;rt Selection</ns0:Title>
+      <ns0:Command command="invertSelection" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_Repeat">
+      <ns0:Title textSource="repeatMenuItemTitle" />
+      <ns0:Command command="repeatLastAction" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_Edit_CopyAs" subMenuID="CopyAsMenuID">
+      <ns0:Title localizationName="MenuItem_Edit_Copy_As">C&amp;opy As</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_Edit_PasteSpecial" subMenuID="PasteSpecialMenuID">
+      <ns0:Title localizationName="MenuItem_Edit_Paste_Special">Paste &amp;Special</ns0:Title>
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_InsertFile">
+      <ns0:Title localizationName="MenuItem_Edit_Insert_File">Insert F&amp;ile...</ns0:Title>
+      <ns0:Command command="askForFileToInsert" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_AddRowBeforeTemplate">
+      <ns0:Title localizationName="MenuItem_AddRowBeforeTemplate">Add Row Before</ns0:Title>
+      <ns0:Command command="addTemplateRowBefore" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_AddRowAfterTemplate">
+      <ns0:Title localizationName="MenuItem_AddRowAfterTemplate">Add Row After</ns0:Title>
+      <ns0:Command command="addTemplateRowAfter" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_AddColumnBeforeTemplate">
+      <ns0:Title localizationName="MenuItem_AddColumnBeforeTemplate">Add Column Before</ns0:Title>
+      <ns0:Command command="addTemplateColumnBefore" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_AddColumnAfterTemplate">
+      <ns0:Title localizationName="MenuItem_AddColumnAfterTemplate">Add Column After</ns0:Title>
+      <ns0:Command command="addTemplateColumnAfter" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_DeleteRowTemplate">
+      <ns0:Title localizationName="MenuItem_DeleteRowTemplate">Delete Row</ns0:Title>
+      <ns0:Command command="deleteTemplateRow" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_DeleteColumnTemplate">
+      <ns0:Title localizationName="MenuItem_DeleteColumnTemplate">Delete Column</ns0:Title>
+      <ns0:Command command="deleteTemplateColumn" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_ShowClipboard" platformSpecific="Mac">
+      <ns0:Title localizationName="MenuItem_Edit_ShowClipboard">Show Clipboard</ns0:Title>
+      <ns0:Command command="showClipboardWindow" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_CopyAs_Smiles">
+      <ns0:Title localizationName="MenuItem_Edit_CopyAs_Smiles">&amp;SMILES</ns0:Title>
+      <ns0:Command command="copyAsSMILES" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_CopyAs_SLN">
+      <ns0:Title localizationName="MenuItem_Edit_CopyAs_SLN">S&amp;LN</ns0:Title>
+      <ns0:Command command="copyAsSLN" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_CopyAs_InChi">
+      <ns0:Title localizationName="MenuItem_Edit_CopyAs_InChi">I&amp;nChI</ns0:Title>
+      <ns0:Command command="copyAsInChI" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_CopyAs_InChiKey">
+      <ns0:Title localizationName="MenuItem_CopyAs_InChiKey">InChI &amp;Key</ns0:Title>
+      <ns0:Command command="copyAsInChIKey" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_CopyAs_Cdxml">
+      <ns0:Title localizationName="MenuItem_Edit_CopyAs_Cdxml">&amp;CDXML Text</ns0:Title>
+      <ns0:Command command="copyAsCdxml" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_CopyAs_MolV3000">
+      <ns0:Title localizationName="MenuItem_Edit_CopyAs_MolV3000">&amp;MOL Text</ns0:Title>
+      <ns0:Command command="copyAsMolV3000" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_CopyAs_Mol">
+      <ns0:Title localizationName="MenuItem_Edit_CopyAs_Mol">MOL &amp;V2000 Text</ns0:Title>
+      <ns0:Command command="copyAsMol" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_CopyAs_HELM">
+      <ns0:Title localizationName="MenuItem_Edit_CopyAs_HELM">&amp;HELM</ns0:Title>
+      <ns0:Command command="copyAsHELM" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_CopyAs_FASTA">
+      <ns0:Title localizationName="MenuItem_Edit_CopyAs_FASTA">&amp;FASTA</ns0:Title>
+      <ns0:Command command="copyAsFASTA" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_CopyAs_3MF">
+      <ns0:Title localizationName="MenuItem_Edit_CopyAs_3MF">&amp;3MF (Ball and Stick)</ns0:Title>
+      <ns0:Command command="copyAs3MF" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_CopyAs_3MF_StickOnly">
+      <ns0:Title localizationName="MenuItem_Edit_CopyAs_3MF_StickOnly">3MF (&amp;Stick)</ns0:Title>
+      <ns0:Command command="copyAs3MFStickOnly" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_CopyAs_PNG">
+      <ns0:Title localizationName="MenuItem_Edit_CopyAs_PNG">&amp;PNG</ns0:Title>
+      <ns0:Command command="copyAsPNG" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_PasteSpecial_Smiles">
+      <ns0:Title localizationName="MenuItem_Edit_PasteSpecial_SMILES">&amp;SMILES</ns0:Title>
+      <ns0:Command command="pasteAsSMILES" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_PasteSpecial_NameAsStructure">
+      <ns0:Title localizationName="MenuItem_Edit_PasteSpecial_NameAsStructure">&amp;Name as Structure</ns0:Title>
+      <ns0:Command command="pasteAsStructureToName" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_PasteSpecial_InChi">
+      <ns0:Title localizationName="MenuItem_Edit_PasteSpecial_InChi">&amp;InChI</ns0:Title>
+      <ns0:Command command="pasteAsInChi" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_PasteSpecial_Mol">
+      <ns0:Title localizationName="MenuItem_Edit_PasteSpecial_MOL">&amp;MOL/CDXML Text</ns0:Title>
+      <ns0:Command command="pasteAsMol" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_PasteSpecial_Sequence">
+      <ns0:Title localizationName="MenuItem_Edit_PasteSpecial_Sequence">&amp;Biopolymer</ns0:Title>
+      <ns0:Command command="pasteAsSequence" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_PasteSpecial_Peptide">
+      <ns0:Title localizationName="MenuItem_Edit_PasteSpecial_Peptide">FASTA &amp;Peptide</ns0:Title>
+      <ns0:Command command="pasteAsPeptide" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_PasteSpecial_DNA">
+      <ns0:Title localizationName="MenuItem_Edit_PasteSpecial_DNA">FASTA &amp;DNA</ns0:Title>
+      <ns0:Command command="pasteAsDNA" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_PasteSpecial_RNA">
+      <ns0:Title localizationName="MenuItem_Edit_PasteSpecial_RNA">FASTA &amp;RNA</ns0:Title>
+      <ns0:Command command="pasteAsRNA" />
+    </ns0:TextMenuItem>
+    <ns0:TextMenuItem uniqueID="MenuItem_PasteSpecial_HELM">
+      <ns0:Title localizationName="MenuItem_Edit_PasteSpecial_HELM">&amp;HELM</ns0:Title>
+      <ns0:Command command="pasteAsHELM" />
+    </ns0:TextMenuItem>
+  </SharedMenuItems>
+</ChemDrawEditMenuSet>

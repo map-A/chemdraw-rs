@@ -1,0 +1,106 @@
+<CommandDefinitions xmlns="http://www.cambridgesoft.com/software/ChemDraw/gui">
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="applyDocumentSettings" />
+        <ns0:Tooltip localizationName="applyDocumentSettings_Tooltip">Apply Document Settings</ns0:Tooltip>
+        <ns0:Tooltip localizationName="applyDocumentSettings_LongTooltip" longForm="true">Copy the settings from a file into the current document</ns0:Tooltip>
+        <ns0:Handler name="applyDocumentSettingsHandler" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="askForFileToGrabDocumentSettings" />
+        <ns0:Tooltip localizationName="askForFileToGrabDocumentSettings_LongTooltip" longForm="true">Copy the settings from a chosen file into the current document</ns0:Tooltip>
+        <ns0:Tooltip localizationName="askForFileToGrabDocumentSettings_Tooltip">Copy Settings From Chosen File</ns0:Tooltip>
+        <ns0:Handler name="askForFileToGrabSettingsHandler" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="closeDocument" />
+        <ns0:Tooltip localizationName="closeDocument_LongTooltip" longForm="true">Closes the document</ns0:Tooltip>
+        <ns0:Handler name="closeDocumentHandler" />
+        <ns0:CommandEquivalent keyCharacter="W" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="newDocument" />
+        <ns0:Tooltip localizationName="NewDocumentTooltip">New Document</ns0:Tooltip>
+        <ns0:Tooltip localizationName="newDocument_LongTooltip" longForm="true">Creates a new document</ns0:Tooltip>
+        <ns0:Handler name="newDocumentHandler" />
+        <ns0:CommandEquivalent keyCharacter="N" />
+        <ns0:Graphic sharedGraphic="General_New_Document" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="openDocument" />
+        <ns0:Tooltip localizationName="OpenDocumentTooltip">Open Document</ns0:Tooltip>
+        <ns0:Tooltip localizationName="openDocument_LongTooltip" longForm="true">Opens an existing document</ns0:Tooltip>
+        <ns0:Handler name="openDocumentHandler" />
+        <ns0:CommandEquivalent keyCharacter="O" />
+        <ns0:Graphic sharedGraphic="General_Open_Document" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="openSpecialDocument" />
+        <ns0:Tooltip localizationName="openSpecialDocument_LongTooltip" longForm="true">Opens a file in the ChemDraw Items folder</ns0:Tooltip>
+        <ns0:Handler name="openDocumentHandler" />
+        <ns0:Data>
+            <ns0:OpenFileDefinition variation="special" />
+        </ns0:Data>
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="print" />
+        <ns0:Tooltip localizationName="PrintDocumentTooltip">Print Document</ns0:Tooltip>
+        <ns0:Tooltip localizationName="print_LongTooltip" longForm="true">Prints the document</ns0:Tooltip>
+        <ns0:Handler name="printHandler" />
+        <ns0:CommandEquivalent keyCharacter="P" />
+        <ns0:Graphic sharedGraphic="General_Print_Document" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="revertDocument" />
+        <ns0:Tooltip localizationName="revertDocument_LongTooltip" longForm="true">Discards changes made since the document was last saved</ns0:Tooltip>
+        <ns0:Handler name="revertDocumentHandler" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="saveDocument" />
+        <ns0:Tooltip localizationName="SaveDocumentTooltip">Save Document</ns0:Tooltip>
+        <ns0:Tooltip localizationName="saveDocument_LongTooltip" longForm="true">Saves the document</ns0:Tooltip>
+        <ns0:Handler name="saveDocumentHandler" />
+        <ns0:CommandEquivalent keyCharacter="S" />
+        <ns0:Graphic sharedGraphic="General_Save_Document" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="saveDocumentAs" />
+        <ns0:Tooltip localizationName="saveDocumentAs_LongTooltip" longForm="true">Saves the document with a new name</ns0:Tooltip>
+        <ns0:Handler name="saveDocumentAsHandler" />
+        <ns0:CommandEquivalent keyCharacter="S" shiftDown="true" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="showPrintSetup" />
+        <ns0:Tooltip localizationName="showPrintSetup_LongTooltip" longForm="true">Changes the page layout settings</ns0:Tooltip>
+        <ns0:Handler name="showDialogHandler" />
+        <ns0:CommandEquivalent keyCharacter="P" shiftDown="true" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="showDocumentAnnotations" />
+        <ns0:Tooltip localizationName="showDocumentAnnotations_LongTooltip" longForm="true">Make Annotations of the document</ns0:Tooltip>
+        <ns0:Handler name="toggleDialog" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="showDocumentProperties" />
+        <ns0:Tooltip localizationName="showDocumentProperties_LongTooltip" longForm="true">Set properties of the document</ns0:Tooltip>
+        <ns0:Handler name="toggleDialog" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="showNicknamesList" />
+        <ns0:Tooltip localizationName="showNicknamesList_LongTooltip" longForm="true">Define a nickname in terms of the selected fragment</ns0:Tooltip>
+        <ns0:Tooltip localizationName="showNicknamesList_Tooltip">Define Nickname</ns0:Tooltip>
+        <ns0:Handler name="toggleDialog" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="showDocumentSettings" />
+        <ns0:Tooltip localizationName="showDocumentSettingsDialog_Tooltip">Document Settings</ns0:Tooltip>
+        <ns0:Tooltip localizationName="showDocumentSettingsDialog_LongTooltip" longForm="true">Change the size of and other settings relating to the drawing area</ns0:Tooltip>
+        <ns0:Handler name="toggleDialog" />
+        <ns0:Graphic sharedGraphic="Document_Settings" />
+    </ns0:CommandDefinition>
+  <ns0:CommandDefinition xmlns:ns0="http://www.cambridgesoft.com/software/ChemDraw/gui">
+        <ns0:Command command="openInChemDrawPlus" />
+        <ns0:Tooltip localizationName="openInChemDrawPlusTooltip" textSource="openInChemDrawPlusTooltip">Open in ChemDraw+</ns0:Tooltip>
+        <ns0:Handler name="openInChemDrawPlusHandler" />
+        <ns0:Graphic sharedGraphic="OpenInChemDrawPlus" />
+    </ns0:CommandDefinition>
+</CommandDefinitions>

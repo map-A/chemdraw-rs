@@ -1,0 +1,33 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.chem3d",
+  "name": "Chem3D 空间构象与实时视窗 (Chem3D HotLink)",
+  "version": "1.0.0",
+  "description": "实时 3D 分子球棍模型预览、构象优化力场能量与 3D 坐标空间导出窗口。",
+  "author": "ChemDraw-RS",
+  "type": "toolbar",
+  "toolbar": {
+    "id": "chem3d_window",
+    "title": "Chem3D 实时联动窗口 (Chem3D HotLink)",
+    "category": "window",
+    "dock": "floating",
+    "pos": { "x": 300, "y": 180 }
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "辅助分析视窗 (Windows)"],
+        "command_id": "toggle_toolbar_chem3d_window",
+        "label": "Chem3D 实时联动窗口 (Chem3D HotLink)",
+        "type": "checkbox",
+        "order": 15
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_chem3d_window",
+        "title": "切换 Chem3D 窗口显示"
+      }
+    ]
+  }
+}

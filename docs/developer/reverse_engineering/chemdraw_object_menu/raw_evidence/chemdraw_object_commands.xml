@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ChemDrawObjectCommands>
+<CommandDefinition>
+        <Command command="showObjectSettingsDialog"/>
+        <Tooltip localizationName="showObjectSettingsDialog_Tooltip">Object Settings</Tooltip>
+        <Tooltip localizationName="showObjectSettingsDialog_LongTooltip" longForm="true">Changes settings for objects in this document</Tooltip>
+        <Handler name="toggleDialog"/>
+        <Graphic sharedGraphic="Object_Settings"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="applyObjectSettingsFromCurrentDocument"/>
+        <Tooltip localizationName="applyObjectSettingsFromCurrentDocument_LongTooltip" longForm="true">Copy the settings from a file into the selected objects</Tooltip>
+        <Tooltip localizationName="applyObjectSettingsFromCurrentDocument_Tooltip">Copy Settings From File To Objects</Tooltip>
+        <Handler name="applyObjectSettingsFromCurrentDocumentHandler"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="toggleFixedBondLengths"/>
+        <Tooltip localizationName="toggleFixedBondLengths_LongTooltip" longForm="true">When checked, fixes the sizes of objects</Tooltip>
+        <Handler name="toggleFixedBondLengthsHandler"/>
+        <CommandEquivalent keyCharacter="L"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="toggleFixedBondAngles"/>
+        <Tooltip localizationName="toggleFixedBondAngles_LongTooltip" longForm="true">When checked, fixes the angles at which objects are drawn</Tooltip>
+        <Handler name="toggleFixedBondAnglesHandler"/>
+        <CommandEquivalent keyCharacter="E"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="toggleStereochemistry"/>
+        <Tooltip localizationName="toggleStereochemistry_ToolTip">Toggle Stereochemistry</Tooltip>
+        <Handler name="toggleStereochemistryHandler"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="attachDataToObject"/>
+        <Tooltip localizationName="attachDataToObject_LongTooltip" longForm="true">Associate data with the selected objects</Tooltip>
+        <Handler name="attachDataToObjectHandler"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="showAnnotationDialog"/>
+        <Tooltip localizationName="showAnnotationDialog_Tooltip">Annotate Object</Tooltip>
+        <Tooltip localizationName="showAnnotationDialog_LongTooltip" longForm="true">Make Annotations of the document</Tooltip>
+        <Handler name="toggleDialog"/>
+        <Graphic sharedGraphic="Object_Annotate"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="centerObjectOnPage"/>
+        <Tooltip localizationName="centerObjectOnPage_Tooltip">Center On Page</Tooltip>
+        <Tooltip localizationName="centerObjectOnPage_LongTooltip" longForm="true">Centers the selected object(s) on the page</Tooltip>
+        <Handler name="centerObjectOnPageHandler"/>
+        <Graphic sharedGraphic="Object_Center"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="alignLeftEdges"/>
+        <Tooltip localizationName="AlignLeftButtonToolTip">Align Left Edges</Tooltip>
+        <Tooltip localizationName="alignLeftEdges_LongTooltip" longForm="true">Move the objects horizontally to align the left edges</Tooltip>
+        <Handler name="alignObjectsHandler"/>
+        <CommandEquivalent keyCharacter="L" shiftDown="true" optionDown="true"/>
+        <Graphic sharedGraphic="Objects_AlignLeft"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="alignLeftRightCenters"/>
+        <Tooltip localizationName="AlignLeftRightCenterButtonToolTip">Align Left-Right Centers</Tooltip>
+        <Tooltip localizationName="alignLeftRightCenters_LongTooltip" longForm="true">Move the objects horizontally to align the centers</Tooltip>
+        <Handler name="alignObjectsHandler"/>
+        <CommandEquivalent keyCharacter="C" shiftDown="true" optionDown="true"/>
+        <Graphic sharedGraphic="Objects_AlignVertCenters"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="alignRightEdges"/>
+        <Tooltip localizationName="AlignRightButtonToolTip">Align Right Edges</Tooltip>
+        <Tooltip localizationName="alignRightEdges_LongTooltip" longForm="true">Move the objects horizontally to align the right edges</Tooltip>
+        <Handler name="alignObjectsHandler"/>
+        <CommandEquivalent keyCharacter="R" shiftDown="true" optionDown="true"/>
+        <Graphic sharedGraphic="Objects_AlignRight"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="alignTopEdges"/>
+        <Tooltip localizationName="AlignTopButtonToolTip">Align Top Edges</Tooltip>
+        <Tooltip localizationName="alignTopEdges_LongTooltip" longForm="true">Move the objects vertically to align the top edges</Tooltip>
+        <Handler name="alignObjectsHandler"/>
+        <CommandEquivalent keyCharacter="T" shiftDown="true" optionDown="true"/>
+        <Graphic sharedGraphic="Objects_AlignTop"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="alignTopBottomCenters"/>
+        <Tooltip localizationName="AlignTopBottomCenterButtonToolTip">Align Top-Bottom Centers</Tooltip>
+        <Tooltip localizationName="alignTopBottomCenters_LongTooltip" longForm="true">Move the objects vertically to align the centers</Tooltip>
+        <Handler name="alignObjectsHandler"/>
+        <CommandEquivalent keyCharacter="M" shiftDown="true" optionDown="true"/>
+        <Graphic sharedGraphic="Objects_AlignHorizCenters"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="alignBottomEdges"/>
+        <Tooltip localizationName="AlignBottomButtonToolTip">Align Bottom Edges</Tooltip>
+        <Tooltip localizationName="alignBottomEdges_LongTooltip" longForm="true">Move the objects vertically to align the bottom edges</Tooltip>
+        <Handler name="alignObjectsHandler"/>
+        <CommandEquivalent keyCharacter="B" shiftDown="true" optionDown="true"/>
+        <Graphic sharedGraphic="Objects_AlignBottom"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="distributeObjectsHorizontally"/>
+        <Tooltip localizationName="distributeObjectsHorizontally_Tooltip">Distribute Horizontally</Tooltip>
+        <Tooltip localizationName="distributeObjectsHorizontally_LongTooltip" longForm="true">Arrange the selected objects so that they have identical horizontal spacing</Tooltip>
+        <Handler name="distributeObjectsHandler"/>
+        <CommandEquivalent keyCharacter="H" shiftDown="true" optionDown="true"/>        
+        <Data>
+            <DistributionDefinition variation="horizontally"/>
+        </Data>
+        <Graphic sharedGraphic="Object_DistributeHoriz"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="distributeObjectsVertically"/>
+        <Tooltip localizationName="distributeObjectsVertically_Tooltip">Distribute Vertically</Tooltip>
+        <Tooltip localizationName="distributeObjectsVertically_LongTooltip" longForm="true">Arrange the selected objects so that they have identical vertical spacing</Tooltip>
+        <Handler name="distributeObjectsHandler"/>
+        <CommandEquivalent keyCharacter="V" shiftDown="true" optionDown="true"/>        
+        <Data>
+            <DistributionDefinition variation="vertical"/>
+        </Data>
+        <Graphic sharedGraphic="Object_DistributeVert"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="addFrame_Brackets"/>
+        <Tooltip localizationName="addFrame_Brackets_LongTooltip" longForm="true">Add a pair of brackets around the selected objects</Tooltip>
+        <Handler name="addFrameHandler"/>
+        <Data GraphicType="Bracket" BracketType="Square"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="addFrame_Parenthesis"/>
+        <Tooltip localizationName="addFrame_Parenthesis_LongTooltip" longForm="true">Add a pair of parentheses around the selected objects</Tooltip>
+        <Handler name="addFrameHandler"/>
+        <Data GraphicType="Bracket" BracketType="Round"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="addFrame_Braces"/>
+        <Tooltip localizationName="addFrame_Braces_LongTooltip" longForm="true">Add a pair of braces around the selected objects</Tooltip>
+        <Handler name="addFrameHandler"/>
+        <Data GraphicType="Bracket" BracketType="Curly"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="addFrame_Rectangle"/>
+        <Tooltip localizationName="addFrame_Rectangle_LongTooltip" longForm="true">Add a rectangle around the selected objects</Tooltip>
+        <Handler name="addFrameHandler"/>
+        <Data GraphicType="Rectangle" RectangleType="Plain"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="addFrame_RoundedRectangle"/>
+        <Tooltip localizationName="addFrame_RoundedRectangle_LongTooltip" longForm="true">Add a rounded rectangle around the selected objects</Tooltip>
+        <Handler name="addFrameHandler"/>
+        <Data GraphicType="Rectangle" RectangleType="RoundEdge"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="addFrame_ShadowedRectangle"/>
+        <Tooltip localizationName="addFrame_ShadowedRectangle_LongTooltip" longForm="true">Add a shadowed rectangle around the selected objects</Tooltip>
+        <Handler name="addFrameHandler"/>
+        <Data GraphicType="Rectangle" RectangleType="Shadow"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="addFrame_ShadowedRoundRectangle"/>
+        <Tooltip localizationName="addFrame_ShadowedRoundRectangle_LongTooltip" longForm="true">Add a shadowed, rounded rectangle around the selected objects</Tooltip>
+        <Handler name="addFrameHandler"/>
+        <Data GraphicType="Rectangle" RectangleType="RoundEdge Shadow"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="group"/>
+        <Tooltip localizationName="GroupButtonToolTip">Group</Tooltip>
+        <Tooltip localizationName="GroupButtonLongToolTip" longForm="true">Associates the selected objects in a single group</Tooltip>
+        <Handler name="changeGroupingHandler"/>
+        <CommandEquivalent keyCharacter="G"/>
+        <Graphic sharedGraphic="Object_Group"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="ungroup"/>
+        <Tooltip localizationName="UnGroupButtonToolTip">Ungroup</Tooltip>
+        <Tooltip localizationName="UnGroupButtonLongToolTip" longForm="true">Removes the selected object(s) from their collected group</Tooltip>
+        <Handler name="changeGroupingHandler"/>
+        <CommandEquivalent keyCharacter="G" shiftDown="true"/>
+        <Graphic sharedGraphic="Object_GroupDelete"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="joinObjectToGroup"/>
+        <Tooltip localizationName="JoinButtonToolTip">Join</Tooltip>
+        <Tooltip localizationName="JoinButtonLongToolTip" longForm="true">Joins the selected object(s)</Tooltip>
+        <Handler name="joinObjectHandler"/>
+        <CommandEquivalent keyCharacter="J"/>
+        <Graphic sharedGraphic="Object_Join"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="bringToFront"/>
+        <Tooltip localizationName="BringForwardButtonToolTip">Bring To Front</Tooltip>
+        <Tooltip localizationName="bringToFront_LongTooltip" longForm="true">Brings the selected object(s) in front of all other objects</Tooltip>
+        <Handler name="changeZOrderHandler"/>
+        <CommandEquivalent keyCharacter="[" platformSpecific="Mac"/>
+        <CommandEquivalent keyCharacter="f2" commandDown="false" platformSpecific="Windows"/>
+        <Data>
+            <ZOrderDefinition variation="toFront"/>
+        </Data>
+        <Graphic sharedGraphic="Object_SendToFront"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="sendToBack"/>
+        <Tooltip localizationName="SendBackButtonToolTip">Send to Back</Tooltip>
+        <Tooltip localizationName="sendToBack_LongTooltip" longForm="true">Places the selected object(s) behind all other objects</Tooltip>
+        <Handler name="changeZOrderHandler"/>
+        <CommandEquivalent keyCharacter="]" platformSpecific="Mac"/>
+        <CommandEquivalent keyCharacter="f3" commandDown="false" platformSpecific="Windows"/>
+        <Data>
+            <ZOrderDefinition variation="toBack"/>
+        </Data>
+        <Graphic sharedGraphic="Object_SendToBack"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="flattenObjects"/>
+        <Tooltip localizationName="flattenObjects_LongTooltip" longForm="true">Strips the z-coordinate from the selected object(s), bringing them all into the same plane</Tooltip>
+        <Handler name="flattenObjectsHandler"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="flipObjectsHorizontal"/>
+        <Tooltip localizationName="flipObjectsHorizontal_Tooltip">Flip Horizontally</Tooltip>
+        <Tooltip localizationName="flipObjectsHorizontal_LongTooltip" longForm="true">Flips the selected object(s) horizontally, inverting absolute stereochemistry</Tooltip>
+        <Handler name="flipObjectsHandler"/>
+        <Data>
+            <FlipDefinition flip="horizontal"/>
+        </Data>
+        <Graphic sharedGraphic="Object_FlipHoriz"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="flipObjectsVertical"/>
+        <Tooltip localizationName="flipObjectsVertical_Tooltip">Flip Vertically</Tooltip>
+        <Tooltip localizationName="flipObjectsVertical_LongTooltip" longForm="true">Flips the selected object(s) vertically, inverting absolute stereochemistry</Tooltip>
+        <Handler name="flipObjectsHandler"/>
+        <Data>
+            <FlipDefinition flip="vertical"/>
+        </Data>
+        <Graphic sharedGraphic="Object_FlipVert"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="rotateObjects180Horizontal"/>
+        <Tooltip localizationName="rotateObjects180Horizontal_Tooltip">Rotates 180 Horizontally</Tooltip>
+        <Tooltip localizationName="rotateObjects180Horizontal_LongTooltip" longForm="true">Rotates the selected object(s) horizontally, preserving absolute stereochemistry</Tooltip>
+        <Handler name="flipObjectsHandler"/>
+        <CommandEquivalent keyCharacter="H" shiftDown="true"/>
+        <Data>
+            <FlipDefinition rotate="180"/>
+        </Data>
+        <Graphic sharedGraphic="Object_RotateHoriz"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="rotateObjects180Vertical"/>
+        <Tooltip localizationName="rotateObjects180Vertical_Tooltip">Rotate 180 vertically</Tooltip>
+        <Tooltip localizationName="rotateObjects180Vertical_LongTooltip" longForm="true">Rotates the selected object(s) vertically, preserving absolute stereochemistry</Tooltip>
+        <Handler name="flipObjectsHandler"/>
+        <CommandEquivalent keyCharacter="V" shiftDown="true"/>
+        <Data>
+            <FlipDefinition rotate="-180"/>
+        </Data>
+        <Graphic sharedGraphic="Object_RotateVert"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="showRotationDialog"/>
+        <Tooltip localizationName="showRotationDialog_LongTooltip" longForm="true">Rotates the selected object(s)</Tooltip>
+        <Handler name="showDialogHandler"/>
+        <CommandEquivalent keyCharacter="R"/>
+    </CommandDefinition>
+
+<CommandDefinition>
+        <Command command="showScaleDialog"/>
+        <Tooltip localizationName="showScaleDialog_LongTooltip" longForm="true">Changes the size of the selected object(s)</Tooltip>
+        <Handler name="showDialogHandler"/>
+        <CommandEquivalent keyCharacter="K"/>
+    </CommandDefinition>
+
+</ChemDrawObjectCommands>

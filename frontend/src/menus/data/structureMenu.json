@@ -1,0 +1,373 @@
+[
+  {
+    "slot": "Structure",
+    "id": "struct.check_structure",
+    "commandId": "struct.check_structure",
+    "label": "menu.struct.check_structure",
+    "shortcut": "Shift+CmdOrCtrl+K",
+    "order": 1
+  },
+  {
+    "slot": "Structure",
+    "id": "struct.clean_up",
+    "commandId": "struct.clean_up",
+    "label": "menu.struct.clean_up",
+    "shortcut": "CmdOrCtrl+K",
+    "order": 2
+  },
+  {
+    "slot": "Structure",
+    "id": "struct.clean_up_biopolymer",
+    "commandId": "struct.clean_up_biopolymer",
+    "label": "menu.struct.clean_up_biopolymer",
+    "order": 3
+  },
+  {
+    "slot": "Structure",
+    "id": "struct.cleanup_3d",
+    "commandId": "struct.cleanup_3d",
+    "label": "menu.struct.cleanup_3d",
+    "shortcut": "Shift+CmdOrCtrl+D",
+    "order": 4
+  },
+  {
+    "slot": "Structure",
+    "id": "struct_sep_1",
+    "label": "",
+    "order": 5,
+    "type": "separator"
+  },
+  {
+    "slot": "Structure",
+    "id": "struct.atom_properties",
+    "commandId": "struct.atom_properties",
+    "label": "menu.struct.atom_properties",
+    "shortcut": "/",
+    "order": 10
+  },
+  {
+    "slot": "Structure",
+    "id": "struct.bond_properties",
+    "commandId": "struct.bond_properties",
+    "label": "menu.struct.bond_properties",
+    "order": 11
+  },
+  {
+    "slot": "Structure",
+    "id": "struct.bracket_properties",
+    "commandId": "struct.bracket_properties",
+    "label": "menu.struct.bracket_properties",
+    "order": 12
+  },
+  {
+    "slot": "Structure",
+    "id": "struct_sep_2",
+    "label": "",
+    "order": 15,
+    "type": "separator"
+  },
+  {
+    "slot": "Structure",
+    "id": "struct.expand_label",
+    "commandId": "struct.expand_label",
+    "label": "menu.struct.expand_label",
+    "order": 20
+  },
+  {
+    "slot": "Structure",
+    "id": "struct.contract_label",
+    "commandId": "struct.contract_label",
+    "label": "menu.struct.contract_label",
+    "order": 21
+  },
+  {
+    "slot": "Structure",
+    "id": "struct.toggle_aromatic",
+    "commandId": "struct.toggle_aromatic",
+    "label": "menu.struct.toggle_aromatic",
+    "shortcut": "Alt+CmdOrCtrl+K",
+    "order": 22
+  },
+  {
+    "slot": "Structure",
+    "id": "struct.toggle_hydrogens",
+    "commandId": "struct.toggle_hydrogens",
+    "label": "menu.struct.toggle_hydrogens",
+    "order": 23
+  },
+  {
+    "slot": "Structure",
+    "id": "struct.structure_perspective",
+    "commandId": "struct.structure_perspective",
+    "label": "menu.struct.structure_perspective",
+    "shortcut": "Alt+CmdOrCtrl+S",
+    "order": 24
+  },
+  {
+    "slot": "Structure",
+    "id": "struct.color_by_element",
+    "commandId": "struct.color_by_element",
+    "label": "menu.struct.color_by_element",
+    "order": 25
+  },
+  {
+    "slot": "Structure",
+    "id": "struct_sep_3",
+    "label": "",
+    "order": 29,
+    "type": "separator"
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.markush"
+    ],
+    "id": "struct.expand_generic",
+    "commandId": "struct.expand_generic",
+    "label": "menu.struct.expand_generic",
+    "order": 30
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.markush"
+    ],
+    "id": "struct.expand_generic_to_sd",
+    "commandId": "struct.expand_generic_to_sd",
+    "label": "menu.struct.expand_generic_to_sd",
+    "order": 31
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.markush"
+    ],
+    "id": "struct.add_multicenter",
+    "commandId": "struct.add_multicenter",
+    "label": "menu.struct.add_multicenter",
+    "order": 32
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.markush"
+    ],
+    "id": "struct.add_variable",
+    "commandId": "struct.add_variable",
+    "label": "menu.struct.add_variable",
+    "order": 33
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.markush"
+    ],
+    "id": "struct.r_logic_query",
+    "commandId": "struct.r_logic_query",
+    "label": "menu.struct.r_logic_query",
+    "order": 34
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.add_3d_property"
+    ],
+    "id": "struct.3d_prop_angle",
+    "commandId": "struct.3d_prop_angle",
+    "label": "menu.struct.3d_prop_angle",
+    "order": 40
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.add_3d_property"
+    ],
+    "id": "struct.3d_prop_dihedral",
+    "commandId": "struct.3d_prop_dihedral",
+    "label": "menu.struct.3d_prop_dihedral",
+    "order": 41
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.add_3d_property"
+    ],
+    "id": "struct.3d_prop_distance",
+    "commandId": "struct.3d_prop_distance",
+    "label": "menu.struct.3d_prop_distance",
+    "order": 42
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.add_3d_property"
+    ],
+    "id": "struct.3d_prop_line",
+    "commandId": "struct.3d_prop_line",
+    "label": "menu.struct.3d_prop_line",
+    "order": 43
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.add_3d_property"
+    ],
+    "id": "struct.3d_prop_plane",
+    "commandId": "struct.3d_prop_plane",
+    "label": "menu.struct.3d_prop_plane",
+    "order": 44
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.add_3d_property"
+    ],
+    "id": "struct.3d_prop_centroid",
+    "commandId": "struct.3d_prop_centroid",
+    "label": "menu.struct.3d_prop_centroid",
+    "order": 45
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.enhanced_stereo"
+    ],
+    "id": "struct.stereo_clear_all",
+    "commandId": "struct.stereo_clear_all",
+    "label": "menu.struct.stereo_clear_all",
+    "order": 50
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.enhanced_stereo"
+    ],
+    "id": "struct.stereo_mark_absolute",
+    "commandId": "struct.stereo_mark_absolute",
+    "label": "menu.struct.stereo_mark_absolute",
+    "order": 51
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.enhanced_stereo"
+    ],
+    "id": "struct.stereo_create_or",
+    "commandId": "struct.stereo_create_or",
+    "label": "menu.struct.stereo_create_or",
+    "order": 52
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.enhanced_stereo"
+    ],
+    "id": "struct.stereo_create_and",
+    "commandId": "struct.stereo_create_and",
+    "label": "menu.struct.stereo_create_and",
+    "order": 53
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.reaction"
+    ],
+    "id": "struct.cleanup_reaction",
+    "commandId": "struct.cleanup_reaction",
+    "label": "menu.struct.cleanup_reaction",
+    "shortcut": "Shift+CmdOrCtrl+X",
+    "order": 60
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.reaction"
+    ],
+    "id": "struct.augmented_cleanup_reaction",
+    "commandId": "struct.augmented_cleanup_reaction",
+    "label": "menu.struct.augmented_cleanup_reaction",
+    "order": 61
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.reaction"
+    ],
+    "id": "struct.map_reaction_atoms",
+    "commandId": "struct.map_reaction_atoms",
+    "label": "menu.struct.map_reaction_atoms",
+    "order": 62
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.reaction"
+    ],
+    "id": "struct.clear_reaction_map",
+    "commandId": "struct.clear_reaction_map",
+    "label": "menu.struct.clear_reaction_map",
+    "order": 63
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.reaction"
+    ],
+    "id": "struct.autonumber_reaction",
+    "commandId": "struct.autonumber_reaction",
+    "label": "menu.struct.autonumber_reaction",
+    "order": 64
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.reaction"
+    ],
+    "id": "struct.clear_reaction_numbers",
+    "commandId": "struct.clear_reaction_numbers",
+    "label": "menu.struct.clear_reaction_numbers",
+    "order": 65
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.name_and_structure"
+    ],
+    "id": "struct.name_to_struct",
+    "commandId": "struct.name_to_struct",
+    "label": "menu.struct.name_to_struct",
+    "shortcut": "Shift+CmdOrCtrl+N",
+    "order": 70
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.name_and_structure"
+    ],
+    "id": "struct.struct_to_name",
+    "commandId": "struct.struct_to_name",
+    "label": "menu.struct.struct_to_name",
+    "shortcut": "Alt+CmdOrCtrl+N",
+    "order": 71
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.name_and_structure"
+    ],
+    "id": "struct.define_nickname",
+    "commandId": "struct.define_nickname",
+    "label": "menu.struct.define_nickname",
+    "order": 72
+  },
+  {
+    "slot": "Structure",
+    "path": [
+      "menu.submenu.name_and_structure"
+    ],
+    "id": "struct.add_to_dictionary",
+    "commandId": "struct.add_to_dictionary",
+    "label": "menu.struct.add_to_dictionary",
+    "order": 73
+  }
+]

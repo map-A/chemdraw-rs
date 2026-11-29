@@ -1,0 +1,37 @@
+{
+  "id": "chemdraw.plugin.markush_query",
+  "name": "Markush 通式与专利检索工具 (Markush Query)",
+  "version": "1.0.0",
+  "description": "专为药物化学专利与高通量虚拟筛选设计的 Markush 通式文库枚举、SDF 批量导出、R-Logic 检索约束、多中心配位与芳环可变取代位点工具",
+  "author": "ChemDraw-RS Community",
+  "type": "toolbar",
+  "toolbar": {
+    "id": "markush_query",
+    "title": "Markush 专利检索工具",
+    "category": "other",
+    "dock": "floating",
+    "pos": { "x": 340, "y": 260 }
+  },
+  "commands": [
+    {
+      "id": "expand_generic_structure",
+      "handler": "plugin:expandGeneric",
+      "description": "枚举 Markush 通式结构文库"
+    },
+    {
+      "id": "export_sdf_library",
+      "handler": "plugin:exportSdf",
+      "description": "批量将枚举化合物导出为 SD 文库文件 (*.sdf)"
+    },
+    {
+      "id": "add_multicenter_attachment",
+      "handler": "plugin:addMultiCenter",
+      "description": "插入多中心金属络合物配位连接"
+    },
+    {
+      "id": "add_variable_attachment",
+      "handler": "plugin:addVariable",
+      "description": "插入跨环可变取代位点连接"
+    }
+  ]
+}

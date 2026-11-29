@@ -1,0 +1,10 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.template_library",
+  "name": "ChemDraw 经典领域模板库 (Template Library Assets)",
+  "version": "1.0.0",
+  "description": "内置 30+ 种 ChemDraw 经典模板分类，包含芳香环、环烷烃、天然氨基酸、单糖、官能团、二环、DNA 碱基、手性构型等预制分子母核，供 Template 工具统一检索与置入。",
+  "author": "ChemDraw-RS Community",
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "assets"
+}

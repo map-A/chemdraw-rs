@@ -1,0 +1,440 @@
+[
+  {
+    "slot": "Object",
+    "id": "object.settings",
+    "commandId": "object.settings",
+    "label": "menu.object.settings",
+    "order": 10
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.apply_settings_from"
+    ],
+    "id": "object.apply_settings_other",
+    "commandId": "object.apply_settings_other",
+    "label": "menu.object.apply_settings_other",
+    "order": 20
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.apply_settings_from"
+    ],
+    "id": "object.apply_settings_doc",
+    "commandId": "object.apply_settings_doc",
+    "label": "menu.object.apply_settings_doc",
+    "order": 21
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.apply_settings_from"
+    ],
+    "id": "object.apply_settings_sep_1",
+    "label": "",
+    "order": 22,
+    "type": "separator"
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.apply_settings_from"
+    ],
+    "id": "object.apply_style_acs",
+    "commandId": "object.apply_style_acs",
+    "label": "ACS Document 1996",
+    "order": 23
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.apply_settings_from"
+    ],
+    "id": "object.apply_style_nature",
+    "commandId": "object.apply_style_nature",
+    "label": "Nature Publishing Group",
+    "order": 24
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.apply_settings_from"
+    ],
+    "id": "object.apply_style_rsc",
+    "commandId": "object.apply_style_rsc",
+    "label": "RSC Royal Society of Chemistry",
+    "order": 25
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.apply_settings_from"
+    ],
+    "id": "object.apply_style_wiley",
+    "commandId": "object.apply_style_wiley",
+    "label": "Wiley Standard",
+    "order": 26
+  },
+  {
+    "slot": "Object",
+    "id": "object.fixed_parameters_dialog",
+    "commandId": "object.fixed_parameters_dialog",
+    "label": "menu.object.fixed_parameters_dialog",
+    "order": 30
+  },
+  {
+    "slot": "Object",
+    "id": "object.show_stereochemistry",
+    "commandId": "object.show_stereochemistry",
+    "label": "menu.object.show_stereochemistry",
+    "order": 32
+  },
+  {
+    "slot": "Object",
+    "id": "object_sep_1",
+    "label": "",
+    "order": 35,
+    "type": "separator"
+  },
+  {
+    "slot": "Object",
+    "id": "object.attach_data",
+    "commandId": "object.attach_data",
+    "label": "menu.object.attach_data",
+    "order": 40
+  },
+  {
+    "slot": "Object",
+    "id": "object.annotate",
+    "commandId": "object.annotate",
+    "label": "menu.object.annotate",
+    "order": 41
+  },
+  {
+    "slot": "Object",
+    "id": "object_sep_2",
+    "label": "",
+    "order": 45,
+    "type": "separator"
+  },
+  {
+    "slot": "Object",
+    "id": "object.center_page",
+    "commandId": "object.center_page",
+    "label": "menu.object.center_page",
+    "order": 50
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.align"
+    ],
+    "id": "object.align_left",
+    "commandId": "object.align_left",
+    "label": "menu.object.align_left",
+    "shortcut": "Alt+Shift+CmdOrCtrl+L",
+    "order": 60
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.align"
+    ],
+    "id": "object.align_center_x",
+    "commandId": "object.align_center_x",
+    "label": "menu.object.align_center_x",
+    "shortcut": "Alt+Shift+CmdOrCtrl+C",
+    "order": 61
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.align"
+    ],
+    "id": "object.align_right",
+    "commandId": "object.align_right",
+    "label": "menu.object.align_right",
+    "shortcut": "Alt+Shift+CmdOrCtrl+R",
+    "order": 62
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.align"
+    ],
+    "id": "object.align_sep_1",
+    "label": "",
+    "order": 63,
+    "type": "separator"
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.align"
+    ],
+    "id": "object.align_top",
+    "commandId": "object.align_top",
+    "label": "menu.object.align_top",
+    "shortcut": "Alt+Shift+CmdOrCtrl+T",
+    "order": 64
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.align"
+    ],
+    "id": "object.align_center_y",
+    "commandId": "object.align_center_y",
+    "label": "menu.object.align_center_y",
+    "shortcut": "Alt+Shift+CmdOrCtrl+M",
+    "order": 65
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.align"
+    ],
+    "id": "object.align_bottom",
+    "commandId": "object.align_bottom",
+    "label": "menu.object.align_bottom",
+    "shortcut": "Alt+Shift+CmdOrCtrl+B",
+    "order": 66
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.distribute"
+    ],
+    "id": "object.distribute_h",
+    "commandId": "object.distribute_h",
+    "label": "menu.object.distribute_h",
+    "shortcut": "Alt+Shift+CmdOrCtrl+H",
+    "order": 70
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.distribute"
+    ],
+    "id": "object.distribute_v",
+    "commandId": "object.distribute_v",
+    "label": "menu.object.distribute_v",
+    "shortcut": "Alt+Shift+CmdOrCtrl+V",
+    "order": 71
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.add_frame"
+    ],
+    "id": "object.frame_brackets",
+    "commandId": "object.frame_brackets",
+    "label": "menu.object.frame_brackets",
+    "order": 80
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.add_frame"
+    ],
+    "id": "object.frame_parentheses",
+    "commandId": "object.frame_parentheses",
+    "label": "menu.object.frame_parentheses",
+    "order": 81
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.add_frame"
+    ],
+    "id": "object.frame_braces",
+    "commandId": "object.frame_braces",
+    "label": "menu.object.frame_braces",
+    "order": 82
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.add_frame"
+    ],
+    "id": "object.frame_rect",
+    "commandId": "object.frame_rect",
+    "label": "menu.object.frame_rect",
+    "order": 83
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.add_frame"
+    ],
+    "id": "object.frame_round_rect",
+    "commandId": "object.frame_round_rect",
+    "label": "menu.object.frame_round_rect",
+    "order": 84
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.add_frame"
+    ],
+    "id": "object.frame_rect_shadow",
+    "commandId": "object.frame_rect_shadow",
+    "label": "menu.object.frame_rect_shadow",
+    "order": 85
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.add_frame"
+    ],
+    "id": "object.frame_round_rect_shadow",
+    "commandId": "object.frame_round_rect_shadow",
+    "label": "menu.object.frame_round_rect_shadow",
+    "order": 86
+  },
+  {
+    "slot": "Object",
+    "id": "object_sep_3",
+    "label": "",
+    "order": 89,
+    "type": "separator"
+  },
+  {
+    "slot": "Object",
+    "id": "object.group",
+    "commandId": "object.group",
+    "label": "menu.object.group",
+    "shortcut": "CmdOrCtrl+G",
+    "order": 90
+  },
+  {
+    "slot": "Object",
+    "id": "object.ungroup",
+    "commandId": "object.ungroup",
+    "label": "menu.object.ungroup",
+    "shortcut": "Shift+CmdOrCtrl+G",
+    "order": 91
+  },
+  {
+    "slot": "Object",
+    "id": "object.join",
+    "commandId": "object.join",
+    "label": "menu.object.join",
+    "shortcut": "CmdOrCtrl+J",
+    "order": 92
+  },
+  {
+    "slot": "Object",
+    "id": "object_sep_4",
+    "label": "",
+    "order": 95,
+    "type": "separator"
+  },
+  {
+    "slot": "Object",
+    "id": "object.bring_front",
+    "commandId": "object.bring_front",
+    "label": "menu.object.bring_front",
+    "shortcut": "CmdOrCtrl+[",
+    "order": 100
+  },
+  {
+    "slot": "Object",
+    "id": "object.send_back",
+    "commandId": "object.send_back",
+    "label": "menu.object.send_back",
+    "shortcut": "CmdOrCtrl+]",
+    "order": 101
+  },
+  {
+    "slot": "Object",
+    "id": "object_sep_5",
+    "label": "",
+    "order": 105,
+    "type": "separator"
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.flip"
+    ],
+    "id": "object.flip_h",
+    "commandId": "object.flip_h",
+    "label": "menu.object.flip_h",
+    "order": 110
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.flip"
+    ],
+    "id": "object.flip_v",
+    "commandId": "object.flip_v",
+    "label": "menu.object.flip_v",
+    "order": 111
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.flip"
+    ],
+    "id": "object.flip_sep_1",
+    "label": "",
+    "order": 112,
+    "type": "separator"
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.flip"
+    ],
+    "id": "object.rotate_180_h",
+    "commandId": "object.rotate_180_h",
+    "label": "menu.object.rotate_180_h",
+    "shortcut": "Shift+CmdOrCtrl+H",
+    "order": 113
+  },
+  {
+    "slot": "Object",
+    "path": [
+      "menu.submenu.flip"
+    ],
+    "id": "object.rotate_180_v",
+    "commandId": "object.rotate_180_v",
+    "label": "menu.object.rotate_180_v",
+    "shortcut": "Shift+CmdOrCtrl+V",
+    "order": 114
+  },
+  {
+    "slot": "Object",
+    "id": "object.rotate_dialog",
+    "commandId": "object.rotate_dialog",
+    "label": "menu.object.rotate_dialog",
+    "shortcut": "CmdOrCtrl+R",
+    "order": 120
+  },
+  {
+    "slot": "Object",
+    "id": "object.scale_dialog",
+    "commandId": "object.scale_dialog",
+    "label": "menu.object.scale_dialog",
+    "order": 121
+  },
+  {
+    "slot": "Object",
+    "id": "object.flatten",
+    "commandId": "object.flatten",
+    "label": "menu.object.flatten",
+    "order": 125,
+    "type": "flatten_atoms"
+  },
+  {
+    "slot": "Object",
+    "id": "object.toggle_perspective",
+    "commandId": "object.toggle_perspective",
+    "label": "menu.object.toggle_perspective",
+    "order": 126,
+    "type": "set_perspective"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.inspector",
+  "name": "化学结构与对象属性检查器 (Object & Structure Inspector)",
+  "version": "1.2.0",
+  "description": "侧边栏核心检查器面板：实时展示分子质量与化学式、原子坐标与电荷、键型微调、生物大分子残基插槽及画稿渲染参数。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "sidebar",
+  "slot": "inspector",
+  "slotConfig": {
+    "slot": "inspector",
+    "id": "inspector",
+    "title": "属性检查器 (Inspector)",
+    "icon": "Sliders"
+  },
+  "contributes": {
+    "views": [
+      {
+        "id": "inspector",
+        "title": "属性检查器 (Inspector)",
+        "slot": "sidebar",
+        "component": "InspectorPanel"
+      }
+    ]
+  }
+}

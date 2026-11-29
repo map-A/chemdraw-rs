@@ -1,0 +1,51 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.ai_copilot",
+  "name": "ChemDraw AI 智能对话助手 (AI Copilot)",
+  "version": "1.0.0",
+  "description": "通过自然语言对话交互式操作 ChemDraw-RS：接入 Claude / OpenAI / DeepSeek API，实时感知画布选区结构、解释分子骨架、执行选区旋转/缩放/平移，以及智能结构修饰与理化计算。",
+  "author": "ChemDraw-RS Community",
+  "homepage": "https://github.com/chemdraw-rs/chemdraw-ai-copilot",
+  "type": "sidebar",
+  "slot": "sidebar",
+  "slotConfig": {
+    "slot": "sidebar",
+    "id": "ai_copilot",
+    "title": "AI 智能绘图助手 (Copilot)",
+    "icon": "Bot"
+  },
+  "entry": {
+    "ui": "./src/index.ts"
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["Tools", "AI 智能助手"],
+        "command_id": "ai_copilot.toggle",
+        "label": "🤖 开启 AI 智能对话助手 (Copilot)...",
+        "shortcut": "CommandOrControl+Shift+A",
+        "order": 1
+      }
+    ],
+    "commands": [
+      {
+        "id": "ai_copilot.toggle",
+        "title": "开启 AI 智能对话助手",
+        "description": "呼出 AI 辅助绘图会话面板/窗口"
+      }
+    ],
+    "slots": [
+      {
+        "slot": "sidebar",
+        "id": "ai_copilot",
+        "title": "AI 智能绘图助手 (Copilot)",
+        "icon": "Bot"
+      }
+    ]
+  },
+  "permissions": [
+    "canvas:read",
+    "canvas:write",
+    "network:api_llm"
+  ]
+}

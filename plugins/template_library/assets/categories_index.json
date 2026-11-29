@@ -1,0 +1,212 @@
+[
+  {
+    "category": "Advanced BioDraw",
+    "slug": "advanced_biodraw",
+    "domain": "biodraw",
+    "count": 44,
+    "file": "advanced_biodraw.json"
+  },
+  {
+    "category": "Amino Acid Side Chains",
+    "slug": "amino_acid_side_chains",
+    "domain": "biodraw",
+    "count": 20,
+    "file": "amino_acid_side_chains.json"
+  },
+  {
+    "category": "Amino Acids",
+    "slug": "amino_acids",
+    "domain": "biodraw",
+    "count": 20,
+    "file": "amino_acids.json"
+  },
+  {
+    "category": "Anatomy",
+    "slug": "anatomy",
+    "domain": "biodraw",
+    "count": 54,
+    "file": "anatomy.json"
+  },
+  {
+    "category": "Animals",
+    "slug": "animals",
+    "domain": "biodraw",
+    "count": 48,
+    "file": "animals.json"
+  },
+  {
+    "category": "Aromatics",
+    "slug": "aromatics",
+    "domain": "template_library",
+    "count": 42,
+    "file": "aromatics.json"
+  },
+  {
+    "category": "Bicyclics",
+    "slug": "bicyclics",
+    "domain": "template_library",
+    "count": 25,
+    "file": "bicyclics.json"
+  },
+  {
+    "category": "Bio Instruments",
+    "slug": "bio_instruments",
+    "domain": "accessories",
+    "count": 48,
+    "file": "bio_instruments.json"
+  },
+  {
+    "category": "BioArt",
+    "slug": "bioart",
+    "domain": "biodraw",
+    "count": 18,
+    "file": "bioart.json"
+  },
+  {
+    "category": "Bugs",
+    "slug": "bugs",
+    "domain": "biodraw",
+    "count": 18,
+    "file": "bugs.json"
+  },
+  {
+    "category": "Clipware, part 1",
+    "slug": "clipware_part_1",
+    "domain": "accessories",
+    "count": 45,
+    "file": "clipware_part_1.json"
+  },
+  {
+    "category": "Clipware, part 2",
+    "slug": "clipware_part_2",
+    "domain": "accessories",
+    "count": 48,
+    "file": "clipware_part_2.json"
+  },
+  {
+    "category": "Conformers",
+    "slug": "conformers",
+    "domain": "template_library",
+    "count": 35,
+    "file": "conformers.json"
+  },
+  {
+    "category": "Cp Rings",
+    "slug": "cp_rings",
+    "domain": "template_library",
+    "count": 28,
+    "file": "cp_rings.json"
+  },
+  {
+    "category": "Cycloalkanes",
+    "slug": "cycloalkanes",
+    "domain": "template_library",
+    "count": 24,
+    "file": "cycloalkanes.json"
+  },
+  {
+    "category": "DNA Templates",
+    "slug": "dna_templates",
+    "domain": "biodraw",
+    "count": 24,
+    "file": "dna_templates.json"
+  },
+  {
+    "category": "Functional Groups",
+    "slug": "functional_groups",
+    "domain": "template_library",
+    "count": 30,
+    "file": "functional_groups.json"
+  },
+  {
+    "category": "Hexoses",
+    "slug": "hexoses",
+    "domain": "template_library",
+    "count": 53,
+    "file": "hexoses.json"
+  },
+  {
+    "category": "Metallocenes",
+    "slug": "metallocenes",
+    "domain": "template_library",
+    "count": 10,
+    "file": "metallocenes.json"
+  },
+  {
+    "category": "Microorganisms",
+    "slug": "microorganisms",
+    "domain": "biodraw",
+    "count": 9,
+    "file": "microorganisms.json"
+  },
+  {
+    "category": "Nanotubes",
+    "slug": "nanotubes",
+    "domain": "template_library",
+    "count": 16,
+    "file": "nanotubes.json"
+  },
+  {
+    "category": "Organelles",
+    "slug": "organelles",
+    "domain": "biodraw",
+    "count": 14,
+    "file": "organelles.json"
+  },
+  {
+    "category": "Ph Rings",
+    "slug": "ph_rings",
+    "domain": "template_library",
+    "count": 28,
+    "file": "ph_rings.json"
+  },
+  {
+    "category": "Polyhedra",
+    "slug": "polyhedra",
+    "domain": "template_library",
+    "count": 25,
+    "file": "polyhedra.json"
+  },
+  {
+    "category": "Polypeptides",
+    "slug": "polypeptides",
+    "domain": "biodraw",
+    "count": 15,
+    "file": "polypeptides.json"
+  },
+  {
+    "category": "RNA Templates",
+    "slug": "rna_templates",
+    "domain": "biodraw",
+    "count": 24,
+    "file": "rna_templates.json"
+  },
+  {
+    "category": "Shapes",
+    "slug": "shapes",
+    "domain": "accessories",
+    "count": 35,
+    "file": "shapes.json"
+  },
+  {
+    "category": "Solvents",
+    "slug": "solvents",
+    "domain": "accessories",
+    "count": 35,
+    "file": "solvents.json"
+  },
+  {
+    "category": "Stereocenters",
+    "slug": "stereocenters",
+    "domain": "template_library",
+    "count": 20,
+    "file": "stereocenters.json"
+  },
+  {
+    "category": "Supramolecules",
+    "slug": "supramolecules",
+    "domain": "template_library",
+    "count": 30,
+    "file": "supramolecules.json"
+  }
+]

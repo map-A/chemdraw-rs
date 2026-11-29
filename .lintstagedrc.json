@@ -1,0 +1,5 @@
+{
+  "frontend/**/*.{js,jsx,ts,tsx}": [
+    "pnpm -C frontend lint"
+  ]
+}

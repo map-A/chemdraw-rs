@@ -1,0 +1,27 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.eln",
+  "name": "ELN 实验记录本 (Lab Notebook)",
+  "version": "1.0.0",
+  "description": "电子实验记录本，支持化学计量计算快照、TLC 薄层色谱监控记录与 Markdown 报告导出。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs",
+  "slot": "sidebar",
+  "slotConfig": {
+    "slot": "sidebar",
+    "id": "eln",
+    "title": "ELN 实验记录本 (Notebook)",
+    "icon": "BookMarked"
+  },
+  "contributes": {
+    "slots": [
+      {
+        "slot": "sidebar",
+        "id": "eln",
+        "title": "ELN 实验记录本 (Notebook)",
+        "icon": "BookMarked",
+        "description": "实验编号、反应参数与化学计量快照管理"
+      }
+    ]
+  }
+}

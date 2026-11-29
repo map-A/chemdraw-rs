@@ -1,0 +1,163 @@
+<!-- Extracted from Common/XML/Menus/Menus.xml -->
+    </Menu>
+    <Menu uniqueID="FileMenuID">
+        <!-- Starting off with the File Menu in the Main Menu Bar -->
+        <Title localizationName="MenuTitle_File"><![CDATA[&File]]></Title>
+        <TextMenuItem sharedMenuItem="MenuItem_NewDocument"/>
+        <TextMenuItem sharedMenuItem="MenuItem_File_OpenStationery" platformSpecific="Mac"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Open"/>
+		<TextMenuItem sharedMenuItem="MenuItem_File_OpenStyleSheets" platformSpecific="Windows"/>
+        <TextMenuItem sharedMenuItem="MenuItem_File_OpenTemplates"/>
+        <TextMenuItem sharedMenuItem="MenuItem_File_OpenSamples"/>
+		<TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Close"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Save"/>
+        <TextMenuItem sharedMenuItem="MenuItem_SaveAs"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Revert"/>
+        <TextMenuItem isSeparator="true" platformSpecific="Windows"/>
+        <TextMenuItem sharedMenuItem="MenuItem_RunChemScript" platformSpecific="Windows"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ReRunChemScript" platformSpecific="Windows"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ChemScripts_Dynamic" platformSpecific="Windows"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_PageSetup"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Print"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_DocumentSettings"/>
+        <TextMenuItem sharedMenuItem="MenuItem_DocumentAnnotations"/>
+        <TextMenuItem sharedMenuItem="MenuItem_DocumentProperties"/>
+        <TextMenuItem sharedMenuItem="MenuItem_PageDefinition"  platformSpecific="Windows"/>
+        <TextMenuItem sharedMenuItem="MenuItem_File_ApplyDocumentSettings"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Show_Preferences_WINDOWS" platformSpecific="Windows"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ListNicknames"/>
+        <TextMenuItem sharedMenuItem="MenuItem_BiomoleculeEditor"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_File_RecentDocuments"/>
+        <TextMenuItem isSeparator="true" platformSpecific="Windows"/>
+        <TextMenuItem sharedMenuItem="MenuItem_File_Windows_Quit" platformSpecific="Windows"/>
+    </Menu>
+    <Menu uniqueID="DropboxMenuID">
+        <TextMenuItem sharedMenuItem="MenuItem_Dropbox_SignIn"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Dropbox_Download"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Dropbox_Upload"/>
+
+<!-- Submenus: OpenStyleSheetsMenuID, OpenSamplesMenuID, OpenTemplatesMenuID, ApplyDocumentSettingsFromMenuID -->
+    <Menu uniqueID="ApplyDocumentSettingsFromMenuID">
+        <TextMenuItem sharedMenuItem="MenuItem_ChooseOtherDocumentSettings"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem>
+            <Title textSource="availableDocumentsForDocumentSettings"/>
+            <Command command="applyDocumentSettings"/>
+        </TextMenuItem>
+    </Menu>
+    <Menu uniqueID="OpenTemplatesMenuID">
+        <TextMenuItem>
+            <Title textSource="availableTemplates" default="MenuItem_NoTemplates"/>
+            <Command command="openSpecialDocument"/>
+        </TextMenuItem>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem>
+            <Title localizationName="OpenNewTemplates"><![CDATA[&New Templates]]></Title>
+            <Command command="openNewTemplatesStationery"/>
+        </TextMenuItem>
+    </Menu>
+    <Menu uniqueID="OpenSamplesMenuID">
+        <TextMenuItem>
+            <Title textSource="availableSamples" default="MenuItem_NoSamples"/>
+            <Command command="openSpecialDocument"/>
+        </TextMenuItem>
+    </Menu>
+    
+    <Menu uniqueID="OpenStyleSheetsMenuID">
+        <TextMenuItem>
+            <Title textSource="availableStationery" default="MenuItem_NoStationery"/>
+            <Command command="openSpecialDocument"/>
+        </TextMenuItem>
+    </Menu>
+    
+
+<!-- Menu item definitions -->
+    <!-- File Menu Items -->
+    <TextMenuItem uniqueID="MenuItem_NewDocument">
+        <Title textSource="newDocumentTitle" localizationName="MenuItem_File_New_Document"><![CDATA[&New Document]]></Title>
+        <Command command="newDocument"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_Open">
+        <Title localizationName="MenuItem_File_Open"><![CDATA[&Open...]]></Title>
+        <Command command="openDocument"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_Close">
+        <Title textSource="closeTitle"/>
+        <Command command="closeDocument"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_Save">
+        <Title textSource="saveTitle"/>
+        <Command command="saveDocument"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_SaveAs" platformSpecific="Windows">
+        <Title textSource="saveAsTitle"/>
+        <Command command="saveDocumentAs"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_Dropbox_SignIn">
+        <Title localizationName="MenuItem_File_Dropbox_SignIn"><![CDATA[Sign &In...]]></Title>
+        <Command command="dropboxSignIn"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_Dropbox_Download">
+        <Title localizationName="MenuItem_File_Dropbox_Download"><![CDATA[&Download...]]></Title>
+        <Command command="dropboxDownload"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_Dropbox_SignOut">
+        <Title localizationName="MenuItem_File_Dropbox_SignOut"><![CDATA[Sign &Out...]]></Title>
+        <Command command="dropboxSignOut"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_Dropbox_Upload">
+        <Title localizationName="MenuItem_File_Dropbox_Upload"><![CDATA[&Upload As...]]></Title>
+        <Command command="dropboxUpload"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_Revert" platformSpecific="Windows">
+        <Title localizationName="MenuItem_File_Revert"><![CDATA[&Revert]]></Title>
+        <Command command="revertDocument"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_RunChemScript" platformSpecific="Windows">
+        <Title localizationName="MenuItem_File_Run_ChemScript"><![CDATA[Run C&hemScript]]></Title>
+        <Command command="runChemScript"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_ReRunChemScript" platformSpecific="Windows">
+        <Title textSource="reRunChemScriptTitle" localizationName="MenuItem_File_ReRun_ChemScript"><![CDATA[Re-run Pre&viously Selected ChemScript]]></Title>
+        <Command command="reRunChemScript"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_ChemScripts_Dynamic" subMenuID="ChemScriptsMenuID" platformSpecific="Windows">
+        <Title localizationName="MenuItem_ChemScripts">ChemScripts</Title>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_PageSetup">
+        <Title localizationName="MenuItem_File_PageSetup"><![CDATA[Pa&ge Setup...]]></Title>
+        <Command command="showPrintSetup"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_Print">
+        <Title localizationName="MenuItem_Print"><![CDATA[&Print...]]></Title>
+        <Command command="print"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_DocumentSettings">
+        <Title localizationName="MenuItem_Document_Settings"><![CDATA[Doc&ument Settings...]]></Title>
+        <Command command="showDocumentSettings"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_DocumentAnnotations">
+        <Title localizationName="MenuItem_Document_Annotations"><![CDATA[Document A&nnotations...]]></Title>
+        <Command command="showDocumentAnnotations"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_DocumentProperties">
+        <Title localizationName="MenuItem_Document_Properties"><![CDATA[Document P&roperties...]]></Title>
+        <Command command="showDocumentProperties"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_PageDefinition"  subMenuID="PageDefinitionMenuID"  platformSpecific="Windows">
+        <Title localizationName="MenuItem_PageDefinition"><![CDATA[Page De&finition]]></Title>
+        <Command command="RTISAvailableDummy"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_IndividualDefinition"  subMenuID="IndividualDefinitionMenuID"  platformSpecific="Windows">
+        <Title localizationName="MenuItem_IndividualDefinition">Individual Definition</Title>
+       <Command command="RTISAvailableDummy"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_Page_Definition_Center">
+        <Title localizationName="MenuItem_Page_Definition_Center"><![CDATA[&Center]]></Title>
+        <Command command="pageDefinitionCenter"/>
+    </TextMenuItem>
+    <TextMenuItem uniqueID="MenuItem_Page_Definition_TL_4">

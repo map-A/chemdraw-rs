@@ -1,0 +1,37 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.stoichiometry",
+  "name": "反应计量与产率分析 (Stoichiometry & Reaction Table)",
+  "version": "1.2.0",
+  "description": "提供化学反应物料平衡计算、摩尔比、质量/体积换算以及理论与实际产率 (Yield%) 自动结算。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs",
+  "type": "toolbar",
+  "toolbar": {
+    "id": "stoichiometry_window",
+    "title": "化学计量视窗 (Stoichiometry)",
+    "category": "standard",
+    "dock": "floating",
+    "pos": { "x": 300, "y": 180 },
+    "defaultWidth": 260,
+    "minWidth": 220
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "分析与视窗 (Windows)"],
+        "command_id": "toggle_toolbar_stoichiometry_window",
+        "label": "📈 化学计量视窗 (Stoichiometry)...",
+        "order": 20
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_stoichiometry_window",
+        "title": "切换化学计量视窗",
+        "handler": "builtin:toggleToolbar",
+        "description": "打开或隐藏反应物料平衡与产率计算视窗"
+      }
+    ]
+  }
+}

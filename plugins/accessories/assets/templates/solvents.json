@@ -1,0 +1,3255 @@
+[
+  {
+    "name": "水 (Water, H₂O)",
+    "category": "极性质子溶剂",
+    "formula": "H2O",
+    "smiles": "O",
+    "bp": "100.0 °C",
+    "density": "1.000 g/mL",
+    "dielectric": "78.4",
+    "cas": "7732-18-5",
+    "atomCount": 1,
+    "bondCount": 0,
+    "previewSvg": "<svg viewBox=\"-16.0 -16.0 32.0 32.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"0.0\" cy=\"0.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"3.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "O",
+          "pos": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "bonds": [],
+      "shapes": []
+    },
+    "keywords": [
+      "water",
+      "h2o",
+      "水",
+      "纯水",
+      "水分子",
+      "极性质子"
+    ]
+  },
+  {
+    "name": "甲醇 (Methanol, MeOH)",
+    "category": "极性质子溶剂",
+    "formula": "CH4O",
+    "smiles": "CO",
+    "bp": "64.7 °C",
+    "density": "0.792 g/mL",
+    "dielectric": "32.7",
+    "cas": "67-56-1",
+    "atomCount": 2,
+    "bondCount": 1,
+    "previewSvg": "<svg viewBox=\"-31.0 -16.0 62.0 32.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-15.0\" y1=\"0.0\" x2=\"15.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"15.0\" cy=\"0.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"15.0\" y=\"3.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -15.0,
+            0.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "O",
+          "pos": [
+            15.0,
+            0.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "methanol",
+      "meoh",
+      "甲醇",
+      "木精",
+      "木醇",
+      "ch3oh"
+    ]
+  },
+  {
+    "name": "乙醇 (Ethanol, EtOH)",
+    "category": "极性质子溶剂",
+    "formula": "C2H6O",
+    "smiles": "CCO",
+    "bp": "78.4 °C",
+    "density": "0.789 g/mL",
+    "dielectric": "24.5",
+    "cas": "64-17-5",
+    "atomCount": 3,
+    "bondCount": 2,
+    "previewSvg": "<svg viewBox=\"-41.0 -21.0 82.0 47.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-25.0\" y1=\"10.0\" x2=\"0.0\" y2=\"-5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"-5.0\" x2=\"25.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"25.0\" cy=\"10.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"25.0\" y=\"13.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -25.0,
+            10.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            0.0,
+            -5.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "O",
+          "pos": [
+            25.0,
+            10.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "ethanol",
+      "etoh",
+      "乙醇",
+      "酒精",
+      "无水乙醇",
+      "c2h5oh"
+    ]
+  },
+  {
+    "name": "异丙醇 (Isopropanol, IPA)",
+    "category": "极性质子溶剂",
+    "formula": "C3H8O",
+    "smiles": "CC(C)O",
+    "bp": "82.6 °C",
+    "density": "0.786 g/mL",
+    "dielectric": "19.9",
+    "cas": "67-63-0",
+    "atomCount": 4,
+    "bondCount": 3,
+    "previewSvg": "<svg viewBox=\"-41.0 -46.0 82.0 77.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-25.0\" y1=\"15.0\" x2=\"0.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"0.0\" y2=\"-30.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"25.0\" y2=\"15.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"25.0\" cy=\"15.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"25.0\" y=\"18.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -25.0,
+            15.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            0.0,
+            -30.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "O",
+          "pos": [
+            25.0,
+            15.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 2,
+          "target": 4,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "isopropanol",
+      "ipa",
+      "2-propanol",
+      "异丙醇",
+      "二丙醇"
+    ]
+  },
+  {
+    "name": "叔丁醇 (tert-Butanol, t-BuOH)",
+    "category": "极性质子溶剂",
+    "formula": "C4H10O",
+    "smiles": "CC(C)(C)O",
+    "bp": "82.4 °C",
+    "density": "0.786 g/mL",
+    "dielectric": "12.4",
+    "cas": "75-65-0",
+    "atomCount": 5,
+    "bondCount": 4,
+    "previewSvg": "<svg viewBox=\"-42.0 -42.0 84.0 84.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"0.0\" y1=\"0.0\" x2=\"-26.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"0.0\" y2=\"-26.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"0.0\" y2=\"26.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"26.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"26.0\" cy=\"0.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"26.0\" y=\"3.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -26.0,
+            0.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            0.0,
+            -26.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            0.0,
+            26.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "O",
+          "pos": [
+            26.0,
+            0.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 1,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 1,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 1,
+          "target": 5,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "tert-butanol",
+      "t-buoh",
+      "tbuoh",
+      "叔丁醇",
+      "特丁醇"
+    ]
+  },
+  {
+    "name": "乙酸 (Acetic Acid, AcOH)",
+    "category": "极性质子溶剂",
+    "formula": "C2H4O2",
+    "smiles": "CC(=O)O",
+    "bp": "118.1 °C",
+    "density": "1.049 g/mL",
+    "dielectric": "6.15",
+    "cas": "64-19-7",
+    "atomCount": 4,
+    "bondCount": 3,
+    "previewSvg": "<svg viewBox=\"-41.0 -46.0 82.0 74.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-25.0\" y1=\"12.0\" x2=\"0.0\" y2=\"-2.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"2.2\" y1=\"-2.0\" x2=\"2.2\" y2=\"-30.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-2.2\" y1=\"-2.0\" x2=\"-2.2\" y2=\"-30.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"0.0\" y1=\"-2.0\" x2=\"25.0\" y2=\"12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"0.0\" cy=\"-30.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"-26.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text><circle cx=\"25.0\" cy=\"12.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"25.0\" y=\"15.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -25.0,
+            12.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            0.0,
+            -2.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "O",
+          "pos": [
+            0.0,
+            -30.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "O",
+          "pos": [
+            25.0,
+            12.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Double"
+        },
+        {
+          "id": 3,
+          "source": 2,
+          "target": 4,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "acetic acid",
+      "acoh",
+      "haa",
+      "乙酸",
+      "醋酸",
+      "冰醋酸"
+    ]
+  },
+  {
+    "name": "丙酮 (Acetone)",
+    "category": "极性非质子溶剂",
+    "formula": "C3H6O",
+    "smiles": "CC(=O)C",
+    "bp": "56.1 °C",
+    "density": "0.784 g/mL",
+    "dielectric": "20.7",
+    "cas": "67-64-1",
+    "atomCount": 4,
+    "bondCount": 3,
+    "previewSvg": "<svg viewBox=\"-41.0 -46.0 82.0 74.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-25.0\" y1=\"12.0\" x2=\"0.0\" y2=\"-2.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"2.2\" y1=\"-2.0\" x2=\"2.2\" y2=\"-30.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-2.2\" y1=\"-2.0\" x2=\"-2.2\" y2=\"-30.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"0.0\" y1=\"-2.0\" x2=\"25.0\" y2=\"12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"0.0\" cy=\"-30.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"-26.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -25.0,
+            12.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            0.0,
+            -2.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "O",
+          "pos": [
+            0.0,
+            -30.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            25.0,
+            12.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Double"
+        },
+        {
+          "id": 3,
+          "source": 2,
+          "target": 4,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "acetone",
+      "丙酮",
+      "二甲基酮",
+      "ch3coch3"
+    ]
+  },
+  {
+    "name": "乙腈 (Acetonitrile, MeCN)",
+    "category": "极性非质子溶剂",
+    "formula": "C2H3N",
+    "smiles": "CC#N",
+    "bp": "82.0 °C",
+    "density": "0.786 g/mL",
+    "dielectric": "37.5",
+    "cas": "75-05-8",
+    "atomCount": 3,
+    "bondCount": 2,
+    "previewSvg": "<svg viewBox=\"-41.0 -16.0 92.0 32.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-25.0\" y1=\"0.0\" x2=\"5.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"5.0\" y1=\"0.0\" x2=\"35.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.4\" /><line x1=\"5.0\" y1=\"3.2\" x2=\"35.0\" y2=\"3.2\" stroke=\"#334155\" stroke-width=\"1.4\" /><line x1=\"5.0\" y1=\"-3.2\" x2=\"35.0\" y2=\"-3.2\" stroke=\"#334155\" stroke-width=\"1.4\" /><circle cx=\"35.0\" cy=\"0.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"35.0\" y=\"3.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#2563eb\" text-anchor=\"middle\">N</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -25.0,
+            0.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "N",
+          "pos": [
+            35.0,
+            0.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Triple"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "acetonitrile",
+      "mecn",
+      "acn",
+      "乙腈",
+      "甲基氰",
+      "ch3cn"
+    ]
+  },
+  {
+    "name": "二甲基亚砜 (DMSO)",
+    "category": "极性非质子溶剂",
+    "formula": "C2H6OS",
+    "smiles": "CS(=O)C",
+    "bp": "189.0 °C",
+    "density": "1.100 g/mL",
+    "dielectric": "46.7",
+    "cas": "67-68-5",
+    "atomCount": 4,
+    "bondCount": 3,
+    "previewSvg": "<svg viewBox=\"-41.0 -44.0 82.0 75.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-25.0\" y1=\"15.0\" x2=\"0.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"2.2\" y1=\"0.0\" x2=\"2.2\" y2=\"-28.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-2.2\" y1=\"0.0\" x2=\"-2.2\" y2=\"-28.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"25.0\" y2=\"15.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"0.0\" cy=\"0.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"3.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#d97706\" text-anchor=\"middle\">S</text><circle cx=\"0.0\" cy=\"-28.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"-24.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -25.0,
+            15.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "S",
+          "pos": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "O",
+          "pos": [
+            0.0,
+            -28.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            25.0,
+            15.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Double"
+        },
+        {
+          "id": 3,
+          "source": 2,
+          "target": 4,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "dmso",
+      "dimethyl sulfoxide",
+      "二甲基亚砜",
+      "二甲亚砜"
+    ]
+  },
+  {
+    "name": "N,N-二甲基甲酰胺 (DMF)",
+    "category": "极性非质子溶剂",
+    "formula": "C3H7NO",
+    "smiles": "CN(C)C=O",
+    "bp": "153.0 °C",
+    "density": "0.944 g/mL",
+    "dielectric": "36.7",
+    "cas": "68-12-2",
+    "atomCount": 5,
+    "bondCount": 4,
+    "previewSvg": "<svg viewBox=\"-46.0 -31.0 97.0 72.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-30.0\" y1=\"-15.0\" x2=\"-10.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-10.0\" y1=\"0.0\" x2=\"-20.0\" y2=\"25.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-10.0\" y1=\"0.0\" x2=\"15.0\" y2=\"-10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"13.7\" y1=\"-8.2\" x2=\"33.7\" y2=\"6.8\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"16.3\" y1=\"-11.8\" x2=\"36.3\" y2=\"3.2\" stroke=\"#334155\" stroke-width=\"1.6\" /><circle cx=\"-10.0\" cy=\"0.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"-10.0\" y=\"3.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#2563eb\" text-anchor=\"middle\">N</text><circle cx=\"35.0\" cy=\"5.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"35.0\" y=\"8.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -30.0,
+            -15.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "N",
+          "pos": [
+            -10.0,
+            0.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -20.0,
+            25.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            15.0,
+            -10.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "O",
+          "pos": [
+            35.0,
+            5.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 2,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Double"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "dmf",
+      "n,n-dimethylformamide",
+      "二甲基甲酰胺",
+      "n,n-二甲基甲酰胺"
+    ]
+  },
+  {
+    "name": "N,N-二甲基乙酰胺 (DMAc)",
+    "category": "极性非质子溶剂",
+    "formula": "C4H9NO",
+    "smiles": "CC(=O)N(C)C",
+    "bp": "165.0 °C",
+    "density": "0.940 g/mL",
+    "dielectric": "37.8",
+    "cas": "127-19-5",
+    "atomCount": 6,
+    "bondCount": 5,
+    "previewSvg": "<svg viewBox=\"-46.0 -52.0 92.0 92.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-30.0\" y1=\"0.0\" x2=\"-10.0\" y2=\"-12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-7.8\" y1=\"-12.0\" x2=\"-7.8\" y2=\"-36.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-12.2\" y1=\"-12.0\" x2=\"-12.2\" y2=\"-36.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-10.0\" y1=\"-12.0\" x2=\"12.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"12.0\" y1=\"0.0\" x2=\"30.0\" y2=\"-15.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"12.0\" y1=\"0.0\" x2=\"20.0\" y2=\"24.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"-10.0\" cy=\"-36.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"-10.0\" y=\"-32.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text><circle cx=\"12.0\" cy=\"0.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"12.0\" y=\"3.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#2563eb\" text-anchor=\"middle\">N</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -30.0,
+            0.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -10.0,
+            -12.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "O",
+          "pos": [
+            -10.0,
+            -36.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "N",
+          "pos": [
+            12.0,
+            0.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            30.0,
+            -15.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            20.0,
+            24.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Double"
+        },
+        {
+          "id": 3,
+          "source": 2,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 4,
+          "target": 6,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "dmac",
+      "n,n-dimethylacetamide",
+      "二甲基乙酰胺",
+      "n,n-二甲基乙酰胺"
+    ]
+  },
+  {
+    "name": "N-甲基吡咯烷酮 (NMP)",
+    "category": "极性非质子溶剂",
+    "formula": "C5H9NO",
+    "smiles": "CN1CCCC1=O",
+    "bp": "202.0 °C",
+    "density": "1.028 g/mL",
+    "dielectric": "32.2",
+    "cas": "872-50-4",
+    "atomCount": 7,
+    "bondCount": 7,
+    "previewSvg": "<svg viewBox=\"-41.0 -46.0 81.0 84.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-5.0\" y1=\"-15.0\" x2=\"-25.0\" y2=\"-25.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-5.0\" y1=\"-15.0\" x2=\"-20.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-20.0\" y1=\"10.0\" x2=\"0.0\" y2=\"22.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"22.0\" x2=\"18.0\" y2=\"5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"18.0\" y1=\"5.0\" x2=\"12.0\" y2=\"-15.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"12.0\" y1=\"-15.0\" x2=\"-5.0\" y2=\"-15.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"13.7\" y1=\"-13.6\" x2=\"25.7\" y2=\"-28.6\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"10.3\" y1=\"-16.4\" x2=\"22.3\" y2=\"-31.4\" stroke=\"#334155\" stroke-width=\"1.6\" /><circle cx=\"-5.0\" cy=\"-15.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"-5.0\" y=\"-11.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#2563eb\" text-anchor=\"middle\">N</text><circle cx=\"24.0\" cy=\"-30.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"24.0\" y=\"-26.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "N",
+          "pos": [
+            -5.0,
+            -15.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -25.0,
+            -25.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -20.0,
+            10.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            0.0,
+            22.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            18.0,
+            5.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            12.0,
+            -15.0
+          ]
+        },
+        {
+          "id": 7,
+          "element": "O",
+          "pos": [
+            24.0,
+            -30.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 1,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Single"
+        },
+        {
+          "id": 6,
+          "source": 6,
+          "target": 1,
+          "bond_type": "Single"
+        },
+        {
+          "id": 7,
+          "source": 6,
+          "target": 7,
+          "bond_type": "Double"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "nmp",
+      "n-methyl-2-pyrrolidone",
+      "n-甲基吡咯烷酮"
+    ]
+  },
+  {
+    "name": "四氢呋喃 (THF)",
+    "category": "醚类与杂环溶剂",
+    "formula": "C4H8O",
+    "smiles": "C1CCOC1",
+    "bp": "66.0 °C",
+    "density": "0.889 g/mL",
+    "dielectric": "7.58",
+    "cas": "109-99-9",
+    "atomCount": 5,
+    "bondCount": 5,
+    "previewSvg": "<svg viewBox=\"-36.0 -34.0 72.0 68.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"0.0\" y1=\"-18.0\" x2=\"-20.0\" y2=\"-5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-20.0\" y1=\"-5.0\" x2=\"-12.0\" y2=\"18.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-12.0\" y1=\"18.0\" x2=\"12.0\" y2=\"18.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"12.0\" y1=\"18.0\" x2=\"20.0\" y2=\"-5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"20.0\" y1=\"-5.0\" x2=\"0.0\" y2=\"-18.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"0.0\" cy=\"-18.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"-14.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "O",
+          "pos": [
+            0.0,
+            -18.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -20.0,
+            -5.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -12.0,
+            18.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            12.0,
+            18.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            20.0,
+            -5.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 1,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "thf",
+      "tetrahydrofuran",
+      "四氢呋喃"
+    ]
+  },
+  {
+    "name": "2-甲基四氢呋喃 (2-MeTHF)",
+    "category": "醚类与杂环溶剂",
+    "formula": "C5H10O",
+    "smiles": "CC1CCCO1",
+    "bp": "80.0 °C",
+    "density": "0.860 g/mL",
+    "dielectric": "6.97",
+    "cas": "96-47-9",
+    "atomCount": 6,
+    "bondCount": 6,
+    "previewSvg": "<svg viewBox=\"-54.0 -34.0 90.0 68.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"0.0\" y1=\"-18.0\" x2=\"-20.0\" y2=\"-5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-20.0\" y1=\"-5.0\" x2=\"-38.0\" y2=\"-12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-20.0\" y1=\"-5.0\" x2=\"-12.0\" y2=\"18.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-12.0\" y1=\"18.0\" x2=\"12.0\" y2=\"18.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"12.0\" y1=\"18.0\" x2=\"20.0\" y2=\"-5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"20.0\" y1=\"-5.0\" x2=\"0.0\" y2=\"-18.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"0.0\" cy=\"-18.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"-14.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "O",
+          "pos": [
+            0.0,
+            -18.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -20.0,
+            -5.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -38.0,
+            -12.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            -12.0,
+            18.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            12.0,
+            18.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            20.0,
+            -5.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 2,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Single"
+        },
+        {
+          "id": 6,
+          "source": 6,
+          "target": 1,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "2-methf",
+      "2-methyltetrahydrofuran",
+      "2-甲基四氢呋喃"
+    ]
+  },
+  {
+    "name": "乙醚 (Diethyl Ether, Et₂O)",
+    "category": "醚类与杂环溶剂",
+    "formula": "C4H10O",
+    "smiles": "CCOCC",
+    "bp": "34.6 °C",
+    "density": "0.713 g/mL",
+    "dielectric": "4.33",
+    "cas": "60-29-7",
+    "atomCount": 5,
+    "bondCount": 4,
+    "previewSvg": "<svg viewBox=\"-54.0 -18.0 108.0 46.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-38.0\" y1=\"12.0\" x2=\"-20.0\" y2=\"-2.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-20.0\" y1=\"-2.0\" x2=\"0.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"10.0\" x2=\"20.0\" y2=\"-2.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"20.0\" y1=\"-2.0\" x2=\"38.0\" y2=\"12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"0.0\" cy=\"10.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"13.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -38.0,
+            12.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -20.0,
+            -2.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "O",
+          "pos": [
+            0.0,
+            10.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            20.0,
+            -2.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            38.0,
+            12.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "diethyl ether",
+      "et2o",
+      "ether",
+      "乙醚",
+      "二乙醚"
+    ]
+  },
+  {
+    "name": "1,4-二氧六环 (1,4-Dioxane)",
+    "category": "醚类与杂环溶剂",
+    "formula": "C4H8O2",
+    "smiles": "C1COCCO1",
+    "bp": "101.1 °C",
+    "density": "1.033 g/mL",
+    "dielectric": "2.21",
+    "cas": "123-91-1",
+    "atomCount": 6,
+    "bondCount": 6,
+    "previewSvg": "<svg viewBox=\"-36.0 -36.0 72.0 72.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"0.0\" y1=\"-20.0\" x2=\"-20.0\" y2=\"-10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-20.0\" y1=\"-10.0\" x2=\"-20.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-20.0\" y1=\"10.0\" x2=\"0.0\" y2=\"20.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"20.0\" x2=\"20.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"20.0\" y1=\"10.0\" x2=\"20.0\" y2=\"-10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"20.0\" y1=\"-10.0\" x2=\"0.0\" y2=\"-20.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"0.0\" cy=\"-20.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"-16.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text><circle cx=\"0.0\" cy=\"20.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"23.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "O",
+          "pos": [
+            0.0,
+            -20.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -20.0,
+            -10.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -20.0,
+            10.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "O",
+          "pos": [
+            0.0,
+            20.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            20.0,
+            10.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            20.0,
+            -10.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Single"
+        },
+        {
+          "id": 6,
+          "source": 6,
+          "target": 1,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "1,4-dioxane",
+      "dioxane",
+      "二氧六环",
+      "1,4-二氧杂环己烷"
+    ]
+  },
+  {
+    "name": "乙二醇二甲醚 (DME)",
+    "category": "醚类与杂环溶剂",
+    "formula": "C4H10O2",
+    "smiles": "COCCOC",
+    "bp": "85.0 °C",
+    "density": "0.868 g/mL",
+    "dielectric": "7.20",
+    "cas": "110-71-4",
+    "atomCount": 6,
+    "bondCount": 5,
+    "previewSvg": "<svg viewBox=\"-56.0 -18.0 112.0 46.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-40.0\" y1=\"12.0\" x2=\"-24.0\" y2=\"-2.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-24.0\" y1=\"-2.0\" x2=\"-8.0\" y2=\"12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-8.0\" y1=\"12.0\" x2=\"8.0\" y2=\"-2.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"8.0\" y1=\"-2.0\" x2=\"24.0\" y2=\"12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"24.0\" y1=\"12.0\" x2=\"40.0\" y2=\"-2.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"-24.0\" cy=\"-2.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"-24.0\" y=\"1.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text><circle cx=\"24.0\" cy=\"12.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"24.0\" y=\"15.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -40.0,
+            12.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "O",
+          "pos": [
+            -24.0,
+            -2.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -8.0,
+            12.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            8.0,
+            -2.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "O",
+          "pos": [
+            24.0,
+            12.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            40.0,
+            -2.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "dme",
+      "dimethoxyethane",
+      "乙二醇二甲醚",
+      "1,2-二甲氧基乙烷"
+    ]
+  },
+  {
+    "name": "甲基叔丁基醚 (MTBE)",
+    "category": "醚类与杂环溶剂",
+    "formula": "C5H12O",
+    "smiles": "COC(C)(C)C",
+    "bp": "55.2 °C",
+    "density": "0.740 g/mL",
+    "dielectric": "2.60",
+    "cas": "1634-04-4",
+    "atomCount": 6,
+    "bondCount": 5,
+    "previewSvg": "<svg viewBox=\"-51.0 -40.0 96.0 80.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-35.0\" y1=\"0.0\" x2=\"-18.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-18.0\" y1=\"0.0\" x2=\"5.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"5.0\" y1=\"0.0\" x2=\"5.0\" y2=\"-24.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"5.0\" y1=\"0.0\" x2=\"5.0\" y2=\"24.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"5.0\" y1=\"0.0\" x2=\"29.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"-18.0\" cy=\"0.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"-18.0\" y=\"3.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -35.0,
+            0.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "O",
+          "pos": [
+            -18.0,
+            0.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            5.0,
+            -24.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            5.0,
+            24.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            29.0,
+            0.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 3,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 3,
+          "target": 6,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "mtbe",
+      "methyl tert-butyl ether",
+      "甲基叔丁基醚"
+    ]
+  },
+  {
+    "name": "二氯甲烷 (DCM)",
+    "category": "含卤溶剂",
+    "formula": "CH2Cl2",
+    "smiles": "ClCCl",
+    "bp": "39.6 °C",
+    "density": "1.326 g/mL",
+    "dielectric": "9.08",
+    "cas": "75-09-2",
+    "atomCount": 3,
+    "bondCount": 2,
+    "previewSvg": "<svg viewBox=\"-40.0 -16.0 80.0 47.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-24.0\" y1=\"15.0\" x2=\"0.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"24.0\" y2=\"15.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"-24.0\" cy=\"15.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"-24.0\" y=\"18.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#16a34a\" text-anchor=\"middle\">Cl</text><circle cx=\"24.0\" cy=\"15.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"24.0\" y=\"18.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#16a34a\" text-anchor=\"middle\">Cl</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "Cl",
+          "pos": [
+            -24.0,
+            15.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "Cl",
+          "pos": [
+            24.0,
+            15.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "dcm",
+      "dichloromethane",
+      "methylene chloride",
+      "二氯甲烷",
+      "ch2cl2"
+    ]
+  },
+  {
+    "name": "三氯甲烷 (Chloroform, CHCl₃)",
+    "category": "含卤溶剂",
+    "formula": "CHCl3",
+    "smiles": "ClC(Cl)Cl",
+    "bp": "61.2 °C",
+    "density": "1.489 g/mL",
+    "dielectric": "4.81",
+    "cas": "67-66-3",
+    "atomCount": 4,
+    "bondCount": 3,
+    "previewSvg": "<svg viewBox=\"-40.0 -42.0 80.0 73.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"0.0\" y1=\"0.0\" x2=\"-24.0\" y2=\"15.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"24.0\" y2=\"15.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"0.0\" y2=\"-26.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"-24.0\" cy=\"15.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"-24.0\" y=\"18.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#16a34a\" text-anchor=\"middle\">Cl</text><circle cx=\"24.0\" cy=\"15.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"24.0\" y=\"18.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#16a34a\" text-anchor=\"middle\">Cl</text><circle cx=\"0.0\" cy=\"-26.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"-22.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#16a34a\" text-anchor=\"middle\">Cl</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "Cl",
+          "pos": [
+            -24.0,
+            15.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "Cl",
+          "pos": [
+            24.0,
+            15.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "Cl",
+          "pos": [
+            0.0,
+            -26.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 1,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 1,
+          "target": 4,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "chloroform",
+      "chcl3",
+      "trichloromethane",
+      "三氯甲烷",
+      "氯仿"
+    ]
+  },
+  {
+    "name": "四氯化碳 (Carbon Tetrachloride)",
+    "category": "含卤溶剂",
+    "formula": "CCl4",
+    "smiles": "ClC(Cl)(Cl)Cl",
+    "bp": "76.7 °C",
+    "density": "1.594 g/mL",
+    "dielectric": "2.24",
+    "cas": "56-23-5",
+    "atomCount": 5,
+    "bondCount": 4,
+    "previewSvg": "<svg viewBox=\"-40.0 -42.0 80.0 84.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"0.0\" y1=\"0.0\" x2=\"-24.0\" y2=\"15.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"24.0\" y2=\"15.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"0.0\" y2=\"-26.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"0.0\" y2=\"26.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"-24.0\" cy=\"15.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"-24.0\" y=\"18.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#16a34a\" text-anchor=\"middle\">Cl</text><circle cx=\"24.0\" cy=\"15.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"24.0\" y=\"18.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#16a34a\" text-anchor=\"middle\">Cl</text><circle cx=\"0.0\" cy=\"-26.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"-22.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#16a34a\" text-anchor=\"middle\">Cl</text><circle cx=\"0.0\" cy=\"26.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"29.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#16a34a\" text-anchor=\"middle\">Cl</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "Cl",
+          "pos": [
+            -24.0,
+            15.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "Cl",
+          "pos": [
+            24.0,
+            15.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "Cl",
+          "pos": [
+            0.0,
+            -26.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "Cl",
+          "pos": [
+            0.0,
+            26.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 1,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 1,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 1,
+          "target": 5,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "carbon tetrachloride",
+      "ccl4",
+      "四氯化碳"
+    ]
+  },
+  {
+    "name": "1,2-二氯乙烷 (1,2-DCE)",
+    "category": "含卤溶剂",
+    "formula": "C2H4Cl2",
+    "smiles": "ClCCCl",
+    "bp": "83.5 °C",
+    "density": "1.256 g/mL",
+    "dielectric": "10.4",
+    "cas": "107-06-2",
+    "atomCount": 4,
+    "bondCount": 3,
+    "previewSvg": "<svg viewBox=\"-48.0 -31.0 96.0 62.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-32.0\" y1=\"15.0\" x2=\"-12.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-12.0\" y1=\"0.0\" x2=\"12.0\" y2=\"0.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"12.0\" y1=\"0.0\" x2=\"32.0\" y2=\"-15.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"-32.0\" cy=\"15.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"-32.0\" y=\"18.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#16a34a\" text-anchor=\"middle\">Cl</text><circle cx=\"32.0\" cy=\"-15.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"32.0\" y=\"-11.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#16a34a\" text-anchor=\"middle\">Cl</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "Cl",
+          "pos": [
+            -32.0,
+            15.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -12.0,
+            0.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            12.0,
+            0.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "Cl",
+          "pos": [
+            32.0,
+            -15.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "1,2-dce",
+      "1,2-dichloroethane",
+      "1,2-二氯乙烷",
+      "二氯乙烷"
+    ]
+  },
+  {
+    "name": "氯苯 (Chlorobenzene, PhCl)",
+    "category": "含卤溶剂",
+    "formula": "C6H5Cl",
+    "smiles": "Clc1ccccc1",
+    "bp": "131.7 °C",
+    "density": "1.106 g/mL",
+    "dielectric": "5.62",
+    "cas": "108-90-7",
+    "atomCount": 7,
+    "bondCount": 7,
+    "previewSvg": "<svg viewBox=\"-34.0 -52.0 68.0 90.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"0.0\" y1=\"-36.0\" x2=\"0.0\" y2=\"-18.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-1.1\" y1=\"-19.9\" x2=\"-19.1\" y2=\"-9.9\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"1.1\" y1=\"-16.1\" x2=\"-16.9\" y2=\"-6.1\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-18.0\" y1=\"-8.0\" x2=\"-18.0\" y2=\"12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-19.1\" y1=\"13.9\" x2=\"-1.1\" y2=\"23.9\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-16.9\" y1=\"10.1\" x2=\"1.1\" y2=\"20.1\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"0.0\" y1=\"22.0\" x2=\"18.0\" y2=\"12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"20.2\" y1=\"12.0\" x2=\"20.2\" y2=\"-8.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"15.8\" y1=\"12.0\" x2=\"15.8\" y2=\"-8.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"18.0\" y1=\"-8.0\" x2=\"0.0\" y2=\"-18.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"0.0\" cy=\"-36.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"-32.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#16a34a\" text-anchor=\"middle\">Cl</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "Cl",
+          "pos": [
+            0.0,
+            -36.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            0.0,
+            -18.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -18.0,
+            -8.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            -18.0,
+            12.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            0.0,
+            22.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            18.0,
+            12.0
+          ]
+        },
+        {
+          "id": 7,
+          "element": "C",
+          "pos": [
+            18.0,
+            -8.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Double"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Double"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Single"
+        },
+        {
+          "id": 6,
+          "source": 6,
+          "target": 7,
+          "bond_type": "Double"
+        },
+        {
+          "id": 7,
+          "source": 7,
+          "target": 2,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "chlorobenzene",
+      "phcl",
+      "氯苯"
+    ]
+  },
+  {
+    "name": "甲苯 (Toluene)",
+    "category": "芳烃与杂环溶剂",
+    "formula": "C7H8",
+    "smiles": "Cc1ccccc1",
+    "bp": "110.6 °C",
+    "density": "0.867 g/mL",
+    "dielectric": "2.38",
+    "cas": "108-88-3",
+    "atomCount": 7,
+    "bondCount": 7,
+    "previewSvg": "<svg viewBox=\"-34.0 -52.0 68.0 90.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"0.0\" y1=\"-36.0\" x2=\"0.0\" y2=\"-18.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-1.1\" y1=\"-19.9\" x2=\"-19.1\" y2=\"-9.9\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"1.1\" y1=\"-16.1\" x2=\"-16.9\" y2=\"-6.1\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-18.0\" y1=\"-8.0\" x2=\"-18.0\" y2=\"12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-19.1\" y1=\"13.9\" x2=\"-1.1\" y2=\"23.9\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-16.9\" y1=\"10.1\" x2=\"1.1\" y2=\"20.1\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"0.0\" y1=\"22.0\" x2=\"18.0\" y2=\"12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"20.2\" y1=\"12.0\" x2=\"20.2\" y2=\"-8.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"15.8\" y1=\"12.0\" x2=\"15.8\" y2=\"-8.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"18.0\" y1=\"-8.0\" x2=\"0.0\" y2=\"-18.0\" stroke=\"#334155\" stroke-width=\"1.8\" /></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            0.0,
+            -36.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            0.0,
+            -18.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -18.0,
+            -8.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            -18.0,
+            12.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            0.0,
+            22.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            18.0,
+            12.0
+          ]
+        },
+        {
+          "id": 7,
+          "element": "C",
+          "pos": [
+            18.0,
+            -8.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Double"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Double"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Single"
+        },
+        {
+          "id": 6,
+          "source": 6,
+          "target": 7,
+          "bond_type": "Double"
+        },
+        {
+          "id": 7,
+          "source": 7,
+          "target": 2,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "toluene",
+      "phme",
+      "甲苯"
+    ]
+  },
+  {
+    "name": "苯 (Benzene)",
+    "category": "芳烃与杂环溶剂",
+    "formula": "C6H6",
+    "smiles": "c1ccccc1",
+    "bp": "80.1 °C",
+    "density": "0.876 g/mL",
+    "dielectric": "2.28",
+    "cas": "71-43-2",
+    "atomCount": 6,
+    "bondCount": 6,
+    "previewSvg": "<svg viewBox=\"-34.0 -36.0 68.0 72.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-1.1\" y1=\"-21.9\" x2=\"-19.1\" y2=\"-11.9\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"1.1\" y1=\"-18.1\" x2=\"-16.9\" y2=\"-8.1\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-18.0\" y1=\"-10.0\" x2=\"-18.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-19.1\" y1=\"11.9\" x2=\"-1.1\" y2=\"21.9\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-16.9\" y1=\"8.1\" x2=\"1.1\" y2=\"18.1\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"0.0\" y1=\"20.0\" x2=\"18.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"20.2\" y1=\"10.0\" x2=\"20.2\" y2=\"-10.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"15.8\" y1=\"10.0\" x2=\"15.8\" y2=\"-10.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"18.0\" y1=\"-10.0\" x2=\"0.0\" y2=\"-20.0\" stroke=\"#334155\" stroke-width=\"1.8\" /></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            0.0,
+            -20.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -18.0,
+            -10.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -18.0,
+            10.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            0.0,
+            20.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            18.0,
+            10.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            18.0,
+            -10.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Double"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Double"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Double"
+        },
+        {
+          "id": 6,
+          "source": 6,
+          "target": 1,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "benzene",
+      "phh",
+      "苯"
+    ]
+  },
+  {
+    "name": "对二甲苯 (p-Xylene)",
+    "category": "芳烃与杂环溶剂",
+    "formula": "C8H10",
+    "smiles": "Cc1ccc(C)cc1",
+    "bp": "138.4 °C",
+    "density": "0.861 g/mL",
+    "dielectric": "2.27",
+    "cas": "106-42-3",
+    "atomCount": 8,
+    "bondCount": 8,
+    "previewSvg": "<svg viewBox=\"-34.0 -54.0 68.0 108.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"0.0\" y1=\"-38.0\" x2=\"0.0\" y2=\"-20.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-1.1\" y1=\"-21.9\" x2=\"-19.1\" y2=\"-11.9\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"1.1\" y1=\"-18.1\" x2=\"-16.9\" y2=\"-8.1\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-18.0\" y1=\"-10.0\" x2=\"-18.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-19.1\" y1=\"11.9\" x2=\"-1.1\" y2=\"21.9\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-16.9\" y1=\"8.1\" x2=\"1.1\" y2=\"18.1\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"0.0\" y1=\"20.0\" x2=\"0.0\" y2=\"38.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"20.0\" x2=\"18.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"20.2\" y1=\"10.0\" x2=\"20.2\" y2=\"-10.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"15.8\" y1=\"10.0\" x2=\"15.8\" y2=\"-10.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"18.0\" y1=\"-10.0\" x2=\"0.0\" y2=\"-20.0\" stroke=\"#334155\" stroke-width=\"1.8\" /></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            0.0,
+            -38.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            0.0,
+            -20.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -18.0,
+            -10.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            -18.0,
+            10.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            0.0,
+            20.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            0.0,
+            38.0
+          ]
+        },
+        {
+          "id": 7,
+          "element": "C",
+          "pos": [
+            18.0,
+            10.0
+          ]
+        },
+        {
+          "id": 8,
+          "element": "C",
+          "pos": [
+            18.0,
+            -10.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Double"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Double"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Single"
+        },
+        {
+          "id": 6,
+          "source": 5,
+          "target": 7,
+          "bond_type": "Single"
+        },
+        {
+          "id": 7,
+          "source": 7,
+          "target": 8,
+          "bond_type": "Double"
+        },
+        {
+          "id": 8,
+          "source": 8,
+          "target": 2,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "p-xylene",
+      "para-xylene",
+      "对二甲苯"
+    ]
+  },
+  {
+    "name": "吡啶 (Pyridine, Py)",
+    "category": "芳烃与杂环溶剂",
+    "formula": "C5H5N",
+    "smiles": "c1ccncc1",
+    "bp": "115.2 °C",
+    "density": "0.982 g/mL",
+    "dielectric": "12.4",
+    "cas": "110-86-1",
+    "atomCount": 6,
+    "bondCount": 6,
+    "previewSvg": "<svg viewBox=\"-34.0 -36.0 68.0 72.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-1.1\" y1=\"-21.9\" x2=\"-19.1\" y2=\"-11.9\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"1.1\" y1=\"-18.1\" x2=\"-16.9\" y2=\"-8.1\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-18.0\" y1=\"-10.0\" x2=\"-18.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-19.1\" y1=\"11.9\" x2=\"-1.1\" y2=\"21.9\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-16.9\" y1=\"8.1\" x2=\"1.1\" y2=\"18.1\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"0.0\" y1=\"20.0\" x2=\"18.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"20.2\" y1=\"10.0\" x2=\"20.2\" y2=\"-10.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"15.8\" y1=\"10.0\" x2=\"15.8\" y2=\"-10.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"18.0\" y1=\"-10.0\" x2=\"0.0\" y2=\"-20.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"0.0\" cy=\"-20.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"-16.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#2563eb\" text-anchor=\"middle\">N</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "N",
+          "pos": [
+            0.0,
+            -20.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -18.0,
+            -10.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -18.0,
+            10.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            0.0,
+            20.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            18.0,
+            10.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            18.0,
+            -10.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Double"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Double"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Double"
+        },
+        {
+          "id": 6,
+          "source": 6,
+          "target": 1,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "pyridine",
+      "py",
+      "吡啶"
+    ]
+  },
+  {
+    "name": "三乙胺 (Triethylamine, Et₃N)",
+    "category": "芳烃与杂环溶剂",
+    "formula": "C6H15N",
+    "smiles": "CCN(CC)CC",
+    "bp": "89.5 °C",
+    "density": "0.726 g/mL",
+    "dielectric": "2.42",
+    "cas": "121-44-8",
+    "atomCount": 7,
+    "bondCount": 6,
+    "previewSvg": "<svg viewBox=\"-52.0 -28.0 104.0 86.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"0.0\" y1=\"0.0\" x2=\"-18.0\" y2=\"-12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-18.0\" y1=\"-12.0\" x2=\"-36.0\" y2=\"-4.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"18.0\" y2=\"-12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"18.0\" y1=\"-12.0\" x2=\"36.0\" y2=\"-4.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"0.0\" x2=\"0.0\" y2=\"22.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"22.0\" x2=\"0.0\" y2=\"42.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"0.0\" cy=\"0.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"3.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#2563eb\" text-anchor=\"middle\">N</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "N",
+          "pos": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -18.0,
+            -12.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -36.0,
+            -4.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            18.0,
+            -12.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            36.0,
+            -4.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            0.0,
+            22.0
+          ]
+        },
+        {
+          "id": 7,
+          "element": "C",
+          "pos": [
+            0.0,
+            42.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 1,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 1,
+          "target": 6,
+          "bond_type": "Single"
+        },
+        {
+          "id": 6,
+          "source": 6,
+          "target": 7,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "triethylamine",
+      "tea",
+      "et3n",
+      "三乙胺"
+    ]
+  },
+  {
+    "name": "乙酸乙酯 (Ethyl Acetate, EtOAc)",
+    "category": "酯类与非极性溶剂",
+    "formula": "C4H8O2",
+    "smiles": "CCOC(=O)C",
+    "bp": "77.1 °C",
+    "density": "0.902 g/mL",
+    "dielectric": "6.02",
+    "cas": "141-78-6",
+    "atomCount": 6,
+    "bondCount": 5,
+    "previewSvg": "<svg viewBox=\"-56.0 -42.0 108.0 70.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-40.0\" y1=\"12.0\" x2=\"-22.0\" y2=\"-2.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-22.0\" y1=\"-2.0\" x2=\"-2.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-2.0\" y1=\"10.0\" x2=\"18.0\" y2=\"-2.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"20.2\" y1=\"-2.0\" x2=\"20.2\" y2=\"-26.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"15.8\" y1=\"-2.0\" x2=\"15.8\" y2=\"-26.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"18.0\" y1=\"-2.0\" x2=\"36.0\" y2=\"12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"-2.0\" cy=\"10.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"-2.0\" y=\"13.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text><circle cx=\"18.0\" cy=\"-26.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"18.0\" y=\"-22.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -40.0,
+            12.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -22.0,
+            -2.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "O",
+          "pos": [
+            -2.0,
+            10.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            18.0,
+            -2.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "O",
+          "pos": [
+            18.0,
+            -26.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            36.0,
+            12.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Double"
+        },
+        {
+          "id": 5,
+          "source": 4,
+          "target": 6,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "ethyl acetate",
+      "etoac",
+      "ea",
+      "乙酸乙酯",
+      "醋酸乙酯"
+    ]
+  },
+  {
+    "name": "碳酸二甲酯 (Dimethyl Carbonate, DMC)",
+    "category": "酯类与非极性溶剂",
+    "formula": "C3H6O3",
+    "smiles": "COC(=O)OC",
+    "bp": "90.0 °C",
+    "density": "1.069 g/mL",
+    "dielectric": "3.09",
+    "cas": "616-38-6",
+    "atomCount": 6,
+    "bondCount": 5,
+    "previewSvg": "<svg viewBox=\"-52.0 -18.0 104.0 66.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-36.0\" y1=\"12.0\" x2=\"-18.0\" y2=\"-2.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-18.0\" y1=\"-2.0\" x2=\"0.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-2.2\" y1=\"10.0\" x2=\"-2.2\" y2=\"32.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"2.2\" y1=\"10.0\" x2=\"2.2\" y2=\"32.0\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"0.0\" y1=\"10.0\" x2=\"18.0\" y2=\"-2.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"18.0\" y1=\"-2.0\" x2=\"36.0\" y2=\"12.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><circle cx=\"-18.0\" cy=\"-2.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"-18.0\" y=\"1.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text><circle cx=\"0.0\" cy=\"32.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"0.0\" y=\"35.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text><circle cx=\"18.0\" cy=\"-2.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"18.0\" y=\"1.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">O</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -36.0,
+            12.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "O",
+          "pos": [
+            -18.0,
+            -2.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            0.0,
+            10.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "O",
+          "pos": [
+            0.0,
+            32.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "O",
+          "pos": [
+            18.0,
+            -2.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            36.0,
+            12.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Double"
+        },
+        {
+          "id": 4,
+          "source": 3,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "dimethyl carbonate",
+      "dmc",
+      "碳酸二甲酯"
+    ]
+  },
+  {
+    "name": "正己烷 (Hexane)",
+    "category": "酯类与非极性溶剂",
+    "formula": "C6H14",
+    "smiles": "CCCCCC",
+    "bp": "68.7 °C",
+    "density": "0.655 g/mL",
+    "dielectric": "1.88",
+    "cas": "110-54-3",
+    "atomCount": 6,
+    "bondCount": 5,
+    "previewSvg": "<svg viewBox=\"-61.0 -21.0 122.0 47.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-45.0\" y1=\"10.0\" x2=\"-27.0\" y2=\"-5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-27.0\" y1=\"-5.0\" x2=\"-9.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-9.0\" y1=\"10.0\" x2=\"9.0\" y2=\"-5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"9.0\" y1=\"-5.0\" x2=\"27.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"27.0\" y1=\"10.0\" x2=\"45.0\" y2=\"-5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -45.0,
+            10.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -27.0,
+            -5.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -9.0,
+            10.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            9.0,
+            -5.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            27.0,
+            10.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            45.0,
+            -5.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "hexane",
+      "n-hexane",
+      "正己烷",
+      "己烷"
+    ]
+  },
+  {
+    "name": "环己烷 (Cyclohexane)",
+    "category": "酯类与非极性溶剂",
+    "formula": "C6H12",
+    "smiles": "C1CCCCC1",
+    "bp": "80.7 °C",
+    "density": "0.778 g/mL",
+    "dielectric": "2.02",
+    "cas": "110-82-7",
+    "atomCount": 6,
+    "bondCount": 6,
+    "previewSvg": "<svg viewBox=\"-36.0 -38.0 72.0 76.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"0.0\" y1=\"-22.0\" x2=\"-20.0\" y2=\"-10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-20.0\" y1=\"-10.0\" x2=\"-20.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-20.0\" y1=\"10.0\" x2=\"0.0\" y2=\"22.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"22.0\" x2=\"20.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"20.0\" y1=\"10.0\" x2=\"20.0\" y2=\"-10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"20.0\" y1=\"-10.0\" x2=\"0.0\" y2=\"-22.0\" stroke=\"#334155\" stroke-width=\"1.8\" /></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            0.0,
+            -22.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -20.0,
+            -10.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -20.0,
+            10.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            0.0,
+            22.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            20.0,
+            10.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            20.0,
+            -10.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Single"
+        },
+        {
+          "id": 6,
+          "source": 6,
+          "target": 1,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "cyclohexane",
+      "环己烷"
+    ]
+  },
+  {
+    "name": "正庚烷 (Heptane)",
+    "category": "酯类与非极性溶剂",
+    "formula": "C7H16",
+    "smiles": "CCCCCCC",
+    "bp": "98.4 °C",
+    "density": "0.684 g/mL",
+    "dielectric": "1.92",
+    "cas": "142-82-5",
+    "atomCount": 7,
+    "bondCount": 6,
+    "previewSvg": "<svg viewBox=\"-66.0 -21.0 134.0 47.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-50.0\" y1=\"10.0\" x2=\"-33.0\" y2=\"-5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-33.0\" y1=\"-5.0\" x2=\"-16.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-16.0\" y1=\"10.0\" x2=\"1.0\" y2=\"-5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"1.0\" y1=\"-5.0\" x2=\"18.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"18.0\" y1=\"10.0\" x2=\"35.0\" y2=\"-5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"35.0\" y1=\"-5.0\" x2=\"52.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -50.0,
+            10.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -33.0,
+            -5.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -16.0,
+            10.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            1.0,
+            -5.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            18.0,
+            10.0
+          ]
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            35.0,
+            -5.0
+          ]
+        },
+        {
+          "id": 7,
+          "element": "C",
+          "pos": [
+            52.0,
+            10.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 5,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Single"
+        },
+        {
+          "id": 6,
+          "source": 6,
+          "target": 7,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "heptane",
+      "n-heptane",
+      "正庚烷",
+      "庚烷"
+    ]
+  },
+  {
+    "name": "正戊烷 (Pentane)",
+    "category": "酯类与非极性溶剂",
+    "formula": "C5H12",
+    "smiles": "CCCCC",
+    "bp": "36.1 °C",
+    "density": "0.626 g/mL",
+    "dielectric": "1.84",
+    "cas": "109-66-0",
+    "atomCount": 5,
+    "bondCount": 4,
+    "previewSvg": "<svg viewBox=\"-52.0 -21.0 104.0 47.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-36.0\" y1=\"10.0\" x2=\"-18.0\" y2=\"-5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"-18.0\" y1=\"-5.0\" x2=\"0.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"0.0\" y1=\"10.0\" x2=\"18.0\" y2=\"-5.0\" stroke=\"#334155\" stroke-width=\"1.8\" /><line x1=\"18.0\" y1=\"-5.0\" x2=\"36.0\" y2=\"10.0\" stroke=\"#334155\" stroke-width=\"1.8\" /></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            -36.0,
+            10.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -18.0,
+            -5.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            0.0,
+            10.0
+          ]
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            18.0,
+            -5.0
+          ]
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            36.0,
+            10.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 3,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 4,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "pentane",
+      "n-pentane",
+      "正戊烷",
+      "戊烷"
+    ]
+  },
+  {
+    "name": "二硫化碳 (Carbon Disulfide, CS₂)",
+    "category": "酯类与非极性溶剂",
+    "formula": "CS2",
+    "smiles": "S=C=S",
+    "bp": "46.3 °C",
+    "density": "1.263 g/mL",
+    "dielectric": "2.64",
+    "cas": "75-15-0",
+    "atomCount": 3,
+    "bondCount": 2,
+    "previewSvg": "<svg viewBox=\"-46.0 -16.0 92.0 32.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"-30.0\" y1=\"2.2\" x2=\"0.0\" y2=\"2.2\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"-30.0\" y1=\"-2.2\" x2=\"0.0\" y2=\"-2.2\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"0.0\" y1=\"2.2\" x2=\"30.0\" y2=\"2.2\" stroke=\"#334155\" stroke-width=\"1.6\" /><line x1=\"0.0\" y1=\"-2.2\" x2=\"30.0\" y2=\"-2.2\" stroke=\"#334155\" stroke-width=\"1.6\" /><circle cx=\"-30.0\" cy=\"0.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"-30.0\" y=\"3.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#d97706\" text-anchor=\"middle\">S</text><circle cx=\"30.0\" cy=\"0.0\" r=\"6.5\" fill=\"#ffffff\" /><text x=\"30.0\" y=\"3.5\" font-family=\"Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#d97706\" text-anchor=\"middle\">S</text></g></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "S",
+          "pos": [
+            -30.0,
+            0.0
+          ]
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": 3,
+          "element": "S",
+          "pos": [
+            30.0,
+            0.0
+          ]
+        }
+      ],
+      "bonds": [
+        {
+          "id": 1,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Double"
+        },
+        {
+          "id": 2,
+          "source": 2,
+          "target": 3,
+          "bond_type": "Double"
+        }
+      ],
+      "shapes": []
+    },
+    "keywords": [
+      "carbon disulfide",
+      "cs2",
+      "二硫化碳"
+    ]
+  }
+]

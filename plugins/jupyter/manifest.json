@@ -1,0 +1,30 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.jupyter",
+  "name": "Jupyter 化学交互计算笔记本 (Jupyter Chemical Computing Notebook)",
+  "version": "1.0.0",
+  "description": "基于内嵌独立 Python 环境 (uv 驱动) 的交互式 Jupyter 笔记本。无缝结合 chemdraw PyO3 SDK，支持分子生成、2D 构象优化、指纹计算与画布实时操作。",
+  "author": "ChemDraw-RS Official",
+  "entry": {
+    "ui": "./ui/index.ts"
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["Tools"],
+        "command_id": "jupyter.open_notebook",
+        "label": "🪐 Jupyter 笔记本 (Chemical Notebook)...",
+        "shortcut": "CommandOrControl+Shift+J",
+        "order": 12
+      }
+    ],
+    "views": [
+      {
+        "id": "jupyter",
+        "title": "Jupyter Notebook",
+        "slot": "bottom-panel",
+        "component": "JupyterPanel"
+      }
+    ]
+  }
+}

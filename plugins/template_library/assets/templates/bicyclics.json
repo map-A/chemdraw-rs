@@ -1,0 +1,4652 @@
+[
+  {
+    "name": "Bicyclics #1",
+    "category": "Bicyclics",
+    "atomCount": 4,
+    "bondCount": 5,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.5 -2.5 54.0 33.2\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"24.81\" y1=\"0.00\" x2=\"24.25\" y2=\"28.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.25\" y1=\"28.30\" x2=\"49.06\" y2=\"14.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.81\" y1=\"0.00\" x2=\"49.06\" y2=\"14.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.81\" y1=\"0.00\" x2=\"-0.00\" y2=\"13.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.25\" y1=\"28.30\" x2=\"-0.00\" y2=\"13.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            0.28,
+            -14.15
+          ],
+          "charge": 0
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            -0.28,
+            14.15
+          ],
+          "charge": 0
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            24.53,
+            0.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 7,
+          "element": "C",
+          "pos": [
+            -24.53,
+            -0.45
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 10,
+          "source": 1,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 11,
+          "source": 3,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 12,
+          "source": 1,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 13,
+          "source": 1,
+          "target": 7,
+          "bond_type": "Single"
+        },
+        {
+          "id": 14,
+          "source": 3,
+          "target": 7,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #2",
+    "category": "Bicyclics",
+    "atomCount": 5,
+    "bondCount": 6,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.7 -2.7 60.2 48.5\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"26.95\" y1=\"37.70\" x2=\"-0.00\" y2=\"43.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"43.05\" x2=\"19.75\" y2=\"24.24\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.75\" y1=\"24.24\" x2=\"26.95\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"26.95\" y1=\"37.70\" x2=\"54.75\" y2=\"43.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.75\" y1=\"24.24\" x2=\"54.75\" y2=\"43.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"26.95\" y1=\"37.70\" x2=\"26.95\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 25,
+          "element": "C",
+          "pos": [
+            -27.38,
+            21.53
+          ],
+          "charge": 0
+        },
+        {
+          "id": 27,
+          "element": "C",
+          "pos": [
+            -7.62,
+            2.72
+          ],
+          "charge": 0
+        },
+        {
+          "id": 31,
+          "element": "C",
+          "pos": [
+            27.38,
+            21.53
+          ],
+          "charge": 0
+        },
+        {
+          "id": 23,
+          "element": "C",
+          "pos": [
+            -0.43,
+            16.18
+          ],
+          "charge": 0
+        },
+        {
+          "id": 29,
+          "element": "C",
+          "pos": [
+            -0.43,
+            -21.52
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 35,
+          "source": 23,
+          "target": 25,
+          "bond_type": "Single"
+        },
+        {
+          "id": 36,
+          "source": 25,
+          "target": 27,
+          "bond_type": "Single"
+        },
+        {
+          "id": 38,
+          "source": 27,
+          "target": 29,
+          "bond_type": "Single"
+        },
+        {
+          "id": 40,
+          "source": 23,
+          "target": 31,
+          "bond_type": "Single"
+        },
+        {
+          "id": 39,
+          "source": 27,
+          "target": 31,
+          "bond_type": "Single"
+        },
+        {
+          "id": 37,
+          "source": 23,
+          "target": 29,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #3",
+    "category": "Bicyclics",
+    "atomCount": 5,
+    "bondCount": 6,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-2.6 -2.6 58.2 33.6\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"-0.00\" x2=\"0.00\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"28.35\" x2=\"28.35\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"28.35\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"-0.00\" x2=\"28.35\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"28.35\" x2=\"52.90\" y2=\"14.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"-0.00\" x2=\"52.90\" y2=\"14.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 41,
+          "element": "C",
+          "pos": [
+            -26.45,
+            -14.18
+          ],
+          "charge": 0
+        },
+        {
+          "id": 43,
+          "element": "C",
+          "pos": [
+            -26.45,
+            14.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 45,
+          "element": "C",
+          "pos": [
+            1.9,
+            14.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 47,
+          "element": "C",
+          "pos": [
+            1.9,
+            -14.18
+          ],
+          "charge": 0
+        },
+        {
+          "id": 49,
+          "element": "C",
+          "pos": [
+            26.45,
+            0.02
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 52,
+          "source": 41,
+          "target": 43,
+          "bond_type": "Single"
+        },
+        {
+          "id": 53,
+          "source": 43,
+          "target": 45,
+          "bond_type": "Single"
+        },
+        {
+          "id": 54,
+          "source": 45,
+          "target": 47,
+          "bond_type": "Single"
+        },
+        {
+          "id": 55,
+          "source": 41,
+          "target": 47,
+          "bond_type": "Single"
+        },
+        {
+          "id": 56,
+          "source": 45,
+          "target": 49,
+          "bond_type": "Single"
+        },
+        {
+          "id": 57,
+          "source": 47,
+          "target": 49,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #4",
+    "category": "Bicyclics",
+    "atomCount": 6,
+    "bondCount": 7,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-3.4 -3.4 74.7 68.6\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"25.30\" y1=\"49.55\" x2=\"-0.00\" y2=\"61.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"61.80\" x2=\"14.10\" y2=\"37.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"14.10\" y1=\"37.50\" x2=\"39.15\" y2=\"24.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"25.30\" y1=\"49.55\" x2=\"25.30\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.15\" y1=\"24.80\" x2=\"25.30\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.15\" y1=\"24.80\" x2=\"67.90\" y2=\"53.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"25.30\" y1=\"49.55\" x2=\"67.90\" y2=\"53.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 58,
+          "element": "C",
+          "pos": [
+            -8.65,
+            18.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 60,
+          "element": "C",
+          "pos": [
+            -33.95,
+            30.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 62,
+          "element": "C",
+          "pos": [
+            -19.85,
+            6.6
+          ],
+          "charge": 0
+        },
+        {
+          "id": 64,
+          "element": "C",
+          "pos": [
+            5.2,
+            -6.1
+          ],
+          "charge": 0
+        },
+        {
+          "id": 66,
+          "element": "C",
+          "pos": [
+            -8.65,
+            -30.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 68,
+          "element": "C",
+          "pos": [
+            33.95,
+            22.65
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 71,
+          "source": 58,
+          "target": 60,
+          "bond_type": "Single"
+        },
+        {
+          "id": 72,
+          "source": 60,
+          "target": 62,
+          "bond_type": "Single"
+        },
+        {
+          "id": 73,
+          "source": 62,
+          "target": 64,
+          "bond_type": "Single"
+        },
+        {
+          "id": 74,
+          "source": 58,
+          "target": 66,
+          "bond_type": "Single"
+        },
+        {
+          "id": 75,
+          "source": 64,
+          "target": 66,
+          "bond_type": "Single"
+        },
+        {
+          "id": 76,
+          "source": 64,
+          "target": 68,
+          "bond_type": "Single"
+        },
+        {
+          "id": 77,
+          "source": 58,
+          "target": 68,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #5",
+    "category": "Bicyclics",
+    "atomCount": 7,
+    "bondCount": 8,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-3.4 -3.4 75.8 63.2\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"56.35\" x2=\"27.35\" y2=\"49.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"27.35\" y1=\"49.00\" x2=\"54.70\" y2=\"56.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"54.70\" y1=\"56.35\" x2=\"68.90\" y2=\"31.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"56.35\" x2=\"14.20\" y2=\"31.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"14.20\" y1=\"31.85\" x2=\"41.55\" y2=\"24.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"68.90\" y1=\"31.85\" x2=\"41.55\" y2=\"24.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.55\" y1=\"24.50\" x2=\"27.40\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"27.35\" y1=\"49.00\" x2=\"27.40\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 78,
+          "element": "C",
+          "pos": [
+            -34.45,
+            28.18
+          ],
+          "charge": 0
+        },
+        {
+          "id": 80,
+          "element": "C",
+          "pos": [
+            -7.1,
+            20.83
+          ],
+          "charge": 0
+        },
+        {
+          "id": 82,
+          "element": "C",
+          "pos": [
+            20.25,
+            28.18
+          ],
+          "charge": 0
+        },
+        {
+          "id": 84,
+          "element": "C",
+          "pos": [
+            34.45,
+            3.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 86,
+          "element": "C",
+          "pos": [
+            -20.25,
+            3.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 88,
+          "element": "C",
+          "pos": [
+            7.1,
+            -3.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 90,
+          "element": "C",
+          "pos": [
+            -7.05,
+            -28.17
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 93,
+          "source": 78,
+          "target": 80,
+          "bond_type": "Single"
+        },
+        {
+          "id": 94,
+          "source": 80,
+          "target": 82,
+          "bond_type": "Single"
+        },
+        {
+          "id": 95,
+          "source": 82,
+          "target": 84,
+          "bond_type": "Single"
+        },
+        {
+          "id": 96,
+          "source": 78,
+          "target": 86,
+          "bond_type": "Single"
+        },
+        {
+          "id": 97,
+          "source": 86,
+          "target": 88,
+          "bond_type": "Single"
+        },
+        {
+          "id": 99,
+          "source": 84,
+          "target": 88,
+          "bond_type": "Single"
+        },
+        {
+          "id": 98,
+          "source": 88,
+          "target": 90,
+          "bond_type": "Single"
+        },
+        {
+          "id": 100,
+          "source": 80,
+          "target": 90,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #6",
+    "category": "Bicyclics",
+    "atomCount": 8,
+    "bondCount": 9,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-3.4 -3.4 75.8 67.1\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"60.24\" x2=\"27.38\" y2=\"52.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"27.38\" y1=\"52.90\" x2=\"54.77\" y2=\"60.24\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"60.24\" x2=\"14.17\" y2=\"35.69\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"54.77\" y1=\"60.24\" x2=\"68.94\" y2=\"35.69\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"14.17\" y1=\"35.69\" x2=\"41.56\" y2=\"28.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.56\" y1=\"28.35\" x2=\"68.94\" y2=\"35.69\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"27.38\" y1=\"52.90\" x2=\"27.38\" y2=\"24.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.56\" y1=\"28.35\" x2=\"41.56\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.56\" y1=\"-0.00\" x2=\"27.38\" y2=\"24.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 804,
+          "element": "C",
+          "pos": [
+            -34.47,
+            30.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 806,
+          "element": "C",
+          "pos": [
+            -7.09,
+            22.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 808,
+          "element": "C",
+          "pos": [
+            20.3,
+            30.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 810,
+          "element": "C",
+          "pos": [
+            -20.3,
+            5.57
+          ],
+          "charge": 0
+        },
+        {
+          "id": 812,
+          "element": "C",
+          "pos": [
+            34.47,
+            5.57
+          ],
+          "charge": 0
+        },
+        {
+          "id": 814,
+          "element": "C",
+          "pos": [
+            7.09,
+            -1.77
+          ],
+          "charge": 0
+        },
+        {
+          "id": 819,
+          "element": "C",
+          "pos": [
+            -7.09,
+            -5.57
+          ],
+          "charge": 0
+        },
+        {
+          "id": 821,
+          "element": "C",
+          "pos": [
+            7.09,
+            -30.12
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 807,
+          "source": 804,
+          "target": 806,
+          "bond_type": "Single"
+        },
+        {
+          "id": 809,
+          "source": 806,
+          "target": 808,
+          "bond_type": "Single"
+        },
+        {
+          "id": 811,
+          "source": 804,
+          "target": 810,
+          "bond_type": "Single"
+        },
+        {
+          "id": 813,
+          "source": 808,
+          "target": 812,
+          "bond_type": "Single"
+        },
+        {
+          "id": 815,
+          "source": 810,
+          "target": 814,
+          "bond_type": "Single"
+        },
+        {
+          "id": 818,
+          "source": 814,
+          "target": 812,
+          "bond_type": "Single"
+        },
+        {
+          "id": 820,
+          "source": 806,
+          "target": 819,
+          "bond_type": "Single"
+        },
+        {
+          "id": 822,
+          "source": 814,
+          "target": 821,
+          "bond_type": "Single"
+        },
+        {
+          "id": 825,
+          "source": 821,
+          "target": 819,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #7",
+    "category": "Bicyclics",
+    "atomCount": 6,
+    "bondCount": 7,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-3.4 -3.4 75.0 52.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"23.00\" x2=\"16.65\" y2=\"45.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"16.65\" y1=\"45.90\" x2=\"43.60\" y2=\"37.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.60\" y1=\"37.15\" x2=\"43.55\" y2=\"8.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.55\" y1=\"8.80\" x2=\"16.60\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"23.00\" x2=\"16.60\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.60\" y1=\"37.15\" x2=\"68.20\" y2=\"22.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.55\" y1=\"8.80\" x2=\"68.20\" y2=\"22.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 127,
+          "element": "C",
+          "pos": [
+            -34.1,
+            0.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 129,
+          "element": "C",
+          "pos": [
+            -17.45,
+            22.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 131,
+          "element": "C",
+          "pos": [
+            9.5,
+            14.2
+          ],
+          "charge": 0
+        },
+        {
+          "id": 133,
+          "element": "C",
+          "pos": [
+            9.45,
+            -14.15
+          ],
+          "charge": 0
+        },
+        {
+          "id": 135,
+          "element": "C",
+          "pos": [
+            -17.5,
+            -22.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 137,
+          "element": "C",
+          "pos": [
+            34.1,
+            0.0
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 140,
+          "source": 127,
+          "target": 129,
+          "bond_type": "Single"
+        },
+        {
+          "id": 141,
+          "source": 129,
+          "target": 131,
+          "bond_type": "Single"
+        },
+        {
+          "id": 142,
+          "source": 131,
+          "target": 133,
+          "bond_type": "Single"
+        },
+        {
+          "id": 143,
+          "source": 133,
+          "target": 135,
+          "bond_type": "Single"
+        },
+        {
+          "id": 144,
+          "source": 127,
+          "target": 135,
+          "bond_type": "Single"
+        },
+        {
+          "id": 145,
+          "source": 131,
+          "target": 137,
+          "bond_type": "Single"
+        },
+        {
+          "id": 146,
+          "source": 133,
+          "target": 137,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #8",
+    "category": "Bicyclics",
+    "atomCount": 7,
+    "bondCount": 8,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-3.6 -3.6 79.1 53.1\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"8.80\" x2=\"0.00\" y2=\"37.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"37.15\" x2=\"28.35\" y2=\"37.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"37.15\" x2=\"28.35\" y2=\"8.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"8.80\" x2=\"28.35\" y2=\"8.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"37.15\" x2=\"55.30\" y2=\"45.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.30\" y1=\"45.90\" x2=\"71.95\" y2=\"22.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"71.95\" y1=\"22.95\" x2=\"55.30\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.35\" y1=\"8.80\" x2=\"55.30\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 147,
+          "element": "C",
+          "pos": [
+            -35.97,
+            -14.15
+          ],
+          "charge": 0
+        },
+        {
+          "id": 149,
+          "element": "C",
+          "pos": [
+            -35.97,
+            14.2
+          ],
+          "charge": 0
+        },
+        {
+          "id": 151,
+          "element": "C",
+          "pos": [
+            -7.62,
+            14.2
+          ],
+          "charge": 0
+        },
+        {
+          "id": 153,
+          "element": "C",
+          "pos": [
+            -7.62,
+            -14.15
+          ],
+          "charge": 0
+        },
+        {
+          "id": 155,
+          "element": "C",
+          "pos": [
+            19.33,
+            22.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 157,
+          "element": "C",
+          "pos": [
+            35.98,
+            0.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 159,
+          "element": "C",
+          "pos": [
+            19.33,
+            -22.95
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 162,
+          "source": 147,
+          "target": 149,
+          "bond_type": "Single"
+        },
+        {
+          "id": 163,
+          "source": 149,
+          "target": 151,
+          "bond_type": "Single"
+        },
+        {
+          "id": 164,
+          "source": 151,
+          "target": 153,
+          "bond_type": "Single"
+        },
+        {
+          "id": 165,
+          "source": 147,
+          "target": 153,
+          "bond_type": "Single"
+        },
+        {
+          "id": 166,
+          "source": 151,
+          "target": 155,
+          "bond_type": "Single"
+        },
+        {
+          "id": 167,
+          "source": 155,
+          "target": 157,
+          "bond_type": "Single"
+        },
+        {
+          "id": 168,
+          "source": 157,
+          "target": 159,
+          "bond_type": "Single"
+        },
+        {
+          "id": 169,
+          "source": 153,
+          "target": 159,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #9",
+    "category": "Bicyclics",
+    "atomCount": 8,
+    "bondCount": 9,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.4 -4.4 95.9 54.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"43.60\" y1=\"8.80\" x2=\"43.60\" y2=\"37.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.60\" y1=\"37.15\" x2=\"70.55\" y2=\"45.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"70.55\" y1=\"45.90\" x2=\"87.20\" y2=\"22.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"87.20\" y1=\"22.95\" x2=\"70.55\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.60\" y1=\"8.80\" x2=\"70.55\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.60\" y1=\"8.80\" x2=\"16.65\" y2=\"0.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"16.65\" y1=\"0.05\" x2=\"-0.00\" y2=\"23.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"23.00\" x2=\"16.65\" y2=\"45.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.60\" y1=\"37.15\" x2=\"16.65\" y2=\"45.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 170,
+          "element": "C",
+          "pos": [
+            0.0,
+            -14.18
+          ],
+          "charge": 0
+        },
+        {
+          "id": 172,
+          "element": "C",
+          "pos": [
+            0.0,
+            14.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 174,
+          "element": "C",
+          "pos": [
+            26.95,
+            22.92
+          ],
+          "charge": 0
+        },
+        {
+          "id": 176,
+          "element": "C",
+          "pos": [
+            43.6,
+            -0.03
+          ],
+          "charge": 0
+        },
+        {
+          "id": 178,
+          "element": "C",
+          "pos": [
+            26.95,
+            -22.98
+          ],
+          "charge": 0
+        },
+        {
+          "id": 180,
+          "element": "C",
+          "pos": [
+            -26.95,
+            -22.93
+          ],
+          "charge": 0
+        },
+        {
+          "id": 182,
+          "element": "C",
+          "pos": [
+            -43.6,
+            0.02
+          ],
+          "charge": 0
+        },
+        {
+          "id": 184,
+          "element": "C",
+          "pos": [
+            -26.95,
+            22.97
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 187,
+          "source": 170,
+          "target": 172,
+          "bond_type": "Single"
+        },
+        {
+          "id": 188,
+          "source": 172,
+          "target": 174,
+          "bond_type": "Single"
+        },
+        {
+          "id": 189,
+          "source": 174,
+          "target": 176,
+          "bond_type": "Single"
+        },
+        {
+          "id": 190,
+          "source": 176,
+          "target": 178,
+          "bond_type": "Single"
+        },
+        {
+          "id": 191,
+          "source": 170,
+          "target": 178,
+          "bond_type": "Single"
+        },
+        {
+          "id": 192,
+          "source": 170,
+          "target": 180,
+          "bond_type": "Single"
+        },
+        {
+          "id": 193,
+          "source": 180,
+          "target": 182,
+          "bond_type": "Single"
+        },
+        {
+          "id": 194,
+          "source": 182,
+          "target": 184,
+          "bond_type": "Single"
+        },
+        {
+          "id": 195,
+          "source": 172,
+          "target": 184,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #10",
+    "category": "Bicyclics",
+    "atomCount": 7,
+    "bondCount": 8,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-3.8 -3.8 82.6 60.5\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"43.05\" y1=\"37.00\" x2=\"75.05\" y2=\"53.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"75.05\" y1=\"53.00\" x2=\"57.05\" y2=\"27.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"57.05\" y1=\"27.00\" x2=\"52.05\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.05\" y1=\"37.00\" x2=\"16.25\" y2=\"46.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"16.25\" y1=\"46.20\" x2=\"-0.00\" y2=\"22.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"22.95\" x2=\"27.80\" y2=\"28.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"57.05\" y1=\"27.00\" x2=\"27.80\" y2=\"28.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.05\" y1=\"37.00\" x2=\"52.05\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 212,
+          "element": "C",
+          "pos": [
+            37.52,
+            26.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 214,
+          "element": "C",
+          "pos": [
+            19.52,
+            0.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 218,
+          "element": "C",
+          "pos": [
+            -21.28,
+            19.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 220,
+          "element": "C",
+          "pos": [
+            -37.53,
+            -3.55
+          ],
+          "charge": 0
+        },
+        {
+          "id": 222,
+          "element": "C",
+          "pos": [
+            -9.73,
+            2.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 210,
+          "element": "C",
+          "pos": [
+            5.52,
+            10.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 216,
+          "element": "C",
+          "pos": [
+            14.52,
+            -26.5
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 225,
+          "source": 210,
+          "target": 212,
+          "bond_type": "Single"
+        },
+        {
+          "id": 226,
+          "source": 212,
+          "target": 214,
+          "bond_type": "Single"
+        },
+        {
+          "id": 228,
+          "source": 214,
+          "target": 216,
+          "bond_type": "Single"
+        },
+        {
+          "id": 229,
+          "source": 210,
+          "target": 218,
+          "bond_type": "Single"
+        },
+        {
+          "id": 230,
+          "source": 218,
+          "target": 220,
+          "bond_type": "Single"
+        },
+        {
+          "id": 231,
+          "source": 220,
+          "target": 222,
+          "bond_type": "Single"
+        },
+        {
+          "id": 232,
+          "source": 214,
+          "target": 222,
+          "bond_type": "Single"
+        },
+        {
+          "id": 227,
+          "source": 210,
+          "target": 216,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #11",
+    "category": "Bicyclics",
+    "atomCount": 8,
+    "bondCount": 9,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.3 -4.3 88.0 95.5\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"26.35\" y1=\"55.89\" x2=\"0.00\" y2=\"66.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"66.25\" x2=\"12.10\" y2=\"40.64\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"12.10\" y1=\"40.64\" x2=\"38.05\" y2=\"29.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"26.35\" y1=\"55.89\" x2=\"26.35\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"38.05\" y1=\"29.35\" x2=\"26.35\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"38.05\" y1=\"29.35\" x2=\"64.05\" y2=\"40.54\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"26.35\" y1=\"55.89\" x2=\"52.80\" y2=\"66.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"64.05\" y1=\"40.54\" x2=\"79.30\" y2=\"86.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"52.80\" y1=\"66.00\" x2=\"79.30\" y2=\"86.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 233,
+          "element": "C",
+          "pos": [
+            -13.3,
+            12.47
+          ],
+          "charge": 0
+        },
+        {
+          "id": 235,
+          "element": "C",
+          "pos": [
+            -39.65,
+            22.83
+          ],
+          "charge": 0
+        },
+        {
+          "id": 237,
+          "element": "C",
+          "pos": [
+            -27.55,
+            -2.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 239,
+          "element": "C",
+          "pos": [
+            -1.6,
+            -14.07
+          ],
+          "charge": 0
+        },
+        {
+          "id": 241,
+          "element": "C",
+          "pos": [
+            -13.3,
+            -43.42
+          ],
+          "charge": 0
+        },
+        {
+          "id": 243,
+          "element": "C",
+          "pos": [
+            24.4,
+            -2.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 245,
+          "element": "C",
+          "pos": [
+            13.15,
+            22.58
+          ],
+          "charge": 0
+        },
+        {
+          "id": 247,
+          "element": "C",
+          "pos": [
+            39.65,
+            43.43
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 250,
+          "source": 233,
+          "target": 235,
+          "bond_type": "Single"
+        },
+        {
+          "id": 251,
+          "source": 235,
+          "target": 237,
+          "bond_type": "Single"
+        },
+        {
+          "id": 252,
+          "source": 237,
+          "target": 239,
+          "bond_type": "Single"
+        },
+        {
+          "id": 253,
+          "source": 233,
+          "target": 241,
+          "bond_type": "Single"
+        },
+        {
+          "id": 254,
+          "source": 239,
+          "target": 241,
+          "bond_type": "Single"
+        },
+        {
+          "id": 255,
+          "source": 239,
+          "target": 243,
+          "bond_type": "Single"
+        },
+        {
+          "id": 256,
+          "source": 233,
+          "target": 245,
+          "bond_type": "Single"
+        },
+        {
+          "id": 257,
+          "source": 243,
+          "target": 247,
+          "bond_type": "Single"
+        },
+        {
+          "id": 258,
+          "source": 245,
+          "target": 247,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #12",
+    "category": "Bicyclics",
+    "atomCount": 9,
+    "bondCount": 10,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.5 -4.5 98.8 92.8\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"45.90\" y1=\"50.90\" x2=\"70.35\" y2=\"65.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"70.35\" y1=\"65.25\" x2=\"89.85\" y2=\"83.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"89.85\" y1=\"83.85\" x2=\"79.85\" y2=\"41.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"79.85\" y1=\"41.90\" x2=\"55.45\" y2=\"27.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.45\" y1=\"27.60\" x2=\"45.90\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"55.45\" y1=\"27.60\" x2=\"28.80\" y2=\"37.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.80\" y1=\"37.15\" x2=\"0.00\" y2=\"28.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.05\" y1=\"59.85\" x2=\"0.00\" y2=\"28.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.90\" y1=\"50.90\" x2=\"19.05\" y2=\"59.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.90\" y1=\"50.90\" x2=\"45.90\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 261,
+          "element": "C",
+          "pos": [
+            25.43,
+            23.33
+          ],
+          "charge": 0
+        },
+        {
+          "id": 263,
+          "element": "C",
+          "pos": [
+            44.93,
+            41.93
+          ],
+          "charge": 0
+        },
+        {
+          "id": 265,
+          "element": "C",
+          "pos": [
+            34.93,
+            -0.02
+          ],
+          "charge": 0
+        },
+        {
+          "id": 267,
+          "element": "C",
+          "pos": [
+            10.53,
+            -14.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 271,
+          "element": "C",
+          "pos": [
+            -16.12,
+            -4.77
+          ],
+          "charge": 0
+        },
+        {
+          "id": 275,
+          "element": "C",
+          "pos": [
+            -44.92,
+            -12.97
+          ],
+          "charge": 0
+        },
+        {
+          "id": 273,
+          "element": "C",
+          "pos": [
+            -25.87,
+            17.93
+          ],
+          "charge": 0
+        },
+        {
+          "id": 259,
+          "element": "C",
+          "pos": [
+            0.98,
+            8.98
+          ],
+          "charge": 0
+        },
+        {
+          "id": 269,
+          "element": "C",
+          "pos": [
+            0.98,
+            -41.92
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 278,
+          "source": 259,
+          "target": 261,
+          "bond_type": "Single"
+        },
+        {
+          "id": 279,
+          "source": 261,
+          "target": 263,
+          "bond_type": "Single"
+        },
+        {
+          "id": 280,
+          "source": 263,
+          "target": 265,
+          "bond_type": "Single"
+        },
+        {
+          "id": 281,
+          "source": 265,
+          "target": 267,
+          "bond_type": "Single"
+        },
+        {
+          "id": 283,
+          "source": 267,
+          "target": 269,
+          "bond_type": "Single"
+        },
+        {
+          "id": 284,
+          "source": 267,
+          "target": 271,
+          "bond_type": "Single"
+        },
+        {
+          "id": 286,
+          "source": 271,
+          "target": 275,
+          "bond_type": "Single"
+        },
+        {
+          "id": 287,
+          "source": 273,
+          "target": 275,
+          "bond_type": "Single"
+        },
+        {
+          "id": 285,
+          "source": 259,
+          "target": 273,
+          "bond_type": "Single"
+        },
+        {
+          "id": 282,
+          "source": 259,
+          "target": 269,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #13",
+    "category": "Bicyclics",
+    "atomCount": 10,
+    "bondCount": 11,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.4 -4.4 96.6 85.5\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"42.70\" y1=\"52.05\" x2=\"16.65\" y2=\"60.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.70\" y1=\"18.91\" x2=\"56.95\" y2=\"-0.01\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.95\" y1=\"28.30\" x2=\"56.95\" y2=\"-0.01\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"29.95\" y1=\"40.20\" x2=\"56.95\" y2=\"28.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.70\" y1=\"52.05\" x2=\"42.70\" y2=\"18.91\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.95\" y1=\"28.30\" x2=\"77.90\" y2=\"40.16\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.70\" y1=\"52.05\" x2=\"67.90\" y2=\"57.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"77.90\" y1=\"40.16\" x2=\"87.85\" y2=\"76.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"67.90\" y1=\"57.80\" x2=\"87.85\" y2=\"76.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"29.95\" y1=\"40.20\" x2=\"-0.00\" y2=\"30.84\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"16.65\" y1=\"60.30\" x2=\"-0.00\" y2=\"30.84\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 290,
+          "element": "C",
+          "pos": [
+            -27.28,
+            21.92
+          ],
+          "charge": 0
+        },
+        {
+          "id": 298,
+          "element": "C",
+          "pos": [
+            13.02,
+            -38.38
+          ],
+          "charge": 0
+        },
+        {
+          "id": 292,
+          "element": "C",
+          "pos": [
+            -13.98,
+            1.82
+          ],
+          "charge": 0
+        },
+        {
+          "id": 294,
+          "element": "C",
+          "pos": [
+            13.02,
+            -10.08
+          ],
+          "charge": 0
+        },
+        {
+          "id": 288,
+          "element": "C",
+          "pos": [
+            -1.23,
+            13.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 296,
+          "element": "C",
+          "pos": [
+            -1.23,
+            -19.47
+          ],
+          "charge": 0
+        },
+        {
+          "id": 300,
+          "element": "C",
+          "pos": [
+            33.97,
+            1.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 302,
+          "element": "C",
+          "pos": [
+            23.97,
+            19.42
+          ],
+          "charge": 0
+        },
+        {
+          "id": 304,
+          "element": "C",
+          "pos": [
+            43.92,
+            38.38
+          ],
+          "charge": 0
+        },
+        {
+          "id": 306,
+          "element": "C",
+          "pos": [
+            -43.93,
+            -7.53
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 309,
+          "source": 288,
+          "target": 290,
+          "bond_type": "Single"
+        },
+        {
+          "id": 313,
+          "source": 296,
+          "target": 298,
+          "bond_type": "Single"
+        },
+        {
+          "id": 314,
+          "source": 294,
+          "target": 298,
+          "bond_type": "Single"
+        },
+        {
+          "id": 311,
+          "source": 292,
+          "target": 294,
+          "bond_type": "Single"
+        },
+        {
+          "id": 312,
+          "source": 288,
+          "target": 296,
+          "bond_type": "Single"
+        },
+        {
+          "id": 315,
+          "source": 294,
+          "target": 300,
+          "bond_type": "Single"
+        },
+        {
+          "id": 316,
+          "source": 288,
+          "target": 302,
+          "bond_type": "Single"
+        },
+        {
+          "id": 310,
+          "source": 300,
+          "target": 304,
+          "bond_type": "Single"
+        },
+        {
+          "id": 317,
+          "source": 302,
+          "target": 304,
+          "bond_type": "Single"
+        },
+        {
+          "id": 318,
+          "source": 292,
+          "target": 306,
+          "bond_type": "Single"
+        },
+        {
+          "id": 319,
+          "source": 290,
+          "target": 306,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #14",
+    "category": "Bicyclics",
+    "atomCount": 11,
+    "bondCount": 12,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.4 -4.4 96.6 92.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"42.70\" y1=\"59.20\" x2=\"16.65\" y2=\"67.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.95\" y1=\"35.45\" x2=\"56.95\" y2=\"7.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"29.95\" y1=\"47.35\" x2=\"56.95\" y2=\"35.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.70\" y1=\"59.20\" x2=\"42.70\" y2=\"26.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.95\" y1=\"35.45\" x2=\"77.90\" y2=\"47.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.70\" y1=\"59.20\" x2=\"67.90\" y2=\"64.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"77.90\" y1=\"47.30\" x2=\"87.85\" y2=\"83.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"67.90\" y1=\"64.95\" x2=\"87.85\" y2=\"83.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"29.95\" y1=\"47.35\" x2=\"-0.00\" y2=\"38.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"16.65\" y1=\"67.45\" x2=\"-0.00\" y2=\"38.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"42.70\" y1=\"26.05\" x2=\"21.95\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"56.95\" y1=\"7.15\" x2=\"21.95\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 322,
+          "element": "C",
+          "pos": [
+            -27.28,
+            25.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 330,
+          "element": "C",
+          "pos": [
+            13.02,
+            -34.8
+          ],
+          "charge": 0
+        },
+        {
+          "id": 324,
+          "element": "C",
+          "pos": [
+            -13.98,
+            5.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 326,
+          "element": "C",
+          "pos": [
+            13.02,
+            -6.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 320,
+          "element": "C",
+          "pos": [
+            -1.23,
+            17.25
+          ],
+          "charge": 0
+        },
+        {
+          "id": 328,
+          "element": "C",
+          "pos": [
+            -1.23,
+            -15.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 332,
+          "element": "C",
+          "pos": [
+            33.97,
+            5.35
+          ],
+          "charge": 0
+        },
+        {
+          "id": 334,
+          "element": "C",
+          "pos": [
+            23.97,
+            23.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 336,
+          "element": "C",
+          "pos": [
+            43.92,
+            41.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 338,
+          "element": "C",
+          "pos": [
+            -43.93,
+            -3.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 340,
+          "element": "C",
+          "pos": [
+            -21.98,
+            -41.95
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 343,
+          "source": 320,
+          "target": 322,
+          "bond_type": "Single"
+        },
+        {
+          "id": 348,
+          "source": 326,
+          "target": 330,
+          "bond_type": "Single"
+        },
+        {
+          "id": 345,
+          "source": 324,
+          "target": 326,
+          "bond_type": "Single"
+        },
+        {
+          "id": 346,
+          "source": 320,
+          "target": 328,
+          "bond_type": "Single"
+        },
+        {
+          "id": 349,
+          "source": 326,
+          "target": 332,
+          "bond_type": "Single"
+        },
+        {
+          "id": 350,
+          "source": 320,
+          "target": 334,
+          "bond_type": "Single"
+        },
+        {
+          "id": 344,
+          "source": 332,
+          "target": 336,
+          "bond_type": "Single"
+        },
+        {
+          "id": 351,
+          "source": 334,
+          "target": 336,
+          "bond_type": "Single"
+        },
+        {
+          "id": 352,
+          "source": 324,
+          "target": 338,
+          "bond_type": "Single"
+        },
+        {
+          "id": 353,
+          "source": 322,
+          "target": 338,
+          "bond_type": "Single"
+        },
+        {
+          "id": 347,
+          "source": 328,
+          "target": 340,
+          "bond_type": "Single"
+        },
+        {
+          "id": 354,
+          "source": 330,
+          "target": 340,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #15",
+    "category": "Bicyclics",
+    "atomCount": 10,
+    "bondCount": 11,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.5 -4.5 98.5 82.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"48.00\" y1=\"61.35\" x2=\"22.00\" y2=\"68.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.00\" y1=\"22.30\" x2=\"64.85\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"64.85\" y1=\"33.35\" x2=\"64.85\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.00\" y1=\"47.40\" x2=\"64.85\" y2=\"33.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.00\" y1=\"61.35\" x2=\"48.00\" y2=\"22.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"64.85\" y1=\"33.35\" x2=\"89.55\" y2=\"47.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.00\" y1=\"61.35\" x2=\"73.89\" y2=\"73.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"89.55\" y1=\"47.35\" x2=\"73.89\" y2=\"73.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.00\" y1=\"68.35\" x2=\"0.00\" y2=\"51.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.00\" y1=\"47.40\" x2=\"16.00\" y2=\"35.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"51.90\" x2=\"16.00\" y2=\"35.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 357,
+          "element": "C",
+          "pos": [
+            -22.77,
+            31.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 365,
+          "element": "C",
+          "pos": [
+            20.08,
+            -36.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 359,
+          "element": "C",
+          "pos": [
+            -11.77,
+            10.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 361,
+          "element": "C",
+          "pos": [
+            20.08,
+            -3.15
+          ],
+          "charge": 0
+        },
+        {
+          "id": 355,
+          "element": "C",
+          "pos": [
+            3.23,
+            24.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 363,
+          "element": "C",
+          "pos": [
+            3.23,
+            -14.2
+          ],
+          "charge": 0
+        },
+        {
+          "id": 367,
+          "element": "C",
+          "pos": [
+            44.78,
+            10.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 369,
+          "element": "C",
+          "pos": [
+            29.12,
+            36.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 371,
+          "element": "C",
+          "pos": [
+            -44.77,
+            15.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 373,
+          "element": "C",
+          "pos": [
+            -28.77,
+            -1.15
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 376,
+          "source": 355,
+          "target": 357,
+          "bond_type": "Single"
+        },
+        {
+          "id": 380,
+          "source": 363,
+          "target": 365,
+          "bond_type": "Single"
+        },
+        {
+          "id": 381,
+          "source": 361,
+          "target": 365,
+          "bond_type": "Single"
+        },
+        {
+          "id": 378,
+          "source": 359,
+          "target": 361,
+          "bond_type": "Single"
+        },
+        {
+          "id": 379,
+          "source": 355,
+          "target": 363,
+          "bond_type": "Single"
+        },
+        {
+          "id": 382,
+          "source": 361,
+          "target": 367,
+          "bond_type": "Single"
+        },
+        {
+          "id": 383,
+          "source": 355,
+          "target": 369,
+          "bond_type": "Single"
+        },
+        {
+          "id": 384,
+          "source": 367,
+          "target": 369,
+          "bond_type": "Single"
+        },
+        {
+          "id": 377,
+          "source": 357,
+          "target": 371,
+          "bond_type": "Single"
+        },
+        {
+          "id": 385,
+          "source": 359,
+          "target": 373,
+          "bond_type": "Single"
+        },
+        {
+          "id": 386,
+          "source": 371,
+          "target": 373,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #16",
+    "category": "Bicyclics",
+    "atomCount": 11,
+    "bondCount": 12,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.0 -5.0 110.0 93.3\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"48.00\" y1=\"61.35\" x2=\"22.00\" y2=\"68.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.00\" y1=\"22.29\" x2=\"64.85\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"64.85\" y1=\"33.35\" x2=\"64.85\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.00\" y1=\"47.40\" x2=\"64.85\" y2=\"33.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.00\" y1=\"61.35\" x2=\"48.00\" y2=\"22.29\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"64.85\" y1=\"33.35\" x2=\"89.55\" y2=\"47.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.00\" y1=\"61.35\" x2=\"76.00\" y2=\"68.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.00\" y1=\"68.35\" x2=\"0.00\" y2=\"51.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.00\" y1=\"47.40\" x2=\"16.00\" y2=\"35.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"51.90\" x2=\"16.00\" y2=\"35.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"76.00\" y1=\"68.35\" x2=\"100.00\" y2=\"83.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"89.55\" y1=\"47.35\" x2=\"100.00\" y2=\"83.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 389,
+          "element": "C",
+          "pos": [
+            -28.0,
+            26.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 397,
+          "element": "C",
+          "pos": [
+            14.85,
+            -41.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 391,
+          "element": "C",
+          "pos": [
+            -17.0,
+            5.73
+          ],
+          "charge": 0
+        },
+        {
+          "id": 393,
+          "element": "C",
+          "pos": [
+            14.85,
+            -8.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 387,
+          "element": "C",
+          "pos": [
+            -2.0,
+            19.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 395,
+          "element": "C",
+          "pos": [
+            -2.0,
+            -19.38
+          ],
+          "charge": 0
+        },
+        {
+          "id": 399,
+          "element": "C",
+          "pos": [
+            39.55,
+            5.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 401,
+          "element": "C",
+          "pos": [
+            26.0,
+            26.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 403,
+          "element": "C",
+          "pos": [
+            -50.0,
+            10.23
+          ],
+          "charge": 0
+        },
+        {
+          "id": 405,
+          "element": "C",
+          "pos": [
+            -34.0,
+            -6.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 407,
+          "element": "C",
+          "pos": [
+            50.0,
+            41.68
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 410,
+          "source": 387,
+          "target": 389,
+          "bond_type": "Single"
+        },
+        {
+          "id": 414,
+          "source": 395,
+          "target": 397,
+          "bond_type": "Single"
+        },
+        {
+          "id": 415,
+          "source": 393,
+          "target": 397,
+          "bond_type": "Single"
+        },
+        {
+          "id": 412,
+          "source": 391,
+          "target": 393,
+          "bond_type": "Single"
+        },
+        {
+          "id": 413,
+          "source": 387,
+          "target": 395,
+          "bond_type": "Single"
+        },
+        {
+          "id": 416,
+          "source": 393,
+          "target": 399,
+          "bond_type": "Single"
+        },
+        {
+          "id": 417,
+          "source": 387,
+          "target": 401,
+          "bond_type": "Single"
+        },
+        {
+          "id": 411,
+          "source": 389,
+          "target": 403,
+          "bond_type": "Single"
+        },
+        {
+          "id": 419,
+          "source": 391,
+          "target": 405,
+          "bond_type": "Single"
+        },
+        {
+          "id": 420,
+          "source": 403,
+          "target": 405,
+          "bond_type": "Single"
+        },
+        {
+          "id": 418,
+          "source": 401,
+          "target": 407,
+          "bond_type": "Single"
+        },
+        {
+          "id": 421,
+          "source": 399,
+          "target": 407,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #17",
+    "category": "Bicyclics",
+    "atomCount": 12,
+    "bondCount": 13,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.0 -5.0 110.0 97.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"48.00\" y1=\"65.00\" x2=\"22.00\" y2=\"72.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"64.85\" y1=\"37.00\" x2=\"64.85\" y2=\"3.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.00\" y1=\"51.05\" x2=\"64.85\" y2=\"37.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.00\" y1=\"65.00\" x2=\"48.00\" y2=\"25.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"64.85\" y1=\"37.00\" x2=\"89.55\" y2=\"51.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.00\" y1=\"65.00\" x2=\"76.00\" y2=\"72.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"22.00\" y1=\"72.00\" x2=\"0.00\" y2=\"55.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.00\" y1=\"51.05\" x2=\"16.00\" y2=\"39.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"55.55\" x2=\"16.00\" y2=\"39.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"76.00\" y1=\"72.00\" x2=\"100.00\" y2=\"87.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"89.55\" y1=\"51.00\" x2=\"100.00\" y2=\"87.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"64.85\" y1=\"3.65\" x2=\"31.00\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.00\" y1=\"25.95\" x2=\"31.00\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 424,
+          "element": "C",
+          "pos": [
+            -28.0,
+            28.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 432,
+          "element": "C",
+          "pos": [
+            14.85,
+            -39.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 426,
+          "element": "C",
+          "pos": [
+            -17.0,
+            7.55
+          ],
+          "charge": 0
+        },
+        {
+          "id": 428,
+          "element": "C",
+          "pos": [
+            14.85,
+            -6.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 422,
+          "element": "C",
+          "pos": [
+            -2.0,
+            21.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 430,
+          "element": "C",
+          "pos": [
+            -2.0,
+            -17.55
+          ],
+          "charge": 0
+        },
+        {
+          "id": 434,
+          "element": "C",
+          "pos": [
+            39.55,
+            7.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 436,
+          "element": "C",
+          "pos": [
+            26.0,
+            28.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 438,
+          "element": "C",
+          "pos": [
+            -50.0,
+            12.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 440,
+          "element": "C",
+          "pos": [
+            -34.0,
+            -4.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 442,
+          "element": "C",
+          "pos": [
+            50.0,
+            43.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 444,
+          "element": "C",
+          "pos": [
+            -19.0,
+            -43.5
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 447,
+          "source": 422,
+          "target": 424,
+          "bond_type": "Single"
+        },
+        {
+          "id": 452,
+          "source": 428,
+          "target": 432,
+          "bond_type": "Single"
+        },
+        {
+          "id": 449,
+          "source": 426,
+          "target": 428,
+          "bond_type": "Single"
+        },
+        {
+          "id": 450,
+          "source": 422,
+          "target": 430,
+          "bond_type": "Single"
+        },
+        {
+          "id": 453,
+          "source": 428,
+          "target": 434,
+          "bond_type": "Single"
+        },
+        {
+          "id": 454,
+          "source": 422,
+          "target": 436,
+          "bond_type": "Single"
+        },
+        {
+          "id": 448,
+          "source": 424,
+          "target": 438,
+          "bond_type": "Single"
+        },
+        {
+          "id": 456,
+          "source": 426,
+          "target": 440,
+          "bond_type": "Single"
+        },
+        {
+          "id": 457,
+          "source": 438,
+          "target": 440,
+          "bond_type": "Single"
+        },
+        {
+          "id": 455,
+          "source": 436,
+          "target": 442,
+          "bond_type": "Single"
+        },
+        {
+          "id": 458,
+          "source": 434,
+          "target": 442,
+          "bond_type": "Single"
+        },
+        {
+          "id": 451,
+          "source": 432,
+          "target": 444,
+          "bond_type": "Single"
+        },
+        {
+          "id": 459,
+          "source": 430,
+          "target": 444,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #18",
+    "category": "Bicyclics",
+    "atomCount": 7,
+    "bondCount": 8,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-3.7 -3.7 80.9 64.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"14.21\" x2=\"0.00\" y2=\"42.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"42.50\" x2=\"24.50\" y2=\"56.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.50\" y1=\"56.65\" x2=\"49.05\" y2=\"42.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"42.50\" x2=\"49.05\" y2=\"14.21\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"14.21\" x2=\"24.50\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"14.21\" x2=\"24.50\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"42.50\" x2=\"73.55\" y2=\"28.36\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"14.21\" x2=\"73.55\" y2=\"28.36\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 460,
+          "element": "C",
+          "pos": [
+            -36.77,
+            -14.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 462,
+          "element": "C",
+          "pos": [
+            -36.77,
+            14.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 464,
+          "element": "C",
+          "pos": [
+            -12.27,
+            28.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 466,
+          "element": "C",
+          "pos": [
+            12.28,
+            14.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 468,
+          "element": "C",
+          "pos": [
+            12.28,
+            -14.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 470,
+          "element": "C",
+          "pos": [
+            -12.27,
+            -28.33
+          ],
+          "charge": 0
+        },
+        {
+          "id": 472,
+          "element": "C",
+          "pos": [
+            36.78,
+            0.03
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 475,
+          "source": 460,
+          "target": 462,
+          "bond_type": "Single"
+        },
+        {
+          "id": 476,
+          "source": 462,
+          "target": 464,
+          "bond_type": "Single"
+        },
+        {
+          "id": 477,
+          "source": 464,
+          "target": 466,
+          "bond_type": "Single"
+        },
+        {
+          "id": 478,
+          "source": 466,
+          "target": 468,
+          "bond_type": "Single"
+        },
+        {
+          "id": 479,
+          "source": 468,
+          "target": 470,
+          "bond_type": "Single"
+        },
+        {
+          "id": 480,
+          "source": 460,
+          "target": 470,
+          "bond_type": "Single"
+        },
+        {
+          "id": 481,
+          "source": 466,
+          "target": 472,
+          "bond_type": "Single"
+        },
+        {
+          "id": 482,
+          "source": 468,
+          "target": 472,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #19",
+    "category": "Bicyclics",
+    "atomCount": 8,
+    "bondCount": 9,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.6 -4.6 100.2 66.5\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"48.50\" y1=\"45.45\" x2=\"23.80\" y2=\"57.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.80\" y1=\"57.35\" x2=\"-0.00\" y2=\"43.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"43.70\" x2=\"21.45\" y2=\"26.64\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.45\" y1=\"26.64\" x2=\"39.80\" y2=\"38.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"69.75\" y1=\"26.89\" x2=\"61.10\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.50\" y1=\"45.45\" x2=\"91.10\" y2=\"57.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"69.75\" y1=\"26.89\" x2=\"91.10\" y2=\"57.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.80\" y1=\"38.70\" x2=\"69.75\" y2=\"26.89\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.50\" y1=\"45.45\" x2=\"61.10\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 485,
+          "element": "C",
+          "pos": [
+            -21.75,
+            28.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 487,
+          "element": "C",
+          "pos": [
+            -45.55,
+            15.03
+          ],
+          "charge": 0
+        },
+        {
+          "id": 489,
+          "element": "C",
+          "pos": [
+            -24.1,
+            -2.03
+          ],
+          "charge": 0
+        },
+        {
+          "id": 497,
+          "element": "C",
+          "pos": [
+            45.55,
+            28.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 491,
+          "element": "C",
+          "pos": [
+            -5.75,
+            10.03
+          ],
+          "charge": 0
+        },
+        {
+          "id": 493,
+          "element": "C",
+          "pos": [
+            24.2,
+            -1.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 483,
+          "element": "C",
+          "pos": [
+            2.95,
+            16.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 495,
+          "element": "C",
+          "pos": [
+            15.55,
+            -28.67
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 500,
+          "source": 483,
+          "target": 485,
+          "bond_type": "Single"
+        },
+        {
+          "id": 501,
+          "source": 485,
+          "target": 487,
+          "bond_type": "Single"
+        },
+        {
+          "id": 502,
+          "source": 487,
+          "target": 489,
+          "bond_type": "Single"
+        },
+        {
+          "id": 503,
+          "source": 489,
+          "target": 491,
+          "bond_type": "Single"
+        },
+        {
+          "id": 506,
+          "source": 493,
+          "target": 495,
+          "bond_type": "Single"
+        },
+        {
+          "id": 507,
+          "source": 483,
+          "target": 497,
+          "bond_type": "Single"
+        },
+        {
+          "id": 508,
+          "source": 493,
+          "target": 497,
+          "bond_type": "Single"
+        },
+        {
+          "id": 504,
+          "source": 491,
+          "target": 493,
+          "bond_type": "Single"
+        },
+        {
+          "id": 505,
+          "source": 483,
+          "target": 495,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #20",
+    "category": "Bicyclics",
+    "atomCount": 9,
+    "bondCount": 10,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.5 -4.5 98.2 64.2\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"48.80\" y1=\"42.95\" x2=\"23.35\" y2=\"55.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.35\" y1=\"55.30\" x2=\"0.00\" y2=\"39.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"39.35\" x2=\"23.35\" y2=\"25.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"23.35\" y1=\"25.00\" x2=\"38.80\" y2=\"35.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"38.80\" y1=\"35.95\" x2=\"64.15\" y2=\"23.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.80\" y1=\"42.95\" x2=\"55.80\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"64.15\" y1=\"23.30\" x2=\"55.80\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"64.15\" y1=\"23.30\" x2=\"89.30\" y2=\"36.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"89.30\" y1=\"36.25\" x2=\"76.75\" y2=\"55.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"48.80\" y1=\"42.95\" x2=\"76.75\" y2=\"55.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 509,
+          "element": "C",
+          "pos": [
+            4.15,
+            15.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 511,
+          "element": "C",
+          "pos": [
+            -21.3,
+            27.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 513,
+          "element": "C",
+          "pos": [
+            -44.65,
+            11.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 515,
+          "element": "C",
+          "pos": [
+            -21.3,
+            -2.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 517,
+          "element": "C",
+          "pos": [
+            -5.85,
+            8.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 519,
+          "element": "C",
+          "pos": [
+            19.5,
+            -4.35
+          ],
+          "charge": 0
+        },
+        {
+          "id": 521,
+          "element": "C",
+          "pos": [
+            11.15,
+            -27.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 523,
+          "element": "C",
+          "pos": [
+            44.65,
+            8.6
+          ],
+          "charge": 0
+        },
+        {
+          "id": 525,
+          "element": "C",
+          "pos": [
+            32.1,
+            27.65
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 528,
+          "source": 509,
+          "target": 511,
+          "bond_type": "Single"
+        },
+        {
+          "id": 529,
+          "source": 511,
+          "target": 513,
+          "bond_type": "Single"
+        },
+        {
+          "id": 530,
+          "source": 513,
+          "target": 515,
+          "bond_type": "Single"
+        },
+        {
+          "id": 531,
+          "source": 515,
+          "target": 517,
+          "bond_type": "Single"
+        },
+        {
+          "id": 532,
+          "source": 517,
+          "target": 519,
+          "bond_type": "Single"
+        },
+        {
+          "id": 533,
+          "source": 509,
+          "target": 521,
+          "bond_type": "Single"
+        },
+        {
+          "id": 534,
+          "source": 519,
+          "target": 521,
+          "bond_type": "Single"
+        },
+        {
+          "id": 535,
+          "source": 519,
+          "target": 523,
+          "bond_type": "Single"
+        },
+        {
+          "id": 536,
+          "source": 523,
+          "target": 525,
+          "bond_type": "Single"
+        },
+        {
+          "id": 537,
+          "source": 509,
+          "target": 525,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #21",
+    "category": "Bicyclics",
+    "atomCount": 8,
+    "bondCount": 9,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-3.9 -3.9 85.1 64.4\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"14.21\" x2=\"-0.00\" y2=\"42.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"42.50\" x2=\"24.50\" y2=\"56.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.50\" y1=\"56.65\" x2=\"49.10\" y2=\"42.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.10\" y1=\"42.50\" x2=\"49.10\" y2=\"14.21\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.10\" y1=\"14.21\" x2=\"24.50\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"14.21\" x2=\"24.50\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.10\" y1=\"42.50\" x2=\"77.40\" y2=\"42.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"77.40\" y1=\"42.50\" x2=\"77.40\" y2=\"14.21\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.10\" y1=\"14.21\" x2=\"77.40\" y2=\"14.21\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 538,
+          "element": "C",
+          "pos": [
+            -38.7,
+            -14.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 540,
+          "element": "C",
+          "pos": [
+            -38.7,
+            14.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 542,
+          "element": "C",
+          "pos": [
+            -14.2,
+            28.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 544,
+          "element": "C",
+          "pos": [
+            10.4,
+            14.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 546,
+          "element": "C",
+          "pos": [
+            10.4,
+            -14.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 548,
+          "element": "C",
+          "pos": [
+            -14.2,
+            -28.33
+          ],
+          "charge": 0
+        },
+        {
+          "id": 550,
+          "element": "C",
+          "pos": [
+            38.7,
+            14.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 552,
+          "element": "C",
+          "pos": [
+            38.7,
+            -14.12
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 555,
+          "source": 538,
+          "target": 540,
+          "bond_type": "Single"
+        },
+        {
+          "id": 556,
+          "source": 540,
+          "target": 542,
+          "bond_type": "Single"
+        },
+        {
+          "id": 557,
+          "source": 542,
+          "target": 544,
+          "bond_type": "Single"
+        },
+        {
+          "id": 558,
+          "source": 544,
+          "target": 546,
+          "bond_type": "Single"
+        },
+        {
+          "id": 559,
+          "source": 546,
+          "target": 548,
+          "bond_type": "Single"
+        },
+        {
+          "id": 560,
+          "source": 538,
+          "target": 548,
+          "bond_type": "Single"
+        },
+        {
+          "id": 561,
+          "source": 544,
+          "target": 550,
+          "bond_type": "Single"
+        },
+        {
+          "id": 562,
+          "source": 550,
+          "target": 552,
+          "bond_type": "Single"
+        },
+        {
+          "id": 563,
+          "source": 546,
+          "target": 552,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #22",
+    "category": "Bicyclics",
+    "atomCount": 9,
+    "bondCount": 10,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.6 -4.6 101.9 65.9\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"14.21\" x2=\"0.00\" y2=\"42.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"42.50\" x2=\"24.50\" y2=\"56.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.50\" y1=\"56.65\" x2=\"49.05\" y2=\"42.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"42.50\" x2=\"49.05\" y2=\"14.21\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"14.21\" x2=\"24.50\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"14.21\" x2=\"24.50\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"42.50\" x2=\"75.95\" y2=\"51.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"75.95\" y1=\"51.20\" x2=\"92.60\" y2=\"28.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"92.60\" y1=\"28.30\" x2=\"75.95\" y2=\"5.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"14.21\" x2=\"75.95\" y2=\"5.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 564,
+          "element": "C",
+          "pos": [
+            -46.3,
+            -14.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 566,
+          "element": "C",
+          "pos": [
+            -46.3,
+            14.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 568,
+          "element": "C",
+          "pos": [
+            -21.8,
+            28.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 570,
+          "element": "C",
+          "pos": [
+            2.75,
+            14.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 572,
+          "element": "C",
+          "pos": [
+            2.75,
+            -14.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 574,
+          "element": "C",
+          "pos": [
+            -21.8,
+            -28.33
+          ],
+          "charge": 0
+        },
+        {
+          "id": 576,
+          "element": "C",
+          "pos": [
+            29.65,
+            22.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 578,
+          "element": "C",
+          "pos": [
+            46.3,
+            -0.03
+          ],
+          "charge": 0
+        },
+        {
+          "id": 580,
+          "element": "C",
+          "pos": [
+            29.65,
+            -22.93
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 583,
+          "source": 564,
+          "target": 566,
+          "bond_type": "Single"
+        },
+        {
+          "id": 584,
+          "source": 566,
+          "target": 568,
+          "bond_type": "Single"
+        },
+        {
+          "id": 585,
+          "source": 568,
+          "target": 570,
+          "bond_type": "Single"
+        },
+        {
+          "id": 586,
+          "source": 570,
+          "target": 572,
+          "bond_type": "Single"
+        },
+        {
+          "id": 587,
+          "source": 572,
+          "target": 574,
+          "bond_type": "Single"
+        },
+        {
+          "id": 588,
+          "source": 564,
+          "target": 574,
+          "bond_type": "Single"
+        },
+        {
+          "id": 589,
+          "source": 570,
+          "target": 576,
+          "bond_type": "Single"
+        },
+        {
+          "id": 590,
+          "source": 576,
+          "target": 578,
+          "bond_type": "Single"
+        },
+        {
+          "id": 591,
+          "source": 578,
+          "target": 580,
+          "bond_type": "Single"
+        },
+        {
+          "id": 592,
+          "source": 572,
+          "target": 580,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #23",
+    "category": "Bicyclics",
+    "atomCount": 10,
+    "bondCount": 11,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.7 -4.7 102.9 84.2\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"52.66\" y1=\"45.89\" x2=\"26.21\" y2=\"55.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"26.21\" y1=\"55.95\" x2=\"-0.00\" y2=\"45.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"45.20\" x2=\"20.71\" y2=\"30.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"20.71\" y1=\"30.95\" x2=\"37.66\" y2=\"38.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"37.66\" y1=\"38.95\" x2=\"62.76\" y2=\"25.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"52.66\" y1=\"45.89\" x2=\"57.66\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"62.76\" y1=\"25.80\" x2=\"57.66\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"62.76\" y1=\"25.80\" x2=\"88.21\" y2=\"38.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"52.66\" y1=\"45.89\" x2=\"78.66\" y2=\"57.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"88.21\" y1=\"38.20\" x2=\"93.55\" y2=\"74.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"78.66\" y1=\"57.05\" x2=\"93.55\" y2=\"74.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 593,
+          "element": "C",
+          "pos": [
+            5.88,
+            8.47
+          ],
+          "charge": 0
+        },
+        {
+          "id": 595,
+          "element": "C",
+          "pos": [
+            -20.57,
+            18.53
+          ],
+          "charge": 0
+        },
+        {
+          "id": 597,
+          "element": "C",
+          "pos": [
+            -46.78,
+            7.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 599,
+          "element": "C",
+          "pos": [
+            -26.07,
+            -6.47
+          ],
+          "charge": 0
+        },
+        {
+          "id": 601,
+          "element": "C",
+          "pos": [
+            -9.12,
+            1.53
+          ],
+          "charge": 0
+        },
+        {
+          "id": 603,
+          "element": "C",
+          "pos": [
+            15.98,
+            -11.62
+          ],
+          "charge": 0
+        },
+        {
+          "id": 605,
+          "element": "C",
+          "pos": [
+            10.88,
+            -37.42
+          ],
+          "charge": 0
+        },
+        {
+          "id": 607,
+          "element": "C",
+          "pos": [
+            41.43,
+            0.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 609,
+          "element": "C",
+          "pos": [
+            31.88,
+            19.62
+          ],
+          "charge": 0
+        },
+        {
+          "id": 611,
+          "element": "C",
+          "pos": [
+            46.77,
+            37.43
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 614,
+          "source": 593,
+          "target": 595,
+          "bond_type": "Single"
+        },
+        {
+          "id": 615,
+          "source": 595,
+          "target": 597,
+          "bond_type": "Single"
+        },
+        {
+          "id": 616,
+          "source": 597,
+          "target": 599,
+          "bond_type": "Single"
+        },
+        {
+          "id": 617,
+          "source": 599,
+          "target": 601,
+          "bond_type": "Single"
+        },
+        {
+          "id": 618,
+          "source": 601,
+          "target": 603,
+          "bond_type": "Single"
+        },
+        {
+          "id": 619,
+          "source": 593,
+          "target": 605,
+          "bond_type": "Single"
+        },
+        {
+          "id": 620,
+          "source": 603,
+          "target": 605,
+          "bond_type": "Single"
+        },
+        {
+          "id": 621,
+          "source": 603,
+          "target": 607,
+          "bond_type": "Single"
+        },
+        {
+          "id": 622,
+          "source": 593,
+          "target": 609,
+          "bond_type": "Single"
+        },
+        {
+          "id": 623,
+          "source": 607,
+          "target": 611,
+          "bond_type": "Single"
+        },
+        {
+          "id": 624,
+          "source": 609,
+          "target": 611,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #24",
+    "category": "Bicyclics",
+    "atomCount": 10,
+    "bondCount": 11,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.9 -4.9 108.0 66.5\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"14.15\" x2=\"0.00\" y2=\"42.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"42.45\" x2=\"24.50\" y2=\"56.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.50\" y1=\"56.65\" x2=\"49.05\" y2=\"42.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"42.45\" x2=\"49.05\" y2=\"14.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"14.15\" x2=\"24.50\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"14.15\" x2=\"24.50\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"42.45\" x2=\"73.55\" y2=\"56.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"73.55\" y1=\"56.65\" x2=\"98.14\" y2=\"42.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.14\" y1=\"42.45\" x2=\"98.14\" y2=\"14.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.14\" y1=\"14.15\" x2=\"73.55\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"14.15\" x2=\"73.55\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 625,
+          "element": "C",
+          "pos": [
+            -49.07,
+            -14.18
+          ],
+          "charge": 0
+        },
+        {
+          "id": 627,
+          "element": "C",
+          "pos": [
+            -49.07,
+            14.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 629,
+          "element": "C",
+          "pos": [
+            -24.57,
+            28.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 631,
+          "element": "C",
+          "pos": [
+            -0.02,
+            14.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 633,
+          "element": "C",
+          "pos": [
+            -0.02,
+            -14.18
+          ],
+          "charge": 0
+        },
+        {
+          "id": 635,
+          "element": "C",
+          "pos": [
+            -24.57,
+            -28.33
+          ],
+          "charge": 0
+        },
+        {
+          "id": 637,
+          "element": "C",
+          "pos": [
+            24.48,
+            28.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 639,
+          "element": "C",
+          "pos": [
+            49.07,
+            14.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 641,
+          "element": "C",
+          "pos": [
+            49.07,
+            -14.18
+          ],
+          "charge": 0
+        },
+        {
+          "id": 643,
+          "element": "C",
+          "pos": [
+            24.48,
+            -28.33
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 646,
+          "source": 625,
+          "target": 627,
+          "bond_type": "Single"
+        },
+        {
+          "id": 647,
+          "source": 627,
+          "target": 629,
+          "bond_type": "Single"
+        },
+        {
+          "id": 648,
+          "source": 629,
+          "target": 631,
+          "bond_type": "Single"
+        },
+        {
+          "id": 649,
+          "source": 631,
+          "target": 633,
+          "bond_type": "Single"
+        },
+        {
+          "id": 650,
+          "source": 633,
+          "target": 635,
+          "bond_type": "Single"
+        },
+        {
+          "id": 651,
+          "source": 625,
+          "target": 635,
+          "bond_type": "Single"
+        },
+        {
+          "id": 652,
+          "source": 631,
+          "target": 637,
+          "bond_type": "Single"
+        },
+        {
+          "id": 653,
+          "source": 637,
+          "target": 639,
+          "bond_type": "Single"
+        },
+        {
+          "id": 654,
+          "source": 639,
+          "target": 641,
+          "bond_type": "Single"
+        },
+        {
+          "id": 655,
+          "source": 641,
+          "target": 643,
+          "bond_type": "Single"
+        },
+        {
+          "id": 656,
+          "source": 633,
+          "target": 643,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Bicyclics #25",
+    "category": "Bicyclics",
+    "atomCount": 10,
+    "bondCount": 11,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.9 -4.9 107.9 66.5\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"14.21\" x2=\"0.00\" y2=\"42.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"42.50\" x2=\"24.50\" y2=\"56.64\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.50\" y1=\"56.64\" x2=\"49.05\" y2=\"42.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"42.50\" x2=\"49.05\" y2=\"14.21\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"14.21\" x2=\"24.50\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"14.21\" x2=\"24.50\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"42.50\" x2=\"73.55\" y2=\"56.64\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"73.55\" y1=\"56.64\" x2=\"98.10\" y2=\"42.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.10\" y1=\"42.50\" x2=\"98.10\" y2=\"14.21\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.10\" y1=\"14.21\" x2=\"73.55\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"49.05\" y1=\"14.21\" x2=\"73.55\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 657,
+          "element": "C",
+          "pos": [
+            -49.05,
+            -14.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 659,
+          "element": "C",
+          "pos": [
+            -49.05,
+            14.18
+          ],
+          "charge": 0
+        },
+        {
+          "id": 661,
+          "element": "C",
+          "pos": [
+            -24.55,
+            28.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 663,
+          "element": "C",
+          "pos": [
+            0.0,
+            14.18
+          ],
+          "charge": 0
+        },
+        {
+          "id": 665,
+          "element": "C",
+          "pos": [
+            0.0,
+            -14.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 667,
+          "element": "C",
+          "pos": [
+            -24.55,
+            -28.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 669,
+          "element": "C",
+          "pos": [
+            24.5,
+            28.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 671,
+          "element": "C",
+          "pos": [
+            49.05,
+            14.18
+          ],
+          "charge": 0
+        },
+        {
+          "id": 673,
+          "element": "C",
+          "pos": [
+            49.05,
+            -14.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 675,
+          "element": "C",
+          "pos": [
+            24.5,
+            -28.32
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 678,
+          "source": 657,
+          "target": 659,
+          "bond_type": "Single"
+        },
+        {
+          "id": 679,
+          "source": 659,
+          "target": 661,
+          "bond_type": "Single"
+        },
+        {
+          "id": 680,
+          "source": 661,
+          "target": 663,
+          "bond_type": "Single"
+        },
+        {
+          "id": 681,
+          "source": 663,
+          "target": 665,
+          "bond_type": "Single"
+        },
+        {
+          "id": 682,
+          "source": 665,
+          "target": 667,
+          "bond_type": "Single"
+        },
+        {
+          "id": 683,
+          "source": 657,
+          "target": 667,
+          "bond_type": "Single"
+        },
+        {
+          "id": 684,
+          "source": 663,
+          "target": 669,
+          "bond_type": "Single"
+        },
+        {
+          "id": 685,
+          "source": 669,
+          "target": 671,
+          "bond_type": "Single"
+        },
+        {
+          "id": 686,
+          "source": 671,
+          "target": 673,
+          "bond_type": "Single"
+        },
+        {
+          "id": 687,
+          "source": 673,
+          "target": 675,
+          "bond_type": "Single"
+        },
+        {
+          "id": 688,
+          "source": 665,
+          "target": 675,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  }
+]

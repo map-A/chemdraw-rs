@@ -1,0 +1,112 @@
+{
+  "native_formats": [
+    {
+      "uti": "com.revvity.chemdraw.cdx-clipboard",
+      "legacy_uti": "com.perkinelmer.chemdraw.cdx-clipboard",
+      "mime_types": [
+        "chemical/x-cdx",
+        "chemical/cdx"
+      ],
+      "description": "ChemDraw Binary Native Scrap (CDX binary stream preserving full visual styling, metadata, and 2D/3D attributes)",
+      "role": "Primary clipboard exchange for intra-ChemDraw and high-fidelity copy-paste"
+    },
+    {
+      "uti": "com.cambridgesoft.cdxml",
+      "mime_types": [
+        "chemical/x-cdxml"
+      ],
+      "description": "ChemDraw XML Format (CDXML)",
+      "role": "Text-based XML representation with DTD validation and full feature parity with CDX"
+    }
+  ],
+  "chemical_interchange_formats": [
+    {
+      "mime_types": [
+        "chemical/x-mdl-molfile",
+        "chemical/mdl-molfile"
+      ],
+      "description": "MDL Molfile V2000 Connection Table",
+      "role": "Universal 2D/3D chemical structure interchange"
+    },
+    {
+      "mime_types": [
+        "chemical/x-mdl-molfile-v3000",
+        "chemical/mdl-molfile-v3000"
+      ],
+      "description": "MDL Molfile V3000 Extended Connection Table",
+      "role": "Extended atom/bond limits, polymers, and enhanced stereochemistry"
+    },
+    {
+      "mime_types": [
+        "chemical/x-daylight-smiles",
+        "chemical/daylight-smiles",
+        "chemical/x-smiles",
+        "chemical/smiles"
+      ],
+      "description": "Simplified Molecular-Input Line-Entry System (SMILES)",
+      "role": "Compact textual representation of molecular graph"
+    },
+    {
+      "mime_types": [
+        "chemical/x-inchi",
+        "chemical/inchi"
+      ],
+      "description": "IUPAC International Chemical Identifier (InChI)",
+      "role": "Layered canonical representation for chemical uniqueness"
+    },
+    {
+      "mime_types": [
+        "chemical/x-inchikey",
+        "chemical/inchikey"
+      ],
+      "description": "InChIKey (27-character hashed InChI representation)",
+      "role": "Web search and fast database indexing key"
+    },
+    {
+      "mime_types": [
+        "chemical/x-msi-molfile",
+        "chemical/msi-molfile"
+      ],
+      "description": "MSI Molfile representation",
+      "role": "Legacy molecular modeling interchange"
+    }
+  ],
+  "presentation_and_vector_formats": [
+    {
+      "pasteboard_type": "Apple PDF pasteboard type",
+      "uti": "com.adobe.pdf",
+      "description": "High-resolution resolution-independent vector PDF representation",
+      "role": "Pasting into Microsoft Word, PowerPoint, Apple Keynote, Pages without raster distortion"
+    },
+    {
+      "pasteboard_type": "Apple PNG pasteboard type",
+      "uti": "public.png",
+      "description": "300 DPI transparent alpha-channel rasterized bitmap",
+      "role": "Pasting into web browsers, email clients, messengers, Slack, WeChat"
+    },
+    {
+      "pasteboard_type": "NeXT TIFF v4.0 pasteboard type",
+      "uti": "public.tiff",
+      "description": "Lossless Tagged Image File Format bitmap with alpha channel",
+      "role": "Legacy publishing and DTP software paste target"
+    },
+    {
+      "pasteboard_type": "Apple PICT pasteboard type",
+      "description": "Classic Macintosh QuickDraw vector/bitmap scrap format (maintained for legacy compatibility)",
+      "role": "Legacy OS 9/Carbon compatibility"
+    }
+  ],
+  "text_formats": [
+    {
+      "pasteboard_type": "public.utf8-plain-text",
+      "uti": "public.utf8-plain-text",
+      "description": "UTF-8 plain text string",
+      "role": "Fallback text representation holding SMILES, Molfile, or InChI when pasted into text editors"
+    },
+    {
+      "pasteboard_type": "public.rtf",
+      "description": "Rich Text Format with styled chemical formulas and annotations",
+      "role": "Rich text paste"
+    }
+  ]
+}

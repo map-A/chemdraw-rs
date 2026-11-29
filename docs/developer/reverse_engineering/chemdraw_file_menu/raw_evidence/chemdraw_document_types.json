@@ -1,0 +1,1384 @@
+{
+  "CFBundleName": "ChemDraw",
+  "CFBundleShortVersionString": "26.0.0.6599",
+  "CFBundleVersion": "26.0.0.6599",
+  "CFBundleDocumentTypes": [
+    {
+      "CFBundleTypeExtensions": [
+        "cdxml"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawDocument.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-cdxml"
+      ],
+      "CFBundleTypeName": "ChemDraw XML",
+      "CFBundleTypeOSTypes": [
+        "CdxM",
+        "TEXT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSHandlerRank": "Owner",
+      "LSItemContentTypes": [
+        "com.revvity.cdxml",
+        "com.perkinelmer.cdxml",
+        "com.cambridgesoft.cdxml"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "XML"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "cdx"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawDocument.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-cdx"
+      ],
+      "CFBundleTypeName": "ChemDraw",
+      "CFBundleTypeOSTypes": [
+        "CHMS"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSHandlerRank": "Owner",
+      "LSItemContentTypes": [
+        "com.revvity.cdx",
+        "com.perkinelmer.cdx",
+        "com.cambridgesoft.cdx"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "ctp"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawCTP.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-chemdraw"
+      ],
+      "CFBundleTypeName": "ChemDraw Template",
+      "CFBundleTypeOSTypes": [
+        "CHMT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.ctp",
+        "com.perkinelmer.ctp",
+        "com.cambridgesoft.ctp"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDTemplateDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "cts"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawCTS.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-chemdraw"
+      ],
+      "CFBundleTypeName": "ChemDraw Template Stationery",
+      "CFBundleTypeOSTypes": [
+        "sHMT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.cts",
+        "com.perkinelmer.cts"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDTemplateDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "cds"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawCDS.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-chemdraw"
+      ],
+      "CFBundleTypeName": "ChemDraw Stationery",
+      "CFBundleTypeOSTypes": [
+        "sHMS"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.cds",
+        "com.perkinelmer.cds"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "chm"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawDocument.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-chemdraw"
+      ],
+      "CFBundleTypeName": "ChemDraw 3.x",
+      "CFBundleTypeOSTypes": [
+        "CH35"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.chm",
+        "com.perkinelmer.chm"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "pdf"
+      ],
+      "CFBundleTypeMIMETypes": [
+        "application/pdf",
+        "application/x-pdf"
+      ],
+      "CFBundleTypeName": "PDF",
+      "CFBundleTypeOSTypes": [
+        "PDF "
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.adobe.pdf"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "gif"
+      ],
+      "CFBundleTypeMIMETypes": [
+        "image/gif"
+      ],
+      "CFBundleTypeName": "GIF",
+      "CFBundleTypeOSTypes": [
+        "GIFf"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.compuserve.gif"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "bmp"
+      ],
+      "CFBundleTypeMIMETypes": [
+        "image/bmp"
+      ],
+      "CFBundleTypeName": "BMP",
+      "CFBundleTypeOSTypes": [
+        "BMP "
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.microsoft.bmp"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "jpeg",
+        "jpg"
+      ],
+      "CFBundleTypeMIMETypes": [
+        "image/jpeg"
+      ],
+      "CFBundleTypeName": "JPEG",
+      "CFBundleTypeOSTypes": [
+        "JPEG"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "public.jpeg"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "png"
+      ],
+      "CFBundleTypeMIMETypes": [
+        "image/png",
+        "image/x-png"
+      ],
+      "CFBundleTypeName": "PNG",
+      "CFBundleTypeOSTypes": [
+        "PNGf"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "public.png"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "tiff",
+        "tif"
+      ],
+      "CFBundleTypeMIMETypes": [
+        "image/tiff"
+      ],
+      "CFBundleTypeName": "TIFF",
+      "CFBundleTypeOSTypes": [
+        "TIFF"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "public.tiff"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "eps",
+        "epsf"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawEPS.icns",
+      "CFBundleTypeMIMETypes": [
+        "application/postscript"
+      ],
+      "CFBundleTypeName": "Encapsulated PostScript",
+      "CFBundleTypeOSTypes": [
+        "EPSF",
+        "EPST",
+        "TEXT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.adobe.encapsulated-postscript"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "tgf"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawTGF.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-mdl-isis"
+      ],
+      "CFBundleTypeName": "Transportable Graphics (TGF)",
+      "CFBundleTypeOSTypes": [
+        "mTGF"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.tgf",
+        "com.perkinelmer.external.tgf"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "skc"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawSKC.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-mdl-isis"
+      ],
+      "CFBundleTypeName": "ISIS/Sketch (SKC)",
+      "CFBundleTypeOSTypes": [
+        "mSKC"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.skc",
+        "com.perkinelmer.external.skc"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "rxn"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawRXN.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-mdl-rxnfile"
+      ],
+      "CFBundleTypeName": "Reaction Molfile (RXN)",
+      "CFBundleTypeOSTypes": [
+        "r300"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.rxn3",
+        "com.perkinelmer.external.rxn3"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "rxn"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawRXN.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-mdl-rxnfile"
+      ],
+      "CFBundleTypeName": "Reaction Molfile V2000 (RXN)",
+      "CFBundleTypeOSTypes": [
+        "mRXN"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.rxn",
+        "com.perkinelmer.external.rxn"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "cml"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawText.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-cml"
+      ],
+      "CFBundleTypeName": "Chemical Markup Language (CML)",
+      "CFBundleTypeOSTypes": [
+        "CML ",
+        "TEXT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.cml",
+        "com.perkinelmer.external.cml"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "ct"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawCT.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-ct"
+      ],
+      "CFBundleTypeName": "Connection Table",
+      "CFBundleTypeOSTypes": [
+        "CdCt",
+        "TEXT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.ct",
+        "com.perkinelmer.external.ct"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "mol"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawMOL.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-mdl-molfile"
+      ],
+      "CFBundleTypeName": "MDL Molfile",
+      "CFBundleTypeOSTypes": [
+        "m300",
+        "TEXT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.mdl3000",
+        "com.perkinelmer.external.mdl3000"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "mol"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawMOL.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-mdl-molfile"
+      ],
+      "CFBundleTypeName": "MDL Molfile V2000",
+      "CFBundleTypeOSTypes": [
+        "mMOL",
+        "MDL~",
+        "TEXT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.mdli.molfile"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "sdf",
+        "sd"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawMOL.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-mdl-sdfile"
+      ],
+      "CFBundleTypeName": "MDL SDfile",
+      "CFBundleTypeOSTypes": [
+        "s300",
+        "TEXT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.sdf3",
+        "com.perkinelmer.external.sdf3"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "sdf",
+        "sd"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawMOL.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-mdl-sdfile"
+      ],
+      "CFBundleTypeName": "MDL SDfile V2000",
+      "CFBundleTypeOSTypes": [
+        "mSDF",
+        "TEXT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.mdli.sketchfile"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "rdf",
+        "rd"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawRXN.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-mdl-rdfile"
+      ],
+      "CFBundleTypeName": "MDL RDfile",
+      "CFBundleTypeOSTypes": [
+        "rd30",
+        "TEXT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.rdf3",
+        "com.perkinelmer.external.rdf3"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "rdf",
+        "rd"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawRXN.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-mdl-rdfile"
+      ],
+      "CFBundleTypeName": "MDL RDfile V2000",
+      "CFBundleTypeOSTypes": [
+        "mRDF",
+        "TEXT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.rdf",
+        "com.perkinelmer.external.rdf"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "msm"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawMSM.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-msi-molfile"
+      ],
+      "CFBundleTypeName": "MSI ChemNote",
+      "CFBundleTypeOSTypes": [
+        "msiM",
+        "TEXT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.msm",
+        "com.perkinelmer.external.msm"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "smd"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawSMD.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-smd"
+      ],
+      "CFBundleTypeName": "SMD 4.2 File",
+      "CFBundleTypeOSTypes": [
+        "cSmd",
+        "TEXT"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.smd42",
+        "com.perkinelmer.external.smd42"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "jdx",
+        "dx"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawText.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-jcamp-dx",
+        "chemical/jcamp-dx"
+      ],
+      "CFBundleTypeName": "Jcamp Spectra",
+      "CFBundleTypeOSTypes": [
+        "JDX "
+      ],
+      "CFBundleTypeRole": "Viewer",
+      "LSItemContentTypes": [
+        "com.revvity.external.jdx",
+        "com.perkinelmer.external.jdx"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "spc"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawText.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-spectra"
+      ],
+      "CFBundleTypeName": "Galactic Spectra",
+      "CFBundleTypeOSTypes": [
+        "SPC "
+      ],
+      "CFBundleTypeRole": "Viewer",
+      "LSItemContentTypes": [
+        "com.revvity.external.spc",
+        "com.perkinelmer.external.spc"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "cif"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawText.icns",
+      "CFBundleTypeMIMETypes": [
+        "chemical/x-cif"
+      ],
+      "CFBundleTypeName": "Crystallographic Information File (CIF)",
+      "CFBundleTypeOSTypes": [
+        "CIF"
+      ],
+      "CFBundleTypeRole": "Viewer",
+      "LSItemContentTypes": [
+        "com.revvity.external.cif",
+        "com.perkinelmer.external.cif"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "pct",
+        "pict"
+      ],
+      "CFBundleTypeIconFile": "ChemDrawPICT.icns",
+      "CFBundleTypeMIMETypes": [
+        "image/pict"
+      ],
+      "CFBundleTypeName": "PICT",
+      "CFBundleTypeOSTypes": [
+        "PICT"
+      ],
+      "CFBundleTypeRole": "Viewer",
+      "LSItemContentTypes": [
+        "com.apple.pict"
+      ],
+      "LSTypeIsPackage": false,
+      "NSDocumentClass": "CDDocument",
+      "NSPersistentStoreTypeKey": "Binary"
+    },
+    {
+      "CFBundleTypeName": "All Documents",
+      "CFBundleTypeRole": "Viewer",
+      "LSItemContentTypes": [
+        "public.data"
+      ],
+      "LSTypeIsPackage": 0,
+      "NSDocumentClass": "CDDocument"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "svg"
+      ],
+      "CFBundleTypeMIMETypes": [
+        "image/svg+xml"
+      ],
+      "CFBundleTypeName": "Scalable Vector Graphics (SVG)",
+      "CFBundleTypeOSTypes": [
+        "svg "
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "public.svg-image"
+      ],
+      "LSTypeIsPackage": 0,
+      "NSDocumentClass": "CDDocument"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "3mf"
+      ],
+      "CFBundleTypeMIMETypes": [
+        "application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
+      ],
+      "CFBundleTypeName": "3D Manufacturing Format for Display (3MF)",
+      "CFBundleTypeOSTypes": [
+        "3mf"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.3mf"
+      ],
+      "LSTypeIsPackage": 0,
+      "NSDocumentClass": "CDDocument"
+    },
+    {
+      "CFBundleTypeExtensions": [
+        "3mf"
+      ],
+      "CFBundleTypeMIMETypes": [
+        "application/vnd.ms-printing.printticket+xml"
+      ],
+      "CFBundleTypeName": "3D Manufacturing Format for Printing (3MF)",
+      "CFBundleTypeOSTypes": [
+        "3mfp"
+      ],
+      "CFBundleTypeRole": "Editor",
+      "LSItemContentTypes": [
+        "com.revvity.external.3mfp"
+      ],
+      "LSTypeIsPackage": 0,
+      "NSDocumentClass": "CDDocument"
+    }
+  ],
+  "UTExportedTypeDeclarations": [
+    {
+      "UTTypeConformsTo": [
+        "public.xml",
+        "com.perkinelmer.cdxml"
+      ],
+      "UTTypeDescription": "CS ChemDraw XML Drawing",
+      "UTTypeIconFile": "ChemDrawDocument.icns",
+      "UTTypeIdentifier": "com.revvity.cdxml",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "CdxM"
+        ],
+        "public.filename-extension": [
+          "cdxml"
+        ],
+        "public.mime-type": [
+          "chemical/x-cdxml"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.data",
+        "com.perkinelmer.cdx"
+      ],
+      "UTTypeDescription": "CS ChemDraw Drawing",
+      "UTTypeIconFile": "ChemDrawDocument.icns",
+      "UTTypeIdentifier": "com.revvity.cdx",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "CHMS"
+        ],
+        "public.filename-extension": [
+          "cdx"
+        ],
+        "public.mime-type": [
+          "chemical/x-cdx"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.data",
+        "com.perkinelmer.chemdraw.cdx-clipboard"
+      ],
+      "UTTypeDescription": "ChemDraw Clipboard",
+      "UTTypeIdentifier": "com.revvity.chemdraw.cdx-clipboard",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "CDIF"
+        ],
+        "public.mime-type": [
+          "chemical/x-cdx"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.data",
+        "com.perkinelmer.chemdraw.text-styles"
+      ],
+      "UTTypeDescription": "ChemDraw Text Styles",
+      "UTTypeIdentifier": "com.revvity.chemdraw.text-styles"
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.data",
+        "com.perkinelmer.chemdraw.internal-text-styles"
+      ],
+      "UTTypeDescription": "ChemDraw Internal Text Styles",
+      "UTTypeIdentifier": "com.revvity.chemdraw.internal-text-styles",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "Csty"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.data"
+      ],
+      "UTTypeDescription": "ChemDraw Structure",
+      "UTTypeIdentifier": "com.perkinelmer.chemdraw.structure",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "STRU"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.data",
+        "com.perkinelmer.cds"
+      ],
+      "UTTypeDescription": "CS ChemDraw Stationary",
+      "UTTypeIconFile": "ChemDrawCDS",
+      "UTTypeIdentifier": "com.revvity.cds",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "sHMS"
+        ],
+        "public.filename-extension": [
+          "cds"
+        ],
+        "public.mime-type": [
+          "chemical/x-chemdraw"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.data",
+        "com.perkinelmer.chm"
+      ],
+      "UTTypeDescription": "ChemDraw 3.x",
+      "UTTypeIconFile": "ChemDrawDocument",
+      "UTTypeIdentifier": "com.revvity.chm",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "CH35"
+        ],
+        "public.filename-extension": [
+          "chm"
+        ],
+        "public.mime-type": [
+          "chemical/x-chemdraw"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.data",
+        "com.perkinelmer.ctp"
+      ],
+      "UTTypeDescription": "ChemDraw Template",
+      "UTTypeIconFile": "ChemDrawCTP",
+      "UTTypeIdentifier": "com.revvity.ctp",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "CHMT"
+        ],
+        "public.filename-extension": [
+          "ctp"
+        ],
+        "public.mime-type": [
+          "chemical/x-chemdraw"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.data",
+        "com.perkinelmer.cts"
+      ],
+      "UTTypeDescription": "ChemDraw Template Stationary",
+      "UTTypeIconFile": "ChemDrawCTS",
+      "UTTypeIdentifier": "com.revvity.cts",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "sHMT"
+        ],
+        "public.filename-extension": [
+          "cts"
+        ],
+        "public.mime-type": [
+          "chemical/x-chemdraw"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.xml"
+      ],
+      "UTTypeDescription": "CS ChemDraw XML Drawing",
+      "UTTypeIconFile": "ChemDrawDocument.icns",
+      "UTTypeIdentifier": "com.cambridgesoft.cdxml",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "CdxM"
+        ],
+        "public.filename-extension": [
+          "cdxml"
+        ],
+        "public.mime-type": [
+          "chemical/x-cdxml"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.data"
+      ],
+      "UTTypeDescription": "CS ChemDraw Drawing",
+      "UTTypeIconFile": "ChemDrawDocument.icns",
+      "UTTypeIdentifier": "com.cambridgesoft.cdx",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "CHMS"
+        ],
+        "public.filename-extension": [
+          "cdx"
+        ],
+        "public.mime-type": [
+          "chemical/x-cdx"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.data"
+      ],
+      "UTTypeDescription": "ChemDraw Clipboard",
+      "UTTypeIdentifier": "com.cambridgesoft.cdx",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "CDIF"
+        ],
+        "public.mime-type": [
+          "chemical/x-cdx"
+        ]
+      }
+    }
+  ],
+  "UTImportedTypeDeclarations": [
+    {
+      "UTTypeConformsTo": [
+        "public.text"
+      ],
+      "UTTypeDescription": "SMILES",
+      "UTTypeIdentifier": "org.opensmiles.smiles",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [],
+        "public.mime-type": [
+          "chemical/smiles"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.plain-text"
+      ],
+      "UTTypeDescription": "InChI",
+      "UTTypeIdentifier": "org.iupac.inchi",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "InCh"
+        ],
+        "public.mime-type": [
+          "chemical/x-inchi"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.mdl3000"
+      ],
+      "UTTypeDescription": "MDL Molfile V3000",
+      "UTTypeIconFile": "ChemDrawMOL",
+      "UTTypeIdentifier": "com.revvity.external.mdl3000",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "m300",
+          "TEXT"
+        ],
+        "public.filename-extension": [
+          "mol"
+        ],
+        "public.mime-type": [
+          "chemical/x-mdl-molfile"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text"
+      ],
+      "UTTypeDescription": "MDL Molfile",
+      "UTTypeIconFile": "ChemDrawMOL",
+      "UTTypeIdentifier": "com.mdli.molfile",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "mMOL",
+          "MDL~",
+          "TEXT",
+          "swsC"
+        ],
+        "public.filename-extension": [
+          "mol"
+        ],
+        "public.mime-type": [
+          "chemical/x-mdl-molfile"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text"
+      ],
+      "UTTypeDescription": "MDL SDfile",
+      "UTTypeIconFile": "ChemDrawMOL",
+      "UTTypeIdentifier": "com.mdli.sketchfile",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "mSDF",
+          "TEXT",
+          "swsD"
+        ],
+        "public.filename-extension": [
+          "sdf",
+          "sd"
+        ],
+        "public.mime-type": [
+          "chemical/x-mdl-sdfile"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.cml"
+      ],
+      "UTTypeDescription": "Chemical Markup Language (CML)",
+      "UTTypeIconFile": "ChemDrawText.icns",
+      "UTTypeIdentifier": "com.revvity.external.cml",
+      "UTTypeTagSpecification": {
+        "com.apple.nspboard-type": [
+          "TEXT"
+        ],
+        "com.apple.ostype": [
+          "CML "
+        ],
+        "public.filename-extension": [
+          "cml"
+        ],
+        "public.mime-type": [
+          "chemical/x-cml"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.tgf"
+      ],
+      "UTTypeDescription": "Transportable Graphics (TGF)",
+      "UTTypeIconFile": "ChemDrawTGF",
+      "UTTypeIdentifier": "com.revvity.external.tgf",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "mTGF"
+        ],
+        "public.filename-extension": [
+          "tgf"
+        ],
+        "public.mime-type": [
+          "chemical/x-mdl-isis"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.skc"
+      ],
+      "UTTypeDescription": "ISIS/Sketch (SKC)",
+      "UTTypeIconFile": "ChemDrawSKC",
+      "UTTypeIdentifier": "com.revvity.external.skc",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "mSKC"
+        ],
+        "public.filename-extension": [
+          "skc"
+        ],
+        "public.mime-type": [
+          "chemical/x-mdl-isis"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.rxn"
+      ],
+      "UTTypeDescription": "Reaction Molfile (RXN)",
+      "UTTypeIconFile": "ChemDrawRXN",
+      "UTTypeIdentifier": "com.revvity.external.rxn",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "mRXN"
+        ],
+        "public.filename-extension": [
+          "rxn"
+        ],
+        "public.mime-type": [
+          "chemical/x-mdl-rxnfile"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.rxn3"
+      ],
+      "UTTypeDescription": "Reaction Molfile V3000 (RXN)",
+      "UTTypeIconFile": "ChemDrawRXN",
+      "UTTypeIdentifier": "com.revvity.external.rxn3",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "r300"
+        ],
+        "public.filename-extension": [
+          "rxn"
+        ],
+        "public.mime-type": [
+          "chemical/x-mdl-rxnfile"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.ct"
+      ],
+      "UTTypeDescription": "Connection Table",
+      "UTTypeIconFile": "ChemDrawCT",
+      "UTTypeIdentifier": "com.revvity.external.ct",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "CdCt",
+          "TEXT"
+        ],
+        "public.filename-extension": [
+          "ct"
+        ],
+        "public.mime-type": [
+          "chemical/x-ct"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.sdf3"
+      ],
+      "UTTypeDescription": "MDL SDfile V3000",
+      "UTTypeIconFile": "ChemDrawMOL",
+      "UTTypeIdentifier": "com.revvity.external.sdf3",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "s300",
+          "TEXT"
+        ],
+        "public.filename-extension": [
+          "sdf",
+          "sd"
+        ],
+        "public.mime-type": [
+          "chemical/x-mdl-sdfile"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.msm"
+      ],
+      "UTTypeDescription": "MSI ChemNote",
+      "UTTypeIconFile": "ChemDrawMSM",
+      "UTTypeIdentifier": "com.revvity.external.msm",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "msiM",
+          "TEXT"
+        ],
+        "public.filename-extension": [
+          "msm"
+        ],
+        "public.mime-type": [
+          "chemical/x-msi-molfile"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.smd42"
+      ],
+      "UTTypeDescription": "SMD 4.2 File",
+      "UTTypeIconFile": "ChemDrawSMD",
+      "UTTypeIdentifier": "com.revvity.external.smd42",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "cSmd",
+          "TEXT"
+        ],
+        "public.filename-extension": [
+          "smd"
+        ],
+        "public.mime-type": [
+          "chemical/x-smd"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.jdx"
+      ],
+      "UTTypeDescription": "Jcamp Spectra",
+      "UTTypeIconFile": "ChemDrawText",
+      "UTTypeIdentifier": "com.revvity.external.jdx",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "JDX "
+        ],
+        "public.filename-extension": [
+          "jdx",
+          "dx"
+        ],
+        "public.mime-type": [
+          "chemical/x-jcamp-dx",
+          "chemical/jcamp-dx"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.spc"
+      ],
+      "UTTypeDescription": "Galactic Spectra",
+      "UTTypeIconFile": "ChemDrawText",
+      "UTTypeIdentifier": "com.revvity.external.spc",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "SPC "
+        ],
+        "public.filename-extension": [
+          "spc"
+        ],
+        "public.mime-type": [
+          "chemical/x-spectra"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.cif"
+      ],
+      "UTTypeDescription": "Crystallographic Information File (CIF)",
+      "UTTypeIconFile": "ChemDrawText",
+      "UTTypeIdentifier": "com.revvity.external.cif",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "CIF"
+        ],
+        "public.filename-extension": [
+          "cif"
+        ],
+        "public.mime-type": [
+          "chemical/x-cif"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.rdf"
+      ],
+      "UTTypeDescription": "MDL RDfile",
+      "UTTypeIconFile": "ChemDrawRXN",
+      "UTTypeIdentifier": "com.revvity.external.rdf",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "mRDF",
+          "TEXT"
+        ],
+        "public.filename-extension": [
+          "rdf",
+          "rd"
+        ],
+        "public.mime-type": [
+          "chemical/x-mdl-rdfile"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text",
+        "com.perkinelmer.external.rdf3"
+      ],
+      "UTTypeDescription": "MDL RDfile V3000",
+      "UTTypeIconFile": "ChemDrawRXN",
+      "UTTypeIdentifier": "com.revvity.external.rdf3",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "rd30",
+          "TEXT"
+        ],
+        "public.filename-extension": [
+          "rdf",
+          "rd"
+        ],
+        "public.mime-type": [
+          "chemical/x-mdl-rdfile"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text"
+      ],
+      "UTTypeDescription": "3MF 3D Structure file for Display",
+      "UTTypeIdentifier": "com.revvity.external.3mf",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "3mf"
+        ],
+        "public.filename-extension": [
+          "3mf"
+        ],
+        "public.mime-type": [
+          "application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
+        ]
+      }
+    },
+    {
+      "UTTypeConformsTo": [
+        "public.text"
+      ],
+      "UTTypeDescription": "3MF 3D Structure file for Printing",
+      "UTTypeIdentifier": "com.revvity.external.3mfp",
+      "UTTypeTagSpecification": {
+        "com.apple.ostype": [
+          "3mfp"
+        ],
+        "public.filename-extension": [
+          "3mf"
+        ],
+        "public.mime-type": [
+          "application/vnd.ms-printing.printticket+xml"
+        ]
+      }
+    }
+  ]
+}

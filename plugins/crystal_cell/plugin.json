@@ -1,0 +1,27 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.crystal_cell",
+  "name": "晶体学空间群与单胞计算 (Crystal Space Group & Cell)",
+  "version": "1.0.0",
+  "description": "属性检查器插槽扩展: 晶体学 230 种空间群、单胞常数 (a, b, c, α, β, γ) 输入、单胞体积 V 与理论晶体密度计算。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs",
+  "slot": "inspector",
+  "slotConfig": {
+    "slot": "inspector",
+    "id": "crystal_cell",
+    "title": "晶体学空间群与单胞 (Crystal Cell)",
+    "icon": "Boxes"
+  },
+  "contributes": {
+    "slots": [
+      {
+        "slot": "inspector",
+        "id": "crystal_cell",
+        "title": "晶体学空间群与单胞 (Crystal Cell)",
+        "icon": "Boxes",
+        "description": "空间群对称性与晶体学单胞常数"
+      }
+    ]
+  }
+}

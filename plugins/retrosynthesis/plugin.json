@@ -1,0 +1,27 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v1.json",
+  "id": "chemdraw.plugin.retrosynthesis",
+  "name": "逆合成路线树 (Retrosynthesis Tree)",
+  "version": "1.0.0",
+  "description": "多步逆合成路线规划、逆向断键推导、全路线累计收率计算与前体结构画布置入。",
+  "author": "ChemDraw-RS Official",
+  "homepage": "https://github.com/chemdraw-rs",
+  "slot": "sidebar",
+  "slotConfig": {
+    "slot": "sidebar",
+    "id": "retrosynthesis",
+    "title": "逆合成路线树 (Retrosynthesis)",
+    "icon": "GitFork"
+  },
+  "contributes": {
+    "slots": [
+      {
+        "slot": "sidebar",
+        "id": "retrosynthesis",
+        "title": "逆合成路线树 (Retrosynthesis)",
+        "icon": "GitFork",
+        "description": "多步合成路线规划与前体分子置入"
+      }
+    ]
+  }
+}

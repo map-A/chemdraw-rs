@@ -1,0 +1,18 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.nicknames",
+  "name": "片段常用缩写与自定义字典 (Nicknames & Dictionary)",
+  "version": "1.0.0",
+  "description": "维护常用化学保护基、药效团与缩写代码（如 Boc, Cbz, OTf, Fmoc），支持新增与映射编辑。",
+  "author": "ChemDraw-RS",
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["Structure", "常用缩写与字典 (Nicknames & Dictionary)"],
+        "command_id": "define_nickname",
+        "label": "定义片段新缩写代码 (Define Nickname)...",
+        "order": 10
+      }
+    ]
+  }
+}

@@ -1,0 +1,191 @@
+[
+  {
+    "slot": "File",
+    "id": "file.new",
+    "commandId": "file.new",
+    "label": "New Document",
+    "shortcut": "CmdOrCtrl+N",
+    "order": 10
+  },
+  {
+    "slot": "File",
+    "id": "file.new_markdown",
+    "commandId": "file.new_markdown",
+    "label": "New Markdown Note",
+    "shortcut": "CmdOrCtrl+Shift+N",
+    "order": 11
+  },
+  {
+    "slot": "File",
+    "id": "file.open",
+    "commandId": "file.open",
+    "label": "Open File...",
+    "shortcut": "CmdOrCtrl+O",
+    "order": 12
+  },
+  {
+    "slot": "File",
+    "id": "file.open_folder",
+    "commandId": "file.open_folder",
+    "label": "Open Folder...",
+    "shortcut": "CmdOrCtrl+Shift+O",
+    "order": 13
+  },
+  {
+    "slot": "File",
+    "id": "file_sep_open",
+    "label": "",
+    "order": 19,
+    "type": "separator"
+  },
+  {
+    "slot": "File",
+    "id": "file.save",
+    "commandId": "file.save",
+    "label": "Save Document",
+    "shortcut": "CmdOrCtrl+S",
+    "order": 20
+  },
+  {
+    "slot": "File",
+    "id": "file.save_as",
+    "commandId": "file.save_as",
+    "label": "Save As...",
+    "shortcut": "CmdOrCtrl+Shift+S",
+    "order": 21
+  },
+  {
+    "slot": "File",
+    "id": "file.save_all",
+    "commandId": "file.save_all",
+    "label": "Save All",
+    "order": 22
+  },
+  {
+    "slot": "File",
+    "id": "file.revert",
+    "commandId": "file.revert",
+    "label": "Revert to Saved",
+    "order": 23
+  },
+  {
+    "slot": "File",
+    "id": "file_sep_save",
+    "label": "",
+    "order": 25,
+    "type": "separator"
+  },
+  {
+    "slot": "File",
+    "path": [
+      "Export As"
+    ],
+    "id": "file.export_png",
+    "commandId": "file.export_png",
+    "label": "High-Res PNG Image...",
+    "order": 30
+  },
+  {
+    "slot": "File",
+    "path": [
+      "Export As"
+    ],
+    "id": "file.export_svg",
+    "commandId": "file.export_svg",
+    "label": "Scalable Vector Graphics (SVG)...",
+    "order": 31
+  },
+  {
+    "slot": "File",
+    "path": [
+      "Export As"
+    ],
+    "id": "file.export_pdf",
+    "commandId": "file.export_pdf",
+    "label": "PDF Document...",
+    "order": 32
+  },
+  {
+    "slot": "File",
+    "path": [
+      "Export As"
+    ],
+    "id": "file.export_cdxml",
+    "commandId": "file.export_cdxml",
+    "label": "ChemDraw XML (CDXML)...",
+    "order": 33
+  },
+  {
+    "slot": "File",
+    "path": [
+      "Export As"
+    ],
+    "id": "file.export_cdx",
+    "commandId": "file.export_cdx",
+    "label": "ChemDraw Binary (CDX)...",
+    "order": 34
+  },
+  {
+    "slot": "File",
+    "path": [
+      "Export As"
+    ],
+    "id": "file.export_mol",
+    "commandId": "file.export_mol",
+    "label": "MDL Molfile (V2000/V3000)...",
+    "order": 35
+  },
+  {
+    "slot": "File",
+    "path": [
+      "Export As"
+    ],
+    "id": "file.export_xcdx",
+    "commandId": "file.export_xcdx",
+    "label": "Modern Chemical Archive (XCDX)...",
+    "order": 36
+  },
+  {
+    "slot": "File",
+    "id": "file_sep_export",
+    "label": "",
+    "order": 40,
+    "type": "separator"
+  },
+  {
+    "slot": "File",
+    "id": "file.page_setup",
+    "commandId": "file.page_setup",
+    "label": "Page Setup...",
+    "order": 41
+  },
+  {
+    "slot": "File",
+    "id": "file.document_settings",
+    "commandId": "file.document_settings",
+    "label": "Document Settings...",
+    "order": 42
+  },
+  {
+    "slot": "File",
+    "id": "file.document_properties",
+    "commandId": "file.document_properties",
+    "label": "Document Properties & Metadata...",
+    "order": 43
+  },
+  {
+    "slot": "File",
+    "id": "file.document_annotations",
+    "commandId": "file.document_annotations",
+    "label": "Clear Chemical Annotations",
+    "order": 44
+  },
+  {
+    "slot": "File",
+    "id": "file.print",
+    "commandId": "file.print",
+    "label": "Print Document...",
+    "shortcut": "CmdOrCtrl+P",
+    "order": 45
+  }
+]

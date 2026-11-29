@@ -1,0 +1,6590 @@
+[
+  {
+    "name": "Cycloalkanes #1",
+    "category": "Cycloalkanes",
+    "atomCount": 9,
+    "bondCount": 9,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-3.3 -3.3 71.8 71.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"43.95\" y1=\"64.45\" x2=\"21.24\" y2=\"64.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.95\" y1=\"64.45\" x2=\"61.25\" y2=\"49.91\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"61.25\" y1=\"49.91\" x2=\"65.25\" y2=\"27.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"65.25\" y1=\"27.55\" x2=\"53.84\" y2=\"7.96\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"53.84\" y1=\"7.96\" x2=\"32.66\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"32.66\" y1=\"-0.00\" x2=\"11.30\" y2=\"7.61\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"11.30\" y1=\"7.61\" x2=\"0.01\" y2=\"27.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.01\" y1=\"27.25\" x2=\"4.16\" y2=\"49.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"21.24\" y1=\"64.45\" x2=\"4.16\" y2=\"49.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 1,
+          "element": "C",
+          "pos": [
+            11.32,
+            32.23
+          ],
+          "charge": 0
+        },
+        {
+          "id": 2,
+          "element": "C",
+          "pos": [
+            -11.38,
+            32.23
+          ],
+          "charge": 0
+        },
+        {
+          "id": 3,
+          "element": "C",
+          "pos": [
+            28.62,
+            17.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 4,
+          "element": "C",
+          "pos": [
+            32.62,
+            -4.68
+          ],
+          "charge": 0
+        },
+        {
+          "id": 5,
+          "element": "C",
+          "pos": [
+            21.22,
+            -24.27
+          ],
+          "charge": 0
+        },
+        {
+          "id": 6,
+          "element": "C",
+          "pos": [
+            0.03,
+            -32.23
+          ],
+          "charge": 0
+        },
+        {
+          "id": 7,
+          "element": "C",
+          "pos": [
+            -21.33,
+            -24.62
+          ],
+          "charge": 0
+        },
+        {
+          "id": 8,
+          "element": "C",
+          "pos": [
+            -32.62,
+            -4.98
+          ],
+          "charge": 0
+        },
+        {
+          "id": 9,
+          "element": "C",
+          "pos": [
+            -28.47,
+            17.27
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 10,
+          "source": 1,
+          "target": 2,
+          "bond_type": "Single"
+        },
+        {
+          "id": 11,
+          "source": 1,
+          "target": 3,
+          "bond_type": "Single"
+        },
+        {
+          "id": 12,
+          "source": 3,
+          "target": 4,
+          "bond_type": "Single"
+        },
+        {
+          "id": 13,
+          "source": 4,
+          "target": 5,
+          "bond_type": "Single"
+        },
+        {
+          "id": 14,
+          "source": 5,
+          "target": 6,
+          "bond_type": "Single"
+        },
+        {
+          "id": 15,
+          "source": 6,
+          "target": 7,
+          "bond_type": "Single"
+        },
+        {
+          "id": 16,
+          "source": 7,
+          "target": 8,
+          "bond_type": "Single"
+        },
+        {
+          "id": 17,
+          "source": 8,
+          "target": 9,
+          "bond_type": "Single"
+        },
+        {
+          "id": 18,
+          "source": 2,
+          "target": 9,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "10",
+    "category": "Cycloalkanes",
+    "atomCount": 10,
+    "bondCount": 10,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-4.8 -4.8 106.3 102.5\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"63.45\" y1=\"92.80\" x2=\"33.45\" y2=\"92.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"63.45\" y1=\"92.80\" x2=\"87.60\" y2=\"75.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"87.60\" y1=\"75.05\" x2=\"96.60\" y2=\"46.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"96.60\" y1=\"46.45\" x2=\"87.40\" y2=\"17.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"87.40\" y1=\"17.90\" x2=\"63.30\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"63.30\" y1=\"-0.00\" x2=\"33.30\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.30\" y1=\"-0.00\" x2=\"9.25\" y2=\"17.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"9.25\" y1=\"17.95\" x2=\"0.00\" y2=\"46.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"46.50\" x2=\"8.05\" y2=\"75.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.45\" y1=\"92.80\" x2=\"8.05\" y2=\"75.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 20,
+          "element": "C",
+          "pos": [
+            15.15,
+            46.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 21,
+          "element": "C",
+          "pos": [
+            -14.85,
+            46.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 22,
+          "element": "C",
+          "pos": [
+            39.3,
+            28.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 23,
+          "element": "C",
+          "pos": [
+            48.3,
+            0.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 24,
+          "element": "C",
+          "pos": [
+            39.1,
+            -28.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 25,
+          "element": "C",
+          "pos": [
+            15.0,
+            -46.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 26,
+          "element": "C",
+          "pos": [
+            -15.0,
+            -46.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 27,
+          "element": "C",
+          "pos": [
+            -39.05,
+            -28.45
+          ],
+          "charge": 0
+        },
+        {
+          "id": 28,
+          "element": "C",
+          "pos": [
+            -48.3,
+            0.1
+          ],
+          "charge": 0
+        },
+        {
+          "id": 29,
+          "element": "C",
+          "pos": [
+            -40.25,
+            29.0
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 30,
+          "source": 20,
+          "target": 21,
+          "bond_type": "Single"
+        },
+        {
+          "id": 31,
+          "source": 20,
+          "target": 22,
+          "bond_type": "Single"
+        },
+        {
+          "id": 32,
+          "source": 22,
+          "target": 23,
+          "bond_type": "Single"
+        },
+        {
+          "id": 33,
+          "source": 23,
+          "target": 24,
+          "bond_type": "Single"
+        },
+        {
+          "id": 34,
+          "source": 24,
+          "target": 25,
+          "bond_type": "Single"
+        },
+        {
+          "id": 35,
+          "source": 25,
+          "target": 26,
+          "bond_type": "Single"
+        },
+        {
+          "id": 36,
+          "source": 26,
+          "target": 27,
+          "bond_type": "Single"
+        },
+        {
+          "id": 37,
+          "source": 27,
+          "target": 28,
+          "bond_type": "Single"
+        },
+        {
+          "id": 38,
+          "source": 28,
+          "target": 29,
+          "bond_type": "Single"
+        },
+        {
+          "id": 39,
+          "source": 21,
+          "target": 29,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "11",
+    "category": "Cycloalkanes",
+    "atomCount": 11,
+    "bondCount": 11,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.3 -5.3 116.2 115.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"37.80\" y1=\"104.45\" x2=\"67.80\" y2=\"104.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"67.80\" y1=\"104.45\" x2=\"93.05\" y2=\"88.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"93.05\" y1=\"88.25\" x2=\"105.60\" y2=\"61.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"105.60\" y1=\"61.00\" x2=\"101.25\" y2=\"31.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"101.25\" y1=\"31.30\" x2=\"81.70\" y2=\"8.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"81.70\" y1=\"8.50\" x2=\"52.90\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"52.90\" y1=\"-0.00\" x2=\"24.15\" y2=\"8.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.15\" y1=\"8.50\" x2=\"4.55\" y2=\"31.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"4.55\" y1=\"31.25\" x2=\"0.00\" y2=\"60.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"60.90\" x2=\"12.35\" y2=\"88.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"37.80\" y1=\"104.45\" x2=\"12.35\" y2=\"88.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 41,
+          "element": "C",
+          "pos": [
+            -15.0,
+            52.22
+          ],
+          "charge": 0
+        },
+        {
+          "id": 42,
+          "element": "C",
+          "pos": [
+            15.0,
+            52.22
+          ],
+          "charge": 0
+        },
+        {
+          "id": 43,
+          "element": "C",
+          "pos": [
+            40.25,
+            36.02
+          ],
+          "charge": 0
+        },
+        {
+          "id": 44,
+          "element": "C",
+          "pos": [
+            52.8,
+            8.77
+          ],
+          "charge": 0
+        },
+        {
+          "id": 45,
+          "element": "C",
+          "pos": [
+            48.45,
+            -20.93
+          ],
+          "charge": 0
+        },
+        {
+          "id": 46,
+          "element": "C",
+          "pos": [
+            28.9,
+            -43.73
+          ],
+          "charge": 0
+        },
+        {
+          "id": 47,
+          "element": "C",
+          "pos": [
+            0.1,
+            -52.23
+          ],
+          "charge": 0
+        },
+        {
+          "id": 48,
+          "element": "C",
+          "pos": [
+            -28.65,
+            -43.73
+          ],
+          "charge": 0
+        },
+        {
+          "id": 49,
+          "element": "C",
+          "pos": [
+            -48.25,
+            -20.98
+          ],
+          "charge": 0
+        },
+        {
+          "id": 50,
+          "element": "C",
+          "pos": [
+            -52.8,
+            8.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 51,
+          "element": "C",
+          "pos": [
+            -40.45,
+            36.02
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 52,
+          "source": 41,
+          "target": 42,
+          "bond_type": "Single"
+        },
+        {
+          "id": 53,
+          "source": 42,
+          "target": 43,
+          "bond_type": "Single"
+        },
+        {
+          "id": 54,
+          "source": 43,
+          "target": 44,
+          "bond_type": "Single"
+        },
+        {
+          "id": 55,
+          "source": 44,
+          "target": 45,
+          "bond_type": "Single"
+        },
+        {
+          "id": 56,
+          "source": 45,
+          "target": 46,
+          "bond_type": "Single"
+        },
+        {
+          "id": 57,
+          "source": 46,
+          "target": 47,
+          "bond_type": "Single"
+        },
+        {
+          "id": 58,
+          "source": 47,
+          "target": 48,
+          "bond_type": "Single"
+        },
+        {
+          "id": 59,
+          "source": 48,
+          "target": 49,
+          "bond_type": "Single"
+        },
+        {
+          "id": 60,
+          "source": 49,
+          "target": 50,
+          "bond_type": "Single"
+        },
+        {
+          "id": 61,
+          "source": 50,
+          "target": 51,
+          "bond_type": "Single"
+        },
+        {
+          "id": 62,
+          "source": 41,
+          "target": 51,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "12",
+    "category": "Cycloalkanes",
+    "atomCount": 12,
+    "bondCount": 12,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.6 -5.6 123.2 123.2\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"41.00\" y1=\"112.00\" x2=\"71.00\" y2=\"112.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"71.00\" y1=\"112.00\" x2=\"97.00\" y2=\"97.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"97.00\" y1=\"97.00\" x2=\"112.00\" y2=\"71.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"112.00\" y1=\"71.00\" x2=\"112.00\" y2=\"41.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"112.00\" y1=\"41.00\" x2=\"97.00\" y2=\"15.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"97.00\" y1=\"15.00\" x2=\"71.00\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"71.00\" y1=\"0.00\" x2=\"41.00\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.00\" y1=\"0.00\" x2=\"15.00\" y2=\"15.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"15.00\" y1=\"15.00\" x2=\"0.00\" y2=\"41.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"41.00\" x2=\"0.00\" y2=\"71.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"71.00\" x2=\"15.00\" y2=\"97.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"41.00\" y1=\"112.00\" x2=\"15.00\" y2=\"97.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 64,
+          "element": "C",
+          "pos": [
+            -15.0,
+            56.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 65,
+          "element": "C",
+          "pos": [
+            15.0,
+            56.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 66,
+          "element": "C",
+          "pos": [
+            41.0,
+            41.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 67,
+          "element": "C",
+          "pos": [
+            56.0,
+            15.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 68,
+          "element": "C",
+          "pos": [
+            56.0,
+            -15.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 69,
+          "element": "C",
+          "pos": [
+            41.0,
+            -41.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 70,
+          "element": "C",
+          "pos": [
+            15.0,
+            -56.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 71,
+          "element": "C",
+          "pos": [
+            -15.0,
+            -56.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 72,
+          "element": "C",
+          "pos": [
+            -41.0,
+            -41.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 73,
+          "element": "C",
+          "pos": [
+            -56.0,
+            -15.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 74,
+          "element": "C",
+          "pos": [
+            -56.0,
+            15.0
+          ],
+          "charge": 0
+        },
+        {
+          "id": 75,
+          "element": "C",
+          "pos": [
+            -41.0,
+            41.0
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 76,
+          "source": 64,
+          "target": 65,
+          "bond_type": "Single"
+        },
+        {
+          "id": 77,
+          "source": 65,
+          "target": 66,
+          "bond_type": "Single"
+        },
+        {
+          "id": 78,
+          "source": 66,
+          "target": 67,
+          "bond_type": "Single"
+        },
+        {
+          "id": 79,
+          "source": 67,
+          "target": 68,
+          "bond_type": "Single"
+        },
+        {
+          "id": 80,
+          "source": 68,
+          "target": 69,
+          "bond_type": "Single"
+        },
+        {
+          "id": 81,
+          "source": 69,
+          "target": 70,
+          "bond_type": "Single"
+        },
+        {
+          "id": 82,
+          "source": 70,
+          "target": 71,
+          "bond_type": "Single"
+        },
+        {
+          "id": 83,
+          "source": 71,
+          "target": 72,
+          "bond_type": "Single"
+        },
+        {
+          "id": 84,
+          "source": 72,
+          "target": 73,
+          "bond_type": "Single"
+        },
+        {
+          "id": 85,
+          "source": 73,
+          "target": 74,
+          "bond_type": "Single"
+        },
+        {
+          "id": 86,
+          "source": 74,
+          "target": 75,
+          "bond_type": "Single"
+        },
+        {
+          "id": 87,
+          "source": 64,
+          "target": 75,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "13",
+    "category": "Cycloalkanes",
+    "atomCount": 13,
+    "bondCount": 13,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-6.2 -6.2 136.9 136.0\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"47.15\" y1=\"123.55\" x2=\"77.16\" y2=\"123.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"77.16\" y1=\"123.55\" x2=\"103.70\" y2=\"109.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"103.70\" y1=\"109.55\" x2=\"120.79\" y2=\"84.89\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"120.79\" y1=\"84.89\" x2=\"124.45\" y2=\"55.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"124.45\" y1=\"55.10\" x2=\"113.95\" y2=\"27.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"113.95\" y1=\"27.00\" x2=\"91.41\" y2=\"7.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"91.41\" y1=\"7.20\" x2=\"62.25\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"62.25\" y1=\"0.00\" x2=\"33.10\" y2=\"7.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"33.10\" y1=\"7.05\" x2=\"10.70\" y2=\"27.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"10.70\" y1=\"27.00\" x2=\"0.00\" y2=\"55.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"55.00\" x2=\"3.60\" y2=\"84.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"3.60\" y1=\"84.80\" x2=\"20.75\" y2=\"109.39\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"47.15\" y1=\"123.55\" x2=\"20.75\" y2=\"109.39\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 89,
+          "element": "C",
+          "pos": [
+            -15.07,
+            61.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 90,
+          "element": "C",
+          "pos": [
+            14.93,
+            61.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 91,
+          "element": "C",
+          "pos": [
+            41.48,
+            47.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 92,
+          "element": "C",
+          "pos": [
+            58.57,
+            23.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 93,
+          "element": "C",
+          "pos": [
+            62.23,
+            -6.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 94,
+          "element": "C",
+          "pos": [
+            51.73,
+            -34.77
+          ],
+          "charge": 0
+        },
+        {
+          "id": 95,
+          "element": "C",
+          "pos": [
+            29.18,
+            -54.57
+          ],
+          "charge": 0
+        },
+        {
+          "id": 96,
+          "element": "C",
+          "pos": [
+            0.03,
+            -61.77
+          ],
+          "charge": 0
+        },
+        {
+          "id": 97,
+          "element": "C",
+          "pos": [
+            -29.12,
+            -54.72
+          ],
+          "charge": 0
+        },
+        {
+          "id": 98,
+          "element": "C",
+          "pos": [
+            -51.52,
+            -34.77
+          ],
+          "charge": 0
+        },
+        {
+          "id": 99,
+          "element": "C",
+          "pos": [
+            -62.22,
+            -6.77
+          ],
+          "charge": 0
+        },
+        {
+          "id": 100,
+          "element": "C",
+          "pos": [
+            -58.62,
+            23.03
+          ],
+          "charge": 0
+        },
+        {
+          "id": 101,
+          "element": "C",
+          "pos": [
+            -41.47,
+            47.62
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 102,
+          "source": 89,
+          "target": 90,
+          "bond_type": "Single"
+        },
+        {
+          "id": 103,
+          "source": 90,
+          "target": 91,
+          "bond_type": "Single"
+        },
+        {
+          "id": 104,
+          "source": 91,
+          "target": 92,
+          "bond_type": "Single"
+        },
+        {
+          "id": 105,
+          "source": 92,
+          "target": 93,
+          "bond_type": "Single"
+        },
+        {
+          "id": 106,
+          "source": 93,
+          "target": 94,
+          "bond_type": "Single"
+        },
+        {
+          "id": 107,
+          "source": 94,
+          "target": 95,
+          "bond_type": "Single"
+        },
+        {
+          "id": 108,
+          "source": 95,
+          "target": 96,
+          "bond_type": "Single"
+        },
+        {
+          "id": 109,
+          "source": 96,
+          "target": 97,
+          "bond_type": "Single"
+        },
+        {
+          "id": 110,
+          "source": 97,
+          "target": 98,
+          "bond_type": "Single"
+        },
+        {
+          "id": 111,
+          "source": 98,
+          "target": 99,
+          "bond_type": "Single"
+        },
+        {
+          "id": 112,
+          "source": 99,
+          "target": 100,
+          "bond_type": "Single"
+        },
+        {
+          "id": 113,
+          "source": 100,
+          "target": 101,
+          "bond_type": "Single"
+        },
+        {
+          "id": 114,
+          "source": 89,
+          "target": 101,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "14",
+    "category": "Cycloalkanes",
+    "atomCount": 14,
+    "bondCount": 14,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-6.7 -6.7 147.9 144.8\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"82.20\" y1=\"131.40\" x2=\"109.25\" y2=\"118.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"109.25\" y1=\"118.40\" x2=\"127.90\" y2=\"94.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"127.90\" y1=\"94.90\" x2=\"134.50\" y2=\"65.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"134.50\" y1=\"65.65\" x2=\"128.05\" y2=\"36.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"128.05\" y1=\"36.35\" x2=\"109.40\" y2=\"12.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"82.30\" y1=\"0.00\" x2=\"52.30\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"52.30\" y1=\"0.00\" x2=\"25.25\" y2=\"13.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"25.25\" y1=\"13.00\" x2=\"6.60\" y2=\"36.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"6.60\" y1=\"36.50\" x2=\"0.00\" y2=\"65.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"65.75\" x2=\"6.45\" y2=\"95.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"6.45\" y1=\"95.05\" x2=\"25.10\" y2=\"118.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"25.10\" y1=\"118.55\" x2=\"52.20\" y2=\"131.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"109.40\" y1=\"12.85\" x2=\"82.30\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"82.20\" y1=\"131.40\" x2=\"52.20\" y2=\"131.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 116,
+          "element": "C",
+          "pos": [
+            14.95,
+            65.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 117,
+          "element": "C",
+          "pos": [
+            42.0,
+            52.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 118,
+          "element": "C",
+          "pos": [
+            60.65,
+            29.2
+          ],
+          "charge": 0
+        },
+        {
+          "id": 119,
+          "element": "C",
+          "pos": [
+            67.25,
+            -0.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 120,
+          "element": "C",
+          "pos": [
+            60.8,
+            -29.35
+          ],
+          "charge": 0
+        },
+        {
+          "id": 121,
+          "element": "C",
+          "pos": [
+            42.15,
+            -52.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 122,
+          "element": "C",
+          "pos": [
+            15.05,
+            -65.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 123,
+          "element": "C",
+          "pos": [
+            -14.95,
+            -65.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 124,
+          "element": "C",
+          "pos": [
+            -42.0,
+            -52.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 125,
+          "element": "C",
+          "pos": [
+            -60.65,
+            -29.2
+          ],
+          "charge": 0
+        },
+        {
+          "id": 126,
+          "element": "C",
+          "pos": [
+            -67.25,
+            0.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 127,
+          "element": "C",
+          "pos": [
+            -60.8,
+            29.35
+          ],
+          "charge": 0
+        },
+        {
+          "id": 128,
+          "element": "C",
+          "pos": [
+            -42.15,
+            52.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 129,
+          "element": "C",
+          "pos": [
+            -15.05,
+            65.7
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 135,
+          "source": 116,
+          "target": 117,
+          "bond_type": "Single"
+        },
+        {
+          "id": 134,
+          "source": 117,
+          "target": 118,
+          "bond_type": "Single"
+        },
+        {
+          "id": 133,
+          "source": 118,
+          "target": 119,
+          "bond_type": "Single"
+        },
+        {
+          "id": 132,
+          "source": 119,
+          "target": 120,
+          "bond_type": "Single"
+        },
+        {
+          "id": 131,
+          "source": 120,
+          "target": 121,
+          "bond_type": "Single"
+        },
+        {
+          "id": 130,
+          "source": 122,
+          "target": 123,
+          "bond_type": "Single"
+        },
+        {
+          "id": 136,
+          "source": 123,
+          "target": 124,
+          "bond_type": "Single"
+        },
+        {
+          "id": 137,
+          "source": 124,
+          "target": 125,
+          "bond_type": "Single"
+        },
+        {
+          "id": 138,
+          "source": 125,
+          "target": 126,
+          "bond_type": "Single"
+        },
+        {
+          "id": 139,
+          "source": 126,
+          "target": 127,
+          "bond_type": "Single"
+        },
+        {
+          "id": 140,
+          "source": 127,
+          "target": 128,
+          "bond_type": "Single"
+        },
+        {
+          "id": 141,
+          "source": 128,
+          "target": 129,
+          "bond_type": "Single"
+        },
+        {
+          "id": 142,
+          "source": 121,
+          "target": 122,
+          "bond_type": "Single"
+        },
+        {
+          "id": 143,
+          "source": 116,
+          "target": 129,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "Cycloalkanes #7",
+    "category": "Cycloalkanes",
+    "atomCount": 9,
+    "bondCount": 9,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-6.0 -6.0 132.7 85.9\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"18.54\" x2=\"0.00\" y2=\"55.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"55.45\" x2=\"31.90\" y2=\"73.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"31.90\" y1=\"73.85\" x2=\"63.94\" y2=\"55.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"63.94\" y1=\"18.54\" x2=\"31.90\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"18.54\" x2=\"31.90\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"63.94\" y1=\"55.45\" x2=\"99.05\" y2=\"66.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"99.05\" y1=\"66.80\" x2=\"120.65\" y2=\"36.89\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"120.65\" y1=\"36.89\" x2=\"99.05\" y2=\"7.09\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"63.94\" y1=\"18.54\" x2=\"99.05\" y2=\"7.09\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 145,
+          "element": "C",
+          "pos": [
+            -60.32,
+            -18.38
+          ],
+          "charge": 0
+        },
+        {
+          "id": 146,
+          "element": "C",
+          "pos": [
+            -60.32,
+            18.53
+          ],
+          "charge": 0
+        },
+        {
+          "id": 147,
+          "element": "C",
+          "pos": [
+            -28.42,
+            36.93
+          ],
+          "charge": 0
+        },
+        {
+          "id": 148,
+          "element": "C",
+          "pos": [
+            3.62,
+            18.53
+          ],
+          "charge": 0
+        },
+        {
+          "id": 149,
+          "element": "C",
+          "pos": [
+            3.62,
+            -18.38
+          ],
+          "charge": 0
+        },
+        {
+          "id": 150,
+          "element": "C",
+          "pos": [
+            -28.42,
+            -36.92
+          ],
+          "charge": 0
+        },
+        {
+          "id": 151,
+          "element": "C",
+          "pos": [
+            38.73,
+            29.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 152,
+          "element": "C",
+          "pos": [
+            60.33,
+            -0.03
+          ],
+          "charge": 0
+        },
+        {
+          "id": 153,
+          "element": "C",
+          "pos": [
+            38.73,
+            -29.83
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 154,
+          "source": 145,
+          "target": 146,
+          "bond_type": "Single"
+        },
+        {
+          "id": 155,
+          "source": 146,
+          "target": 147,
+          "bond_type": "Single"
+        },
+        {
+          "id": 156,
+          "source": 147,
+          "target": 148,
+          "bond_type": "Single"
+        },
+        {
+          "id": 157,
+          "source": 149,
+          "target": 150,
+          "bond_type": "Single"
+        },
+        {
+          "id": 158,
+          "source": 145,
+          "target": 150,
+          "bond_type": "Single"
+        },
+        {
+          "id": 159,
+          "source": 148,
+          "target": 151,
+          "bond_type": "Single"
+        },
+        {
+          "id": 160,
+          "source": 151,
+          "target": 152,
+          "bond_type": "Single"
+        },
+        {
+          "id": 161,
+          "source": 152,
+          "target": 153,
+          "bond_type": "Single"
+        },
+        {
+          "id": 162,
+          "source": 149,
+          "target": 153,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "10",
+    "category": "Cycloalkanes",
+    "atomCount": 10,
+    "bondCount": 10,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-7.1 -7.1 156.8 96.6\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"20.64\" x2=\"-0.00\" y2=\"61.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"61.80\" x2=\"35.60\" y2=\"82.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"35.60\" y1=\"82.34\" x2=\"71.26\" y2=\"61.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"71.26\" y1=\"20.64\" x2=\"35.60\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"20.64\" x2=\"35.60\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"71.26\" y1=\"61.80\" x2=\"106.84\" y2=\"82.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"106.84\" y1=\"82.34\" x2=\"142.55\" y2=\"61.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"142.55\" y1=\"61.80\" x2=\"142.55\" y2=\"20.64\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"142.55\" y1=\"20.64\" x2=\"106.84\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"71.26\" y1=\"20.64\" x2=\"106.84\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 164,
+          "element": "C",
+          "pos": [
+            -71.28,
+            -20.53
+          ],
+          "charge": 0
+        },
+        {
+          "id": 165,
+          "element": "C",
+          "pos": [
+            -71.28,
+            20.62
+          ],
+          "charge": 0
+        },
+        {
+          "id": 166,
+          "element": "C",
+          "pos": [
+            -35.68,
+            41.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 167,
+          "element": "C",
+          "pos": [
+            -0.02,
+            20.62
+          ],
+          "charge": 0
+        },
+        {
+          "id": 168,
+          "element": "C",
+          "pos": [
+            -0.02,
+            -20.53
+          ],
+          "charge": 0
+        },
+        {
+          "id": 169,
+          "element": "C",
+          "pos": [
+            -35.68,
+            -41.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 170,
+          "element": "C",
+          "pos": [
+            35.57,
+            41.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 171,
+          "element": "C",
+          "pos": [
+            71.27,
+            20.62
+          ],
+          "charge": 0
+        },
+        {
+          "id": 172,
+          "element": "C",
+          "pos": [
+            71.27,
+            -20.53
+          ],
+          "charge": 0
+        },
+        {
+          "id": 173,
+          "element": "C",
+          "pos": [
+            35.57,
+            -41.17
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 174,
+          "source": 164,
+          "target": 165,
+          "bond_type": "Single"
+        },
+        {
+          "id": 175,
+          "source": 165,
+          "target": 166,
+          "bond_type": "Single"
+        },
+        {
+          "id": 176,
+          "source": 166,
+          "target": 167,
+          "bond_type": "Single"
+        },
+        {
+          "id": 177,
+          "source": 168,
+          "target": 169,
+          "bond_type": "Single"
+        },
+        {
+          "id": 178,
+          "source": 164,
+          "target": 169,
+          "bond_type": "Single"
+        },
+        {
+          "id": 179,
+          "source": 167,
+          "target": 170,
+          "bond_type": "Single"
+        },
+        {
+          "id": 180,
+          "source": 170,
+          "target": 171,
+          "bond_type": "Single"
+        },
+        {
+          "id": 181,
+          "source": 171,
+          "target": 172,
+          "bond_type": "Single"
+        },
+        {
+          "id": 182,
+          "source": 172,
+          "target": 173,
+          "bond_type": "Single"
+        },
+        {
+          "id": 183,
+          "source": 168,
+          "target": 173,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "11",
+    "category": "Cycloalkanes",
+    "atomCount": 11,
+    "bondCount": 11,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-6.4 -6.4 140.2 122.4\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"55.15\" x2=\"0.00\" y2=\"18.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"18.40\" x2=\"31.84\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"31.84\" y1=\"0.00\" x2=\"63.69\" y2=\"18.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"55.15\" x2=\"31.84\" y2=\"73.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"63.69\" y1=\"18.40\" x2=\"95.54\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"95.54\" y1=\"0.00\" x2=\"127.45\" y2=\"18.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"127.45\" y1=\"18.40\" x2=\"127.45\" y2=\"55.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"127.45\" y1=\"55.15\" x2=\"95.54\" y2=\"73.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"95.54\" y1=\"73.60\" x2=\"86.84\" y2=\"109.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"86.84\" y1=\"109.70\" x2=\"39.90\" y2=\"109.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"31.84\" y1=\"73.60\" x2=\"39.90\" y2=\"109.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 185,
+          "element": "C",
+          "pos": [
+            -63.72,
+            0.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 186,
+          "element": "C",
+          "pos": [
+            -63.72,
+            -36.45
+          ],
+          "charge": 0
+        },
+        {
+          "id": 187,
+          "element": "C",
+          "pos": [
+            -31.88,
+            -54.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 188,
+          "element": "C",
+          "pos": [
+            -0.03,
+            -36.45
+          ],
+          "charge": 0
+        },
+        {
+          "id": 189,
+          "element": "C",
+          "pos": [
+            -31.88,
+            18.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 190,
+          "element": "C",
+          "pos": [
+            31.82,
+            -54.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 191,
+          "element": "C",
+          "pos": [
+            63.73,
+            -36.45
+          ],
+          "charge": 0
+        },
+        {
+          "id": 192,
+          "element": "C",
+          "pos": [
+            63.73,
+            0.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 193,
+          "element": "C",
+          "pos": [
+            31.82,
+            18.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 194,
+          "element": "C",
+          "pos": [
+            23.12,
+            54.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 195,
+          "element": "C",
+          "pos": [
+            -23.82,
+            54.85
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 196,
+          "source": 185,
+          "target": 186,
+          "bond_type": "Single"
+        },
+        {
+          "id": 197,
+          "source": 186,
+          "target": 187,
+          "bond_type": "Single"
+        },
+        {
+          "id": 198,
+          "source": 187,
+          "target": 188,
+          "bond_type": "Single"
+        },
+        {
+          "id": 199,
+          "source": 185,
+          "target": 189,
+          "bond_type": "Single"
+        },
+        {
+          "id": 200,
+          "source": 188,
+          "target": 190,
+          "bond_type": "Single"
+        },
+        {
+          "id": 201,
+          "source": 190,
+          "target": 191,
+          "bond_type": "Single"
+        },
+        {
+          "id": 202,
+          "source": 191,
+          "target": 192,
+          "bond_type": "Single"
+        },
+        {
+          "id": 203,
+          "source": 192,
+          "target": 193,
+          "bond_type": "Single"
+        },
+        {
+          "id": 204,
+          "source": 193,
+          "target": 194,
+          "bond_type": "Single"
+        },
+        {
+          "id": 205,
+          "source": 194,
+          "target": 195,
+          "bond_type": "Single"
+        },
+        {
+          "id": 206,
+          "source": 189,
+          "target": 195,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "12",
+    "category": "Cycloalkanes",
+    "atomCount": 12,
+    "bondCount": 12,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-6.2 -6.2 134.9 136.1\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"70.75\" x2=\"0.00\" y2=\"106.09\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"106.09\" x2=\"30.60\" y2=\"123.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"30.60\" y1=\"123.75\" x2=\"61.25\" y2=\"106.09\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"70.75\" x2=\"30.60\" y2=\"52.99\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"61.25\" y1=\"106.09\" x2=\"91.85\" y2=\"123.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"91.85\" y1=\"123.75\" x2=\"122.50\" y2=\"106.09\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"122.50\" y1=\"106.09\" x2=\"122.50\" y2=\"70.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"122.50\" y1=\"70.75\" x2=\"91.85\" y2=\"52.99\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"91.85\" y1=\"52.99\" x2=\"91.85\" y2=\"17.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"91.85\" y1=\"17.65\" x2=\"61.25\" y2=\"-0.01\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"61.25\" y1=\"-0.01\" x2=\"30.65\" y2=\"17.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"30.60\" y1=\"52.99\" x2=\"30.65\" y2=\"17.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 208,
+          "element": "C",
+          "pos": [
+            -61.25,
+            8.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 209,
+          "element": "C",
+          "pos": [
+            -61.25,
+            44.22
+          ],
+          "charge": 0
+        },
+        {
+          "id": 210,
+          "element": "C",
+          "pos": [
+            -30.65,
+            61.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 211,
+          "element": "C",
+          "pos": [
+            0.0,
+            44.22
+          ],
+          "charge": 0
+        },
+        {
+          "id": 212,
+          "element": "C",
+          "pos": [
+            -30.65,
+            -8.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 213,
+          "element": "C",
+          "pos": [
+            30.6,
+            61.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 214,
+          "element": "C",
+          "pos": [
+            61.25,
+            44.22
+          ],
+          "charge": 0
+        },
+        {
+          "id": 215,
+          "element": "C",
+          "pos": [
+            61.25,
+            8.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 216,
+          "element": "C",
+          "pos": [
+            30.6,
+            -8.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 217,
+          "element": "C",
+          "pos": [
+            30.6,
+            -44.23
+          ],
+          "charge": 0
+        },
+        {
+          "id": 218,
+          "element": "C",
+          "pos": [
+            0.0,
+            -61.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 219,
+          "element": "C",
+          "pos": [
+            -30.6,
+            -44.23
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 220,
+          "source": 208,
+          "target": 209,
+          "bond_type": "Single"
+        },
+        {
+          "id": 221,
+          "source": 209,
+          "target": 210,
+          "bond_type": "Single"
+        },
+        {
+          "id": 222,
+          "source": 210,
+          "target": 211,
+          "bond_type": "Single"
+        },
+        {
+          "id": 223,
+          "source": 208,
+          "target": 212,
+          "bond_type": "Single"
+        },
+        {
+          "id": 224,
+          "source": 211,
+          "target": 213,
+          "bond_type": "Single"
+        },
+        {
+          "id": 225,
+          "source": 213,
+          "target": 214,
+          "bond_type": "Single"
+        },
+        {
+          "id": 226,
+          "source": 214,
+          "target": 215,
+          "bond_type": "Single"
+        },
+        {
+          "id": 227,
+          "source": 215,
+          "target": 216,
+          "bond_type": "Single"
+        },
+        {
+          "id": 228,
+          "source": 216,
+          "target": 217,
+          "bond_type": "Single"
+        },
+        {
+          "id": 229,
+          "source": 217,
+          "target": 218,
+          "bond_type": "Single"
+        },
+        {
+          "id": 230,
+          "source": 218,
+          "target": 219,
+          "bond_type": "Single"
+        },
+        {
+          "id": 231,
+          "source": 212,
+          "target": 219,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "13",
+    "category": "Cycloalkanes",
+    "atomCount": 13,
+    "bondCount": 13,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.1 -5.1 88.9 111.9\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"0.00\" y1=\"45.45\" x2=\"0.00\" y2=\"68.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"68.15\" x2=\"19.65\" y2=\"79.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"45.45\" x2=\"19.65\" y2=\"34.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.00\" y1=\"79.50\" x2=\"78.70\" y2=\"68.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"78.70\" y1=\"68.15\" x2=\"78.70\" y2=\"45.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"78.70\" y1=\"45.45\" x2=\"59.00\" y2=\"34.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.00\" y1=\"34.05\" x2=\"59.00\" y2=\"11.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.00\" y1=\"11.35\" x2=\"39.35\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.35\" y1=\"0.00\" x2=\"19.70\" y2=\"11.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"34.05\" x2=\"19.70\" y2=\"11.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"79.50\" x2=\"27.65\" y2=\"101.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"27.65\" y1=\"101.70\" x2=\"51.65\" y2=\"101.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.00\" y1=\"79.50\" x2=\"51.65\" y2=\"101.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 233,
+          "element": "C",
+          "pos": [
+            -39.35,
+            -5.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 234,
+          "element": "C",
+          "pos": [
+            -39.35,
+            17.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 235,
+          "element": "C",
+          "pos": [
+            -19.7,
+            28.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 236,
+          "element": "C",
+          "pos": [
+            -19.7,
+            -16.8
+          ],
+          "charge": 0
+        },
+        {
+          "id": 237,
+          "element": "C",
+          "pos": [
+            19.65,
+            28.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 238,
+          "element": "C",
+          "pos": [
+            39.35,
+            17.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 239,
+          "element": "C",
+          "pos": [
+            39.35,
+            -5.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 240,
+          "element": "C",
+          "pos": [
+            19.65,
+            -16.8
+          ],
+          "charge": 0
+        },
+        {
+          "id": 241,
+          "element": "C",
+          "pos": [
+            19.65,
+            -39.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 242,
+          "element": "C",
+          "pos": [
+            0.0,
+            -50.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 243,
+          "element": "C",
+          "pos": [
+            -19.65,
+            -39.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 244,
+          "element": "C",
+          "pos": [
+            -11.7,
+            50.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 245,
+          "element": "C",
+          "pos": [
+            12.3,
+            50.85
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 255,
+          "source": 233,
+          "target": 234,
+          "bond_type": "Single"
+        },
+        {
+          "id": 254,
+          "source": 234,
+          "target": 235,
+          "bond_type": "Single"
+        },
+        {
+          "id": 253,
+          "source": 233,
+          "target": 236,
+          "bond_type": "Single"
+        },
+        {
+          "id": 252,
+          "source": 237,
+          "target": 238,
+          "bond_type": "Single"
+        },
+        {
+          "id": 251,
+          "source": 238,
+          "target": 239,
+          "bond_type": "Single"
+        },
+        {
+          "id": 250,
+          "source": 239,
+          "target": 240,
+          "bond_type": "Single"
+        },
+        {
+          "id": 249,
+          "source": 240,
+          "target": 241,
+          "bond_type": "Single"
+        },
+        {
+          "id": 248,
+          "source": 241,
+          "target": 242,
+          "bond_type": "Single"
+        },
+        {
+          "id": 247,
+          "source": 242,
+          "target": 243,
+          "bond_type": "Single"
+        },
+        {
+          "id": 246,
+          "source": 236,
+          "target": 243,
+          "bond_type": "Single"
+        },
+        {
+          "id": 256,
+          "source": 235,
+          "target": 244,
+          "bond_type": "Single"
+        },
+        {
+          "id": 257,
+          "source": 244,
+          "target": 245,
+          "bond_type": "Single"
+        },
+        {
+          "id": 258,
+          "source": 237,
+          "target": 245,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "14",
+    "category": "Cycloalkanes",
+    "atomCount": 14,
+    "bondCount": 14,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.7 -5.7 90.0 124.8\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"-0.00\" y1=\"45.45\" x2=\"-0.00\" y2=\"68.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"68.15\" x2=\"19.65\" y2=\"79.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"45.45\" x2=\"19.65\" y2=\"34.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.00\" y1=\"79.50\" x2=\"78.70\" y2=\"68.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"78.70\" y1=\"68.15\" x2=\"78.70\" y2=\"45.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"78.70\" y1=\"45.45\" x2=\"59.00\" y2=\"34.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.00\" y1=\"34.05\" x2=\"59.00\" y2=\"11.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"34.05\" x2=\"19.70\" y2=\"11.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"79.50\" x2=\"19.70\" y2=\"102.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.70\" y1=\"102.20\" x2=\"39.35\" y2=\"113.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.35\" y1=\"113.50\" x2=\"59.00\" y2=\"102.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.00\" y1=\"79.50\" x2=\"59.00\" y2=\"102.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.35\" y1=\"0.00\" x2=\"19.70\" y2=\"11.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.00\" y1=\"11.35\" x2=\"39.35\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 260,
+          "element": "C",
+          "pos": [
+            -39.35,
+            -11.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 261,
+          "element": "C",
+          "pos": [
+            -39.35,
+            11.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 262,
+          "element": "C",
+          "pos": [
+            -19.7,
+            22.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 263,
+          "element": "C",
+          "pos": [
+            -19.7,
+            -22.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 264,
+          "element": "C",
+          "pos": [
+            19.65,
+            22.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 265,
+          "element": "C",
+          "pos": [
+            39.35,
+            11.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 266,
+          "element": "C",
+          "pos": [
+            39.35,
+            -11.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 267,
+          "element": "C",
+          "pos": [
+            19.65,
+            -22.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 271,
+          "element": "C",
+          "pos": [
+            -19.65,
+            45.45
+          ],
+          "charge": 0
+        },
+        {
+          "id": 272,
+          "element": "C",
+          "pos": [
+            0.0,
+            56.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 273,
+          "element": "C",
+          "pos": [
+            19.65,
+            45.45
+          ],
+          "charge": 0
+        },
+        {
+          "id": 270,
+          "element": "C",
+          "pos": [
+            -19.65,
+            -45.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 268,
+          "element": "C",
+          "pos": [
+            19.65,
+            -45.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 269,
+          "element": "C",
+          "pos": [
+            0.0,
+            -56.75
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 274,
+          "source": 260,
+          "target": 261,
+          "bond_type": "Single"
+        },
+        {
+          "id": 275,
+          "source": 261,
+          "target": 262,
+          "bond_type": "Single"
+        },
+        {
+          "id": 276,
+          "source": 260,
+          "target": 263,
+          "bond_type": "Single"
+        },
+        {
+          "id": 277,
+          "source": 264,
+          "target": 265,
+          "bond_type": "Single"
+        },
+        {
+          "id": 278,
+          "source": 265,
+          "target": 266,
+          "bond_type": "Single"
+        },
+        {
+          "id": 279,
+          "source": 266,
+          "target": 267,
+          "bond_type": "Single"
+        },
+        {
+          "id": 280,
+          "source": 267,
+          "target": 268,
+          "bond_type": "Single"
+        },
+        {
+          "id": 283,
+          "source": 263,
+          "target": 270,
+          "bond_type": "Single"
+        },
+        {
+          "id": 284,
+          "source": 262,
+          "target": 271,
+          "bond_type": "Single"
+        },
+        {
+          "id": 285,
+          "source": 271,
+          "target": 272,
+          "bond_type": "Single"
+        },
+        {
+          "id": 286,
+          "source": 272,
+          "target": 273,
+          "bond_type": "Single"
+        },
+        {
+          "id": 287,
+          "source": 264,
+          "target": 273,
+          "bond_type": "Single"
+        },
+        {
+          "id": 282,
+          "source": 269,
+          "target": 270,
+          "bond_type": "Single"
+        },
+        {
+          "id": 281,
+          "source": 268,
+          "target": 269,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "15",
+    "category": "Cycloalkanes",
+    "atomCount": 15,
+    "bondCount": 15,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.4 -5.4 119.7 118.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"43.20\" y1=\"107.85\" x2=\"65.91\" y2=\"107.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"65.91\" y1=\"107.85\" x2=\"86.60\" y2=\"98.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"86.60\" y1=\"98.50\" x2=\"101.81\" y2=\"81.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"101.81\" y1=\"81.65\" x2=\"108.85\" y2=\"60.04\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"108.85\" y1=\"60.04\" x2=\"106.35\" y2=\"37.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"106.35\" y1=\"37.50\" x2=\"94.85\" y2=\"17.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"94.85\" y1=\"17.90\" x2=\"76.39\" y2=\"4.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"76.39\" y1=\"4.70\" x2=\"54.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"54.20\" y1=\"0.00\" x2=\"32.00\" y2=\"4.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"32.00\" y1=\"4.70\" x2=\"13.70\" y2=\"18.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"13.70\" y1=\"18.15\" x2=\"2.50\" y2=\"37.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"2.50\" y1=\"37.90\" x2=\"0.00\" y2=\"60.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"60.45\" x2=\"7.20\" y2=\"81.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"7.20\" y1=\"81.95\" x2=\"22.35\" y2=\"98.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"43.20\" y1=\"107.85\" x2=\"22.35\" y2=\"98.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 289,
+          "element": "C",
+          "pos": [
+            -11.22,
+            53.93
+          ],
+          "charge": 0
+        },
+        {
+          "id": 290,
+          "element": "C",
+          "pos": [
+            11.48,
+            53.93
+          ],
+          "charge": 0
+        },
+        {
+          "id": 291,
+          "element": "C",
+          "pos": [
+            32.18,
+            44.58
+          ],
+          "charge": 0
+        },
+        {
+          "id": 292,
+          "element": "C",
+          "pos": [
+            47.38,
+            27.73
+          ],
+          "charge": 0
+        },
+        {
+          "id": 293,
+          "element": "C",
+          "pos": [
+            54.43,
+            6.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 294,
+          "element": "C",
+          "pos": [
+            51.93,
+            -16.42
+          ],
+          "charge": 0
+        },
+        {
+          "id": 295,
+          "element": "C",
+          "pos": [
+            40.43,
+            -36.02
+          ],
+          "charge": 0
+        },
+        {
+          "id": 296,
+          "element": "C",
+          "pos": [
+            21.97,
+            -49.22
+          ],
+          "charge": 0
+        },
+        {
+          "id": 297,
+          "element": "C",
+          "pos": [
+            -0.22,
+            -53.92
+          ],
+          "charge": 0
+        },
+        {
+          "id": 298,
+          "element": "C",
+          "pos": [
+            -22.42,
+            -49.22
+          ],
+          "charge": 0
+        },
+        {
+          "id": 299,
+          "element": "C",
+          "pos": [
+            -40.72,
+            -35.77
+          ],
+          "charge": 0
+        },
+        {
+          "id": 300,
+          "element": "C",
+          "pos": [
+            -51.92,
+            -16.02
+          ],
+          "charge": 0
+        },
+        {
+          "id": 301,
+          "element": "C",
+          "pos": [
+            -54.42,
+            6.53
+          ],
+          "charge": 0
+        },
+        {
+          "id": 302,
+          "element": "C",
+          "pos": [
+            -47.22,
+            28.03
+          ],
+          "charge": 0
+        },
+        {
+          "id": 303,
+          "element": "C",
+          "pos": [
+            -32.07,
+            44.93
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 304,
+          "source": 289,
+          "target": 290,
+          "bond_type": "Single"
+        },
+        {
+          "id": 305,
+          "source": 290,
+          "target": 291,
+          "bond_type": "Single"
+        },
+        {
+          "id": 306,
+          "source": 291,
+          "target": 292,
+          "bond_type": "Single"
+        },
+        {
+          "id": 307,
+          "source": 292,
+          "target": 293,
+          "bond_type": "Single"
+        },
+        {
+          "id": 308,
+          "source": 293,
+          "target": 294,
+          "bond_type": "Single"
+        },
+        {
+          "id": 309,
+          "source": 294,
+          "target": 295,
+          "bond_type": "Single"
+        },
+        {
+          "id": 310,
+          "source": 295,
+          "target": 296,
+          "bond_type": "Single"
+        },
+        {
+          "id": 311,
+          "source": 296,
+          "target": 297,
+          "bond_type": "Single"
+        },
+        {
+          "id": 312,
+          "source": 297,
+          "target": 298,
+          "bond_type": "Single"
+        },
+        {
+          "id": 313,
+          "source": 298,
+          "target": 299,
+          "bond_type": "Single"
+        },
+        {
+          "id": 314,
+          "source": 299,
+          "target": 300,
+          "bond_type": "Single"
+        },
+        {
+          "id": 315,
+          "source": 300,
+          "target": 301,
+          "bond_type": "Single"
+        },
+        {
+          "id": 316,
+          "source": 301,
+          "target": 302,
+          "bond_type": "Single"
+        },
+        {
+          "id": 317,
+          "source": 302,
+          "target": 303,
+          "bond_type": "Single"
+        },
+        {
+          "id": 318,
+          "source": 289,
+          "target": 303,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "16",
+    "category": "Cycloalkanes",
+    "atomCount": 16,
+    "bondCount": 16,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.7 -5.7 125.5 125.6\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"68.45\" y1=\"114.15\" x2=\"89.41\" y2=\"105.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"89.41\" y1=\"105.40\" x2=\"105.45\" y2=\"89.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"105.45\" y1=\"89.35\" x2=\"114.05\" y2=\"68.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"114.05\" y1=\"68.35\" x2=\"114.05\" y2=\"45.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"114.05\" y1=\"45.65\" x2=\"105.35\" y2=\"24.70\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"105.35\" y1=\"24.70\" x2=\"89.30\" y2=\"8.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"68.30\" y1=\"0.00\" x2=\"45.60\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.60\" y1=\"0.00\" x2=\"24.65\" y2=\"8.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.65\" y1=\"8.75\" x2=\"8.60\" y2=\"24.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"8.60\" y1=\"24.80\" x2=\"0.00\" y2=\"45.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"45.80\" x2=\"0.00\" y2=\"68.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"68.50\" x2=\"8.70\" y2=\"89.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"8.70\" y1=\"89.45\" x2=\"24.75\" y2=\"105.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"24.75\" y1=\"105.50\" x2=\"45.75\" y2=\"114.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"89.30\" y1=\"8.65\" x2=\"68.30\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"68.45\" y1=\"114.15\" x2=\"45.75\" y2=\"114.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 321,
+          "element": "C",
+          "pos": [
+            11.43,
+            57.08
+          ],
+          "charge": 0
+        },
+        {
+          "id": 322,
+          "element": "C",
+          "pos": [
+            32.38,
+            48.33
+          ],
+          "charge": 0
+        },
+        {
+          "id": 323,
+          "element": "C",
+          "pos": [
+            48.43,
+            32.28
+          ],
+          "charge": 0
+        },
+        {
+          "id": 324,
+          "element": "C",
+          "pos": [
+            57.03,
+            11.28
+          ],
+          "charge": 0
+        },
+        {
+          "id": 325,
+          "element": "C",
+          "pos": [
+            57.03,
+            -11.42
+          ],
+          "charge": 0
+        },
+        {
+          "id": 326,
+          "element": "C",
+          "pos": [
+            48.33,
+            -32.37
+          ],
+          "charge": 0
+        },
+        {
+          "id": 327,
+          "element": "C",
+          "pos": [
+            32.28,
+            -48.42
+          ],
+          "charge": 0
+        },
+        {
+          "id": 329,
+          "element": "C",
+          "pos": [
+            11.28,
+            -57.07
+          ],
+          "charge": 0
+        },
+        {
+          "id": 330,
+          "element": "C",
+          "pos": [
+            -11.42,
+            -57.07
+          ],
+          "charge": 0
+        },
+        {
+          "id": 331,
+          "element": "C",
+          "pos": [
+            -32.37,
+            -48.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 332,
+          "element": "C",
+          "pos": [
+            -48.42,
+            -32.27
+          ],
+          "charge": 0
+        },
+        {
+          "id": 333,
+          "element": "C",
+          "pos": [
+            -57.02,
+            -11.27
+          ],
+          "charge": 0
+        },
+        {
+          "id": 334,
+          "element": "C",
+          "pos": [
+            -57.02,
+            11.43
+          ],
+          "charge": 0
+        },
+        {
+          "id": 335,
+          "element": "C",
+          "pos": [
+            -48.32,
+            32.38
+          ],
+          "charge": 0
+        },
+        {
+          "id": 336,
+          "element": "C",
+          "pos": [
+            -32.27,
+            48.43
+          ],
+          "charge": 0
+        },
+        {
+          "id": 337,
+          "element": "C",
+          "pos": [
+            -11.27,
+            57.08
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 338,
+          "source": 321,
+          "target": 322,
+          "bond_type": "Single"
+        },
+        {
+          "id": 339,
+          "source": 322,
+          "target": 323,
+          "bond_type": "Single"
+        },
+        {
+          "id": 340,
+          "source": 323,
+          "target": 324,
+          "bond_type": "Single"
+        },
+        {
+          "id": 341,
+          "source": 324,
+          "target": 325,
+          "bond_type": "Single"
+        },
+        {
+          "id": 342,
+          "source": 325,
+          "target": 326,
+          "bond_type": "Single"
+        },
+        {
+          "id": 343,
+          "source": 326,
+          "target": 327,
+          "bond_type": "Single"
+        },
+        {
+          "id": 351,
+          "source": 329,
+          "target": 330,
+          "bond_type": "Single"
+        },
+        {
+          "id": 350,
+          "source": 330,
+          "target": 331,
+          "bond_type": "Single"
+        },
+        {
+          "id": 349,
+          "source": 331,
+          "target": 332,
+          "bond_type": "Single"
+        },
+        {
+          "id": 348,
+          "source": 332,
+          "target": 333,
+          "bond_type": "Single"
+        },
+        {
+          "id": 347,
+          "source": 333,
+          "target": 334,
+          "bond_type": "Single"
+        },
+        {
+          "id": 346,
+          "source": 334,
+          "target": 335,
+          "bond_type": "Single"
+        },
+        {
+          "id": 345,
+          "source": 335,
+          "target": 336,
+          "bond_type": "Single"
+        },
+        {
+          "id": 344,
+          "source": 336,
+          "target": 337,
+          "bond_type": "Single"
+        },
+        {
+          "id": 352,
+          "source": 327,
+          "target": 329,
+          "bond_type": "Single"
+        },
+        {
+          "id": 353,
+          "source": 321,
+          "target": 337,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "17",
+    "category": "Cycloalkanes",
+    "atomCount": 17,
+    "bondCount": 17,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-6.2 -6.2 135.7 135.2\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"73.40\" y1=\"122.84\" x2=\"94.55\" y2=\"114.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"94.55\" y1=\"114.55\" x2=\"111.25\" y2=\"99.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"111.25\" y1=\"99.20\" x2=\"121.25\" y2=\"78.84\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"121.25\" y1=\"78.84\" x2=\"123.40\" y2=\"56.26\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"123.40\" y1=\"56.26\" x2=\"117.25\" y2=\"34.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"117.25\" y1=\"34.40\" x2=\"103.50\" y2=\"16.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"103.50\" y1=\"16.35\" x2=\"84.25\" y2=\"4.31\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"50.00\" y1=\"122.84\" x2=\"28.85\" y2=\"114.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"28.85\" y1=\"114.55\" x2=\"12.15\" y2=\"99.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"12.15\" y1=\"99.20\" x2=\"2.15\" y2=\"78.84\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"2.15\" y1=\"78.84\" x2=\"0.00\" y2=\"56.26\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"56.26\" x2=\"6.15\" y2=\"34.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"6.15\" y1=\"34.40\" x2=\"19.90\" y2=\"16.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.90\" y1=\"16.35\" x2=\"39.15\" y2=\"4.31\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.15\" y1=\"4.31\" x2=\"61.45\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"73.40\" y1=\"122.84\" x2=\"50.00\" y2=\"122.84\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"84.25\" y1=\"4.31\" x2=\"61.45\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 356,
+          "element": "C",
+          "pos": [
+            11.7,
+            61.42
+          ],
+          "charge": 0
+        },
+        {
+          "id": 357,
+          "element": "C",
+          "pos": [
+            32.85,
+            53.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 358,
+          "element": "C",
+          "pos": [
+            49.55,
+            37.77
+          ],
+          "charge": 0
+        },
+        {
+          "id": 359,
+          "element": "C",
+          "pos": [
+            59.55,
+            17.42
+          ],
+          "charge": 0
+        },
+        {
+          "id": 360,
+          "element": "C",
+          "pos": [
+            61.7,
+            -5.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 361,
+          "element": "C",
+          "pos": [
+            55.55,
+            -27.03
+          ],
+          "charge": 0
+        },
+        {
+          "id": 362,
+          "element": "C",
+          "pos": [
+            41.8,
+            -45.08
+          ],
+          "charge": 0
+        },
+        {
+          "id": 363,
+          "element": "C",
+          "pos": [
+            22.55,
+            -57.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 366,
+          "element": "C",
+          "pos": [
+            -11.7,
+            61.42
+          ],
+          "charge": 0
+        },
+        {
+          "id": 367,
+          "element": "C",
+          "pos": [
+            -32.85,
+            53.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 368,
+          "element": "C",
+          "pos": [
+            -49.55,
+            37.77
+          ],
+          "charge": 0
+        },
+        {
+          "id": 369,
+          "element": "C",
+          "pos": [
+            -59.55,
+            17.42
+          ],
+          "charge": 0
+        },
+        {
+          "id": 370,
+          "element": "C",
+          "pos": [
+            -61.7,
+            -5.17
+          ],
+          "charge": 0
+        },
+        {
+          "id": 371,
+          "element": "C",
+          "pos": [
+            -55.55,
+            -27.03
+          ],
+          "charge": 0
+        },
+        {
+          "id": 372,
+          "element": "C",
+          "pos": [
+            -41.8,
+            -45.08
+          ],
+          "charge": 0
+        },
+        {
+          "id": 373,
+          "element": "C",
+          "pos": [
+            -22.55,
+            -57.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 374,
+          "element": "C",
+          "pos": [
+            -0.25,
+            -61.43
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 375,
+          "source": 356,
+          "target": 357,
+          "bond_type": "Single"
+        },
+        {
+          "id": 376,
+          "source": 357,
+          "target": 358,
+          "bond_type": "Single"
+        },
+        {
+          "id": 377,
+          "source": 358,
+          "target": 359,
+          "bond_type": "Single"
+        },
+        {
+          "id": 378,
+          "source": 359,
+          "target": 360,
+          "bond_type": "Single"
+        },
+        {
+          "id": 379,
+          "source": 360,
+          "target": 361,
+          "bond_type": "Single"
+        },
+        {
+          "id": 380,
+          "source": 361,
+          "target": 362,
+          "bond_type": "Single"
+        },
+        {
+          "id": 381,
+          "source": 362,
+          "target": 363,
+          "bond_type": "Single"
+        },
+        {
+          "id": 389,
+          "source": 366,
+          "target": 367,
+          "bond_type": "Single"
+        },
+        {
+          "id": 388,
+          "source": 367,
+          "target": 368,
+          "bond_type": "Single"
+        },
+        {
+          "id": 387,
+          "source": 368,
+          "target": 369,
+          "bond_type": "Single"
+        },
+        {
+          "id": 386,
+          "source": 369,
+          "target": 370,
+          "bond_type": "Single"
+        },
+        {
+          "id": 385,
+          "source": 370,
+          "target": 371,
+          "bond_type": "Single"
+        },
+        {
+          "id": 384,
+          "source": 371,
+          "target": 372,
+          "bond_type": "Single"
+        },
+        {
+          "id": 383,
+          "source": 372,
+          "target": 373,
+          "bond_type": "Single"
+        },
+        {
+          "id": 382,
+          "source": 373,
+          "target": 374,
+          "bond_type": "Single"
+        },
+        {
+          "id": 390,
+          "source": 356,
+          "target": 366,
+          "bond_type": "Single"
+        },
+        {
+          "id": 391,
+          "source": 363,
+          "target": 374,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "18",
+    "category": "Cycloalkanes",
+    "atomCount": 18,
+    "bondCount": 18,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-6.5 -6.5 143.3 141.8\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"53.41\" y1=\"128.80\" x2=\"76.09\" y2=\"128.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"76.09\" y1=\"128.80\" x2=\"97.45\" y2=\"121.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"97.45\" y1=\"121.10\" x2=\"114.91\" y2=\"106.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"114.91\" y1=\"106.55\" x2=\"126.20\" y2=\"86.85\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"126.20\" y1=\"86.85\" x2=\"130.25\" y2=\"64.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"130.25\" y1=\"64.50\" x2=\"126.20\" y2=\"42.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"126.20\" y1=\"42.15\" x2=\"114.81\" y2=\"22.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"114.81\" y1=\"22.55\" x2=\"97.45\" y2=\"7.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"97.45\" y1=\"7.90\" x2=\"76.16\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"76.16\" y1=\"-0.00\" x2=\"53.45\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"53.45\" y1=\"-0.00\" x2=\"32.05\" y2=\"7.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"32.05\" y1=\"7.60\" x2=\"14.55\" y2=\"22.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"14.55\" y1=\"22.10\" x2=\"3.16\" y2=\"41.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"3.16\" y1=\"41.75\" x2=\"0.00\" y2=\"64.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"64.25\" x2=\"4.16\" y2=\"86.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"4.16\" y1=\"86.55\" x2=\"15.41\" y2=\"106.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"15.41\" y1=\"106.25\" x2=\"32.70\" y2=\"120.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"53.41\" y1=\"128.80\" x2=\"32.70\" y2=\"120.95\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 393,
+          "element": "C",
+          "pos": [
+            -11.72,
+            64.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 394,
+          "element": "C",
+          "pos": [
+            10.97,
+            64.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 395,
+          "element": "C",
+          "pos": [
+            32.33,
+            56.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 396,
+          "element": "C",
+          "pos": [
+            49.78,
+            42.15
+          ],
+          "charge": 0
+        },
+        {
+          "id": 397,
+          "element": "C",
+          "pos": [
+            61.08,
+            22.45
+          ],
+          "charge": 0
+        },
+        {
+          "id": 398,
+          "element": "C",
+          "pos": [
+            65.12,
+            0.1
+          ],
+          "charge": 0
+        },
+        {
+          "id": 399,
+          "element": "C",
+          "pos": [
+            61.08,
+            -22.25
+          ],
+          "charge": 0
+        },
+        {
+          "id": 400,
+          "element": "C",
+          "pos": [
+            49.68,
+            -41.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 401,
+          "element": "C",
+          "pos": [
+            32.33,
+            -56.5
+          ],
+          "charge": 0
+        },
+        {
+          "id": 402,
+          "element": "C",
+          "pos": [
+            11.03,
+            -64.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 403,
+          "element": "C",
+          "pos": [
+            -11.67,
+            -64.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 404,
+          "element": "C",
+          "pos": [
+            -33.07,
+            -56.8
+          ],
+          "charge": 0
+        },
+        {
+          "id": 405,
+          "element": "C",
+          "pos": [
+            -50.57,
+            -42.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 406,
+          "element": "C",
+          "pos": [
+            -61.97,
+            -22.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 407,
+          "element": "C",
+          "pos": [
+            -65.12,
+            -0.15
+          ],
+          "charge": 0
+        },
+        {
+          "id": 408,
+          "element": "C",
+          "pos": [
+            -60.97,
+            22.15
+          ],
+          "charge": 0
+        },
+        {
+          "id": 409,
+          "element": "C",
+          "pos": [
+            -49.72,
+            41.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 410,
+          "element": "C",
+          "pos": [
+            -32.42,
+            56.55
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 411,
+          "source": 393,
+          "target": 394,
+          "bond_type": "Single"
+        },
+        {
+          "id": 412,
+          "source": 394,
+          "target": 395,
+          "bond_type": "Single"
+        },
+        {
+          "id": 413,
+          "source": 395,
+          "target": 396,
+          "bond_type": "Single"
+        },
+        {
+          "id": 414,
+          "source": 396,
+          "target": 397,
+          "bond_type": "Single"
+        },
+        {
+          "id": 415,
+          "source": 397,
+          "target": 398,
+          "bond_type": "Single"
+        },
+        {
+          "id": 416,
+          "source": 398,
+          "target": 399,
+          "bond_type": "Single"
+        },
+        {
+          "id": 417,
+          "source": 399,
+          "target": 400,
+          "bond_type": "Single"
+        },
+        {
+          "id": 418,
+          "source": 400,
+          "target": 401,
+          "bond_type": "Single"
+        },
+        {
+          "id": 419,
+          "source": 401,
+          "target": 402,
+          "bond_type": "Single"
+        },
+        {
+          "id": 420,
+          "source": 402,
+          "target": 403,
+          "bond_type": "Single"
+        },
+        {
+          "id": 421,
+          "source": 403,
+          "target": 404,
+          "bond_type": "Single"
+        },
+        {
+          "id": 422,
+          "source": 404,
+          "target": 405,
+          "bond_type": "Single"
+        },
+        {
+          "id": 423,
+          "source": 405,
+          "target": 406,
+          "bond_type": "Single"
+        },
+        {
+          "id": 424,
+          "source": 406,
+          "target": 407,
+          "bond_type": "Single"
+        },
+        {
+          "id": 425,
+          "source": 407,
+          "target": 408,
+          "bond_type": "Single"
+        },
+        {
+          "id": 426,
+          "source": 408,
+          "target": 409,
+          "bond_type": "Single"
+        },
+        {
+          "id": 427,
+          "source": 409,
+          "target": 410,
+          "bond_type": "Single"
+        },
+        {
+          "id": 428,
+          "source": 393,
+          "target": 410,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "19",
+    "category": "Cycloalkanes",
+    "atomCount": 19,
+    "bondCount": 19,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-6.9 -6.9 151.2 150.6\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"101.60\" y1=\"129.50\" x2=\"80.10\" y2=\"136.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"119.55\" y1=\"115.50\" x2=\"132.00\" y2=\"96.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"119.55\" y1=\"115.50\" x2=\"101.60\" y2=\"129.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"132.00\" y1=\"96.40\" x2=\"137.50\" y2=\"74.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"135.50\" y1=\"51.65\" x2=\"126.20\" y2=\"30.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"137.50\" y1=\"74.30\" x2=\"135.50\" y2=\"51.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"110.65\" y1=\"14.25\" x2=\"126.20\" y2=\"30.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"110.65\" y1=\"14.25\" x2=\"90.55\" y2=\"3.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"35.90\" y1=\"129.50\" x2=\"57.40\" y2=\"136.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"17.95\" y1=\"115.50\" x2=\"5.50\" y2=\"96.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"17.95\" y1=\"115.50\" x2=\"35.90\" y2=\"129.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"5.50\" y1=\"96.40\" x2=\"0.00\" y2=\"74.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"2.00\" y1=\"51.65\" x2=\"11.30\" y2=\"30.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"74.30\" x2=\"2.00\" y2=\"51.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"26.85\" y1=\"14.25\" x2=\"11.30\" y2=\"30.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"46.95\" y1=\"3.55\" x2=\"69.45\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"26.85\" y1=\"14.25\" x2=\"46.95\" y2=\"3.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"80.10\" y1=\"136.90\" x2=\"57.40\" y2=\"136.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"90.55\" y1=\"3.55\" x2=\"69.45\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 434,
+          "element": "C",
+          "pos": [
+            11.35,
+            68.45
+          ],
+          "charge": 0
+        },
+        {
+          "id": 432,
+          "element": "C",
+          "pos": [
+            32.85,
+            61.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 431,
+          "element": "C",
+          "pos": [
+            50.8,
+            47.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 435,
+          "element": "C",
+          "pos": [
+            63.25,
+            27.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 439,
+          "element": "C",
+          "pos": [
+            68.75,
+            5.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 440,
+          "element": "C",
+          "pos": [
+            66.75,
+            -16.8
+          ],
+          "charge": 0
+        },
+        {
+          "id": 442,
+          "element": "C",
+          "pos": [
+            57.45,
+            -37.55
+          ],
+          "charge": 0
+        },
+        {
+          "id": 433,
+          "element": "C",
+          "pos": [
+            41.9,
+            -54.2
+          ],
+          "charge": 0
+        },
+        {
+          "id": 441,
+          "element": "C",
+          "pos": [
+            21.8,
+            -64.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 449,
+          "element": "C",
+          "pos": [
+            -11.35,
+            68.45
+          ],
+          "charge": 0
+        },
+        {
+          "id": 447,
+          "element": "C",
+          "pos": [
+            -32.85,
+            61.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 446,
+          "element": "C",
+          "pos": [
+            -50.8,
+            47.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 450,
+          "element": "C",
+          "pos": [
+            -63.25,
+            27.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 451,
+          "element": "C",
+          "pos": [
+            -68.75,
+            5.85
+          ],
+          "charge": 0
+        },
+        {
+          "id": 452,
+          "element": "C",
+          "pos": [
+            -66.75,
+            -16.8
+          ],
+          "charge": 0
+        },
+        {
+          "id": 454,
+          "element": "C",
+          "pos": [
+            -57.45,
+            -37.55
+          ],
+          "charge": 0
+        },
+        {
+          "id": 448,
+          "element": "C",
+          "pos": [
+            -41.9,
+            -54.2
+          ],
+          "charge": 0
+        },
+        {
+          "id": 453,
+          "element": "C",
+          "pos": [
+            -21.8,
+            -64.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 455,
+          "element": "C",
+          "pos": [
+            0.7,
+            -68.45
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 460,
+          "source": 432,
+          "target": 434,
+          "bond_type": "Single"
+        },
+        {
+          "id": 456,
+          "source": 431,
+          "target": 435,
+          "bond_type": "Single"
+        },
+        {
+          "id": 462,
+          "source": 431,
+          "target": 432,
+          "bond_type": "Single"
+        },
+        {
+          "id": 463,
+          "source": 435,
+          "target": 439,
+          "bond_type": "Single"
+        },
+        {
+          "id": 458,
+          "source": 440,
+          "target": 442,
+          "bond_type": "Single"
+        },
+        {
+          "id": 459,
+          "source": 439,
+          "target": 440,
+          "bond_type": "Single"
+        },
+        {
+          "id": 461,
+          "source": 433,
+          "target": 442,
+          "bond_type": "Single"
+        },
+        {
+          "id": 464,
+          "source": 433,
+          "target": 441,
+          "bond_type": "Single"
+        },
+        {
+          "id": 470,
+          "source": 447,
+          "target": 449,
+          "bond_type": "Single"
+        },
+        {
+          "id": 473,
+          "source": 446,
+          "target": 450,
+          "bond_type": "Single"
+        },
+        {
+          "id": 467,
+          "source": 446,
+          "target": 447,
+          "bond_type": "Single"
+        },
+        {
+          "id": 466,
+          "source": 450,
+          "target": 451,
+          "bond_type": "Single"
+        },
+        {
+          "id": 472,
+          "source": 452,
+          "target": 454,
+          "bond_type": "Single"
+        },
+        {
+          "id": 471,
+          "source": 451,
+          "target": 452,
+          "bond_type": "Single"
+        },
+        {
+          "id": 468,
+          "source": 448,
+          "target": 454,
+          "bond_type": "Single"
+        },
+        {
+          "id": 465,
+          "source": 453,
+          "target": 455,
+          "bond_type": "Single"
+        },
+        {
+          "id": 457,
+          "source": 448,
+          "target": 453,
+          "bond_type": "Single"
+        },
+        {
+          "id": 469,
+          "source": 434,
+          "target": 449,
+          "bond_type": "Single"
+        },
+        {
+          "id": 474,
+          "source": 441,
+          "target": 455,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "20",
+    "category": "Cycloalkanes",
+    "atomCount": 20,
+    "bondCount": 20,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-7.2 -7.2 157.7 157.7\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"83.05\" y1=\"143.40\" x2=\"104.65\" y2=\"136.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"104.65\" y1=\"136.35\" x2=\"123.00\" y2=\"123.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"136.35\" y1=\"104.65\" x2=\"143.40\" y2=\"83.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"123.00\" y1=\"123.00\" x2=\"136.35\" y2=\"104.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"143.40\" y1=\"60.40\" x2=\"136.40\" y2=\"38.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"143.40\" y1=\"60.40\" x2=\"143.40\" y2=\"83.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"136.40\" y1=\"38.80\" x2=\"123.05\" y2=\"20.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"123.05\" y1=\"20.45\" x2=\"104.65\" y2=\"7.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"60.35\" y1=\"143.40\" x2=\"38.75\" y2=\"136.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"38.75\" y1=\"136.35\" x2=\"20.40\" y2=\"123.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"7.05\" y1=\"104.65\" x2=\"0.00\" y2=\"83.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"20.40\" y1=\"123.00\" x2=\"7.05\" y2=\"104.65\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"60.40\" x2=\"7.00\" y2=\"38.80\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"60.40\" x2=\"0.00\" y2=\"83.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"7.00\" y1=\"38.80\" x2=\"20.35\" y2=\"20.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"20.35\" y1=\"20.45\" x2=\"38.75\" y2=\"7.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"60.40\" y1=\"0.05\" x2=\"83.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"60.40\" y1=\"0.05\" x2=\"38.75\" y2=\"7.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"83.05\" y1=\"143.40\" x2=\"60.35\" y2=\"143.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"104.65\" y1=\"7.10\" x2=\"83.20\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 478,
+          "element": "C",
+          "pos": [
+            11.35,
+            71.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 479,
+          "element": "C",
+          "pos": [
+            32.95,
+            64.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 481,
+          "element": "C",
+          "pos": [
+            51.3,
+            51.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 484,
+          "element": "C",
+          "pos": [
+            64.65,
+            32.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 485,
+          "element": "C",
+          "pos": [
+            71.7,
+            11.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 477,
+          "element": "C",
+          "pos": [
+            71.7,
+            -11.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 480,
+          "element": "C",
+          "pos": [
+            64.7,
+            -32.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 483,
+          "element": "C",
+          "pos": [
+            51.35,
+            -51.25
+          ],
+          "charge": 0
+        },
+        {
+          "id": 488,
+          "element": "C",
+          "pos": [
+            32.95,
+            -64.6
+          ],
+          "charge": 0
+        },
+        {
+          "id": 490,
+          "element": "C",
+          "pos": [
+            -11.35,
+            71.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 491,
+          "element": "C",
+          "pos": [
+            -32.95,
+            64.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 493,
+          "element": "C",
+          "pos": [
+            -51.3,
+            51.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 496,
+          "element": "C",
+          "pos": [
+            -64.65,
+            32.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 497,
+          "element": "C",
+          "pos": [
+            -71.7,
+            11.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 489,
+          "element": "C",
+          "pos": [
+            -71.7,
+            -11.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 492,
+          "element": "C",
+          "pos": [
+            -64.7,
+            -32.9
+          ],
+          "charge": 0
+        },
+        {
+          "id": 495,
+          "element": "C",
+          "pos": [
+            -51.35,
+            -51.25
+          ],
+          "charge": 0
+        },
+        {
+          "id": 499,
+          "element": "C",
+          "pos": [
+            -32.95,
+            -64.6
+          ],
+          "charge": 0
+        },
+        {
+          "id": 494,
+          "element": "C",
+          "pos": [
+            -11.3,
+            -71.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 498,
+          "element": "C",
+          "pos": [
+            11.5,
+            -71.7
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 501,
+          "source": 478,
+          "target": 479,
+          "bond_type": "Single"
+        },
+        {
+          "id": 505,
+          "source": 479,
+          "target": 481,
+          "bond_type": "Single"
+        },
+        {
+          "id": 504,
+          "source": 484,
+          "target": 485,
+          "bond_type": "Single"
+        },
+        {
+          "id": 500,
+          "source": 481,
+          "target": 484,
+          "bond_type": "Single"
+        },
+        {
+          "id": 502,
+          "source": 477,
+          "target": 480,
+          "bond_type": "Single"
+        },
+        {
+          "id": 508,
+          "source": 477,
+          "target": 485,
+          "bond_type": "Single"
+        },
+        {
+          "id": 509,
+          "source": 480,
+          "target": 483,
+          "bond_type": "Single"
+        },
+        {
+          "id": 510,
+          "source": 483,
+          "target": 488,
+          "bond_type": "Single"
+        },
+        {
+          "id": 518,
+          "source": 490,
+          "target": 491,
+          "bond_type": "Single"
+        },
+        {
+          "id": 512,
+          "source": 491,
+          "target": 493,
+          "bond_type": "Single"
+        },
+        {
+          "id": 515,
+          "source": 496,
+          "target": 497,
+          "bond_type": "Single"
+        },
+        {
+          "id": 519,
+          "source": 493,
+          "target": 496,
+          "bond_type": "Single"
+        },
+        {
+          "id": 517,
+          "source": 489,
+          "target": 492,
+          "bond_type": "Single"
+        },
+        {
+          "id": 511,
+          "source": 489,
+          "target": 497,
+          "bond_type": "Single"
+        },
+        {
+          "id": 507,
+          "source": 492,
+          "target": 495,
+          "bond_type": "Single"
+        },
+        {
+          "id": 506,
+          "source": 495,
+          "target": 499,
+          "bond_type": "Single"
+        },
+        {
+          "id": 516,
+          "source": 494,
+          "target": 498,
+          "bond_type": "Single"
+        },
+        {
+          "id": 514,
+          "source": 494,
+          "target": 499,
+          "bond_type": "Single"
+        },
+        {
+          "id": 503,
+          "source": 478,
+          "target": 490,
+          "bond_type": "Single"
+        },
+        {
+          "id": 513,
+          "source": 488,
+          "target": 498,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "15",
+    "category": "Cycloalkanes",
+    "atomCount": 15,
+    "bondCount": 15,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.7 -5.7 124.8 99.9\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"68.05\" y1=\"88.60\" x2=\"79.45\" y2=\"68.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"79.45\" y1=\"68.90\" x2=\"102.15\" y2=\"68.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"102.15\" y1=\"68.90\" x2=\"113.50\" y2=\"49.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"113.50\" y1=\"49.25\" x2=\"102.15\" y2=\"29.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"79.45\" y1=\"29.55\" x2=\"102.15\" y2=\"29.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.45\" y1=\"29.55\" x2=\"11.30\" y2=\"29.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"49.25\" x2=\"11.30\" y2=\"68.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"75.75\" y1=\"9.55\" x2=\"79.45\" y2=\"29.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"75.75\" y1=\"9.55\" x2=\"57.80\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"57.80\" y1=\"0.00\" x2=\"39.15\" y2=\"8.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.45\" y1=\"29.55\" x2=\"39.15\" y2=\"8.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"11.30\" y1=\"29.60\" x2=\"0.00\" y2=\"49.25\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.00\" y1=\"68.90\" x2=\"11.30\" y2=\"68.90\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.35\" y1=\"88.60\" x2=\"68.05\" y2=\"88.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.00\" y1=\"68.90\" x2=\"45.35\" y2=\"88.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 523,
+          "element": "C",
+          "pos": [
+            -22.3,
+            -14.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 524,
+          "element": "C",
+          "pos": [
+            22.7,
+            -14.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 528,
+          "element": "C",
+          "pos": [
+            22.7,
+            24.6
+          ],
+          "charge": 0
+        },
+        {
+          "id": 529,
+          "element": "C",
+          "pos": [
+            45.4,
+            24.6
+          ],
+          "charge": 0
+        },
+        {
+          "id": 530,
+          "element": "C",
+          "pos": [
+            56.75,
+            4.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 531,
+          "element": "C",
+          "pos": [
+            45.4,
+            -14.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 521,
+          "element": "C",
+          "pos": [
+            19.0,
+            -34.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 522,
+          "element": "C",
+          "pos": [
+            1.05,
+            -44.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 535,
+          "element": "C",
+          "pos": [
+            -17.6,
+            -36.2
+          ],
+          "charge": 0
+        },
+        {
+          "id": 532,
+          "element": "C",
+          "pos": [
+            -45.45,
+            -14.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 533,
+          "element": "C",
+          "pos": [
+            -56.75,
+            4.95
+          ],
+          "charge": 0
+        },
+        {
+          "id": 534,
+          "element": "C",
+          "pos": [
+            -45.45,
+            24.6
+          ],
+          "charge": 0
+        },
+        {
+          "id": 527,
+          "element": "C",
+          "pos": [
+            11.3,
+            44.3
+          ],
+          "charge": 0
+        },
+        {
+          "id": 525,
+          "element": "C",
+          "pos": [
+            -22.75,
+            24.6
+          ],
+          "charge": 0
+        },
+        {
+          "id": 526,
+          "element": "C",
+          "pos": [
+            -11.4,
+            44.3
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 544,
+          "source": 527,
+          "target": 528,
+          "bond_type": "Single"
+        },
+        {
+          "id": 543,
+          "source": 528,
+          "target": 529,
+          "bond_type": "Single"
+        },
+        {
+          "id": 542,
+          "source": 529,
+          "target": 530,
+          "bond_type": "Single"
+        },
+        {
+          "id": 541,
+          "source": 530,
+          "target": 531,
+          "bond_type": "Single"
+        },
+        {
+          "id": 540,
+          "source": 524,
+          "target": 531,
+          "bond_type": "Single"
+        },
+        {
+          "id": 539,
+          "source": 523,
+          "target": 532,
+          "bond_type": "Single"
+        },
+        {
+          "id": 537,
+          "source": 533,
+          "target": 534,
+          "bond_type": "Single"
+        },
+        {
+          "id": 547,
+          "source": 521,
+          "target": 524,
+          "bond_type": "Single"
+        },
+        {
+          "id": 548,
+          "source": 521,
+          "target": 522,
+          "bond_type": "Single"
+        },
+        {
+          "id": 549,
+          "source": 522,
+          "target": 535,
+          "bond_type": "Single"
+        },
+        {
+          "id": 550,
+          "source": 523,
+          "target": 535,
+          "bond_type": "Single"
+        },
+        {
+          "id": 538,
+          "source": 532,
+          "target": 533,
+          "bond_type": "Single"
+        },
+        {
+          "id": 536,
+          "source": 525,
+          "target": 534,
+          "bond_type": "Single"
+        },
+        {
+          "id": 545,
+          "source": 526,
+          "target": 527,
+          "bond_type": "Single"
+        },
+        {
+          "id": 546,
+          "source": 525,
+          "target": 526,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "16",
+    "category": "Cycloalkanes",
+    "atomCount": 16,
+    "bondCount": 16,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.9 -5.9 129.8 91.3\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"39.30\" y1=\"-0.00\" x2=\"19.65\" y2=\"11.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"11.35\" x2=\"19.60\" y2=\"34.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.30\" y1=\"-0.00\" x2=\"59.00\" y2=\"11.30\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.30\" y1=\"68.15\" x2=\"59.00\" y2=\"79.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.00\" y1=\"79.50\" x2=\"78.65\" y2=\"68.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.35\" y1=\"34.05\" x2=\"98.30\" y2=\"11.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.30\" y1=\"11.35\" x2=\"78.70\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.00\" y1=\"11.30\" x2=\"78.70\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.60\" y1=\"34.05\" x2=\"0.00\" y2=\"45.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"45.45\" x2=\"0.00\" y2=\"68.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"68.10\" x2=\"19.65\" y2=\"79.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.30\" y1=\"68.15\" x2=\"19.65\" y2=\"79.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"78.65\" y1=\"68.15\" x2=\"98.35\" y2=\"79.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.35\" y1=\"79.45\" x2=\"118.00\" y2=\"68.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"118.00\" y1=\"68.10\" x2=\"118.00\" y2=\"45.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.35\" y1=\"34.05\" x2=\"118.00\" y2=\"45.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 552,
+          "element": "C",
+          "pos": [
+            -19.7,
+            -39.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 553,
+          "element": "C",
+          "pos": [
+            -39.35,
+            -28.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 554,
+          "element": "C",
+          "pos": [
+            -39.4,
+            -5.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 555,
+          "element": "C",
+          "pos": [
+            0.0,
+            -28.45
+          ],
+          "charge": 0
+        },
+        {
+          "id": 556,
+          "element": "C",
+          "pos": [
+            -19.7,
+            28.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 557,
+          "element": "C",
+          "pos": [
+            0.0,
+            39.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 558,
+          "element": "C",
+          "pos": [
+            19.65,
+            28.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 559,
+          "element": "C",
+          "pos": [
+            39.35,
+            -5.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 560,
+          "element": "C",
+          "pos": [
+            39.3,
+            -28.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 561,
+          "element": "C",
+          "pos": [
+            19.7,
+            -39.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 562,
+          "element": "C",
+          "pos": [
+            -59.0,
+            5.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 563,
+          "element": "C",
+          "pos": [
+            -59.0,
+            28.35
+          ],
+          "charge": 0
+        },
+        {
+          "id": 564,
+          "element": "C",
+          "pos": [
+            -39.35,
+            39.75
+          ],
+          "charge": 0
+        },
+        {
+          "id": 565,
+          "element": "C",
+          "pos": [
+            39.35,
+            39.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 566,
+          "element": "C",
+          "pos": [
+            59.0,
+            28.35
+          ],
+          "charge": 0
+        },
+        {
+          "id": 567,
+          "element": "C",
+          "pos": [
+            59.0,
+            5.6
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 579,
+          "source": 552,
+          "target": 553,
+          "bond_type": "Single"
+        },
+        {
+          "id": 578,
+          "source": 553,
+          "target": 554,
+          "bond_type": "Single"
+        },
+        {
+          "id": 577,
+          "source": 552,
+          "target": 555,
+          "bond_type": "Single"
+        },
+        {
+          "id": 576,
+          "source": 556,
+          "target": 557,
+          "bond_type": "Single"
+        },
+        {
+          "id": 575,
+          "source": 557,
+          "target": 558,
+          "bond_type": "Single"
+        },
+        {
+          "id": 574,
+          "source": 559,
+          "target": 560,
+          "bond_type": "Single"
+        },
+        {
+          "id": 573,
+          "source": 560,
+          "target": 561,
+          "bond_type": "Single"
+        },
+        {
+          "id": 572,
+          "source": 555,
+          "target": 561,
+          "bond_type": "Single"
+        },
+        {
+          "id": 571,
+          "source": 554,
+          "target": 562,
+          "bond_type": "Single"
+        },
+        {
+          "id": 570,
+          "source": 562,
+          "target": 563,
+          "bond_type": "Single"
+        },
+        {
+          "id": 569,
+          "source": 563,
+          "target": 564,
+          "bond_type": "Single"
+        },
+        {
+          "id": 568,
+          "source": 556,
+          "target": 564,
+          "bond_type": "Single"
+        },
+        {
+          "id": 580,
+          "source": 558,
+          "target": 565,
+          "bond_type": "Single"
+        },
+        {
+          "id": 581,
+          "source": 565,
+          "target": 566,
+          "bond_type": "Single"
+        },
+        {
+          "id": 582,
+          "source": 566,
+          "target": 567,
+          "bond_type": "Single"
+        },
+        {
+          "id": 583,
+          "source": 559,
+          "target": 567,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "17",
+    "category": "Cycloalkanes",
+    "atomCount": 17,
+    "bondCount": 17,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.9 -5.9 129.8 113.5\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"39.30\" y1=\"79.50\" x2=\"19.65\" y2=\"68.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"68.15\" x2=\"19.60\" y2=\"45.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.30\" y1=\"11.35\" x2=\"59.00\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.00\" y1=\"0.00\" x2=\"78.65\" y2=\"11.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.35\" y1=\"45.45\" x2=\"98.30\" y2=\"68.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.30\" y1=\"68.15\" x2=\"78.70\" y2=\"79.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.60\" y1=\"45.45\" x2=\"0.00\" y2=\"34.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"34.05\" x2=\"0.00\" y2=\"11.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"11.40\" x2=\"19.65\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.30\" y1=\"11.35\" x2=\"19.65\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"78.65\" y1=\"11.35\" x2=\"98.35\" y2=\"0.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.35\" y1=\"0.05\" x2=\"118.00\" y2=\"11.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"118.00\" y1=\"11.40\" x2=\"118.00\" y2=\"34.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.35\" y1=\"45.45\" x2=\"118.00\" y2=\"34.15\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"78.70\" y1=\"79.50\" x2=\"71.80\" y2=\"101.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"71.80\" y1=\"101.75\" x2=\"46.80\" y2=\"101.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.30\" y1=\"79.50\" x2=\"46.80\" y2=\"101.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 585,
+          "element": "C",
+          "pos": [
+            -19.7,
+            28.63
+          ],
+          "charge": 0
+        },
+        {
+          "id": 586,
+          "element": "C",
+          "pos": [
+            -39.35,
+            17.28
+          ],
+          "charge": 0
+        },
+        {
+          "id": 587,
+          "element": "C",
+          "pos": [
+            -39.4,
+            -5.42
+          ],
+          "charge": 0
+        },
+        {
+          "id": 588,
+          "element": "C",
+          "pos": [
+            -19.7,
+            -39.52
+          ],
+          "charge": 0
+        },
+        {
+          "id": 589,
+          "element": "C",
+          "pos": [
+            0.0,
+            -50.87
+          ],
+          "charge": 0
+        },
+        {
+          "id": 590,
+          "element": "C",
+          "pos": [
+            19.65,
+            -39.52
+          ],
+          "charge": 0
+        },
+        {
+          "id": 591,
+          "element": "C",
+          "pos": [
+            39.35,
+            -5.42
+          ],
+          "charge": 0
+        },
+        {
+          "id": 592,
+          "element": "C",
+          "pos": [
+            39.3,
+            17.28
+          ],
+          "charge": 0
+        },
+        {
+          "id": 593,
+          "element": "C",
+          "pos": [
+            19.7,
+            28.63
+          ],
+          "charge": 0
+        },
+        {
+          "id": 594,
+          "element": "C",
+          "pos": [
+            -59.0,
+            -16.82
+          ],
+          "charge": 0
+        },
+        {
+          "id": 595,
+          "element": "C",
+          "pos": [
+            -59.0,
+            -39.47
+          ],
+          "charge": 0
+        },
+        {
+          "id": 596,
+          "element": "C",
+          "pos": [
+            -39.35,
+            -50.87
+          ],
+          "charge": 0
+        },
+        {
+          "id": 597,
+          "element": "C",
+          "pos": [
+            39.35,
+            -50.82
+          ],
+          "charge": 0
+        },
+        {
+          "id": 598,
+          "element": "C",
+          "pos": [
+            59.0,
+            -39.47
+          ],
+          "charge": 0
+        },
+        {
+          "id": 599,
+          "element": "C",
+          "pos": [
+            59.0,
+            -16.72
+          ],
+          "charge": 0
+        },
+        {
+          "id": 600,
+          "element": "C",
+          "pos": [
+            12.8,
+            50.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 601,
+          "element": "C",
+          "pos": [
+            -12.2,
+            50.88
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 609,
+          "source": 585,
+          "target": 586,
+          "bond_type": "Single"
+        },
+        {
+          "id": 610,
+          "source": 586,
+          "target": 587,
+          "bond_type": "Single"
+        },
+        {
+          "id": 611,
+          "source": 588,
+          "target": 589,
+          "bond_type": "Single"
+        },
+        {
+          "id": 612,
+          "source": 589,
+          "target": 590,
+          "bond_type": "Single"
+        },
+        {
+          "id": 613,
+          "source": 591,
+          "target": 592,
+          "bond_type": "Single"
+        },
+        {
+          "id": 614,
+          "source": 592,
+          "target": 593,
+          "bond_type": "Single"
+        },
+        {
+          "id": 615,
+          "source": 587,
+          "target": 594,
+          "bond_type": "Single"
+        },
+        {
+          "id": 616,
+          "source": 594,
+          "target": 595,
+          "bond_type": "Single"
+        },
+        {
+          "id": 617,
+          "source": 595,
+          "target": 596,
+          "bond_type": "Single"
+        },
+        {
+          "id": 618,
+          "source": 588,
+          "target": 596,
+          "bond_type": "Single"
+        },
+        {
+          "id": 608,
+          "source": 590,
+          "target": 597,
+          "bond_type": "Single"
+        },
+        {
+          "id": 607,
+          "source": 597,
+          "target": 598,
+          "bond_type": "Single"
+        },
+        {
+          "id": 606,
+          "source": 598,
+          "target": 599,
+          "bond_type": "Single"
+        },
+        {
+          "id": 605,
+          "source": 591,
+          "target": 599,
+          "bond_type": "Single"
+        },
+        {
+          "id": 604,
+          "source": 593,
+          "target": 600,
+          "bond_type": "Single"
+        },
+        {
+          "id": 603,
+          "source": 600,
+          "target": 601,
+          "bond_type": "Single"
+        },
+        {
+          "id": 602,
+          "source": 585,
+          "target": 601,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "18",
+    "category": "Cycloalkanes",
+    "atomCount": 18,
+    "bondCount": 18,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-5.9 -5.9 129.9 125.6\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"19.65\" y1=\"11.40\" x2=\"19.65\" y2=\"34.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.00\" y1=\"11.40\" x2=\"39.30\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"11.40\" x2=\"39.30\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.35\" y1=\"34.10\" x2=\"98.35\" y2=\"11.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.35\" y1=\"11.40\" x2=\"78.64\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.00\" y1=\"11.40\" x2=\"78.64\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.35\" y1=\"79.59\" x2=\"118.05\" y2=\"68.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"118.05\" y1=\"68.20\" x2=\"118.05\" y2=\"45.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.35\" y1=\"34.10\" x2=\"118.05\" y2=\"45.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"34.10\" x2=\"0.00\" y2=\"45.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"45.45\" x2=\"0.00\" y2=\"68.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"68.20\" x2=\"19.65\" y2=\"79.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"79.55\" x2=\"19.65\" y2=\"102.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"102.20\" x2=\"39.25\" y2=\"113.50\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"39.25\" y1=\"113.50\" x2=\"58.90\" y2=\"102.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"58.90\" y1=\"102.20\" x2=\"78.64\" y2=\"113.76\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"78.64\" y1=\"113.76\" x2=\"98.35\" y2=\"102.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.35\" y1=\"79.59\" x2=\"98.35\" y2=\"102.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 620,
+          "element": "C",
+          "pos": [
+            -39.37,
+            -45.48
+          ],
+          "charge": 0
+        },
+        {
+          "id": 621,
+          "element": "C",
+          "pos": [
+            -39.37,
+            -22.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 622,
+          "element": "C",
+          "pos": [
+            -0.02,
+            -45.48
+          ],
+          "charge": 0
+        },
+        {
+          "id": 623,
+          "element": "C",
+          "pos": [
+            -19.72,
+            -56.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 624,
+          "element": "C",
+          "pos": [
+            39.33,
+            -22.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 625,
+          "element": "C",
+          "pos": [
+            39.33,
+            -45.48
+          ],
+          "charge": 0
+        },
+        {
+          "id": 626,
+          "element": "C",
+          "pos": [
+            19.62,
+            -56.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 627,
+          "element": "C",
+          "pos": [
+            39.33,
+            22.72
+          ],
+          "charge": 0
+        },
+        {
+          "id": 628,
+          "element": "C",
+          "pos": [
+            59.03,
+            11.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 629,
+          "element": "C",
+          "pos": [
+            59.03,
+            -11.43
+          ],
+          "charge": 0
+        },
+        {
+          "id": 630,
+          "element": "C",
+          "pos": [
+            -59.02,
+            -11.43
+          ],
+          "charge": 0
+        },
+        {
+          "id": 631,
+          "element": "C",
+          "pos": [
+            -59.02,
+            11.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 632,
+          "element": "C",
+          "pos": [
+            -39.37,
+            22.67
+          ],
+          "charge": 0
+        },
+        {
+          "id": 633,
+          "element": "C",
+          "pos": [
+            -39.37,
+            45.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 634,
+          "element": "C",
+          "pos": [
+            -19.77,
+            56.62
+          ],
+          "charge": 0
+        },
+        {
+          "id": 635,
+          "element": "C",
+          "pos": [
+            -0.12,
+            45.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 636,
+          "element": "C",
+          "pos": [
+            19.62,
+            56.88
+          ],
+          "charge": 0
+        },
+        {
+          "id": 637,
+          "element": "C",
+          "pos": [
+            39.33,
+            45.47
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 638,
+          "source": 620,
+          "target": 621,
+          "bond_type": "Single"
+        },
+        {
+          "id": 639,
+          "source": 622,
+          "target": 623,
+          "bond_type": "Single"
+        },
+        {
+          "id": 640,
+          "source": 620,
+          "target": 623,
+          "bond_type": "Single"
+        },
+        {
+          "id": 641,
+          "source": 624,
+          "target": 625,
+          "bond_type": "Single"
+        },
+        {
+          "id": 642,
+          "source": 625,
+          "target": 626,
+          "bond_type": "Single"
+        },
+        {
+          "id": 643,
+          "source": 622,
+          "target": 626,
+          "bond_type": "Single"
+        },
+        {
+          "id": 644,
+          "source": 627,
+          "target": 628,
+          "bond_type": "Single"
+        },
+        {
+          "id": 645,
+          "source": 628,
+          "target": 629,
+          "bond_type": "Single"
+        },
+        {
+          "id": 646,
+          "source": 624,
+          "target": 629,
+          "bond_type": "Single"
+        },
+        {
+          "id": 647,
+          "source": 621,
+          "target": 630,
+          "bond_type": "Single"
+        },
+        {
+          "id": 648,
+          "source": 630,
+          "target": 631,
+          "bond_type": "Single"
+        },
+        {
+          "id": 649,
+          "source": 631,
+          "target": 632,
+          "bond_type": "Single"
+        },
+        {
+          "id": 650,
+          "source": 632,
+          "target": 633,
+          "bond_type": "Single"
+        },
+        {
+          "id": 651,
+          "source": 633,
+          "target": 634,
+          "bond_type": "Single"
+        },
+        {
+          "id": 652,
+          "source": 634,
+          "target": 635,
+          "bond_type": "Single"
+        },
+        {
+          "id": 653,
+          "source": 635,
+          "target": 636,
+          "bond_type": "Single"
+        },
+        {
+          "id": 654,
+          "source": 636,
+          "target": 637,
+          "bond_type": "Single"
+        },
+        {
+          "id": 655,
+          "source": 627,
+          "target": 637,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "19",
+    "category": "Cycloalkanes",
+    "atomCount": 19,
+    "bondCount": 19,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-6.8 -6.8 131.7 150.1\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"19.65\" y1=\"11.40\" x2=\"19.65\" y2=\"34.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.01\" y1=\"11.40\" x2=\"39.31\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"11.40\" x2=\"39.31\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.34\" y1=\"34.10\" x2=\"98.34\" y2=\"11.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.34\" y1=\"11.40\" x2=\"78.65\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"59.01\" y1=\"11.40\" x2=\"78.65\" y2=\"-0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.34\" y1=\"79.61\" x2=\"118.05\" y2=\"68.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"118.05\" y1=\"68.20\" x2=\"118.05\" y2=\"45.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.34\" y1=\"34.10\" x2=\"118.05\" y2=\"45.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"34.10\" x2=\"-0.00\" y2=\"45.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"45.45\" x2=\"-0.00\" y2=\"68.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"-0.00\" y1=\"68.20\" x2=\"19.65\" y2=\"79.55\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"79.55\" x2=\"19.65\" y2=\"102.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"19.65\" y1=\"102.20\" x2=\"39.25\" y2=\"113.51\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"78.65\" y1=\"113.76\" x2=\"98.34\" y2=\"102.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"98.34\" y1=\"79.61\" x2=\"98.34\" y2=\"102.34\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.71\" y1=\"136.44\" x2=\"39.25\" y2=\"113.51\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"45.71\" y1=\"136.44\" x2=\"70.46\" y2=\"136.44\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"70.46\" y1=\"136.44\" x2=\"78.65\" y2=\"113.76\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 659,
+          "element": "C",
+          "pos": [
+            -39.38,
+            -56.83
+          ],
+          "charge": 0
+        },
+        {
+          "id": 660,
+          "element": "C",
+          "pos": [
+            -39.38,
+            -34.13
+          ],
+          "charge": 0
+        },
+        {
+          "id": 661,
+          "element": "C",
+          "pos": [
+            -0.02,
+            -56.83
+          ],
+          "charge": 0
+        },
+        {
+          "id": 662,
+          "element": "C",
+          "pos": [
+            -19.72,
+            -68.23
+          ],
+          "charge": 0
+        },
+        {
+          "id": 663,
+          "element": "C",
+          "pos": [
+            39.32,
+            -34.13
+          ],
+          "charge": 0
+        },
+        {
+          "id": 664,
+          "element": "C",
+          "pos": [
+            39.32,
+            -56.83
+          ],
+          "charge": 0
+        },
+        {
+          "id": 665,
+          "element": "C",
+          "pos": [
+            19.62,
+            -68.23
+          ],
+          "charge": 0
+        },
+        {
+          "id": 666,
+          "element": "C",
+          "pos": [
+            39.32,
+            11.38
+          ],
+          "charge": 0
+        },
+        {
+          "id": 667,
+          "element": "C",
+          "pos": [
+            59.02,
+            -0.03
+          ],
+          "charge": 0
+        },
+        {
+          "id": 668,
+          "element": "C",
+          "pos": [
+            59.02,
+            -22.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 669,
+          "element": "C",
+          "pos": [
+            -59.03,
+            -22.78
+          ],
+          "charge": 0
+        },
+        {
+          "id": 670,
+          "element": "C",
+          "pos": [
+            -59.03,
+            -0.03
+          ],
+          "charge": 0
+        },
+        {
+          "id": 671,
+          "element": "C",
+          "pos": [
+            -39.38,
+            11.32
+          ],
+          "charge": 0
+        },
+        {
+          "id": 672,
+          "element": "C",
+          "pos": [
+            -39.38,
+            33.97
+          ],
+          "charge": 0
+        },
+        {
+          "id": 673,
+          "element": "C",
+          "pos": [
+            -19.78,
+            45.28
+          ],
+          "charge": 0
+        },
+        {
+          "id": 674,
+          "element": "C",
+          "pos": [
+            19.62,
+            45.53
+          ],
+          "charge": 0
+        },
+        {
+          "id": 675,
+          "element": "C",
+          "pos": [
+            39.32,
+            34.12
+          ],
+          "charge": 0
+        },
+        {
+          "id": 657,
+          "element": "C",
+          "pos": [
+            -13.32,
+            68.22
+          ],
+          "charge": 0
+        },
+        {
+          "id": 658,
+          "element": "C",
+          "pos": [
+            11.43,
+            68.22
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 694,
+          "source": 659,
+          "target": 660,
+          "bond_type": "Single"
+        },
+        {
+          "id": 693,
+          "source": 661,
+          "target": 662,
+          "bond_type": "Single"
+        },
+        {
+          "id": 692,
+          "source": 659,
+          "target": 662,
+          "bond_type": "Single"
+        },
+        {
+          "id": 691,
+          "source": 663,
+          "target": 664,
+          "bond_type": "Single"
+        },
+        {
+          "id": 690,
+          "source": 664,
+          "target": 665,
+          "bond_type": "Single"
+        },
+        {
+          "id": 689,
+          "source": 661,
+          "target": 665,
+          "bond_type": "Single"
+        },
+        {
+          "id": 688,
+          "source": 666,
+          "target": 667,
+          "bond_type": "Single"
+        },
+        {
+          "id": 687,
+          "source": 667,
+          "target": 668,
+          "bond_type": "Single"
+        },
+        {
+          "id": 686,
+          "source": 663,
+          "target": 668,
+          "bond_type": "Single"
+        },
+        {
+          "id": 685,
+          "source": 660,
+          "target": 669,
+          "bond_type": "Single"
+        },
+        {
+          "id": 684,
+          "source": 669,
+          "target": 670,
+          "bond_type": "Single"
+        },
+        {
+          "id": 683,
+          "source": 670,
+          "target": 671,
+          "bond_type": "Single"
+        },
+        {
+          "id": 682,
+          "source": 671,
+          "target": 672,
+          "bond_type": "Single"
+        },
+        {
+          "id": 681,
+          "source": 672,
+          "target": 673,
+          "bond_type": "Single"
+        },
+        {
+          "id": 680,
+          "source": 674,
+          "target": 675,
+          "bond_type": "Single"
+        },
+        {
+          "id": 679,
+          "source": 666,
+          "target": 675,
+          "bond_type": "Single"
+        },
+        {
+          "id": 676,
+          "source": 657,
+          "target": 673,
+          "bond_type": "Single"
+        },
+        {
+          "id": 677,
+          "source": 657,
+          "target": 658,
+          "bond_type": "Single"
+        },
+        {
+          "id": 678,
+          "source": 658,
+          "target": 674,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  {
+    "name": "20",
+    "category": "Cycloalkanes",
+    "atomCount": 20,
+    "bondCount": 20,
+    "shapeCount": 0,
+    "previewSvg": "<svg viewBox=\"-7.4 -7.4 162.2 122.3\" width=\"80\" height=\"80\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"34.05\" y1=\"11.40\" x2=\"34.05\" y2=\"34.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"73.41\" y1=\"11.40\" x2=\"53.70\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.05\" y1=\"11.40\" x2=\"53.70\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"112.75\" y1=\"34.10\" x2=\"112.75\" y2=\"11.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"112.75\" y1=\"11.40\" x2=\"93.04\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"73.41\" y1=\"11.40\" x2=\"93.04\" y2=\"0.00\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"35.10\" y1=\"96.05\" x2=\"54.70\" y2=\"107.35\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"54.70\" y1=\"107.35\" x2=\"74.34\" y2=\"96.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"74.34\" y1=\"96.05\" x2=\"94.10\" y2=\"107.60\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"94.10\" y1=\"107.60\" x2=\"113.79\" y2=\"96.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"34.05\" y1=\"34.10\" x2=\"11.34\" y2=\"34.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"11.34\" y1=\"34.10\" x2=\"0.00\" y2=\"53.75\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"0.00\" y1=\"53.75\" x2=\"11.34\" y2=\"73.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"136.54\" y1=\"73.45\" x2=\"147.45\" y2=\"54.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"147.45\" y1=\"54.05\" x2=\"136.54\" y2=\"34.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"112.75\" y1=\"34.10\" x2=\"136.54\" y2=\"34.10\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"35.10\" y1=\"73.40\" x2=\"35.10\" y2=\"96.05\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"113.79\" y1=\"73.45\" x2=\"113.79\" y2=\"96.20\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"113.79\" y1=\"73.45\" x2=\"136.54\" y2=\"73.45\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><line x1=\"11.34\" y1=\"73.45\" x2=\"35.10\" y2=\"73.40\" stroke=\"#0f172a\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>",
+    "molecule": {
+      "atoms": [
+        {
+          "id": 696,
+          "element": "C",
+          "pos": [
+            -39.67,
+            -42.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 697,
+          "element": "C",
+          "pos": [
+            -39.67,
+            -19.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 698,
+          "element": "C",
+          "pos": [
+            -0.32,
+            -42.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 699,
+          "element": "C",
+          "pos": [
+            -20.02,
+            -53.8
+          ],
+          "charge": 0
+        },
+        {
+          "id": 700,
+          "element": "C",
+          "pos": [
+            39.03,
+            -19.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 701,
+          "element": "C",
+          "pos": [
+            39.03,
+            -42.4
+          ],
+          "charge": 0
+        },
+        {
+          "id": 702,
+          "element": "C",
+          "pos": [
+            19.32,
+            -53.8
+          ],
+          "charge": 0
+        },
+        {
+          "id": 709,
+          "element": "C",
+          "pos": [
+            -19.02,
+            53.55
+          ],
+          "charge": 0
+        },
+        {
+          "id": 710,
+          "element": "C",
+          "pos": [
+            0.62,
+            42.25
+          ],
+          "charge": 0
+        },
+        {
+          "id": 711,
+          "element": "C",
+          "pos": [
+            20.38,
+            53.8
+          ],
+          "charge": 0
+        },
+        {
+          "id": 704,
+          "element": "C",
+          "pos": [
+            -62.38,
+            -19.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 705,
+          "element": "C",
+          "pos": [
+            -73.72,
+            -0.05
+          ],
+          "charge": 0
+        },
+        {
+          "id": 706,
+          "element": "C",
+          "pos": [
+            -62.38,
+            19.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 713,
+          "element": "C",
+          "pos": [
+            62.82,
+            19.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 714,
+          "element": "C",
+          "pos": [
+            73.73,
+            0.25
+          ],
+          "charge": 0
+        },
+        {
+          "id": 715,
+          "element": "C",
+          "pos": [
+            62.82,
+            -19.7
+          ],
+          "charge": 0
+        },
+        {
+          "id": 707,
+          "element": "C",
+          "pos": [
+            -38.62,
+            19.6
+          ],
+          "charge": 0
+        },
+        {
+          "id": 708,
+          "element": "C",
+          "pos": [
+            -38.62,
+            42.25
+          ],
+          "charge": 0
+        },
+        {
+          "id": 703,
+          "element": "C",
+          "pos": [
+            40.07,
+            19.65
+          ],
+          "charge": 0
+        },
+        {
+          "id": 712,
+          "element": "C",
+          "pos": [
+            40.07,
+            42.4
+          ],
+          "charge": 0
+        }
+      ],
+      "bonds": [
+        {
+          "id": 732,
+          "source": 696,
+          "target": 697,
+          "bond_type": "Single"
+        },
+        {
+          "id": 731,
+          "source": 698,
+          "target": 699,
+          "bond_type": "Single"
+        },
+        {
+          "id": 730,
+          "source": 696,
+          "target": 699,
+          "bond_type": "Single"
+        },
+        {
+          "id": 729,
+          "source": 700,
+          "target": 701,
+          "bond_type": "Single"
+        },
+        {
+          "id": 728,
+          "source": 701,
+          "target": 702,
+          "bond_type": "Single"
+        },
+        {
+          "id": 727,
+          "source": 698,
+          "target": 702,
+          "bond_type": "Single"
+        },
+        {
+          "id": 720,
+          "source": 708,
+          "target": 709,
+          "bond_type": "Single"
+        },
+        {
+          "id": 719,
+          "source": 709,
+          "target": 710,
+          "bond_type": "Single"
+        },
+        {
+          "id": 718,
+          "source": 710,
+          "target": 711,
+          "bond_type": "Single"
+        },
+        {
+          "id": 717,
+          "source": 711,
+          "target": 712,
+          "bond_type": "Single"
+        },
+        {
+          "id": 722,
+          "source": 697,
+          "target": 704,
+          "bond_type": "Single"
+        },
+        {
+          "id": 723,
+          "source": 704,
+          "target": 705,
+          "bond_type": "Single"
+        },
+        {
+          "id": 724,
+          "source": 705,
+          "target": 706,
+          "bond_type": "Single"
+        },
+        {
+          "id": 733,
+          "source": 713,
+          "target": 714,
+          "bond_type": "Single"
+        },
+        {
+          "id": 734,
+          "source": 714,
+          "target": 715,
+          "bond_type": "Single"
+        },
+        {
+          "id": 735,
+          "source": 700,
+          "target": 715,
+          "bond_type": "Single"
+        },
+        {
+          "id": 721,
+          "source": 707,
+          "target": 708,
+          "bond_type": "Single"
+        },
+        {
+          "id": 716,
+          "source": 703,
+          "target": 712,
+          "bond_type": "Single"
+        },
+        {
+          "id": 725,
+          "source": 703,
+          "target": 713,
+          "bond_type": "Single"
+        },
+        {
+          "id": 726,
+          "source": 706,
+          "target": 707,
+          "bond_type": "Single"
+        }
+      ],
+      "shapes": [],
+      "color_table": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  }
+]

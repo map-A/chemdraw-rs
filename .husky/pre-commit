@@ -1,0 +1,6 @@
+#!/bin/sh
+# 1. 运行 AI 与架构质量守卫（智能越界判定、代码卫生、架构契约）
+node scripts/guard/check-commit.mjs
+
+# 2. 运行增量代码规范检查 (oxlint 等)
+pnpm exec lint-staged

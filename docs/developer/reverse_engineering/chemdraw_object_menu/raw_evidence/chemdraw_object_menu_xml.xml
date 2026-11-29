@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ChemDrawObjectMenus>
+<Menu uniqueID="ObjectMenuID">
+        <!-- Object menu in toolbar -->
+        <Title localizationName="MenuTitle_Object"><![CDATA[&Object]]></Title>
+        <TextMenuItem sharedMenuItem="MenuItem_ObjectSettings"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Object_ApplyObjectSettings"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ToggleFixedLengths"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ToggleFixedANgles"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ToggleShowingStereochemistry"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AttachData"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AnnotateObject"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_CenterObjectOnPage"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Objects_AlignDeep"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Object_Distribute"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Object_AddFrames"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_GroupObjects"/>
+        <TextMenuItem sharedMenuItem="MenuItem_UngroupObjects"/>
+        <TextMenuItem sharedMenuItem="MenuItem_JoinObjectsToGroup"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_BringObjectToFront"/>
+        <TextMenuItem sharedMenuItem="MenuItem_SendObjectToBack"/>
+        <TextMenuItem sharedMenuItem="MenuItem_FlattenObjects"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_FlipObjectHorizontal"/>
+        <TextMenuItem sharedMenuItem="MenuItem_FlipOjbectVertical"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Rotate180Horizontal"/>
+        <TextMenuItem sharedMenuItem="MenuItem_Rotate180Vertical"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ShowRotateObjectDialog"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ShowScaleObjectDialog"/>
+    </Menu>
+
+<Menu uniqueID="AlignObjectsMenuID">
+        <TextMenuItem sharedMenuItem="MenuItem_AlignObjectsLeft"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AlignObjectsHorizontalCenter"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AlignObjectsRight"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AlignObjectsTop"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AlignObjectsVerticalCenter"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AlignObjectsBottom"/>
+    </Menu>
+
+<Menu uniqueID="DistributeObjectsMenuID">
+        <TextMenuItem sharedMenuItem="MenuItem_DistributeHorizontally"/>
+        <TextMenuItem sharedMenuItem="MenuItem_DistributeVertically"/>
+    </Menu>
+
+<Menu uniqueID="AddFrameToObjectsMenuID">
+        <Tooltip localizationName="AddFrameToObjectsMenuID_LongTooltip" longForm="true">Add a frame
+            (box, brackets, etc) around the selected objects</Tooltip>
+        <TextMenuItem sharedMenuItem="MenuItem_AddBracketsFrame"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AddParenthesisFrame"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AddBracesFrame"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AddRectangleFrame"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AddRoundedRectangleFrame"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AddShadowedRectangleFrame"/>
+        <TextMenuItem sharedMenuItem="MenuItem_AddShadowedRoundedRectangleFrame"/>
+    </Menu>
+
+<Menu uniqueID="ApplyObjectSettingsMenuID">
+        <TextMenuItem sharedMenuItem="MenuItem_AskForOtherObjectSettingsToApply"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ApplyObjectSettingsFromCurrentDocument"/>
+        <TextMenuItem isSeparator="true"/>
+        <TextMenuItem sharedMenuItem="MenuItem_ListOfTemplatesForObjectSettings"/>
+    </Menu>
+
+</ChemDrawObjectMenus>
