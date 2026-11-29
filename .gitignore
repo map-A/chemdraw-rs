@@ -1,27 +1,37 @@
-# Build targets & symlinks
-target
+# Build targets & outputs
 target/
+target_check/
 **/target/
 dist/
 **/dist/
+dist-dmg/
 
-# Dependencies
+# Dependencies & local Python runtime
 node_modules
 node_modules/
 **/node_modules/
+embedded_python/
+**/embedded_python/
 
-# OS and Editor metadata
+# Compiled Wasm plugin artifacts
+plugins_wasm/*.wasm
+
+# OS, Editor & Python caches
 .DS_Store
 **/.DS_Store
+**/__pycache__/
 .vscode/
 .idea/
+.qoder/
 
-# Local environments
+# Local environments & logs
 .env.local
 *.log
 
-# Test & golden visual regression output artifacts
+# Test & golden visual regression temporary outputs
 tests/golden/chemdraw_rs/
 tests/golden/diff/
+tests/golden/diffs/
 tests/golden/golden_diff_report.html
 tests/golden_nicknames/chemdraw_rs/
+docs/

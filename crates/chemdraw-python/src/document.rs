@@ -475,44 +475,61 @@ impl PyDocument {
         let mut history = global_history()
             .lock()
             .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
-        let mol = history.ensure_molecule_mut(&self.doc_id);
-        let prev = mol.clone();
 
         let start = std::time::Instant::now();
-        let placed = chemdraw_bridge::structures::stamp_template_to_molecule(
-            mol,
-            &tmpl_item,
-            target_pos,
-            angle_rad,
-            s,
-        );
+        let (new_atom_ids, new_bond_ids, next) = if !tmpl_item.cdxml.is_empty() {
+            let dto = history
+                .stamp_cdxml_template(
+                    &self.doc_id,
+                    &tmpl_item.cdxml,
+                    target_pos,
+                    angle_rad,
+                    s,
+                    None,
+                    tmpl_item.is_figure,
+                )
+                .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e))?;
+            (dto.added_atom_ids, dto.added_bond_ids, dto.document_state.molecule)
+        } else {
+            let mol = history.ensure_molecule_mut(&self.doc_id);
+            let prev = mol.clone();
+            let placed = chemdraw_bridge::structures::stamp_template_to_molecule(
+                mol,
+                &tmpl_item,
+                target_pos,
+                angle_rad,
+                s,
+            );
+            let next_m = mol.clone();
+            history.push_op(
+                &self.doc_id,
+                TransactionOp::SetFullMolecule {
+                    prev: Box::new(prev),
+                    next: Box::new(next_m.clone()),
+                },
+            );
+            (placed.new_atom_ids, placed.new_bond_ids, next_m)
+        };
         let elapsed_us = start.elapsed().as_nanos() as f64 / 1_000.0;
-        let next = mol.clone();
 
-        history.push_op(
-            &self.doc_id,
-            TransactionOp::SetFullMolecule {
-                prev: Box::new(prev),
-                next: Box::new(next.clone()),
-            },
-        );
-
-        let mol_json = serde_json::to_string(&next).unwrap_or_default();
-        println!(
-            "__CHEMDRAW_CANVAS_ACTION__:{{\"action\":\"stamp_template\",\"template_id\":\"{}\",\"pos\":[{},{}],\"angle\":{},\"scale\":{},\"molecule\":{}}}",
-            tmpl_id,
-            target_pos[0],
-            target_pos[1],
-            angle_rad,
-            s,
-            mol_json
-        );
+        let payload_json = serde_json::json!({
+            "action": "stamp_template",
+            "template_id": tmpl_id,
+            "name": tmpl_item.name,
+            "pos": [target_pos[0], target_pos[1]],
+            "angle": angle_rad,
+            "scale": s,
+            "is_figure": tmpl_item.is_figure,
+            "cdxml": tmpl_item.cdxml,
+            "molecule": next,
+        });
+        println!("__CHEMDRAW_CANVAS_ACTION__:{}", payload_json);
 
         let dict = PyDict::new(py);
         dict.set_item("success", true)?;
         dict.set_item("template_id", tmpl_id)?;
-        dict.set_item("new_atom_ids", placed.new_atom_ids)?;
-        dict.set_item("new_bond_ids", placed.new_bond_ids)?;
+        dict.set_item("new_atom_ids", new_atom_ids)?;
+        dict.set_item("new_bond_ids", new_bond_ids)?;
         dict.set_item("elapsed_us", elapsed_us)?;
         dict.set_item("total_atoms", next.atoms.len())?;
         dict.set_item("total_bonds", next.bonds.len())?;

@@ -252,11 +252,7 @@ const ACTION_MAPPING: Record<string, string> = {
   // Plugins & Extensions
   open_plugin_manager: 'plugins.manager',
   toggle_toolbar_helm: 'plugins.toggle_helm',
-  toggle_toolbar_biodraw: 'plugins.toggle_biodraw',
-  toggle_toolbar_biomacromolecules: 'plugins.toggle_biomacromolecules',
   toggle_toolbar_polymorph_monomers: 'plugins.toggle_polymorph',
-  toggle_toolbar_accessories: 'plugins.toolbar_accessories',
-  toggle_toolbar_templates_plugin: 'plugins.toolbar_templates',
   toggle_toolbar_chromatography: 'plugins.toolbar_tlc',
   toggle_toolbar_orbitals: 'plugins.toolbar_orbitals',
   toggle_toolbar_markush_query: 'plugins.toolbar_markush',
@@ -484,9 +480,6 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
           break;
         case 'toggle_toolbar_helm':
           toolboxStore.toggleToolbar('helm');
-          break;
-        case 'toggle_toolbar_biomacromolecules':
-          toolboxStore.toggleToolbar('biomacromolecules');
           break;
         case 'toggle_toolbar_polymorph_monomers':
           toolboxStore.toggleToolbar('polymorph_monomers');

@@ -218,6 +218,59 @@ pub fn doc_translate_selection(
 }
 
 #[tauri::command]
+pub fn doc_transform_selection(
+    doc_id: String,
+    atom_ids: Vec<usize>,
+    bond_ids: Vec<usize>,
+    graphic_ids: Vec<usize>,
+    text_ids: Vec<usize>,
+    angle_rad: f32,
+    scale: f32,
+) -> Result<chemdraw_bridge::history::DocumentStateDto, String> {
+    let mut history = chemdraw_bridge::history::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    history.transform_selection(
+        &doc_id,
+        &atom_ids,
+        &bond_ids,
+        &graphic_ids,
+        &text_ids,
+        angle_rad,
+        scale,
+    )
+}
+
+#[tauri::command]
+pub fn doc_stamp_cdxml_template(
+    doc_id: String,
+    cdxml: String,
+    center: [f32; 2],
+    angle_rad: Option<f32>,
+    scale: Option<f32>,
+    normalize_bond_length: Option<bool>,
+    create_group: Option<bool>,
+) -> Result<chemdraw_bridge::history::StampCdxmlResultDto, String> {
+    let mut history = chemdraw_bridge::history::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    let target_bl = if normalize_bond_length.unwrap_or(false) {
+        Some(42.0f32)
+    } else {
+        None
+    };
+    history.stamp_cdxml_template(
+        &doc_id,
+        &cdxml,
+        center,
+        angle_rad.unwrap_or(0.0),
+        scale.unwrap_or(1.0),
+        target_bl,
+        create_group.unwrap_or(true),
+    )
+}
+
+#[tauri::command]
 pub fn doc_clean_up(doc_id: String, target_bond_len: Option<f32>, _iterations: Option<usize>) -> Result<chemdraw_bridge::history::DocumentStateDto, String> {
     let mut history = chemdraw_bridge::history::global_history()
         .lock()

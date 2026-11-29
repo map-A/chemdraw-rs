@@ -179,10 +179,15 @@ fn parse_affine_frame(node: &XmlNode, offset: [f32; 2]) -> AffineFrame {
         .filter(|d| d[0] * d[0] + d[1] * d[1] > 0.25)
         .unwrap_or([fallback_rx, 0.0]);
     let u_len = (u[0] * u[0] + u[1] * u[1]).sqrt().max(1.0);
+    let v_mag = if (fallback_rx - fallback_ry).abs() < 2.0 {
+        u_len
+    } else {
+        fallback_ry
+    };
     let v = parse_pt3d(node.attr("MinorAxisEnd3D"), offset)
         .map(|m| [m[0] - c[0], m[1] - c[1]])
         .filter(|d| d[0] * d[0] + d[1] * d[1] > 0.25)
-        .unwrap_or([-u[1] / u_len * fallback_ry, u[0] / u_len * fallback_ry]);
+        .unwrap_or([-u[1] / u_len * v_mag, u[0] / u_len * v_mag]);
     AffineFrame { c, u, v }
 }
 

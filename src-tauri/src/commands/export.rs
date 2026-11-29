@@ -1,4 +1,4 @@
-use chemdraw_rs::chem::Molecule;
+use chemdraw_bridge::Molecule;
 
 pub type CdxmlRenderOutput = chemdraw_bridge::history::DocumentRasterDto;
 
@@ -7,13 +7,13 @@ pub fn export_binary_format(mol: Molecule, format: String) -> Result<Vec<u8>, St
     match format.to_lowercase().as_str() {
         "cdx" | "xcdx" => Err(format!("格式 {} 已弃用，请使用 CDXML 或 Molfile 导出", format)),
         "png" => {
-            let style = chemdraw_rs::chem::ChemicalStyle::default();
-            chemdraw_rs::features::export_to_png(&mol, &style, 300, true).map_err(|e| e.to_string())
+            let style = chemdraw_bridge::ChemicalStyle::default();
+            chemdraw_bridge::export_to_png(&mol, &style, 300, true).map_err(|e| e.to_string())
         }
         "pdf" => {
-            let style = chemdraw_rs::chem::ChemicalStyle::default();
-            let page = chemdraw_rs::features::PageSetup::default();
-            chemdraw_rs::features::export_to_pdf(&mol, &style, &page)
+            let style = chemdraw_bridge::ChemicalStyle::default();
+            let page = chemdraw_bridge::PageSetup::default();
+            chemdraw_bridge::export_to_pdf(&mol, &style, &page)
         }
         _ => Err(format!("不支持的二进制导出格式: {}", format)),
     }
@@ -112,12 +112,12 @@ pub fn convert_xcdx_to_format(_xcdx_bytes: Vec<u8>, _to_format: String) -> Resul
 }
 
 #[tauri::command]
-pub fn unpack_plugin_zip(zip_bytes: Vec<u8>) -> Result<chemdraw_rs::features::PluginPackage, String> {
-    chemdraw_rs::features::unpack_plugin_package(&zip_bytes)
+pub fn unpack_plugin_zip(zip_bytes: Vec<u8>) -> Result<chemdraw_plugin_api::PluginPackage, String> {
+    chemdraw_plugin_api::unpack_plugin_package(&zip_bytes)
 }
 
 #[tauri::command]
-pub fn import_plugin_zip_dialog() -> Result<Option<chemdraw_rs::features::PluginPackage>, String> {
+pub fn import_plugin_zip_dialog() -> Result<Option<chemdraw_plugin_api::PluginPackage>, String> {
     let file = rfd::FileDialog::new()
         .add_filter("ChemDraw 插件扩展包 (*.zip, *.cdxpkg)", &["zip", "cdxpkg"])
         .pick_file();
@@ -126,7 +126,7 @@ pub fn import_plugin_zip_dialog() -> Result<Option<chemdraw_rs::features::Plugin
         Some(path) => {
             let bytes = std::fs::read(&path)
                 .map_err(|e| format!("读取插件文件失败: {}", e))?;
-            let package = chemdraw_rs::features::unpack_plugin_package(&bytes)?;
+            let package = chemdraw_plugin_api::unpack_plugin_package(&bytes)?;
             Ok(Some(package))
         }
         None => Ok(None),
@@ -188,5 +188,5 @@ pub fn generate_sample_peptide_plugin_zip() -> Result<Vec<u8>, String> {
         "# 多肽与多态单体库插件\n此插件包含了 20 种天然氨基酸、D-构型多态对映异构体与非天然氨基酸单体。".to_string(),
     );
 
-    chemdraw_rs::features::pack_plugin_package(manifest, &files)
+    chemdraw_plugin_api::pack_plugin_package(manifest, &files)
 }

@@ -114,7 +114,7 @@ pub fn emit_arrow_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &Cdxml
             skia_path_to_segments(sp),
             None,
             Some(SceneStroke {
-                width: stroke_width.max(0.4),
+                width: stroke_width.max(0.05),
                 color: col_sc,
                 dash,
                 round_cap: false,

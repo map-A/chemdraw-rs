@@ -70,9 +70,22 @@ impl PyTemplateItem {
         self.inner.is_chemical()
     }
 
+    #[getter]
+    pub fn cdxml(&self) -> String {
+        self.inner.cdxml.clone()
+    }
+
+    #[getter]
+    pub fn grid_columns(&self) -> usize {
+        self.inner.grid_columns
+    }
+
     /// Renders dynamic, scalable SVG string using the Bridge high-fidelity SVG renderer
     #[pyo3(signature = (scale = None))]
     pub fn to_svg(&self, scale: Option<f32>) -> String {
+        if scale.is_none() {
+            return self.inner.to_svg(None);
+        }
         let mut style = chemdraw_bridge::model::ChemicalStyle::default();
         if let Some(s) = scale {
             style.bond_stroke_width *= s;

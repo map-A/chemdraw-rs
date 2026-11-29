@@ -2,21 +2,15 @@
 resolver = "2"
 members = [
     "crates/chemdraw-bridge",
-    "crates/chemdraw-plugin",
     "crates/chemdraw-plugin-api",
     "crates/chemdraw-python",
     "crates/chemdraw-storage",
-    "chem-bridge/chemdraw-gpui",
-    "ChemDraw-tauri",
-    "ChemDraw-tauri/plugins/_template",
-    "ChemDraw-tauri/plugins/helm_monomer",
-    "ChemDraw-tauri/plugins/spectroscopy",
-    "ChemDraw-tauri/plugins/stoichiometry",
-    "ChemDraw-tauri/plugins/structure_analysis",
-    "ChemDraw-tauri/plugins/template_library",
-]
-exclude = [
-    "ChemDraw-tauri/src-tauri",
+    "plugins/_template",
+    "plugins/helm_monomer",
+    "plugins/spectroscopy",
+    "plugins/stoichiometry",
+    "plugins/structure_analysis",
+    "src-tauri",
 ]
 
 [workspace.package]
@@ -27,7 +21,6 @@ license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 chemdraw-bridge = { path = "crates/chemdraw-bridge" }
-chemdraw-plugin = { path = "crates/chemdraw-plugin" }
 chemdraw-storage = { path = "crates/chemdraw-storage" }
 chemdraw-plugin-api = { path = "crates/chemdraw-plugin-api" }
 
@@ -39,3 +32,10 @@ tracing = "0.1"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 tiny-skia = "0.12"
 zip = { version = "9.3.0", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

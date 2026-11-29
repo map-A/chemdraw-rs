@@ -37,7 +37,98 @@ pub fn spline_segments(points: &[[f32; 2]], closed: bool) -> Vec<PathSegment> {
     segs
 }
 
-fn spline_anchor_bounds(points: &[[f32; 2]]) -> [f32; 4] {
+pub fn segments_tight_bounds(segs: &[PathSegment]) -> Option<[f32; 4]> {
+    let mut min_x = f32::INFINITY;
+    let mut min_y = f32::INFINITY;
+    let mut max_x = f32::NEG_INFINITY;
+    let mut max_y = f32::NEG_INFINITY;
+    let mut cur = [0.0f32, 0.0f32];
+    for seg in segs {
+        match *seg {
+            PathSegment::MoveTo(p) => {
+                min_x = min_x.min(p[0]);
+                min_y = min_y.min(p[1]);
+                max_x = max_x.max(p[0]);
+                max_y = max_y.max(p[1]);
+                cur = p;
+            }
+            PathSegment::LineTo(p) => {
+                min_x = min_x.min(p[0]);
+                min_y = min_y.min(p[1]);
+                max_x = max_x.max(p[0]);
+                max_y = max_y.max(p[1]);
+                cur = p;
+            }
+            PathSegment::CubicTo(c1, c2, p3) => {
+                let p0 = cur;
+                min_x = min_x.min(p3[0]);
+                min_y = min_y.min(p3[1]);
+                max_x = max_x.max(p3[0]);
+                max_y = max_y.max(p3[1]);
+                for axis in 0..2 {
+                    let v0 = p0[axis];
+                    let v1 = c1[axis];
+                    let v2 = c2[axis];
+                    let v3 = p3[axis];
+                    let a = -v0 + 3.0 * v1 - 3.0 * v2 + v3;
+                    let b = 2.0 * (v0 - 2.0 * v1 + v2);
+                    let c = v1 - v0;
+                    let eval = |t: f32| -> f32 {
+                        let mt = 1.0 - t;
+                        mt * mt * mt * v0
+                            + 3.0 * mt * mt * t * v1
+                            + 3.0 * mt * t * t * v2
+                            + t * t * t * v3
+                    };
+                    if a.abs() < 1e-6 {
+                        if b.abs() > 1e-6 {
+                            let t = -c / b;
+                            if t > 0.0 && t < 1.0 {
+                                let val = eval(t);
+                                if axis == 0 {
+                                    min_x = min_x.min(val);
+                                    max_x = max_x.max(val);
+                                } else {
+                                    min_y = min_y.min(val);
+                                    max_y = max_y.max(val);
+                                }
+                            }
+                        }
+                    } else {
+                        let disc = b * b - 4.0 * a * c;
+                        if disc >= 0.0 {
+                            let sq = disc.sqrt();
+                            for t in [(-b - sq) / (2.0 * a), (-b + sq) / (2.0 * a)] {
+                                if t > 0.0 && t < 1.0 {
+                                    let val = eval(t);
+                                    if axis == 0 {
+                                        min_x = min_x.min(val);
+                                        max_x = max_x.max(val);
+                                    } else {
+                                        min_y = min_y.min(val);
+                                        max_y = max_y.max(val);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                cur = p3;
+            }
+            PathSegment::Close => {}
+        }
+    }
+    if min_x <= max_x && min_y <= max_y {
+        Some([min_x, min_y, max_x, max_y])
+    } else {
+        None
+    }
+}
+
+fn spline_anchor_bounds(segs: &[PathSegment], points: &[[f32; 2]]) -> [f32; 4] {
+    if let Some(b) = segments_tight_bounds(segs) {
+        return b;
+    }
     let mut min_x = f32::MAX;
     let mut min_y = f32::MAX;
     let mut max_x = f32::MIN;
@@ -81,10 +172,14 @@ pub fn emit_curve_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &Cdxml
         return;
     };
 
-    let is_closed = *closed || *filled || *shaded;
-    let base_segs = spline_segments(points, is_closed);
+    // Only wrap the trailing cubic segment around `points[0]` when `Closed="yes"` (`*closed`);
+    // if an open spline has `FillType="Solid"|"Shaded"`, close the open spline with a straight chord.
+    let mut base_segs = spline_segments(points, *closed);
     if base_segs.is_empty() {
         return;
+    }
+    if (*filled || *shaded) && !*closed {
+        base_segs.push(PathSegment::Close);
     }
 
     let col = resolve_cdxml_color(*color_idx, &doc.color_table).unwrap_or(scene.default_color);
@@ -92,7 +187,7 @@ pub fn emit_curve_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &Cdxml
     let bg = scene.bg_color;
 
     if *shaded {
-        let [x0, y0, x1, y1] = spline_anchor_bounds(points);
+        let [x0, y0, x1, y1] = spline_anchor_bounds(&base_segs, points);
         let hx = x0 + 0.25 * (x1 - x0);
         let hy = y0 + 0.25 * (y1 - y0);
         let clip = SceneClip { segments: base_segs.clone(), even_odd: false };

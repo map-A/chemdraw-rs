@@ -57,6 +57,8 @@ import {
   docSelectInRect,
   docSelectInPolygon,
   docTranslateSelection,
+  docTransformSelection,
+  docStampCdxmlTemplate,
   type SelectionResultDto,
   docCleanUp,
   docAlignSelected,
@@ -140,9 +142,13 @@ async function dispatchWasmAction(action: string): Promise<boolean> {
 }
 
 export interface ActiveTemplateState {
+  id?: string;
   molecule: Molecule;
   name: string;
   category?: string;
+  cdxml?: string;
+  previewSvg?: string;
+  isFigure?: boolean;
 }
 
 /**
@@ -939,14 +945,23 @@ export class DocumentManager {
     return true;
   }
 
-  public setActiveTemplate(molecule: Molecule | null, name?: string, category?: string) {
-    if (!molecule) {
+  public setActiveTemplate(
+    molecule: Molecule | null,
+    name?: string,
+    category?: string,
+    meta?: { id?: string; cdxml?: string; previewSvg?: string; isFigure?: boolean }
+  ) {
+    if (!molecule && !meta?.cdxml) {
       this.activeTemplate = null;
     } else {
       this.activeTemplate = {
-        molecule,
+        id: meta?.id,
+        molecule: molecule || { atoms: [], bonds: [] },
         name: name || 'Custom Primitive',
         category,
+        cdxml: meta?.cdxml,
+        previewSvg: meta?.previewSvg,
+        isFigure: meta?.isFigure,
       };
       this.activeTool = 'template';
     }
@@ -1001,12 +1016,50 @@ export class DocumentManager {
   ) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
-    doc.selectedAtomIds = new Set(atomIds);
-    doc.selectedBondIds = new Set(bondIds);
-    doc.selectedArrowIds = new Set(arrowIds);
-    doc.selectedBracketIds = new Set(bracketIds);
-    doc.selectedTextIds = new Set(textIds);
-    doc.selectedShapeIds = new Set(shapeIds);
+    const nextAtoms = new Set(atomIds);
+    const nextBonds = new Set(bondIds);
+    const nextArrows = new Set(arrowIds);
+    const nextBrackets = new Set(bracketIds);
+    const nextTexts = new Set(textIds);
+    const nextShapes = new Set(shapeIds);
+
+    // Auto-expand any cohesive ElementGroup whose member was selected
+    const groups = doc.molecule?.groups;
+    if (
+      groups &&
+      groups.length > 0 &&
+      (nextAtoms.size > 0 ||
+        nextBonds.size > 0 ||
+        nextArrows.size > 0 ||
+        nextBrackets.size > 0 ||
+        nextTexts.size > 0 ||
+        nextShapes.size > 0)
+    ) {
+      for (const g of groups) {
+        const hit =
+          (g.atom_ids || []).some(id => nextAtoms.has(id)) ||
+          (g.bond_ids || []).some(id => nextBonds.has(id)) ||
+          (g.arrow_ids || []).some(id => nextArrows.has(id)) ||
+          (g.bracket_ids || []).some(id => nextBrackets.has(id)) ||
+          (g.text_ids || []).some(id => nextTexts.has(id)) ||
+          (g.shape_ids || []).some(id => nextShapes.has(id));
+        if (hit) {
+          (g.atom_ids || []).forEach(id => nextAtoms.add(id));
+          (g.bond_ids || []).forEach(id => nextBonds.add(id));
+          (g.arrow_ids || []).forEach(id => nextArrows.add(id));
+          (g.bracket_ids || []).forEach(id => nextBrackets.add(id));
+          (g.text_ids || []).forEach(id => nextTexts.add(id));
+          (g.shape_ids || []).forEach(id => nextShapes.add(id));
+        }
+      }
+    }
+
+    doc.selectedAtomIds = nextAtoms;
+    doc.selectedBondIds = nextBonds;
+    doc.selectedArrowIds = nextArrows;
+    doc.selectedBracketIds = nextBrackets;
+    doc.selectedTextIds = nextTexts;
+    doc.selectedShapeIds = nextShapes;
     this.notify();
   }
 
@@ -1508,13 +1561,27 @@ export class DocumentManager {
     const mol = doc.molecule;
     const groupAtoms = Array.from(doc.selectedAtomIds);
     const groupBonds = Array.from(doc.selectedBondIds);
-    if (groupAtoms.length === 0 && groupBonds.length === 0) return;
+    const groupArrows = Array.from(doc.selectedArrowIds);
+    const groupBrackets = Array.from(doc.selectedBracketIds);
+    const groupTexts = Array.from(doc.selectedTextIds);
+    const groupShapes = Array.from(doc.selectedShapeIds);
+    const totalCount =
+      groupAtoms.length +
+      groupArrows.length +
+      groupBrackets.length +
+      groupTexts.length +
+      groupShapes.length;
+    if (totalCount === 0 && groupBonds.length === 0) return;
 
     const nextId = (mol.groups || []).reduce((max, g) => Math.max(max, g.id), 0) + 1;
     const newGroup = {
       id: nextId,
       atom_ids: groupAtoms,
       bond_ids: groupBonds,
+      arrow_ids: groupArrows,
+      bracket_ids: groupBrackets,
+      text_ids: groupTexts,
+      shape_ids: groupShapes,
     };
     this.setMolecule(
       {
@@ -1531,8 +1598,19 @@ export class DocumentManager {
     if (!doc) return;
     const mol = doc.molecule;
     const atomIds = doc.selectedAtomIds;
+    const bondIds = doc.selectedBondIds;
+    const arrowIds = doc.selectedArrowIds;
+    const bracketIds = doc.selectedBracketIds;
+    const textIds = doc.selectedTextIds;
+    const shapeIds = doc.selectedShapeIds;
     const nextGroups = (mol.groups || []).filter(
-      g => !(g.atom_ids || []).some(aid => atomIds.has(aid))
+      g =>
+        !(g.atom_ids || []).some(id => atomIds.has(id)) &&
+        !(g.bond_ids || []).some(id => bondIds.has(id)) &&
+        !(g.arrow_ids || []).some(id => arrowIds.has(id)) &&
+        !(g.bracket_ids || []).some(id => bracketIds.has(id)) &&
+        !(g.text_ids || []).some(id => textIds.has(id)) &&
+        !(g.shape_ids || []).some(id => shapeIds.has(id))
     );
     this.setMolecule(
       {
@@ -1829,6 +1907,90 @@ export class DocumentManager {
     newEnd: [Math.round(maxX * 100) / 100, Math.round(maxY * 100) / 100],
   };
 }
+
+  /**
+   * Stamps a lossless CDXML template (figure or chemical structure) onto the active document session,
+   * preserving 3D Shaded/FadePercent gradients, color_table, Z-order, and cohesive ElementGroup.
+   */
+  public async stampTemplateItem(
+    item: {
+      id?: string;
+      name?: string;
+      category?: string;
+      cdxml?: string;
+      previewSvg?: string;
+      isFigure?: boolean;
+      molecule: Molecule;
+    },
+    center?: [number, number],
+    rotationAngle = 0,
+    scale = 1.0,
+    docId?: string
+  ): Promise<void> {
+    const doc = this.ensureDoc(docId);
+    const cx = (500 - doc.pan[0]) / doc.zoom;
+    const cy = (350 - doc.pan[1]) / doc.zoom;
+    const pos: [number, number] = center || [Math.round(cx), Math.round(cy)];
+
+    if (isTauri && item.cdxml && item.cdxml.trim().length > 0) {
+      try {
+        const res = await docStampCdxmlTemplate(
+          doc.id,
+          item.cdxml,
+          pos,
+          rotationAngle,
+          scale,
+          !item.isFigure,
+          Boolean(item.isFigure)
+        );
+        if (res) {
+          const st = res.document_state;
+          if (st.raster && typeof createImageBitmap !== 'undefined') {
+            const blob = new Blob([new Uint8Array(st.raster.png_bytes)], { type: 'image/png' });
+            const bmp = await createImageBitmap(blob);
+            doc.nativeRenderResult = {
+              imageBitmap: bmp,
+              bounds: st.raster.bounds,
+              pageBounds: st.raster.page_bounds,
+            };
+          }
+          if (st.capability) doc.capability = st.capability;
+          doc.molecule = st.molecule;
+          doc.isDirty = true;
+          this.queueSessionDraftSave(doc);
+
+          const mol = doc.molecule;
+          const arrowSet = new Set((mol.arrows || []).map(a => a.id));
+          const bracketSet = new Set((mol.brackets || []).map(b => b.id));
+          const addedArrows: number[] = [];
+          const addedBrackets: number[] = [];
+          const addedShapes: number[] = [];
+          for (const gid of res.added_graphic_ids) {
+            if (arrowSet.has(gid)) addedArrows.push(gid);
+            else if (bracketSet.has(gid)) addedBrackets.push(gid);
+            else addedShapes.push(gid);
+          }
+          this.setSelection(
+            res.added_atom_ids,
+            res.added_bond_ids,
+            addedArrows,
+            addedBrackets,
+            res.added_text_ids,
+            addedShapes,
+            doc.id
+          );
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('chemdraw-canvas-refresh'));
+          }
+          return;
+        }
+      } catch (e) {
+        console.warn('docStampCdxmlTemplate failed, falling back to stampMolecule:', e);
+      }
+    }
+
+    this.stampMolecule(item.molecule, pos, item.name, rotationAngle, scale, doc.id);
+  }
 
   /**
    * Generic CAD graph stamper / merger with optional rotation angle (in radians) and scale factor
@@ -2297,13 +2459,46 @@ export class DocumentManager {
 
   // --- Geometric Transformations ---
   public async rotateSelected(angleRad?: number) {
+    const doc = this.activeDoc;
+    const angle = typeof angleRad === 'number' ? angleRad : Math.PI / 2;
+    if (doc && isTauri) {
+      const atomIds = Array.from(doc.selectedAtomIds);
+      const bondIds = Array.from(doc.selectedBondIds);
+      const graphicIds = [
+        ...Array.from(doc.selectedShapeIds),
+        ...Array.from(doc.selectedArrowIds),
+        ...Array.from(doc.selectedBracketIds),
+      ];
+      const textIds = Array.from(doc.selectedTextIds);
+      try {
+        const state = await docTransformSelection(doc.id, atomIds, bondIds, graphicIds, textIds, angle, 1.0);
+        if (state) {
+          if (state.raster && typeof createImageBitmap !== 'undefined') {
+            const blob = new Blob([new Uint8Array(state.raster.png_bytes)], { type: 'image/png' });
+            const bmp = await createImageBitmap(blob);
+            doc.nativeRenderResult = {
+              imageBitmap: bmp,
+              bounds: state.raster.bounds,
+              pageBounds: state.raster.page_bounds,
+            };
+          }
+          doc.molecule = this.preserveMoleculeMetadata(state.molecule, doc.molecule);
+          doc.isDirty = true;
+          this.queueSessionDraftSave(doc);
+          this.notify();
+          return;
+        }
+      } catch (e) {
+        console.warn('docTransformSelection (rotate) failed:', e);
+      }
+    }
+
     const ids = Array.from(this.selectedAtomIds);
     const targets = ids.length > 0
       ? this.molecule.atoms.filter(a => ids.includes(a.id))
       : this.molecule.atoms;
     if (targets.length === 0) return;
 
-    const angle = typeof angleRad === 'number' ? angleRad : Math.PI / 2;
     const cx = targets.reduce((s, a) => s + a.pos[0], 0) / targets.length;
     const cy = targets.reduce((s, a) => s + a.pos[1], 0) / targets.length;
     const cos = Math.cos(angle);
@@ -2459,6 +2654,40 @@ export class DocumentManager {
   }
 
   public async scaleSelected(scaleFactor: number) {
+    if (!isFinite(scaleFactor) || scaleFactor <= 0.01) return;
+    const doc = this.activeDoc;
+    if (doc && isTauri) {
+      const atomIds = Array.from(doc.selectedAtomIds);
+      const bondIds = Array.from(doc.selectedBondIds);
+      const graphicIds = [
+        ...Array.from(doc.selectedShapeIds),
+        ...Array.from(doc.selectedArrowIds),
+        ...Array.from(doc.selectedBracketIds),
+      ];
+      const textIds = Array.from(doc.selectedTextIds);
+      try {
+        const state = await docTransformSelection(doc.id, atomIds, bondIds, graphicIds, textIds, 0.0, scaleFactor);
+        if (state) {
+          if (state.raster && typeof createImageBitmap !== 'undefined') {
+            const blob = new Blob([new Uint8Array(state.raster.png_bytes)], { type: 'image/png' });
+            const bmp = await createImageBitmap(blob);
+            doc.nativeRenderResult = {
+              imageBitmap: bmp,
+              bounds: state.raster.bounds,
+              pageBounds: state.raster.page_bounds,
+            };
+          }
+          doc.molecule = this.preserveMoleculeMetadata(state.molecule, doc.molecule);
+          doc.isDirty = true;
+          this.queueSessionDraftSave(doc);
+          this.notify();
+          return;
+        }
+      } catch (e) {
+        console.warn('docTransformSelection (scale) failed:', e);
+      }
+    }
+
     const ids = Array.from(this.selectedAtomIds);
     const targets = ids.length > 0
       ? this.molecule.atoms.filter(a => ids.includes(a.id))

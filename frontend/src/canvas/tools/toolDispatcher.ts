@@ -610,10 +610,11 @@ export async function dispatchMouseDown(
     return;
   }
 
-  // 10. Template Stamp Tool (Accessories, BioDraw, and Chemistry Templates with mouse rotation and horizontal scaling)
+  // 10. Template Stamp Tool (Accessories, BioDraw, and Chemistry Templates with spiro/fusion snap + drag scale/rotate)
   if (tool === 'template') {
     const tmpl = store.activeTemplate;
-    if (tmpl && tmpl.molecule) {
+    if (tmpl && (tmpl.molecule || tmpl.cdxml)) {
+      const resolvedTarget = !tmpl.isFigure && tmpl.id ? resolveStructureTarget(wx, wy, ctx) : undefined;
       actions.setState(prev => ({
         ...prev,
         dragPlacement: {
@@ -624,6 +625,7 @@ export async function dispatchMouseDown(
           template: tmpl,
           angle: 0,
           scale: 1.0,
+          target: resolvedTarget,
         },
         placementRotation: 0,
         placementScale: 1.0,
@@ -791,8 +793,17 @@ export function dispatchMouseMove(
     const dy = wy - sy;
     const dist = Math.hypot(dx, dy);
 
-    // Distance from the initial placement center
-    const baseRadius = 40; // Default standard primitive radius (e.g. 6-membered ring)
+    // Distance from the initial placement center (adaptive to template size so large BioDraw figures scale smoothly)
+    let baseRadius = 40;
+    if (state.dragPlacement.tool === 'template' && state.dragPlacement.template?.previewSvg) {
+      const vb = String(state.dragPlacement.template.previewSvg).match(/viewBox="([^"]+)"/);
+      if (vb) {
+        const nums = vb[1].trim().split(/[\s,]+/).map(Number);
+        if (nums.length === 4 && nums[2] > 0 && nums[3] > 0) {
+          baseRadius = Math.max(40, Math.hypot(nums[2], nums[3]) * 0.45);
+        }
+      }
+    }
 
     // Compute continuous rotation angle
     let angle = 0;
@@ -877,7 +888,14 @@ export function dispatchMouseMove(
   const hitBond = ctx.findBondNear(wx, wy);
   ctx.store.setHovered(hitAtom?.id ?? null, hitBond?.id ?? null);
 
-  if (isStructureTool(ctx.store.activeTool)) {
+  const isChemTemplateActive =
+    ctx.store.activeTool === 'template' &&
+    Boolean(ctx.store.activeTemplate && !ctx.store.activeTemplate.isFigure && ctx.store.activeTemplate.id);
+
+  if (isStructureTool(ctx.store.activeTool) || isChemTemplateActive) {
+    const previewToolId = isChemTemplateActive
+      ? ctx.store.activeTemplate!.id!
+      : ctx.store.activeTool;
     const resolved = resolveStructureTarget(wx, wy, ctx);
     const targetKey = resolved.type === 'Bond'
       ? `bond_${resolved.id}`
@@ -892,7 +910,7 @@ export function dispatchMouseMove(
       }));
 
       if (targetKey) {
-        ctx.store.getStructurePreview(ctx.store.activeTool, resolved, 0, 1.0, ctx.targetDocId).then(preview => {
+        ctx.store.getStructurePreview(previewToolId, resolved, 0, 1.0, ctx.targetDocId).then(preview => {
           actions.setState(prev => {
             if (prev.structurePreviewTargetKey === targetKey) {
               return { ...prev, structurePreview: preview };
@@ -1101,19 +1119,29 @@ export async function dispatchMouseUp(
       if (!handled) {
         await handleStructureToolClick(placement.tool, cx, cy, ctx, rotationAngle, scale, target);
       }
-    } else if (placement.tool === 'template' && placement.template?.molecule) {
+    } else if (placement.tool === 'template' && placement.template) {
+      const tmpl = placement.template;
       actions.setState(prev => ({
         ...prev,
         structurePreview: null,
         structurePreviewTargetKey: null,
       }));
-      ctx.store.stampMolecule(
-        placement.template.molecule,
-        [Math.round(cx), Math.round(cy)],
-        placement.template.name,
-        rotationAngle,
-        scale
-      );
+      if (
+        !tmpl.isFigure &&
+        tmpl.id &&
+        target &&
+        (target.type === 'Atom' || target.type === 'Bond')
+      ) {
+        await handleStructureToolClick(tmpl.id, cx, cy, ctx, rotationAngle, scale, target);
+      } else {
+        await ctx.store.stampTemplateItem(
+          tmpl,
+          [Math.round(cx), Math.round(cy)],
+          rotationAngle,
+          scale,
+          ctx.targetDocId
+        );
+      }
       ctx.requestRepaint();
     } else {
       actions.setState(prev => ({

@@ -80,20 +80,22 @@ fn trim_trailing_alpha_padding(png_bytes: Vec<u8>, target_w: Option<u32>) -> Vec
     }
 }
 
-/// Export CDXML directly to SVG via native ChemDrawSDK rendering and typography engine.
+/// Export CDXML directly to SVG via native ChemDrawSDK if raw_xml & SDK are enabled,
+/// seamlessly falling back to the pure-Rust `RenderScene` vector SVG emitter.
 pub fn export_cdxml_to_svg(doc: &CdxmlDocument, dpi: u32, transparent: bool) -> Result<String, BridgeError> {
-    let xml = doc.raw_xml.as_deref().ok_or_else(|| {
-        BridgeError::CleanUpFailed("Document has no raw CDXML XML for native SVG export".to_string())
-    })?;
-    let bytes = ChemDrawNativeBridge::render_cdxml_native(
-        xml,
-        NativeRenderFormat::Svg,
-        dpi as f64 / 72.0,
-        transparent,
-    )
-    .ok_or_else(|| BridgeError::LibraryNotFound("Native ChemDrawSDK is unavailable".to_string()))?;
-    String::from_utf8(bytes)
-        .map_err(|e| BridgeError::CleanUpFailed(format!("Invalid UTF-8 in native SVG: {}", e)))
+    if let Some(xml) = doc.raw_xml.as_deref() {
+        if let Some(bytes) = ChemDrawNativeBridge::render_cdxml_native(
+            xml,
+            NativeRenderFormat::Svg,
+            dpi as f64 / 72.0,
+            transparent,
+        ) {
+            if let Ok(s) = String::from_utf8(bytes) {
+                return Ok(s);
+            }
+        }
+    }
+    Ok(crate::render::svg_emitter::render_cdxml_document_to_svg(doc, transparent))
 }
 
 /// Export CDXML directly to PDF via native ChemDrawSDK rendering and typography engine.
@@ -175,8 +177,9 @@ pub fn compute_document_logical_bounds(doc: &CdxmlDocument) -> [f32; 4] {
         if let GraphicEntity::TextBox { pos, bounding_box, .. } = tb {
             if let Some(b) = bounding_box {
                 acc.update_box(b[0], b[1], b[2], b[3]);
+            } else {
+                acc.update_pt(pos[0], pos[1]);
             }
-            acc.update_pt(pos[0], pos[1]);
         }
     }
 
@@ -205,15 +208,46 @@ pub fn compute_document_logical_bounds(doc: &CdxmlDocument) -> [f32; 4] {
                     center[1] + radius,
                 );
             }
-            GraphicEntity::Oval { center, radius_x, radius_y, .. } => {
+            GraphicEntity::Oval {
+                center,
+                radius_x,
+                radius_y,
+                rotation,
+                basis_u,
+                basis_v,
+                ..
+            } => {
+                let (ext_x, ext_y) = if let (Some(u), Some(v)) = (basis_u, basis_v) {
+                    ((u[0] * u[0] + v[0] * v[0]).sqrt(), (u[1] * u[1] + v[1] * v[1]).sqrt())
+                } else {
+                    let c = rotation.cos();
+                    let s = rotation.sin();
+                    ((radius_x * c).hypot(radius_y * s), (radius_x * s).hypot(radius_y * c))
+                };
                 acc.update_box(
-                    center[0] - radius_x,
-                    center[1] - radius_y,
-                    center[0] + radius_x,
-                    center[1] + radius_y,
+                    center[0] - ext_x,
+                    center[1] - ext_y,
+                    center[0] + ext_x,
+                    center[1] + ext_y,
                 );
             }
-            GraphicEntity::Curve { points, .. } | GraphicEntity::Polygon { points, .. } => {
+            GraphicEntity::Curve {
+                points,
+                closed,
+                stroke_width,
+                ..
+            } => {
+                let segs = crate::render::components::curve::spline_segments(points, *closed);
+                let pad = stroke_width.max(0.0) * 0.5;
+                if let Some(b) = crate::render::components::curve::segments_tight_bounds(&segs) {
+                    acc.update_box(b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad);
+                } else {
+                    for pt in points {
+                        acc.update_pt(pt[0], pt[1]);
+                    }
+                }
+            }
+            GraphicEntity::Polygon { points, .. } => {
                 for pt in points {
                     acc.update_pt(pt[0], pt[1]);
                 }

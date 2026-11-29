@@ -4,6 +4,7 @@
     "slug": "advanced_biodraw",
     "domain": "biodraw",
     "count": 44,
+    "gridColumns": 6,
     "file": "advanced_biodraw.json"
   },
   {
@@ -11,6 +12,7 @@
     "slug": "amino_acid_side_chains",
     "domain": "biodraw",
     "count": 20,
+    "gridColumns": 6,
     "file": "amino_acid_side_chains.json"
   },
   {
@@ -18,6 +20,7 @@
     "slug": "amino_acids",
     "domain": "biodraw",
     "count": 20,
+    "gridColumns": 6,
     "file": "amino_acids.json"
   },
   {
@@ -25,6 +28,7 @@
     "slug": "anatomy",
     "domain": "biodraw",
     "count": 54,
+    "gridColumns": 9,
     "file": "anatomy.json"
   },
   {
@@ -32,6 +36,7 @@
     "slug": "animals",
     "domain": "biodraw",
     "count": 48,
+    "gridColumns": 8,
     "file": "animals.json"
   },
   {
@@ -39,6 +44,7 @@
     "slug": "aromatics",
     "domain": "template_library",
     "count": 42,
+    "gridColumns": 6,
     "file": "aromatics.json"
   },
   {
@@ -46,6 +52,7 @@
     "slug": "bicyclics",
     "domain": "template_library",
     "count": 25,
+    "gridColumns": 5,
     "file": "bicyclics.json"
   },
   {
@@ -53,13 +60,15 @@
     "slug": "bio_instruments",
     "domain": "accessories",
     "count": 48,
+    "gridColumns": 8,
     "file": "bio_instruments.json"
   },
   {
     "category": "BioArt",
     "slug": "bioart",
     "domain": "biodraw",
-    "count": 18,
+    "count": 26,
+    "gridColumns": 8,
     "file": "bioart.json"
   },
   {
@@ -67,6 +76,7 @@
     "slug": "bugs",
     "domain": "biodraw",
     "count": 18,
+    "gridColumns": 6,
     "file": "bugs.json"
   },
   {
@@ -74,6 +84,7 @@
     "slug": "clipware_part_1",
     "domain": "accessories",
     "count": 45,
+    "gridColumns": 6,
     "file": "clipware_part_1.json"
   },
   {
@@ -81,6 +92,7 @@
     "slug": "clipware_part_2",
     "domain": "accessories",
     "count": 48,
+    "gridColumns": 8,
     "file": "clipware_part_2.json"
   },
   {
@@ -88,6 +100,7 @@
     "slug": "conformers",
     "domain": "template_library",
     "count": 35,
+    "gridColumns": 7,
     "file": "conformers.json"
   },
   {
@@ -95,6 +108,7 @@
     "slug": "cp_rings",
     "domain": "template_library",
     "count": 28,
+    "gridColumns": 7,
     "file": "cp_rings.json"
   },
   {
@@ -102,13 +116,15 @@
     "slug": "cycloalkanes",
     "domain": "template_library",
     "count": 24,
+    "gridColumns": 6,
     "file": "cycloalkanes.json"
   },
   {
     "category": "DNA Templates",
     "slug": "dna_templates",
     "domain": "biodraw",
-    "count": 24,
+    "count": 16,
+    "gridColumns": 5,
     "file": "dna_templates.json"
   },
   {
@@ -116,13 +132,15 @@
     "slug": "functional_groups",
     "domain": "template_library",
     "count": 30,
+    "gridColumns": 5,
     "file": "functional_groups.json"
   },
   {
     "category": "Hexoses",
     "slug": "hexoses",
     "domain": "template_library",
-    "count": 53,
+    "count": 40,
+    "gridColumns": 9,
     "file": "hexoses.json"
   },
   {
@@ -130,6 +148,7 @@
     "slug": "metallocenes",
     "domain": "template_library",
     "count": 10,
+    "gridColumns": 5,
     "file": "metallocenes.json"
   },
   {
@@ -137,6 +156,7 @@
     "slug": "microorganisms",
     "domain": "biodraw",
     "count": 9,
+    "gridColumns": 9,
     "file": "microorganisms.json"
   },
   {
@@ -144,6 +164,7 @@
     "slug": "nanotubes",
     "domain": "template_library",
     "count": 16,
+    "gridColumns": 6,
     "file": "nanotubes.json"
   },
   {
@@ -151,6 +172,7 @@
     "slug": "organelles",
     "domain": "biodraw",
     "count": 14,
+    "gridColumns": 7,
     "file": "organelles.json"
   },
   {
@@ -158,6 +180,7 @@
     "slug": "ph_rings",
     "domain": "template_library",
     "count": 28,
+    "gridColumns": 7,
     "file": "ph_rings.json"
   },
   {
@@ -165,6 +188,7 @@
     "slug": "polyhedra",
     "domain": "template_library",
     "count": 25,
+    "gridColumns": 5,
     "file": "polyhedra.json"
   },
   {
@@ -172,13 +196,15 @@
     "slug": "polypeptides",
     "domain": "biodraw",
     "count": 15,
+    "gridColumns": 5,
     "file": "polypeptides.json"
   },
   {
     "category": "RNA Templates",
     "slug": "rna_templates",
     "domain": "biodraw",
-    "count": 24,
+    "count": 16,
+    "gridColumns": 5,
     "file": "rna_templates.json"
   },
   {
@@ -186,20 +212,15 @@
     "slug": "shapes",
     "domain": "accessories",
     "count": 35,
+    "gridColumns": 7,
     "file": "shapes.json"
-  },
-  {
-    "category": "Solvents",
-    "slug": "solvents",
-    "domain": "accessories",
-    "count": 35,
-    "file": "solvents.json"
   },
   {
     "category": "Stereocenters",
     "slug": "stereocenters",
     "domain": "template_library",
     "count": 20,
+    "gridColumns": 4,
     "file": "stereocenters.json"
   },
   {
@@ -207,6 +228,15 @@
     "slug": "supramolecules",
     "domain": "template_library",
     "count": 30,
+    "gridColumns": 5,
     "file": "supramolecules.json"
+  },
+  {
+    "category": "常用溶剂 (Solvents)",
+    "slug": "solvents",
+    "domain": "accessories",
+    "count": 35,
+    "gridColumns": 5,
+    "file": "solvents.json"
   }
 ]

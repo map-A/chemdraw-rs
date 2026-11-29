@@ -669,3 +669,54 @@ export async function docTranslateSelection(
     dy,
   });
 }
+
+export async function docTransformSelection(
+  docId: string,
+  atomIds: number[],
+  bondIds: number[],
+  graphicIds: number[],
+  textIds: number[],
+  angleRad: number,
+  scale: number
+): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto>('doc_transform_selection', {
+    docId,
+    atomIds,
+    bondIds,
+    graphicIds,
+    textIds,
+    angleRad,
+    scale,
+  });
+}
+
+export interface StampCdxmlResultDto {
+  document_state: DocumentStateDto;
+  added_atom_ids: number[];
+  added_bond_ids: number[];
+  added_graphic_ids: number[];
+  added_text_ids: number[];
+  group_id?: number | null;
+}
+
+export async function docStampCdxmlTemplate(
+  docId: string,
+  cdxml: string,
+  center: [number, number],
+  angleRad = 0,
+  scale = 1.0,
+  normalizeBondLength = false,
+  createGroup = true
+): Promise<StampCdxmlResultDto | null> {
+  if (!isTauri) return null;
+  return await invoke<StampCdxmlResultDto>('doc_stamp_cdxml_template', {
+    docId,
+    cdxml,
+    center,
+    angleRad,
+    scale,
+    normalizeBondLength,
+    createGroup,
+  });
+}

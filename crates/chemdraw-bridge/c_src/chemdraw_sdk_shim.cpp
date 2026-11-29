@@ -24,6 +24,9 @@ struct SdkDataOpaque {
 using FnDrawingCtor = void (*)(void*);
 using FnDrawingDtor = void (*)(void*);
 using FnDrawingSetCdxml = void (*)(void*, const std::string&);
+using FnDrawingSetCdx = void (*)(void*, const void*);
+using FnDataCtorBytes = void (*)(void*, const void*, unsigned long);
+using FnObjectGetCdxml = std::string (*)(const void*);
 using FnOptsCtor = void (*)(void*);
 using FnOptsSetBool = void (*)(void*, bool);
 using FnOptsSetDouble = void (*)(void*, double);
@@ -37,6 +40,9 @@ struct ChemDrawSdkApi {
     FnDrawingCtor drawing_ctor = nullptr;
     FnDrawingDtor drawing_dtor = nullptr;
     FnDrawingSetCdxml drawing_set_cdxml = nullptr;
+    FnDrawingSetCdx drawing_set_cdx = nullptr;
+    FnDataCtorBytes data_ctor_bytes = nullptr;
+    FnObjectGetCdxml object_get_cdxml = nullptr;
     FnOptsCtor opts_ctor = nullptr;
     FnOptsSetBool opts_set_transparent = nullptr;
     FnOptsSetDouble opts_set_scale = nullptr;
@@ -99,6 +105,12 @@ const ChemDrawSdkApi& load_sdk_api() {
             api.drawing_dtor = reinterpret_cast<FnDrawingDtor>(::dlsym(h, "_ZN11ChemDrawSDK7DrawingD1Ev"));
             api.drawing_set_cdxml = reinterpret_cast<FnDrawingSetCdxml>(::dlsym(
                 h, "_ZN11ChemDrawSDK7Drawing8SetCDXMLERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEE"));
+            api.drawing_set_cdx = reinterpret_cast<FnDrawingSetCdx>(::dlsym(
+                h, "_ZN11ChemDrawSDK7Drawing6SetCDXERKNS_4DataE"));
+            api.data_ctor_bytes = reinterpret_cast<FnDataCtorBytes>(::dlsym(
+                h, "_ZN11ChemDrawSDK4DataC1EPKvm"));
+            api.object_get_cdxml = reinterpret_cast<FnObjectGetCdxml>(::dlsym(
+                h, "_ZNK11ChemDrawSDK6Object8GetCDXMLEv"));
             api.opts_ctor = reinterpret_cast<FnOptsCtor>(::dlsym(h, "_ZN11ChemDrawSDK22ImageGenerationOptionsC1Ev"));
             api.opts_set_transparent = reinterpret_cast<FnOptsSetBool>(::dlsym(h, "_ZN11ChemDrawSDK22ImageGenerationOptions14SetTransparentEb"));
             api.opts_set_scale = reinterpret_cast<FnOptsSetDouble>(::dlsym(h, "_ZN11ChemDrawSDK22ImageGenerationOptions8SetScaleEd"));
@@ -203,6 +215,134 @@ int32_t chemdraw_shim_render_cdxml(
 #else
     (void)cdxml_utf8;
     (void)cdxml_len;
+    (void)format;
+    (void)scale;
+    (void)transparent;
+    return -1;
+#endif
+}
+
+int32_t chemdraw_shim_cdx_to_cdxml(
+    const uint8_t* cdx_bytes,
+    size_t cdx_len,
+    uint8_t** out_bytes,
+    size_t* out_len
+) {
+    if (!out_bytes || !out_len) return -1;
+    *out_bytes = nullptr;
+    *out_len = 0;
+
+#ifdef __APPLE__
+    const auto& api = load_sdk_api();
+    if (!api.ready || !api.drawing_set_cdx || !api.data_ctor_bytes || !api.object_get_cdxml || !cdx_bytes || cdx_len == 0) {
+        return -1;
+    }
+
+    std::lock_guard<std::mutex> guard(sdk_mutex());
+    alignas(16) unsigned char drawing_buf[64] = {};
+    alignas(16) unsigned char data_buf[64] = {};
+    bool drawing_init = false;
+    bool data_init = false;
+    try {
+        api.data_ctor_bytes(data_buf, cdx_bytes, static_cast<unsigned long>(cdx_len));
+        data_init = true;
+
+        api.drawing_ctor(drawing_buf);
+        drawing_init = true;
+        api.drawing_set_cdx(drawing_buf, data_buf);
+
+        std::string cdxml = api.object_get_cdxml(drawing_buf);
+        if (!cdxml.empty()) {
+            uint8_t* copy = static_cast<uint8_t*>(std::malloc(cdxml.size()));
+            if (copy) {
+                std::memcpy(copy, cdxml.data(), cdxml.size());
+                *out_bytes = copy;
+                *out_len = cdxml.size();
+            }
+        }
+        api.drawing_dtor(drawing_buf);
+        api.data_dtor(data_buf);
+        return (*out_bytes && *out_len > 0) ? 0 : -3;
+    } catch (...) {
+        if (drawing_init) { try { api.drawing_dtor(drawing_buf); } catch (...) {} }
+        if (data_init) { try { api.data_dtor(data_buf); } catch (...) {} }
+        return -4;
+    }
+#else
+    (void)cdx_bytes;
+    (void)cdx_len;
+    return -1;
+#endif
+}
+
+int32_t chemdraw_shim_render_cdx(
+    const uint8_t* cdx_bytes,
+    size_t cdx_len,
+    int32_t format,
+    double scale,
+    int32_t transparent,
+    uint8_t** out_bytes,
+    size_t* out_len
+) {
+    if (!out_bytes || !out_len) return -1;
+    *out_bytes = nullptr;
+    *out_len = 0;
+
+#ifdef __APPLE__
+    const auto& api = load_sdk_api();
+    if (!api.ready || !api.drawing_set_cdx || !api.data_ctor_bytes || !cdx_bytes || cdx_len == 0) {
+        return -1;
+    }
+
+    FnObjectGetData fn_get = nullptr;
+    switch (format) {
+        case 0: fn_get = api.object_get_png; break;
+        case 1: fn_get = api.object_get_svg; break;
+        case 2: fn_get = api.object_get_pdf; break;
+        default: return -2;
+    }
+
+    std::lock_guard<std::mutex> guard(sdk_mutex());
+    alignas(16) unsigned char drawing_buf[64] = {};
+    alignas(16) unsigned char data_buf[64] = {};
+    alignas(16) unsigned char opts_buf[64] = {};
+    bool drawing_init = false;
+    bool data_init = false;
+    try {
+        api.data_ctor_bytes(data_buf, cdx_bytes, static_cast<unsigned long>(cdx_len));
+        data_init = true;
+
+        api.drawing_ctor(drawing_buf);
+        drawing_init = true;
+        api.drawing_set_cdx(drawing_buf, data_buf);
+
+        api.opts_ctor(opts_buf);
+        api.opts_set_transparent(opts_buf, transparent != 0);
+        api.opts_set_scale(opts_buf, scale > 0.0 ? scale : 1.0);
+
+        SdkDataOpaque res = fn_get(drawing_buf, opts_buf);
+        const void* bytes = api.data_bytes(&res);
+        unsigned long sz = api.data_size(&res);
+        if (bytes && sz > 0) {
+            uint8_t* copy = static_cast<uint8_t*>(std::malloc(sz));
+            if (copy) {
+                std::memcpy(copy, bytes, sz);
+                *out_bytes = copy;
+                *out_len = static_cast<size_t>(sz);
+            }
+        }
+        api.data_dtor(&res);
+        api.drawing_dtor(drawing_buf);
+        api.data_dtor(data_buf);
+        return (*out_bytes && *out_len > 0) ? 0 : -3;
+    } catch (...) {
+        if (drawing_init) { try { api.drawing_dtor(drawing_buf); } catch (...) {} }
+        if (data_init) { try { api.data_dtor(data_buf); } catch (...) {} }
+        return -4;
+    }
+#else
+    (void)cdx_bytes;
+    (void)cdx_len;
     (void)format;
     (void)scale;
     (void)transparent;

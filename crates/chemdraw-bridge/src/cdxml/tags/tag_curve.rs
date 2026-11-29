@@ -60,7 +60,7 @@ pub fn parse_single_curve(
         let f_col = resolve_fade_color(raw_color_idx, node.attr("FadePercent"), color_table);
         (true, f_col, raw_color_idx)
     } else {
-        // Open curves (even with FadePercent present) render as full-color stroked lines
+        // Open curves (even with FadePercent or FillType present) render as full-color stroked lines
         (false, None, raw_color_idx)
     };
 
@@ -80,9 +80,13 @@ pub fn parse_single_curve(
             .unwrap_or(default_line_width)
     };
 
+    let head_mod = node.attr("ArrowheadHead").unwrap_or("");
+    let tail_mod = node.attr("ArrowheadTail").unwrap_or("");
     let arrow_head = node.attr("Head3D").is_some()
-        || node.attr("ArrowheadType").map_or(false, |a| a != "None" && !closed && !explicit_fill && !(closed && has_fade))
-        || (curve_bits & 8) != 0;
+        || (!head_mod.is_empty() && head_mod != "None")
+        || (!tail_mod.is_empty() && tail_mod != "None")
+        || (curve_bits & 8) != 0
+        || (curve_bits & 16) != 0;
 
     graphics.push((z, GraphicEntity::Curve {
         id: *next_id,

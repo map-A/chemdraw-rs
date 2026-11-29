@@ -478,8 +478,16 @@ pub fn compute_structure_preview(
             }
 
             let n = prim.relative_positions.len();
-            let p0 = prim.relative_positions[0];
-            let p1 = prim.relative_positions[1];
+            if n < 2 {
+                return Err("Cannot fuse a single-atom template onto a bond".to_string());
+            }
+            let (v0_idx, v1_idx) = prim
+                .bonds
+                .first()
+                .map(|b| (b.0, b.1))
+                .unwrap_or((0, 1.min(n - 1)));
+            let p0 = prim.relative_positions[v0_idx];
+            let p1 = prim.relative_positions[v1_idx];
             let canon_dx = p1[0] - p0[0];
             let canon_dy = p1[1] - p0[1];
             let canon_len = (canon_dx * canon_dx + canon_dy * canon_dy).sqrt().max(1.0);
@@ -493,8 +501,11 @@ pub fn compute_structure_preview(
             let t_y = edge_dy / edge_len;
 
             // Target outward normal is (nx, ny).
-            // Find reference vertex p2's perpendicular offset sign in canonical space:
-            let p2 = prim.relative_positions[2 % n];
+            // Find a reference non-edge vertex's perpendicular offset sign in canonical space:
+            let ref_idx = (0..n)
+                .find(|&idx| idx != v0_idx && idx != v1_idx)
+                .unwrap_or(v0_idx);
+            let p2 = prim.relative_positions[ref_idx];
             let beta2 = (p2[0] - p0[0]) * m_x + (p2[1] - p0[1]) * m_y;
             let s = if beta2.abs() > 1e-4 { beta2.signum() } else { 1.0 };
 
@@ -604,26 +615,50 @@ pub fn apply_structure_to_molecule(
 
     let scale = custom_scale.unwrap_or(1.0).max(0.1);
     let prim = resolve_structure_primitive(tool_id, bond_length * scale)?;
+    let tmpl_opt = super::templates::get_template(tool_id).or_else(|| {
+        tool_id
+            .strip_prefix("template_")
+            .and_then(super::templates::get_template)
+    });
     let n = preview.points.len();
+
+    let copy_tmpl_atom_attrs = |mol: &mut Molecule, aid: usize, idx: usize| {
+        if let Some(src_atom) = tmpl_opt.and_then(|t| t.molecule.atoms.get(idx)) {
+            if let Some(dst) = mol.get_atom_mut(aid) {
+                dst.element = src_atom.element.clone();
+                dst.charge = src_atom.charge;
+                dst.custom_label = src_atom.custom_label.clone();
+                dst.explicit_hydrogens = src_atom.explicit_hydrogens;
+                dst.color = src_atom.color;
+                dst.formatted_spans = src_atom.formatted_spans.clone();
+                dst.label_runs = src_atom.label_runs.clone();
+            }
+        }
+    };
 
     match target {
         StructureTarget::BlankSpace(_) => {
             let mut new_atoms = Vec::with_capacity(n);
             let mut id_map = Vec::with_capacity(n);
 
-            for pt in &preview.points {
+            for (idx, pt) in preview.points.iter().enumerate() {
                 let aid = mol.add_atom(Element::C, *pt);
+                copy_tmpl_atom_attrs(mol, aid, idx);
                 new_atoms.push(aid);
                 id_map.push(aid);
             }
 
             let mut new_bonds = Vec::with_capacity(prim.bonds.len());
-            for (i1, i2, btype, dpos) in &prim.bonds {
+            for (b_idx, (i1, i2, btype, dpos)) in prim.bonds.iter().enumerate() {
                 let a1 = id_map[*i1];
                 let a2 = id_map[*i2];
                 let bid = mol.add_bond(a1, a2, *btype);
                 if let Some(b) = mol.get_bond_mut(bid) {
                     b.double_position = dpos.clone();
+                    if let Some(sb) = tmpl_opt.and_then(|t| t.molecule.bonds.get(b_idx)) {
+                        b.stereo = sb.stereo.clone();
+                        b.color = sb.color;
+                    }
                 }
                 new_bonds.push(bid);
             }
@@ -640,14 +675,23 @@ pub fn apply_structure_to_molecule(
                 .cloned()
                 .ok_or_else(|| format!("Target bond {} not found", bond_id))?;
 
+            let (v0_idx, v1_idx) = prim
+                .bonds
+                .first()
+                .map(|b| (b.0, b.1))
+                .unwrap_or((0, 1.min(n.saturating_sub(1))));
+
             let mut ring_atom_ids = vec![0; n];
-            // Vertices 0 and 1 map to the existing bond atoms
-            ring_atom_ids[0] = existing_bond.source;
-            ring_atom_ids[1] = existing_bond.target;
+            ring_atom_ids[v0_idx] = existing_bond.source;
+            ring_atom_ids[v1_idx] = existing_bond.target;
 
             let mut new_atoms = Vec::with_capacity(n.saturating_sub(2));
-            for i in 2..n {
+            for i in 0..n {
+                if i == v0_idx || i == v1_idx {
+                    continue;
+                }
                 let aid = mol.add_atom(Element::C, preview.points[i]);
+                copy_tmpl_atom_attrs(mol, aid, i);
                 ring_atom_ids[i] = aid;
                 new_atoms.push(aid);
             }
@@ -655,7 +699,7 @@ pub fn apply_structure_to_molecule(
             let mut new_bonds = Vec::with_capacity(prim.bonds.len());
             let mut modified_bonds = Vec::new();
 
-            for (i1, i2, btype, dpos) in &prim.bonds {
+            for (b_idx, (i1, i2, btype, dpos)) in prim.bonds.iter().enumerate() {
                 let u = ring_atom_ids[*i1];
                 let v = ring_atom_ids[*i2];
 
@@ -694,6 +738,10 @@ pub fn apply_structure_to_molecule(
                 let bid = mol.add_bond(u, v, *btype);
                 if let Some(b) = mol.get_bond_mut(bid) {
                     b.double_position = dpos.clone();
+                    if let Some(sb) = tmpl_opt.and_then(|t| t.molecule.bonds.get(b_idx)) {
+                        b.stereo = sb.stereo.clone();
+                        b.color = sb.color;
+                    }
                 }
                 new_bonds.push(bid);
             }
@@ -715,17 +763,22 @@ pub fn apply_structure_to_molecule(
                     continue;
                 }
                 let aid = mol.add_atom(Element::C, preview.points[i]);
+                copy_tmpl_atom_attrs(mol, aid, i);
                 ring_atom_ids[i] = aid;
                 new_atoms.push(aid);
             }
 
             let mut new_bonds = Vec::with_capacity(prim.bonds.len());
-            for (i1, i2, btype, dpos) in &prim.bonds {
+            for (b_idx, (i1, i2, btype, dpos)) in prim.bonds.iter().enumerate() {
                 let u = ring_atom_ids[*i1];
                 let v = ring_atom_ids[*i2];
                 let bid = mol.add_bond(u, v, *btype);
                 if let Some(b) = mol.get_bond_mut(bid) {
                     b.double_position = dpos.clone();
+                    if let Some(sb) = tmpl_opt.and_then(|t| t.molecule.bonds.get(b_idx)) {
+                        b.stereo = sb.stereo.clone();
+                        b.color = sb.color;
+                    }
                 }
                 new_bonds.push(bid);
             }

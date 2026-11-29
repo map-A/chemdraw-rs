@@ -21,10 +21,16 @@ export interface PythonExecResult {
 }
 
 export interface CanvasAction {
-  action: 'paste_smiles' | 'stamp_ring' | 'stamp_molecule' | 'clear' | 'apply_structure';
+  action: 'paste_smiles' | 'stamp_ring' | 'stamp_molecule' | 'stamp_template' | 'clear' | 'apply_structure';
   smiles?: string;
   kind?: string;
   tool_id?: string;
+  template_id?: string;
+  name?: string;
+  cdxml?: string;
+  is_figure?: boolean;
+  pos?: [number, number];
+  angle?: number;
   target?: import('./documentSession').StructureTargetDto;
   rotation?: number;
   scale?: number;
@@ -50,7 +56,20 @@ export async function executeCanvasAction(act: CanvasAction): Promise<void> {
       doc = documentStore.activeDoc;
     }
 
-    if (act.action === 'stamp_molecule' && act.molecule) {
+    if (act.action === 'stamp_template') {
+      await documentStore.stampTemplateItem(
+        {
+          id: act.template_id,
+          name: act.name || act.template_id,
+          cdxml: act.cdxml,
+          isFigure: act.is_figure,
+          molecule: act.molecule || { atoms: [], bonds: [] },
+        },
+        act.pos || act.center,
+        act.angle ?? act.rotation ?? 0,
+        act.scale ?? 1.0
+      );
+    } else if (act.action === 'stamp_molecule' && act.molecule) {
       documentStore.stampMolecule(act.molecule, act.center);
     } else if (act.action === 'stamp_ring') {
       const ringKind = act.kind || 'benzene';

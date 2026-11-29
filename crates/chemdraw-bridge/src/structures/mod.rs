@@ -7,9 +7,11 @@ pub use canonical::{
     StructurePrimitive,
 };
 pub use templates::{
-    get_template, get_template_primitive, list_template_categories, list_template_category_names,
-    list_templates_in_category, search_templates, stamp_template_to_molecule, TemplateCategory,
-    TemplateItem, TemplateSummary,
+    compute_molecule_median_bond_length, get_template, get_template_primitive,
+    list_template_categories, list_template_category_names, list_templates_in_category,
+    search_templates, stamp_cdxml_into_document, stamp_template_to_molecule,
+    transform_graphic_entity_in_place, StampedCdxmlResult, TemplateCategory, TemplateItem,
+    TemplateSummary,
 };
 pub use assembly::{
     apply_structure_to_molecule, calculate_optimal_sprout_angle, compute_structure_preview,
@@ -225,29 +227,59 @@ mod tests {
         // Stamping again does not mutate prior atoms/bonds
         let placed2 = stamp_template_to_molecule(&mut mol, tmpl_clip, [500.0, 500.0], 0.0, 1.0);
         assert_eq!(placed2.new_atom_ids.len(), 0);
-        assert_eq!(mol.shapes.len(), tmpl_fc.shape_count() + tmpl_clip.shape_count());
+        let total_graphics = mol.shapes.len() + mol.arrows.len() + mol.brackets.len() + mol.texts.len();
+        assert_eq!(total_graphics, tmpl_fc.shape_count() + tmpl_clip.shape_count());
 
         // 6. Verify heteroatoms in Hexoses have custom_label preserved
         let tmpl_hexose = get_template("hexoses/1").expect("hexoses/1 should exist");
         let heteroatoms = tmpl_hexose.molecule.atoms.iter().filter(|a| a.custom_label.as_deref() == Some("O") || a.element == "O").count();
         assert!(heteroatoms > 0, "Hexoses must contain oxygen heteroatoms");
 
-        // 7. Verify color extraction, CDXML roundtrip, and Skia rasterization for BioDraw templates
+        // 7. Verify lossless CDXML, color extraction, grouping, and pure-Rust Skia rasterization for BioDraw templates
         let tmpl_bio = get_template("advanced_biodraw/4").expect("advanced_biodraw/4 should exist");
-        assert!(tmpl_bio.shape_count() > 0, "BioDraw template must contain shapes");
-        assert!(!tmpl_bio.molecule.color_table.is_empty(), "BioDraw template must contain custom color_table");
+        assert!(tmpl_bio.shape_count() > 0, "BioDraw template must contain graphic entities");
+        assert!(tmpl_bio.is_figure, "BioDraw template must be marked as figure");
+        assert!(!tmpl_bio.cdxml.is_empty(), "BioDraw template must contain lossless CDXML");
+        assert!(tmpl_bio.cdxml.contains("<colortable>"), "Lossless CDXML must contain colortable");
 
-        let cdxml = crate::to_cdxml(&tmpl_bio.molecule);
-        assert!(cdxml.contains("<colortable>"), "CDXML must contain colortable");
-        assert!(cdxml.contains("GraphicType=\"Path\""), "CDXML must contain GraphicType=Path");
-        assert!(cdxml.contains("color="), "CDXML must contain color attribute referencing colortable slot");
-
-        let doc = crate::cdxml::parser::parse_cdxml_document(&cdxml).expect("parse_cdxml_document must succeed");
-        let path_entities = doc.graphics.iter().filter(|g| matches!(g, crate::model::GraphicEntity::Path { .. })).count();
-        assert!(path_entities > 0, "Parsed document must contain GraphicEntity::Path");
+        let doc = crate::cdxml::parser::parse_cdxml_document(&tmpl_bio.cdxml).expect("parse_cdxml_document must succeed");
+        assert!(!doc.graphics.is_empty(), "Parsed BioDraw CDXML must contain graphic entities");
+        assert!(!doc.color_table.is_empty(), "Parsed BioDraw CDXML must contain custom color_table");
 
         let (pixmap, bounds) = crate::export::cdxml::render_cdxml_document_with_bounds(&doc, 144, true).expect("render_cdxml_document_with_bounds must succeed");
         assert!(pixmap.width() > 0 && pixmap.height() > 0, "Pixmap must have non-zero dimensions");
         assert!(bounds[2] > bounds[0] && bounds[3] > bounds[1], "Rendered bounds must have positive width/height");
+
+        // 8. Verify authoritative CDXML figure stamping & cohesive ElementGroup creation
+        let mut target_doc = crate::model::CdxmlDocument::new_blank();
+        let mut target_mol = Molecule::new();
+        let stamped1 = stamp_cdxml_into_document(
+            &mut target_doc,
+            &mut target_mol,
+            &tmpl_bio.cdxml,
+            [250.0, 250.0],
+            0.0,
+            1.0,
+            None,
+            true,
+        )
+        .expect("stamp_cdxml_into_document must succeed");
+        assert!(!stamped1.added_graphic_ids.is_empty());
+        assert!(stamped1.group_id.is_some(), "Stamped figure must create a cohesive ElementGroup");
+        assert_eq!(target_mol.groups.len(), 1);
+
+        let stamped2 = stamp_cdxml_into_document(
+            &mut target_doc,
+            &mut target_mol,
+            &tmpl_clip.cdxml,
+            [550.0, 250.0],
+            0.35,
+            1.2,
+            None,
+            true,
+        )
+        .expect("second stamp_cdxml_into_document must succeed");
+        assert!(!stamped2.added_graphic_ids.is_empty());
+        assert_eq!(target_mol.groups.len(), 2);
     }
 }

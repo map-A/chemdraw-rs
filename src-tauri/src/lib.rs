@@ -139,6 +139,8 @@ pub fn run() {
             doc_select_in_rect,
             doc_select_in_polygon,
             doc_translate_selection,
+            doc_transform_selection,
+            doc_stamp_cdxml_template,
             doc_clean_up,
             doc_align_selected,
             doc_distribute_selected,

@@ -84,6 +84,21 @@ unsafe extern "C" {
         out_bytes: *mut *mut u8,
         out_len: *mut usize,
     ) -> i32;
+    pub(crate) fn chemdraw_shim_cdx_to_cdxml(
+        cdx_bytes: *const u8,
+        cdx_len: usize,
+        out_bytes: *mut *mut u8,
+        out_len: *mut usize,
+    ) -> i32;
+    pub(crate) fn chemdraw_shim_render_cdx(
+        cdx_bytes: *const u8,
+        cdx_len: usize,
+        format: i32,
+        scale: f64,
+        transparent: i32,
+        out_bytes: *mut *mut u8,
+        out_len: *mut usize,
+    ) -> i32;
     pub(crate) fn chemdraw_shim_free_buffer(ptr: *mut u8);
 }
 
@@ -205,6 +220,66 @@ impl ChemDrawNativeBridge {
             chemdraw_shim_render_cdxml(
                 cdxml_xml.as_ptr() as *const std::os::raw::c_char,
                 cdxml_xml.len(),
+                format as i32,
+                scale,
+                if transparent { 1 } else { 0 },
+                &mut out_ptr,
+                &mut out_len,
+            )
+        };
+        if rc != 0 || out_ptr.is_null() || out_len == 0 {
+            if !out_ptr.is_null() {
+                unsafe { chemdraw_shim_free_buffer(out_ptr) };
+            }
+            return None;
+        }
+        let data = unsafe { std::slice::from_raw_parts(out_ptr, out_len) }.to_vec();
+        unsafe { chemdraw_shim_free_buffer(out_ptr) };
+        Some(data)
+    }
+
+    /// Convert binary CDX/CTP bytes to a lossless CDXML string via native ChemDrawSDK (for offline asset extraction)
+    pub fn cdx_to_cdxml_native(cdx_bytes: &[u8]) -> Option<String> {
+        if cdx_bytes.is_empty() || !Self::sdk_available() {
+            return None;
+        }
+        let mut out_ptr: *mut u8 = std::ptr::null_mut();
+        let mut out_len: usize = 0;
+        let rc = unsafe {
+            chemdraw_shim_cdx_to_cdxml(
+                cdx_bytes.as_ptr(),
+                cdx_bytes.len(),
+                &mut out_ptr,
+                &mut out_len,
+            )
+        };
+        if rc != 0 || out_ptr.is_null() || out_len == 0 {
+            if !out_ptr.is_null() {
+                unsafe { chemdraw_shim_free_buffer(out_ptr) };
+            }
+            return None;
+        }
+        let data = unsafe { std::slice::from_raw_parts(out_ptr, out_len) }.to_vec();
+        unsafe { chemdraw_shim_free_buffer(out_ptr) };
+        String::from_utf8(data).ok()
+    }
+
+    /// Render binary CDX bytes directly to PNG/SVG/PDF via native ChemDrawSDK (for offline golden reference comparison)
+    pub fn render_cdx_native(
+        cdx_bytes: &[u8],
+        format: NativeRenderFormat,
+        scale: f64,
+        transparent: bool,
+    ) -> Option<Vec<u8>> {
+        if cdx_bytes.is_empty() || !Self::sdk_available() {
+            return None;
+        }
+        let mut out_ptr: *mut u8 = std::ptr::null_mut();
+        let mut out_len: usize = 0;
+        let rc = unsafe {
+            chemdraw_shim_render_cdx(
+                cdx_bytes.as_ptr(),
+                cdx_bytes.len(),
                 format as i32,
                 scale,
                 if transparent { 1 } else { 0 },

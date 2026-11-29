@@ -10,6 +10,7 @@ pub mod depth;
 pub mod generic_graph;
 pub mod rasterizer;
 pub mod scene;
+pub mod svg_emitter;
 
 pub use crate::cdxml::tags::tag_color::resolve_cdxml_color;
 pub use crate::export::{
@@ -19,6 +20,7 @@ pub use crate::export::{
     export_to_svg_native, render_cdxml_document, render_to_rgba_image,
 };
 pub use rasterizer::{rasterize_positioned_text_node, render_scene_to_pixmap};
+pub use svg_emitter::{render_cdxml_document_to_svg, render_scene_to_svg};
 pub use components::arrow_geom::{build_curved_arrow, build_straight_arrow};
 pub use components::bond::{compute_bond_render_primitives, compute_culled_bond_render_primitives};
 pub use components::bond_geom::clip_line_to_rect;

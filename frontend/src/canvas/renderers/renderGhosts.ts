@@ -4,9 +4,91 @@ import type { StructurePreviewDto } from '../../api/modules/documentSession';
 import { primitiveRegistry } from '../tools/primitiveRegistry';
 
 export interface GhostTemplate {
+  id?: string;
   molecule: Molecule;
   name: string;
   category?: string;
+  cdxml?: string;
+  previewSvg?: string;
+  isFigure?: boolean;
+}
+
+interface CachedSvgGhost {
+  img: HTMLImageElement;
+  vbWidth: number;
+  vbHeight: number;
+  loaded: boolean;
+}
+
+const svgGhostCache = new Map<string, CachedSvgGhost>();
+
+function parseSvgViewBoxSize(svg: string): [number, number] {
+  const vbMatch = svg.match(/viewBox="([^"]+)"/);
+  if (vbMatch) {
+    const parts = vbMatch[1].trim().split(/[\s,]+/).map(Number);
+    if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+      return [parts[2], parts[3]];
+    }
+  }
+  const wMatch = svg.match(/\bwidth="([0-9.]+)"/);
+  const hMatch = svg.match(/\bheight="([0-9.]+)"/);
+  const w = wMatch ? parseFloat(wMatch[1]) : 80;
+  const h = hMatch ? parseFloat(hMatch[1]) : 80;
+  return [w || 80, h || 80];
+}
+
+function computeTemplateChemNormScale(mol: Molecule, isFigure?: boolean): number {
+  if (isFigure || !mol.bonds || mol.bonds.length === 0) return 1.0;
+  const posMap = new Map<number, [number, number]>();
+  for (const a of mol.atoms || []) {
+    posMap.set(a.id, a.pos);
+  }
+  const lengths: number[] = [];
+  for (const b of mol.bonds) {
+    if (b.bond_type === 'Dative' || b.bond_type === 'Dotted') continue;
+    const p1 = posMap.get(b.source);
+    const p2 = posMap.get(b.target);
+    if (p1 && p2) {
+      const d = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      if (d > 1.0) lengths.push(d);
+    }
+  }
+  if (lengths.length === 0) return 1.0;
+  lengths.sort((a, b) => a - b);
+  const med = lengths[Math.floor(lengths.length / 2)];
+  return med > 1.0 ? CANONICAL_BOND_LENGTH / med : 1.0;
+}
+
+function getOrLoadSvgGhost(tmpl: GhostTemplate): CachedSvgGhost | null {
+  const svg = tmpl.previewSvg;
+  if (!svg || typeof Image === 'undefined') return null;
+  const key = `${tmpl.id || tmpl.name}::${svg.length}`;
+  const cached = svgGhostCache.get(key);
+  if (cached) return cached;
+
+  const [vbWidth, vbHeight] = parseSvgViewBoxSize(svg);
+  const img = new Image();
+  const entry: CachedSvgGhost = {
+    img,
+    vbWidth,
+    vbHeight,
+    loaded: false,
+  };
+  svgGhostCache.set(key, entry);
+  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  img.onload = () => {
+    entry.loaded = true;
+    URL.revokeObjectURL(url);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('chemdraw-canvas-refresh'));
+    }
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+  return entry;
 }
 
 interface CanonicalPrimitive {
@@ -368,22 +450,45 @@ export function renderGhosts(
     ctx.fillStyle = '#0284c7';
     ctx.fillText(activeTool === 'delta_plus' ? 'δ+' : 'δ−', cursorPos[0], cursorPos[1]);
     ctx.restore();
-  } else if (activeTool === 'template' && activeTemplate?.molecule) {
-    const mol = activeTemplate.molecule;
+  } else if (activeTool === 'template' && activeTemplate) {
+    // When hovering an existing atom or bond with a pure chemical template, render blue spiro/fusion snap preview!
+    if (structurePreview && !activeTemplate.isFigure) {
+      drawGhostStructurePreview(ctx, structurePreview, rotationAngle, scale, cursorPos);
+      return;
+    }
+
     const [cx, cy] = cursorPos;
     const effScale = Math.max(0.05, scale);
+    const normScale = computeTemplateChemNormScale(activeTemplate.molecule, activeTemplate.isFigure);
+    const svgGhost = getOrLoadSvgGhost(activeTemplate);
+
+    if (svgGhost && svgGhost.loaded) {
+      const drawW = svgGhost.vbWidth * normScale * effScale;
+      const drawH = svgGhost.vbHeight * normScale * effScale;
+      ctx.save();
+      ctx.globalAlpha = 0.74;
+      ctx.translate(cx, cy);
+      if (rotationAngle !== 0) ctx.rotate(rotationAngle);
+      ctx.drawImage(svgGhost.img, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+      ctx.restore();
+      return;
+    }
+
+    const mol = activeTemplate.molecule;
     ctx.save();
+    ctx.globalAlpha = 0.72;
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 1.3;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.setLineDash([]);
 
+    const totalScale = effScale * normScale;
     const cos = Math.cos(rotationAngle);
     const sin = Math.sin(rotationAngle);
     const transformPt = (p: [number, number]): [number, number] => {
-      const sx = p[0] * effScale;
-      const sy = p[1] * effScale;
+      const sx = p[0] * totalScale;
+      const sy = p[1] * totalScale;
       if (rotationAngle === 0) return [sx + cx, sy + cy];
       const rx = sx * cos - sy * sin;
       const ry = sx * sin + sy * cos;

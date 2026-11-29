@@ -128,6 +128,7 @@ pub struct Atom {
     pub id: usize,
     pub element: String,
     pub pos: [f32; 2],
+    #[serde(default)]
     pub charge: i8,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub explicit_hydrogens: Option<u8>,
@@ -1017,11 +1018,22 @@ impl CdxmlDocument {
             Molecule::new()
         } else {
             let mut m = self.molecules[0].clone();
+            let mut used_atom_ids: std::collections::HashSet<usize> =
+                m.atoms.iter().map(|a| a.id).collect();
+            let mut max_atom_id = m.atoms.iter().map(|a| a.id).max().unwrap_or(0);
+            let mut used_bond_ids: std::collections::HashSet<usize> =
+                m.bonds.iter().map(|b| b.id).collect();
+            let mut max_bond_id = m.bonds.iter().map(|b| b.id).max().unwrap_or(0);
             for other in &self.molecules[1..] {
-                let base_atom_id = m.atoms.len();
                 let mut id_map = std::collections::HashMap::new();
                 for a in &other.atoms {
-                    let new_id = base_atom_id + a.id;
+                    let new_id = if a.id > 0 && !used_atom_ids.contains(&a.id) {
+                        a.id
+                    } else {
+                        max_atom_id + 1
+                    };
+                    used_atom_ids.insert(new_id);
+                    max_atom_id = max_atom_id.max(new_id);
                     id_map.insert(a.id, new_id);
                     let mut copy = a.clone();
                     copy.id = new_id;
@@ -1029,7 +1041,14 @@ impl CdxmlDocument {
                 }
                 for b in &other.bonds {
                     let mut copy = b.clone();
-                    copy.id = m.bonds.len() + 1;
+                    let new_bid = if b.id > 0 && !used_bond_ids.contains(&b.id) {
+                        b.id
+                    } else {
+                        max_bond_id + 1
+                    };
+                    used_bond_ids.insert(new_bid);
+                    max_bond_id = max_bond_id.max(new_bid);
+                    copy.id = new_bid;
                     if let Some(&src) = id_map.get(&b.source) {
                         copy.source = src;
                     }
@@ -1039,6 +1058,8 @@ impl CdxmlDocument {
                     m.bonds.push(copy);
                 }
             }
+            m.next_atom_id = max_atom_id + 1;
+            m.next_bond_id = max_bond_id + 1;
             m
         };
 
@@ -1392,6 +1413,38 @@ impl CdxmlDocument {
                         line_width: Some(*stroke_width),
                         line_style: Some("solid".to_string()),
                         svg_path: Some(d.clone()),
+                        z_order: None,
+                        corner_radius: None,
+                        fill_type: if *filled { Some("solid".to_string()) } else { None },
+                        rows: None,
+                        cols: None,
+                    });
+                }
+                GraphicEntity::Lobe { id, base, tip, stroke_width, filled, color_idx, .. } => {
+                    let dx = tip[0] - base[0];
+                    let dy = tip[1] - base[1];
+                    let len = (dx * dx + dy * dy).sqrt().max(1.0);
+                    let half_w = len * 0.35;
+                    let min_x = base[0].min(tip[0]) - half_w;
+                    let max_x = base[0].max(tip[0]) + half_w;
+                    let min_y = base[1].min(tip[1]) - half_w;
+                    let max_y = base[1].max(tip[1]) + half_w;
+                    let stroke_color = resolve_color_hex(*color_idx, &self.color_table);
+                    let fill_color = if *filled {
+                        resolve_fill_color_rgba(*color_idx, &self.color_table, 0.15)
+                    } else {
+                        None
+                    };
+                    merged.shapes.push(DrawingShape {
+                        id: *id,
+                        shape_type: "oval".to_string(),
+                        start_pos: [min_x, min_y],
+                        end_pos: [max_x, max_y],
+                        stroke_color,
+                        fill_color,
+                        line_width: Some(*stroke_width),
+                        line_style: Some("solid".to_string()),
+                        svg_path: None,
                         z_order: None,
                         corner_radius: None,
                         fill_type: if *filled { Some("solid".to_string()) } else { None },

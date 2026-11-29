@@ -1,4 +1,4 @@
-use chemdraw_rs::chem::Molecule;
+use chemdraw_bridge::Molecule;
 use crate::storage::index_file_in_db;
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -127,7 +127,7 @@ pub fn open_stationery_dialog() -> Result<Option<String>, String> {
 #[tauri::command]
 pub fn scan_stationery_directories(
     custom_paths: Option<Vec<String>>,
-) -> Result<Vec<chemdraw_rs::formats::StationerySummary>, String> {
+) -> Result<Vec<chemdraw_bridge::StationerySummary>, String> {
     let mut scan_dirs = Vec::new();
 
     if let Some(paths) = custom_paths {
@@ -151,10 +151,12 @@ pub fn scan_stationery_directories(
         scan_dirs.push(dot_stationery);
     }
 
-    // 2. Project local stationery directory
-    let local_stationery = std::path::PathBuf::from("stationery");
-    if local_stationery.exists() {
-        scan_dirs.push(local_stationery);
+    // 2. Project local stationery directories
+    for rel in ["assets/stationery", "../assets/stationery", "stationery"] {
+        let pb = std::path::PathBuf::from(rel);
+        if pb.exists() {
+            scan_dirs.push(pb);
+        }
     }
 
     // 3. Official ChemDraw installation directories on macOS
@@ -177,14 +179,14 @@ pub fn scan_stationery_directories(
         }
     }
 
-    Ok(chemdraw_rs::formats::scan_stationery_in_dirs(&scan_dirs))
+    Ok(chemdraw_bridge::scan_stationery_in_dirs(&scan_dirs))
 }
 
 #[tauri::command]
 pub fn load_stationery_file(
     file_path: String,
-) -> Result<chemdraw_rs::formats::StationeryFileResult, String> {
-    chemdraw_rs::formats::load_stationery_from_disk(std::path::Path::new(&file_path))
+) -> Result<chemdraw_bridge::StationeryFileResult, String> {
+    chemdraw_bridge::load_stationery_from_disk(std::path::Path::new(&file_path))
 }
 
 #[tauri::command]
@@ -556,22 +558,22 @@ pub fn save_chemical_file(
             bytes.len()
         }
         "svg" => {
-            let style = chemdraw_rs::chem::ChemicalStyle::default();
-            let svg = chemdraw_rs::features::export_to_svg(&mol, &style);
+            let style = chemdraw_bridge::ChemicalStyle::default();
+            let svg = chemdraw_bridge::export_to_svg(&mol, &style);
             std::fs::write(&path, svg.as_bytes()).map_err(|e| format!("写入 SVG 失败: {}", e))?;
             svg.len()
         }
         "png" => {
-            let style = chemdraw_rs::chem::ChemicalStyle::default();
-            let bytes = chemdraw_rs::features::export_to_png(&mol, &style, 300, true)
+            let style = chemdraw_bridge::ChemicalStyle::default();
+            let bytes = chemdraw_bridge::export_to_png(&mol, &style, 300, true)
                 .map_err(|e| e.to_string())?;
             std::fs::write(&path, &bytes).map_err(|e| format!("写入 PNG 失败: {}", e))?;
             bytes.len()
         }
         "pdf" => {
-            let style = chemdraw_rs::chem::ChemicalStyle::default();
-            let page = chemdraw_rs::features::PageSetup::default();
-            let bytes = chemdraw_rs::features::export_to_pdf(&mol, &style, &page)?;
+            let style = chemdraw_bridge::ChemicalStyle::default();
+            let page = chemdraw_bridge::PageSetup::default();
+            let bytes = chemdraw_bridge::export_to_pdf(&mol, &style, &page)?;
             std::fs::write(&path, &bytes).map_err(|e| format!("写入 PDF 失败: {}", e))?;
             bytes.len()
         }

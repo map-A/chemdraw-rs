@@ -30,7 +30,12 @@ export const ObjectToolbar: React.FC = () => {
   const store = useDocumentStore();
   const selectedAtomsCount = store.selectedAtomIds.size;
   const selectedBondsCount = store.selectedBondIds.size;
-  const hasSelection = selectedAtomsCount > 0 || selectedBondsCount > 0;
+  const selectedGraphicsCount =
+    store.selectedShapeIds.size +
+    store.selectedArrowIds.size +
+    store.selectedBracketIds.size +
+    store.selectedTextIds.size;
+  const hasSelection = selectedAtomsCount > 0 || selectedBondsCount > 0 || selectedGraphicsCount > 0;
   const [tolerance, setTolerance] = useState<number>(25);
 
   const handleJoin = () => {
@@ -58,13 +63,17 @@ export const ObjectToolbar: React.FC = () => {
   };
 
   const handleGroup = () => {
+    store.groupSelected();
     notificationService.info(
-      t('msg.grouped_selection', 'Grouped selection ({count} atoms, ⌘G)', { count: selectedAtomsCount }),
+      t('msg.grouped_selection', 'Grouped selection ({count} items, ⌘G)', {
+        count: selectedAtomsCount + selectedGraphicsCount,
+      }),
       { source: 'Object' }
     );
   };
 
   const handleUngroup = () => {
+    store.ungroupSelected();
     notificationService.info(
       t('msg.ungrouped', 'Ungrouped (⇧⌘G)'),
       { source: 'Object' }

@@ -7,9 +7,9 @@ use super::scene::{
 use crate::cdxml::tags::tag_color::generic_rgb_to_rgba8;
 use crate::native_bridge::ChemDrawNativeBridge;
 use tiny_skia::{
-    Color, FillRule, FilterQuality, GradientStop, LineCap, Mask, Paint, Path, PathBuilder, Pixmap,
-    PixmapPaint, PixmapRef, Point, RadialGradient, Shader, SpreadMode, Stroke, StrokeDash,
-    Transform,
+    Color, FillRule, FilterQuality, GradientStop, LineCap, LinearGradient, Mask, Paint, Path,
+    PathBuilder, Pixmap, PixmapPaint, PixmapRef, Point, RadialGradient, Shader, SpreadMode,
+    Stroke, StrokeDash, Transform,
 };
 
 #[inline]
@@ -470,8 +470,33 @@ pub fn render_scene_to_pixmap(
                                 fill_paint.shader = Shader::SolidColor(to_skia_color(*outer));
                             }
                         }
-                        SceneFill::Linear { start_color, .. } => {
-                            fill_paint.shader = Shader::SolidColor(to_skia_color(*start_color));
+                        SceneFill::Linear {
+                            start,
+                            end,
+                            start_color,
+                            end_color,
+                        } => {
+                            let p0 = Point::from_xy(
+                                (start[0] + off_x) * scale,
+                                (start[1] + off_y) * scale,
+                            );
+                            let p1 =
+                                Point::from_xy((end[0] + off_x) * scale, (end[1] + off_y) * scale);
+                            let stops = vec![
+                                GradientStop::new(0.0, to_skia_color(*start_color)),
+                                GradientStop::new(1.0, to_skia_color(*end_color)),
+                            ];
+                            if let Some(sh) = LinearGradient::new(
+                                p0,
+                                p1,
+                                stops,
+                                SpreadMode::Pad,
+                                Transform::identity(),
+                            ) {
+                                fill_paint.shader = sh;
+                            } else {
+                                fill_paint.shader = Shader::SolidColor(to_skia_color(*start_color));
+                            }
                         }
                     }
                     pixmap.fill_path(

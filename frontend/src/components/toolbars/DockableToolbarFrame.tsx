@@ -52,7 +52,6 @@ export const TOOLBAR_MIN_WIDTHS: Record<string, number> = {
   text: 36,
   polymorph_monomers: 36,
   helm: 190,
-  biomacromolecules: 180,
   chromatography: 210,
   orbitals: 170,
   markush_query: 200,
@@ -89,7 +88,6 @@ export const TOOLBAR_ITEM_COUNTS: Record<string, number> = {
   chromatography: 10,
   orbitals: 6,
   markush_query: 10,
-  biomacromolecules: 12,
   helm: 12,
   polymorph_monomers: 20,
 };

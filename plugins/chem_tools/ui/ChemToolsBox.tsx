@@ -609,11 +609,16 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
             {isTemplateBtn ? (
               <TemplateThreeLevelMenu
                 onSelectTemplate={(item) => {
-                  store.setActiveTemplate(item.molecule, item.name, item.category);
+                  store.setActiveTemplate(item.molecule, item.name, item.category, {
+                    id: item.id,
+                    cdxml: item.cdxml,
+                    previewSvg: item.previewSvg,
+                    isFigure: item.isFigure,
+                  });
                   setOpenFlyout(null);
                 }}
                 onDoubleClickTemplate={(item) => {
-                  store.stampMolecule(item.molecule, undefined, item.name);
+                  store.stampTemplateItem(item);
                   setOpenFlyout(null);
                 }}
                 onClose={() => setOpenFlyout(null)}

@@ -1,16 +1,11 @@
-[workspace]
-
 [package]
 name = "app"
 version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
-license = ""
-repository = ""
+description = "ChemDraw-RS Desktop Application"
+authors = ["ChemDraw-RS Contributors"]
+license = "MIT OR Apache-2.0"
 edition = "2021"
 rust-version = "1.77.2"
-
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
 name = "app_lib"
@@ -26,16 +21,8 @@ log = "0.4.35"
 tauri = { version = "2.9.2", features = [] }
 tauri-plugin-log = "2.10.1"
 tokio = { version = "1.54.1", features = ["sync", "rt"] }
-chemdraw-rs = { path = ".." }
 rfd = "0.17.2"
 extism = "1.41"
-chemdraw-plugin-api = { path = "../../crates/chemdraw-plugin-api" }
-chemdraw-storage = { path = "../../crates/chemdraw-storage" }
-chemdraw-bridge = { path = "../../crates/chemdraw-bridge" }
-
-[profile.release]
-opt-level = "s"
-lto = "thin"
-codegen-units = 1
-panic = "abort"
-strip = true
+chemdraw-plugin-api = { path = "../crates/chemdraw-plugin-api" }
+chemdraw-storage = { path = "../crates/chemdraw-storage" }
+chemdraw-bridge = { path = "../crates/chemdraw-bridge" }

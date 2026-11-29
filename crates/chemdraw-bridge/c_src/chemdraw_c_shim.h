@@ -115,6 +115,28 @@ int32_t chemdraw_shim_render_cdxml(
     size_t* out_len
 );
 
+/// Convert binary CDX/CTP bytes to a UTF-8 CDXML string via native ChemDrawSDK (offline extraction tool).
+/// Caller must free *out_bytes via chemdraw_shim_free_buffer. Returns 0 on success.
+int32_t chemdraw_shim_cdx_to_cdxml(
+    const uint8_t* cdx_bytes,
+    size_t cdx_len,
+    uint8_t** out_bytes,
+    size_t* out_len
+);
+
+/// Render binary CDX bytes directly to PNG/SVG/PDF via native ChemDrawSDK (offline golden reference tool).
+/// format: 0 = PNG, 1 = SVG, 2 = PDF.
+/// Caller must free *out_bytes via chemdraw_shim_free_buffer. Returns 0 on success.
+int32_t chemdraw_shim_render_cdx(
+    const uint8_t* cdx_bytes,
+    size_t cdx_len,
+    int32_t format,
+    double scale,
+    int32_t transparent,
+    uint8_t** out_bytes,
+    size_t* out_len
+);
+
 /// Free a buffer allocated by chemdraw_shim_render_cdxml.
 void chemdraw_shim_free_buffer(uint8_t* ptr);
 

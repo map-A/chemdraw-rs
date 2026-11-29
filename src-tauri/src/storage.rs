@@ -1,5 +1,5 @@
-use chemdraw_rs::chem::{BondType, Molecule};
-use chemdraw_rs::storage::{
+use chemdraw_bridge::{BondType, Molecule};
+use chemdraw_storage::{
     CustomTemplateRecord, Database, DocumentIndexRecord, LanceVectorStore, SessionDraftRecord,
     VectorHit, VectorMetadata, VectorStore,
 };
@@ -101,7 +101,7 @@ pub fn index_file_in_db(path: &str, name: &str, format: &str, mol: &Molecule) {
         smiles: if mol.atoms.len() > 3000 {
             None
         } else {
-            Some(chemdraw_rs::chem::molecule_to_smiles(mol))
+            Some(chemdraw_bridge::molecule_to_smiles(mol))
         },
         inchikey: None,
         atom_count: mol.atoms.len(),
@@ -192,7 +192,7 @@ pub async fn vector_upsert_molecule(
     let emb = match vector {
         Some(v) => v,
         None => {
-            if let Ok(mol) = chemdraw_rs::chem::smiles_to_molecule(&smiles, [0.0, 0.0]) {
+            if let Ok(mol) = chemdraw_bridge::smiles_to_molecule(&smiles, [0.0, 0.0]) {
                 compute_chemical_embedding(&mol)
             } else {
                 vec![0.0f32; 768]
@@ -218,7 +218,7 @@ pub async fn vector_search_similar(
         Some(v) => v,
         None => {
             if let Some(smi) = query_smiles {
-                if let Ok(mol) = chemdraw_rs::chem::smiles_to_molecule(&smi, [0.0, 0.0]) {
+                if let Ok(mol) = chemdraw_bridge::smiles_to_molecule(&smi, [0.0, 0.0]) {
                     compute_chemical_embedding(&mol)
                 } else {
                     return Err("无法从 SMILES 生成搜索向量".to_string());

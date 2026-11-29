@@ -14,12 +14,16 @@ import { useDocumentStore } from '@/store';
 import categoriesIndex from '../../template_library/assets/categories_index.json';
 
 export interface TemplateItem {
+  id?: string;
   name: string;
   category: string;
+  cellType?: 'header' | 'spacer';
+  isFigure?: boolean;
   atomCount?: number;
   bondCount?: number;
   shapeCount?: number;
   previewSvg?: string;
+  cdxml?: string;
   molecule: Molecule;
 }
 
@@ -28,6 +32,7 @@ interface CategoryManifest {
   slug: string;
   domain: string;
   count: number;
+  gridColumns?: number;
   file: string;
 }
 
@@ -215,11 +220,26 @@ export const TemplateThreeLevelMenu: React.FC<TemplateThreeLevelMenuProps> = ({
     const loaded = categoryData[activeSlug] || [];
     if (!filterText.trim()) return loaded;
     const q = filterText.toLowerCase();
-    return loaded.filter(item => item.name.toLowerCase().includes(q));
+    return loaded.filter(item => !item.cellType && item.name.toLowerCase().includes(q));
   }, [activeDomain, customTemplates, categoryData, activeSlug, filterText]);
 
+  const gridCols = useMemo(() => {
+    if (filterText.trim()) return 5;
+    if (activeDomain === 'custom') return 4;
+    return Math.max(1, activeCategoryMeta?.gridColumns || 5);
+  }, [activeDomain, activeCategoryMeta, filterText]);
+
+  const selectableCount = useMemo(
+    () => activeItems.filter(item => !item.cellType).length,
+    [activeItems]
+  );
+
   return (
-    <div className="flex h-[380px] w-[660px] bg-white text-slate-800 select-none overflow-hidden text-xs">
+    <div
+      className={`flex ${
+        gridCols >= 7 ? 'h-[430px] w-[780px]' : 'h-[400px] w-[680px]'
+      } bg-white text-slate-800 select-none overflow-hidden text-xs`}
+    >
       {/* ======================================================== */}
       {/* LEVEL 1: DOMAIN DIRECTORY (一级菜单: 领域大类) */}
       {/* ======================================================== */}
@@ -313,7 +333,7 @@ export const TemplateThreeLevelMenu: React.FC<TemplateThreeLevelMenuProps> = ({
               {activeCategoryMeta?.category}
             </span>
             <span className="text-[10px] text-slate-400 shrink-0">
-              ({activeItems.length} 图元)
+              ({selectableCount} 图元 · {gridCols} 列)
             </span>
           </div>
 
@@ -350,27 +370,66 @@ export const TemplateThreeLevelMenu: React.FC<TemplateThreeLevelMenuProps> = ({
           )}
 
           {!loading && activeItems.length > 0 && (
-            <div className="grid grid-cols-4 gap-1.5">
-              {activeItems.map((item, idx) => (
-                <button
-                  key={`${item.name}-${idx}`}
-                  onClick={() => onSelectTemplate(item)}
-                  onDoubleClick={() => onDoubleClickTemplate(item)}
-                  className="group relative flex flex-col items-center justify-between p-1 bg-white hover:bg-sky-50/80 border border-slate-200/90 hover:border-sky-400 rounded-lg aspect-square overflow-hidden shadow-2xs hover:shadow-xs transition-all cursor-pointer active:scale-95"
-                  title={`${item.name} (${activeCategoryMeta?.category})\n包含 ${item.atomCount || 0} 原子 · ${item.bondCount || 0} 键\n• 单击选定，在画布上点击置入\n• 双击直接置入画布中央`}
-                >
-                  {/* SVG Thumbnail Preview */}
-                  <div
-                    className="w-full flex-1 flex items-center justify-center p-1 pointer-events-none"
-                    dangerouslySetInnerHTML={{ __html: item.previewSvg || '' }}
-                  />
+            <div
+              className="grid gap-1"
+              style={{
+                gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
+              }}
+            >
+              {activeItems.map((item, idx) => {
+                if (item.cellType === 'spacer') {
+                  return <div key={`spacer-${idx}`} className="aspect-square" />;
+                }
+                if (item.cellType === 'header') {
+                  return (
+                    <div
+                      key={`header-${idx}`}
+                      className="flex items-center justify-center p-1 bg-slate-100/90 border border-slate-200/80 rounded-md aspect-square overflow-hidden text-center"
+                      title={item.name}
+                    >
+                      {item.previewSvg ? (
+                        <div
+                          className="w-full h-full flex items-center justify-center pointer-events-none [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full [&>svg]:object-contain"
+                          dangerouslySetInnerHTML={{ __html: item.previewSvg }}
+                        />
+                      ) : (
+                        <span className="text-[9px] font-semibold text-slate-600 leading-tight line-clamp-3">
+                          {item.name}
+                        </span>
+                      )}
+                    </div>
+                  );
+                }
 
-                  {/* Figure Name / Caption */}
-                  <span className="w-full text-center text-[9px] font-medium text-slate-600 truncate px-0.5 group-hover:text-sky-700">
-                    {item.name}
-                  </span>
-                </button>
-              ))}
+                const isActive =
+                  store.activeTool === 'template' &&
+                  ((item.id && store.activeTemplate?.id === item.id) ||
+                    (!item.id && store.activeTemplate?.name === item.name));
+
+                const detailLine = item.isFigure
+                  ? `矢量着色图元 (${item.shapeCount || 0} 图层 · 自动组合)`
+                  : `化学结构 (${item.atomCount || 0} 原子 · ${item.bondCount || 0} 键 · 支持螺环/并环吸附)`;
+
+                return (
+                  <button
+                    key={item.id || `${item.name}-${idx}`}
+                    onClick={() => onSelectTemplate(item)}
+                    onDoubleClick={() => onDoubleClickTemplate(item)}
+                    className={`group relative flex items-center justify-center p-1.5 bg-white hover:bg-sky-50/80 border rounded-md aspect-square overflow-hidden shadow-2xs hover:shadow-xs transition-all cursor-pointer active:scale-95 ${
+                      isActive
+                        ? 'border-sky-500 ring-1 ring-sky-400 bg-sky-50/60'
+                        : 'border-slate-200/90 hover:border-sky-400'
+                    }`}
+                    title={`${item.name} (${activeCategoryMeta?.category})\n${detailLine}\n• 单击选定：空白处点击/拖拽缩放旋转，或悬停原子/键自动并环吸附\n• 双击直接置入画布中央`}
+                  >
+                    {/* High-Fidelity Pure-Rust RenderScene Vector SVG Thumbnail */}
+                    <div
+                      className="w-full h-full flex items-center justify-center pointer-events-none [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full [&>svg]:object-contain"
+                      dangerouslySetInnerHTML={{ __html: item.previewSvg || '' }}
+                    />
+                  </button>
+                );
+              })}
             </div>
           )}
 

@@ -24,7 +24,11 @@ for cargo_path in "$PLUGINS_SRC"/*/Cargo.toml; do
     echo "--> 正在编译特性插件 [$PLUGIN_NAME]..."
     cargo build --manifest-path "$cargo_path" --target wasm32-unknown-unknown --release
     
-    find "$PLUGIN_DIR/target/wasm32-unknown-unknown/release" -maxdepth 1 -name "*.wasm" -exec cp {} "$PLUGINS_OUT/" \;
+    for wasm_dir in "$ROOT_DIR/target/wasm32-unknown-unknown/release" "$PLUGIN_DIR/target/wasm32-unknown-unknown/release"; do
+        if [ -d "$wasm_dir" ]; then
+            find "$wasm_dir" -maxdepth 1 -name "*.wasm" -exec cp {} "$PLUGINS_OUT/" \;
+        fi
+    done
 done
 
 echo "=========================================="
