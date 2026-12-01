@@ -19,7 +19,7 @@ import type {
   PageSetupConfig,
   DocumentMetadata,
 } from '../types/chem';
-import { DEFAULT_CHEMICAL_STYLE, DEFAULT_PAGE_SETUP } from '../types/chem';
+import { DEFAULT_CHEMICAL_STYLE, DEFAULT_PAGE_SETUP, getPageGeometryPt } from '../types/chem';
 import type { ChemOp } from '@/core';
 import {
   openFolderDialog,
@@ -45,6 +45,7 @@ import {
   openStationeryFolder,
   type StationerySummary,
   docOpen,
+  docSetPageSetup,
   docPromoteToCad,
   type DocumentCapability,
   type DocumentStateDto,
@@ -1100,11 +1101,58 @@ export class DocumentManager {
     this.notify();
   }
 
+  // Active canvas viewport dimensions (updated by InfiniteCanvas ResizeObserver)
+  public viewportSize: [number, number] = [1000, 700];
+
+  public setViewportSize(width: number, height: number) {
+    if (width > 50 && height > 50) {
+      const wasDefault = this.viewportSize[0] === 1000 && this.viewportSize[1] === 700;
+      this.viewportSize = [width, height];
+      const doc = this.activeDoc;
+      if (wasDefault && doc && doc.surfaceKind === 'canvas' && doc.pan[0] === 0 && doc.pan[1] === 0 && doc.zoom === 1.0) {
+        this.centerBlankPage(doc.id);
+      }
+    }
+  }
+
+  public fitToPage(docId?: string, padding = 36) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const [vw, vh] = this.viewportSize;
+    const { sheetRect } = getPageGeometryPt(doc.pageSetup);
+    const [minX, minY, maxX, maxY] = sheetRect;
+    const sheetW = Math.max(100, maxX - minX);
+    const sheetH = Math.max(100, maxY - minY);
+    const availW = Math.max(100, vw - padding * 2);
+    const availH = Math.max(100, vh - padding * 2);
+    const zoom = Math.min(2.5, Math.max(0.2, Math.min(availW / sheetW, availH / sheetH)));
+    const centerX = (minX + maxX) / 2;
+    const centerY = (minY + maxY) / 2;
+    doc.zoom = zoom;
+    doc.pan = [vw / 2 - centerX * zoom, vh / 2 - centerY * zoom];
+    this.notify();
+  }
+
+  public centerBlankPage(docId?: string, topPadding = 32) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    const [vw] = this.viewportSize;
+    const { sheetRect } = getPageGeometryPt(doc.pageSetup);
+    const [minX, minY, maxX] = sheetRect;
+    const sheetW = Math.max(100, maxX - minX);
+    const zoom = Math.min(1.0, Math.max(0.25, (vw - 64) / sheetW));
+    const centerX = (minX + maxX) / 2;
+    doc.zoom = zoom;
+    doc.pan = [vw / 2 - centerX * zoom, topPadding - minY * zoom];
+    this.notify();
+  }
+
   public async fitToScreen(docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
+    const [vw, vh] = this.viewportSize;
     if (isTauri) {
-      const res = await docFitViewport(doc.id, 1000, 700, 56);
+      const res = await docFitViewport(doc.id, vw, vh, 56);
       if (res) {
         doc.pan = res.pan;
         doc.zoom = res.zoom;
@@ -1112,9 +1160,7 @@ export class DocumentManager {
         return;
       }
     }
-    doc.pan = [0, 0];
-    doc.zoom = 1.0;
-    this.notify();
+    this.fitToPage(doc.id);
   }
 
   public setHovered(atomId: number | null, bondId: number | null, docId?: string) {
@@ -1137,10 +1183,29 @@ export class DocumentManager {
       newDoc.markdownMode = 'split';
     }
     this.documents.set(id, newDoc);
+    if (kind === 'canvas') {
+      this.centerBlankPage(id);
+    }
     if (isTauri) {
-      docOpen(id, newDoc.molecule).catch((e) => {
-        console.warn('Failed to initialize document session with backend:', e);
-      });
+      docOpen(id, newDoc.molecule)
+        .then(() => {
+          if (kind === 'canvas') {
+            return loadStationeryFile('embedded://ACS Document 1996.cds').then((res) => {
+              const target = this.documents.get(id);
+              if (!target || target.filePath) return;
+              target.style = { ...res.style };
+              if (res.page_setup) {
+                target.pageSetup = { ...target.pageSetup, ...res.page_setup, show_page_boundary: true };
+                void docSetPageSetup(id, target.pageSetup);
+              }
+              this.centerBlankPage(id);
+              this.notify();
+            });
+          }
+        })
+        .catch((e) => {
+          console.warn('Failed to initialize document session with backend:', e);
+        });
     }
     this.activeDocId = id;
     for (const [dId, doc] of this.documents) {
@@ -2415,6 +2480,24 @@ export class DocumentManager {
           current.cdxmlContent = isCdxml ? loaded.raw_content : undefined;
           current.initialCdxmlContent = isCdxml ? loaded.raw_content : undefined;
           current.nativeRenderResult = nativeRenderResult;
+          if (loaded.style) {
+            current.style = { ...current.style, ...loaded.style };
+          }
+          if (loaded.page_setup) {
+            current.pageSetup = { ...current.pageSetup, ...loaded.page_setup, show_page_boundary: true };
+          } else if (nativeRenderResult?.pageBounds) {
+            const [bx0, by0, bx1, by1] = nativeRenderResult.pageBounds;
+            const bw = Math.abs(bx1 - bx0);
+            const bh = Math.abs(by1 - by0);
+            if (bw >= 100 && bh >= 100) {
+              current.pageSetup = {
+                ...current.pageSetup,
+                content_width_pt: bw,
+                content_height_pt: bh,
+                show_page_boundary: true,
+              };
+            }
+          }
         }
         if (isTauri) {
           try {
@@ -2428,8 +2511,8 @@ export class DocumentManager {
         window.dispatchEvent(new CustomEvent('chemdraw-update-tab-title', {
           detail: { id: current.id, title: loaded.file_name }
         }));
-        if (nativeRenderResult || molecule.atoms.length > 0) {
-          this.fitToScreen(current.id);
+        if (!isMd) {
+          this.fitToPage(current.id);
         }
         return current;
       }
@@ -2453,6 +2536,24 @@ export class DocumentManager {
         newDoc.cdxmlContent = isCdxml ? loaded.raw_content : undefined;
         newDoc.initialCdxmlContent = isCdxml ? loaded.raw_content : undefined;
         newDoc.nativeRenderResult = nativeRenderResult;
+        if (loaded.style) {
+          newDoc.style = { ...newDoc.style, ...loaded.style };
+        }
+        if (loaded.page_setup) {
+          newDoc.pageSetup = { ...newDoc.pageSetup, ...loaded.page_setup, show_page_boundary: true };
+        } else if (nativeRenderResult?.pageBounds) {
+          const [bx0, by0, bx1, by1] = nativeRenderResult.pageBounds;
+          const bw = Math.abs(bx1 - bx0);
+          const bh = Math.abs(by1 - by0);
+          if (bw >= 100 && bh >= 100) {
+            newDoc.pageSetup = {
+              ...newDoc.pageSetup,
+              content_width_pt: bw,
+              content_height_pt: bh,
+              show_page_boundary: true,
+            };
+          }
+        }
       }
 
       if (isTauri) {
@@ -2476,8 +2577,8 @@ export class DocumentManager {
           detail: newId
         }));
       }
-      if (nativeRenderResult || molecule.atoms.length > 0) {
-        this.fitToScreen(newDoc.id);
+      if (!isMd) {
+        this.fitToPage(newDoc.id);
       }
       return newDoc;
     } catch (err) {
@@ -2734,7 +2835,26 @@ export class DocumentManager {
   public setPageSetup(setupUpdate: Partial<PageSetupConfig>, docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
-    doc.pageSetup = { ...doc.pageSetup, ...setupUpdate };
+    const next: PageSetupConfig = { ...doc.pageSetup, ...setupUpdate };
+    const layoutDimensionChanged =
+      ('paper_size' in setupUpdate ||
+        'orientation' in setupUpdate ||
+        'margins' in setupUpdate ||
+        'tiles_across' in setupUpdate ||
+        'tiles_down' in setupUpdate) &&
+      !('content_width_pt' in setupUpdate) &&
+      !('content_height_pt' in setupUpdate);
+    if (layoutDimensionChanged) {
+      next.content_width_pt = null;
+      next.content_height_pt = null;
+      if ('margins' in setupUpdate && !('print_margins_pt' in setupUpdate)) {
+        next.print_margins_pt = null;
+      }
+    }
+    doc.pageSetup = next;
+    if (isTauri) {
+      void docSetPageSetup(doc.id, doc.pageSetup);
+    }
     this.notify();
   }
 
@@ -3026,23 +3146,40 @@ export class DocumentManager {
     try {
       const result = await loadStationeryFile(filePath);
       if (asNewDoc) {
-        const docId = this.createNewDocumentFromPreset('Custom', result.name);
-        const doc = this.documents.get(docId);
-        if (doc) {
-          doc.style = { ...result.style };
-          if (result.page_setup) {
-            doc.pageSetup = { ...doc.pageSetup, ...result.page_setup };
-          }
-          this.notify();
-          window.dispatchEvent(new CustomEvent('chemdraw-style-changed', { detail: { docId, style: doc.style } }));
+        this.untitledCounter++;
+        const id = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+        const baseName = result.name
+          ? (result.name.endsWith('.cdxml') ? result.name : `${result.name}.cdxml`)
+          : `${t('doc.untitled_prefix', 'Untitled')}-${this.untitledCounter}.cdxml`;
+        const newDoc = this.createDefaultDoc(id, baseName);
+        newDoc.style = { ...result.style };
+        if (result.page_setup) {
+          newDoc.pageSetup = { ...newDoc.pageSetup, ...result.page_setup, show_page_boundary: true };
         }
-        return docId;
+        this.documents.set(id, newDoc);
+        this.activeDocId = id;
+        for (const [dId, d] of this.documents) {
+          d.tabLifecycleState = dId === id ? 'Resumed' : 'Paused';
+        }
+        if (isTauri) {
+          void docOpen(id, newDoc.molecule).then(() => docSetPageSetup(id, newDoc.pageSetup));
+        }
+        this.centerBlankPage(id);
+        this.recordDocHistory(id);
+        this.notify();
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('chemdraw-open-tab', { detail: { id, title: newDoc.fileName } }));
+          window.dispatchEvent(new CustomEvent('chemdraw-focus-tab', { detail: id }));
+          window.dispatchEvent(new CustomEvent('chemdraw-active-doc-changed', { detail: id }));
+          window.dispatchEvent(new CustomEvent('chemdraw-style-changed', { detail: { docId: id, style: newDoc.style } }));
+        }
+        return id;
       } else {
         const doc = this.activeDoc;
         if (!doc) return null;
         this.setDocumentStyle(result.style, doc.id);
         if (result.page_setup) {
-          this.setPageSetup(result.page_setup, doc.id);
+          this.setPageSetup({ ...result.page_setup, show_page_boundary: true }, doc.id);
         }
         return doc.id;
       }
@@ -3051,6 +3188,20 @@ export class DocumentManager {
       alert(t('msg.failed_load_stationery', 'Failed to load stationery: {err}', { err: String(err) }));
       return null;
     }
+  }
+
+  public async openOrApplyStationeryPreset(presetId: string, asNewDoc: boolean = true): Promise<string | null> {
+    const meta = STATIONERY_OFFICIAL_PRESETS.find((p) => p.id === presetId);
+    if (isTauri && meta?.cdsFileName) {
+      return await this.loadCustomStationery(`embedded://${meta.cdsFileName}`, asNewDoc);
+    }
+    if (asNewDoc) {
+      const id = this.createNewDocumentFromPreset(presetId as JournalPreset);
+      this.centerBlankPage(id);
+      return id;
+    }
+    this.applyJournalPreset(presetId as JournalPreset, undefined, true);
+    return this.activeDocId;
   }
 
   public async browseStationeryFile(asNewDoc: boolean = true): Promise<string | null> {

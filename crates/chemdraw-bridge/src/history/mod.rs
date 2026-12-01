@@ -749,6 +749,17 @@ impl DocumentHistoryRegistry {
         self.cdxml_documents.get_mut(doc_id)
     }
 
+    pub fn set_page_setup(&mut self, doc_id: &str, page_setup: &crate::page_setup::PageSetup) {
+        let page = page_setup.to_cdxml_page();
+        if let Some(cdxml_doc) = self.cdxml_documents.get_mut(doc_id) {
+            cdxml_doc.page = page.clone();
+            cdxml_doc.raw_xml = None;
+        }
+        if let Some(mol) = self.molecules.get_mut(doc_id) {
+            mol.page = Some(page);
+        }
+    }
+
     pub fn ensure_molecule_mut(&mut self, doc_id: &str) -> &mut Molecule {
         if !self.molecules.contains_key(doc_id) {
             let mol = Molecule::default();

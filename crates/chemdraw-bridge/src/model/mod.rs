@@ -102,13 +102,29 @@ impl BondType {
     }
 }
 
+fn default_page_count() -> u16 {
+    1
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CdxmlPage {
     pub id: usize,
-    pub bounds: [f32; 4], // [min_x, min_y, max_x, max_y]
+    pub bounds: [f32; 4],        // [min_x, min_y, max_x, max_y]
     pub print_margins: [f32; 4], // [top, left, bottom, right]
     pub width: f32,
     pub height: f32,
+    #[serde(default = "default_page_count")]
+    pub width_pages: u16,
+    #[serde(default = "default_page_count")]
+    pub height_pages: u16,
+    #[serde(default)]
+    pub is_poster: bool,
+    #[serde(default)]
+    pub header_position: Option<f32>,
+    #[serde(default)]
+    pub footer_position: Option<f32>,
+    #[serde(default)]
+    pub print_trim_marks: bool,
 }
 
 impl Default for CdxmlPage {
@@ -119,6 +135,12 @@ impl Default for CdxmlPage {
             print_margins: [36.0, 36.0, 36.0, 36.0],
             width: 540.0,
             height: 720.0,
+            width_pages: 1,
+            height_pages: 1,
+            is_poster: false,
+            header_position: Some(36.0),
+            footer_position: Some(36.0),
+            print_trim_marks: false,
         }
     }
 }
@@ -1075,13 +1097,7 @@ impl CdxmlDocument {
     /// Construct a clean, empty CAD document canvas with standard page bounds and styling
     pub fn new_blank() -> Self {
         Self {
-            page: CdxmlPage {
-                id: 1,
-                bounds: [0.0, 0.0, 540.0, 720.0],
-                width: 540.0,
-                height: 720.0,
-                print_margins: [36.0, 36.0, 36.0, 36.0],
-            },
+            page: CdxmlPage::default(),
             style: ChemicalStyle::default(),
             molecules: Vec::new(),
             graphics: Vec::new(),

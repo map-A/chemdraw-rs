@@ -269,13 +269,37 @@ pub fn to_cdxml(mol: &Molecule) -> String {
 
     // Page
     if let Some(ref p) = mol.page {
-        out.push_str(&format!(
-            "<page id=\"{}\" Width=\"{:.2}\" Height=\"{:.2}\" BoundingBox=\"{:.2} {:.2} {:.2} {:.2}\" PrintMargins=\"{:.2} {:.2} {:.2} {:.2}\">\n",
-            p.id, p.width, p.height, p.bounds[0], p.bounds[1], p.bounds[2], p.bounds[3],
-            p.print_margins[0], p.print_margins[1], p.print_margins[2], p.print_margins[3]
-        ));
+        let mut page_attrs = format!(
+            "id=\"{}\" Width=\"{:.2}\" Height=\"{:.2}\" BoundingBox=\"{:.2} {:.2} {:.2} {:.2}\" PrintMargins=\"{:.2} {:.2} {:.2} {:.2}\" WidthPages=\"{}\" HeightPages=\"{}\"",
+            p.id,
+            p.width,
+            p.height,
+            p.bounds[0],
+            p.bounds[1],
+            p.bounds[2],
+            p.bounds[3],
+            p.print_margins[0],
+            p.print_margins[1],
+            p.print_margins[2],
+            p.print_margins[3],
+            p.width_pages.max(1),
+            p.height_pages.max(1)
+        );
+        if p.is_poster {
+            page_attrs.push_str(" DrawingSpace=\"Poster\"");
+        }
+        if let Some(hdr) = p.header_position {
+            page_attrs.push_str(&format!(" HeaderPosition=\"{:.2}\"", hdr));
+        }
+        if let Some(ftr) = p.footer_position {
+            page_attrs.push_str(&format!(" FooterPosition=\"{:.2}\"", ftr));
+        }
+        if p.print_trim_marks {
+            page_attrs.push_str(" PrintTrimMarks=\"yes\"");
+        }
+        out.push_str(&format!("<page {}>\n", page_attrs));
     } else {
-        out.push_str("<page id=\"1\" Width=\"540.00\" Height=\"720.00\" BoundingBox=\"0.00 0.00 540.00 720.00\" PrintMargins=\"36.00 36.00 36.00 36.00\">\n");
+        out.push_str("<page id=\"1\" Width=\"540.00\" Height=\"720.00\" BoundingBox=\"0.00 0.00 540.00 720.00\" PrintMargins=\"36.00 36.00 36.00 36.00\" WidthPages=\"1\" HeightPages=\"1\">\n");
     }
 
     if !mol.atoms.is_empty() || !mol.bonds.is_empty() {

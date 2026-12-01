@@ -655,7 +655,7 @@ class MenuRegistry {
     }
     if (commandId.startsWith('file.stationery_preset_')) {
       const presetId = commandId.replace('file.stationery_preset_', '');
-      documentStore.createNewDocumentFromPreset(presetId as import('../types/chem').JournalPreset);
+      await documentStore.openOrApplyStationeryPreset(presetId, true);
       return true;
     }
     if (commandId.startsWith('file.apply_style_') || commandId.startsWith('apply_style_')) {
@@ -690,7 +690,7 @@ class MenuRegistry {
         wiley: 'Wiley',
       };
       const targetPreset = presetMap[raw] || raw;
-      documentStore.applyJournalPreset(targetPreset as import('../types/chem').JournalPreset, undefined, true);
+      await documentStore.openOrApplyStationeryPreset(targetPreset, false);
       return true;
     }
     if (commandId.startsWith('template_') || commandId.startsWith('file.template_')) {

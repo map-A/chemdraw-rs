@@ -442,6 +442,14 @@ export async function docPromoteToCad(docId: string): Promise<DocumentStateDto |
   return await invoke<DocumentStateDto>('doc_promote_to_cad', { docId });
 }
 
+export async function docSetPageSetup(
+  docId: string,
+  pageSetup: import('../../types/chem').PageSetupConfig
+): Promise<void> {
+  if (!isTauri) return;
+  await invoke('doc_set_page_setup', { docId, pageSetup });
+}
+
 export async function docRenderRaster(
   docId: string,
   dpi = 144

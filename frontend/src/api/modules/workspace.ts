@@ -25,6 +25,8 @@ export interface LoadedChemicalFile {
   bond_count: number;
   is_transmuted_to_xcdx?: boolean;
   raw_content?: string;
+  page_setup?: PageSetupConfig;
+  style?: ChemicalStyle;
 }
 
 export interface SampleSummary {

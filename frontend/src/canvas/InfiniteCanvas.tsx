@@ -289,6 +289,10 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
 
+    if (width > 50 && height > 50 && (store.viewportSize[0] !== width || store.viewportSize[1] !== height)) {
+      store.setViewportSize(width, height);
+    }
+
     if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
       canvas.width = width * dpr;
       canvas.height = height * dpr;
@@ -351,8 +355,8 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         wgpuRendererRef.current.update_geometry(new Float32Array(0), new Float32Array(0));
         try { wgpuRendererRef.current.render(); } catch {}
       }
-      // 2D Publisher-Grade Background & Grid
-      renderBackground(ctx, width, height, pan, zoom, showGrid, dpr, store.currentStyle.bg_color, store.currentPageSetup);
+      // 2D Publisher-Grade Paper-on-Pasteboard Background & Grid
+      renderBackground(ctx, width, height, pan, zoom, showGrid, dpr, targetDoc.style.bg_color, targetDoc.pageSetup);
     }
 
     ctx.save();

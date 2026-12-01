@@ -94,6 +94,18 @@ pub fn doc_open(
 }
 
 #[tauri::command]
+pub fn doc_set_page_setup(
+    doc_id: String,
+    page_setup: chemdraw_bridge::PageSetup,
+) -> Result<(), String> {
+    let mut history = chemdraw_bridge::history::global_history()
+        .lock()
+        .map_err(|e| e.to_string())?;
+    history.set_page_setup(&doc_id, &page_setup);
+    Ok(())
+}
+
+#[tauri::command]
 pub fn doc_promote_to_cad(doc_id: String) -> Result<chemdraw_bridge::history::DocumentStateDto, String> {
     let mut history = chemdraw_bridge::history::global_history()
         .lock()

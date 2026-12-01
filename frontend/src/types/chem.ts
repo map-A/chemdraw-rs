@@ -785,7 +785,7 @@ export interface PageMargins {
   right_mm: number;
 }
 
-export type PaperSize = 'A4' | 'A3' | 'Letter' | 'Legal' | 'B5' | 'Custom';
+export type PaperSize = 'A4' | 'A3' | 'Letter' | 'Legal' | 'B5' | 'Custom' | { Custom: { width_mm: number; height_mm: number } };
 export type PageOrientation = 'Portrait' | 'Landscape';
 
 export interface PageSetupConfig {
@@ -798,19 +798,128 @@ export interface PageSetupConfig {
   tiles_across: number;
   tiles_down: number;
   print_document_title: boolean;
+  /** Authoritative printable content width in PostScript pt (matches CDXML <page> width) */
+  content_width_pt?: number | null;
+  /** Authoritative printable content height in PostScript pt (matches CDXML <page> height) */
+  content_height_pt?: number | null;
+  /** Authoritative print margins in PostScript pt: [top, left, bottom, right] */
+  print_margins_pt?: [number, number, number, number] | null;
+  /** Whether document uses Poster drawing space */
+  is_poster?: boolean;
+  /** Whether to draw corner print trim marks */
+  print_trim_marks?: boolean;
 }
 
 export const DEFAULT_PAGE_SETUP: PageSetupConfig = {
-  paper_size: 'A4',
+  paper_size: 'Letter',
   orientation: 'Portrait',
-  margins: { top_mm: 20.0, bottom_mm: 20.0, left_mm: 20.0, right_mm: 20.0 },
+  margins: { top_mm: 12.7, bottom_mm: 12.7, left_mm: 12.7, right_mm: 12.7 },
   scale_percent: 100.0,
-  show_page_boundary: false,
+  show_page_boundary: true,
   show_tile_grid: false,
   tiles_across: 1,
   tiles_down: 1,
   print_document_title: true,
+  content_width_pt: 540.0,
+  content_height_pt: 720.0,
+  print_margins_pt: [36.0, 36.0, 36.0, 36.0],
+  is_poster: false,
+  print_trim_marks: false,
 };
+
+export interface PageGeometryPt {
+  /** Printable content area [minX, minY, maxX, maxY] in world pt (origin at 0,0) */
+  contentRect: [number, number, number, number];
+  /** Outer paper sheet [minX, minY, maxX, maxY] in world pt (extended outward by PrintMargins) */
+  sheetRect: [number, number, number, number];
+  /** Margins [top, left, bottom, right] in scaled pt */
+  marginsPt: [number, number, number, number];
+  cols: number;
+  rows: number;
+  isPoster: boolean;
+  printTrimMarks: boolean;
+}
+
+/**
+ * Compute authoritative paper & printable area geometry in world coordinates (pt),
+ * strictly aligned with ChemDraw's <page BoundingBox="0 0 W H"> + PrintMargins.
+ */
+export function getPageGeometryPt(pageSetup?: PageSetupConfig): PageGeometryPt {
+  const ps = pageSetup || DEFAULT_PAGE_SETUP;
+  const MM_TO_PT = 72.0 / 25.4;
+  const scale = (ps.scale_percent || 100.0) / 100.0;
+  const cols = Math.max(1, ps.tiles_across || 1);
+  const rows = Math.max(1, ps.tiles_down || 1);
+
+  const rawMargins: [number, number, number, number] = ps.print_margins_pt
+    ? [ps.print_margins_pt[0], ps.print_margins_pt[1], ps.print_margins_pt[2], ps.print_margins_pt[3]]
+    : [
+        (ps.margins?.top_mm ?? 12.7) * MM_TO_PT,
+        (ps.margins?.left_mm ?? 12.7) * MM_TO_PT,
+        (ps.margins?.bottom_mm ?? 12.7) * MM_TO_PT,
+        (ps.margins?.right_mm ?? 12.7) * MM_TO_PT,
+      ];
+
+  let contentW: number;
+  let contentH: number;
+
+  if (
+    typeof ps.content_width_pt === 'number' &&
+    ps.content_width_pt >= 100 &&
+    typeof ps.content_height_pt === 'number' &&
+    ps.content_height_pt >= 100
+  ) {
+    contentW = ps.content_width_pt;
+    contentH = ps.content_height_pt;
+  } else {
+    let singleW = 612.0; // Letter default
+    let singleH = 792.0;
+    const sz = ps.paper_size;
+    if (sz === 'A4') {
+      singleW = 595.28;
+      singleH = 841.89;
+    } else if (sz === 'A3') {
+      singleW = 841.89;
+      singleH = 1190.55;
+    } else if (sz === 'B5') {
+      singleW = 515.9;
+      singleH = 728.5;
+    } else if (sz === 'Legal') {
+      singleW = 612.0;
+      singleH = 1008.0;
+    } else if (typeof sz === 'object' && sz !== null && 'Custom' in sz) {
+      singleW = Math.max(100, sz.Custom.width_mm * MM_TO_PT);
+      singleH = Math.max(100, sz.Custom.height_mm * MM_TO_PT);
+    }
+
+    if (ps.orientation === 'Landscape' && singleW < singleH) {
+      const tmp = singleW;
+      singleW = singleH;
+      singleH = tmp;
+    }
+
+    const [mt, ml, mb, mr] = rawMargins;
+    contentW = Math.max(100, singleW - ml - mr) * cols;
+    contentH = Math.max(100, singleH - mt - mb) * rows;
+  }
+
+  const mt = rawMargins[0] * scale;
+  const ml = rawMargins[1] * scale;
+  const mb = rawMargins[2] * scale;
+  const mr = rawMargins[3] * scale;
+  const cw = contentW * scale;
+  const ch = contentH * scale;
+
+  return {
+    contentRect: [0, 0, cw, ch],
+    sheetRect: [-ml, -mt, cw + mr, ch + mb],
+    marginsPt: [mt, ml, mb, mr],
+    cols,
+    rows,
+    isPoster: Boolean(ps.is_poster),
+    printTrimMarks: Boolean(ps.print_trim_marks),
+  };
+}
 
 export interface DocumentMetadata {
   title: string;

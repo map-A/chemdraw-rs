@@ -127,6 +127,7 @@ pub fn run() {
 
             // Core Transaction Engine
             doc_open,
+            doc_set_page_setup,
             doc_promote_to_cad,
             doc_close,
             doc_get,

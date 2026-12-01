@@ -35,6 +35,17 @@ pub fn parse_cdxml_document(xml_content: &str) -> Result<CdxmlDocument, BridgeEr
         let settings =
             super::settings::CdxmlDocumentSettings::from_xml_node(cdxml_node, &font_table);
         settings.apply_to_style(&mut doc.style);
+        if let Some(pm) = settings.print_margins {
+            doc.page.print_margins = pm;
+        }
+        // Resolve document foreground/background colors from color_table
+        if let Some(bg_hex) = resolve_cdxml_color_hex(settings.bgcolor, &doc.color_table, "#ffffff")
+        {
+            doc.style.bg_color = bg_hex;
+        }
+        if let Some(fg_hex) = resolve_cdxml_color_hex(settings.color, &doc.color_table, "#0f172a") {
+            doc.style.fg_color = fg_hex;
+        }
         if let Some(bbox) = settings.bounding_box {
             mol.bounding_box = Some(bbox);
         }
@@ -94,6 +105,29 @@ pub fn parse_cdxml_document(xml_content: &str) -> Result<CdxmlDocument, BridgeEr
 
     doc.molecules.push(mol);
     Ok(doc)
+}
+
+/// Resolve a CDXML color slot (0 = foreground black, 1 = background white, >=2 = color_table[slot - 2])
+fn resolve_cdxml_color_hex(
+    slot: usize,
+    color_table: &[[f32; 3]],
+    default_hex: &str,
+) -> Option<String> {
+    if slot == 0 {
+        return Some("#000000".to_string());
+    }
+    if slot == 1 {
+        return Some("#ffffff".to_string());
+    }
+    let idx = slot.checked_sub(2)?;
+    if let Some([r, g, b]) = color_table.get(idx) {
+        let ri = (r.clamp(0.0, 1.0) * 255.0).round() as u8;
+        let gi = (g.clamp(0.0, 1.0) * 255.0).round() as u8;
+        let bi = (b.clamp(0.0, 1.0) * 255.0).round() as u8;
+        Some(format!("#{:02x}{:02x}{:02x}", ri, gi, bi))
+    } else {
+        Some(default_hex.to_string())
+    }
 }
 
 pub fn parse_cdxml(xml_content: &str) -> Result<Molecule, BridgeError> {

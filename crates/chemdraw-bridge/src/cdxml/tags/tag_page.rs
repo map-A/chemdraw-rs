@@ -34,4 +34,22 @@ pub fn parse_page_node(page_node: &XmlNode, page: &mut CdxmlPage) {
     if let Some(h) = page_node.attr("Height").and_then(|s| s.parse::<f32>().ok()) {
         page.height = h;
     }
+    if let Some(wp) = page_node.attr("WidthPages").and_then(|s| s.parse::<u16>().ok()) {
+        page.width_pages = wp.max(1);
+    }
+    if let Some(hp) = page_node.attr("HeightPages").and_then(|s| s.parse::<u16>().ok()) {
+        page.height_pages = hp.max(1);
+    }
+    if let Some(ds) = page_node.attr("DrawingSpace") {
+        page.is_poster = ds.eq_ignore_ascii_case("Poster");
+    }
+    if let Some(hdr) = page_node.attr("HeaderPosition").and_then(|s| s.parse::<f32>().ok()) {
+        page.header_position = Some(hdr);
+    }
+    if let Some(ftr) = page_node.attr("FooterPosition").and_then(|s| s.parse::<f32>().ok()) {
+        page.footer_position = Some(ftr);
+    }
+    if let Some(trim) = page_node.attr("PrintTrimMarks") {
+        page.print_trim_marks = matches!(trim.to_ascii_lowercase().as_str(), "yes" | "true" | "1");
+    }
 }

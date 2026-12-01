@@ -395,6 +395,10 @@ pub struct LoadedChemicalFile {
     pub is_transmuted_to_xcdx: bool,
     #[serde(default)]
     pub raw_content: Option<String>,
+    #[serde(default)]
+    pub page_setup: Option<chemdraw_bridge::PageSetup>,
+    #[serde(default)]
+    pub style: Option<chemdraw_bridge::ChemicalStyle>,
 }
 
 #[tauri::command]
@@ -426,6 +430,8 @@ pub fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, Strin
             bond_count: 0,
             is_transmuted_to_xcdx: false,
             raw_content: Some(content),
+            page_setup: None,
+            style: None,
         });
     }
 
@@ -453,6 +459,19 @@ pub fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, Strin
         index_file_in_db(&file_path, &file_name, &fmt_str, &mol);
     }
 
+    let page_setup = match format_kind {
+        chemdraw_bridge::codec::FormatKind::Cdxml | chemdraw_bridge::codec::FormatKind::Cdx => {
+            Some(chemdraw_bridge::PageSetup::from_cdxml_page(&cdxml_doc.page))
+        }
+        _ => None,
+    };
+    let style = match format_kind {
+        chemdraw_bridge::codec::FormatKind::Cdxml | chemdraw_bridge::codec::FormatKind::Cdx => {
+            Some(cdxml_doc.style.clone())
+        }
+        _ => None,
+    };
+
     Ok(LoadedChemicalFile {
         file_path,
         file_name,
@@ -464,6 +483,8 @@ pub fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, Strin
         bond_count,
         is_transmuted_to_xcdx: false,
         raw_content,
+        page_setup,
+        style,
     })
 }
 
@@ -571,8 +592,8 @@ pub fn save_chemical_file(
             bytes.len()
         }
         "pdf" => {
-            let style = chemdraw_bridge::ChemicalStyle::default();
-            let page = chemdraw_bridge::PageSetup::default();
+            let style = cdxml_doc.style.clone();
+            let page = chemdraw_bridge::PageSetup::from_cdxml_page(&cdxml_doc.page);
             let bytes = chemdraw_bridge::export_to_pdf(&mol, &style, &page)?;
             std::fs::write(&path, &bytes).map_err(|e| format!("写入 PDF 失败: {}", e))?;
             bytes.len()
