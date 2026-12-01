@@ -19,6 +19,7 @@ import {
   BookOpen,
   Send,
 } from 'lucide-react';
+import { useTranslation, t as translate } from '@/i18n';
 
 export interface NotebookCell {
   id: string;
@@ -37,79 +38,81 @@ export interface NotebookCell {
 
 const DEFAULT_SESSION_ID = 'chemdraw_jupyter_main';
 
-const INITIAL_CELLS: NotebookCell[] = [
-  {
-    id: 'cell_md_intro',
-    type: 'markdown',
-    content: `# 🪐 ChemDraw Interactive Chemical Computing Notebook
-内置 **独立 Python 3.11 环境** (由 \`uv\` 隔离管理)，已预置 **\`chemdraw\` (PyO3 原生后端)** 与 **官方 \`rdkit\`**。
-执行下方代码，可直接在 ChemDraw 当前主画布 (Layout Canvas) 实时生成与操作化学分子结构。`,
-    executionCount: null,
-  },
-  {
-    id: 'cell_code_import',
-    type: 'code',
-    content: `import chemdraw as cd
+function buildInitialCells(): NotebookCell[] {
+  return [
+    {
+      id: 'cell_md_intro',
+      type: 'markdown',
+      content: translate(
+        'plugin.jupyter.intro_md',
+        '# ChemDraw Interactive Chemical Computing Notebook\nPowered by an isolated **Python 3.11** environment (`uv`) with built-in **`chemdraw` (PyO3 SDK)** and **`rdkit`**.\nRun the cells below to generate and manipulate structures directly on the active ChemDraw canvas.'
+      ),
+      executionCount: null,
+    },
+    {
+      id: 'cell_code_import',
+      type: 'code',
+      content: `import chemdraw as cd
 import rdkit
 from rdkit import Chem
 from rdkit.Chem import Descriptors
 
-print("🚀 ChemDraw Python SDK version:", cd.__version__)
-print("🧪 Official RDKit version:", rdkit.__version__)
+print("ChemDraw Python SDK version:", cd.__version__)
+print("Official RDKit version:", rdkit.__version__)
 
 app = cd.connect()
 doc = app.active_document
-print("📄 Active Canvas Document:", doc.name)`,
-    executionCount: null,
-  },
-  {
-    id: 'cell_code_aspirin',
-    type: 'code',
-    content: `# 1. 构建阿司匹林 (Aspirin) 分子并计算力导向 2D 构象
+print("Active Canvas Document:", doc.name)`,
+      executionCount: null,
+    },
+    {
+      id: 'cell_code_aspirin',
+      type: 'code',
+      content: `# 1. Build Aspirin and optimize 2D coordinates
 aspirin = cd.Molecule.from_smiles("CC(=O)Oc1ccccc1C(=O)O")
 aspirin.cleanup_2d()
 
-# 2. 🎯 将分子直接插入到当前 ChemDraw 主画布 Layout 中！
+# 2. Insert directly onto the active ChemDraw canvas
 doc.add_molecule(aspirin)
 
-# 3. 打印理化属性
+# 3. Inspect physicochemical descriptors
 desc = aspirin.descriptors()
-print("💊 分子式 (Formula):", desc["formula"])
-print(f"⚖️ 平均分子量 (MW): {desc['molecular_weight']:.2f} g/mol")
-print(f"🔬 精确质量 (Exact Mass): {desc['exact_mass']:.4f}")
-print("✨ 已成功将阿司匹林结构实时插入到 ChemDraw 画布上！")`,
-    executionCount: null,
-  },
-  {
-    id: 'cell_code_rdkit',
-    type: 'code',
-    content: `# 官方 RDKit 互操作：将 chemdraw 分子转为原生 RDKit Mol 并计算理化指标
+print("Formula:", desc["formula"])
+print(f"Molecular Weight: {desc['molecular_weight']:.2f} g/mol")
+print(f"Exact Mass: {desc['exact_mass']:.4f}")`,
+      executionCount: null,
+    },
+    {
+      id: 'cell_code_rdkit',
+      type: 'code',
+      content: `# Interoperate with RDKit and compute Morgan ECFP4 fingerprint
 rdkit_mol = aspirin.to_rdkit()
 logp = Descriptors.MolLogP(rdkit_mol)
 tpsa = Descriptors.TPSA(rdkit_mol)
-print(f"🧪 RDKit 计算 LogP: {logp:.2f}")
-print(f"🧪 RDKit 拓扑极性表面积 (TPSA): {tpsa:.2f} Å²")
+print(f"RDKit LogP: {logp:.2f}")
+print(f"RDKit TPSA: {tpsa:.2f} A^2")
 
-# 计算 2048-bit Morgan/ECFP4 拓扑分子指纹 (用于 LanceDB 向量检索)
 fp = aspirin.morgan_fingerprint(2, 2048)
 on_bits = [i for i, b in enumerate(fp) if b]
-print(f"🧬 Morgan Fingerprint Active Bits: {len(on_bits)} / 2048")
-print(f"前 10 个激活位点索引: {on_bits[:10]}")`,
-    executionCount: null,
-  },
-  {
-    id: 'cell_code_add_ring',
-    type: 'code',
-    content: `# 在主画布上追加标准六元苯环
+print(f"Morgan Fingerprint Active Bits: {len(on_bits)} / 2048")
+print(f"First 10 active bit indices: {on_bits[:10]}")`,
+      executionCount: null,
+    },
+    {
+      id: 'cell_code_add_ring',
+      type: 'code',
+      content: `# Stamp a benzene ring on the active canvas
 doc.add_ring("benzene")
-print("✨ 已在主画布 Layout 上绘制标准苯环 (Benzene Ring)！")`,
-    executionCount: null,
-  },
-];
+print("Benzene ring stamped on canvas.")`,
+      executionCount: null,
+    },
+  ];
+}
 
 export const JupyterPanel: React.FC = () => {
-  const [cells, setCells] = useState<NotebookCell[]>(INITIAL_CELLS);
-  const [activeCellId, setActiveCellId] = useState<string>(INITIAL_CELLS[1].id);
+  const { t } = useTranslation();
+  const [cells, setCells] = useState<NotebookCell[]>(() => buildInitialCells());
+  const [activeCellId, setActiveCellId] = useState<string>('cell_code_import');
   const [runtimeInfo, setRuntimeInfo] = useState<PythonRuntimeInfo | null>(null);
   const [kernelStatus, setKernelStatus] = useState<'idle' | 'busy' | 'error'>('idle');
   const [copiedCellId, setCopiedCellId] = useState<string | null>(null);
@@ -134,11 +137,7 @@ export const JupyterPanel: React.FC = () => {
 
   const handleRunCell = async (cellId: string) => {
     const targetCell = cells.find((c) => c.id === cellId);
-    if (!targetCell) return;
-
-    if (targetCell.type === 'markdown') {
-      return;
-    }
+    if (!targetCell || targetCell.type === 'markdown') return;
 
     setKernelStatus('busy');
     setCells((prev) =>
@@ -148,9 +147,8 @@ export const JupyterPanel: React.FC = () => {
     try {
       const res = await pyExecCell(DEFAULT_SESSION_ID, targetCell.content);
 
-      // Detect SMILES in output for chemical action
       let detectedSmiles: string | undefined = undefined;
-      const smilesRegex = /([A-Za-z0-9@+\-\[\]\(\)\\=#$:]{4,})/;
+      const smilesRegex = /([A-Za-z0-9@+\-[\]()\\=#$:]{4,})/;
       const match = res.stdout.match(smilesRegex);
       if (match && !match[1].includes(' ')) {
         detectedSmiles = match[1];
@@ -312,25 +310,21 @@ export const JupyterPanel: React.FC = () => {
     setSelectedSnippet('');
     let snippet = '';
     if (key === 'aspirin_canvas') {
-      snippet = `# 构建阿司匹林并直接输出至画布
-aspirin = cd.Molecule.from_smiles("CC(=O)Oc1ccccc1C(=O)O")
+      snippet = `aspirin = cd.Molecule.from_smiles("CC(=O)Oc1ccccc1C(=O)O")
 aspirin.cleanup_2d()
 doc.add_molecule(aspirin)
 print("Aspirin rendered to canvas.")`;
     } else if (key === 'rdkit_logp') {
-      snippet = `# 官方 RDKit 物化性质计算
-import rdkit
+      snippet = `import rdkit
 from rdkit import Chem
 from rdkit.Chem import Descriptors
 m = Chem.MolFromSmiles("c1ccccc1O")
 print("Phenol LogP:", Descriptors.MolLogP(m))`;
     } else if (key === 'benzene_ring') {
-      snippet = `# 在画布上绘制标准苯环
-doc.add_ring("benzene")
+      snippet = `doc.add_ring("benzene")
 print("Benzene ring stamped on canvas.")`;
     } else if (key === 'lancedb') {
-      snippet = `# 2048 维分子指纹计算
-mol = cd.Molecule.from_smiles("CC(=O)Oc1ccccc1C(=O)O")
+      snippet = `mol = cd.Molecule.from_smiles("CC(=O)Oc1ccccc1C(=O)O")
 fp = mol.morgan_fingerprint(2, 2048)
 print(f"Computed fingerprint vector: {len(fp)} dims")`;
     }
@@ -366,13 +360,18 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
     URL.revokeObjectURL(url);
   };
 
+  const runtimeLabel = runtimeInfo?.python_version
+    ? `${runtimeInfo.python_version} | chemdraw SDK | RDKit`
+    : 'Python 3.11 (uv) | chemdraw v0.1.0 | RDKit';
+
   return (
     <div className="w-full h-full bg-slate-50 text-slate-800 flex flex-col font-sans text-xs select-text overflow-hidden">
-      {/* Top Kernel & Notebook Action Bar */}
       <div className="h-9 px-3 bg-white border-b border-slate-200 flex items-center justify-between shrink-0 select-none shadow-sm">
         <div className="flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-sky-600" />
-          <span className="font-semibold text-slate-800 text-[12px]">Jupyter Chemical Notebook</span>
+          <span className="font-semibold text-slate-800 text-[12px]">
+            {t('plugin.jupyter.title', 'Jupyter Chemical Notebook')}
+          </span>
 
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono border ${
@@ -392,7 +391,7 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
                   : 'bg-emerald-500 animate-pulse'
               }`}
             />
-            Python 3.11 (uv) | chemdraw v0.1.0 | RDKit v2026.09.2
+            {runtimeLabel}
           </span>
         </div>
 
@@ -400,30 +399,30 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
           <button
             onClick={() => handleRunCell(activeCellId)}
             className="flex items-center gap-1 px-2 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded font-medium transition-colors text-[11px]"
-            title="Run Selected Cell (Ctrl+Enter)"
+            title={t('plugin.jupyter.run_cell_tip', 'Run Selected Cell (Ctrl+Enter)')}
           >
             <Play className="w-3 h-3 fill-current" />
-            <span>Run</span>
+            <span>{t('plugin.jupyter.run', 'Run')}</span>
           </button>
           <button
             onClick={handleRunAll}
             className="flex items-center gap-1 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition-colors text-[11px]"
-            title="Run All Code Cells"
+            title={t('plugin.jupyter.run_all_tip', 'Run All Code Cells')}
           >
             <Play className="w-3 h-3" />
-            <span>Run All</span>
+            <span>{t('plugin.jupyter.run_all', 'Run All')}</span>
           </button>
           <button
             onClick={handleRestartKernel}
             className="p-1.5 hover:bg-slate-100 text-slate-600 hover:text-slate-900 rounded transition-colors"
-            title="Restart Python Kernel Session"
+            title={t('plugin.jupyter.restart_kernel', 'Restart Python Kernel Session')}
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={handleClearOutputs}
             className="p-1.5 hover:bg-slate-100 text-slate-600 hover:text-slate-900 rounded transition-colors"
-            title="Clear All Outputs"
+            title={t('plugin.jupyter.clear_outputs', 'Clear All Outputs')}
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -433,18 +432,18 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
           <button
             onClick={() => handleAddCell('code', activeCellId)}
             className="flex items-center gap-1 px-1.5 py-1 hover:bg-slate-100 text-slate-600 hover:text-slate-900 rounded transition-colors text-[11px]"
-            title="Add Code Cell"
+            title={t('plugin.jupyter.add_code_tip', 'Add Code Cell')}
           >
             <Plus className="w-3 h-3" />
-            <span>Code</span>
+            <span>{t('plugin.jupyter.code', 'Code')}</span>
           </button>
           <button
             onClick={() => handleAddCell('markdown', activeCellId)}
             className="flex items-center gap-1 px-1.5 py-1 hover:bg-slate-100 text-slate-600 hover:text-slate-900 rounded transition-colors text-[11px]"
-            title="Add Markdown Cell"
+            title={t('plugin.jupyter.add_md_tip', 'Add Markdown Cell')}
           >
             <Plus className="w-3 h-3" />
-            <span>Markdown</span>
+            <span>{t('plugin.jupyter.markdown', 'Markdown')}</span>
           </button>
 
           <div className="h-4 w-px bg-slate-200 mx-0.5" />
@@ -454,24 +453,23 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
             onChange={(e) => handleInsertSnippet(e.target.value)}
             className="bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 text-slate-700 text-[11px] outline-none hover:border-slate-300"
           >
-            <option value="">✨ Insert Chemical Snippet...</option>
-            <option value="aspirin_canvas">Aspirin to Canvas</option>
-            <option value="rdkit_logp">RDKit LogP & Descriptors</option>
-            <option value="benzene_ring">Stamp Benzene Ring</option>
-            <option value="lancedb">Morgan Fingerprint</option>
+            <option value="">{t('plugin.jupyter.insert_snippet', 'Insert Chemical Snippet...')}</option>
+            <option value="aspirin_canvas">{t('plugin.jupyter.snip_aspirin', 'Aspirin to Canvas')}</option>
+            <option value="rdkit_logp">{t('plugin.jupyter.snip_rdkit', 'RDKit LogP & Descriptors')}</option>
+            <option value="benzene_ring">{t('plugin.jupyter.snip_benzene', 'Stamp Benzene Ring')}</option>
+            <option value="lancedb">{t('plugin.jupyter.snip_morgan', 'Morgan Fingerprint')}</option>
           </select>
 
           <button
             onClick={handleExportNotebook}
             className="p-1.5 hover:bg-slate-100 text-slate-600 hover:text-slate-900 rounded transition-colors"
-            title="Export as Python Script (.py)"
+            title={t('plugin.jupyter.export_py', 'Export as Python Script (.py)')}
           >
             <Download className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Notebook Scrollable Cells Area */}
       <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50">
         {cells.map((cell, idx) => {
           const isSelected = cell.id === activeCellId;
@@ -486,7 +484,6 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
                   : 'border-slate-200 bg-white hover:border-slate-300'
               }`}
             >
-              {/* Cell Toolbar Header */}
               <div className="h-7 px-3 bg-slate-50/70 border-b border-slate-100 rounded-t-lg flex items-center justify-between text-[11px] text-slate-500 select-none">
                 <div className="flex items-center gap-2">
                   {cell.type === 'code' ? (
@@ -496,7 +493,7 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
                   ) : (
                     <span className="inline-flex items-center gap-1 text-slate-500 text-[11px]">
                       <FileText className="w-3 h-3 text-slate-400" />
-                      Markdown
+                      {t('plugin.jupyter.markdown', 'Markdown')}
                     </span>
                   )}
                   {cell.output?.durationMs !== undefined && cell.output.durationMs > 0 && (
@@ -514,7 +511,7 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
                         handleRunCell(cell.id);
                       }}
                       className="p-1 hover:bg-slate-200 rounded text-slate-600 hover:text-sky-700 transition-colors"
-                      title="Run Cell"
+                      title={t('plugin.jupyter.run', 'Run')}
                     >
                       <Play className="w-3 h-3" />
                     </button>
@@ -525,7 +522,7 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
                       handleCopyCode(cell.id, cell.content);
                     }}
                     className="p-1 hover:bg-slate-200 rounded text-slate-500 hover:text-slate-800 transition-colors"
-                    title="Copy Code"
+                    title={t('action.copy', 'Copy')}
                   >
                     {copiedCellId === cell.id ? (
                       <Check className="w-3 h-3 text-emerald-600" />
@@ -540,7 +537,7 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
                     }}
                     disabled={idx === 0}
                     className="p-1 hover:bg-slate-200 rounded text-slate-500 hover:text-slate-800 disabled:opacity-30"
-                    title="Move Cell Up"
+                    title={t('plugin.jupyter.move_up', 'Move Cell Up')}
                   >
                     <ArrowUp className="w-3 h-3" />
                   </button>
@@ -551,7 +548,7 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
                     }}
                     disabled={idx === cells.length - 1}
                     className="p-1 hover:bg-slate-200 rounded text-slate-500 hover:text-slate-800 disabled:opacity-30"
-                    title="Move Cell Down"
+                    title={t('plugin.jupyter.move_down', 'Move Cell Down')}
                   >
                     <ArrowDown className="w-3 h-3" />
                   </button>
@@ -562,14 +559,13 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
                     }}
                     disabled={cells.length <= 1}
                     className="p-1 hover:bg-rose-100 hover:text-rose-600 rounded text-slate-400 transition-colors disabled:opacity-30"
-                    title="Delete Cell"
+                    title={t('action.delete', 'Delete')}
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
                 </div>
               </div>
 
-              {/* Cell Input Editor Area */}
               <div className="p-3">
                 <textarea
                   value={cell.content}
@@ -584,11 +580,14 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
                   className={`w-full bg-transparent resize-y outline-none font-mono text-[11px] leading-relaxed text-slate-800 border-none ${
                     cell.type === 'markdown' ? 'text-slate-700 italic' : ''
                   }`}
-                  placeholder={cell.type === 'code' ? 'Enter Python code...' : 'Enter Markdown...'}
+                  placeholder={
+                    cell.type === 'code'
+                      ? t('plugin.jupyter.placeholder_code', 'Enter Python code...')
+                      : t('plugin.jupyter.placeholder_md', 'Enter Markdown...')
+                  }
                 />
               </div>
 
-              {/* Cell Execution Output Area */}
               {cell.output && (
                 <div className="border-t border-slate-100 bg-slate-50/50 p-3 rounded-b-lg font-mono text-[11px] space-y-2">
                   <div className="flex items-center justify-between text-slate-400 select-none text-[10px]">
@@ -600,10 +599,10 @@ print(f"Computed fingerprint vector: {len(fp)} dims")`;
                         <button
                           onClick={() => handlePasteToCanvas(cell.output!.detectedSmiles!)}
                           className="flex items-center gap-1 px-1.5 py-0.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded text-[10px] font-sans font-medium transition-colors"
-                          title="Paste detected structure to active canvas"
+                          title={t('plugin.jupyter.paste_canvas_tip', 'Paste detected structure to active canvas')}
                         >
                           <Send className="w-2.5 h-2.5" />
-                          <span>Paste to Canvas</span>
+                          <span>{t('plugin.jupyter.paste_canvas', 'Paste to Canvas')}</span>
                         </button>
                       )}
                       <span className="text-slate-400">Exit {cell.output.exitCode}</span>

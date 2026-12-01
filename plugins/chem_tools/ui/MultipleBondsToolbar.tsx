@@ -4,17 +4,19 @@ import { useDocumentStore } from '@/store';
 import { useToolboxStore } from '@/store/toolboxStore';
 import type { ChemTool } from '@/types/chem';
 import { ChemIcon } from '@/components/ui/ChemIcon';
+import { useTranslation } from '@/i18n';
 
 export const MultipleBondsToolbar: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const toolbox = useToolboxStore();
   const toolbarConfig = toolbox.getToolbar('multiple_bonds');
   const multiBonds: { id: ChemTool; label: string }[] = [
-    { id: 'bond_single', label: '实线单键 (Single)' },
-    { id: 'bond_double', label: '双键 (Double)' },
-    { id: 'bond_triple', label: '三键 (Triple)' },
-    { id: 'bond_quadruple', label: '四键 (Quadruple)' },
-    { id: 'bond_bold', label: '加粗键 (Bold)' },
+    { id: 'bond_single', label: t('plugin.multi_bonds.single', 'Single Bond') },
+    { id: 'bond_double', label: t('plugin.multi_bonds.double', 'Double Bond') },
+    { id: 'bond_triple', label: t('plugin.multi_bonds.triple', 'Triple Bond') },
+    { id: 'bond_quadruple', label: t('plugin.multi_bonds.quadruple', 'Quadruple Bond') },
+    { id: 'bond_bold', label: t('plugin.multi_bonds.bold', 'Bold Bond') },
   ];
 
   const curWidth = toolbarConfig?.size?.width ?? 100;
@@ -23,7 +25,7 @@ export const MultipleBondsToolbar: React.FC = () => {
   return (
     <DockableToolbarFrame
       toolbarId="multiple_bonds"
-      title="多重重键 (Multiple Bonds)"
+      title={t('toolbar_title.multiple_bonds', 'Multiple Bonds')}
       defaultWidth={100}
       minWidth={36}
       contentClassName="p-0 overflow-hidden"

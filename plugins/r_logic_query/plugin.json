@@ -8,7 +8,7 @@
   "contributes": {
     "menus": [
       {
-        "menu_path": ["Structure", "高级查询标记 (Query & Markush)"],
+        "menu_path": ["Structure", "Query & Markush"],
         "command_id": "r_logic_query",
         "label": "马库什 R-基团逻辑设置 (R-Logic Query)...",
         "order": 20

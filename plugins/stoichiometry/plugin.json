@@ -19,7 +19,7 @@
   "contributes": {
     "menus": [
       {
-        "menu_path": ["View", "分析与视窗 (Windows)"],
+        "menu_path": ["View", "Windows"],
         "command_id": "toggle_toolbar_stoichiometry_window",
         "label": "📈 化学计量视窗 (Stoichiometry)...",
         "order": 20

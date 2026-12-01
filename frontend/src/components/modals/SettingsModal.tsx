@@ -16,6 +16,10 @@ import {
 } from 'lucide-react';
 
 type SettingsTab = 'general' | 'rendering' | 'chemistry' | 'typography' | 'shortcuts';
+type StartupMode = 'blank' | 'benzene' | 'last';
+type GridStyle = 'dots' | 'grid' | 'none';
+type CanvasBg = 'white' | 'warm' | 'slate';
+type ImplicitHydrogenMode = 'hetero' | 'all' | 'off';
 
 export const SettingsModal: React.FC = () => {
   const store = useDocumentStore();
@@ -26,20 +30,20 @@ export const SettingsModal: React.FC = () => {
   // Preference states (with sensible defaults)
   const [theme, setTheme] = useState<'light' | 'cad-slate' | 'system'>('cad-slate');
   const [autoSaveInterval, setAutoSaveInterval] = useState('60');
-  const [startupMode, setStartupMode] = useState<'blank' | 'benzene' | 'last'>('benzene');
-  
+  const [startupMode, setStartupMode] = useState<StartupMode>('benzene');
+
   // Rendering
   const [wgpuAcceleration, setWgpuAcceleration] = useState(true);
   const [msaaQuality, setMsaaQuality] = useState('4x');
-  const [gridStyle, setGridStyle] = useState<'dots' | 'grid' | 'none'>('dots');
+  const [gridStyle, setGridStyle] = useState<GridStyle>('dots');
   const [snapAngle, setSnapAngle] = useState('15');
-  const [canvasBg, setCanvasBg] = useState<'white' | 'warm' | 'slate'>('white');
+  const [canvasBg, setCanvasBg] = useState<CanvasBg>('white');
 
   // Chemistry Defaults
   const [standardBondLength, setStandardBondLength] = useState('38.4');
   const [bondSpacingRatio, setBondSpacingRatio] = useState('18');
   const [valenceChecking, setValenceChecking] = useState(true);
-  const [implicitHydrogens, setImplicitHydrogens] = useState<'hetero' | 'all' | 'off'>('hetero');
+  const [implicitHydrogens, setImplicitHydrogens] = useState<ImplicitHydrogenMode>('hetero');
 
   // Typography
   const [defaultFontFamily, setDefaultFontFamily] = useState(store.currentFont.family);
@@ -95,23 +99,23 @@ export const SettingsModal: React.FC = () => {
   };
 
   const SHORTCUTS = [
-    { key: '⌘ + ,', desc: 'Open Preferences / Settings', cat: 'General' },
-    { key: '⌘ + Z', desc: 'Undo last drawing action', cat: 'General' },
-    { key: '⇧ + ⌘ + Z', desc: 'Redo last action', cat: 'General' },
-    { key: '⌘ + K', desc: 'Clean Up Structure (Force-directed 2D)', cat: 'CAD Chemistry' },
-    { key: '⌘ + A', desc: 'Select All atoms and bonds on canvas', cat: 'Selection' },
-    { key: '⌘ + C / ⌘ + V', desc: 'Copy / Paste selection as CDXML vector', cat: 'Clipboard' },
-    { key: '⌘ + X', desc: 'Cut selection', cat: 'Clipboard' },
-    { key: 'Delete / Backspace', desc: 'Delete selected atoms or bonds', cat: 'CAD Chemistry' },
-    { key: 'Middle Click / Alt + Drag', desc: 'Pan Infinite Canvas', cat: 'Canvas' },
-    { key: 'Scroll Wheel / Pinch', desc: 'Smooth Continuous Zoom Canvas', cat: 'Canvas' },
-    { key: '1 / 2 / 3', desc: 'Switch Single / Double / Triple bond tool', cat: 'Tools' },
-    { key: 'W / H', desc: 'Switch Wedge / Hash bond tool', cat: 'Tools' },
-    { key: 'T', desc: 'Text / Atom Label tool', cat: 'Tools' },
-    { key: 'E', desc: 'Eraser tool', cat: 'Tools' },
-    { key: 'B / C / P', desc: 'Stamp Benzene / Cyclohexane / Cyclopentane', cat: 'Templates' },
-    { key: 'A', desc: 'Reaction Arrow tool', cat: 'Tools' },
-    { key: 'B (Bracket)', desc: 'Bracket tool (Polymer / Complex)', cat: 'Tools' },
+    { key: '⌘ + ,', desc: t('settings.hk_preferences', 'Open Preferences / Settings'), cat: t('settings.hk_cat_general', 'General') },
+    { key: '⌘ + Z', desc: t('settings.hk_undo', 'Undo last drawing action'), cat: t('settings.hk_cat_general', 'General') },
+    { key: '⇧ + ⌘ + Z', desc: t('settings.hk_redo', 'Redo last action'), cat: t('settings.hk_cat_general', 'General') },
+    { key: '⌘ + K', desc: t('settings.hk_cleanup', 'Clean Up Structure (Force-directed 2D)'), cat: t('settings.hk_cat_chem', 'CAD Chemistry') },
+    { key: '⌘ + A', desc: t('settings.hk_select_all', 'Select All atoms and bonds on canvas'), cat: t('settings.hk_cat_selection', 'Selection') },
+    { key: '⌘ + C / ⌘ + V', desc: t('settings.hk_copy_paste', 'Copy / Paste selection as CDXML vector'), cat: t('settings.hk_cat_clipboard', 'Clipboard') },
+    { key: '⌘ + X', desc: t('settings.hk_cut', 'Cut selection'), cat: t('settings.hk_cat_clipboard', 'Clipboard') },
+    { key: 'Delete / Backspace', desc: t('settings.hk_delete', 'Delete selected atoms or bonds'), cat: t('settings.hk_cat_chem', 'CAD Chemistry') },
+    { key: 'Middle Click / Alt + Drag', desc: t('settings.hk_pan', 'Pan Infinite Canvas'), cat: t('settings.hk_cat_canvas', 'Canvas') },
+    { key: 'Scroll Wheel / Pinch', desc: t('settings.hk_zoom', 'Smooth Continuous Zoom Canvas'), cat: t('settings.hk_cat_canvas', 'Canvas') },
+    { key: '1 / 2 / 3', desc: t('settings.hk_bonds', 'Switch Single / Double / Triple bond tool'), cat: t('settings.hk_cat_tools', 'Tools') },
+    { key: 'W / H', desc: t('settings.hk_stereo_bonds', 'Switch Wedge / Hash bond tool'), cat: t('settings.hk_cat_tools', 'Tools') },
+    { key: 'T', desc: t('settings.hk_text', 'Text / Atom Label tool'), cat: t('settings.hk_cat_tools', 'Tools') },
+    { key: 'E', desc: t('settings.hk_eraser', 'Eraser tool'), cat: t('settings.hk_cat_tools', 'Tools') },
+    { key: 'B / C / P', desc: t('settings.hk_rings', 'Stamp Benzene / Cyclohexane / Cyclopentane'), cat: t('settings.hk_cat_templates', 'Templates') },
+    { key: 'A', desc: t('settings.hk_arrow', 'Reaction Arrow tool'), cat: t('settings.hk_cat_tools', 'Tools') },
+    { key: 'B (Bracket)', desc: t('settings.hk_bracket', 'Bracket tool (Polymer / Complex)'), cat: t('settings.hk_cat_tools', 'Tools') },
   ];
 
   const filteredShortcuts = SHORTCUTS.filter(
@@ -131,12 +135,8 @@ export const SettingsModal: React.FC = () => {
               <Settings className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-slate-900 leading-tight">
-            <h2 className="text-sm font-bold text-slate-800">{t('settings.title', 'Preferences & System Settings')}</h2>
-              </h2>
-              <p className="text-[11px] text-slate-500">
-            <p className="text-[11px] text-slate-500">{t('settings.subtitle', 'ChemDraw-RS CAD workspace, WGPU engine and journal parameters')}</p>
-              </p>
+              <h2 className="text-sm font-bold text-slate-800">{t('settings.title', 'Preferences & System Settings')}</h2>
+              <p className="text-[11px] text-slate-500">{t('settings.subtitle', 'ChemDraw-RS CAD workspace, WGPU engine and journal parameters')}</p>
             </div>
           </div>
           <button
@@ -161,7 +161,7 @@ export const SettingsModal: React.FC = () => {
               }`}
             >
               <Sliders className="w-4 h-4 text-slate-500" />
-          <span>{t('settings.tab_general', 'General')}</span>
+              <span>{t('settings.tab_general', 'General')}</span>
             </button>
             <button
               onClick={() => setActiveTab('rendering')}
@@ -172,7 +172,7 @@ export const SettingsModal: React.FC = () => {
               }`}
             >
               <Cpu className="w-4 h-4 text-slate-500" />
-          <span>{t('settings.tab_rendering', 'Rendering')}</span>
+              <span>{t('settings.tab_rendering', 'Rendering')}</span>
             </button>
             <button
               onClick={() => setActiveTab('chemistry')}
@@ -183,7 +183,7 @@ export const SettingsModal: React.FC = () => {
               }`}
             >
               <FlaskConical className="w-4 h-4 text-slate-500" />
-          <span>{t('settings.tab_chemistry', 'Chemistry')}</span>
+              <span>{t('settings.tab_chemistry', 'Chemistry')}</span>
             </button>
             <button
               onClick={() => setActiveTab('typography')}
@@ -194,7 +194,7 @@ export const SettingsModal: React.FC = () => {
               }`}
             >
               <Type className="w-4 h-4 text-slate-500" />
-          <span>{t('settings.tab_typography', 'Typography')}</span>
+              <span>{t('settings.tab_typography', 'Typography')}</span>
             </button>
             <button
               onClick={() => setActiveTab('shortcuts')}
@@ -205,17 +205,17 @@ export const SettingsModal: React.FC = () => {
               }`}
             >
               <Keyboard className="w-4 h-4 text-slate-500" />
-          <span>{t('settings.tab_shortcuts', 'Shortcuts')}</span>
+              <span>{t('settings.tab_shortcuts', 'Shortcuts')}</span>
             </button>
 
             <div className="mt-auto pt-2 border-t border-slate-200">
               <button
                 onClick={handleResetDefaults}
                 className="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded text-[11px] text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition-colors"
-                title="Reset all settings to default"
+                title={t('settings.restore_defaults', 'Restore Factory Defaults')}
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-          <span>{t('settings.restore_defaults', 'Restore Factory Defaults')}</span>
+                <span>{t('settings.restore_defaults', 'Restore Factory Defaults')}</span>
               </button>
             </div>
           </div>
@@ -232,7 +232,7 @@ export const SettingsModal: React.FC = () => {
                     <span>{t('settings.language', 'Display Language')}</span>
                   </h3>
                   <p className="text-[11px] text-slate-500 mb-2">
-          <p className="text-xs text-slate-500 mt-1">{t('settings.language_desc', 'Choose display language. Changes take effect in real-time.')}</p>
+                    {t('settings.language_desc', 'Choose display language. Changes take effect in real-time.')}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     {availableLocales.map((loc) => (
@@ -258,11 +258,11 @@ export const SettingsModal: React.FC = () => {
                 <hr className="border-slate-100" />
 
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
-            <h3 className="text-xs font-bold text-slate-800 tracking-wide">{t('settings.appearance_title', 'Workspace Theme & Appearance')}</h3>
+                  <h3 className="text-xs font-bold text-slate-800 tracking-wide mb-1">
+                    {t('settings.appearance_title', 'Workspace Theme & Appearance')}
                   </h3>
                   <p className="text-[11px] text-slate-500 mb-2">
-            <p className="text-[11px] text-slate-500 mt-0.5">{t('settings.appearance_desc', 'Customize workbench texture and panel color schemes')}</p>
+                    {t('settings.appearance_desc', 'Customize workbench texture and panel color schemes')}
                   </p>
                   <div className="grid grid-cols-3 gap-2">
                     <button
@@ -273,8 +273,8 @@ export const SettingsModal: React.FC = () => {
                           : 'border-slate-200 hover:border-slate-300'
                       }`}
                     >
-                  <span className="font-semibold text-xs">{t('settings.theme_slate', 'CAD Slate (Recommended)')}</span>
-                  <span className="text-[10px] text-slate-500">{t('settings.theme_slate_desc', 'Professional engineering CAD style')}</span>
+                      <span className="font-semibold text-xs">{t('settings.theme_slate', 'CAD Slate (Recommended)')}</span>
+                      <span className="text-[10px] text-slate-500">{t('settings.theme_slate_desc', 'Professional engineering CAD style')}</span>
                     </button>
                     <button
                       onClick={() => setTheme('light')}
@@ -284,8 +284,8 @@ export const SettingsModal: React.FC = () => {
                           : 'border-slate-200 hover:border-slate-300'
                       }`}
                     >
-                  <span className="font-semibold text-xs">{t('settings.theme_classic', 'Classic Light')}</span>
-                  <span className="text-[10px] text-slate-500">{t('settings.theme_classic_desc', 'Classic ChemDraw white canvas')}</span>
+                      <span className="font-semibold text-xs">{t('settings.theme_classic', 'Classic Light')}</span>
+                      <span className="text-[10px] text-slate-500">{t('settings.theme_classic_desc', 'Classic ChemDraw white canvas')}</span>
                     </button>
                     <button
                       onClick={() => setTheme('system')}
@@ -295,8 +295,8 @@ export const SettingsModal: React.FC = () => {
                           : 'border-slate-200 hover:border-slate-300'
                       }`}
                     >
-                  <span className="font-semibold text-xs">{t('settings.theme_system', 'Follow System')}</span>
-                  <span className="text-[10px] text-slate-500">{t('settings.theme_system_desc', 'Automatically match OS appearance')}</span>
+                      <span className="font-semibold text-xs">{t('settings.theme_system', 'Follow System')}</span>
+                      <span className="text-[10px] text-slate-500">{t('settings.theme_system_desc', 'Automatically match OS appearance')}</span>
                     </button>
                   </div>
                 </div>
@@ -304,40 +304,40 @@ export const SettingsModal: React.FC = () => {
                 <hr className="border-slate-100" />
 
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
-            <h3 className="text-xs font-bold text-slate-800 tracking-wide">{t('settings.startup_title', 'Startup Behavior & Autosave')}</h3>
+                  <h3 className="text-xs font-bold text-slate-800 tracking-wide mb-1">
+                    {t('settings.startup_title', 'Startup Behavior & Autosave')}
                   </h3>
                   <div className="space-y-3 pt-1">
                     <div className="flex items-center justify-between">
                       <div>
-                <div className="font-medium text-slate-800">{t('settings.startup_open', 'Startup Document')}</div>
-                <div className="text-[11px] text-slate-500">{t('settings.startup_open_desc', 'Preloaded canvas on cold start')}</div>
+                        <div className="font-medium text-slate-800">{t('settings.startup_open', 'Startup Document')}</div>
+                        <div className="text-[11px] text-slate-500">{t('settings.startup_open_desc', 'Preloaded canvas on cold start')}</div>
                       </div>
                       <select
                         value={startupMode}
-                        onChange={e => setStartupMode(e.target.value as any)}
+                        onChange={e => setStartupMode(e.target.value as StartupMode)}
                         className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded text-xs focus:outline-sky-500"
                       >
-                <option value="benzene">{t('settings.startup_benzene', 'Standard Benzene')}</option>
-                <option value="blank">{t('settings.startup_blank', 'Blank Canvas')}</option>
-                <option value="last">{t('settings.startup_restore', 'Restore Last Session')}</option>
+                        <option value="benzene">{t('settings.startup_benzene', 'Standard Benzene')}</option>
+                        <option value="blank">{t('settings.startup_blank', 'Blank Canvas')}</option>
+                        <option value="last">{t('settings.startup_restore', 'Restore Last Session')}</option>
                       </select>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <div>
-                <div className="font-medium text-slate-800">{t('settings.autosave_interval', 'Autosave Interval')}</div>
-                <div className="text-[11px] text-slate-500">{t('settings.autosave_interval_desc', 'Draft auto-backup frequency')}</div>
+                        <div className="font-medium text-slate-800">{t('settings.autosave_interval', 'Autosave Interval')}</div>
+                        <div className="text-[11px] text-slate-500">{t('settings.autosave_interval_desc', 'Draft auto-backup frequency')}</div>
                       </div>
                       <select
                         value={autoSaveInterval}
                         onChange={e => setAutoSaveInterval(e.target.value)}
                         className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded text-xs focus:outline-sky-500"
                       >
-                <option value="30">{t('settings.every_30s', 'Every 30 seconds')}</option>
-                <option value="60">{t('settings.every_1m', 'Every 1 minute (Recommended)')}</option>
-                <option value="300">{t('settings.every_5m', 'Every 5 minutes')}</option>
-                <option value="0">{t('settings.autosave_off', 'Disable Autosave')}</option>
+                        <option value="30">{t('settings.every_30s', 'Every 30 seconds')}</option>
+                        <option value="60">{t('settings.every_1m', 'Every 1 minute (Recommended)')}</option>
+                        <option value="300">{t('settings.every_5m', 'Every 5 minutes')}</option>
+                        <option value="0">{t('settings.autosave_off', 'Disable Autosave')}</option>
                       </select>
                     </div>
                   </div>
@@ -349,19 +349,17 @@ export const SettingsModal: React.FC = () => {
             {activeTab === 'rendering' && (
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
-            <h3 className="text-xs font-bold text-slate-800 tracking-wide">{t('settings.gpu_title', 'Graphics Acceleration Engine')}</h3>
+                  <h3 className="text-xs font-bold text-slate-800 tracking-wide mb-1">
+                    {t('settings.gpu_title', 'Graphics Acceleration Engine')}
                   </h3>
                   <p className="text-[11px] text-slate-500 mb-2">
-            <p className="text-[11px] text-slate-500 mt-0.5">{t('settings.gpu_desc', 'Rust wgpu / Metal / Vulkan / DirectX 12 hardware pipeline')}</p>
+                    {t('settings.gpu_desc', 'Rust wgpu / Metal / Vulkan / DirectX 12 hardware pipeline')}
                   </p>
                   <div className="p-3 bg-slate-50 rounded-lg border border-slate-200/80 space-y-2.5">
                     <label className="flex items-center justify-between cursor-pointer">
                       <div>
-                <div className="font-medium text-slate-900">{t('settings.gpu_enable', 'Enable Native WGPU Acceleration')}</div>
-                        <div className="text-[10px] text-slate-500">
-                <div className="text-[11px] text-slate-500">{t('settings.gpu_enable_desc', 'Renders 50,000+ atoms at smooth 60+ FPS')}</div>
-                        </div>
+                        <div className="font-medium text-slate-900">{t('settings.gpu_enable', 'Enable Native WGPU Acceleration')}</div>
+                        <div className="text-[11px] text-slate-500">{t('settings.gpu_enable_desc', 'Renders 50,000+ atoms at smooth 60+ FPS')}</div>
                       </div>
                       <input
                         type="checkbox"
@@ -373,17 +371,17 @@ export const SettingsModal: React.FC = () => {
 
                     <div className="flex items-center justify-between pt-1 border-t border-slate-200/60">
                       <div>
-                <div className="font-medium text-slate-800">{t('settings.msaa', 'Multisample Anti-Aliasing (MSAA)')}</div>
-                <div className="text-[10px] text-slate-500">{t('settings.msaa_desc', 'Eliminate bond edge pixelation')}</div>
+                        <div className="font-medium text-slate-800">{t('settings.msaa', 'Multisample Anti-Aliasing (MSAA)')}</div>
+                        <div className="text-[10px] text-slate-500">{t('settings.msaa_desc', 'Eliminate bond edge pixelation')}</div>
                       </div>
                       <select
                         value={msaaQuality}
                         onChange={e => setMsaaQuality(e.target.value)}
                         className="px-2.5 py-1 bg-white border border-slate-200 rounded text-xs focus:outline-sky-500"
                       >
-                <option value="none">{t('settings.msaa_off', 'Off')}</option>
-                <option value="4x">{t('settings.msaa_4x', '4x MSAA (Standard)')}</option>
-                <option value="8x">{t('settings.msaa_8x', '8x MSAA (Publication High-Res)')}</option>
+                        <option value="none">{t('settings.msaa_off', 'Off')}</option>
+                        <option value="4x">{t('settings.msaa_4x', '4x MSAA (Standard)')}</option>
+                        <option value="8x">{t('settings.msaa_8x', '8x MSAA (Publication High-Res)')}</option>
                       </select>
                     </div>
                   </div>
@@ -392,55 +390,55 @@ export const SettingsModal: React.FC = () => {
                 <hr className="border-slate-100" />
 
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
-            <h3 className="text-xs font-bold text-slate-800 tracking-wide">{t('settings.grid_title', 'CAD Reference Grid & Snapping')}</h3>
+                  <h3 className="text-xs font-bold text-slate-800 tracking-wide mb-1">
+                    {t('settings.grid_title', 'CAD Reference Grid & Snapping')}
                   </h3>
                   <div className="space-y-3 pt-1">
                     <div className="flex items-center justify-between">
                       <div>
-                <div className="font-medium text-slate-800">{t('settings.grid_type', 'Reference Grid')}</div>
-                <div className="text-[11px] text-slate-500">{t('settings.grid_type_desc', 'Background grid pattern')}</div>
+                        <div className="font-medium text-slate-800">{t('settings.grid_type', 'Reference Grid')}</div>
+                        <div className="text-[11px] text-slate-500">{t('settings.grid_type_desc', 'Background grid pattern')}</div>
                       </div>
                       <select
                         value={gridStyle}
-                        onChange={e => setGridStyle(e.target.value as any)}
+                        onChange={e => setGridStyle(e.target.value as GridStyle)}
                         className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded text-xs focus:outline-sky-500"
                       >
-                <option value="dots">{t('settings.grid_dots', 'Dots Grid')}</option>
-                <option value="grid">{t('settings.grid_lines', 'CAD Grid Lines')}</option>
-                <option value="none">{t('settings.grid_none', 'No Grid')}</option>
+                        <option value="dots">{t('settings.grid_dots', 'Dots Grid')}</option>
+                        <option value="grid">{t('settings.grid_lines', 'CAD Grid Lines')}</option>
+                        <option value="none">{t('settings.grid_none', 'No Grid')}</option>
                       </select>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <div>
-                <div className="font-medium text-slate-800">{t('settings.snap_angle', 'Angle Snapping Step')}</div>
-                <div className="text-[11px] text-slate-500">{t('settings.snap_angle_desc', 'Auto-snap angles while drawing bonds')}</div>
+                        <div className="font-medium text-slate-800">{t('settings.snap_angle', 'Angle Snapping Step')}</div>
+                        <div className="text-[11px] text-slate-500">{t('settings.snap_angle_desc', 'Auto-snap angles while drawing bonds')}</div>
                       </div>
                       <select
                         value={snapAngle}
                         onChange={e => setSnapAngle(e.target.value)}
                         className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded text-xs focus:outline-sky-500"
                       >
-                <option value="15">{t('settings.snap_15', '15° (30°/60°/120° snapping)')}</option>
-                <option value="30">{t('settings.snap_30', '30° (Classic ChemDraw standard)')}</option>
-                <option value="45">{t('settings.snap_45', '45° (Square symmetry)')}</option>
+                        <option value="15">{t('settings.snap_15', '15° (30°/60°/120° snapping)')}</option>
+                        <option value="30">{t('settings.snap_30', '30° (Classic ChemDraw standard)')}</option>
+                        <option value="45">{t('settings.snap_45', '45° (Square symmetry)')}</option>
                       </select>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <div>
-                <div className="font-medium text-slate-800">{t('settings.canvas_paper', 'Canvas Paper Texture')}</div>
-                <div className="text-[11px] text-slate-500">{t('settings.canvas_paper_desc', 'Default canvas background color')}</div>
+                        <div className="font-medium text-slate-800">{t('settings.canvas_paper', 'Canvas Paper Texture')}</div>
+                        <div className="text-[11px] text-slate-500">{t('settings.canvas_paper_desc', 'Default canvas background color')}</div>
                       </div>
                       <select
                         value={canvasBg}
-                        onChange={e => setCanvasBg(e.target.value as any)}
+                        onChange={e => setCanvasBg(e.target.value as CanvasBg)}
                         className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded text-xs focus:outline-sky-500"
                       >
-                <option value="white">{t('settings.paper_white', 'Pure White (#FFFFFF)')}</option>
-                <option value="warm">{t('settings.paper_warm', 'Warm Eye-Care Paper (#FAFAF9)')}</option>
-                <option value="slate">{t('settings.paper_slate', 'Engineering Slate (#F1F5F9)')}</option>
+                        <option value="white">{t('settings.paper_white', 'Pure White (#FFFFFF)')}</option>
+                        <option value="warm">{t('settings.paper_warm', 'Warm Eye-Care Paper (#FAFAF9)')}</option>
+                        <option value="slate">{t('settings.paper_slate', 'Engineering Slate (#F1F5F9)')}</option>
                       </select>
                     </div>
                   </div>
@@ -452,14 +450,14 @@ export const SettingsModal: React.FC = () => {
             {activeTab === 'chemistry' && (
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
-            <h3 className="text-xs font-bold text-slate-800 tracking-wide">{t('settings.geom_title', 'Bond Geometry Defaults')}</h3>
+                  <h3 className="text-xs font-bold text-slate-800 tracking-wide mb-1">
+                    {t('settings.geom_title', 'Bond Geometry Defaults')}
                   </h3>
                   <div className="space-y-3 pt-1">
                     <div className="flex items-center justify-between">
                       <div>
-                <div className="font-medium text-slate-800">{t('settings.bond_length', 'Default Bond Length')}</div>
-                <div className="text-[11px] text-slate-500">{t('settings.bond_length_desc', 'Pixel length (38.4 px corresponds to ChemDraw 14.4 pt)')}</div>
+                        <div className="font-medium text-slate-800">{t('settings.bond_length', 'Default Bond Length')}</div>
+                        <div className="text-[11px] text-slate-500">{t('settings.bond_length_desc', 'Pixel length (38.4 px corresponds to ChemDraw 14.4 pt)')}</div>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <input
@@ -475,8 +473,8 @@ export const SettingsModal: React.FC = () => {
 
                     <div className="flex items-center justify-between">
                       <div>
-                <div className="font-medium text-slate-800">{t('settings.bond_spacing', 'Double/Triple Bond Spacing')}</div>
-                <div className="text-[11px] text-slate-500">{t('settings.bond_spacing_desc', 'Parallel lines distance ratio')}</div>
+                        <div className="font-medium text-slate-800">{t('settings.bond_spacing', 'Double/Triple Bond Spacing')}</div>
+                        <div className="text-[11px] text-slate-500">{t('settings.bond_spacing_desc', 'Parallel lines distance ratio')}</div>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <input
@@ -494,16 +492,14 @@ export const SettingsModal: React.FC = () => {
                 <hr className="border-slate-100" />
 
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
-            <h3 className="text-xs font-bold text-slate-800 tracking-wide">{t('settings.chem_title', 'Chemistry Validation & Diagnostics')}</h3>
+                  <h3 className="text-xs font-bold text-slate-800 tracking-wide mb-1">
+                    {t('settings.chem_title', 'Chemistry Validation & Diagnostics')}
                   </h3>
                   <div className="space-y-3 pt-1">
                     <label className="flex items-center justify-between cursor-pointer">
                       <div>
-                <div className="font-medium text-slate-900">{t('settings.valence_check', 'Real-Time Valence Checking')}</div>
-                        <div className="text-[10px] text-slate-500">
-                <div className="text-[11px] text-slate-500">{t('settings.valence_check_desc', 'Highlights abnormal valence or invalid formal charges')}</div>
-                        </div>
+                        <div className="font-medium text-slate-900">{t('settings.valence_check', 'Real-Time Valence Checking')}</div>
+                        <div className="text-[11px] text-slate-500">{t('settings.valence_check_desc', 'Highlights abnormal valence or invalid formal charges')}</div>
                       </div>
                       <input
                         type="checkbox"
@@ -515,17 +511,17 @@ export const SettingsModal: React.FC = () => {
 
                     <div className="flex items-center justify-between">
                       <div>
-                <div className="font-medium text-slate-800">{t('settings.implicit_h', 'Implicit Hydrogens Display')}</div>
-                <div className="text-[11px] text-slate-500">{t('settings.implicit_h_desc', 'Display logic for heteroatoms and carbons')}</div>
+                        <div className="font-medium text-slate-800">{t('settings.implicit_h', 'Implicit Hydrogens Display')}</div>
+                        <div className="text-[11px] text-slate-500">{t('settings.implicit_h_desc', 'Display logic for heteroatoms and carbons')}</div>
                       </div>
                       <select
                         value={implicitHydrogens}
-                        onChange={e => setImplicitHydrogens(e.target.value as any)}
+                        onChange={e => setImplicitHydrogens(e.target.value as ImplicitHydrogenMode)}
                         className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded text-xs focus:outline-sky-500"
                       >
-                <option value="hetero">{t('settings.implicit_hetero', 'Heteroatoms only (N, O, S, P)')}</option>
-                <option value="all">{t('settings.implicit_all', 'All atoms including terminal carbons')}</option>
-                <option value="off">{t('settings.implicit_off', 'Hidden')}</option>
+                        <option value="hetero">{t('settings.implicit_hetero', 'Heteroatoms only (N, O, S, P)')}</option>
+                        <option value="all">{t('settings.implicit_all', 'All atoms including terminal carbons')}</option>
+                        <option value="off">{t('settings.implicit_off', 'Hidden')}</option>
                       </select>
                     </div>
                   </div>
@@ -537,11 +533,11 @@ export const SettingsModal: React.FC = () => {
             {activeTab === 'typography' && (
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
-            <h3 className="text-xs font-bold text-slate-800 tracking-wide">{t('settings.journal_title', 'Journal Publishing Specification Presets')}</h3>
+                  <h3 className="text-xs font-bold text-slate-800 tracking-wide mb-1">
+                    {t('settings.journal_title', 'Journal Publishing Specification Presets')}
                   </h3>
                   <p className="text-[11px] text-slate-500 mb-2">
-            <p className="text-[11px] text-slate-500 mt-0.5">{t('settings.journal_desc', 'One-click switch to official publishing specifications')}</p>
+                    {t('settings.journal_desc', 'One-click switch to official publishing specifications')}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -557,7 +553,7 @@ export const SettingsModal: React.FC = () => {
                         {journalPreset === 'acs' && <Check className="w-3.5 h-3.5 text-sky-600" />}
                       </div>
                       <div className="text-[10px] text-slate-500 mt-0.5">
-              <span className="text-[10px] text-slate-500">{t('settings.preset_jacs', 'JACS/JOC: 10pt Arial, 36px length')}</span>
+                        {t('settings.preset_jacs', 'JACS/JOC: 10pt Arial, 36px length')}
                       </div>
                     </button>
 
@@ -574,7 +570,7 @@ export const SettingsModal: React.FC = () => {
                         {journalPreset === 'rsc' && <Check className="w-3.5 h-3.5 text-sky-600" />}
                       </div>
                       <div className="text-[10px] text-slate-500 mt-0.5">
-              <span className="text-[10px] text-slate-500">{t('settings.preset_rsc', 'ChemComm: 9pt Times New Roman, 38px length')}</span>
+                        {t('settings.preset_rsc', 'ChemComm: 9pt Times New Roman, 38px length')}
                       </div>
                     </button>
 
@@ -591,7 +587,7 @@ export const SettingsModal: React.FC = () => {
                         {journalPreset === 'wiley' && <Check className="w-3.5 h-3.5 text-sky-600" />}
                       </div>
                       <div className="text-[10px] text-slate-500 mt-0.5">
-              <span className="text-[10px] text-slate-500">{t('settings.preset_angew', 'Angewandte: 10pt Helvetica, 35px length')}</span>
+                        {t('settings.preset_angew', 'Angewandte: 10pt Helvetica, 35px length')}
                       </div>
                     </button>
 
@@ -608,7 +604,7 @@ export const SettingsModal: React.FC = () => {
                         {journalPreset === 'nature' && <Check className="w-3.5 h-3.5 text-sky-600" />}
                       </div>
                       <div className="text-[10px] text-slate-500 mt-0.5">
-              <span className="text-[10px] text-slate-500">{t('settings.preset_nature', 'Nature: 8pt Arial, 32px compact length')}</span>
+                        {t('settings.preset_nature', 'Nature: 8pt Arial, 32px compact length')}
                       </div>
                     </button>
                   </div>
@@ -617,14 +613,14 @@ export const SettingsModal: React.FC = () => {
                 <hr className="border-slate-100" />
 
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-1">
-            <h3 className="text-xs font-bold text-slate-800 tracking-wide">{t('settings.font_title', 'Font Rendering & Chemical Text Recognition')}</h3>
+                  <h3 className="text-xs font-bold text-slate-800 tracking-wide mb-1">
+                    {t('settings.font_title', 'Font Rendering & Chemical Text Recognition')}
                   </h3>
                   <div className="space-y-3 pt-1">
                     <div className="flex items-center justify-between">
                       <div>
-                <div className="font-medium text-slate-800">{t('settings.font_family', 'Default Atom Font Family')}</div>
-                <div className="text-[11px] text-slate-500">{t('settings.font_family_desc', 'Font family for atom labels and text')}</div>
+                        <div className="font-medium text-slate-800">{t('settings.font_family', 'Default Atom Font Family')}</div>
+                        <div className="text-[11px] text-slate-500">{t('settings.font_family_desc', 'Font family for atom labels and text')}</div>
                       </div>
                       <select
                         value={defaultFontFamily}
@@ -634,18 +630,18 @@ export const SettingsModal: React.FC = () => {
                         }}
                         className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded text-xs focus:outline-sky-500"
                       >
-                <option value="Arial">Arial (Standard Sans-Serif)</option>
+                        <option value="Arial">{t('settings.font_arial', 'Arial (Standard Sans-Serif)')}</option>
                         <option value="Helvetica">Helvetica</option>
-                <option value="Times New Roman">Times New Roman (Serif)</option>
-                <option value="Inter">Inter (Modern UI)</option>
-                <option value="Courier New">Courier New (Monospace)</option>
+                        <option value="Times New Roman">{t('settings.font_times', 'Times New Roman (Serif)')}</option>
+                        <option value="Inter">{t('settings.font_inter', 'Inter (Modern UI)')}</option>
+                        <option value="Courier New">{t('settings.font_courier', 'Courier New (Monospace)')}</option>
                       </select>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <div>
-                <div className="font-medium text-slate-800">{t('settings.font_size', 'Default Font Size')}</div>
-                <div className="text-[11px] text-slate-500">{t('settings.font_size_desc', 'Atom label base font size (pt)')}</div>
+                        <div className="font-medium text-slate-800">{t('settings.font_size', 'Default Font Size')}</div>
+                        <div className="text-[11px] text-slate-500">{t('settings.font_size_desc', 'Atom label base font size (pt)')}</div>
                       </div>
                       <select
                         value={defaultFontSize}
@@ -667,10 +663,8 @@ export const SettingsModal: React.FC = () => {
 
                     <label className="flex items-center justify-between cursor-pointer">
                       <div>
-                <div className="font-medium text-slate-900">{t('settings.auto_subscript', 'Smart Chemical Subscript Formatting')}</div>
-                        <div className="text-[10px] text-slate-500">
-                <div className="text-[11px] text-slate-500">{t('settings.auto_subscript_desc', 'Converts H2O to H₂O, SO4^2- to SO₄²⁻ automatically')}</div>
-                        </div>
+                        <div className="font-medium text-slate-900">{t('settings.auto_subscript', 'Smart Chemical Subscript Formatting')}</div>
+                        <div className="text-[11px] text-slate-500">{t('settings.auto_subscript_desc', 'Converts H2O to H₂O, SO4^2- to SO₄²⁻ automatically')}</div>
                       </div>
                       <input
                         type="checkbox"
@@ -689,11 +683,11 @@ export const SettingsModal: React.FC = () => {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
-            <h3 className="text-xs font-bold text-slate-800 tracking-wide">{t('settings.shortcuts_title', 'CAD Shortcuts Overview')}</h3>
+                    <h3 className="text-xs font-bold text-slate-800 tracking-wide">
+                      {t('settings.shortcuts_title', 'CAD Shortcuts Overview')}
                     </h3>
-                    <p className="text-[11px] text-slate-500">
-            <p className="text-[11px] text-slate-500 mt-0.5">{t('settings.shortcuts_desc', 'Accelerated keyboard hotkeys for rapid chemical drawing')}</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      {t('settings.shortcuts_desc', 'Accelerated keyboard hotkeys for rapid chemical drawing')}
                     </p>
                   </div>
                   {/* Search box */}
@@ -701,7 +695,7 @@ export const SettingsModal: React.FC = () => {
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 top-2" />
                     <input
                       type="text"
-            placeholder={t("settings.search_shortcuts", "Search shortcuts...")}
+                      placeholder={t('settings.search_shortcuts', 'Search shortcuts...')}
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
                       className="pl-7 pr-3 py-1 bg-slate-50 border border-slate-200 rounded-md text-xs focus:outline-sky-500 w-44"
@@ -713,9 +707,9 @@ export const SettingsModal: React.FC = () => {
                   <table className="w-full text-left border-collapse">
                     <thead className="bg-slate-50 sticky top-0 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
                       <tr>
-                  <th className="py-1.5 px-3">{t('settings.col_category', 'Category')}</th>
-                  <th className="py-1.5 px-3">{t('settings.col_key', 'Key Combination')}</th>
-                  <th className="py-1.5 px-3">{t('settings.col_description', 'Description')}</th>
+                        <th className="py-1.5 px-3">{t('settings.col_category', 'Category')}</th>
+                        <th className="py-1.5 px-3">{t('settings.col_key', 'Key Combination')}</th>
+                        <th className="py-1.5 px-3">{t('settings.col_description', 'Description')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-[11px]">

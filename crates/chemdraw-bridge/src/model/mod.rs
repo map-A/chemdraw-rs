@@ -123,6 +123,55 @@ impl Default for CdxmlPage {
     }
 }
 
+/// Parses CSS `#rrggbb` or `#rgb` hex strings into normalized `[r, g, b]` floats in `0.0..=1.0`.
+pub fn parse_hex_rgb(hex: &str) -> Option<[f32; 3]> {
+    let s = hex.trim().trim_start_matches('#');
+    if s.len() >= 6 {
+        let r = u8::from_str_radix(&s[0..2], 16).ok()? as f32 / 255.0;
+        let g = u8::from_str_radix(&s[2..4], 16).ok()? as f32 / 255.0;
+        let b = u8::from_str_radix(&s[4..6], 16).ok()? as f32 / 255.0;
+        Some([r, g, b])
+    } else if s.len() == 3 {
+        let r = u8::from_str_radix(&s[0..1].repeat(2), 16).ok()? as f32 / 255.0;
+        let g = u8::from_str_radix(&s[1..2].repeat(2), 16).ok()? as f32 / 255.0;
+        let b = u8::from_str_radix(&s[2..3].repeat(2), 16).ok()? as f32 / 255.0;
+        Some([r, g, b])
+    } else {
+        None
+    }
+}
+
+mod opt_rgb_serde {
+    use super::parse_hex_rgb;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum RgbInput {
+        Arr([f32; 3]),
+        Hex(String),
+    }
+
+    pub fn serialize<S>(val: &Option<[f32; 3]>, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        val.serialize(serializer)
+    }
+
+    pub fn deserialize<'de, D>(deserializer: D) -> Result<Option<[f32; 3]>, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let opt = Option::<RgbInput>::deserialize(deserializer)?;
+        Ok(match opt {
+            None => None,
+            Some(RgbInput::Arr(arr)) => Some(arr),
+            Some(RgbInput::Hex(s)) => parse_hex_rgb(&s),
+        })
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Atom {
     pub id: usize,
@@ -136,8 +185,8 @@ pub struct Atom {
     #[serde(default)] pub label_bbox: Option<[f32; 4]>, // [min_x, min_y, max_x, max_y]
     #[serde(default)] pub label_pos: Option<[f32; 2]>,
     #[serde(default)] pub formatted_spans: Vec<TextSpan>,
-    #[serde(default)] pub color: Option<[f32; 3]>,
-    #[serde(default)] pub highlight_color: Option<[f32; 3]>,
+    #[serde(default, with = "opt_rgb_serde")] pub color: Option<[f32; 3]>,
+    #[serde(default, with = "opt_rgb_serde")] pub highlight_color: Option<[f32; 3]>,
     #[serde(default)] pub node_type: Option<String>,
     #[serde(default)] pub external_connection_type: Option<String>,
     #[serde(default)] pub label_size: Option<f32>,
@@ -150,8 +199,23 @@ pub struct Atom {
     #[serde(default, skip_serializing_if = "Option::is_none")] pub partial_charge: Option<String>,
     #[serde(rename = "labelRuns", default, skip_serializing_if = "Option::is_none")] pub label_runs: Option<Vec<TextRun>>,
     #[serde(rename = "externalConnectionNum", default, skip_serializing_if = "Option::is_none")] pub external_connection_num: Option<u8>,
-    #[serde(rename = "posZ", default, skip_serializing_if = "Option::is_none")] pub pos_z: Option<f32>,
-    #[serde(rename = "showPerspective", default, skip_serializing_if = "Option::is_none")] pub show_perspective: Option<bool>,
+    #[serde(rename = "posZ", alias = "pos_z", default, skip_serializing_if = "Option::is_none")] pub pos_z: Option<f32>,
+    #[serde(rename = "showPerspective", alias = "show_perspective", default, skip_serializing_if = "Option::is_none")] pub show_perspective: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub isotope: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub enhanced_stereo: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub stereo_group: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub stereo: Option<String>,
+    #[serde(rename = "fontFamily", default, skip_serializing_if = "Option::is_none")] pub font_family: Option<String>,
+    #[serde(rename = "fontSize", default, skip_serializing_if = "Option::is_none")] pub font_size: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub substituents: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub free_sites: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub ring_bond_count: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub unsaturation: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub abnormal_valence: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub reaction_change: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub reaction_stereo: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub translation: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub isotopic_abundance: Option<String>,
 }
 
 fn default_true_bool() -> bool { true }
@@ -184,6 +248,21 @@ impl Atom {
             external_connection_num: None,
             pos_z: None,
             show_perspective: None,
+            isotope: None,
+            enhanced_stereo: None,
+            stereo_group: None,
+            stereo: None,
+            font_family: None,
+            font_size: None,
+            substituents: None,
+            free_sites: None,
+            ring_bond_count: None,
+            unsaturation: None,
+            abnormal_valence: None,
+            reaction_change: None,
+            reaction_stereo: None,
+            translation: None,
+            isotopic_abundance: None,
         }
     }
 
@@ -213,13 +292,14 @@ pub struct Bond {
     #[serde(default)] pub line_width: Option<f32>,
     #[serde(default)] pub bold_width: Option<f32>,
     #[serde(default)] pub order_value: f32,
-    #[serde(default)] pub color: Option<[f32; 3]>,
-    #[serde(default)] pub highlight_color: Option<[f32; 3]>,
+    #[serde(default, with = "opt_rgb_serde")] pub color: Option<[f32; 3]>,
+    #[serde(default, with = "opt_rgb_serde")] pub highlight_color: Option<[f32; 3]>,
     #[serde(default)] pub crossing_bond_ids: Vec<usize>,
-    #[serde(rename = "showPerspective", default, skip_serializing_if = "Option::is_none")] pub show_perspective: Option<bool>,
+    #[serde(rename = "showPerspective", alias = "show_perspective", default, skip_serializing_if = "Option::is_none")] pub show_perspective: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")] pub stereo: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")] pub topology: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")] pub reaction_center: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub position: Option<String>,
 }
 
 impl Bond {
@@ -246,6 +326,7 @@ impl Bond {
             stereo: None,
             topology: None,
             reaction_center: None,
+            position: None,
         }
     }
 

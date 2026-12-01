@@ -94,7 +94,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
       <div className="flex items-center gap-3 font-mono text-[10px]">
         {selectedCount > 0 && (
           <div className="text-sky-200">
-            Selected: {selectedCount}
+            {t('status.selected_count', 'Selected: {count}', { count: selectedCount })}
           </div>
         )}
         <div
@@ -102,23 +102,23 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
           onClick={() => store.resetToSelectTool()}
           title={
             store.activeTool === 'template' && store.activeTemplate
-              ? `${t('tool.template_active', 'Stamp Mode')}：${store.activeTemplate.name}`
+              ? `${t('tool.template_active', 'Stamp Mode')}: ${store.activeTemplate.name}`
               : store.activeTool === 'marquee' || store.activeTool === 'lasso'
               ? t('tool.default_selection', 'Select Mode')
-              : `${t('tool.active', 'Active Tool')}：${store.activeTool}`
+              : `${t('tool.active', 'Active Tool')}: ${store.activeTool}`
           }
         >
-          Tool:{' '}
+          {t('status.tool_prefix', 'Tool')}:{' '}
           {store.activeTool === 'template' && store.activeTemplate
-            ? `Template: ${store.activeTemplate.name.split(' (')[0]}`
+            ? `${t('status.template_prefix', 'Template')}: ${store.activeTemplate.name.split(' (')[0]}`
             : store.activeTool === 'marquee'
-            ? 'Marquee'
+            ? t('tool.marquee', 'Marquee')
             : store.activeTool === 'lasso'
-            ? 'Lasso'
+            ? t('tool.lasso', 'Lasso')
             : `${store.activeTool.replace('_', ' ')}`}
         </div>
         <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
-          Zoom: {(store.zoom * 100).toFixed(0)}%
+          {t('status.zoom_prefix', 'Zoom')}: {(store.zoom * 100).toFixed(0)}%
         </div>
         <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
           UTF-8
@@ -131,18 +131,18 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
               });
             }}
             className="bg-amber-500/30 text-amber-200 hover:bg-amber-500/50 px-1.5 py-0.5 rounded cursor-pointer flex items-center gap-1 border border-amber-400/40"
-            title="当前为分子拓扑模式 (仅支持原子与键)，点击转为完整 CAD 画卷模式 (支持反应箭头、注释文本、括号等)"
+            title={t('status.promote_cad_hint', 'Molecule-only topology mode; click to promote to full CAD canvas')}
           >
-            <span>拓扑模式</span>
-            <span className="text-[9px] underline">转CAD</span>
+            <span>{t('status.topology_mode', 'Topology')}</span>
+            <span className="text-[9px] underline">{t('status.promote_cad', 'To CAD')}</span>
           </div>
         ) : store.activeDoc?.capability === 'ReactionOnly' ? (
           <div className="bg-purple-500/30 text-purple-200 px-1.5 py-0.5 rounded cursor-default border border-purple-400/40">
-            Reaction Only
+            {t('status.reaction_only', 'Reaction Only')}
           </div>
         ) : (
           <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-default text-sky-200">
-            CAD Full
+            {t('status.cad_full', 'CAD Full')}
           </div>
         )}
         <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
@@ -168,7 +168,13 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
           data-role="notification-bell"
           onClick={() => notifStore.toggleCenter()}
           className="relative flex items-center justify-center p-1 hover:bg-sky-800/80 rounded cursor-pointer transition-colors"
-          title={notifStore.unreadCount > 0 ? `通知中心 (${notifStore.unreadCount} 条新通知)` : '通知中心 (Notifications)'}
+          title={
+            notifStore.unreadCount > 0
+              ? t('notifications.unread_title', 'Notifications ({count} unread)', {
+                  count: notifStore.unreadCount,
+                })
+              : t('notifications.title', 'Notifications')
+          }
         >
           <Bell className="w-3.5 h-3.5 text-sky-200 hover:text-white transition-colors" />
           {notifStore.unreadCount > 0 && (

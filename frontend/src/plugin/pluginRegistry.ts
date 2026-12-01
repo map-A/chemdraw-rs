@@ -25,12 +25,12 @@ export interface MarketplacePluginItem {
 }
 
 // Vite dynamic glob: scans all local plugin manifests at compile time (Zero Hardcoding)
-const internalPluginManifestModules = import.meta.glob<Record<string, any>>(
+const internalPluginManifestModules = import.meta.glob<Record<string, unknown>>(
   '@plugins/*/plugin.json',
   { eager: true, import: 'default' }
 );
 
-const standalonePluginManifestModules = import.meta.glob<Record<string, any>>(
+const standalonePluginManifestModules = import.meta.glob<Record<string, unknown>>(
   '@standalone_plugins/*/plugin.json',
   { eager: true, import: 'default' }
 );
@@ -38,9 +38,9 @@ const standalonePluginManifestModules = import.meta.glob<Record<string, any>>(
 function buildMarketplacePlugins(): MarketplacePluginItem[] {
   const mergedManifests: Record<string, ChemdrawPluginManifest> = {};
 
-  const registerModule = (mod: Record<string, any>) => {
-    if (mod && mod.id && mod.name) {
-      mergedManifests[mod.id] = mod as ChemdrawPluginManifest;
+  const registerModule = (mod: Record<string, unknown>) => {
+    if (mod && typeof mod.id === 'string' && typeof mod.name === 'string') {
+      mergedManifests[mod.id] = mod as unknown as ChemdrawPluginManifest;
     }
   };
 
@@ -377,14 +377,14 @@ class PluginRegistry {
       activationEvents: ['onStartup'],
       contributes: {
         tools: [
-          { id: 'single', label: '单键 (Single)', icon: 'Slash', category: 'bond', shortcut: '1' },
-          { id: 'double', label: '双键 (Double)', icon: 'Equal', category: 'bond', shortcut: '2' },
-          { id: 'triple', label: '三键 (Triple)', icon: 'Menu', category: 'bond', shortcut: '3' },
-          { id: 'wedge', label: '楔形前键 (Wedge)', icon: 'Play', category: 'bond', shortcut: 'w' },
-          { id: 'dash', label: '虚线后键 (Dash)', icon: 'Square', category: 'bond', shortcut: 'd' },
-          { id: 'ring_benzene', label: '苯环 (Benzene)', icon: 'Hexagon', category: 'ring', shortcut: 'b' },
-          { id: 'ring_cyclopentane', label: '环戊烷 (Cyclopentane)', icon: 'Pentagon', category: 'ring' },
-          { id: 'ring_cyclohexane', label: '环己烷 (Cyclohexane)', icon: 'Hexagon', category: 'ring' },
+          { id: 'single', label: 'Single Bond', icon: 'Slash', category: 'bond', shortcut: '1' },
+          { id: 'double', label: 'Double Bond', icon: 'Equal', category: 'bond', shortcut: '2' },
+          { id: 'triple', label: 'Triple Bond', icon: 'Menu', category: 'bond', shortcut: '3' },
+          { id: 'wedge', label: 'Wedge Bond', icon: 'Play', category: 'bond', shortcut: 'w' },
+          { id: 'dash', label: 'Hash Bond', icon: 'Square', category: 'bond', shortcut: 'd' },
+          { id: 'ring_benzene', label: 'Benzene', icon: 'Hexagon', category: 'ring', shortcut: 'b' },
+          { id: 'ring_cyclopentane', label: 'Cyclopentane', icon: 'Pentagon', category: 'ring' },
+          { id: 'ring_cyclohexane', label: 'Cyclohexane', icon: 'Hexagon', category: 'ring' },
         ],
       },
     });
@@ -398,10 +398,10 @@ class PluginRegistry {
         activationEvents: ['*'],
         contributes: {
           views: [
-            { id: 'properties', title: '理化属性', location: 'sidebar', icon: 'Calculator' },
+            { id: 'properties', title: 'Chemical Properties', location: 'sidebar', icon: 'Calculator' },
           ],
           commands: [
-            { id: 'chemdraw.properties.refresh', title: '刷新理化数据', category: 'Structure' },
+            { id: 'chemdraw.properties.refresh', title: 'Refresh Chemical Properties', category: 'Structure' },
           ],
         },
       },
@@ -421,11 +421,11 @@ class PluginRegistry {
         activationEvents: ['*'],
         contributes: {
           views: [
-            { id: 'nmr', title: 'NMR 谱图预测', location: 'panel', icon: 'Activity' },
+            { id: 'nmr', title: 'NMR Predictor', location: 'panel', icon: 'Activity' },
           ],
           commands: [
-            { id: 'chemdraw.nmr.predict1h', title: '预测 1H-NMR 谱图', category: 'Analysis' },
-            { id: 'chemdraw.nmr.predict13c', title: '预测 13C-NMR 谱图', category: 'Analysis' },
+            { id: 'chemdraw.nmr.predict1h', title: 'Predict 1H NMR', category: 'Analysis' },
+            { id: 'chemdraw.nmr.predict13c', title: 'Predict 13C NMR', category: 'Analysis' },
           ],
         },
       },
@@ -448,9 +448,9 @@ class PluginRegistry {
         activationEvents: ['onStartup'],
         contributes: {
           overlays: [
-            { id: 'crosshair', title: '准心标尺 (Crosshair)', enabledByDefault: false },
-            { id: 'ruler', title: 'CAD 刻度尺 (Ruler)', enabledByDefault: false },
-            { id: 'grid', title: '对齐网格 (Grid)', enabledByDefault: true },
+            { id: 'crosshair', title: 'Crosshair', enabledByDefault: false },
+            { id: 'ruler', title: 'Ruler', enabledByDefault: false },
+            { id: 'grid', title: 'Grid', enabledByDefault: true },
           ],
         },
       }
@@ -461,5 +461,5 @@ class PluginRegistry {
 export const pluginRegistry = new PluginRegistry();
 
 if (typeof window !== 'undefined') {
-  (window as any).__CHEMDRAW_PLUGIN_REGISTRY__ = pluginRegistry;
+  (window as unknown as Record<string, unknown>).__CHEMDRAW_PLUGIN_REGISTRY__ = pluginRegistry;
 }

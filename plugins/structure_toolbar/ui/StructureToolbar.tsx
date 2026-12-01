@@ -4,27 +4,29 @@ import { useToolboxStore } from '@/store/toolboxStore';
 import { executeWasmAction } from '@/plugin/wasmDispatcher';
 import { structureAnalysisStore } from '@plugins/structure_analysis/ui';
 import { Sparkles, Search, RefreshCw } from 'lucide-react';
+import { useTranslation } from '@/i18n';
 
 export const StructureToolbar: React.FC = () => {
+  const { t } = useTranslation();
   const toolbox = useToolboxStore();
   const toolbarConfig = toolbox.getToolbar('structure');
 
   const tools = [
     {
       id: 'clean',
-      title: '2D 结构力导向美化 (Clean Up 2D, ⌘K)',
+      title: t('plugin.structure_tb.cleanup', 'Clean Up 2D Structure (⌘K)'),
       onClick: () => executeWasmAction('struct.cleanup'),
       icon: <Sparkles className="w-3.5 h-3.5 text-amber-600" />,
     },
     {
       id: 'check',
-      title: '化学价态与结构检查 (Check Valence)',
+      title: t('plugin.structure_tb.check_valence', 'Check Valence & Structure'),
       onClick: () => structureAnalysisStore.refreshAnalysis(),
       icon: <Search className="w-3.5 h-3.5 text-sky-600" />,
     },
     {
       id: 'refresh',
-      title: '重新计算属性与分析 (Refresh)',
+      title: t('plugin.structure_tb.refresh', 'Refresh Properties & Analysis'),
       onClick: () => structureAnalysisStore.refreshAnalysis(),
       icon: <RefreshCw className="w-3.5 h-3.5 text-slate-600" />,
     },
@@ -36,7 +38,7 @@ export const StructureToolbar: React.FC = () => {
   return (
     <DockableToolbarFrame
       toolbarId="structure"
-      title="结构整理 (Structure)"
+      title={t('toolbar_title.structure', 'Structure')}
       defaultWidth={100}
       minWidth={36}
       contentClassName="p-0 overflow-hidden"
@@ -50,14 +52,14 @@ export const StructureToolbar: React.FC = () => {
         }}
         className="w-full h-full select-none items-start content-start overflow-hidden"
       >
-        {tools.map(t => (
+        {tools.map(item => (
           <button
-            key={t.id}
-            onClick={t.onClick}
+            key={item.id}
+            onClick={item.onClick}
             className="w-7 h-7 rounded-md border border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200/80 flex items-center justify-center transition-all cursor-pointer"
-            title={t.title}
+            title={item.title}
           >
-            {t.icon}
+            {item.icon}
           </button>
         ))}
       </div>

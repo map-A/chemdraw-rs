@@ -15,14 +15,19 @@ import {
   Sparkles,
   Sliders,
 } from 'lucide-react';
-import { CHEMDRAW_STANDARD_FONTS, CHEMDRAW_FONT_SIZES } from '@/types/fontPresets';
+import { CHEMDRAW_STANDARD_FONTS, getFontPresetLabel } from '@/types/fontPresets';
+import { useTranslation } from '@/i18n';
 
 export const TextToolbar: React.FC = () => {
+  const { t, locale } = useTranslation();
   const store = useDocumentStore();
   const font = store.currentFont;
 
   const fontOptions = React.useMemo(() => {
-    const list = CHEMDRAW_STANDARD_FONTS.map(f => ({ label: f.label, value: f.family }));
+    const list = CHEMDRAW_STANDARD_FONTS.map(f => ({
+      label: getFontPresetLabel(f),
+      value: f.family,
+    }));
     if (store.systemFonts && store.systemFonts.length > 0) {
       for (const sysFont of store.systemFonts) {
         if (!list.some(item => item.value.toLowerCase() === sysFont.toLowerCase())) {
@@ -31,18 +36,22 @@ export const TextToolbar: React.FC = () => {
       }
     }
     return list;
-  }, [store.systemFonts]);
+  }, [store.systemFonts, locale]);
 
   return (
-    <DockableToolbarFrame toolbarId="text" title="文本排版工具箱 (Text)" defaultWidth={224} minWidth={36}>
+    <DockableToolbarFrame
+      toolbarId="text"
+      title={t('toolbar_title.text', 'Text')}
+      defaultWidth={224}
+      minWidth={36}
+    >
       <div className="flex flex-col gap-2 w-full select-none text-xs text-slate-700">
-        {/* 1. Font Family & Font Manager trigger */}
         <div className="flex items-center gap-1">
           <select
             value={font.family}
             onChange={e => store.setCurrentFont({ family: e.target.value })}
             className="flex-1 py-1 px-1.5 bg-white border border-slate-200 rounded text-[11px] font-sans focus:outline-none focus:ring-1 focus:ring-sky-400"
-            title="选择字体族 (Font Family)"
+            title={t('plugin.text.font_family', 'Font Family')}
           >
             {fontOptions.map(opt => (
               <option key={opt.value} value={opt.value}>
@@ -53,19 +62,18 @@ export const TextToolbar: React.FC = () => {
           <button
             onClick={() => store.setFontManagerOpen(true)}
             className="p-1 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors"
-            title="打开高级字体管理器 (Font Manager)"
+            title={t('plugin.text.open_font_manager', 'Open Font Manager')}
           >
             <Sliders className="w-3.5 h-3.5 text-slate-500" />
           </button>
         </div>
 
-        {/* 2. Font Size, Steppers & Preset Badges */}
         <div className="space-y-1">
           <div className="flex items-center gap-1">
             <button
               onClick={() => store.adjustFontSize(-1)}
               className="p-1 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition-colors"
-              title="字号减小 1 pt"
+              title={t('plugin.text.size_down', 'Decrease font size by 1 pt')}
             >
               <Minus className="w-3 h-3" />
             </button>
@@ -74,19 +82,18 @@ export const TextToolbar: React.FC = () => {
               min="6"
               max="72"
               value={font.size}
-              onChange={e => store.setCurrentFont({ size: parseInt(e.target.value) || 12 })}
+              onChange={e => store.setCurrentFont({ size: parseInt(e.target.value, 10) || 12 })}
               className="w-14 py-0.5 px-1 bg-white border border-slate-200 rounded text-[11px] font-mono text-center focus:outline-none focus:ring-1 focus:ring-sky-400"
             />
             <span className="text-[10px] text-slate-400">pt</span>
             <button
               onClick={() => store.adjustFontSize(1)}
               className="p-1 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition-colors"
-              title="字号增加 1 pt"
+              title={t('plugin.text.size_up', 'Increase font size by 1 pt')}
             >
               <Plus className="w-3 h-3" />
             </button>
 
-            {/* Quick Presets */}
             <div className="flex gap-0.5 ml-auto">
               {[8, 9, 10, 12, 14, 18].map(sz => (
                 <button
@@ -97,7 +104,7 @@ export const TextToolbar: React.FC = () => {
                       ? 'bg-sky-500 text-white border-sky-600 font-bold'
                       : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'
                   }`}
-                  title={`${sz} pt (期刊快捷字号)`}
+                  title={t('plugin.text.preset_size', '{size} pt preset', { size: sz })}
                 >
                   {sz}
                 </button>
@@ -106,7 +113,6 @@ export const TextToolbar: React.FC = () => {
           </div>
         </div>
 
-        {/* 3. Character Styles: Bold, Italic, Subscript, Superscript */}
         <div className="grid grid-cols-4 gap-1">
           <button
             onClick={() => store.setCurrentFont({ bold: !font.bold })}
@@ -115,7 +121,7 @@ export const TextToolbar: React.FC = () => {
                 ? 'bg-sky-50 text-sky-700 border-sky-300 font-bold ring-1 ring-sky-300'
                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
             }`}
-            title="粗体 (Bold, ⌘B)"
+            title={t('plugin.style.bold', 'Bold (⌘B)')}
           >
             <BoldIcon className="w-3.5 h-3.5" />
           </button>
@@ -126,7 +132,7 @@ export const TextToolbar: React.FC = () => {
                 ? 'bg-sky-50 text-sky-700 border-sky-300 font-bold ring-1 ring-sky-300'
                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
             }`}
-            title="斜体 (Italic, ⌘I)"
+            title={t('plugin.style.italic', 'Italic (⌘I)')}
           >
             <ItalicIcon className="w-3.5 h-3.5" />
           </button>
@@ -142,7 +148,7 @@ export const TextToolbar: React.FC = () => {
                 ? 'bg-sky-50 text-sky-700 border-sky-300 font-bold ring-1 ring-sky-300'
                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
             }`}
-            title="下标 (Subscript)"
+            title={t('plugin.style.subscript', 'Subscript (X₂)')}
           >
             <SubscriptIcon className="w-3.5 h-3.5" />
           </button>
@@ -158,13 +164,12 @@ export const TextToolbar: React.FC = () => {
                 ? 'bg-sky-50 text-sky-700 border-sky-300 font-bold ring-1 ring-sky-300'
                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
             }`}
-            title="上标 (Superscript)"
+            title={t('plugin.style.superscript', 'Superscript (X²)')}
           >
             <SuperscriptIcon className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* 4. Alignments & Line Spacing */}
         <div className="flex items-center justify-between gap-1 pt-1 border-t border-slate-100">
           <div className="flex gap-0.5">
             <button
@@ -174,7 +179,7 @@ export const TextToolbar: React.FC = () => {
                   ? 'bg-sky-50 text-sky-700 border-sky-300 font-bold'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
               }`}
-              title="左对齐 (Flush Left)"
+              title={t('plugin.style.align_left', 'Align Left')}
             >
               <AlignLeft className="w-3.5 h-3.5" />
             </button>
@@ -185,7 +190,7 @@ export const TextToolbar: React.FC = () => {
                   ? 'bg-sky-50 text-sky-700 border-sky-300 font-bold'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
               }`}
-              title="居中对齐 (Centered)"
+              title={t('plugin.style.align_center', 'Align Center')}
             >
               <AlignCenter className="w-3.5 h-3.5" />
             </button>
@@ -196,7 +201,7 @@ export const TextToolbar: React.FC = () => {
                   ? 'bg-sky-50 text-sky-700 border-sky-300 font-bold'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
               }`}
-              title="右对齐 (Flush Right)"
+              title={t('plugin.style.align_right', 'Align Right')}
             >
               <AlignRight className="w-3.5 h-3.5" />
             </button>
@@ -207,14 +212,16 @@ export const TextToolbar: React.FC = () => {
                   ? 'bg-sky-50 text-sky-700 border-sky-300 font-bold'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
               }`}
-              title="两端对齐 (Justified)"
+              title={t('plugin.style.align_justify', 'Align Justified')}
             >
               <AlignJustify className="w-3.5 h-3.5" />
             </button>
           </div>
 
           <div className="flex items-center gap-1">
-            <span className="text-[10px] text-slate-400">行距:</span>
+            <span className="text-[10px] text-slate-400">
+              {t('plugin.text.line_spacing', 'Spacing:')}
+            </span>
             <select
               value={font.lineSpacing || 1.2}
               onChange={e => store.setLineSpacing(parseFloat(e.target.value))}
@@ -228,7 +235,6 @@ export const TextToolbar: React.FC = () => {
           </div>
         </div>
 
-        {/* 5. Auto Chemical Formula Format (⇧⌘F) */}
         <div className="pt-1 border-t border-slate-100">
           <button
             onClick={async () => {
@@ -260,10 +266,10 @@ export const TextToolbar: React.FC = () => {
               }
             }}
             className="w-full py-1 px-2 rounded border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 text-indigo-700 flex items-center justify-center gap-1.5 text-[10px] font-medium transition-colors"
-            title="ChemDraw 智能分子式格式化 (⇧⌘F): 自动将文本标号转为化学下标"
+            title={t('plugin.text.formula_format_tip', 'Format selected labels with chemical subscripts (⇧⌘F)')}
           >
             <Sparkles className="w-3 h-3 text-indigo-600" />
-            <span>分子式智能格式化 (⇧⌘F)</span>
+            <span>{t('plugin.text.formula_format', 'Smart Formula Format (⇧⌘F)')}</span>
           </button>
         </div>
       </div>

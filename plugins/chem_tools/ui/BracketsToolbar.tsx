@@ -4,15 +4,17 @@ import { useDocumentStore } from '@/store';
 import { useToolboxStore } from '@/store/toolboxStore';
 import type { ChemTool } from '@/types/chem';
 import { ChemIcon } from '@/components/ui/ChemIcon';
+import { useTranslation } from '@/i18n';
 
 export const BracketsToolbar: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const toolbox = useToolboxStore();
   const toolbarConfig = toolbox.getToolbar('brackets');
   const brackets: { id: ChemTool; label: string }[] = [
-    { id: 'bracket_polymer', label: '聚合物括号 [ ]n' },
-    { id: 'bracket_square', label: '方括号 [ ]' },
-    { id: 'bracket_curve', label: '圆括号 ( )' },
+    { id: 'bracket_polymer', label: t('plugin.brackets.polymer', 'Polymer Bracket [ ]n') },
+    { id: 'bracket_square', label: t('plugin.brackets.square', 'Square Bracket [ ]') },
+    { id: 'bracket_curve', label: t('plugin.brackets.parenthesis', 'Parentheses ( )') },
   ];
 
   const curWidth = toolbarConfig?.size?.width ?? 100;
@@ -21,7 +23,7 @@ export const BracketsToolbar: React.FC = () => {
   return (
     <DockableToolbarFrame
       toolbarId="brackets"
-      title="聚合物与括号 (Brackets)"
+      title={t('toolbar_title.brackets', 'Brackets')}
       defaultWidth={100}
       minWidth={36}
       contentClassName="p-0 overflow-hidden"

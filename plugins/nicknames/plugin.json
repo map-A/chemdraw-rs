@@ -8,7 +8,7 @@
   "contributes": {
     "menus": [
       {
-        "menu_path": ["Structure", "常用缩写与字典 (Nicknames & Dictionary)"],
+        "menu_path": ["Structure", "Nicknames & Dictionary"],
         "command_id": "define_nickname",
         "label": "定义片段新缩写代码 (Define Nickname)...",
         "order": 10

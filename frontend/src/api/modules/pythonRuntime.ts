@@ -70,21 +70,21 @@ export async function executeCanvasAction(act: CanvasAction): Promise<void> {
         act.scale ?? 1.0
       );
     } else if (act.action === 'stamp_molecule' && act.molecule) {
-      documentStore.stampMolecule(act.molecule, act.center);
+      await documentStore.stampMolecule(act.molecule, act.center);
     } else if (act.action === 'stamp_ring') {
       const ringKind = act.kind || 'benzene';
       const cx = doc ? (500 - doc.pan[0]) / doc.zoom : 400;
       const cy = doc ? (350 - doc.pan[1]) / doc.zoom : 300;
-      const pos = act.center || [cx, cy];
+      const pos: [number, number] = act.center || [cx, cy];
       const ok = await documentStore.applyRingTool(ringKind, { type: 'BlankSpace', id: pos });
       if (!ok && act.molecule) {
-        documentStore.stampMolecule(act.molecule, pos);
+        await documentStore.stampMolecule(act.molecule, pos);
       } else if (!ok && act.smiles) {
         await documentStore.pasteSmiles(act.smiles, pos);
       }
     } else if (act.action === 'paste_smiles' && act.smiles) {
       if (act.molecule && act.molecule.atoms && act.molecule.atoms.length > 0) {
-        documentStore.stampMolecule(act.molecule, act.center);
+        await documentStore.stampMolecule(act.molecule, act.center);
       } else {
         await documentStore.pasteSmiles(act.smiles, act.center);
       }
@@ -93,7 +93,7 @@ export async function executeCanvasAction(act: CanvasAction): Promise<void> {
         act.target || { type: 'BlankSpace', id: act.center || [400, 300] };
       await documentStore.applyStructureTool(act.tool_id, target, act.rotation, act.scale);
     } else if (act.action === 'clear') {
-      documentStore.clearCurrentCanvas();
+      await documentStore.clearCurrentCanvas();
     }
   } catch (err: unknown) {
     console.warn('[Python Canvas Bridge] Failed to execute canvas action:', err);

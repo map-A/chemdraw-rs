@@ -1,14 +1,32 @@
-import { useTranslation, t } from '../../i18n';
-import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from '../../i18n';
+import React, { useState, useEffect } from 'react';
 import { documentStore } from '../../store/documentStore';
 import { notificationService } from '../../services/notificationService';
-import { computeFallbackChemStats } from '@plugins/structure_analysis/ui';
-import { Activity, Download, FileDown, X, Copy, Check } from 'lucide-react';
+import { docCalculatePhysicalProps, docCalculateProperties } from '../../api/modules/documentSession';
+import { Activity, FileDown, Download, X, Copy, Check } from 'lucide-react';
 
 export const ChemicalPropertiesModal: React.FC = () => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [props, setProps] = useState({
+    formula: 'N/A',
+    mw: '0.00',
+    logP: '0.00',
+    clogP: '0.00',
+    mr: '0.00',
+    tpsa: '0.00',
+    bpC: '0.0',
+    bpK: '273.2',
+    mpC: '0.0',
+    mpK: '273.2',
+    critTempK: '0.0',
+    critPressBar: '0.00',
+    heatFormationKj: '0.0',
+    gibbsEnergyKj: '0.0',
+    henrysLaw: '0.00',
+    formattedReport: '',
+  });
 
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
@@ -19,69 +37,40 @@ export const ChemicalPropertiesModal: React.FC = () => {
   }, []);
 
   const doc = documentStore.activeDoc;
-  const mol = doc?.molecule || { atoms: [], bonds: [] };
 
-  // Real-time calculation derived from active molecule
-  const props = useMemo(() => {
-    const stats = computeFallbackChemStats(mol);
-    const mw = stats.molecular_weight;
-    const formula = stats.raw_formula;
-    const numAtoms = mol.atoms.length;
-
-    let countC = 0, countH = 0, countO = 0, countN = 0, countS = 0, countHalogens = 0;
-    for (const [sym, count] of stats.element_counts) {
-      if (sym === 'C') countC = count;
-      else if (sym === 'H') countH = count;
-      else if (sym === 'O') countO = count;
-      else if (sym === 'N') countN = count;
-      else if (sym === 'S') countS = count;
-      else if (['F', 'Cl', 'Br', 'I'].includes(sym)) countHalogens += count;
-    }
-
-    let countRings = 0;
-    if (numAtoms > 0 && mol.bonds.length >= numAtoms) {
-      countRings = mol.bonds.length - numAtoms + 1;
-    }
-
-    // Topological property estimations (Crippen / Joback models)
-    const logP = 0.23 * countC + 0.11 * countH - 0.55 * countO - 0.82 * countN + 0.45 * countS + 0.60 * countHalogens - 0.15 * countRings;
-    const clogP = logP * 0.98 + 0.05;
-    const mr = 2.418 * countC + 1.100 * countH + 1.525 * countO + 2.322 * countN + 5.444 * countS + 5.8 * countHalogens;
-    const tpsa = countO * 20.23 + countN * 23.79 + countS * 28.24;
-
-    const bpK = countC > 0
-      ? 198.2 + 23.58 * countC + 12.1 * countH + 55.0 * countO + 68.0 * countN - 15.0 * countRings
-      : 273.15;
-    const bpC = bpK - 273.15;
-
-    const mpK = bpK * 0.60 + countRings * 18.0;
-    const mpC = mpK - 273.15;
-
-    const critTempK = bpK / (0.584 + 0.965 * Math.sqrt((mw || 1) / 1000.0));
-    const critPressBar = Math.max(20.0, 55.0 - mw * 0.06);
-
-    const heatFormationKj = -20.0 * countC - 15.0 * countH - 180.0 * countO + 30.0 * countN;
-    const gibbsEnergyKj = heatFormationKj + 298.15 * (0.15 * countC);
-    const henrysLaw = 0.85 * countO + 1.2 * countN - 0.4 * countC + 1.5;
-
-    return {
-      formula: formula !== '—' ? formula : 'N/A',
-      mw: mw.toFixed(2),
-      logP: logP.toFixed(2),
-      clogP: clogP.toFixed(2),
-      mr: mr.toFixed(2),
-      tpsa: tpsa.toFixed(2),
-      bpC: bpC.toFixed(1),
-      bpK: bpK.toFixed(1),
-      mpC: mpC.toFixed(1),
-      mpK: mpK.toFixed(1),
-      critTempK: critTempK.toFixed(1),
-      critPressBar: critPressBar.toFixed(2),
-      heatFormationKj: heatFormationKj.toFixed(1),
-      gibbsEnergyKj: gibbsEnergyKj.toFixed(1),
-      henrysLaw: henrysLaw.toFixed(2),
+  useEffect(() => {
+    if (!isOpen || !doc) return;
+    let active = true;
+    Promise.all([
+      docCalculatePhysicalProps(doc.id),
+      docCalculateProperties(doc.id),
+    ])
+      .then(([phys, chem]) => {
+        if (!active || !phys) return;
+        setProps({
+          formula: chem?.formula || 'N/A',
+          mw: (chem?.molecular_weight ?? 0).toFixed(2),
+          logP: phys.log_p.toFixed(2),
+          clogP: phys.clog_p.toFixed(2),
+          mr: phys.molar_refractivity.toFixed(2),
+          tpsa: phys.tpsa.toFixed(2),
+          bpC: phys.boiling_point_c.toFixed(1),
+          bpK: phys.boiling_point_k.toFixed(1),
+          mpC: phys.melting_point_c.toFixed(1),
+          mpK: phys.melting_point_k.toFixed(1),
+          critTempK: phys.critical_temperature_k.toFixed(1),
+          critPressBar: phys.critical_pressure_bar.toFixed(2),
+          heatFormationKj: phys.heat_of_formation_kj.toFixed(1),
+          gibbsEnergyKj: phys.gibbs_energy_kj.toFixed(1),
+          henrysLaw: phys.henrys_law_constant.toFixed(2),
+          formattedReport: phys.formatted_report,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
     };
-  }, [mol]);
+  }, [isOpen, doc?.id, doc?.molecule]);
 
   if (!isOpen) return null;
 
@@ -138,18 +127,9 @@ Henry's Law Constant (-log KH): ${props.henrysLaw}
 
   const handlePasteToCanvas = () => {
     const text = `LogP: ${props.logP} | CLogP: ${props.clogP}\nBP: ${props.bpC} °C | MP: ${props.mpC} °C\nMR: ${props.mr} cm³/mol | TPSA: ${props.tpsa} Å²`;
-    let posY = 360;
-    let posX = 200;
-    if (mol.atoms.length > 0) {
-      const maxY = Math.max(...mol.atoms.map(a => a.pos[1]));
-      const avgX = mol.atoms.reduce((sum, a) => sum + a.pos[0], 0) / mol.atoms.length;
-      posY = maxY + 40;
-      posX = Math.max(50, avgX - 60);
-    }
-
     documentStore.addTextAnnotation({
       text,
-      pos: [posX, posY],
+      pos: [200, 360],
       fontSize: 10,
       fontFamily: 'Arial',
       alignment: 'left',

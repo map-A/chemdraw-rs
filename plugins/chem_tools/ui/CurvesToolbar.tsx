@@ -4,38 +4,40 @@ import { useDocumentStore } from '@/store';
 import type { ChemTool, CurveSettings } from '@/types/chem';
 import { ChemIcon } from '@/components/ui/ChemIcon';
 import { Spline, PenTool } from 'lucide-react';
+import { useTranslation } from '@/i18n';
 
 export const CurvesToolbar: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const settings = store.currentCurveSettings;
 
   const curveTools: { id: ChemTool; label: string; icon?: React.ReactNode }[] = [
-    { id: 'arrow_curved', label: '顺时针弧线 (双电子转移机理箭头)' },
-    { id: 'arrow_curved_half', label: '半头弧线 (自由基单电子转移鱼钩箭头)' },
-    { id: 'curve_spline', label: '贝塞尔平滑样条曲线 (Spline)', icon: <Spline className="w-4 h-4" /> },
-    { id: 'curve_freehand', label: '自由手绘线条 (Freehand)', icon: <PenTool className="w-4 h-4" /> },
+    { id: 'arrow_curved', label: t('plugin.curves.curved_two', 'Curved Arc (Two-Electron Mechanism Arrow)') },
+    { id: 'arrow_curved_half', label: t('plugin.curves.curved_half', 'Half-Head Arc (Single-Electron Fishhook Arrow)') },
+    { id: 'curve_spline', label: t('plugin.curves.spline', 'Bezier Smooth Spline'), icon: <Spline className="w-4 h-4" /> },
+    { id: 'curve_freehand', label: t('plugin.curves.freehand', 'Freehand Curve'), icon: <PenTool className="w-4 h-4" /> },
   ];
 
   const strokeStyles: { id: CurveSettings['strokeStyle']; label: string; symbol: string }[] = [
-    { id: 'plain', label: '实线 (Plain)', symbol: '──' },
-    { id: 'dashed', label: '虚线 (Dashed)', symbol: '╌╌' },
-    { id: 'bold', label: '加粗实线 (Bold)', symbol: '━━' },
-    { id: 'doubled', label: '双线 (Doubled)', symbol: '══' },
+    { id: 'plain', label: t('plugin.curves.stroke_plain', 'Plain'), symbol: '──' },
+    { id: 'dashed', label: t('plugin.curves.stroke_dashed', 'Dashed'), symbol: '╌╌' },
+    { id: 'bold', label: t('plugin.curves.stroke_bold', 'Bold'), symbol: '━━' },
+    { id: 'doubled', label: t('plugin.curves.stroke_doubled', 'Doubled'), symbol: '══' },
   ];
 
   const arrowHeads: { id: 'none' | 'full' | 'half_left' | 'half_right'; label: string; symbol: string }[] = [
-    { id: 'none', label: '无箭头 (None)', symbol: '─' },
-    { id: 'full', label: '双电子全箭头 (Full Arrow)', symbol: '➔' },
-    { id: 'half_left', label: '左向单鱼钩 (Half Left)', symbol: '↼' },
-    { id: 'half_right', label: '右向单鱼钩 (Half Right)', symbol: '⇁' },
+    { id: 'none', label: t('plugin.curves.head_none', 'None'), symbol: '─' },
+    { id: 'full', label: t('plugin.curves.head_full', 'Full Arrow'), symbol: '➔' },
+    { id: 'half_left', label: t('plugin.curves.head_half_left', 'Half Left'), symbol: '↼' },
+    { id: 'half_right', label: t('plugin.curves.head_half_right', 'Half Right'), symbol: '⇁' },
   ];
 
-  const fillStyles: { id: CurveSettings['fillStyle']; label: string }[] = [
-    { id: 'plain', label: '常规轮廓 (Plain)' },
-    { id: 'closed', label: '闭合 (Closed)' },
-    { id: 'filled', label: '实心 (Filled)' },
-    { id: 'shaded', label: '阴影网点 (Shaded)' },
-    { id: 'faded', label: '渐隐淡化 (Faded)' },
+  const fillStyles: { id: CurveSettings['fillStyle']; label: string; short: string }[] = [
+    { id: 'plain', label: t('plugin.curves.fill_plain_desc', 'Plain Outline'), short: t('plugin.curves.fill_plain', 'Plain') },
+    { id: 'closed', label: t('plugin.curves.fill_closed_desc', 'Closed Loop'), short: t('plugin.curves.fill_closed', 'Closed') },
+    { id: 'filled', label: t('plugin.curves.fill_filled_desc', 'Solid Fill'), short: t('plugin.curves.fill_filled', 'Filled') },
+    { id: 'shaded', label: t('plugin.curves.fill_shaded_desc', 'Shaded Pattern'), short: t('plugin.curves.fill_shaded', 'Shaded') },
+    { id: 'faded', label: t('plugin.curves.fill_faded_desc', 'Gradient Fade'), short: t('plugin.curves.fill_faded', 'Faded') },
   ];
 
   const handleUpdate = (part: Partial<CurveSettings>) => {
@@ -43,11 +45,17 @@ export const CurvesToolbar: React.FC = () => {
   };
 
   return (
-    <DockableToolbarFrame toolbarId="curves" title="自由曲线与机理箭头 (Curves)" defaultWidth={224} minWidth={36}>
+    <DockableToolbarFrame
+      toolbarId="curves"
+      title={t('toolbar_title.curves', 'Curves')}
+      defaultWidth={224}
+      minWidth={36}
+    >
       <div className="flex flex-col gap-2 w-full select-none text-xs">
-        {/* 1. Curve Drawing Tool Selector */}
         <div>
-          <div className="text-[10px] text-slate-400 mb-1">曲线与弧线绘制工具:</div>
+          <div className="text-[10px] text-slate-400 mb-1">
+            {t('plugin.curves.section_tools', 'Curve & Arc Tools:')}
+          </div>
           <div className="grid grid-cols-4 gap-1">
             {curveTools.map(c => (
               <button
@@ -66,9 +74,10 @@ export const CurvesToolbar: React.FC = () => {
           </div>
         </div>
 
-        {/* 2. Line Stroke Style (Plain, Dashed, Bold, Doubled) */}
         <div className="border-t border-slate-100 pt-1.5">
-          <div className="text-[10px] text-slate-400 mb-1">线型样式 (Stroke Style):</div>
+          <div className="text-[10px] text-slate-400 mb-1">
+            {t('plugin.curves.section_stroke', 'Stroke Style:')}
+          </div>
           <div className="grid grid-cols-4 gap-1">
             {strokeStyles.map(s => (
               <button
@@ -87,13 +96,15 @@ export const CurvesToolbar: React.FC = () => {
           </div>
         </div>
 
-        {/* 3. Reaction Mechanism Arrowheads: Start & End */}
         <div className="border-t border-slate-100 pt-1.5 space-y-1.5">
-          <div className="text-[10px] text-slate-400">反应机理箭头端点 (Arrowheads):</div>
+          <div className="text-[10px] text-slate-400">
+            {t('plugin.curves.section_arrowheads', 'Mechanism Arrowheads:')}
+          </div>
 
-          {/* Start Arrowhead */}
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-slate-500 w-12">起点端:</span>
+            <span className="text-[10px] text-slate-500 w-12">
+              {t('plugin.curves.start_end', 'Start:')}
+            </span>
             <div className="flex gap-1 flex-1">
               {arrowHeads.map(h => (
                 <button
@@ -104,7 +115,7 @@ export const CurvesToolbar: React.FC = () => {
                       ? 'bg-sky-50 text-sky-700 border-sky-300 font-bold'
                       : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200'
                   }`}
-                  title={`起点: ${h.label}`}
+                  title={t('plugin.curves.start_tip', 'Start: {label}', { label: h.label })}
                 >
                   {h.symbol}
                 </button>
@@ -112,9 +123,10 @@ export const CurvesToolbar: React.FC = () => {
             </div>
           </div>
 
-          {/* End Arrowhead */}
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-slate-500 w-12">终点端:</span>
+            <span className="text-[10px] text-slate-500 w-12">
+              {t('plugin.curves.end_end', 'End:')}
+            </span>
             <div className="flex gap-1 flex-1">
               {arrowHeads.map(h => (
                 <button
@@ -125,7 +137,7 @@ export const CurvesToolbar: React.FC = () => {
                       ? 'bg-sky-50 text-sky-700 border-sky-300 font-bold'
                       : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200'
                   }`}
-                  title={`终点: ${h.label}`}
+                  title={t('plugin.curves.end_tip', 'End: {label}', { label: h.label })}
                 >
                   {h.symbol}
                 </button>
@@ -134,9 +146,10 @@ export const CurvesToolbar: React.FC = () => {
           </div>
         </div>
 
-        {/* 4. Fill & Shading (Closed, Filled, Shaded, Faded) */}
         <div className="border-t border-slate-100 pt-1.5">
-          <div className="text-[10px] text-slate-400 mb-1">填充与闭合效果 (Fill & Shading):</div>
+          <div className="text-[10px] text-slate-400 mb-1">
+            {t('plugin.curves.section_fill', 'Fill & Shading:')}
+          </div>
           <div className="grid grid-cols-3 gap-1 text-[10px]">
             {fillStyles.map(f => (
               <button
@@ -149,7 +162,7 @@ export const CurvesToolbar: React.FC = () => {
                 }`}
                 title={f.label}
               >
-                {f.label.split(' ')[0]}
+                {f.short}
               </button>
             ))}
           </div>

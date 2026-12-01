@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useNotificationStore } from '../../store/notificationStore';
+import { useTranslation } from '../../i18n';
 import type { NotificationItem } from '../../types/notification';
 import {
   Bell,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 
 export const NotificationCenter: React.FC = () => {
+  const { t } = useTranslation();
   const store = useNotificationStore();
   const popoverRef = useRef<HTMLDivElement>(null);
 
@@ -76,7 +78,7 @@ export const NotificationCenter: React.FC = () => {
         <div className="flex items-center gap-2">
           <Bell className="w-4 h-4 text-sky-600" />
           <span className="font-semibold text-xs text-slate-800">
-            通知中心 (Notifications)
+            {t('notifications.title', 'Notifications')}
           </span>
           <span className="text-[10px] bg-sky-100 text-sky-700 px-1.5 py-0.2 rounded-full font-mono font-medium">
             {store.history.length}
@@ -87,7 +89,7 @@ export const NotificationCenter: React.FC = () => {
             <button
               onClick={() => store.clearAllHistory()}
               className="text-slate-400 hover:text-rose-600 p-1 rounded-md hover:bg-slate-100 transition-colors"
-              title="全部清空 (Clear All)"
+              title={t('notifications.clear_all', 'Clear All')}
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -95,7 +97,7 @@ export const NotificationCenter: React.FC = () => {
           <button
             onClick={() => store.toggleCenter(false)}
             className="text-slate-400 hover:text-slate-600 p-1 rounded-md hover:bg-slate-100 transition-colors"
-            title="关闭 (Close)"
+            title={t('common.close', 'Close')}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -107,7 +109,7 @@ export const NotificationCenter: React.FC = () => {
         {store.history.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-slate-400 text-xs gap-2">
             <CheckCheck className="w-7 h-7 text-slate-300 stroke-[1.5]" />
-            <span>暂无历史通知 (No notifications)</span>
+            <span>{t('notifications.empty', 'No notifications')}</span>
           </div>
         ) : (
           store.history.map((item) => (
@@ -132,7 +134,7 @@ export const NotificationCenter: React.FC = () => {
                 <button
                   onClick={() => store.removeHistoryItem(item.id)}
                   className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-slate-600 p-0.5 rounded hover:bg-slate-200/60 transition-all shrink-0"
-                  title="移除"
+                  title={t('notifications.remove', 'Remove')}
                 >
                   <X className="w-3 h-3" />
                 </button>

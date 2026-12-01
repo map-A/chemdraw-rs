@@ -1,182 +1,125 @@
 import React, { useState } from 'react';
+import { useTranslation } from '@/i18n';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
-import { Network, Database, Layers, FileSpreadsheet, PlusCircle, Download, Check, Sparkles } from 'lucide-react';
-import { useDocumentStore } from '@/store';
+import { Network, FileSpreadsheet } from 'lucide-react';
 import { stampSmiles } from '@/plugin/pluginSdk';
-
-interface EnumeratedMolecule {
-  id: number;
-  r1: string;
-  r2: string;
-  smiles: string;
-}
-
-const SUBSTITUENT_SMILES: Record<string, string> = {
-  H: '',
-  Me: 'C',
-  CH3: 'C',
-  Et: 'CC',
-  OMe: 'OC',
-  Cl: 'Cl',
-  F: 'F',
-  Br: 'Br',
-  I: 'I',
-  OH: 'O',
-  NH2: 'N',
-  NO2: '[N+](=O)[O-]',
-  COOH: 'C(=O)O',
-  CN: 'C#N',
-  CF3: 'C(F)(F)F',
-  Ph: 'c1ccccc1',
-};
+import {
+  markushEnumerateLibrary,
+  type MarkushEnumeratedItemDto,
+} from '@/api/modules/domainCalculations';
+import { notificationService } from '@/services/notificationService';
 
 export const MarkushQueryToolbar: React.FC = () => {
-  const store = useDocumentStore();
+  const { t } = useTranslation();
   const [coreScaffold, setCoreScaffold] = useState<string>('c1c([R1])ccc([R2])c1');
-  const [r1Variants, setR1Variants] = useState<string>('H, Me, Et, OMe, Cl, F');
-  const [r2Variants, setR2Variants] = useState<string>('H, COOH, NO2, CN');
-  const [enumeratedList, setEnumeratedList] = useState<EnumeratedMolecule[]>([]);
+  const [r1Variants, setR1Variants] = useState<string>('H, C, CC, OC, Cl, F');
+  const [r2Variants, setR2Variants] = useState<string>('H, C(=O)O, [N+](=O)[O-], C#N');
+  const [enumeratedList, setEnumeratedList] = useState<MarkushEnumeratedItemDto[]>([]);
+  const [sdfContent, setSdfContent] = useState<string>('');
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
 
-  const resolveSubstituent = (sub: string): string => {
-    const trimmed = sub.trim();
-    if (SUBSTITUENT_SMILES[trimmed] !== undefined) {
-      return SUBSTITUENT_SMILES[trimmed];
-    }
-    return trimmed;
-  };
-
-  const handleEnumerate = () => {
-    const r1List = r1Variants.split(',').map(s => s.trim()).filter(Boolean);
-    const r2List = r2Variants.split(',').map(s => s.trim()).filter(Boolean);
-
-    const results: EnumeratedMolecule[] = [];
-    let counter = 1;
-
-    for (const r1 of r1List) {
-      for (const r2 of r2List) {
-        const s1 = resolveSubstituent(r1);
-        const s2 = resolveSubstituent(r2);
-
-        let finalSmiles = coreScaffold;
-        // Replace [R1] and [R2] in core scaffold
-        finalSmiles = finalSmiles.replace(/\[R1\]/g, s1);
-        finalSmiles = finalSmiles.replace(/\[R2\]/g, s2);
-        // Clean up empty parentheses if H is replaced
-        finalSmiles = finalSmiles.replace(/\(\)/g, '');
-
-        results.push({
-          id: counter++,
-          r1,
-          r2,
-          smiles: finalSmiles,
-        });
-      }
-    }
-
-    setEnumeratedList(results);
+  const runEnumeration = async () => {
+    const rGroups = [
+      {
+        label: 'R1',
+        substituents: r1Variants.split(',').map((s) => s.trim()).filter(Boolean),
+      },
+      {
+        label: 'R2',
+        substituents: r2Variants.split(',').map((s) => s.trim()).filter(Boolean),
+      },
+    ];
+    const res = await markushEnumerateLibrary(coreScaffold, rGroups);
+    if (!res) return null;
+    setEnumeratedList(res.items);
+    setSdfContent(res.sdf_content);
     setIsExpanded(true);
-
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: {
-          message: `已基于 Markush 母核成功枚举生成 ${results.length} 个具体化合物结构`,
-          type: 'success',
-        },
-      })
-    );
+    return res;
   };
 
-  const handleStampCompound = async (mol: EnumeratedMolecule) => {
-    await stampSmiles(mol.smiles, undefined, `Markush #${mol.id} (R1=${mol.r1}, R2=${mol.r2})`);
-  };
-
-  const handleExportSDF = () => {
-    if (enumeratedList.length === 0) {
-      handleEnumerate();
+  const handleEnumerate = async () => {
+    const res = await runEnumeration();
+    if (res) {
+      notificationService.success(
+        t('plugin.markush.enum_toast', 'Enumerated {count} Markush structures', {
+          count: res.items.length,
+        }),
+        { source: 'Markush' }
+      );
     }
-    const targetList = enumeratedList.length > 0 ? enumeratedList : [];
-    if (targetList.length === 0) return;
+  };
 
-    // Generate genuine multi-mol SD-file text
-    const sdfRecords: string[] = [];
+  const handleStampCompound = async (mol: MarkushEnumeratedItemDto) => {
+    await stampSmiles(mol.smiles, undefined, `Markush #${mol.index} (${mol.labels_summary})`);
+  };
 
-    targetList.forEach(mol => {
-      const record = [
-        `Markush_Compound_${mol.id}`,
-        `  ChemDraw-RS 2026-10 Enumerate`,
-        `  Virtual Markush Library Record`,
-        `  0  0  0  0  0  0  0  0  0  0999 V2000`,
-        `M  END`,
-        `> <ID>`,
-        `${mol.id}`,
-        ``,
-        `> <R1>`,
-        `${mol.r1}`,
-        ``,
-        `> <R2>`,
-        `${mol.r2}`,
-        ``,
-        `> <SMILES>`,
-        `${mol.smiles}`,
-        ``,
-        `$$$$`,
-      ].join('\n');
-      sdfRecords.push(record);
-    });
+  const handleExportSDF = async () => {
+    let sdf = sdfContent;
+    let count = enumeratedList.length;
+    if (!sdf) {
+      const res = await runEnumeration();
+      if (!res) return;
+      sdf = res.sdf_content;
+      count = res.items.length;
+    }
+    if (!sdf) return;
 
-    const fullSdfContent = sdfRecords.join('\n');
-    const blob = new Blob([fullSdfContent], { type: 'chemical/x-mdl-sdfile;charset=utf-8' });
+    const blob = new Blob([sdf], { type: 'chemical/x-mdl-sdfile;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `markush_library_${targetList.length}_compounds.sdf`;
+    a.download = `markush_library_${count}_compounds.sdf`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: {
-          message: `已导出包含 ${targetList.length} 个化合物的 SD 文库文件 (*.sdf)`,
-          type: 'success',
-        },
-      })
+    notificationService.success(
+      t('plugin.markush.export_sdf_toast', 'Exported SD library ({count} compounds)', { count }),
+      { source: 'Markush' }
     );
   };
 
   return (
-    <DockableToolbarFrame toolbarId="markush_query" title="Markush 专利检索工具 (Markush Query)" defaultWidth={260} minWidth={210}>
+    <DockableToolbarFrame
+      toolbarId="markush_query"
+      title={t('plugin.markush.title', 'Markush Patent Query')}
+      defaultWidth={260}
+      minWidth={210}
+    >
       <div className="flex flex-col gap-2 w-full select-none text-xs p-1">
-        {/* Core Scaffold */}
         <div className="space-y-0.5">
-          <label className="text-[10px] font-semibold text-slate-600">母核通式 SMILES (含 [R1], [R2]):</label>
+          <label className="text-[10px] font-semibold text-slate-600">
+            {t('plugin.markush.scaffold_label', 'Core Scaffold SMILES ([R1], [R2]):')}
+          </label>
           <input
             type="text"
             value={coreScaffold}
-            onChange={e => setCoreScaffold(e.target.value)}
+            onChange={(e) => setCoreScaffold(e.target.value)}
             className="w-full py-0.5 px-1.5 bg-slate-50 border border-slate-200 rounded text-[11px] font-mono text-purple-900 focus:outline-none focus:ring-1 focus:ring-purple-400"
           />
         </div>
 
-        {/* R-Group Configuration */}
         <div className="border border-purple-100 rounded-lg p-1.5 bg-purple-50/40 space-y-1.5">
           <div className="space-y-0.5">
-            <label className="text-[10px] font-semibold text-purple-900">R1 取代基库 (逗号分隔):</label>
+            <label className="text-[10px] font-semibold text-purple-900">
+              {t('plugin.markush.r1_label', 'R1 Substituents (comma-separated):')}
+            </label>
             <input
               type="text"
               value={r1Variants}
-              onChange={e => setR1Variants(e.target.value)}
+              onChange={(e) => setR1Variants(e.target.value)}
               className="w-full py-0.5 px-1.5 bg-white border border-purple-200 rounded text-[10px] font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-purple-400"
             />
           </div>
           <div className="space-y-0.5">
-            <label className="text-[10px] font-semibold text-purple-900">R2 取代基库 (逗号分隔):</label>
+            <label className="text-[10px] font-semibold text-purple-900">
+              {t('plugin.markush.r2_label', 'R2 Substituents (comma-separated):')}
+            </label>
             <input
               type="text"
               value={r2Variants}
-              onChange={e => setR2Variants(e.target.value)}
+              onChange={(e) => setR2Variants(e.target.value)}
               className="w-full py-0.5 px-1.5 bg-white border border-purple-200 rounded text-[10px] font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-purple-400"
             />
           </div>
@@ -185,44 +128,49 @@ export const MarkushQueryToolbar: React.FC = () => {
             <button
               onClick={handleEnumerate}
               className="py-1 px-1.5 rounded bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white font-semibold text-[10px] flex items-center justify-center gap-1 transition-colors shadow-2xs"
-              title="根据 R 基团组合枚举具体分子"
+              title={t('plugin.markush.enumerate_tooltip', 'Combinatorially enumerate Markush library')}
             >
               <Network className="w-3 h-3" />
-              <span>枚举文库</span>
+              <span>{t('plugin.markush.enumerate_btn', 'Enumerate')}</span>
             </button>
             <button
               onClick={handleExportSDF}
               className="py-1 px-1.5 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[10px] flex items-center justify-center gap-1 transition-colors"
-              title="将枚举结果导出为 multi-mol SDF 文件"
+              title={t('plugin.markush.export_sdf_tooltip', 'Export enumerated library as V2000 SDF')}
             >
               <FileSpreadsheet className="w-3 h-3 text-purple-600" />
-              <span>导出 SDF</span>
+              <span>{t('plugin.markush.export_sdf_btn', 'Export SDF')}</span>
             </button>
           </div>
         </div>
 
-        {/* Enumerated Results List */}
         {isExpanded && (
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[10px] font-bold text-slate-600 px-0.5">
-              <span>已枚举文库 ({enumeratedList.length} 个化合物):</span>
-              <span className="text-purple-600 font-mono">点击置入画布</span>
+              <span>
+                {t('plugin.markush.results_header', 'Library ({count}):', {
+                  count: enumeratedList.length,
+                })}
+              </span>
+              <span className="text-purple-600 font-mono">
+                {t('plugin.markush.click_to_stamp', 'Click to insert')}
+              </span>
             </div>
             <div className="max-h-40 overflow-y-auto space-y-1 border border-slate-200 rounded-lg p-1 bg-slate-50/70">
-              {enumeratedList.map(mol => (
+              {enumeratedList.map((mol) => (
                 <div
-                  key={mol.id}
+                  key={mol.index}
                   onClick={() => handleStampCompound(mol)}
                   className="p-1 rounded bg-white hover:bg-purple-50 hover:border-purple-300 border border-slate-200 cursor-pointer transition-all flex items-center justify-between shadow-2xs group"
-                  title={`点击置入画卷: ${mol.smiles}`}
+                  title={mol.smiles}
                 >
                   <div className="flex items-center gap-1.5 truncate flex-1 min-w-0 pr-1">
-                    <span className="text-[9px] font-bold text-purple-700 font-mono">#{mol.id}</span>
-                    <span className="text-[9px] text-slate-500 font-medium">R1={mol.r1}, R2={mol.r2}</span>
+                    <span className="text-[9px] font-bold text-purple-700 font-mono">#{mol.index}</span>
+                    <span className="text-[9px] text-slate-500 font-medium">{mol.labels_summary}</span>
                     <span className="text-[9px] font-mono text-slate-400 truncate">{mol.smiles}</span>
                   </div>
                   <span className="text-[9px] text-purple-600 font-semibold shrink-0 group-hover:underline">
-                    置入 ↗
+                    {t('plugin.bio.stamp_btn', 'Insert')} ↗
                   </span>
                 </div>
               ))}

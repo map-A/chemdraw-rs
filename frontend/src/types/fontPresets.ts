@@ -6,6 +6,7 @@
 export interface ChemFontOption {
   family: string;
   label: string;
+  labelKey?: string;
   category: 'acs' | 'journal' | 'chem_symbol' | 'sans_serif' | 'serif' | 'monospace' | 'system';
 }
 
@@ -14,33 +15,33 @@ export interface ChemFontOption {
  */
 export const CHEMDRAW_STANDARD_FONTS: ChemFontOption[] = [
   // 1. ACS & Journal Standards
-  { family: 'Arial', label: 'Arial (ACS Document 1996 推荐)', category: 'acs' },
-  { family: 'Helvetica', label: 'Helvetica (Wiley / Nature 标准)', category: 'journal' },
-  { family: 'Times New Roman', label: 'Times New Roman (RSC 英国皇家化学会)', category: 'journal' },
-  { family: 'Times', label: 'Times (Classic Journal Serif)', category: 'journal' },
-  { family: 'Calibri', label: 'Calibri (现代学术办公标准)', category: 'journal' },
+  { family: 'Arial', label: 'Arial (ACS 1996)', labelKey: 'font_preset.arial', category: 'acs' },
+  { family: 'Helvetica', label: 'Helvetica (Wiley / Nature)', labelKey: 'font_preset.helvetica', category: 'journal' },
+  { family: 'Times New Roman', label: 'Times New Roman (RSC)', labelKey: 'font_preset.tnr', category: 'journal' },
+  { family: 'Times', label: 'Times (Journal Serif)', labelKey: 'font_preset.times', category: 'journal' },
+  { family: 'Calibri', label: 'Calibri (Academic)', labelKey: 'font_preset.calibri', category: 'journal' },
 
   // 2. Specialized Chemical & Greek Symbols (ChemDraw MenuItem_Text_SymbolFont)
-  { family: 'Symbol', label: 'Symbol (ChemDraw 希腊字母与化学符号)', category: 'chem_symbol' },
-  { family: 'Apple Symbols', label: 'Apple Symbols (macOS 化学配位符号)', category: 'chem_symbol' },
-  { family: 'Segoe UI Symbol', label: 'Segoe UI Symbol (Windows 科技符号)', category: 'chem_symbol' },
+  { family: 'Symbol', label: 'Symbol (Greek & Chemical)', labelKey: 'font_preset.symbol', category: 'chem_symbol' },
+  { family: 'Apple Symbols', label: 'Apple Symbols (macOS)', labelKey: 'font_preset.apple_symbols', category: 'chem_symbol' },
+  { family: 'Segoe UI Symbol', label: 'Segoe UI Symbol (Windows)', labelKey: 'font_preset.segoe_symbol', category: 'chem_symbol' },
 
   // 3. Common Clean Sans-Serif Fonts
-  { family: 'Inter', label: 'Inter (现代跨平台无衬线)', category: 'sans_serif' },
-  { family: 'Verdana', label: 'Verdana (高可读性标题)', category: 'sans_serif' },
-  { family: 'Tahoma', label: 'Tahoma (紧凑数据标注)', category: 'sans_serif' },
-  { family: 'Trebuchet MS', label: 'Trebuchet MS (结构化标注)', category: 'sans_serif' },
+  { family: 'Inter', label: 'Inter (Modern Sans)', labelKey: 'font_preset.inter', category: 'sans_serif' },
+  { family: 'Verdana', label: 'Verdana (Clean Sans)', labelKey: 'font_preset.verdana', category: 'sans_serif' },
+  { family: 'Tahoma', label: 'Tahoma (Compact)', labelKey: 'font_preset.tahoma', category: 'sans_serif' },
+  { family: 'Trebuchet MS', label: 'Trebuchet MS', labelKey: 'font_preset.trebuchet', category: 'sans_serif' },
 
   // 4. Serif & Publication Typography
-  { family: 'Georgia', label: 'Georgia (典雅衬线)', category: 'serif' },
-  { family: 'Palatino', label: 'Palatino (学术书籍排版)', category: 'serif' },
-  { family: 'Garamond', label: 'Garamond (经典传统衬线)', category: 'serif' },
-  { family: 'Baskerville', label: 'Baskerville (高对比出版级衬线)', category: 'serif' },
+  { family: 'Georgia', label: 'Georgia (Editorial Serif)', labelKey: 'font_preset.georgia', category: 'serif' },
+  { family: 'Palatino', label: 'Palatino (Book Serif)', labelKey: 'font_preset.palatino', category: 'serif' },
+  { family: 'Garamond', label: 'Garamond (Classic Serif)', labelKey: 'font_preset.garamond', category: 'serif' },
+  { family: 'Baskerville', label: 'Baskerville (Publication)', labelKey: 'font_preset.baskerville', category: 'serif' },
 
   // 5. Monospace & Chemical Structure Encoding
-  { family: 'Courier New', label: 'Courier New (等宽分子式与代码)', category: 'monospace' },
-  { family: 'Menlo', label: 'Menlo (macOS 科技等宽)', category: 'monospace' },
-  { family: 'Consolas', label: 'Consolas (Windows 科技等宽)', category: 'monospace' },
+  { family: 'Courier New', label: 'Courier New (Monospace)', labelKey: 'font_preset.courier', category: 'monospace' },
+  { family: 'Menlo', label: 'Menlo (macOS Monospace)', labelKey: 'font_preset.menlo', category: 'monospace' },
+  { family: 'Consolas', label: 'Consolas (Windows Monospace)', labelKey: 'font_preset.consolas', category: 'monospace' },
 ];
 
 /**
@@ -53,8 +54,8 @@ export const CHEMDRAW_FONT_SIZES = [
   { label: '7 pt', value: 7 },
   { label: '8 pt', value: 8 },
   { label: '9 pt', value: 9 },
-  { label: '10 pt (ACS 标签标准)', value: 10 },
-  { label: '12 pt (ACS 说明标准)', value: 12 },
+  { label: '10 pt (ACS)', value: 10 },
+  { label: '12 pt (Caption)', value: 12 },
   { label: '14 pt', value: 14 },
   { label: '16 pt', value: 16 },
   { label: '18 pt', value: 18 },
@@ -66,3 +67,9 @@ export const CHEMDRAW_FONT_SIZES = [
   { label: '48 pt', value: 48 },
   { label: '72 pt', value: 72 },
 ];
+
+import { t } from '../i18n';
+
+export function getFontPresetLabel(option: ChemFontOption): string {
+  return option.labelKey ? t(option.labelKey, option.label) : option.label;
+}

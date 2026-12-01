@@ -8,7 +8,7 @@
   "contributes": {
     "menus": [
       {
-        "menu_path": ["View", "颜色与样式 (Colors & Styles)"],
+        "menu_path": ["View", "Colors & Styles"],
         "command_id": "open_color_manager",
         "label": "颜色与配色方案管理器 (Color Manager)...",
         "order": 10

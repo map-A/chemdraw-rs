@@ -152,5 +152,5 @@ class FeatureRegistry {
 export const featureRegistry = new FeatureRegistry();
 
 if (typeof window !== 'undefined') {
-  (window as any).__CHEMDRAW_FEATURE_REGISTRY__ = featureRegistry;
+  (window as unknown as Record<string, unknown>).__CHEMDRAW_FEATURE_REGISTRY__ = featureRegistry;
 }

@@ -139,7 +139,7 @@ class ToolboxManager {
     quick: { id: 'quick', title: 'Quick CAD Bar', category: 'main', visible: true, dock: 'floating', pos: { x: 420, y: 48 } },
     periodic_table_window: {
       id: 'periodic_table_window',
-      title: '常用元素 (Elements)',
+      title: 'Elements',
       category: 'standard',
       visible: false,
       dock: 'floating',
@@ -456,9 +456,9 @@ class ToolboxManager {
     const tb = this.toolbars[id];
     if (id === 'main') return t('toolbar.main_tools', 'Tools');
     if (id === 'quick') return t('toolbar.quick_bar', 'Quick CAD Bar');
-    if (id === 'periodic_table_window') return t('toolbar.periodic_table', '常用元素 (Elements)');
-    if (!tb) return id;
-    return tb.title || id;
+    if (id === 'periodic_table_window') return t('toolbar.periodic_table', 'Elements');
+    if (!tb) return t(`toolbar_title.${id}`, id);
+    return t(`toolbar_title.${id}`, tb.title || id);
   }
 
   public getToolbar(id: string): DockableToolbarConfig | undefined {
@@ -1090,7 +1090,7 @@ class ToolboxManager {
 
 export const toolboxStore = new ToolboxManager();
 if (typeof window !== 'undefined') {
-  (window as any).__CHEMDRAW_TOOLBOX_STORE__ = toolboxStore;
+  (window as unknown as Record<string, unknown>).__CHEMDRAW_TOOLBOX_STORE__ = toolboxStore;
 }
 
 export function useToolboxStore() {

@@ -2,17 +2,19 @@ import React from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
 import { useToolboxStore } from '@/store/toolboxStore';
+import { useTranslation } from '@/i18n';
 
 export const RingFillToolbar: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const toolbox = useToolboxStore();
   const toolbarConfig = toolbox.getToolbar('ring_fill');
   const fills = [
-    { name: 'Light Cyan', hex: '#cffafe' },
-    { name: 'Light Green', hex: '#dcfce7' },
-    { name: 'Light Amber', hex: '#fef3c7' },
-    { name: 'Light Rose', hex: '#ffe4e6' },
-    { name: 'Light Indigo', hex: '#e0e7ff' },
+    { id: 'cyan', name: t('plugin.ring_fill.cyan', 'Light Cyan'), hex: '#cffafe' },
+    { id: 'green', name: t('plugin.ring_fill.green', 'Light Green'), hex: '#dcfce7' },
+    { id: 'amber', name: t('plugin.ring_fill.amber', 'Light Amber'), hex: '#fef3c7' },
+    { id: 'rose', name: t('plugin.ring_fill.rose', 'Light Rose'), hex: '#ffe4e6' },
+    { id: 'indigo', name: t('plugin.ring_fill.indigo', 'Light Indigo'), hex: '#e0e7ff' },
   ];
 
   const curWidth = toolbarConfig?.size?.width ?? 164;
@@ -21,7 +23,7 @@ export const RingFillToolbar: React.FC = () => {
   return (
     <DockableToolbarFrame
       toolbarId="ring_fill"
-      title="环填充颜色 (Ring Fills)"
+      title={t('toolbar_title.ring_fill', 'Ring Fills')}
       defaultWidth={164}
       minWidth={36}
       contentClassName="p-0 overflow-hidden"
@@ -39,14 +41,14 @@ export const RingFillToolbar: React.FC = () => {
           const isSelected = store.currentColor === f.hex;
           return (
             <button
-              key={f.name}
+              key={f.id}
               className={`w-7 h-7 rounded-md border flex items-center justify-center transition-all cursor-pointer ${
                 isSelected
                   ? 'bg-slate-200 border-slate-400/80 shadow-xs'
                   : 'border-transparent hover:bg-slate-100'
               }`}
               onClick={() => store.setCurrentColor(f.hex)}
-              title={`环填充色: ${f.name}`}
+              title={t('plugin.ring_fill.color_tip', 'Ring fill color: {name}', { name: f.name })}
             >
               <span
                 className="w-4 h-4 rounded-full border border-slate-300 shadow-2xs"

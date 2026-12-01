@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
-import { useDocumentStore } from '@/store';
 import { stampSmiles } from '@/plugin/pluginSdk';
 import { useToolboxStore } from '@/store/toolboxStore';
 import { Search } from 'lucide-react';
+import { useTranslation } from '@/i18n';
 
 export interface MonomerItem {
   id: string;
@@ -16,39 +16,39 @@ export interface MonomerItem {
 
 export const DEFAULT_MONOMERS: MonomerItem[] = [
   // 20 Natural Amino Acids
-  { id: 'Ala', name: 'L-丙氨酸 (Alanine)', code: 'Ala', type: 'natural', color: 'bg-emerald-50 text-emerald-800 border-emerald-300', smiles: 'CC(C(=O)O)N' },
-  { id: 'Cys', name: 'L-半胱氨酸 (Cysteine)', code: 'Cys', type: 'natural', color: 'bg-amber-50 text-amber-800 border-amber-300', smiles: 'C(C(C(=O)O)N)S' },
-  { id: 'Asp', name: 'L-天冬氨酸 (Aspartate)', code: 'Asp', type: 'natural', color: 'bg-red-50 text-red-800 border-red-300', smiles: 'C(C(C(=O)O)N)C(=O)O' },
-  { id: 'Glu', name: 'L-谷氨酸 (Glutamate)', code: 'Glu', type: 'natural', color: 'bg-rose-50 text-rose-800 border-rose-300', smiles: 'C(CC(=O)O)C(C(=O)O)N' },
-  { id: 'Phe', name: 'L-苯丙氨酸 (Phenylalanine)', code: 'Phe', type: 'natural', color: 'bg-blue-50 text-blue-800 border-blue-300', smiles: 'C1=CC=C(C=C1)CC(C(=O)O)N' },
-  { id: 'Gly', name: '甘氨酸 (Glycine)', code: 'Gly', type: 'natural', color: 'bg-slate-50 text-slate-800 border-slate-300', smiles: 'C(C(=O)O)N' },
-  { id: 'His', name: 'L-组氨酸 (Histidine)', code: 'His', type: 'natural', color: 'bg-purple-50 text-purple-800 border-purple-300', smiles: 'C1=C(NC=N1)CC(C(=O)O)N' },
-  { id: 'Ile', name: 'L-异亮氨酸 (Isoleucine)', code: 'Ile', type: 'natural', color: 'bg-teal-50 text-teal-800 border-teal-300', smiles: 'CCC(C)C(C(=O)O)N' },
-  { id: 'Lys', name: 'L-赖氨酸 (Lysine)', code: 'Lys', type: 'natural', color: 'bg-sky-50 text-sky-800 border-sky-300', smiles: 'C(CCN)CC(C(=O)O)N' },
-  { id: 'Leu', name: 'L-亮氨酸 (Leucine)', code: 'Leu', type: 'natural', color: 'bg-cyan-50 text-cyan-800 border-cyan-300', smiles: 'CC(C)CC(C(=O)O)N' },
-  { id: 'Met', name: 'L-甲硫氨酸 (Methionine)', code: 'Met', type: 'natural', color: 'bg-orange-50 text-orange-800 border-orange-300', smiles: 'CSCCC(C(=O)O)N' },
-  { id: 'Asn', name: 'L-天冬酰胺 (Asparagine)', code: 'Asn', type: 'natural', color: 'bg-pink-50 text-pink-800 border-pink-300', smiles: 'C(C(C(=O)O)N)C(=O)N' },
-  { id: 'Pro', name: 'L-脯氨酸 (Proline)', code: 'Pro', type: 'natural', color: 'bg-violet-50 text-violet-800 border-violet-300', smiles: 'C1CC(NC1)C(=O)O' },
-  { id: 'Gln', name: 'L-谷氨酰胺 (Glutamine)', code: 'Gln', type: 'natural', color: 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-300', smiles: 'C(CC(=O)N)C(C(=O)O)N' },
-  { id: 'Arg', name: 'L-精氨酸 (Arginine)', code: 'Arg', type: 'natural', color: 'bg-indigo-50 text-indigo-800 border-indigo-300', smiles: 'C(CC(C(=O)O)N)CN=C(N)N' },
-  { id: 'Ser', name: 'L-丝氨酸 (Serine)', code: 'Ser', type: 'natural', color: 'bg-lime-50 text-lime-800 border-lime-300', smiles: 'C(C(C(=O)O)N)O' },
-  { id: 'Thr', name: 'L-苏氨酸 (Threonine)', code: 'Thr', type: 'natural', color: 'bg-emerald-50 text-emerald-800 border-emerald-300', smiles: 'CC(C(C(=O)O)N)O' },
-  { id: 'Val', name: 'L-缬氨酸 (Valine)', code: 'Val', type: 'natural', color: 'bg-yellow-50 text-yellow-800 border-yellow-300', smiles: 'CC(C)C(C(=O)O)N' },
-  { id: 'Trp', name: 'L-色氨酸 (Tryptophan)', code: 'Trp', type: 'natural', color: 'bg-stone-50 text-stone-800 border-stone-300', smiles: 'C1=CC=C2C(=C1)C(=CN2)CC(C(=O)O)N' },
-  { id: 'Tyr', name: 'L-酪氨酸 (Tyrosine)', code: 'Tyr', type: 'natural', color: 'bg-amber-50 text-amber-800 border-amber-300', smiles: 'C1=CC(=CC=C1CC(C(=O)O)N)O' },
+  { id: 'Ala', name: 'L-Alanine', code: 'Ala', type: 'natural', color: 'bg-emerald-50 text-emerald-800 border-emerald-300', smiles: 'CC(C(=O)O)N' },
+  { id: 'Cys', name: 'L-Cysteine', code: 'Cys', type: 'natural', color: 'bg-amber-50 text-amber-800 border-amber-300', smiles: 'C(C(C(=O)O)N)S' },
+  { id: 'Asp', name: 'L-Aspartate', code: 'Asp', type: 'natural', color: 'bg-red-50 text-red-800 border-red-300', smiles: 'C(C(C(=O)O)N)C(=O)O' },
+  { id: 'Glu', name: 'L-Glutamate', code: 'Glu', type: 'natural', color: 'bg-rose-50 text-rose-800 border-rose-300', smiles: 'C(CC(=O)O)C(C(=O)O)N' },
+  { id: 'Phe', name: 'L-Phenylalanine', code: 'Phe', type: 'natural', color: 'bg-blue-50 text-blue-800 border-blue-300', smiles: 'C1=CC=C(C=C1)CC(C(=O)O)N' },
+  { id: 'Gly', name: 'Glycine', code: 'Gly', type: 'natural', color: 'bg-slate-50 text-slate-800 border-slate-300', smiles: 'C(C(=O)O)N' },
+  { id: 'His', name: 'L-Histidine', code: 'His', type: 'natural', color: 'bg-purple-50 text-purple-800 border-purple-300', smiles: 'C1=C(NC=N1)CC(C(=O)O)N' },
+  { id: 'Ile', name: 'L-Isoleucine', code: 'Ile', type: 'natural', color: 'bg-teal-50 text-teal-800 border-teal-300', smiles: 'CCC(C)C(C(=O)O)N' },
+  { id: 'Lys', name: 'L-Lysine', code: 'Lys', type: 'natural', color: 'bg-sky-50 text-sky-800 border-sky-300', smiles: 'C(CCN)CC(C(=O)O)N' },
+  { id: 'Leu', name: 'L-Leucine', code: 'Leu', type: 'natural', color: 'bg-cyan-50 text-cyan-800 border-cyan-300', smiles: 'CC(C)CC(C(=O)O)N' },
+  { id: 'Met', name: 'L-Methionine', code: 'Met', type: 'natural', color: 'bg-orange-50 text-orange-800 border-orange-300', smiles: 'CSCCC(C(=O)O)N' },
+  { id: 'Asn', name: 'L-Asparagine', code: 'Asn', type: 'natural', color: 'bg-pink-50 text-pink-800 border-pink-300', smiles: 'C(C(C(=O)O)N)C(=O)N' },
+  { id: 'Pro', name: 'L-Proline', code: 'Pro', type: 'natural', color: 'bg-violet-50 text-violet-800 border-violet-300', smiles: 'C1CC(NC1)C(=O)O' },
+  { id: 'Gln', name: 'L-Glutamine', code: 'Gln', type: 'natural', color: 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-300', smiles: 'C(CC(=O)N)C(C(=O)O)N' },
+  { id: 'Arg', name: 'L-Arginine', code: 'Arg', type: 'natural', color: 'bg-indigo-50 text-indigo-800 border-indigo-300', smiles: 'C(CC(C(=O)O)N)CN=C(N)N' },
+  { id: 'Ser', name: 'L-Serine', code: 'Ser', type: 'natural', color: 'bg-lime-50 text-lime-800 border-lime-300', smiles: 'C(C(C(=O)O)N)O' },
+  { id: 'Thr', name: 'L-Threonine', code: 'Thr', type: 'natural', color: 'bg-emerald-50 text-emerald-800 border-emerald-300', smiles: 'CC(C(C(=O)O)N)O' },
+  { id: 'Val', name: 'L-Valine', code: 'Val', type: 'natural', color: 'bg-yellow-50 text-yellow-800 border-yellow-300', smiles: 'CC(C)C(C(=O)O)N' },
+  { id: 'Trp', name: 'L-Tryptophan', code: 'Trp', type: 'natural', color: 'bg-stone-50 text-stone-800 border-stone-300', smiles: 'C1=CC=C2C(=C1)C(=CN2)CC(C(=O)O)N' },
+  { id: 'Tyr', name: 'L-Tyrosine', code: 'Tyr', type: 'natural', color: 'bg-amber-50 text-amber-800 border-amber-300', smiles: 'C1=CC(=CC=C1CC(C(=O)O)N)O' },
 
   // D-Polymorph Enantiomers
-  { id: 'D-Ala', name: 'D-丙氨酸 (D-Alanine 对映多态)', code: 'd-Ala', type: 'polymorph', color: 'bg-purple-100 text-purple-900 border-purple-400 font-bold', smiles: 'C[C@@H](C(=O)O)N' },
-  { id: 'D-Phe', name: 'D-苯丙氨酸 (D-Phe 对映多态)', code: 'd-Phe', type: 'polymorph', color: 'bg-purple-100 text-purple-900 border-purple-400 font-bold', smiles: 'C1=CC=C(C=C1)C[C@@H](C(=O)O)N' },
-  { id: 'D-Ser', name: 'D-丝氨酸 (D-Ser 对映多态)', code: 'd-Ser', type: 'polymorph', color: 'bg-purple-100 text-purple-900 border-purple-400 font-bold', smiles: 'C([C@@H](C(=O)O)N)O' },
-  { id: 'D-Leu', name: 'D-亮氨酸 (D-Leu 对映多态)', code: 'd-Leu', type: 'polymorph', color: 'bg-purple-100 text-purple-900 border-purple-400 font-bold', smiles: 'CC(C)C[C@@H](C(=O)O)N' },
+  { id: 'D-Ala', name: 'D-Alanine', code: 'd-Ala', type: 'polymorph', color: 'bg-purple-100 text-purple-900 border-purple-400 font-bold', smiles: 'C[C@@H](C(=O)O)N' },
+  { id: 'D-Phe', name: 'D-Phenylalanine', code: 'd-Phe', type: 'polymorph', color: 'bg-purple-100 text-purple-900 border-purple-400 font-bold', smiles: 'C1=CC=C(C=C1)C[C@@H](C(=O)O)N' },
+  { id: 'D-Ser', name: 'D-Serine', code: 'd-Ser', type: 'polymorph', color: 'bg-purple-100 text-purple-900 border-purple-400 font-bold', smiles: 'C([C@@H](C(=O)O)N)O' },
+  { id: 'D-Leu', name: 'D-Leucine', code: 'd-Leu', type: 'polymorph', color: 'bg-purple-100 text-purple-900 border-purple-400 font-bold', smiles: 'CC(C)C[C@@H](C(=O)O)N' },
 
   // Unnatural / Synthetic Monomers
-  { id: 'Aib', name: '2-氨基异丁酸 (Aib 非天然)', code: 'Aib', type: 'unnatural', color: 'bg-indigo-100 text-indigo-900 border-indigo-400 font-bold', smiles: 'CC(C)(C(=O)O)N' },
-  { id: 'Nle', name: '正亮氨酸 (Norleucine)', code: 'Nle', type: 'unnatural', color: 'bg-sky-100 text-sky-900 border-sky-400 font-bold', smiles: 'CCCCC(C(=O)O)N' },
-  { id: 'b-Ala', name: 'β-丙氨酸 (Beta-Alanine)', code: 'β-Ala', type: 'unnatural', color: 'bg-teal-100 text-teal-900 border-teal-400 font-bold', smiles: 'NCCC(=O)O' },
-  { id: 'GABA', name: 'γ-氨基丁酸 (GABA)', code: 'GABA', type: 'unnatural', color: 'bg-rose-100 text-rose-900 border-rose-400 font-bold', smiles: 'NCCCC(=O)O' },
-  { id: 'Orn', name: '鸟氨酸 (Ornithine)', code: 'Orn', type: 'unnatural', color: 'bg-amber-100 text-amber-900 border-amber-400 font-bold', smiles: 'C(CCN)C(C(=O)O)N' },
+  { id: 'Aib', name: '2-Aminoisobutyric Acid (Aib)', code: 'Aib', type: 'unnatural', color: 'bg-indigo-100 text-indigo-900 border-indigo-400 font-bold', smiles: 'CC(C)(C(=O)O)N' },
+  { id: 'Nle', name: 'Norleucine', code: 'Nle', type: 'unnatural', color: 'bg-sky-100 text-sky-900 border-sky-400 font-bold', smiles: 'CCCCC(C(=O)O)N' },
+  { id: 'b-Ala', name: 'Beta-Alanine', code: 'β-Ala', type: 'unnatural', color: 'bg-teal-100 text-teal-900 border-teal-400 font-bold', smiles: 'NCCC(=O)O' },
+  { id: 'GABA', name: 'gamma-Aminobutyric Acid (GABA)', code: 'GABA', type: 'unnatural', color: 'bg-rose-100 text-rose-900 border-rose-400 font-bold', smiles: 'NCCCC(=O)O' },
+  { id: 'Orn', name: 'L-Ornithine', code: 'Orn', type: 'unnatural', color: 'bg-amber-100 text-amber-900 border-amber-400 font-bold', smiles: 'C(CCN)C(C(=O)O)N' },
 ];
 
 export interface PolymorphMonomerToolbarProps {
@@ -58,7 +58,7 @@ export interface PolymorphMonomerToolbarProps {
 export const PolymorphMonomerToolbar: React.FC<PolymorphMonomerToolbarProps> = ({
   customMonomers,
 }) => {
-  const store = useDocumentStore();
+  const { t } = useTranslation();
   const toolbox = useToolboxStore();
 
   const dock = toolbox.getToolbar('polymorph_monomers')?.dock || 'floating';
@@ -69,42 +69,47 @@ export const PolymorphMonomerToolbar: React.FC<PolymorphMonomerToolbarProps> = (
 
   const monomers = customMonomers || DEFAULT_MONOMERS;
 
+  const getMonomerLabel = (m: MonomerItem) => t(`monomer.${m.id}`, m.name);
+
   const filteredMonomers = monomers.filter(m => {
     const matchesTab = activeTab === 'all' || m.type === activeTab;
+    const q = searchQuery.toLowerCase();
     const matchesSearch =
       !searchQuery ||
-      m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.id.toLowerCase().includes(searchQuery.toLowerCase());
+      m.name.toLowerCase().includes(q) ||
+      getMonomerLabel(m).toLowerCase().includes(q) ||
+      m.code.toLowerCase().includes(q) ||
+      m.id.toLowerCase().includes(q);
     return matchesTab && matchesSearch;
   });
 
-
   const handleStampMonomer = async (m: MonomerItem) => {
+    const label = getMonomerLabel(m);
     if (!m.smiles) {
       window.dispatchEvent(new CustomEvent('chemdraw-notification', {
-        detail: { message: `单体 ${m.name} 暂无 SMILES 数据`, type: 'warning' },
+        detail: {
+          message: t('plugin.polymorph.no_smiles', 'Monomer {name} has no SMILES data', { name: label }),
+          type: 'warning',
+        },
       }));
       return;
     }
-    // Call Rust backend: SMILES → Molecule, merge into canvas
-    await stampSmiles(m.smiles, undefined, m.name);
+    await stampSmiles(m.smiles, undefined, label);
   };
 
   return (
     <DockableToolbarFrame
       toolbarId="polymorph_monomers"
-      title="多肽/多态单体库"
+      title={t('toolbar_title.polymorph_monomers', 'Polymorph Monomers')}
       defaultWidth={160}
       minWidth={36}
     >
       <div className="flex flex-col gap-1.5 w-full select-none">
-        {/* Search & Filter Header */}
         <div className="flex items-center gap-1 bg-slate-50 border border-slate-200/80 rounded-md p-0.5">
           <Search className="w-3 h-3 text-slate-400 shrink-0 ml-1" />
           <input
             type="text"
-            placeholder="搜索单体..."
+            placeholder={t('plugin.polymorph.search_placeholder', 'Search monomers...')}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className="w-full bg-transparent text-[11px] text-slate-700 focus:outline-none placeholder:text-slate-400"
@@ -119,7 +124,6 @@ export const PolymorphMonomerToolbar: React.FC<PolymorphMonomerToolbarProps> = (
           )}
         </div>
 
-        {/* Category Tabs */}
         <div className="flex items-center gap-0.5 border-b border-slate-100 pb-1 text-[10px] font-medium text-slate-500 overflow-x-auto">
           <button
             onClick={() => setActiveTab('all')}
@@ -127,7 +131,7 @@ export const PolymorphMonomerToolbar: React.FC<PolymorphMonomerToolbarProps> = (
               activeTab === 'all' ? 'bg-sky-500 text-white font-semibold' : 'hover:bg-slate-100'
             }`}
           >
-            全部 ({monomers.length})
+            {t('plugin.polymorph.tab_all', 'All')} ({monomers.length})
           </button>
           <button
             onClick={() => setActiveTab('natural')}
@@ -135,7 +139,7 @@ export const PolymorphMonomerToolbar: React.FC<PolymorphMonomerToolbarProps> = (
               activeTab === 'natural' ? 'bg-sky-500 text-white font-semibold' : 'hover:bg-slate-100'
             }`}
           >
-            L-天然
+            {t('plugin.polymorph.tab_natural', 'L-Natural')}
           </button>
           <button
             onClick={() => setActiveTab('polymorph')}
@@ -143,7 +147,7 @@ export const PolymorphMonomerToolbar: React.FC<PolymorphMonomerToolbarProps> = (
               activeTab === 'polymorph' ? 'bg-purple-600 text-white font-semibold' : 'hover:bg-slate-100'
             }`}
           >
-            D-对映多态
+            {t('plugin.polymorph.tab_polymorph', 'D-Polymorph')}
           </button>
           <button
             onClick={() => setActiveTab('unnatural')}
@@ -151,32 +155,40 @@ export const PolymorphMonomerToolbar: React.FC<PolymorphMonomerToolbarProps> = (
               activeTab === 'unnatural' ? 'bg-indigo-600 text-white font-semibold' : 'hover:bg-slate-100'
             }`}
           >
-            非天然修饰
+            {t('plugin.polymorph.tab_unnatural', 'Unnatural')}
           </button>
         </div>
 
-        {/* Monomer Tiles Grid Flow */}
         <div
           className={`grid gap-1 overflow-y-auto max-h-[160px] p-0.5 ${
             isVertical ? 'grid-cols-2' : 'grid-cols-4 sm:grid-cols-5'
           }`}
         >
-          {filteredMonomers.map(m => (
-            <button
-              key={m.id}
-              onClick={() => handleStampMonomer(m)}
-              title={`${m.name}\n类型: ${m.type === 'natural' ? '天然' : m.type === 'polymorph' ? 'D-多态' : '非天然'}\nSMILES: ${m.smiles || 'N/A'}`}
-              className={`flex flex-col items-center justify-center p-1 rounded-md border text-center transition-all hover:scale-105 active:scale-95 shadow-2xs ${m.color}`}
-            >
-              <span className="font-mono font-bold text-xs leading-none">{m.code}</span>
-              <span className="text-[9px] truncate max-w-[50px] opacity-75 mt-0.5">
-                {m.id}
-              </span>
-            </button>
-          ))}
+          {filteredMonomers.map(m => {
+            const label = getMonomerLabel(m);
+            const typeLabel =
+              m.type === 'natural'
+                ? t('plugin.polymorph.type_natural', 'Natural')
+                : m.type === 'polymorph'
+                ? t('plugin.polymorph.type_polymorph', 'D-Polymorph')
+                : t('plugin.polymorph.type_unnatural', 'Unnatural');
+            return (
+              <button
+                key={m.id}
+                onClick={() => handleStampMonomer(m)}
+                title={`${label}\n${t('plugin.polymorph.tooltip_type', 'Type')}: ${typeLabel}\nSMILES: ${m.smiles || 'N/A'}`}
+                className={`flex flex-col items-center justify-center p-1 rounded-md border text-center transition-all hover:scale-105 active:scale-95 shadow-2xs ${m.color}`}
+              >
+                <span className="font-mono font-bold text-xs leading-none">{m.code}</span>
+                <span className="text-[9px] truncate max-w-[50px] opacity-75 mt-0.5">
+                  {m.id}
+                </span>
+              </button>
+            );
+          })}
           {filteredMonomers.length === 0 && (
             <div className="col-span-full py-4 text-center text-xs text-slate-400">
-              未找到匹配的单体
+              {t('plugin.polymorph.empty_search', 'No matching monomers found')}
             </div>
           )}
         </div>

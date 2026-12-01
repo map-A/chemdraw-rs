@@ -88,7 +88,7 @@ export const ObjectToolbar: React.FC = () => {
           <span>{t('object.selection', 'Selection:')}</span>
           <span className="font-mono font-medium text-slate-700">
             {hasSelection
-              ? t('object.selection_counts', `${selectedAtomsCount} atoms / ${selectedBondsCount} bonds`, {
+              ? t('object.selection_counts', '{atoms} atoms / {bonds} bonds', {
                   atoms: selectedAtomsCount,
                   bonds: selectedBondsCount,
                 })
@@ -126,7 +126,7 @@ export const ObjectToolbar: React.FC = () => {
           </button>
 
           <div className="flex items-center justify-between text-[9px] text-slate-500 pt-0.5">
-            <span>{t('object.tolerance', `Snap Tolerance: ${tolerance}px`, { n: tolerance })}</span>
+            <span>{t('object.tolerance', 'Snap Tolerance: {n}px', { n: tolerance })}</span>
             <div className="flex items-center gap-1">
               {[15, 25, 40].map((t) => (
                 <button

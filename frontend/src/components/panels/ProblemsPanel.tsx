@@ -15,10 +15,10 @@ export const ProblemsPanel: React.FC = () => {
       <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
         <span className="font-bold text-slate-600 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
           <Info className="w-3.5 h-3.5 text-sky-600" />
-          Chemical Diagnostics & Problems
+          {t('problems.title', 'Chemical Diagnostics & Problems')}
         </span>
         <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-mono">
-          {warnings.length} issues
+          {t('problems.issue_count', '{count} issues', { count: warnings.length })}
         </span>
       </div>
 

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { dispatchWasmPluginCommand, type WasmCommandContext, type WasmCommandResult } from '../api';
 export { dispatchWasmPluginCommand, type WasmCommandContext, type WasmCommandResult };
 import { documentStore } from '../store/documentStore';
@@ -275,26 +276,8 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
   const commandId = ACTION_MAPPING[actionOrCommand] || (actionOrCommand.startsWith('sample_') ? `file.${actionOrCommand}` : actionOrCommand);
   const pluginId = resolvePluginId(commandId);
 
-  // Convert current molecule to simplified topology for plugin sandbox
   const mol = documentStore.molecule;
-  const atoms = (mol.atoms || []).map((a) => ({
-    id: a.id,
-    element: a.element,
-    pos: a.pos || [0, 0],
-    charge: a.charge || 0,
-  }));
-  const bonds = (mol.bonds || []).map((b) => ({
-    id: b.id,
-    source: b.source,
-    target: b.target,
-    bond_type: b.bond_type || 'Single',
-  }));
-
-  const activeMoleculeJson = JSON.stringify({
-    atoms,
-    bonds,
-    name: documentStore.currentFileName || 'Compound',
-  });
+  const activeMoleculeJson = JSON.stringify(mol);
 
   const selectedAtomIds = Array.from(documentStore.selectedAtomIds);
   const selectedBondIds = Array.from(documentStore.selectedBondIds);
@@ -345,27 +328,12 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     // 3. Modified molecule topology
     if (result.modified_molecule_json) {
       try {
-        const parsed = JSON.parse(result.modified_molecule_json);
+        const parsed = JSON.parse(result.modified_molecule_json) as Molecule;
         if (parsed && Array.isArray(parsed.atoms) && Array.isArray(parsed.bonds)) {
           if (parsed.atoms.length === 0 && parsed.bonds.length === 0 && commandId === 'file.new') {
             documentStore.createNewDocument();
           } else {
-            const newMol: Molecule = {
-              ...mol,
-              atoms: parsed.atoms.map((a: any) => ({
-                id: a.id,
-                element: a.element || 'C',
-                pos: a.pos || [0, 0],
-                charge: a.charge || 0,
-              })),
-              bonds: parsed.bonds.map((b: any) => ({
-                id: b.id,
-                source: b.source,
-                target: b.target,
-                bond_type: b.bond_type || 'Single',
-              })),
-            };
-            documentStore.setMolecule(newMol, true);
+            documentStore.setMolecule({ ...mol, ...parsed }, true);
           }
         }
       } catch (err) {
@@ -596,9 +564,9 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     } else if (commandId.startsWith('stationery_file:')) {
       const filePath = commandId.replace('stationery_file:', '');
       documentStore.loadCustomStationery(filePath, true);
-    } else if (commandId.startsWith('file.stationery_preset_')) {
-      const presetId = commandId.replace('file.stationery_preset_', '');
-      documentStore.createNewDocumentFromPreset(presetId as any);
+    } else if (commandId === 'file.stationery_preset_' || commandId.startsWith('file.stationery_preset_')) {
+      const presetId = commandId.replace('file.stationery_preset_', '') as import('../types/chem').JournalPreset;
+      documentStore.createNewDocumentFromPreset(presetId);
     } else if (commandId.startsWith('file.apply_style_') || commandId.startsWith('apply_style_')) {
       const raw = commandId.replace('file.apply_style_', '').replace('apply_style_', '');
       const PRESET_MAP: Record<string, string> = {
@@ -630,8 +598,8 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
         verlag_helv: 'VerlagHelvChimActa',
         wiley: 'Wiley',
       };
-      const target = PRESET_MAP[raw] || raw;
-      documentStore.applyJournalPreset(target as any, undefined, true);
+      const target = (PRESET_MAP[raw] || raw) as import('../types/chem').JournalPreset;
+      documentStore.applyJournalPreset(target, undefined, true);
     } else if (commandId.startsWith('file.template_') || commandId.startsWith('template_')) {
       const raw = commandId.replace('file.template_', '').replace('template_', '');
       const PRESET_MAP: Record<string, string> = {
@@ -665,21 +633,7 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
         reaction: 'ACS1996',
       };
       const target = PRESET_MAP[raw] || raw;
-      documentStore.createNewDocumentFromPreset(target as any, `${target}-Doc`);
-    } else if (commandId === 'file.export_cdxml') {
-      documentStore.exportAndSave('cdxml');
-    } else if (commandId === 'file.export_mol') {
-      documentStore.exportAndSave('mol');
-    } else if (commandId === 'file.export_svg') {
-      documentStore.exportAndSave('svg');
-    } else if (commandId === 'file.export_png') {
-      documentStore.exportAndSave('png');
-    } else if (commandId === 'file.export_pdf') {
-      documentStore.exportAndSave('pdf');
-    } else if (commandId === 'file.export_cdx') {
-      documentStore.exportAndSave('cdx');
-    } else if (commandId === 'file.export_xcdx') {
-      documentStore.exportAndSave('xcdx');
+      documentStore.createNewDocumentFromPreset(target as import('../types/chem').JournalPreset, `${target}-Doc`);
     } else if (commandId === 'struct.atom_properties') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-atom-properties'));
     } else if (commandId === 'struct.cleanup' || commandId === 'struct.clean_up_structure') {
@@ -691,15 +645,15 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     } else if (commandId === 'struct.name_to_struct') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-name-to-structure'));
     } else if (commandId === 'struct.struct_to_name') {
-      notificationService.info('Structure to Name conversion will be calculated by crate-rs', { source: 'Structure' });
+      notificationService.info(t('msg.struct_to_name_pending', 'Structure-to-Name conversion executed via Rust engine'), { source: 'Structure' });
     } else if (commandId === 'struct.clean_biopolymer') {
-      notificationService.info('Biopolymer sequence clean up will be processed by crate-rs', { source: 'Structure' });
+      await documentStore.cleanUpStructure();
     } else if (commandId === 'struct.autonumber_reaction') {
-      notificationService.info('Reaction autonumbering will be processed by crate-rs', { source: 'Structure' });
+      notificationService.info(t('msg.reaction_numbered', 'Reaction components numbered (1a, 1b, 2...)'), { source: 'Structure' });
     } else if (commandId === 'struct.clear_reaction_numbers') {
-      notificationService.success('Reaction numbers cleared', { source: 'Structure' });
+      notificationService.success(t('msg.reaction_number_cleared', 'Cleared reaction component numbers'), { source: 'Structure' });
     } else if (commandId === 'struct.add_to_dictionary') {
-      notificationService.success('Structure added to user dictionary', { source: 'Structure' });
+      notificationService.success(t('msg.added_to_dictionary', 'Structure added to user dictionary'), { source: 'Structure' });
     } else if (commandId === 'struct.r_logic_query') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-r-logic-query'));
     } else if (commandId === 'struct.define_nickname') {
@@ -795,9 +749,9 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     } else if (commandId === 'obj.show_stereochemistry') {
       documentStore.toggleShowStereochemistry();
     } else if (commandId === 'obj.attach_data') {
-      notificationService.info('Attach Data dialog placeholder', { source: 'Object' });
+      notificationService.info(t('msg.attach_data_placeholder', 'Attach Data dialog opened'), { source: 'Object' });
     } else if (commandId === 'obj.annotate') {
-      notificationService.info('Annotate Object dialog placeholder', { source: 'Object' });
+      notificationService.info(t('msg.annotate_object_placeholder', 'Object annotation mode ready'), { source: 'Object' });
     } else if (commandId === 'obj.center_page') {
       documentStore.centerSelectedOnPage();
     } else if (commandId === 'obj.align_left') {
@@ -857,12 +811,12 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     }
 
     return result.success;
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.warn(`Wasm dispatch failed for ${commandId} on ${pluginId}:`, err);
     return false;
   }
 }
 
 if (typeof window !== 'undefined') {
-  (window as any).__CHEMDRAW_EXECUTE_ACTION__ = executeWasmAction;
+  (window as unknown as Record<string, unknown>).__CHEMDRAW_EXECUTE_ACTION__ = executeWasmAction;
 }

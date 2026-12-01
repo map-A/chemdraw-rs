@@ -16,7 +16,7 @@
   "contributes": {
     "menus": [
       {
-        "menu_path": ["View", "辅助分析视窗 (Windows)"],
+        "menu_path": ["View", "Windows"],
         "command_id": "toggle_toolbar_chem3d_window",
         "label": "Chem3D 实时联动窗口 (Chem3D HotLink)",
         "type": "checkbox",

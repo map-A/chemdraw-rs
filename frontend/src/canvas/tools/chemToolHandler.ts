@@ -61,36 +61,11 @@ export function resolveStructureTarget(
 ): StructureTargetDto {
   const hitAtom = ctx.findAtomNear(wx, wy);
   const hitBond = ctx.findBondNear(wx, wy);
-
-  if (hitAtom && hitBond) {
-    const currentMol = ctx.store.getMolecule(ctx.targetDocId);
-    const a1 = currentMol.atoms.find(a => a.id === hitBond.source);
-    const a2 = currentMol.atoms.find(a => a.id === hitBond.target);
-    const distAtom = Math.hypot(wx - hitAtom.pos[0], wy - hitAtom.pos[1]);
-    let distBond = Infinity;
-    if (a1 && a2) {
-      const dx = a2.pos[0] - a1.pos[0];
-      const dy = a2.pos[1] - a1.pos[1];
-      const lenSq = dx * dx + dy * dy;
-      if (lenSq > 1e-4) {
-        const t = Math.max(0, Math.min(1, ((wx - a1.pos[0]) * dx + (wy - a1.pos[1]) * dy) / lenSq));
-        const projX = a1.pos[0] + t * dx;
-        const projY = a1.pos[1] + t * dy;
-        distBond = Math.hypot(wx - projX, wy - projY);
-      }
-    }
-    // If clearly closer to bond than atom, pick bond; otherwise pick atom
-    if (distBond < distAtom - 2) {
-      return { type: 'Bond', id: hitBond.id };
-    }
-    return { type: 'Atom', id: hitAtom.id };
-  }
-
-  if (hitBond) {
-    return { type: 'Bond', id: hitBond.id };
-  }
   if (hitAtom) {
     return { type: 'Atom', id: hitAtom.id };
+  }
+  if (hitBond) {
+    return { type: 'Bond', id: hitBond.id };
   }
   return { type: 'BlankSpace', id: [Math.round(wx), Math.round(wy)] };
 }
@@ -200,66 +175,21 @@ export const handleRingToolClick = handleStructureToolClick;
 export async function handleChargeToolClick(
   tool: string,
   atomId: number,
-  wx: number,
-  wy: number,
+  _wx: number,
+  _wy: number,
   ctx: ToolContext
 ): Promise<void> {
-  // Map tool to backend SymbolType: 'charge_plus', 'charge_minus', 'radical', 'lone_pair', 'delta_plus', 'delta_minus'
-  let symbolType = tool;
-  if (tool.startsWith('symbol_')) {
-    symbolType = tool.replace('symbol_', '');
-  }
-
-  const success = await ctx.store.applyChemTool(
+  const symbolType = tool.startsWith('symbol_') ? tool.replace('symbol_', '') : tool;
+  await ctx.store.applyChemTool(
     {
       action: 'ApplySymbol',
       payload: {
         atom_id: atomId,
-        symbol_type: symbolType,
+        symbol: symbolType,
       },
     },
     ctx.targetDocId
   );
-
-  if (!success) {
-    const handled = await ctx.store.applyToolActionWithBackend(
-      tool,
-      [wx, wy],
-      atomId,
-      undefined,
-      undefined,
-      ctx.targetDocId
-    );
-
-    if (!handled) {
-      const mol = ctx.store.getMolecule(ctx.targetDocId);
-      const updated = mol.atoms.map((a: Atom) => {
-        if (a.id !== atomId) return a;
-        if (tool === 'charge_plus') return { ...a, charge: a.charge + 1 };
-        if (tool === 'charge_minus') return { ...a, charge: a.charge - 1 };
-        if (tool === 'delta_plus') {
-          return {
-            ...a,
-            partial_charge: a.partial_charge === 'delta_plus' ? undefined : ('delta_plus' as const),
-          };
-        }
-        if (tool === 'delta_minus') {
-          return {
-            ...a,
-            partial_charge: a.partial_charge === 'delta_minus' ? undefined : ('delta_minus' as const),
-          };
-        }
-        if (tool === 'radical') {
-          return { ...a, has_radical: !a.has_radical };
-        }
-        if (tool === 'lone_pair') {
-          return { ...a, has_lone_pair: !a.has_lone_pair };
-        }
-        return a;
-      });
-      ctx.store.setMolecule({ ...mol, atoms: updated }, true, ctx.targetDocId);
-    }
-  }
   ctx.requestRepaint();
 }
 
@@ -270,27 +200,14 @@ export async function handleAtomToolClick(
   wy: number,
   ctx: ToolContext
 ): Promise<void> {
-  const handled = await ctx.store.applyToolActionWithBackend(
-    tool,
-    [Math.round(wx), Math.round(wy)],
-    hitAtomId,
-    undefined,
-    undefined,
-    ctx.targetDocId
-  );
+  const raw = tool.replace('atom_', '');
+  const elem = (getElement(raw)?.symbol ||
+    (raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase())) as ElementSymbol;
 
-  if (!handled) {
-    const raw = tool.replace('atom_', '');
-    const elem = (getElement(raw)?.symbol ||
-      (raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase())) as ElementSymbol;
-
-    if (hitAtomId != null) {
-      const mol = ctx.store.getMolecule(ctx.targetDocId);
-      const updated = mol.atoms.map((a: Atom) => (a.id === hitAtomId ? { ...a, element: elem } : a));
-      ctx.store.setMolecule({ ...mol, atoms: updated }, true, ctx.targetDocId);
-    } else {
-      ctx.store.addAtom(elem, [Math.round(wx), Math.round(wy)], ctx.targetDocId);
-    }
+  if (hitAtomId != null) {
+    ctx.store.updateAtom(hitAtomId, { element: elem }, ctx.targetDocId);
+  } else {
+    ctx.store.addAtom(elem, [Math.round(wx), Math.round(wy)], ctx.targetDocId);
   }
   ctx.requestRepaint();
 }
@@ -298,15 +215,14 @@ export async function handleAtomToolClick(
 export async function handleBondToolClick(
   tool: string,
   hitBondId: number,
-  wx: number,
-  wy: number,
+  _wx: number,
+  _wy: number,
   ctx: ToolContext
 ): Promise<void> {
   const currentMol = ctx.store.getMolecule(ctx.targetDocId);
   const existingBond = currentMol.bonds.find((b: Bond) => b.id === hitBondId);
   let bType = parseBondType(tool);
 
-  // ChemDraw canonical behavior: clicking with Solid Bond tool cycles Single -> Double -> Triple -> Single
   if (tool === 'bond_solid' || tool === 'bond_single' || tool === 'bond') {
     if (existingBond) {
       if (existingBond.bond_type === 'Single') {
@@ -319,7 +235,7 @@ export async function handleBondToolClick(
     }
   }
 
-  const success = await ctx.store.applyChemTool(
+  await ctx.store.applyChemTool(
     {
       action: 'ModifyBond',
       payload: {
@@ -329,21 +245,5 @@ export async function handleBondToolClick(
     },
     ctx.targetDocId
   );
-
-  if (!success) {
-    const handled = await ctx.store.applyToolActionWithBackend(
-      tool,
-      [wx, wy],
-      undefined,
-      hitBondId,
-      undefined,
-      ctx.targetDocId
-    );
-    if (!handled) {
-      const mol = ctx.store.getMolecule(ctx.targetDocId);
-      const updated = mol.bonds.map((b: Bond) => (b.id === hitBondId ? { ...b, bond_type: bType } : b));
-      ctx.store.setMolecule({ ...mol, bonds: updated }, true, ctx.targetDocId);
-    }
-  }
   ctx.requestRepaint();
 }

@@ -2,8 +2,10 @@ import React from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useDocumentStore } from '@/store';
 import { useToolboxStore } from '@/store/toolboxStore';
+import { useTranslation } from '@/i18n';
 
 export const ChainsToolbar: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const toolbox = useToolboxStore();
   const toolbarConfig = toolbox.getToolbar('chains');
@@ -34,7 +36,7 @@ export const ChainsToolbar: React.FC = () => {
   return (
     <DockableToolbarFrame
       toolbarId="chains"
-      title="碳链生成 (Chains)"
+      title={t('toolbar_title.chains', 'Chains')}
       defaultWidth={164}
       minWidth={36}
       contentClassName="p-0 overflow-hidden"
@@ -53,7 +55,7 @@ export const ChainsToolbar: React.FC = () => {
             key={len}
             onClick={() => handleGenerateChain(len)}
             className="w-7 h-7 rounded-md border border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200/80 flex items-center justify-center text-[10px] font-mono font-bold transition-all cursor-pointer"
-            title={`生成烷烃链 (C${len})`}
+            title={t('plugin.chains.generate', 'Generate alkane chain (C{len})', { len })}
           >
             C{len}
           </button>

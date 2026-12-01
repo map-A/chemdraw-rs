@@ -12,6 +12,7 @@
 
 pub mod analysis;
 pub mod conformer_3d;
+pub mod domain_ops;
 pub mod fingerprint;
 pub mod geometry_metrics;
 pub mod properties;
@@ -24,6 +25,7 @@ pub use analysis::{
     ElementalPercentage, PhysicalPropertiesData,
 };
 pub use conformer_3d::{generate_3d_coordinates, Atom3D, Bond3D, Molecule3D};
+pub use domain_ops::*;
 pub use fingerprint::{calculate_ecfp4, MorganFingerprint};
 pub use geometry_metrics::*;
 pub use properties::{calculate_chemical_properties, ChemicalProperties};

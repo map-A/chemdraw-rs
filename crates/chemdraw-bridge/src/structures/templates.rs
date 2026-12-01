@@ -732,7 +732,7 @@ pub fn stamp_cdxml_into_document(
     Ok(res)
 }
 
-fn transform_svg_path_rust(
+pub(crate) fn transform_svg_path_rust(
     d: &str,
     scale: f32,
     angle: f32,

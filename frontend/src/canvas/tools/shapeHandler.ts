@@ -69,23 +69,18 @@ export async function commitInlineText(
   const isElement = !!elemData;
   const normalizedElem = (elemData?.symbol || 'C') as ElementSymbol;
 
-  // 2. If modifying an atom's label
+  // 2. If modifying an atom's label via authoritative backend op
   if (targetAtomId !== null) {
-    const mol = ctx.store.getMolecule(ctx.targetDocId);
-    const updated = mol.atoms.map((a: Atom) => {
-      if (a.id !== targetAtomId) return a;
-      if (isElement) {
-        return { ...a, element: normalizedElem, custom_label: undefined };
-      }
-      return { ...a, custom_label: trimmed };
-    });
-    ctx.store.setMolecule({ ...mol, atoms: updated }, true, ctx.targetDocId);
+    if (isElement) {
+      ctx.store.updateAtom(targetAtomId, { element: normalizedElem, custom_label: undefined }, ctx.targetDocId);
+    } else {
+      ctx.store.updateAtom(targetAtomId, { custom_label: trimmed }, ctx.targetDocId);
+    }
   } else {
-    // 3. In blank space: check if user typed an element symbol or chemical label
+    // 3. In blank space: element atom, text annotation, or superatom
     if (isElement && ctx.store.activeTool !== 'text') {
       ctx.store.addAtom(normalizedElem, [Math.round(wx), Math.round(wy)], ctx.targetDocId);
     } else if (trimmed.includes(' ') || trimmed.length > 5 || trimmed.includes(':') || trimmed.includes('%') || ctx.store.activeTool === 'text') {
-      // Authoritative backend text creation
       await ctx.store.applyChemTool(
         {
           action: 'TextOperation',
@@ -108,10 +103,16 @@ export async function commitInlineText(
         ctx.targetDocId
       );
     } else {
-      const newId = ctx.store.addAtom('C', [Math.round(wx), Math.round(wy)], ctx.targetDocId);
-      const mol = ctx.store.getMolecule(ctx.targetDocId);
-      const updated = mol.atoms.map((a: Atom) => (a.id === newId ? { ...a, custom_label: trimmed } : a));
-      ctx.store.setMolecule({ ...mol, atoms: updated }, true, ctx.targetDocId);
+      await ctx.store.applyChemTool(
+        {
+          action: 'StampSuperatom',
+          payload: {
+            label: trimmed,
+            target_pos: [Math.round(wx), Math.round(wy)],
+          },
+        },
+        ctx.targetDocId
+      );
     }
   }
   ctx.requestRepaint();

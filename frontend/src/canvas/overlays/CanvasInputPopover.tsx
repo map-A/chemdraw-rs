@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from '../../i18n';
 
 export interface CanvasInputPopoverProps {
   visible: boolean;
@@ -25,6 +26,7 @@ export const CanvasInputPopover: React.FC<CanvasInputPopoverProps> = ({
   onCommitChain,
   onCancel,
 }) => {
+  const { t } = useTranslation();
   const [rows, setRows] = useState(2);
   const [cols, setCols] = useState(2);
   const [carbons, setCarbons] = useState(6);
@@ -73,10 +75,10 @@ export const CanvasInputPopover: React.FC<CanvasInputPopoverProps> = ({
 
   const title =
     type === 'table'
-      ? 'Table (表格)'
+      ? t('canvas_popover.table', 'Table')
       : chainType === 'chain_snaking'
-      ? 'Snaking Chain (蛇形链)'
-      : 'Acyclic Chain (无环烷烃链)';
+      ? t('canvas_popover.snaking_chain', 'Snaking Chain')
+      : t('canvas_popover.acyclic_chain', 'Acyclic Chain');
 
   // Calculate screen position clamped within canvas bounds
   const screenX = wx * zoom + pan[0];
@@ -110,7 +112,7 @@ export const CanvasInputPopover: React.FC<CanvasInputPopoverProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Rows (行)
+                {t('canvas_popover.rows', 'Rows')}
               </label>
               <input
                 ref={firstInputRef}
@@ -124,7 +126,7 @@ export const CanvasInputPopover: React.FC<CanvasInputPopoverProps> = ({
             </div>
             <div>
               <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Columns (列)
+                {t('canvas_popover.columns', 'Columns')}
               </label>
               <input
                 type="number"
@@ -139,7 +141,7 @@ export const CanvasInputPopover: React.FC<CanvasInputPopoverProps> = ({
         ) : (
           <div>
             <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
-              Number of Carbons (碳原子数)
+              {t('canvas_popover.carbon_count', 'Number of Carbons')}
             </label>
             <input
               ref={firstInputRef}
@@ -159,13 +161,13 @@ export const CanvasInputPopover: React.FC<CanvasInputPopoverProps> = ({
             onClick={onCancel}
             className="px-2 py-1 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 rounded"
           >
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </button>
           <button
             type="submit"
             className="px-2.5 py-1 text-xs font-medium text-white bg-sky-600 hover:bg-sky-500 rounded shadow-sm"
           >
-            OK
+            {t('action.ok', 'OK')}
           </button>
         </div>
       </form>

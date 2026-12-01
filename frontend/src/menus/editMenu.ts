@@ -50,12 +50,8 @@ const EDIT_ACTIONS: Record<string, () => void | Promise<void>> = {
   },
   'edit.paste_smiles': () => {
     navigator.clipboard?.readText?.().then((smiles) => {
-      if (smiles) {
-        import('../api').then(({ smilesToMolecule }) => {
-          smilesToMolecule(smiles).then((mol) => {
-            if (mol) documentStore.stampMolecule(mol);
-          });
-        });
+      if (smiles && smiles.trim()) {
+        void documentStore.pasteSmiles(smiles.trim());
       }
     });
   },

@@ -74,7 +74,7 @@ class MenuRegistry {
     return () => this.listeners.delete(listener);
   }
 
-  private syncTimeout: any = null;
+  private syncTimeout: ReturnType<typeof setTimeout> | null = null;
 
   private notify() {
     this.listeners.forEach((cb) => {
@@ -182,50 +182,45 @@ class MenuRegistry {
     // 5. Split View (分屏视图) -> 50
     const SUBMENU_ORDER_MAP: Record<string, number> = {
       'View.Guides & Rulers': 10,
-      'View.辅助线与标尺': 10,
       'View.Zoom': 20,
-      'View.视口缩放': 20,
       'View.Windows': 30,
-      'View.分析与视窗 (Windows)': 30,
-      'View.辅助分析视窗 (Windows)': 30,
-      'View.颜色与样式 (Colors & Styles)': 35,
+      'View.Colors & Styles': 35,
       'View.Toolbars': 40,
-      'View.工具栏 (Toolbars)': 40,
       'View.Split View': 50,
-      'View.分屏视图': 50,
     };
 
-    // Canonical path mapper for plugins contributing to View windows & toolbars
     const normalizeMenuPath = (path: string[]): string[] => {
       if (!path || path.length === 0) return path;
       if (path[0] === 'View' && path.length > 1) {
         const seg = path[1];
-        if (seg.includes('Windows') || seg.includes('分析与视窗') || seg.includes('辅助分析视窗') || seg.includes('视窗')) {
+        if (seg.includes('Windows')) {
           return ['View', 'Windows', ...path.slice(2)];
         }
-        if (seg.includes('Toolbar') || seg.includes('工具栏')) {
+        if (seg.includes('Colors')) {
+          return ['View', 'Colors & Styles', ...path.slice(2)];
+        }
+        if (seg.includes('Toolbar')) {
           return ['View', 'Toolbars', ...path.slice(2)];
         }
-        if (seg.includes('Zoom') || seg.includes('缩放')) {
+        if (seg.includes('Zoom')) {
           return ['View', 'Zoom', ...path.slice(2)];
         }
-        if (seg.includes('Guides') || seg.includes('Rulers') || seg.includes('标尺') || seg.includes('辅助线')) {
+        if (seg.includes('Guides') || seg.includes('Rulers')) {
           return ['View', 'Guides & Rulers', ...path.slice(2)];
         }
       }
       return path;
     };
 
-    // Helper to find or create a branch along a menu path
     const getOrCreateBranch = (rawPath: string[]): MenuItemNode[] => {
       const path = normalizeMenuPath(rawPath);
       if (path.length === 0) return [];
       const rootKey = path[0];
-      if (rootKey === 'Plugins') return []; // Never recreate redundant top-level Plugins menu
+      if (rootKey === 'Plugins') return [];
       let currentRoot = rootNodes[rootKey];
       if (!currentRoot) {
         currentRoot = {
-          id: rootKey as any,
+          id: rootKey,
           label: rootKey,
           order: 90,
           type: 'normal',
@@ -442,12 +437,12 @@ class MenuRegistry {
     for (const cat of CATEGORY_NAMES) {
       const itemsInCat = effectiveSamples.filter(s => s.category === cat.key);
       if (itemsInCat.length > 0) {
-      const catBranch = getOrCreateBranch(['File', 'Open Samples', cat.label]);
+        const catBranch = getOrCreateBranch(['File', 'Open Samples', cat.label]);
         itemsInCat.forEach((s, idx) => {
           catBranch.push({
             id: s.command_id || `file.sample_${s.id}`,
             commandId: s.command_id || `file.sample_${s.id}`,
-            label: (i18nManager.getLocale() === 'zh-CN' ? s.name : (s.en_name ? `${s.en_name} (${s.name})` : s.name)),
+            label: i18nManager.getLocale() === 'zh-CN' ? s.name.split(' (')[0] : (s.en_name || s.name),
             order: 10 + idx,
           });
         });
@@ -506,7 +501,7 @@ class MenuRegistry {
         branch.push({
           id: cmdId || `menu_${Date.now()}_${Math.random()}`,
           commandId: cmdId,
-          label: m.label || cmdId,
+          label: cmdId ? t(`menu.${cmdId}`, m.label || cmdId) : (m.label || cmdId),
           shortcut: m.shortcut,
           order: m.order ?? 50,
           type: m.type || (m.checked !== undefined ? 'checkbox' : 'normal'),
@@ -532,7 +527,7 @@ class MenuRegistry {
           branch.push({
             id: cmdId,
             commandId: cmdId,
-            label: wm.label || cmdId,
+            label: t(`menu.${cmdId}`, wm.label || cmdId),
             shortcut: wm.shortcut,
             order: wm.order ?? 50,
             type: 'normal',
@@ -587,7 +582,7 @@ class MenuRegistry {
     };
 
     delete rootNodes['Plugins'];
-    delete (rootNodes as any)['n'];
+    delete rootNodes['n'];
     const result = Object.values(rootNodes);
     const globalSeenIds = new Set<string>();
     sortAndSanitizeNodes(result, globalSeenIds);
@@ -660,7 +655,7 @@ class MenuRegistry {
     }
     if (commandId.startsWith('file.stationery_preset_')) {
       const presetId = commandId.replace('file.stationery_preset_', '');
-      documentStore.createNewDocumentFromPreset(presetId as any);
+      documentStore.createNewDocumentFromPreset(presetId as import('../types/chem').JournalPreset);
       return true;
     }
     if (commandId.startsWith('file.apply_style_') || commandId.startsWith('apply_style_')) {
@@ -695,7 +690,7 @@ class MenuRegistry {
         wiley: 'Wiley',
       };
       const targetPreset = presetMap[raw] || raw;
-      documentStore.applyJournalPreset(targetPreset as any, undefined, true);
+      documentStore.applyJournalPreset(targetPreset as import('../types/chem').JournalPreset, undefined, true);
       return true;
     }
     if (commandId.startsWith('template_') || commandId.startsWith('file.template_')) {
@@ -730,7 +725,7 @@ class MenuRegistry {
         wiley: 'Wiley',
       };
       if (raw in presetMap) {
-        documentStore.createNewDocumentFromPreset(presetMap[raw] as any);
+        documentStore.createNewDocumentFromPreset(presetMap[raw] as import('../types/chem').JournalPreset);
         return true;
       }
     }
@@ -763,7 +758,7 @@ class MenuRegistry {
           toolboxStore.toggleSidebar();
         } else {
           toolboxStore.setSidebarVisible(true);
-          toolboxStore.setActiveActivityTab(baseId as any);
+          toolboxStore.setActiveActivityTab(baseId);
         }
         return true;
       }
@@ -818,5 +813,5 @@ class MenuRegistry {
 export const menuRegistry = new MenuRegistry();
 
 if (typeof window !== 'undefined') {
-  (window as any).__CHEMDRAW_MENU_REGISTRY__ = menuRegistry;
+  (window as unknown as Record<string, unknown>).__CHEMDRAW_MENU_REGISTRY__ = menuRegistry;
 }

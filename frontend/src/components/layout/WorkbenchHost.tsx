@@ -3,6 +3,7 @@ import { useWorkbenchLayout, workbenchLayoutStore } from '../../store/workbenchL
 import { useDocumentStore } from '../../store';
 import { DockNodeRenderer } from './DockNodeRenderer';
 import { EmptyCanvasWatermark } from './DockPaneRenderer';
+import { useTranslation } from '../../i18n';
 
 /**
  * WorkbenchHost
@@ -14,6 +15,7 @@ import { EmptyCanvasWatermark } from './DockPaneRenderer';
  * - Strictly bounded within the middle column: DOES NOT overlap or occupy the right sidebar!
  */
 export const WorkbenchHost: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const { slots, bottomPanelVisible, bottomPanelHeight } = useWorkbenchLayout();
   const [isSashDragging, setIsSashDragging] = useState(false);
@@ -150,7 +152,7 @@ export const WorkbenchHost: React.FC = () => {
             className={`h-1 w-full cursor-row-resize rounded-full transition-colors flex items-center justify-center my-0.5 ${
               isSashDragging ? 'bg-sky-500 ring-1 ring-sky-300' : 'bg-slate-200 hover:bg-sky-400/80'
             }`}
-            title="拖动调整下方面板高度 (双击重置)"
+            title={t('dock.resize_bottom_panel', 'Drag to resize bottom panel (double-click to reset)')}
           >
             <div className="w-8 h-0.5 bg-slate-400 rounded-full" />
           </div>

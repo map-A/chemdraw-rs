@@ -7,6 +7,7 @@ import {
   type DockPosition,
 } from '../../store/toolboxStore';
 import { toolbarDragManager, useToolbarDrag } from '../../store/toolbarDragStore';
+import { useTranslation } from '../../i18n';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 
 export interface DragSnapInfo {
@@ -113,6 +114,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
   minHeight,
   totalTools,
 }) => {
+  const { t } = useTranslation();
   const toolbox = useToolboxStore();
   const dragSession = useToolbarDrag();
   const toolbar = toolbox.getToolbar(toolbarId);
@@ -297,7 +299,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
       >
         <div className="flex items-center gap-1 min-w-0 pr-1">
           <span className="text-[11px] font-semibold text-slate-700 truncate tracking-tight">
-            {title}
+            {t(`toolbar_title.${toolbarId}`, title)}
           </span>
         </div>
 
@@ -310,7 +312,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
             data-header-btn="true"
             onClick={() => toolbox.toggleCollapse(toolbarId)}
             className="p-0.5 hover:bg-slate-200/70 rounded text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
-            title={isCollapsed ? '展开工具栏' : '折叠工具栏'}
+            title={isCollapsed ? t('toolbar.expand', 'Expand Toolbar') : t('toolbar.collapse', 'Collapse Toolbar')}
           >
             {isCollapsed ? <ChevronDown className="w-3 h-3 text-sky-600" /> : <ChevronUp className="w-3 h-3" />}
           </button>
@@ -320,7 +322,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
             data-header-btn="true"
             onClick={() => toolbox.setToolbarVisible(toolbarId, false)}
             className="p-0.5 hover:bg-red-50 hover:text-red-600 rounded text-slate-400 transition-colors cursor-pointer"
-            title="关闭工具栏"
+            title={t('toolbar.close', 'Close Toolbar')}
           >
             <X className="w-3 h-3" />
           </button>
@@ -341,7 +343,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
         <div
           onMouseDown={e => handleResizeStart(e, 'col')}
           className="absolute top-6 bottom-0 right-0 w-2 cursor-col-resize hover:bg-sky-400/20 active:bg-sky-400/40 transition-colors z-20"
-          title="水平拖动调整列数，纵向高度自适应调整以放下所有工具"
+          title={t('toolbar.resize_col_hint', 'Drag horizontally to adjust columns')}
         />
       )}
 
@@ -350,7 +352,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
         <div
           onMouseDown={e => handleResizeStart(e, 'row')}
           className="absolute left-0 right-0 bottom-0 h-2 cursor-row-resize hover:bg-sky-400/20 active:bg-sky-400/40 transition-colors z-20"
-          title="垂直拖动调整行数，水平宽度自适应调整以放下所有工具"
+          title={t('toolbar.resize_row_hint', 'Drag vertically to adjust rows')}
         />
       )}
     </div>

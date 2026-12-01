@@ -1,9 +1,13 @@
-import type { ReactionArrow, Molecule, Atom } from '../../types/chem';
+import type { Molecule, Atom, ReactionArrow } from '../../types/chem';
 import type { ToolContext, DragArrowState, DragBracketState, DragPlacementState, DragTableState, DragChainState, MarqueeBox, LassoPolygon } from './toolTypes';
 import type { StructurePreviewDto } from '../../api/modules/documentSession';
-import { rotatePoint3D } from './math3d';
 import {
-  handleRingToolClick,
+  docSnapBondCursor,
+  docPreviewChain,
+  docRotate3DAtoms,
+  docSproutOrConnectBond,
+} from '../../api/modules/domainCalculations';
+import {
   handleStructureToolClick,
   handlePrimitivePlacement,
   handleChargeToolClick,
@@ -20,45 +24,12 @@ import {
   finalizeMarqueeSelection,
   finalizeLassoSelection,
   finalizePointSelection,
-  getConnectedFragment,
+  selectConnectedFragmentWithBackend,
 } from './selectHandler';
 import {
   finalizeDragArrow,
   finalizeDragBracket,
 } from './shapeHandler';
-
-/**
- * Snaps a drawn bond target to 15-degree standard angles and standard bond length (~42px).
- */
-function snapBondPosition(
-  origin: [number, number],
-  current: [number, number],
-  bondLength = 42.0
-): [number, number] {
-  const dx = current[0] - origin[0];
-  const dy = current[1] - origin[1];
-  const dist = Math.hypot(dx, dy);
-  if (dist < 1.0) return current;
-
-  let angle = Math.atan2(dy, dx);
-  // Snap angle to 15 degrees (PI / 12)
-  const angleStep = Math.PI / 12.0;
-  const nearestAngle = Math.round(angle / angleStep) * angleStep;
-  if (Math.abs(angle - nearestAngle) < 0.12) {
-    angle = nearestAngle;
-  }
-
-  // Snap length to standard bond length ~42px if within 8px
-  let finalDist = dist;
-  if (Math.abs(dist - bondLength) < 8.0) {
-    finalDist = bondLength;
-  }
-
-  return [
-    Math.round(origin[0] + finalDist * Math.cos(angle)),
-    Math.round(origin[1] + finalDist * Math.sin(angle)),
-  ];
-}
 
 export interface CanvasInteractiveState {
   isPanning: boolean;
@@ -177,7 +148,7 @@ export async function dispatchMouseDown(
     // ChemDraw Double Click / Fast Click behavior on an atom or bond: Select Entire Connected Fragment / Molecule
     if (e.detail === 2) {
       if (hitAtom) {
-        const frag = getConnectedFragment(store.getMolecule(targetDocId), hitAtom.id);
+        const frag = await selectConnectedFragmentWithBackend(targetDocId, hitAtom.id);
         if (e.shiftKey) {
           const combinedA = new Set([...store.selectedAtomIds, ...frag.atomIds]);
           const combinedB = new Set([...store.selectedBondIds, ...frag.bondIds]);
@@ -197,7 +168,7 @@ export async function dispatchMouseDown(
         return;
       }
       if (hitBond) {
-        const frag = getConnectedFragment(store.getMolecule(targetDocId), undefined, hitBond.id);
+        const frag = await selectConnectedFragmentWithBackend(targetDocId, undefined, hitBond.id);
         if (e.shiftKey) {
           const combinedA = new Set([...store.selectedAtomIds, ...frag.atomIds]);
           const combinedB = new Set([...store.selectedBondIds, ...frag.bondIds]);
@@ -406,8 +377,7 @@ export async function dispatchMouseDown(
     let targetAtomIds: number[] = [];
 
     if (e.detail === 2 && (hitAtom || hitBond)) {
-      // Double click selects whole connected fragment
-      const frag = getConnectedFragment(currentMol, hitAtom?.id, hitBond?.id);
+      const frag = await selectConnectedFragmentWithBackend(targetDocId, hitAtom?.id, hitBond?.id);
       targetAtomIds = frag.atomIds;
       store.setSelection(frag.atomIds, frag.bondIds, [], [], [], [], targetDocId);
     } else if (hitAtom) {
@@ -648,45 +618,20 @@ export function dispatchMouseMove(
 ): void {
   actions.setState(prev => ({ ...prev, cursorPos: [wx, wy] }));
 
-  if (state.isRotating3D && state.rotate3DInitialAtoms && state.rotate3DCentroid) {
+  if (state.isRotating3D && state.rotate3DInitialAtoms) {
     let dx = e.clientX - state.rotate3DStart[0];
     let dy = e.clientY - state.rotate3DStart[1];
-
     if (e.shiftKey) {
-      if (Math.abs(dx) > Math.abs(dy)) {
-        dy = 0;
-      } else {
-        dx = 0;
-      }
+      if (Math.abs(dx) > Math.abs(dy)) dy = 0;
+      else dx = 0;
     }
-
-    const angleY = dx * 0.01;
-    const angleX = -dy * 0.01;
-
-    const centroid = state.rotate3DCentroid;
-    const currentMol = ctx.store.getMolecule(ctx.targetDocId);
-    const atomMap = new Map<number, [number, number, number]>();
-
-    for (const init of state.rotate3DInitialAtoms) {
-      const nextPos3d = rotatePoint3D(init.pos3d, centroid, angleX, angleY);
-      atomMap.set(init.id, nextPos3d);
-    }
-
-    const updatedAtoms = currentMol.atoms.map(a => {
-      const p3 = atomMap.get(a.id);
-      if (p3) {
-        return {
-          ...a,
-          pos: [p3[0], p3[1]] as [number, number],
-          pos_z: p3[2],
-          showPerspective: true,
-        };
-      }
-      return a;
+    const yaw = dx * 0.008;
+    const pitch = -dy * 0.008;
+    actions.setState((prev) => ({ ...prev, rotate3DStart: [e.clientX, e.clientY] }));
+    const atomIds = state.rotate3DInitialAtoms.map((a) => a.id);
+    void docRotate3DAtoms(ctx.targetDocId, atomIds, yaw, pitch, false).then((st) => {
+      if (st) void ctx.store.syncBackendState(ctx.targetDocId, st, false);
     });
-
-    ctx.store.setMolecule({ ...currentMol, atoms: updatedAtoms }, false, ctx.targetDocId);
-    ctx.requestRepaint();
     return;
   }
 
@@ -741,49 +686,21 @@ export function dispatchMouseMove(
   }
 
   if (state.dragChain) {
-    const [sx, sy] = state.dragChain.start;
-    const dx = wx - sx;
-    const dy = wy - sy;
-    const dist = Math.hypot(dx, dy);
-    const bondLen = 42.0;
-    const count = Math.max(2, Math.min(30, Math.round(dist / (bondLen * 0.866)) + 1));
-    const baseAngle = Math.atan2(dy, dx);
-    const angleStep = Math.PI / 12;
-    const snappedBaseAngle = Math.round(baseAngle / angleStep) * angleStep;
-
-    const points: [number, number][] = [[sx, sy]];
-    let curX = sx;
-    let curY = sy;
-    const chainType = state.dragChain.chainType;
-
-    for (let i = 1; i < count; i++) {
-      let segmentAngle: number;
-      if (chainType === 'chain_snaking') {
-        const loopIdx = Math.floor((i - 1) / 6);
-        const posInLoop = (i - 1) % 6;
-        const forward = loopIdx % 2 === 0;
-        const sign = (posInLoop % 2 === 0 ? 1 : -1) * (forward ? 1 : -1);
-        segmentAngle = snappedBaseAngle + (forward ? 0 : Math.PI) + (sign * Math.PI) / 6;
-      } else {
-        const sign = i % 2 === 1 ? 1 : -1;
-        segmentAngle = snappedBaseAngle + (sign * Math.PI) / 6;
-      }
-      curX += bondLen * Math.cos(segmentAngle);
-      curY += bondLen * Math.sin(segmentAngle);
-      points.push([curX, curY]);
-    }
-
-    actions.setState(prev => ({
-      ...prev,
-      dragChain: prev.dragChain
-        ? {
-            ...prev.dragChain,
-            current: [wx, wy],
-            points,
-          }
-        : null,
-    }));
-    ctx.requestRepaint();
+    const startPt = state.dragChain.start;
+    const mode = state.dragChain.chainType === 'chain_snaking' ? 'snaking' : 'acyclic';
+    void docPreviewChain(mode, startPt, [wx, wy], 42.0).then((points) => {
+      actions.setState((prev) => ({
+        ...prev,
+        dragChain: prev.dragChain
+          ? {
+              ...prev.dragChain,
+              current: [wx, wy],
+              points,
+            }
+          : null,
+      }));
+      ctx.requestRepaint();
+    });
     return;
   }
 
@@ -877,9 +794,21 @@ export function dispatchMouseMove(
   if (state.dragStartAtom !== null) {
     const currentMol = ctx.store.getMolecule(ctx.targetDocId);
     const startAtom = currentMol.atoms.find((a: Atom) => a.id === state.dragStartAtom);
-    const snapped: [number, number] = startAtom ? snapBondPosition(startAtom.pos, [wx, wy]) : [wx, wy];
-    actions.setState(prev => ({ ...prev, dragCurrentPos: snapped }));
-    ctx.requestRepaint();
+    if (startAtom) {
+      void docSnapBondCursor(
+        startAtom.pos,
+        [wx, wy],
+        ctx.store.fixed_angle,
+        ctx.store.fixed_length,
+        42.0
+      ).then((snapped) => {
+        actions.setState((prev) => ({ ...prev, dragCurrentPos: snapped }));
+        ctx.requestRepaint();
+      });
+    } else {
+      actions.setState((prev) => ({ ...prev, dragCurrentPos: [wx, wy] }));
+      ctx.requestRepaint();
+    }
     return;
   }
 
@@ -901,17 +830,23 @@ export function dispatchMouseMove(
       ? `bond_${resolved.id}`
       : resolved.type === 'Atom'
       ? `atom_${resolved.id}`
-      : null;
+      : isChemTemplateActive
+      ? null
+      : `blank_${previewToolId}`;
 
     if (targetKey !== state.structurePreviewTargetKey) {
-      actions.setState(prev => ({
+      actions.setState((prev) => ({
         ...prev,
         structurePreviewTargetKey: targetKey,
       }));
 
       if (targetKey) {
-        ctx.store.getStructurePreview(previewToolId, resolved, 0, 1.0, ctx.targetDocId).then(preview => {
-          actions.setState(prev => {
+        const reqTarget =
+          resolved.type === 'BlankSpace'
+            ? { type: 'BlankSpace' as const, id: [0, 0] as [number, number] }
+            : resolved;
+        ctx.store.getStructurePreview(previewToolId, reqTarget, 0, 1.0, ctx.targetDocId).then((preview) => {
+          actions.setState((prev) => {
             if (prev.structurePreviewTargetKey === targetKey) {
               return { ...prev, structurePreview: preview };
             }
@@ -920,7 +855,7 @@ export function dispatchMouseMove(
           ctx.requestRepaint();
         });
       } else {
-        actions.setState(prev => ({
+        actions.setState((prev) => ({
           ...prev,
           structurePreview: null,
           structurePreviewTargetKey: null,
@@ -1203,7 +1138,7 @@ export async function dispatchMouseUp(
       ];
       const textIds = Array.from(ctx.store.selectedTextIds);
 
-      const handled = await ctx.store.translateSelectionWithBackend(
+      await ctx.store.translateSelectionWithBackend(
         ctx.targetDocId,
         atomIds,
         bondIds,
@@ -1212,11 +1147,6 @@ export async function dispatchMouseUp(
         totalDx,
         totalDy
       );
-
-      if (!handled && initialMol) {
-        const currentMol = ctx.store.getMolecule(ctx.targetDocId);
-        ctx.store.setMoleculeWithPrev(currentMol, initialMol, ctx.targetDocId);
-      }
     }
     ctx.requestRepaint();
     return;
@@ -1230,35 +1160,38 @@ export async function dispatchMouseUp(
     const dragDist = startAtom ? Math.hypot(wx - startAtom.pos[0], wy - startAtom.pos[1]) : 0;
 
     if (dragDist < 6.0 && (!hitAtom || hitAtom.id === state.dragStartAtom)) {
-      // ChemDraw canonical: single-click on existing atom sprouts a bond at optimal outward angle!
       await handleStructureToolClick('bond_solid', wx, wy, ctx, 0, 1.0, {
         type: 'Atom',
         id: state.dragStartAtom,
       });
-    } else if (hitAtom && hitAtom.id !== state.dragStartAtom) {
-      const handled = await ctx.store.applyToolActionWithBackend(
-        ctx.store.activeTool,
-        [Math.round(wx), Math.round(wy)],
-        hitAtom.id,
-        undefined,
+    } else if (hitAtom && hitAtom.id !== state.dragStartAtom && startAtom) {
+      const res = await docSproutOrConnectBond(
+        ctx.targetDocId,
         state.dragStartAtom,
-        ctx.targetDocId
+        startAtom.pos,
+        hitAtom.pos,
+        hitAtom.id,
+        bType,
+        'C'
       );
-      if (!handled) {
-        ctx.store.addBond(state.dragStartAtom, hitAtom.id, bType, ctx.targetDocId);
+      if (res?.document_state) {
+        await ctx.store.syncBackendState(ctx.targetDocId, res.document_state);
       }
     } else if (!hitAtom && startAtom) {
-      const snapped = snapBondPosition(startAtom.pos, [wx, wy]);
-      const handled = await ctx.store.applyToolActionWithBackend(
-        ctx.store.activeTool,
-        snapped,
-        undefined,
-        undefined,
+      const snapped =
+        state.dragCurrentPos ||
+        (await docSnapBondCursor(startAtom.pos, [wx, wy], ctx.store.fixed_angle, ctx.store.fixed_length, 42.0));
+      const res = await docSproutOrConnectBond(
+        ctx.targetDocId,
         state.dragStartAtom,
-        ctx.targetDocId
+        startAtom.pos,
+        snapped,
+        null,
+        bType,
+        'C'
       );
-      if (!handled) {
-        ctx.store.addAtomAndBond('C', snapped, state.dragStartAtom, bType, ctx.targetDocId);
+      if (res?.document_state) {
+        await ctx.store.syncBackendState(ctx.targetDocId, res.document_state);
       }
     }
 

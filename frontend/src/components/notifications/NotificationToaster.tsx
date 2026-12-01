@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNotificationStore } from '../../store/notificationStore';
+import { useTranslation } from '../../i18n';
 import type { NotificationItem } from '../../types/notification';
 import {
   Info,
@@ -15,6 +16,7 @@ interface ToastCardProps {
 }
 
 const ToastCard: React.FC<ToastCardProps> = ({ item, onDismiss }) => {
+  const { t } = useTranslation();
   const [isPaused, setIsPaused] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -85,7 +87,7 @@ const ToastCard: React.FC<ToastCardProps> = ({ item, onDismiss }) => {
         <button
           onClick={() => onDismiss(item.id)}
           className="text-slate-400 hover:text-slate-600 p-0.5 rounded-md hover:bg-slate-100 transition-colors shrink-0"
-          title="关闭"
+          title={t('common.close', 'Close')}
         >
           <X className="w-3.5 h-3.5" />
         </button>

@@ -10,8 +10,9 @@ export const CustomZoomModal: React.FC = () => {
   const [zoomPercent, setZoomPercent] = useState<number>(100);
 
   useEffect(() => {
-    const handleOpen = (e: any) => {
-      const initial = e?.detail?.zoom ? Math.round(e.detail.zoom * 100) : Math.round(documentStore.zoom * 100);
+    const handleOpen = (e: Event) => {
+      const detail = (e as CustomEvent<{ zoom?: number }>).detail;
+      const initial = detail?.zoom ? Math.round(detail.zoom * 100) : Math.round(documentStore.zoom * 100);
       setZoomPercent(initial);
       setIsOpen(true);
     };
@@ -39,7 +40,7 @@ export const CustomZoomModal: React.FC = () => {
     }
 
     notificationService.success(
-      t('zoom.updated', `Viewport zoom set to ${clamped}%`, { zoom: clamped }),
+      t('zoom.updated', 'Viewport zoom set to {zoom}%', { zoom: clamped }),
       { source: 'View' }
     );
     setIsOpen(false);

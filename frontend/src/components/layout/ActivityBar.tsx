@@ -157,7 +157,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
     id: ActivityTab;
     key: keyof ActivityBarTabsVisibility;
     title: string;
-    icon: any;
+    icon: React.ComponentType<{ className?: string }>;
     pluginId?: string;
   }
 
@@ -210,12 +210,12 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
         return {
           id: cfg.id as ActivityTab,
           key: cfg.id as keyof ActivityBarTabsVisibility,
-          title: cfg.title || p.name,
+          title: t(`plugin_meta.${p.id}.tab`, cfg.title || p.name),
           icon: resolvePluginIcon(cfg.icon),
           pluginId: p.id,
         };
       });
-  }, [pluginVersion]);
+  }, [pluginVersion, t]);
 
   const allTabs = useMemo(() => [...tabsConfig, ...dynamicTabs], [tabsConfig, dynamicTabs]);
 
@@ -323,7 +323,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
                       ? 'text-sky-600 bg-white shadow-2xs font-semibold'
                       : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/60'
                   }`}
-                  title={`${tab.title} (按住可拖拽放置到下方面板或右侧侧边栏)`}
+                  title={`${tab.title} (${t('activity.drag_dock_hint', 'Drag to dock into bottom panel or secondary sidebar')})`}
                   onClick={() => handleTabClick(tab.id)}
                   onDoubleClick={() => handleTabDoubleClick(tab.id)}
                 >
@@ -400,7 +400,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
                 <tab.icon className="w-3.5 h-3.5 text-slate-500" />
                 {tab.title}
               </span>
-              {(toolbox.activityBarTabs as any)[tab.id] !== false && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
+              {toolbox.activityBarTabs[tab.id] !== false && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
             </button>
           ))}
 

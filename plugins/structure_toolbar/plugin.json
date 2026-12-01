@@ -16,7 +16,7 @@
   "contributes": {
     "menus": [
       {
-        "menu_path": ["View", "工具栏 (Toolbars)"],
+        "menu_path": ["View", "Toolbars"],
         "command_id": "toggle_toolbar_structure",
         "label": "化学结构工具栏 (Structure Toolbar)",
         "type": "checkbox",

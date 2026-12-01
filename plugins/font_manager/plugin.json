@@ -8,7 +8,7 @@
   "contributes": {
     "menus": [
       {
-        "menu_path": ["View", "颜色与样式 (Colors & Styles)"],
+        "menu_path": ["View", "Colors & Styles"],
         "command_id": "open_font_manager",
         "label": "字体与文字排版管理器 (Font Manager)...",
         "order": 20

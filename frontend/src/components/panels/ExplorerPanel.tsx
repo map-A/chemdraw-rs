@@ -157,8 +157,8 @@ export const ExplorerPanel: React.FC = () => {
 
   // Listen for workspace loaded events from Rust
   useEffect(() => {
-    const handleWorkspaceLoaded = (e: any) => {
-      const root = e.detail;
+    const handleWorkspaceLoaded = (e: Event) => {
+      const root = (e as CustomEvent<WorkspaceRawNode | null>).detail;
       if (root) {
         setWorkspaceName(store.workspaceName);
         const converted = root.children ? root.children.map(convertWorkspaceNodeToFileNode) : [];
@@ -338,7 +338,7 @@ export const ExplorerPanel: React.FC = () => {
   // 5. Delete Node
   const handleDeleteNode = (node: FileNode) => {
     setContextMenu(null);
-    const confirmed = window.confirm(t('explorer.confirm_delete', `Permanently delete this file? This action cannot be undone.`));
+    const confirmed = window.confirm(t('explorer.confirm_delete', 'Permanently delete "{name}"? This action cannot be undone.', { name: node.name }));
     if (!confirmed) return;
 
     const [updated] = removeNodeFromTree(fileTree, node.id);
@@ -526,7 +526,7 @@ export const ExplorerPanel: React.FC = () => {
               : 'hover:bg-slate-100/80 text-slate-600'
           }`}
           style={{ paddingLeft: `${depth * 12 + 18}px` }}
-                title={t('explorer.item_hint', 'Click to load / right click for menu')}
+                title={t('explorer.item_hint', 'Click to load {name} / right-click for menu', { name: item.name })}
         >
           <div className="flex items-center gap-1.5 min-w-0 flex-1">
             <FileCode className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-sky-600' : 'text-slate-400'}`} />
@@ -742,8 +742,8 @@ export const ExplorerPanel: React.FC = () => {
                 </div>
               ) : (
                 <div className="p-3 mx-2 my-1.5 flex flex-col items-start gap-2 bg-slate-50 rounded border border-dashed border-slate-200">
-                  <p className="text-[11px] text-slate-500 leading-relaxed">
-            <p className="text-xs text-slate-500 mb-3 leading-relaxed">{t('explorer.empty_desc', 'No folder opened yet. Open a local folder to browse and manage chemical structures, reactions and libraries.')}</p>
+                  <p className="text-xs text-slate-500 mb-3 leading-relaxed">
+                    {t('explorer.empty_desc', 'No folder opened yet. Open a local folder to browse and manage chemical structures, reactions and libraries.')}
                   </p>
                   <button
                     onClick={handleOpenFolder}

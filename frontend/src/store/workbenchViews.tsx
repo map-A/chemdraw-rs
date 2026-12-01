@@ -64,7 +64,7 @@ export function getViewMeta(viewId: string): ViewMeta {
     case 'jupyter':
       return {
         id: 'jupyter',
-        title: 'Jupyter Notebook',
+        title: t('view_title.jupyter', 'Jupyter Notebook'),
         icon: BookOpen,
       };
     case 'problems':
@@ -88,7 +88,7 @@ export function getViewMeta(viewId: string): ViewMeta {
     default:
       return {
         id: viewId,
-        title: viewId.toUpperCase(),
+        title: t(`view_title.${viewId}`, viewId.toUpperCase()),
         icon: Puzzle,
       };
   }

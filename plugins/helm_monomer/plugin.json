@@ -22,7 +22,7 @@
       {
         "menu_path": [
           "View",
-          "工具栏 (Toolbars)"
+          "Toolbars"
         ],
         "command_id": "toggle_toolbar_helm",
         "label": "HELM 单体工具栏 (HELM Monomers)",
@@ -32,7 +32,7 @@
       {
         "menu_path": [
           "Structure",
-          "生物大分子 (Biopolymers)"
+          "Biopolymers"
         ],
         "command_id": "helm.open_sequence_builder",
         "label": "HELM 序列与多聚体构建器 (HELM Builder)...",

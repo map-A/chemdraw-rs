@@ -41,6 +41,8 @@ export interface FontSettings {
   size: number;
   bold: boolean;
   italic: boolean;
+  underline?: boolean;
+  formula?: boolean;
   subscript: boolean;
   superscript: boolean;
   alignment?: 'left' | 'center' | 'right' | 'justify' | 'stacked_above' | 'automatic';
@@ -69,7 +71,7 @@ export interface Atom {
   enhanced_stereo?: 'AND' | 'OR' | 'Absolute' | null;
   stereo_group?: number | null;
   stereo?: 'R' | 'S' | 'None' | null;
-  color?: string;
+  color?: string | [number, number, number];
   fontFamily?: string;
   fontSize?: number;
   custom_label?: string;
@@ -102,7 +104,7 @@ export interface Bond {
   reaction_center?: 'Center' | 'MakeOrBreak' | 'Change' | 'MakeAndChange' | 'NotCenter' | 'NotModified' | 'Unmapped' | 'Unspecified' | null;
   position?: 'auto' | 'left' | 'center' | 'right' | null;
   double_position?: string | null;
-  color?: string;
+  color?: string | [number, number, number];
 }
 
 export interface ReactionArrow {
@@ -825,4 +827,8 @@ import { t } from '../i18n';
 
 export function getStationeryDisplayName(preset: StationeryPresetMeta): string {
   return t(`stationery.${preset.id}`, preset.name);
+}
+
+export function getStationeryDescription(preset: StationeryPresetMeta): string {
+  return t(`stationery_desc.${preset.id}`, preset.description);
 }

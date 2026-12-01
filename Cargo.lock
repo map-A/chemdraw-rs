@@ -121,6 +121,9 @@ version = "0.1.0"
 dependencies = [
  "chemdraw-bridge",
  "chemdraw-plugin-api",
+ "chemdraw-plugin-helm-monomer",
+ "chemdraw-plugin-spectroscopy",
+ "chemdraw-plugin-stoichiometry",
  "chemdraw-storage",
  "extism",
  "log",

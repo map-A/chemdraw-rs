@@ -1,6 +1,7 @@
 import React from 'react';
 import { useWorkbenchLayout, type DropZone } from '../../store/workbenchLayoutStore';
 import { getViewMeta } from '../../store/workbenchViews';
+import { useTranslation } from '../../i18n';
 import {
   ArrowDownToLine,
   ArrowLeftToLine,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react';
 
 export const ViewDropOverlay: React.FC = () => {
+  const { t } = useTranslation();
   const { activeViewDrag } = useWorkbenchLayout();
 
   if (!activeViewDrag) return null;
@@ -20,19 +22,19 @@ export const ViewDropOverlay: React.FC = () => {
 
   const getZoneLabel = (zone: DropZone, slot?: string) => {
     if (slot === 'primary_sidebar' && zone === 'center') {
-      return { label: '并入侧边栏 (Add to SideBar)', Icon: Layers };
+      return { label: t('dock.drop_sidebar', 'Add to SideBar'), Icon: Layers };
     }
     switch (zone) {
       case 'center':
-        return { label: '放入标签组 (Add Tab)', Icon: Layers };
+        return { label: t('dock.drop_tab', 'Add Tab'), Icon: Layers };
       case 'left':
-        return { label: '向左分屏 (Split Left)', Icon: ArrowLeftToLine };
+        return { label: t('dock.drop_left', 'Split Left'), Icon: ArrowLeftToLine };
       case 'right':
-        return { label: '向右分屏 (Split Right)', Icon: ArrowRightToLine };
+        return { label: t('dock.drop_right', 'Split Right'), Icon: ArrowRightToLine };
       case 'top':
-        return { label: '向上分屏 (Split Top)', Icon: ArrowUpToLine };
+        return { label: t('dock.drop_top', 'Split Top'), Icon: ArrowUpToLine };
       case 'bottom':
-        return { label: '向下分屏 (Split Bottom)', Icon: ArrowDownToLine };
+        return { label: t('dock.drop_bottom', 'Split Bottom'), Icon: ArrowDownToLine };
     }
   };
 
@@ -70,10 +72,12 @@ export const ViewDropOverlay: React.FC = () => {
         className="fixed z-50 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/95 text-white shadow-xl border border-sky-400 text-xs font-medium backdrop-blur-sm pointer-events-none"
       >
         <Icon className="w-4 h-4 text-sky-400 shrink-0" />
-        <span>移动视图:</span>
+        <span>{t('dock.moving_view', 'Move View:')}</span>
         <span className="font-semibold text-sky-200">{meta.title}</span>
         <span className="text-[10px] text-slate-400 ml-1">
-          {target ? '松开以落位' : '拖至目标区域'}
+          {target
+            ? t('dock.release_to_drop', 'Release to drop')
+            : t('dock.drag_to_target', 'Drag to target zone')}
         </span>
       </div>
     </div>

@@ -4,15 +4,17 @@ import { useDocumentStore } from '@/store';
 import { useToolboxStore } from '@/store/toolboxStore';
 import type { ChemTool } from '@/types/chem';
 import { ChemIcon } from '@/components/ui/ChemIcon';
+import { useTranslation } from '@/i18n';
 
 export const DottedBondsToolbar: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const toolbox = useToolboxStore();
   const toolbarConfig = toolbox.getToolbar('dotted_bonds');
   const dottedBonds: { id: ChemTool; label: string }[] = [
-    { id: 'bond_hash', label: '虚楔形背向键 (Hashed Down)' },
-    { id: 'bond_hashed_line', label: '虚线共价键 (Hashed Line)' },
-    { id: 'bond_dative', label: '配位配体键 (Dative)' },
+    { id: 'bond_hash', label: t('plugin.dotted_bonds.hashed_down', 'Hashed Wedged Bond (Down)') },
+    { id: 'bond_hashed_line', label: t('plugin.dotted_bonds.hashed_line', 'Hashed Covalent Bond') },
+    { id: 'bond_dative', label: t('plugin.dotted_bonds.dative', 'Dative Coordination Bond') },
   ];
 
   const curWidth = toolbarConfig?.size?.width ?? 100;
@@ -21,7 +23,7 @@ export const DottedBondsToolbar: React.FC = () => {
   return (
     <DockableToolbarFrame
       toolbarId="dotted_bonds"
-      title="虚线与配位键 (Dotted Bonds)"
+      title={t('toolbar_title.dotted_bonds', 'Dotted Bonds')}
       defaultWidth={100}
       minWidth={36}
       contentClassName="p-0 overflow-hidden"

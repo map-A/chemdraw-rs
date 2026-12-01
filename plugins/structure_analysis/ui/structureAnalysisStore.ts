@@ -2,28 +2,16 @@ import { useState, useEffect } from 'react';
 import type { Molecule } from '@/types/chem';
 import type { ChemicalPropertyReport } from './types';
 import {
-  computeFallbackChemStats,
+  EMPTY_CHEM_STATS_RESULT,
   buildChemicalPropertyReport,
+  calculateChemStats,
   type ChemicalCalculationResult,
 } from './chemStats';
 import { documentStore } from '@/store/documentStore';
 
 export type { ChemicalCalculationResult };
 
-export const EMPTY_CHEM_STATS: ChemicalCalculationResult = {
-  raw_formula: '—',
-  subscript_formula: '—',
-  molecular_weight: 0.0,
-  exact_mass: 0.0,
-  formatted_mw: '—',
-  is_selection: false,
-  atom_count: 0,
-  bond_count: 0,
-  element_counts: [],
-  bond_type_counts: [],
-  elemental_analysis: [],
-  valence_warnings: [],
-};
+export const EMPTY_CHEM_STATS: ChemicalCalculationResult = { ...EMPTY_CHEM_STATS_RESULT };
 
 export interface StructureAnalysisState {
   chemStats: ChemicalCalculationResult;
@@ -41,13 +29,14 @@ class StructureAnalysisManager {
 
   constructor() {
     if (typeof window !== 'undefined') {
-      window.addEventListener('chemdraw-document-changed', ((e: CustomEvent) => {
+      window.addEventListener('chemdraw-document-changed', ((e: CustomEvent<{ id?: string; molecule?: Molecule; selectedAtomIds?: Set<number>; selectedBondIds?: Set<number> }>) => {
         const doc = e.detail;
-        if (doc && doc.molecule) {
-          this.updateStats(
+        if (doc && doc.id) {
+          void this.refreshAnalysis(
             doc.molecule,
             Array.from(doc.selectedAtomIds || []),
-            Array.from(doc.selectedBondIds || [])
+            Array.from(doc.selectedBondIds || []),
+            doc.id
           );
         }
       }) as EventListener);
@@ -79,22 +68,6 @@ class StructureAnalysisManager {
     return this.state.isAnalyzing;
   }
 
-  public updateStats(
-    mol: Molecule,
-    selectedAtoms: number[] = [],
-    selectedBonds: number[] = []
-  ): void {
-    const nextStats = computeFallbackChemStats(mol, selectedAtoms, selectedBonds);
-    const nextReport = buildChemicalPropertyReport(nextStats);
-
-    this.state = {
-      ...this.state,
-      chemStats: nextStats,
-      report: nextReport,
-    };
-    this.notify();
-  }
-
   public setReport(report: ChemicalPropertyReport | null): void {
     this.state = { ...this.state, report };
     this.notify();
@@ -103,15 +76,23 @@ class StructureAnalysisManager {
   public async refreshAnalysis(
     mol?: Molecule,
     selectedAtoms?: number[],
-    selectedBonds?: number[]
+    selectedBonds?: number[],
+    docId?: string
   ): Promise<void> {
+    const targetDocId = docId || documentStore.activeDoc?.id;
+    if (!targetDocId) return;
     try {
       this.state.isAnalyzing = true;
       this.notify();
-      const targetMol = mol || documentStore.molecule;
       const targetAtoms = selectedAtoms ?? Array.from(documentStore.selectedAtomIds);
       const targetBonds = selectedBonds ?? Array.from(documentStore.selectedBondIds);
-      this.updateStats(targetMol, targetAtoms, targetBonds);
+      const nextStats = await calculateChemStats(targetDocId, mol, targetAtoms, targetBonds);
+      const nextReport = buildChemicalPropertyReport(nextStats);
+      this.state = {
+        ...this.state,
+        chemStats: nextStats,
+        report: nextReport,
+      };
     } catch (e) {
       console.error('StructureAnalysis refreshAnalysis failed:', e);
     } finally {
@@ -128,7 +109,7 @@ export function useStructureAnalysisStore(): StructureAnalysisState {
 
   useEffect(() => {
     return structureAnalysisStore.subscribe(() => {
-      setRev(r => r + 1);
+      setRev((r) => r + 1);
     });
   }, []);
 

@@ -1,4 +1,4 @@
-import type { Atom, Bond, DrawingShape, ReactionArrow, DrawingBracket, TextAnnotation } from '../../types/chem';
+import type { Atom, Bond, DrawingShape, ReactionArrow, DrawingBracket, TextAnnotation, Molecule } from '../../types/chem';
 import type { DocumentManager } from '../../store/documentStore';
 import type { StructureTargetDto } from '../../api/modules/documentSession';
 
@@ -62,7 +62,15 @@ export interface DragPlacementState {
   current: [number, number];
   startScreen?: [number, number];
   tool: string;
-  template?: any;
+  template?: {
+    id?: string;
+    name?: string;
+    category?: string;
+    cdxml?: string;
+    previewSvg?: string;
+    isFigure?: boolean;
+    molecule: Molecule;
+  };
   angle: number;
   scale: number;
   target?: StructureTargetDto;

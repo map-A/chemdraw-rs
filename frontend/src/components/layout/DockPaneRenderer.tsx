@@ -154,7 +154,7 @@ export const DockPaneRenderer: React.FC<DockPaneRendererProps> = ({ pane, slot }
           <div
             onMouseDown={(e) => handleTabMouseDown(activeViewId, e)}
             className="flex items-center gap-1.5 min-w-0 cursor-grab active:cursor-grabbing hover:text-sky-600 transition-colors group"
-            title="按住拖拽可将该视图自由分屏或停靠至其他区域"
+            title={t('dock.drag_split_hint', 'Drag to split or dock into another area')}
           >
             <GripVertical className="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-500 shrink-0" />
             <ActiveIcon className="w-3.5 h-3.5 text-sky-600 shrink-0" />
@@ -201,7 +201,7 @@ export const DockPaneRenderer: React.FC<DockPaneRendererProps> = ({ pane, slot }
                       ? 'bg-white text-sky-700 shadow-2xs border-slate-200/90 font-semibold'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 border-transparent'
                   }`}
-                  title={`${meta.title} (拖拽可分屏或跨槽位停靠)`}
+                  title={`${meta.title} (${t('dock.drag_tab_hint', 'Drag to split or dock')})`}
                 >
                   <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-sky-600' : 'text-slate-400'}`} />
                   <span className="truncate max-w-[140px]">{meta.title}</span>

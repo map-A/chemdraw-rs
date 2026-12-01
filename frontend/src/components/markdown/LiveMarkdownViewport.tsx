@@ -19,63 +19,65 @@ import {
 } from 'lucide-react';
 import { documentStore, useDocumentStore } from '../../store';
 import { workbenchLayoutStore } from '../../store/workbenchLayoutStore';
-import { t } from '../../i18n';
+import { t, useTranslation } from '../../i18n';
 
-export const DEFAULT_MARKDOWN_TEMPLATE = `# Suzuki-Miyaura 交叉偶联反应实验方案 (Synthesis Protocol)
+export const DEFAULT_MARKDOWN_TEMPLATE = `# Suzuki-Miyaura Cross-Coupling Synthesis Protocol
 
-## 1. 目标产物规范 (Target Product)
+## 1. Target Product
 \`\`\`chem
 Compound: 4-Methylbiphenyl
 Formula: C13H12
 MW: 168.24 g/mol
 CAS: 644-08-6
-Description: 目标偶联白色片状结晶纯品 (产率: 94.2%)
+Description: White crystalline solid (Yield: 94.2%)
 \`\`\`
 
-## 2. 实验投料与操作流程
-向装有磁力搅拌子的 50 mL 干燥 Schlenk 反应瓶中依次加入 4-溴甲苯（1.0 当量）、苯硼酸（1.2 当量）、Pd(PPh3)4 催化剂（2 mol%）与无水 K2CO3（2.0 当量）。抽真空并用高纯氩气置换三次。
+## 2. Procedure & Conditions
+Charge a dry 50 mL Schlenk flask equipped with a stir bar with 4-bromotoluene (1.0 eq), phenylboronic acid (1.2 eq), Pd(PPh3)4 (2 mol%), and anhydrous K2CO3 (2.0 eq). Evacuate and backfill with argon three times.
 
-- **反应温度**: 80 °C 恒温油浴
-- **溶剂配比**: 经脱气处理的甲苯 / 乙醇 / 纯化水 (4:1:1)
-- **反应时长**: 6 小时 (TLC 跟踪监测直至反应完全)
-- **分离收率**: 94.2% 高纯度晶体
+- **Temperature**: 80 °C oil bath
+- **Solvent**: Degassed Toluene / EtOH / H2O (4:1:1)
+- **Duration**: 6 h (monitored by TLC)
+- **Isolated Yield**: 94.2%
 
-## 3. 催化剂与配体规格 (Catalyst & Ligand)
+## 3. Catalyst Specification
 \`\`\`chem
 Compound: Pd(PPh3)4
 Formula: C72H60P4Pd
 MW: 1155.56 g/mol
 CAS: 14221-01-3
-Description: 四(三苯基膦)钯(0) 干燥黄色结晶粉末
+Description: Tetrakis(triphenylphosphine)palladium(0)
 \`\`\`
 
-## 4. 反应关键工艺参数表
-| 步骤序号 | 试剂与原料 | 投料当量 | 溶剂体系 | 反应温度 | 反应时长 | 阶段产率 |
+## 4. Reaction Parameters
+| Step | Reagent | Equiv | Solvent | Temp | Time | Yield |
 |:---:|:---|:---:|:---:|:---:|:---:|:---:|
-| 1 | 4-溴甲苯 (4-Bromotoluene) | 1.0 eq | 甲苯 | 80 °C | 6 h | 94.2% |
-| 2 | 苯硼酸 (Phenylboronic acid) | 1.2 eq | 乙醇/水 | 80 °C | 6 h | — |
-| 3 | Pd(PPh3)4 催化剂 | 0.02 eq | 体系内原位 | 80 °C | 6 h | — |
+| 1 | 4-Bromotoluene | 1.0 eq | Toluene | 80 °C | 6 h | 94.2% |
+| 2 | Phenylboronic acid | 1.2 eq | EtOH/H2O | 80 °C | 6 h | — |
+| 3 | Pd(PPh3)4 | 0.02 eq | In situ | 80 °C | 6 h | — |
 
 > [!NOTE]
-> 反应必须在严格无氧无水环境下进行，否则低价钯催化剂易氧化失活生成黑灰色金属钯沉淀。
+> Maintain strictly anhydrous and oxygen-free conditions to prevent catalyst deactivation.
 
 > [!WARNING]
-> 4-溴甲苯具有刺激性与毒性，加样称量必须在良好通风橱中规范操作并佩戴丁腈手套。
-
-## 5. 核磁共振产物表征数据
-4-Methylbiphenyl: 1H NMR (500 MHz, CDCl3) δ 7.61 (d, J = 7.8 Hz, 2H), 7.52 (d, J = 8.1 Hz, 2H), 7.45 (t, J = 7.6 Hz, 2H), 7.35 (t, J = 7.4 Hz, 1H), 7.27 (d, J = 7.9 Hz, 2H), 2.42 (s, 3H).
+> Handle aryl halides inside a certified fume hood wearing nitrile gloves.
 `;
+
+export function getDefaultMarkdownTemplate(): string {
+  return t('markdown.default_template', DEFAULT_MARKDOWN_TEMPLATE);
+}
 
 export interface LiveMarkdownViewportProps {
   docId: string;
 }
 
 export const LiveMarkdownViewport: React.FC<LiveMarkdownViewportProps> = ({ docId }) => {
+  const { t: tr } = useTranslation();
   const store = useDocumentStore();
   const doc = store.getDocument(docId);
 
   const [content, setContent] = useState<string>(
-    () => doc?.markdownContent || DEFAULT_MARKDOWN_TEMPLATE
+    () => doc?.markdownContent || getDefaultMarkdownTemplate()
   );
   const [viewMode, setViewMode] = useState<'split' | 'edit' | 'preview'>(
     () => doc?.markdownMode || 'split'
@@ -162,38 +164,38 @@ export const LiveMarkdownViewport: React.FC<LiveMarkdownViewportProps> = ({ docI
           {viewMode !== 'preview' && (
             <div className="flex items-center gap-1 pl-3 border-l border-slate-200">
               <button
-                onClick={() => insertText('\n## 实验节标题\n')}
+                onClick={() => insertText(`\n## ${tr('markdown.snippet_h2', 'Section Heading')}\n`)}
                 className="p-1 rounded hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-0.5"
-                title="插入二级标题 (H2)"
+                title={tr('markdown.insert_h2', 'Insert Heading (H2)')}
               >
                 <Heading2 className="w-3.5 h-3.5" />
               </button>
               <button
-                onClick={() => insertText('**重点内容**')}
+                onClick={() => insertText(`**${tr('markdown.snippet_bold', 'Bold Text')}**`)}
                 className="p-1 rounded hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-0.5"
-                title="插入粗体文字 (**重点**)"
+                title={tr('markdown.insert_bold', 'Insert Bold Text')}
               >
                 <Bold className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() =>
                   insertText(
-                    '\n```chem\nCompound: 苯甲酸 (Benzoic acid)\nFormula: C7H6O2\nMW: 122.12 g/mol\nCAS: 65-85-0\nDescription: 白色单斜针状结晶\n```\n'
+                    '\n```chem\nCompound: Benzoic acid\nFormula: C7H6O2\nMW: 122.12 g/mol\nCAS: 65-85-0\nDescription: White monoclinic needles\n```\n'
                   )
                 }
                 className="p-1 rounded hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-0.5"
-                title="插入分子化学信息卡片 (```chem)"
+                title={tr('markdown.insert_chemcard', 'Insert ChemCard Block (```chem)')}
               >
                 <Atom className="w-3.5 h-3.5 text-sky-600" />
               </button>
               <button
                 onClick={() =>
                   insertText(
-                    '\n| 序号 | 反应试剂 | 当量 | 溶剂 | 温度 | 时间 | 收率 |\n|:---:|:---|:---:|:---:|:---:|:---:|:---:|\n| 1 | 4-溴甲苯 | 1.0 eq | 甲苯 | 80 °C | 6 h | 94.2% |\n'
+                    '\n| Step | Reagent | Equiv | Solvent | Temp | Time | Yield |\n|:---:|:---|:---:|:---:|:---:|:---:|:---:|\n| 1 | 4-Bromotoluene | 1.0 eq | Toluene | 80 °C | 6 h | 94.2% |\n'
                   )
                 }
                 className="p-1 rounded hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-0.5"
-                title="插入标准反应物料表格"
+                title={tr('markdown.insert_table', 'Insert Reaction Table')}
               >
                 <TableIcon className="w-3.5 h-3.5" />
               </button>
@@ -204,7 +206,7 @@ export const LiveMarkdownViewport: React.FC<LiveMarkdownViewportProps> = ({ docI
         {/* Right: Word Count, View Mode Switcher & Save Status */}
         <div className="flex items-center gap-3 shrink-0">
           <span className="text-[11px] text-slate-400">
-            {wordCount} {t('common.words', '词')} • {charCount} {t('common.chars', '字符')}
+            {wordCount} {tr('common.words', 'words')} • {charCount} {tr('common.chars', 'chars')}
           </span>
 
           {/* Mode Switcher */}
@@ -214,7 +216,7 @@ export const LiveMarkdownViewport: React.FC<LiveMarkdownViewportProps> = ({ docI
               className={`p-1 rounded text-xs transition-colors cursor-pointer ${
                 viewMode === 'split' ? 'bg-white shadow-2xs text-sky-700 font-semibold' : 'text-slate-600 hover:text-slate-900'
               }`}
-              title="双栏实时对照 (Split View)"
+              title={tr('markdown.mode_split', 'Split View')}
             >
               <Columns2 className="w-3.5 h-3.5" />
             </button>
@@ -223,7 +225,7 @@ export const LiveMarkdownViewport: React.FC<LiveMarkdownViewportProps> = ({ docI
               className={`p-1 rounded text-xs transition-colors cursor-pointer ${
                 viewMode === 'edit' ? 'bg-white shadow-2xs text-sky-700 font-semibold' : 'text-slate-600 hover:text-slate-900'
               }`}
-              title="纯编辑模式 (Edit Only)"
+              title={tr('markdown.mode_edit', 'Edit Only')}
             >
               <Edit3 className="w-3.5 h-3.5" />
             </button>
@@ -232,7 +234,7 @@ export const LiveMarkdownViewport: React.FC<LiveMarkdownViewportProps> = ({ docI
               className={`p-1 rounded text-xs transition-colors cursor-pointer ${
                 viewMode === 'preview' ? 'bg-white shadow-2xs text-sky-700 font-semibold' : 'text-slate-600 hover:text-slate-900'
               }`}
-              title="纯排版预览 (Preview Only)"
+              title={tr('markdown.mode_preview', 'Preview Only')}
             >
               <Eye className="w-3.5 h-3.5" />
             </button>
@@ -243,15 +245,15 @@ export const LiveMarkdownViewport: React.FC<LiveMarkdownViewportProps> = ({ docI
             <button
               onClick={handleSave}
               className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 border border-amber-300 text-amber-700 hover:bg-amber-100 transition-colors cursor-pointer shadow-2xs"
-              title="点击保存更改至磁盘"
+              title={tr('markdown.save_hint', 'Save changes to disk')}
             >
               <Save className="w-3 h-3 text-amber-600" />
-              <span>● 未保存 (* 点击保存)</span>
+              <span>● {tr('markdown.unsaved_btn', 'Unsaved (Click to Save)')}</span>
             </button>
           ) : (
             <div className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 border border-slate-200 text-slate-500">
               <Check className="w-3 h-3 text-emerald-600" />
-              <span>已保存</span>
+              <span>{tr('markdown.saved', 'Saved')}</span>
             </div>
           )}
         </div>
@@ -270,7 +272,7 @@ export const LiveMarkdownViewport: React.FC<LiveMarkdownViewportProps> = ({ docI
               ref={editorRef}
               value={content}
               onChange={(e) => handleContentChange(e.target.value)}
-              placeholder="在此编写实验方案或化学笔记 (支持 Markdown 与 ```chem 分子卡片)..."
+              placeholder={tr('markdown.placeholder', 'Write reaction protocol or chemical notes (Markdown & ```chem cards)...')}
               className="size-full p-4 font-mono text-xs text-slate-800 bg-transparent resize-none focus:outline-hidden leading-relaxed"
               spellCheck={false}
             />
@@ -490,7 +492,6 @@ export const InteractiveChemCard: React.FC<{ rawContent: string }> = ({ rawConte
   }, [rawContent]);
 
   const handleOpenInCad = () => {
-    // Check if an existing CAD tab for this compound exists
     for (const d of documentStore.documents.values()) {
       if (
         d.surfaceKind === 'canvas' &&
@@ -502,42 +503,14 @@ export const InteractiveChemCard: React.FC<{ rawContent: string }> = ({ rawConte
       }
     }
 
-    // Open new ChemDraw CAD tab in central area with compound
     const docId = documentStore.createNewDocument('canvas');
     const doc = documentStore.getDocument(docId);
     if (doc) {
       doc.fileName = `${fields.compound}.cdxml`;
       doc.metadata.title = fields.compound;
-      // Initialize with standard benzene ring sample structure (aligned with GPUI's new_benzene_sample)
-      const r = 28;
-      const cx = 250;
-      const cy = 250;
-      doc.molecule = {
-        atoms: [0, 1, 2, 3, 4, 5].map((idx) => {
-          const angle = (idx * 60 - 30) * (Math.PI / 180);
-          return {
-            id: idx + 1,
-            element: 'C',
-            pos: [
-              Math.round((cx + r * Math.cos(angle)) * 10) / 10,
-              Math.round((cy + r * Math.sin(angle)) * 10) / 10,
-            ] as [number, number],
-            charge: 0,
-          };
-        }),
-        bonds: [
-          { id: 1, source: 1, target: 2, bond_type: 'Double' },
-          { id: 2, source: 2, target: 3, bond_type: 'Single' },
-          { id: 3, source: 3, target: 4, bond_type: 'Double' },
-          { id: 4, source: 4, target: 5, bond_type: 'Single' },
-          { id: 5, source: 5, target: 6, bond_type: 'Double' },
-          { id: 6, source: 6, target: 1, bond_type: 'Single' },
-        ],
-      };
-      doc.history = [doc.molecule];
-      documentStore.notify();
     }
     workbenchLayoutStore.openDocument(docId);
+    void documentStore.applyRingTool('ring_benzene', { type: 'BlankSpace', id: [250, 250] }, 0, 1.0, docId);
   };
 
   return (
@@ -551,38 +524,38 @@ export const InteractiveChemCard: React.FC<{ rawContent: string }> = ({ rawConte
             {fields.compound}
           </span>
           <span className="text-[10px] font-medium px-1.5 py-0.2 rounded bg-sky-100 text-sky-700">
-            分子化学卡片 (ChemCard)
+            {t('markdown.chemcard_badge', 'ChemCard')}
           </span>
         </div>
 
         <button
           onClick={handleOpenInCad}
           className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white border border-sky-300 text-sky-700 hover:bg-sky-600 hover:text-white hover:border-transparent transition-all shadow-2xs cursor-pointer group"
-          title="在 2D CAD 画板中打开并编辑分子"
+          title={t('markdown.open_in_cad_hint', 'Open and edit molecule in 2D CAD canvas')}
         >
           <ExternalLink className="w-3 h-3 group-hover:scale-110 transition-transform" />
-          <span>在 CAD 中打开</span>
+          <span>{t('markdown.open_in_cad', 'Open in CAD')}</span>
         </button>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
         <div className="bg-white/80 p-2 rounded-lg border border-sky-100/80">
-          <span className="text-[10px] text-slate-400 block font-medium">分子式 (Formula)</span>
+          <span className="text-[10px] text-slate-400 block font-medium">{t('analysis.formula', 'Formula')}</span>
           <span className="font-mono font-bold text-slate-800 text-xs">{fields.formula}</span>
         </div>
         <div className="bg-white/80 p-2 rounded-lg border border-sky-100/80">
-          <span className="text-[10px] text-slate-400 block font-medium">分子量 (MW)</span>
+          <span className="text-[10px] text-slate-400 block font-medium">{t('analysis.mw', 'MW')}</span>
           <span className="font-mono font-bold text-slate-800 text-xs">{fields.mw}</span>
         </div>
         {fields.cas && (
           <div className="bg-white/80 p-2 rounded-lg border border-sky-100/80">
-            <span className="text-[10px] text-slate-400 block font-medium">CAS 登记号</span>
+            <span className="text-[10px] text-slate-400 block font-medium">CAS</span>
             <span className="font-mono font-bold text-slate-800 text-xs">{fields.cas}</span>
           </div>
         )}
         {fields.description && (
           <div className="bg-white/80 p-2 rounded-lg border border-sky-100/80 col-span-2">
-            <span className="text-[10px] text-slate-400 block font-medium">性状描述</span>
+            <span className="text-[10px] text-slate-400 block font-medium">{t('markdown.description_label', 'Description')}</span>
             <span className="text-slate-700 text-xs leading-tight line-clamp-2">{fields.description}</span>
           </div>
         )}
@@ -737,7 +710,7 @@ const CodeSnippetBlock: React.FC<{ code: string; lang?: string }> = ({ code, lan
           className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
         >
           {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-          <span>{copied ? '已复制' : '复制'}</span>
+          <span>{copied ? t('common.copied', 'Copied') : t('common.copy', 'Copy')}</span>
         </button>
       </div>
       <pre className="p-3.5 overflow-x-auto text-xs font-mono text-slate-200 leading-relaxed">

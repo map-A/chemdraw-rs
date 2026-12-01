@@ -81,13 +81,19 @@ class PrimitiveRegistry {
     const mol = await prim.generate({ center, rotationAngle, scale });
     if (!mol) return false;
 
-    documentStore.stampMolecule(mol, [0, 0], prim.name);
+    await documentStore.stampMolecule(mol, center, prim.name, rotationAngle, scale);
     return true;
+  }
+}
+
+declare global {
+  interface Window {
+    __CHEMDRAW_PRIMITIVE_REGISTRY__?: PrimitiveRegistry;
   }
 }
 
 export const primitiveRegistry = new PrimitiveRegistry();
 
 if (typeof window !== 'undefined') {
-  (window as any).__CHEMDRAW_PRIMITIVE_REGISTRY__ = primitiveRegistry;
+  window.__CHEMDRAW_PRIMITIVE_REGISTRY__ = primitiveRegistry;
 }

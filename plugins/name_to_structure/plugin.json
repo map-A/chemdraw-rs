@@ -8,14 +8,14 @@
   "contributes": {
     "menus": [
       {
-        "menu_path": ["Structure", "名称与标识符 (Names & Identifiers)"],
+        "menu_path": ["Structure", "Names & Identifiers"],
         "command_id": "name_to_struct",
         "label": "🔤 化学品名称转结构 (Name to Structure)...",
         "shortcut": "Shift+CmdOrCtrl+N",
         "order": 10
       },
       {
-        "menu_path": ["Structure", "名称与标识符 (Names & Identifiers)"],
+        "menu_path": ["Structure", "Names & Identifiers"],
         "command_id": "struct_to_name",
         "label": "🧬 结构生成规范 IUPAC / SMILES (Structure to Name)",
         "shortcut": "Alt+CmdOrCtrl+N",

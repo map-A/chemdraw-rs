@@ -131,7 +131,7 @@ export type ChemToolPayloadDto =
       action: 'ApplySymbol';
       payload: {
         atom_id: number;
-        symbol_type: string;
+        symbol: string;
       };
     }
   | {
@@ -489,42 +489,153 @@ interface FlattenAtomItem {
 export function mapChemOpToBackend(op: BackendTransactionOp): BackendTransactionOp {
   if (!op || typeof op !== 'object') return op;
   const opRecord = op as Record<string, unknown>;
-  if (opRecord.type === 'rotate_atoms_3d' && Array.isArray(opRecord.deltas)) {
-    const deltas = opRecord.deltas as RotateDeltaItem[];
-    return {
-      type: 'RotateAtoms3D',
-      payload: {
-        deltas: deltas.map((d) => [d.id, d.prevPos3d, d.nextPos3d]),
-      },
-    };
+  switch (opRecord.type) {
+    case 'add_atom':
+      return { type: 'AddAtom', payload: opRecord.atom };
+    case 'remove_atom':
+      return {
+        type: 'RemoveAtom',
+        payload: {
+          atom: opRecord.prevAtom,
+          removed_bonds: Array.isArray(opRecord.removedBonds) ? opRecord.removedBonds : [],
+        },
+      };
+    case 'move_atoms':
+      return {
+        type: 'MoveAtoms',
+        payload: {
+          deltas: Array.isArray(opRecord.deltas)
+            ? (opRecord.deltas as Array<{ id: number; dx: number; dy: number }>).map((d) => [d.id, d.dx, d.dy])
+            : [],
+        },
+      };
+    case 'add_bond':
+      return { type: 'AddBond', payload: opRecord.bond };
+    case 'remove_bond':
+      return { type: 'RemoveBond', payload: opRecord.prevBond };
+    case 'add_arrow':
+      return { type: 'AddArrow', payload: opRecord.arrow };
+    case 'remove_arrow':
+      return { type: 'RemoveArrow', payload: opRecord.prevArrow };
+    case 'add_bracket':
+      return { type: 'AddBracket', payload: opRecord.bracket };
+    case 'remove_bracket':
+      return { type: 'RemoveBracket', payload: opRecord.prevBracket };
+    case 'add_text':
+      return { type: 'AddText', payload: opRecord.text };
+    case 'remove_text':
+      return { type: 'RemoveText', payload: opRecord.prevText };
+    case 'move_texts':
+      return {
+        type: 'MoveTexts',
+        payload: {
+          deltas: Array.isArray(opRecord.deltas)
+            ? (opRecord.deltas as Array<{ id: number; dx: number; dy: number }>).map((d) => [d.id, d.dx, d.dy])
+            : [],
+        },
+      };
+    case 'add_shape':
+      return { type: 'AddShape', payload: opRecord.shape };
+    case 'remove_shape':
+      return { type: 'RemoveShape', payload: opRecord.prevShape };
+    case 'move_shapes':
+      return {
+        type: 'MoveShapes',
+        payload: {
+          deltas: Array.isArray(opRecord.deltas)
+            ? (opRecord.deltas as Array<{ id: number; dx: number; dy: number }>).map((d) => [d.id, d.dx, d.dy])
+            : [],
+        },
+      };
+    case 'add_group':
+      return { type: 'AddGroup', payload: opRecord.group };
+    case 'remove_group':
+      return { type: 'RemoveGroup', payload: opRecord.prevGroup };
+    case 'set_full_molecule':
+      return {
+        type: 'SetFullMolecule',
+        payload: { prev: opRecord.prev, next: opRecord.next },
+      };
+    case 'rotate_atoms_3d': {
+      const deltas = Array.isArray(opRecord.deltas) ? (opRecord.deltas as RotateDeltaItem[]) : [];
+      return {
+        type: 'RotateAtoms3D',
+        payload: {
+          deltas: deltas.map((d) => [d.id, d.prevPos3d, d.nextPos3d]),
+        },
+      };
+    }
+    case 'set_perspective':
+      return {
+        type: 'SetPerspective',
+        payload: {
+          atom_ids: opRecord.atomIds as number[],
+          bond_ids: opRecord.bondIds as number[],
+          prev_show: Boolean(opRecord.prevShow),
+          next_show: Boolean(opRecord.nextShow),
+        },
+      };
+    case 'flatten_atoms': {
+      const atoms = Array.isArray(opRecord.atoms) ? (opRecord.atoms as FlattenAtomItem[]) : [];
+      return {
+        type: 'FlattenAtoms',
+        payload: {
+          atoms: atoms.map((a) => [a.id, a.prevPos3d, a.nextPos2d]),
+        },
+      };
+    }
+    case 'update_atom':
+      return {
+        type: 'UpdateAtom',
+        payload: { prev: opRecord.prev, next: opRecord.next },
+      };
+    case 'update_bond':
+      return {
+        type: 'UpdateBond',
+        payload: { prev: opRecord.prev, next: opRecord.next },
+      };
+    case 'update_bracket':
+      return {
+        type: 'UpdateBracket',
+        payload: { prev: opRecord.prev, next: opRecord.next },
+      };
+    case 'update_arrow':
+      return {
+        type: 'UpdateArrow',
+        payload: { prev: opRecord.prev, next: opRecord.next },
+      };
+    case 'update_shape':
+      return {
+        type: 'UpdateShape',
+        payload: { prev: opRecord.prev, next: opRecord.next },
+      };
+    case 'update_text':
+      return {
+        type: 'UpdateText',
+        payload: { prev: opRecord.prev, next: opRecord.next },
+      };
+    case 'batch':
+      return {
+        type: 'Batch',
+        payload: Array.isArray(opRecord.ops)
+          ? (opRecord.ops as BackendTransactionOp[]).map(mapChemOpToBackend)
+          : [],
+      };
+    default:
+      return op;
   }
-  if (opRecord.type === 'set_perspective') {
-    return {
-      type: 'SetPerspective',
-      payload: {
-        atom_ids: opRecord.atomIds as number[],
-        bond_ids: opRecord.bondIds as number[],
-        prev_show: Boolean(opRecord.prevShow),
-        next_show: Boolean(opRecord.nextShow),
-      },
-    };
-  }
-  if (opRecord.type === 'flatten_atoms' && Array.isArray(opRecord.atoms)) {
-    const atoms = opRecord.atoms as FlattenAtomItem[];
-    return {
-      type: 'FlattenAtoms',
-      payload: {
-        atoms: atoms.map((a) => [a.id, a.prevPos3d, a.nextPos2d]),
-      },
-    };
-  }
-  return op;
 }
 
 export async function docApplyOp(docId: string, op: BackendTransactionOp): Promise<DocumentStateDto | null> {
   if (!isTauri) return null;
   const backendOp = mapChemOpToBackend(op);
   return await invoke<DocumentStateDto>('doc_apply_op', { docId, op: backendOp });
+}
+
+export async function docBatchOps(docId: string, ops: BackendTransactionOp[]): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  const backendOps = ops.map(mapChemOpToBackend);
+  return await invoke<DocumentStateDto | null>('doc_batch_ops', { docId, ops: backendOps });
 }
 
 export async function docSetMolecule(

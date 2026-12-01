@@ -1,7 +1,8 @@
-import { useTranslation, t } from '../../i18n';
+import { useTranslation } from '../../i18n';
 import React, { useState, useEffect } from 'react';
 import { documentStore } from '../../store/documentStore';
-import { Compass, X, Move, Ruler, RotateCw } from 'lucide-react';
+import { docCalculateGeometry } from '../../api/modules/domainCalculations';
+import { Compass, X } from 'lucide-react';
 
 export const InfoWindowModal: React.FC = () => {
   const { t } = useTranslation();
@@ -9,6 +10,15 @@ export const InfoWindowModal: React.FC = () => {
   const [position, setPosition] = useState<{ x: number; y: number }>({ x: 80, y: 120 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [metrics, setMetrics] = useState({
+    count: 0,
+    widthPt: 0,
+    heightPt: 0,
+    centerX: 0,
+    centerY: 0,
+    angleDeg: 0,
+    avgBondLengthAngstrom: 0,
+  });
 
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
@@ -18,100 +28,33 @@ export const InfoWindowModal: React.FC = () => {
     };
   }, []);
 
-  // Compute live geometric dimensions based on selected atoms or active molecule
   const doc = documentStore.activeDoc;
-  const mol = doc?.molecule;
-  const selAtomIds = doc?.selectedAtomIds || new Set();
+  const selAtomIds = doc ? Array.from(doc.selectedAtomIds) : [];
 
-  const metrics = React.useMemo(() => {
-    if (!mol || mol.atoms.length === 0) {
-      return {
-        count: 0,
-        widthPt: 0,
-        heightPt: 0,
-        centerX: 0,
-        centerY: 0,
-        angleDeg: 0,
-        avgBondLengthAngstrom: 0,
-      };
-    }
-
-    const atomsToMeasure = selAtomIds.size > 0
-      ? mol.atoms.filter(a => selAtomIds.has(a.id))
-      : mol.atoms;
-
-    if (atomsToMeasure.length === 0) {
-      return {
-        count: 0,
-        widthPt: 0,
-        heightPt: 0,
-        centerX: 0,
-        centerY: 0,
-        angleDeg: 0,
-        avgBondLengthAngstrom: 0,
-      };
-    }
-
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    let sumX = 0, sumY = 0;
-
-    for (const a of atomsToMeasure) {
-      minX = Math.min(minX, a.pos[0]);
-      maxX = Math.max(maxX, a.pos[0]);
-      minY = Math.min(minY, a.pos[1]);
-      maxY = Math.max(maxY, a.pos[1]);
-      sumX += a.pos[0];
-      sumY += a.pos[1];
-    }
-
-    const count = atomsToMeasure.length;
-    const widthPt = maxX - minX;
-    const heightPt = maxY - minY;
-    const centerX = sumX / count;
-    const centerY = sumY / count;
-
-    // Angle calculation: if 2 atoms selected, measure vector angle
-    let angleDeg = 0;
-    let bondLen = 1.54; // default C-C single bond standard in Angstrom
-    if (atomsToMeasure.length === 2) {
-      const dx = atomsToMeasure[1].pos[0] - atomsToMeasure[0].pos[0];
-      const dy = atomsToMeasure[1].pos[1] - atomsToMeasure[0].pos[1];
-      const rad = Math.atan2(dy, dx);
-      angleDeg = (rad * 180) / Math.PI;
-      if (angleDeg < 0) angleDeg += 360;
-      // Pixel to Angstrom heuristic (ChemDraw standard ~30-36px = 1.54 Å)
-      const distPx = Math.sqrt(dx * dx + dy * dy);
-      bondLen = (distPx / 35.0) * 1.54;
-    } else if (mol.bonds.length > 0) {
-      // Average bond length
-      let totalDist = 0;
-      let validBonds = 0;
-      const atomMap = new Map(mol.atoms.map(a => [a.id, a]));
-      for (const b of mol.bonds) {
-        const a1 = atomMap.get(b.source);
-        const a2 = atomMap.get(b.target);
-        if (a1 && a2) {
-          const dx = a2.pos[0] - a1.pos[0];
-          const dy = a2.pos[1] - a1.pos[1];
-          totalDist += Math.sqrt(dx * dx + dy * dy);
-          validBonds++;
-        }
-      }
-      if (validBonds > 0) {
-        bondLen = ((totalDist / validBonds) / 35.0) * 1.54;
-      }
-    }
-
-    return {
-      count,
-      widthPt: Math.round(widthPt * 10) / 10,
-      heightPt: Math.round(heightPt * 10) / 10,
-      centerX: Math.round(centerX * 10) / 10,
-      centerY: Math.round(centerY * 10) / 10,
-      angleDeg: Math.round(angleDeg * 10) / 10,
-      avgBondLengthAngstrom: Math.round(bondLen * 100) / 100,
+  useEffect(() => {
+    if (!isOpen || !doc) return;
+    let active = true;
+    docCalculateGeometry(doc.id, selAtomIds)
+      .then((res) => {
+        if (!active || !res) return;
+        const m = res.metrics;
+        const ang = res.pair_angle_deg ?? m.principal_angle_deg;
+        const bondA = res.pair_distance_angstrom ?? ((m.avg_bond_length / 42.0) * 1.54);
+        setMetrics({
+          count: selAtomIds.length > 0 ? selAtomIds.length : m.total_atoms,
+          widthPt: Math.round(m.width * 10) / 10,
+          heightPt: Math.round(m.height * 10) / 10,
+          centerX: Math.round(m.centroid[0] * 10) / 10,
+          centerY: Math.round(m.centroid[1] * 10) / 10,
+          angleDeg: Math.round(ang * 10) / 10,
+          avgBondLengthAngstrom: Math.round(bondA * 100) / 100,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
     };
-  }, [mol, selAtomIds]);
+  }, [isOpen, doc?.id, doc?.molecule, selAtomIds.join(',')]);
 
   const handleMouseDown = (e: React.MouseEvent) => {
     setIsDragging(true);
@@ -206,7 +149,7 @@ export const InfoWindowModal: React.FC = () => {
 
         <div className="text-[10px] text-slate-400 text-center pt-0.5">
           {metrics.count > 0
-            ? t('info_window.atoms_count', `Selection contains ${metrics.count} atoms`, { count: metrics.count })
+            ? t('info_window.atoms_count', 'Selection contains {count} atoms', { count: metrics.count })
             : t('info_window.empty', 'Canvas is currently empty')}
         </div>
       </div>

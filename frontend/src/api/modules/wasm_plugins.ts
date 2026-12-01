@@ -1,10 +1,17 @@
 import { t } from '../../i18n';
 import { invoke } from '@tauri-apps/api/core';
 import { isTauri } from './common';
+import type { Molecule } from '../../types/chem';
 
-// ========================================================
-// Wasm 沙箱插件微内核 API
-// ========================================================
+export interface WasmFileDialogFilter {
+  name: string;
+  extensions: string[];
+}
+
+export interface WasmFileDialogRequest {
+  dialog_type: 'Open' | 'Save';
+  filters?: WasmFileDialogFilter[];
+}
 export interface WasmPluginManifest {
   id: string;
   name: string;
@@ -37,7 +44,7 @@ export interface WasmCommandResult {
   toast_message?: string;
   modified_molecule_json?: string;
   clipboard_text?: string;
-  request_file_dialog?: any;
+  request_file_dialog?: WasmFileDialogRequest;
   modal_window?: {
     title: string;
     content: string;
@@ -91,7 +98,7 @@ export async function reloadWasmPlugins(): Promise<number> {
 // Wasm-Powered Chemical Conversions
 // ========================================================
 
-export async function moleculeToSmiles(mol: any): Promise<string> {
+export async function moleculeToSmiles(mol: Molecule): Promise<string> {
   if (isTauri) {
     try {
       return await invoke<string>('molecule_to_smiles', { mol });
@@ -111,15 +118,15 @@ export async function moleculeToSmiles(mol: any): Promise<string> {
   }
 }
 
-export async function smilesToMolecule(smiles: string, _startPos?: [number, number]): Promise<any> {
+export async function smilesToMolecule(smiles: string, startPos?: [number, number]): Promise<Molecule> {
   const trimmed = smiles?.trim() || '';
   if (!trimmed) return { atoms: [], bonds: [] };
 
   if (isTauri) {
     try {
-      return await invoke<any>('smiles_to_molecule', {
+      return await invoke<Molecule>('smiles_to_molecule', {
         smiles: trimmed,
-        startPos: _startPos ?? null,
+        startPos: startPos ?? null,
       });
     } catch {
       // fallback to wasm
@@ -132,32 +139,10 @@ export async function smilesToMolecule(smiles: string, _startPos?: [number, numb
       args: trimmed,
     });
     if (res.success && res.modified_molecule_json) {
-      return JSON.parse(res.modified_molecule_json);
+      return JSON.parse(res.modified_molecule_json) as Molecule;
     }
   } catch {
     // ignore
-  }
-
-  if (trimmed === 'c1ccccc1' || trimmed.toLowerCase() === 'benzene') {
-    const cx = _startPos ? _startPos[0] : 400;
-    const cy = _startPos ? _startPos[1] : 300;
-    const r = 42;
-    const atoms = [0, 1, 2, 3, 4, 5].map((i) => {
-      const angle = (i * Math.PI) / 3 - Math.PI / 6;
-      return {
-        id: i + 1,
-        element: 'C',
-        pos: [cx + r * Math.cos(angle), cy + r * Math.sin(angle)],
-        charge: 0,
-      };
-    });
-    const bonds = [0, 1, 2, 3, 4, 5].map((i) => ({
-      id: i + 1,
-      source: i + 1,
-      target: ((i + 1) % 6) + 1,
-      bond_type: 'Aromatic',
-    }));
-    return { atoms, bonds };
   }
 
   throw new Error(t('msg.failed_parse_smiles_short', 'Failed to parse SMILES'));

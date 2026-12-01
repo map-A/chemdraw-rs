@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { X, Printer, Layout, Check, Grid } from 'lucide-react';
 import { useDocumentStore } from '@/store';
 import type { PageSetupConfig, PaperSize } from '@/types/chem';
+import { useTranslation } from '@/i18n';
 
 export const PageSetupModal: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -33,35 +35,55 @@ export const PageSetupModal: React.FC = () => {
     }, 150);
   };
 
+  const paperSizes: { id: PaperSize; label: string; desc: string }[] = [
+    {
+      id: 'A4',
+      label: t('plugin.page_setup.paper_a4', 'ISO A4 Standard'),
+      desc: t('plugin.page_setup.paper_a4_desc', '210 × 297 mm (International)'),
+    },
+    {
+      id: 'Letter',
+      label: t('plugin.page_setup.paper_letter', 'US Letter Standard'),
+      desc: t('plugin.page_setup.paper_letter_desc', '8.5 × 11 in (North America)'),
+    },
+    {
+      id: 'A3',
+      label: t('plugin.page_setup.paper_a3', 'ISO A3 Large Format'),
+      desc: t('plugin.page_setup.paper_a3_desc', '297 × 420 mm (Poster / Chart)'),
+    },
+    {
+      id: 'B5',
+      label: t('plugin.page_setup.paper_b5', 'JIS B5 Monograph'),
+      desc: t('plugin.page_setup.paper_b5_desc', '182 × 257 mm'),
+    },
+  ];
+
+  const totalTiles = (form.tiles_across || 1) * (form.tiles_down || 1);
+
   return (
     <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
       <div className="bg-white rounded-xl shadow-2xl border border-slate-200/90 w-full max-w-lg overflow-hidden flex flex-col select-none animate-in zoom-in-95 duration-150">
-        {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50/70">
           <div className="flex items-center gap-2 text-slate-800 font-semibold text-sm">
             <Layout className="w-4 h-4 text-sky-600" />
-            <span>页面排版与打印设置 (Page Setup)</span>
+            <span>{t('plugin.page_setup.title', 'Page Layout & Print Setup')}</span>
           </div>
           <button
             onClick={() => setIsOpen(false)}
             className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-md transition-colors"
+            title={t('action.close', 'Close')}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Content Body */}
         <div className="p-5 space-y-4 text-xs text-slate-700 max-h-[75vh] overflow-y-auto">
-          {/* Paper Size */}
           <div>
-            <label className="block font-semibold text-slate-800 mb-1.5">纸张幅面与标准规范 (Paper Size):</label>
+            <label className="block font-semibold text-slate-800 mb-1.5">
+              {t('plugin.page_setup.paper_size', 'Paper Size:')}
+            </label>
             <div className="grid grid-cols-2 gap-2">
-              {[
-                { id: 'A4' as PaperSize, label: 'ISO A4 标准纸张', desc: '210 × 297 mm (国际通用)' },
-                { id: 'Letter' as PaperSize, label: 'US Letter 标准纸张', desc: '8.5 × 11 in (北美标准)' },
-                { id: 'A3' as PaperSize, label: 'ISO A3 大幅面', desc: '297 × 420 mm (展板/大图)' },
-                { id: 'B5' as PaperSize, label: 'JIS B5 论文集', desc: '182 × 257 mm' },
-              ].map(item => (
+              {paperSizes.map(item => (
                 <button
                   key={item.id}
                   onClick={() => setForm({ ...form, paper_size: item.id })}
@@ -78,10 +100,11 @@ export const PageSetupModal: React.FC = () => {
             </div>
           </div>
 
-          {/* Orientation & Margins */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block font-semibold text-slate-800 mb-1.5">纸张方向 (Orientation):</label>
+              <label className="block font-semibold text-slate-800 mb-1.5">
+                {t('plugin.page_setup.orientation', 'Orientation:')}
+              </label>
               <div className="flex gap-2">
                 <button
                   onClick={() => setForm({ ...form, orientation: 'Portrait' })}
@@ -91,7 +114,7 @@ export const PageSetupModal: React.FC = () => {
                       : 'border-slate-200 hover:bg-slate-50'
                   }`}
                 >
-                  纵向 (Portrait)
+                  {t('plugin.page_setup.portrait', 'Portrait')}
                 </button>
                 <button
                   onClick={() => setForm({ ...form, orientation: 'Landscape' })}
@@ -101,16 +124,18 @@ export const PageSetupModal: React.FC = () => {
                       : 'border-slate-200 hover:bg-slate-50'
                   }`}
                 >
-                  横向 (Landscape)
+                  {t('plugin.page_setup.landscape', 'Landscape')}
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-800 mb-1.5">页边距 (Margins, mm):</label>
+              <label className="block font-semibold text-slate-800 mb-1.5">
+                {t('plugin.page_setup.margins', 'Margins (mm):')}
+              </label>
               <div className="grid grid-cols-2 gap-1.5">
                 <div className="flex items-center gap-1 border border-slate-200 rounded px-1.5 py-0.5 bg-slate-50/50">
-                  <span className="text-[10px] text-slate-400">上</span>
+                  <span className="text-[10px] text-slate-400">{t('plugin.page_setup.margin_top', 'T')}</span>
                   <input
                     type="number"
                     value={form.margins?.top_mm ?? 20}
@@ -124,7 +149,7 @@ export const PageSetupModal: React.FC = () => {
                   />
                 </div>
                 <div className="flex items-center gap-1 border border-slate-200 rounded px-1.5 py-0.5 bg-slate-50/50">
-                  <span className="text-[10px] text-slate-400">下</span>
+                  <span className="text-[10px] text-slate-400">{t('plugin.page_setup.margin_bottom', 'B')}</span>
                   <input
                     type="number"
                     value={form.margins?.bottom_mm ?? 20}
@@ -138,7 +163,7 @@ export const PageSetupModal: React.FC = () => {
                   />
                 </div>
                 <div className="flex items-center gap-1 border border-slate-200 rounded px-1.5 py-0.5 bg-slate-50/50">
-                  <span className="text-[10px] text-slate-400">左</span>
+                  <span className="text-[10px] text-slate-400">{t('plugin.page_setup.margin_left', 'L')}</span>
                   <input
                     type="number"
                     value={form.margins?.left_mm ?? 20}
@@ -152,7 +177,7 @@ export const PageSetupModal: React.FC = () => {
                   />
                 </div>
                 <div className="flex items-center gap-1 border border-slate-200 rounded px-1.5 py-0.5 bg-slate-50/50">
-                  <span className="text-[10px] text-slate-400">右</span>
+                  <span className="text-[10px] text-slate-400">{t('plugin.page_setup.margin_right', 'R')}</span>
                   <input
                     type="number"
                     value={form.margins?.right_mm ?? 20}
@@ -169,10 +194,11 @@ export const PageSetupModal: React.FC = () => {
             </div>
           </div>
 
-          {/* Scale */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="font-semibold text-slate-800">排版缩放比例 (Scaling):</label>
+              <label className="font-semibold text-slate-800">
+                {t('plugin.page_setup.scaling', 'Print Scaling:')}
+              </label>
               <span className="font-mono font-semibold text-sky-600">{form.scale_percent}%</span>
             </div>
             <div className="flex items-center gap-3">
@@ -203,48 +229,46 @@ export const PageSetupModal: React.FC = () => {
             </div>
           </div>
 
-          {/* Poster Tiling (海报分块拼印) */}
           <div className="p-3 bg-slate-50/80 rounded-lg border border-slate-200/80 space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-semibold text-slate-800 text-xs">
                 <Grid className="w-3.5 h-3.5 text-sky-600" />
-                <span>海报分块拼印 (Poster Tiling):</span>
+                <span>{t('plugin.page_setup.poster_tiling', 'Poster Tiling:')}</span>
               </div>
               <span className="text-[10px] text-slate-500">
-                共 {(form.tiles_across || 1) * (form.tiles_down || 1)} 页拼接
+                {t('plugin.page_setup.total_tiles', '{count} pages total', { count: totalTiles })}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-600">横向页数 (Across):</span>
+                <span className="text-slate-600">{t('plugin.page_setup.across', 'Pages Across:')}</span>
                 <select
                   value={form.tiles_across || 1}
-                  onChange={e => setForm({ ...form, tiles_across: parseInt(e.target.value) || 1, show_page_boundary: true })}
+                  onChange={e => setForm({ ...form, tiles_across: parseInt(e.target.value, 10) || 1, show_page_boundary: true })}
                   className="px-2 py-1 border border-slate-200 rounded text-xs bg-white"
                 >
-                  <option value={1}>1 页宽</option>
-                  <option value={2}>2 页宽 (拼印)</option>
-                  <option value={3}>3 页宽 (海报)</option>
-                  <option value={4}>4 页宽 (展板)</option>
+                  <option value={1}>1</option>
+                  <option value={2}>2</option>
+                  <option value={3}>3</option>
+                  <option value={4}>4</option>
                 </select>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-600">纵向页数 (Down):</span>
+                <span className="text-slate-600">{t('plugin.page_setup.down', 'Pages Down:')}</span>
                 <select
                   value={form.tiles_down || 1}
-                  onChange={e => setForm({ ...form, tiles_down: parseInt(e.target.value) || 1, show_page_boundary: true })}
+                  onChange={e => setForm({ ...form, tiles_down: parseInt(e.target.value, 10) || 1, show_page_boundary: true })}
                   className="px-2 py-1 border border-slate-200 rounded text-xs bg-white"
                 >
-                  <option value={1}>1 页高</option>
-                  <option value={2}>2 页高 (拼印)</option>
-                  <option value={3}>3 页高 (海报)</option>
-                  <option value={4}>4 页高 (展板)</option>
+                  <option value={1}>1</option>
+                  <option value={2}>2</option>
+                  <option value={3}>3</option>
+                  <option value={4}>4</option>
                 </select>
               </div>
             </div>
           </div>
 
-          {/* Toggles */}
           <div className="pt-2 border-t border-slate-100 space-y-2">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -253,7 +277,7 @@ export const PageSetupModal: React.FC = () => {
                 onChange={e => setForm({ ...form, show_page_boundary: e.target.checked })}
                 className="rounded text-sky-600 focus:ring-sky-500 cursor-pointer"
               />
-              <span>在画布中渲染打印安全边框与十字裁切标 (Show Page Boundary)</span>
+              <span>{t('plugin.page_setup.show_boundary', 'Show Page Boundary & Crop Marks on Canvas')}</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -262,12 +286,11 @@ export const PageSetupModal: React.FC = () => {
                 onChange={e => setForm({ ...form, print_document_title: e.target.checked })}
                 className="rounded text-sky-600 focus:ring-sky-500 cursor-pointer"
               />
-              <span>在页脚打印画稿名称与时间戳 (Include Title & Timestamp Footer)</span>
+              <span>{t('plugin.page_setup.print_footer', 'Include Document Title & Timestamp Footer')}</span>
             </label>
           </div>
         </div>
 
-        {/* Footer Actions */}
         <div className="flex items-center justify-between px-5 py-3 bg-slate-50 border-t border-slate-200">
           <button
             onClick={() =>
@@ -285,28 +308,28 @@ export const PageSetupModal: React.FC = () => {
             }
             className="text-[11px] text-slate-500 hover:text-slate-800 transition-colors"
           >
-            恢复默认
+            {t('plugin.page_setup.reset_defaults', 'Use Defaults')}
           </button>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsOpen(false)}
               className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 font-medium transition-colors text-xs"
             >
-              取消
+              {t('action.cancel', 'Cancel')}
             </button>
             <button
               onClick={handleApply}
               className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium transition-colors text-xs"
             >
               <Check className="w-3.5 h-3.5" />
-              应用
+              {t('action.apply', 'Apply')}
             </button>
             <button
               onClick={handleApplyAndPrint}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-medium shadow-xs transition-colors text-xs"
             >
               <Printer className="w-3.5 h-3.5" />
-              应用并打印...
+              {t('plugin.page_setup.apply_print', 'Apply & Print...')}
             </button>
           </div>
         </div>

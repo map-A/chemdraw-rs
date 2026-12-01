@@ -19,13 +19,13 @@
   "contributes": {
     "menus": [
       {
-        "menu_path": ["View", "分析与视窗 (Windows)"],
+        "menu_path": ["View", "Windows"],
         "command_id": "toggle_toolbar_analysis_window",
         "label": "📊 元素分析视窗 (Analysis Window)...",
         "order": 15
       },
       {
-        "menu_path": ["View", "分析与视窗 (Windows)"],
+        "menu_path": ["View", "Windows"],
         "command_id": "toggle_toolbar_properties_window",
         "label": "🔬 理化特性报表 (Chemical Properties)...",
         "order": 16

@@ -1,8 +1,8 @@
-import { t } from '../i18n';
+import { useTranslation } from '../i18n';
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { useDocumentStore } from '../store';
 import type { Atom, Bond, DrawingShape, TextAnnotation, ReactionArrow, DrawingBracket } from '../types/chem';
-import { ChemSpatialIndex } from '@/core';
+import { docHitTest, type HitTestDto } from '../api/modules/domainCalculations';
 
 
 // Modular WebGPU Layer
@@ -46,6 +46,7 @@ export interface InfiniteCanvasProps {
 }
 
 export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const currentDoc = (docId ? store.getDocument(docId) : null) || store.activeDoc;
   const targetDocId = docId || store.activeDocId;
@@ -162,7 +163,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   const [showReactionInterpretation, setShowReactionInterpretation] = useState(false);
   const [isSplitView, setIsSplitView] = useState(false);
 
-  const spatialIndexRef = useRef(new ChemSpatialIndex(64));
+  const lastHitRef = useRef<HitTestDto>({});
 
   // Listen to Global Menu CAD Commands
   useEffect(() => {
@@ -198,210 +199,59 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     [pan, zoom]
   );
 
-  // Fast Spatial Picking Helpers
+  // Backend-cached O(1) Entity Picking Helpers (populated by Rust `doc_hit_test`)
   const findAtomNear = useCallback(
-    (wx: number, wy: number, threshold = 14): Atom | null => {
-      const maxDist = threshold / zoom;
-      return spatialIndexRef.current.findAtomNear(wx, wy, maxDist);
+    (_wx: number, _wy: number): Atom | null => {
+      const id = lastHitRef.current.atom_id;
+      if (id == null || !currentDoc) return null;
+      return currentDoc.molecule.atoms.find((a) => a.id === id) || null;
     },
-    [zoom]
+    [currentDoc]
   );
 
   const findBondNear = useCallback(
-    (wx: number, wy: number, threshold = 10): Bond | null => {
-      const maxDist = threshold / zoom;
-      return spatialIndexRef.current.findBondNear(wx, wy, maxDist);
+    (_wx: number, _wy: number): Bond | null => {
+      const id = lastHitRef.current.bond_id;
+      if (id == null || !currentDoc) return null;
+      return currentDoc.molecule.bonds.find((b) => b.id === id) || null;
     },
-    [zoom]
+    [currentDoc]
   );
 
   const findShapeNear = useCallback(
-    (wx: number, wy: number, threshold = 10): DrawingShape | null => {
-      const targetDoc = currentDoc;
-      const shapes = targetDoc?.molecule.shapes;
-      if (!shapes || shapes.length === 0) return null;
-      const pad = threshold / zoom;
-      for (let i = shapes.length - 1; i >= 0; i--) {
-        const s = shapes[i];
-        const [x1, y1] = s.start_pos;
-        const [x2, y2] = s.end_pos;
-        const minX = Math.min(x1, x2);
-        const maxX = Math.max(x1, x2);
-        const minY = Math.min(y1, y2);
-        const maxY = Math.max(y1, y2);
-        const isFilled = Boolean(s.fill || (s.fill_color && s.fill_color !== 'none') || (s.fill_type && s.fill_type !== 'none'));
-
-        if (s.shape_type === 'line') {
-          const dx = x2 - x1;
-          const dy = y2 - y1;
-          const lenSq = dx * dx + dy * dy;
-          let dist = Infinity;
-          if (lenSq === 0) {
-            dist = Math.hypot(wx - x1, wy - y1);
-          } else {
-            const t = Math.max(0, Math.min(1, ((wx - x1) * dx + (wy - y1) * dy) / lenSq));
-            dist = Math.hypot(wx - (x1 + t * dx), wy - (y1 + t * dy));
-          }
-          if (dist <= pad) return s;
-        } else if (s.shape_type === 'rectangle' || s.shape_type === 'table') {
-          if (isFilled) {
-            if (wx >= minX - pad && wx <= maxX + pad && wy >= minY - pad && wy <= maxY + pad) {
-              return s;
-            }
-          } else {
-            const nearLeft = Math.abs(wx - minX) <= pad && wy >= minY - pad && wy <= maxY + pad;
-            const nearRight = Math.abs(wx - maxX) <= pad && wy >= minY - pad && wy <= maxY + pad;
-            const nearTop = Math.abs(wy - minY) <= pad && wx >= minX - pad && wx <= maxX + pad;
-            const nearBottom = Math.abs(wy - maxY) <= pad && wx >= minX - pad && wx <= maxX + pad;
-            if (nearLeft || nearRight || nearTop || nearBottom) return s;
-          }
-        } else if (s.shape_type === 'oval') {
-          const cx = (x1 + x2) / 2;
-          const cy = (y1 + y2) / 2;
-          const rx = Math.max(1, (maxX - minX) / 2);
-          const ry = Math.max(1, (maxY - minY) / 2);
-          const normDist = Math.hypot((wx - cx) / rx, (wy - cy) / ry);
-          const radPad = pad / Math.min(rx, ry);
-          if (isFilled) {
-            if (normDist <= 1 + radPad) return s;
-          } else {
-            if (Math.abs(normDist - 1) <= radPad) return s;
-          }
-        } else {
-          if (wx >= minX - pad && wx <= maxX + pad && wy >= minY - pad && wy <= maxY + pad) {
-            return s;
-          }
-        }
-      }
-      return null;
+    (_wx: number, _wy: number): DrawingShape | null => {
+      const id = lastHitRef.current.shape_id;
+      if (id == null || !currentDoc?.molecule.shapes) return null;
+      return currentDoc.molecule.shapes.find((s) => s.id === id) || null;
     },
-    [zoom, currentDoc]
+    [currentDoc]
   );
 
   const findTextNear = useCallback(
-    (wx: number, wy: number, threshold = 12): TextAnnotation | null => {
-      const targetDoc = currentDoc;
-      const texts = targetDoc?.molecule.texts;
-      if (!texts || texts.length === 0) return null;
-      const pad = threshold / zoom;
-      for (let i = texts.length - 1; i >= 0; i--) {
-        const t = texts[i];
-        if (t.boundingBox) {
-          const [bx0, by0, bx1, by1] = t.boundingBox;
-          const minX = Math.min(bx0, bx1);
-          const maxX = Math.max(bx0, bx1);
-          const minY = Math.min(by0, by1);
-          const maxY = Math.max(by0, by1);
-          if (wx >= minX - pad && wx <= maxX + pad && wy >= minY - pad && wy <= maxY + pad) {
-            return t;
-          }
-        } else {
-          const fontSize = t.fontSize || 14;
-          const lines = (t.text || '').split('\n');
-          const estWidth = Math.max(...lines.map(l => l.length * fontSize * 0.65), 24);
-          const estHeight = Math.max(lines.length * fontSize * 1.3, 16);
-          const offsetX = t.alignment === 'center' ? -estWidth / 2 : t.alignment === 'right' ? -estWidth : 0;
-          const minX = t.pos[0] + offsetX;
-          const maxX = minX + estWidth;
-          const minY = t.pos[1];
-          const maxY = minY + estHeight;
-
-          if (wx >= minX - pad && wx <= maxX + pad && wy >= minY - pad && wy <= maxY + pad) {
-            return t;
-          }
-        }
-      }
-      return null;
+    (_wx: number, _wy: number): TextAnnotation | null => {
+      const id = lastHitRef.current.text_id;
+      if (id == null || !currentDoc?.molecule.texts) return null;
+      return currentDoc.molecule.texts.find((tx) => tx.id === id) || null;
     },
-    [zoom, currentDoc]
+    [currentDoc]
   );
 
   const findArrowNear = useCallback(
-    (wx: number, wy: number, threshold = 10): ReactionArrow | null => {
-      const targetDoc = currentDoc;
-      const arrows = targetDoc?.molecule.arrows;
-      if (!arrows || arrows.length === 0) return null;
-      const pad = threshold / zoom;
-      for (let i = arrows.length - 1; i >= 0; i--) {
-        const arr = arrows[i];
-        const [x1, y1] = arr.start_pos;
-        const [x2, y2] = arr.end_pos;
-        if (arr.arrow_type === 'curved' || arr.arrow_type === 'curved_half') {
-          const dx = x2 - x1;
-          const dy = y2 - y1;
-          const midX = (x1 + x2) / 2 - dy * 0.35;
-          const midY = (y1 + y2) / 2 + dx * 0.35;
-          let minD = Infinity;
-          let prevX = x1;
-          let prevY = y1;
-          for (let step = 1; step <= 8; step++) {
-            const t = step / 8;
-            const curPx = (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * midX + t * t * x2;
-            const curPy = (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * midY + t * t * y2;
-            const segDx = curPx - prevX;
-            const segDy = curPy - prevY;
-            const segLenSq = segDx * segDx + segDy * segDy;
-            const u = segLenSq === 0 ? 0 : Math.max(0, Math.min(1, ((wx - prevX) * segDx + (wy - prevY) * segDy) / segLenSq));
-            const d = Math.hypot(wx - (prevX + u * segDx), wy - (prevY + u * segDy));
-            if (d < minD) minD = d;
-            prevX = curPx;
-            prevY = curPy;
-          }
-          if (minD <= pad) return arr;
-        } else {
-          const dx = x2 - x1;
-          const dy = y2 - y1;
-          const lenSq = dx * dx + dy * dy;
-          let dist = Infinity;
-          if (lenSq === 0) {
-            dist = Math.hypot(wx - x1, wy - y1);
-          } else {
-            const t = Math.max(0, Math.min(1, ((wx - x1) * dx + (wy - y1) * dy) / lenSq));
-            const projX = x1 + t * dx;
-            const projY = y1 + t * dy;
-            dist = Math.hypot(wx - projX, wy - projY);
-          }
-          if (dist <= pad) {
-            return arr;
-          }
-        }
-      }
-      return null;
+    (_wx: number, _wy: number): ReactionArrow | null => {
+      const id = lastHitRef.current.arrow_id;
+      if (id == null || !currentDoc?.molecule.arrows) return null;
+      return currentDoc.molecule.arrows.find((arr) => arr.id === id) || null;
     },
-    [zoom, currentDoc]
+    [currentDoc]
   );
 
   const findBracketNear = useCallback(
-    (wx: number, wy: number, threshold = 10): DrawingBracket | null => {
-      const targetDoc = currentDoc;
-      const brackets = targetDoc?.molecule.brackets;
-      if (!brackets || brackets.length === 0) return null;
-      const pad = threshold / zoom;
-      const cap = 12;
-      for (let i = brackets.length - 1; i >= 0; i--) {
-        const b = brackets[i];
-        const minX = Math.min(b.start_pos[0], b.end_pos[0]);
-        const maxX = Math.max(b.start_pos[0], b.end_pos[0]);
-        const minY = Math.min(b.start_pos[1], b.end_pos[1]);
-        const maxY = Math.max(b.start_pos[1], b.end_pos[1]);
-
-        if (wy >= minY - pad && wy <= maxY + pad) {
-          // Near left vertical stroke
-          if (Math.abs(wx - minX) <= pad) return b;
-          // Near right vertical stroke
-          if (Math.abs(wx - maxX) <= pad) return b;
-        }
-        // Near top/bottom caps
-        if (
-          ((wx >= minX - pad && wx <= minX + cap + pad) || (wx >= maxX - cap - pad && wx <= maxX + pad)) &&
-          (Math.abs(wy - minY) <= pad || Math.abs(wy - maxY) <= pad)
-        ) {
-          return b;
-        }
-      }
-      return null;
+    (_wx: number, _wy: number): DrawingBracket | null => {
+      const id = lastHitRef.current.bracket_id;
+      if (id == null || !currentDoc?.molecule.brackets) return null;
+      return currentDoc.molecule.brackets.find((br) => br.id === id) || null;
     },
-    [zoom, currentDoc]
+    [currentDoc]
   );
 
   // Initialize Rust WGPU Engine (via crates/chem-render)
@@ -451,14 +301,11 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     }
     const mol = targetDoc.molecule;
 
-    // Fast O(1) atom lookup table
+    // Fast O(1) atom lookup table for rendering selection/hover overlays
     const atomMap = new Map<number, Atom>();
     for (const a of mol.atoms) {
       atomMap.set(a.id, a);
     }
-
-    // Rebuild spatial grid index for picking
-    spatialIndexRef.current.rebuild(mol.atoms, mol.bonds);
 
     // 1. WebGPU Accelerated Geometry Pass (active for ultra-scale molecules > 1500 atoms)
     const isNativeRasterActive = Boolean(targetDoc?.nativeRenderResult?.imageBitmap);
@@ -521,13 +368,6 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       minY: -pan[1] / zoom - viewMargin,
       maxY: (height - pan[1]) / zoom + viewMargin,
     };
-
-    // Connected bond degree map for lone carbon handling
-    const atomDegreeMap = new Map<number, number>();
-    for (const b of mol.bonds) {
-      atomDegreeMap.set(b.source, (atomDegreeMap.get(b.source) || 0) + 1);
-      atomDegreeMap.set(b.target, (atomDegreeMap.get(b.target) || 0) + 1);
-    }
 
     const hoveredAtom = interactiveState.cursorPos
       ? findAtomNear(interactiveState.cursorPos[0], interactiveState.cursorPos[1])
@@ -1116,6 +956,8 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
     const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const hit = await docHitTest(targetDocId, wx, wy, zoom);
+    if (hit) lastHitRef.current = hit;
     await dispatchMouseDown(e, wx, wy, interactiveState, dispatcherActions, toolContext);
   };
 
@@ -1123,6 +965,9 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
     const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    void docHitTest(targetDocId, wx, wy, zoom).then((hit) => {
+      if (hit) lastHitRef.current = hit;
+    });
     dispatchMouseMove(e, wx, wy, interactiveState, dispatcherActions, toolContext);
   };
 
@@ -1130,6 +975,8 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
     const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const hit = await docHitTest(targetDocId, wx, wy, zoom);
+    if (hit) lastHitRef.current = hit;
     await dispatchMouseUp(wx, wy, interactiveState, dispatcherActions, toolContext);
   };
 

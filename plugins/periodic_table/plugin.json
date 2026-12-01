@@ -19,13 +19,13 @@
   "contributes": {
     "menus": [
       {
-        "menu_path": ["View", "工具栏 (Toolbars)"],
+        "menu_path": ["View", "Toolbars"],
         "command_id": "toggle_toolbar_periodic_table_window",
         "label": "⚛ 常用元素工具栏 (Elements Toolbar)",
         "order": 25
       },
       {
-        "menu_path": ["View", "分析与视窗 (Windows)"],
+        "menu_path": ["View", "Windows"],
         "command_id": "open_periodic_table",
         "label": "⚛ 完整元素周期表 (Periodic Table)...",
         "order": 10

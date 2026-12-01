@@ -94,6 +94,34 @@ pub enum TransactionOp {
         dx: f32,
         dy: f32,
     },
+    UpdateAtom {
+        prev: Atom,
+        next: Atom,
+    },
+    UpdateBond {
+        prev: Bond,
+        next: Bond,
+    },
+    UpdateBracket {
+        prev: DrawingBracket,
+        next: DrawingBracket,
+    },
+    UpdateArrow {
+        prev: ReactionArrow,
+        next: ReactionArrow,
+    },
+    UpdateShape {
+        prev: DrawingShape,
+        next: DrawingShape,
+    },
+    UpdateText {
+        prev: TextAnnotation,
+        next: TextAnnotation,
+    },
+    ReorderShapes {
+        prev_shapes: Vec<DrawingShape>,
+        next_shapes: Vec<DrawingShape>,
+    },
     Batch(Vec<TransactionOp>),
 }
 
@@ -285,6 +313,39 @@ impl TransactionOp {
                     *dy,
                 );
             }
+            Self::UpdateAtom { next, .. } => {
+                if let Some(a) = mol.atoms.iter_mut().find(|a| a.id == next.id) {
+                    *a = next.clone();
+                }
+            }
+            Self::UpdateBond { next, .. } => {
+                if let Some(b) = mol.bonds.iter_mut().find(|b| b.id == next.id) {
+                    *b = next.clone();
+                }
+            }
+            Self::UpdateBracket { next, .. } => {
+                if let Some(br) = mol.brackets.iter_mut().find(|br| br.id == next.id) {
+                    *br = next.clone();
+                }
+            }
+            Self::UpdateArrow { next, .. } => {
+                if let Some(ar) = mol.arrows.iter_mut().find(|ar| ar.id == next.id) {
+                    *ar = next.clone();
+                }
+            }
+            Self::UpdateShape { next, .. } => {
+                if let Some(sh) = mol.shapes.iter_mut().find(|sh| sh.id == next.id) {
+                    *sh = next.clone();
+                }
+            }
+            Self::UpdateText { next, .. } => {
+                if let Some(tx) = mol.texts.iter_mut().find(|tx| tx.id == next.id) {
+                    *tx = next.clone();
+                }
+            }
+            Self::ReorderShapes { next_shapes, .. } => {
+                mol.shapes = next_shapes.clone();
+            }
             Self::Batch(ops) => {
                 for op in ops {
                     op.apply(mol);
@@ -399,6 +460,37 @@ impl TransactionOp {
                 text_ids: text_ids.clone(),
                 dx: -*dx,
                 dy: -*dy,
+            },
+            Self::UpdateAtom { prev, next } => Self::UpdateAtom {
+                prev: next.clone(),
+                next: prev.clone(),
+            },
+            Self::UpdateBond { prev, next } => Self::UpdateBond {
+                prev: next.clone(),
+                next: prev.clone(),
+            },
+            Self::UpdateBracket { prev, next } => Self::UpdateBracket {
+                prev: next.clone(),
+                next: prev.clone(),
+            },
+            Self::UpdateArrow { prev, next } => Self::UpdateArrow {
+                prev: next.clone(),
+                next: prev.clone(),
+            },
+            Self::UpdateShape { prev, next } => Self::UpdateShape {
+                prev: next.clone(),
+                next: prev.clone(),
+            },
+            Self::UpdateText { prev, next } => Self::UpdateText {
+                prev: next.clone(),
+                next: prev.clone(),
+            },
+            Self::ReorderShapes {
+                prev_shapes,
+                next_shapes,
+            } => Self::ReorderShapes {
+                prev_shapes: next_shapes.clone(),
+                next_shapes: prev_shapes.clone(),
             },
             Self::Batch(ops) => Self::Batch(ops.iter().rev().map(|op| op.inverse()).collect()),
         }
@@ -1358,7 +1450,7 @@ impl DocumentHistoryRegistry {
 
     /// Point-click hit-testing for the specified document session.
     pub fn select_at_point(&self, doc_id: &str, x: f32, y: f32, tolerance: f32) -> SelectionResult {
-        if let Some(cdxml_doc) = self.cdxml_documents.get(doc_id) {
+        let mut sel = if let Some(cdxml_doc) = self.cdxml_documents.get(doc_id) {
             crate::selection::select_at_point(cdxml_doc, x, y, tolerance)
         } else if let Some(mol) = self.molecules.get(doc_id) {
             let mut doc = CdxmlDocument::new();
@@ -1366,12 +1458,16 @@ impl DocumentHistoryRegistry {
             crate::selection::select_at_point(&doc, x, y, tolerance)
         } else {
             SelectionResult::default()
+        };
+        if let Some(mol) = self.molecules.get(doc_id) {
+            crate::chemistry::expand_selection_groups(mol, &mut sel);
         }
+        sel
     }
 
     /// Marquee box selection for the specified document session.
     pub fn select_in_rect(&self, doc_id: &str, rect: [f32; 4]) -> SelectionResult {
-        if let Some(cdxml_doc) = self.cdxml_documents.get(doc_id) {
+        let mut sel = if let Some(cdxml_doc) = self.cdxml_documents.get(doc_id) {
             crate::selection::select_in_rect(cdxml_doc, rect)
         } else if let Some(mol) = self.molecules.get(doc_id) {
             let mut doc = CdxmlDocument::new();
@@ -1379,12 +1475,16 @@ impl DocumentHistoryRegistry {
             crate::selection::select_in_rect(&doc, rect)
         } else {
             SelectionResult::default()
+        };
+        if let Some(mol) = self.molecules.get(doc_id) {
+            crate::chemistry::expand_selection_groups(mol, &mut sel);
         }
+        sel
     }
 
     /// Lasso polygonal selection for the specified document session.
     pub fn select_in_polygon(&self, doc_id: &str, polygon: &[[f32; 2]]) -> SelectionResult {
-        if let Some(cdxml_doc) = self.cdxml_documents.get(doc_id) {
+        let mut sel = if let Some(cdxml_doc) = self.cdxml_documents.get(doc_id) {
             crate::selection::select_in_polygon(cdxml_doc, polygon)
         } else if let Some(mol) = self.molecules.get(doc_id) {
             let mut doc = CdxmlDocument::new();
@@ -1392,7 +1492,11 @@ impl DocumentHistoryRegistry {
             crate::selection::select_in_polygon(&doc, polygon)
         } else {
             SelectionResult::default()
+        };
+        if let Some(mol) = self.molecules.get(doc_id) {
+            crate::chemistry::expand_selection_groups(mol, &mut sel);
         }
+        sel
     }
 
     /// Translates selected atoms, graphic elements, and text boxes directly in-place inside the session's `CdxmlDocument`.
@@ -1479,6 +1583,711 @@ impl DocumentHistoryRegistry {
         // 4. Return latest DocumentStateDto (with freshly rendered Skia raster)
         self.get_document_state(doc_id)
             .ok_or_else(|| crate::BridgeError::CleanUpFailed("Failed to get document state after translation".to_string()))
+    }
+
+    pub fn apply_batch_ops(
+        &mut self,
+        doc_id: &str,
+        ops: Vec<TransactionOp>,
+    ) -> Option<DocumentStateDto> {
+        if ops.is_empty() {
+            return self.get_document_state(doc_id);
+        }
+        self.apply_op(doc_id, TransactionOp::Batch(ops))
+    }
+
+    /// Deletes selected atoms (with cascading bond cleanup), bonds, arrows, brackets, texts, and shapes.
+    pub fn delete_selection(
+        &mut self,
+        doc_id: &str,
+        atom_ids: &[usize],
+        bond_ids: &[usize],
+        arrow_ids: &[usize],
+        bracket_ids: &[usize],
+        text_ids: &[usize],
+        shape_ids: &[usize],
+    ) -> Option<DocumentStateDto> {
+        let mol = self.molecules.entry(doc_id.to_string()).or_default();
+        let atom_set: HashSet<usize> = atom_ids.iter().copied().collect();
+        let bond_set: HashSet<usize> = bond_ids.iter().copied().collect();
+        let arrow_set: HashSet<usize> = arrow_ids.iter().copied().collect();
+        let bracket_set: HashSet<usize> = bracket_ids.iter().copied().collect();
+        let text_set: HashSet<usize> = text_ids.iter().copied().collect();
+        let shape_set: HashSet<usize> = shape_ids.iter().copied().collect();
+
+        let mut ops = Vec::new();
+        for b in &mol.bonds {
+            if bond_set.contains(&b.id)
+                && !atom_set.contains(&b.source)
+                && !atom_set.contains(&b.target)
+            {
+                ops.push(TransactionOp::RemoveBond(b.clone()));
+            }
+        }
+        for a in &mol.atoms {
+            if atom_set.contains(&a.id)
+                && let Some(op) = TransactionOp::remove_atom_with_bonds(a.id, mol)
+            {
+                ops.push(op);
+            }
+        }
+        for ar in &mol.arrows {
+            if arrow_set.contains(&ar.id) {
+                ops.push(TransactionOp::RemoveArrow(ar.clone()));
+            }
+        }
+        for br in &mol.brackets {
+            if bracket_set.contains(&br.id) {
+                ops.push(TransactionOp::RemoveBracket(br.clone()));
+            }
+        }
+        for tx in &mol.texts {
+            if text_set.contains(&tx.id) {
+                ops.push(TransactionOp::RemoveText(tx.clone()));
+            }
+        }
+        for sh in &mol.shapes {
+            if shape_set.contains(&sh.id) {
+                ops.push(TransactionOp::RemoveShape(sh.clone()));
+            }
+        }
+
+        if ops.is_empty() {
+            return self.get_document_state(doc_id);
+        }
+        self.apply_op(doc_id, TransactionOp::Batch(ops))
+    }
+
+    pub fn group_selection(
+        &mut self,
+        doc_id: &str,
+        atom_ids: Vec<usize>,
+        bond_ids: Vec<usize>,
+        arrow_ids: Vec<usize>,
+        bracket_ids: Vec<usize>,
+        text_ids: Vec<usize>,
+        shape_ids: Vec<usize>,
+    ) -> Option<(usize, DocumentStateDto)> {
+        let next_id = {
+            let mol = self.molecules.entry(doc_id.to_string()).or_default();
+            mol.groups.iter().map(|g| g.id).max().unwrap_or(0) + 1
+        };
+        let group = ElementGroup {
+            id: next_id,
+            atom_ids,
+            bond_ids,
+            arrow_ids,
+            bracket_ids,
+            text_ids,
+            shape_ids,
+        };
+        let state = self.apply_op(doc_id, TransactionOp::AddGroup(group))?;
+        Some((next_id, state))
+    }
+
+    pub fn ungroup_selection(
+        &mut self,
+        doc_id: &str,
+        atom_ids: &[usize],
+        bond_ids: &[usize],
+        arrow_ids: &[usize],
+        bracket_ids: &[usize],
+        text_ids: &[usize],
+        shape_ids: &[usize],
+    ) -> Option<DocumentStateDto> {
+        let a_set: HashSet<usize> = atom_ids.iter().copied().collect();
+        let b_set: HashSet<usize> = bond_ids.iter().copied().collect();
+        let ar_set: HashSet<usize> = arrow_ids.iter().copied().collect();
+        let br_set: HashSet<usize> = bracket_ids.iter().copied().collect();
+        let tx_set: HashSet<usize> = text_ids.iter().copied().collect();
+        let sh_set: HashSet<usize> = shape_ids.iter().copied().collect();
+
+        let ops: Vec<TransactionOp> = {
+            let mol = self.molecules.entry(doc_id.to_string()).or_default();
+            mol.groups
+                .iter()
+                .filter(|g| {
+                    g.atom_ids.iter().any(|id| a_set.contains(id))
+                        || g.bond_ids.iter().any(|id| b_set.contains(id))
+                        || g.arrow_ids.iter().any(|id| ar_set.contains(id))
+                        || g.bracket_ids.iter().any(|id| br_set.contains(id))
+                        || g.text_ids.iter().any(|id| tx_set.contains(id))
+                        || g.shape_ids.iter().any(|id| sh_set.contains(id))
+                })
+                .cloned()
+                .map(TransactionOp::RemoveGroup)
+                .collect()
+        };
+        if ops.is_empty() {
+            return self.get_document_state(doc_id);
+        }
+        self.apply_op(doc_id, TransactionOp::Batch(ops))
+    }
+
+    pub fn reorder_shapes(
+        &mut self,
+        doc_id: &str,
+        shape_ids: &[usize],
+        to_front: bool,
+    ) -> Option<DocumentStateDto> {
+        let sel: HashSet<usize> = shape_ids.iter().copied().collect();
+        let (prev_shapes, next_shapes) = {
+            let mol = self.molecules.entry(doc_id.to_string()).or_default();
+            if mol.shapes.is_empty() || sel.is_empty() {
+                return self.get_document_state(doc_id);
+            }
+            let prev = mol.shapes.clone();
+            let (selected, unselected): (Vec<DrawingShape>, Vec<DrawingShape>) =
+                mol.shapes.iter().cloned().partition(|s| sel.contains(&s.id));
+            let next = if to_front {
+                let mut v = unselected;
+                v.extend(selected);
+                v
+            } else {
+                let mut v = selected;
+                v.extend(unselected);
+                v
+            };
+            (prev, next)
+        };
+        self.apply_op(
+            doc_id,
+            TransactionOp::ReorderShapes {
+                prev_shapes,
+                next_shapes,
+            },
+        )
+    }
+
+    /// Merges selected atoms within `tolerance` distance, rewiring bonds and preserving all CAD graphics.
+    pub fn join_selected_atoms(
+        &mut self,
+        doc_id: &str,
+        atom_ids: &[usize],
+        tolerance: f32,
+    ) -> Result<(usize, DocumentStateDto), String> {
+        let mut next_mol = self
+            .molecules
+            .get(doc_id)
+            .cloned()
+            .unwrap_or_default();
+        let prev_mol = next_mol.clone();
+
+        let sel_set: HashSet<usize> = atom_ids.iter().copied().collect();
+        let target_atoms: Vec<Atom> = next_mol
+            .atoms
+            .iter()
+            .filter(|a| sel_set.contains(&a.id))
+            .cloned()
+            .collect();
+
+        let mut merged_count = 0usize;
+        let mut id_map: HashMap<usize, usize> = HashMap::new();
+        let mut to_remove: HashSet<usize> = HashSet::new();
+
+        for i in 0..target_atoms.len() {
+            let a1 = &target_atoms[i];
+            if to_remove.contains(&a1.id) {
+                continue;
+            }
+            for a2 in target_atoms.iter().skip(i + 1) {
+                if to_remove.contains(&a2.id) {
+                    continue;
+                }
+                let dx = a1.pos[0] - a2.pos[0];
+                let dy = a1.pos[1] - a2.pos[1];
+                if (dx * dx + dy * dy).sqrt() <= tolerance {
+                    id_map.insert(a2.id, a1.id);
+                    to_remove.insert(a2.id);
+                    merged_count += 1;
+                }
+            }
+        }
+
+        if merged_count == 0 {
+            let st = self
+                .get_document_state(doc_id)
+                .ok_or_else(|| "Document session not found".to_string())?;
+            return Ok((0, st));
+        }
+
+        next_mol.atoms.retain(|a| !to_remove.contains(&a.id));
+        let mut dedup_bonds: Vec<Bond> = Vec::with_capacity(next_mol.bonds.len());
+        for mut b in next_mol.bonds {
+            b.source = id_map.get(&b.source).copied().unwrap_or(b.source);
+            b.target = id_map.get(&b.target).copied().unwrap_or(b.target);
+            if b.source == b.target {
+                continue;
+            }
+            if !dedup_bonds.iter().any(|eb| eb.connects(b.source, b.target)) {
+                dedup_bonds.push(b);
+            }
+        }
+        next_mol.bonds = dedup_bonds;
+
+        let st = self
+            .apply_op(
+                doc_id,
+                TransactionOp::SetFullMolecule {
+                    prev: Box::new(prev_mol),
+                    next: Box::new(next_mol),
+                },
+            )
+            .ok_or_else(|| "Join operation blocked by capability".to_string())?;
+        Ok((merged_count, st))
+    }
+
+    /// Sprouts a new atom+bond or connects two atoms from interactive bond drag/click.
+    pub fn sprout_or_connect_bond(
+        &mut self,
+        doc_id: &str,
+        source_atom_id: Option<usize>,
+        start_pos: [f32; 2],
+        end_pos: [f32; 2],
+        target_atom_id: Option<usize>,
+        bond_type: BondType,
+        element: &str,
+    ) -> Result<(Vec<usize>, Vec<usize>, DocumentStateDto), String> {
+        let mut next_mol = self.molecules.entry(doc_id.to_string()).or_default().clone();
+        let prev_mol = next_mol.clone();
+        let mut new_atoms = Vec::new();
+        let mut new_bonds = Vec::new();
+
+        let src_id = if let Some(sid) = source_atom_id
+            && next_mol.get_atom(sid).is_some()
+        {
+            sid
+        } else {
+            let aid = next_mol.add_atom("C", start_pos);
+            new_atoms.push(aid);
+            aid
+        };
+
+        let tgt_id = if let Some(tid) = target_atom_id
+            && tid != src_id
+            && next_mol.get_atom(tid).is_some()
+        {
+            tid
+        } else {
+            let aid = next_mol.add_atom(element, end_pos);
+            new_atoms.push(aid);
+            aid
+        };
+
+        if let Some(existing) = next_mol.find_bond_between_mut(src_id, tgt_id) {
+            existing.bond_type = bond_type;
+            new_bonds.push(existing.id);
+        } else {
+            let bid = next_mol.add_bond(src_id, tgt_id, bond_type);
+            new_bonds.push(bid);
+        }
+
+        let st = self
+            .apply_op(
+                doc_id,
+                TransactionOp::SetFullMolecule {
+                    prev: Box::new(prev_mol),
+                    next: Box::new(next_mol),
+                },
+            )
+            .ok_or_else(|| "Bond operation failed".to_string())?;
+        Ok((new_atoms, new_bonds, st))
+    }
+
+    /// Stamps/merges an incoming `Molecule` subgraph (atoms, bonds, shapes, arrows, brackets, texts)
+    /// with optional center translation, rotation, and scale — replacing JS `stampMolecule` + `transformSvgPath`.
+    pub fn merge_molecule_subgraph(
+        &mut self,
+        doc_id: &str,
+        incoming: Molecule,
+        center: Option<[f32; 2]>,
+        angle_rad: Option<f32>,
+        scale: Option<f32>,
+    ) -> Result<StampCdxmlResultDto, String> {
+        let mut next_mol = self.molecules.entry(doc_id.to_string()).or_default().clone();
+        let prev_mol = next_mol.clone();
+
+        let mut min_x = f32::INFINITY;
+        let mut min_y = f32::INFINITY;
+        let mut max_x = f32::NEG_INFINITY;
+        let mut max_y = f32::NEG_INFINITY;
+
+        for a in &incoming.atoms {
+            min_x = min_x.min(a.pos[0]);
+            min_y = min_y.min(a.pos[1]);
+            max_x = max_x.max(a.pos[0]);
+            max_y = max_y.max(a.pos[1]);
+        }
+        for s in &incoming.shapes {
+            min_x = min_x.min(s.start_pos[0].min(s.end_pos[0]));
+            min_y = min_y.min(s.start_pos[1].min(s.end_pos[1]));
+            max_x = max_x.max(s.start_pos[0].max(s.end_pos[0]));
+            max_y = max_y.max(s.start_pos[1].max(s.end_pos[1]));
+        }
+        for ar in &incoming.arrows {
+            min_x = min_x.min(ar.start_pos[0].min(ar.end_pos[0]));
+            min_y = min_y.min(ar.start_pos[1].min(ar.end_pos[1]));
+            max_x = max_x.max(ar.start_pos[0].max(ar.end_pos[0]));
+            max_y = max_y.max(ar.start_pos[1].max(ar.end_pos[1]));
+        }
+        for br in &incoming.brackets {
+            min_x = min_x.min(br.start_pos[0].min(br.end_pos[0]));
+            min_y = min_y.min(br.start_pos[1].min(br.end_pos[1]));
+            max_x = max_x.max(br.start_pos[0].max(br.end_pos[0]));
+            max_y = max_y.max(br.start_pos[1].max(br.end_pos[1]));
+        }
+        for tx in &incoming.texts {
+            min_x = min_x.min(tx.pos[0]);
+            min_y = min_y.min(tx.pos[1]);
+            max_x = max_x.max(tx.pos[0] + 24.0);
+            max_y = max_y.max(tx.pos[1] + 14.0);
+        }
+
+        let (src_cx, src_cy) = if min_x.is_finite() && min_y.is_finite() {
+            ((min_x + max_x) * 0.5, (min_y + max_y) * 0.5)
+        } else {
+            (0.0, 0.0)
+        };
+        let anchor = center.unwrap_or([src_cx, src_cy]);
+        let theta = angle_rad.unwrap_or(0.0);
+        let sc = scale.unwrap_or(1.0).max(0.05);
+        let (cos_t, sin_t) = (theta.cos(), theta.sin());
+
+        let xform_pt = |p: [f32; 2]| -> [f32; 2] {
+            let dx = (p[0] - src_cx) * sc;
+            let dy = (p[1] - src_cy) * sc;
+            [
+                anchor[0] + dx * cos_t - dy * sin_t,
+                anchor[1] + dx * sin_t + dy * cos_t,
+            ]
+        };
+
+        let mut atom_id_map: HashMap<usize, usize> = HashMap::new();
+        let mut added_atom_ids = Vec::new();
+        let mut added_bond_ids = Vec::new();
+        let mut added_graphic_ids = Vec::new();
+        let mut added_text_ids = Vec::new();
+
+        for mut a in incoming.atoms {
+            let old_id = a.id;
+            let new_id = next_mol.next_atom_id.max(
+                next_mol.atoms.iter().map(|x| x.id).max().unwrap_or(0) + 1,
+            );
+            next_mol.next_atom_id = new_id + 1;
+            a.id = new_id;
+            a.pos = xform_pt(a.pos);
+            atom_id_map.insert(old_id, new_id);
+            added_atom_ids.push(new_id);
+            next_mol.atoms.push(a);
+        }
+
+        for mut b in incoming.bonds {
+            if let (Some(&ns), Some(&nt)) = (atom_id_map.get(&b.source), atom_id_map.get(&b.target))
+            {
+                let new_id = next_mol.next_bond_id.max(
+                    next_mol.bonds.iter().map(|x| x.id).max().unwrap_or(0) + 1,
+                );
+                next_mol.next_bond_id = new_id + 1;
+                b.id = new_id;
+                b.source = ns;
+                b.target = nt;
+                added_bond_ids.push(new_id);
+                next_mol.bonds.push(b);
+            }
+        }
+
+        let mut next_gid = next_mol
+            .shapes
+            .iter()
+            .map(|s| s.id)
+            .chain(next_mol.arrows.iter().map(|a| a.id))
+            .chain(next_mol.brackets.iter().map(|b| b.id))
+            .max()
+            .unwrap_or(0)
+            + 1;
+
+        let mut added_shape_ids = Vec::new();
+        let mut added_arrow_ids = Vec::new();
+        let mut added_bracket_ids = Vec::new();
+
+        for mut s in incoming.shapes {
+            s.id = next_gid;
+            next_gid += 1;
+            if let Some(ref d) = s.svg_path {
+                let s_min_x = s.start_pos[0].min(s.end_pos[0]);
+                let s_min_y = s.start_pos[1].min(s.end_pos[1]);
+                let (new_d, new_start, new_end) = crate::structures::templates::transform_svg_path_rust(
+                    d,
+                    sc,
+                    theta,
+                    s_min_x - src_cx,
+                    s_min_y - src_cy,
+                    anchor,
+                );
+                s.svg_path = Some(new_d);
+                s.start_pos = new_start;
+                s.end_pos = new_end;
+            } else {
+                s.start_pos = xform_pt(s.start_pos);
+                s.end_pos = xform_pt(s.end_pos);
+            }
+            added_shape_ids.push(s.id);
+            added_graphic_ids.push(s.id);
+            next_mol.shapes.push(s);
+        }
+
+        for mut ar in incoming.arrows {
+            ar.id = next_gid;
+            next_gid += 1;
+            ar.start_pos = xform_pt(ar.start_pos);
+            ar.end_pos = xform_pt(ar.end_pos);
+            added_arrow_ids.push(ar.id);
+            added_graphic_ids.push(ar.id);
+            next_mol.arrows.push(ar);
+        }
+
+        for mut br in incoming.brackets {
+            br.id = next_gid;
+            next_gid += 1;
+            br.start_pos = xform_pt(br.start_pos);
+            br.end_pos = xform_pt(br.end_pos);
+            added_bracket_ids.push(br.id);
+            added_graphic_ids.push(br.id);
+            next_mol.brackets.push(br);
+        }
+
+        let mut next_tid = next_mol.texts.iter().map(|t| t.id).max().unwrap_or(0) + 1;
+        for mut tx in incoming.texts {
+            tx.id = next_tid;
+            next_tid += 1;
+            tx.pos = xform_pt(tx.pos);
+            added_text_ids.push(tx.id);
+            next_mol.texts.push(tx);
+        }
+
+        for col in incoming.color_table {
+            if !next_mol.color_table.iter().any(|c| {
+                (c[0] - col[0]).abs() < 1e-4
+                    && (c[1] - col[1]).abs() < 1e-4
+                    && (c[2] - col[2]).abs() < 1e-4
+            }) {
+                next_mol.color_table.push(col);
+            }
+        }
+
+        let total_entities = added_atom_ids.len() + added_graphic_ids.len() + added_text_ids.len();
+        let group_id = if added_atom_ids.is_empty() && total_entities > 1 {
+            let gid = next_mol.groups.iter().map(|g| g.id).max().unwrap_or(0) + 1;
+            next_mol.groups.push(ElementGroup {
+                id: gid,
+                atom_ids: Vec::new(),
+                bond_ids: Vec::new(),
+                arrow_ids: added_arrow_ids,
+                bracket_ids: added_bracket_ids,
+                text_ids: added_text_ids.clone(),
+                shape_ids: added_shape_ids,
+            });
+            Some(gid)
+        } else {
+            None
+        };
+
+        let document_state = self
+            .apply_op(
+                doc_id,
+                TransactionOp::SetFullMolecule {
+                    prev: Box::new(prev_mol),
+                    next: Box::new(next_mol),
+                },
+            )
+            .ok_or_else(|| "Merge molecule subgraph failed".to_string())?;
+
+        Ok(StampCdxmlResultDto {
+            document_state,
+            added_atom_ids,
+            added_bond_ids,
+            added_graphic_ids,
+            added_text_ids,
+            group_id,
+        })
+    }
+
+    /// Applies color / fill / typography updates to selected entities in a single reversible transaction.
+    #[allow(clippy::too_many_arguments)]
+    pub fn apply_style_patch(
+        &mut self,
+        doc_id: &str,
+        atom_ids: &[usize],
+        bond_ids: &[usize],
+        shape_ids: &[usize],
+        text_ids: &[usize],
+        color: Option<String>,
+        fill_color: Option<String>,
+        font_family: Option<String>,
+        font_size: Option<f32>,
+        bold: Option<bool>,
+        italic: Option<bool>,
+        alignment: Option<String>,
+    ) -> Option<DocumentStateDto> {
+        let a_set: HashSet<usize> = atom_ids.iter().copied().collect();
+        let b_set: HashSet<usize> = bond_ids.iter().copied().collect();
+        let s_set: HashSet<usize> = shape_ids.iter().copied().collect();
+        let t_set: HashSet<usize> = text_ids.iter().copied().collect();
+
+        let mut ops = Vec::new();
+        let rgb_opt = color.as_deref().and_then(crate::model::parse_hex_rgb);
+
+        {
+            let mol = self.molecules.entry(doc_id.to_string()).or_default();
+            if let Some(rgb) = rgb_opt
+                && !mol.color_table.iter().any(|c| {
+                    (c[0] - rgb[0]).abs() < 1e-4
+                        && (c[1] - rgb[1]).abs() < 1e-4
+                        && (c[2] - rgb[2]).abs() < 1e-4
+                })
+            {
+                mol.color_table.push(rgb);
+            }
+
+            for a in &mol.atoms {
+                if !a_set.contains(&a.id) {
+                    continue;
+                }
+                let mut next = a.clone();
+                if let Some(rgb) = rgb_opt {
+                    next.color = Some(rgb);
+                }
+                if let Some(ref ff) = font_family {
+                    next.font_family = Some(ff.clone());
+                }
+                if let Some(fs) = font_size {
+                    next.font_size = Some(fs);
+                }
+                if next != *a {
+                    ops.push(TransactionOp::UpdateAtom {
+                        prev: a.clone(),
+                        next,
+                    });
+                }
+            }
+
+            for b in &mol.bonds {
+                if !b_set.contains(&b.id) {
+                    continue;
+                }
+                let mut next = b.clone();
+                if let Some(rgb) = rgb_opt {
+                    next.color = Some(rgb);
+                }
+                if next != *b {
+                    ops.push(TransactionOp::UpdateBond {
+                        prev: b.clone(),
+                        next,
+                    });
+                }
+            }
+
+            for s in &mol.shapes {
+                if !s_set.contains(&s.id) {
+                    continue;
+                }
+                let mut next = s.clone();
+                if let Some(ref c) = color {
+                    next.stroke_color = Some(c.clone());
+                }
+                if let Some(ref fc) = fill_color {
+                    next.fill_color = Some(fc.clone());
+                }
+                if next != *s {
+                    ops.push(TransactionOp::UpdateShape {
+                        prev: s.clone(),
+                        next,
+                    });
+                }
+            }
+
+            for t in &mol.texts {
+                if !t_set.contains(&t.id) {
+                    continue;
+                }
+                let mut next = t.clone();
+                if let Some(ref c) = color {
+                    next.color = Some(c.clone());
+                }
+                if let Some(ref ff) = font_family {
+                    next.font_family = Some(ff.clone());
+                }
+                if let Some(fs) = font_size {
+                    next.font_size = Some(fs);
+                }
+                if let Some(b_val) = bold {
+                    next.bold = Some(b_val);
+                }
+                if let Some(i_val) = italic {
+                    next.italic = Some(i_val);
+                }
+                if let Some(ref al) = alignment {
+                    next.alignment = Some(al.clone());
+                }
+                if next != *t {
+                    ops.push(TransactionOp::UpdateText {
+                        prev: t.clone(),
+                        next,
+                    });
+                }
+            }
+        }
+
+        if ops.is_empty() {
+            return self.get_document_state(doc_id);
+        }
+        self.apply_op(doc_id, TransactionOp::Batch(ops))
+    }
+
+    /// Uniformly scales all coordinates in a document when applying a journal bond-length preset.
+    pub fn scale_document_coordinates(
+        &mut self,
+        doc_id: &str,
+        ratio: f32,
+    ) -> Option<DocumentStateDto> {
+        if !ratio.is_finite() || (ratio - 1.0).abs() < 1e-4 {
+            return self.get_document_state(doc_id);
+        }
+        let mut next = self.molecules.get(doc_id)?.clone();
+        let prev = next.clone();
+        for a in &mut next.atoms {
+            a.pos[0] *= ratio;
+            a.pos[1] *= ratio;
+        }
+        for ar in &mut next.arrows {
+            ar.start_pos[0] *= ratio;
+            ar.start_pos[1] *= ratio;
+            ar.end_pos[0] *= ratio;
+            ar.end_pos[1] *= ratio;
+        }
+        for br in &mut next.brackets {
+            br.start_pos[0] *= ratio;
+            br.start_pos[1] *= ratio;
+            br.end_pos[0] *= ratio;
+            br.end_pos[1] *= ratio;
+        }
+        for s in &mut next.shapes {
+            s.start_pos[0] *= ratio;
+            s.start_pos[1] *= ratio;
+            s.end_pos[0] *= ratio;
+            s.end_pos[1] *= ratio;
+        }
+        for t in &mut next.texts {
+            t.pos[0] *= ratio;
+            t.pos[1] *= ratio;
+        }
+        self.apply_op(
+            doc_id,
+            TransactionOp::SetFullMolecule {
+                prev: Box::new(prev),
+                next: Box::new(next),
+            },
+        )
     }
 
     pub fn can_undo(&self, doc_id: &str) -> bool {

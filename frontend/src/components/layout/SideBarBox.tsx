@@ -3,6 +3,7 @@ import { useWorkbenchLayout, workbenchLayoutStore } from '../../store/workbenchL
 import { useToolboxStore } from '../../store/toolboxStore';
 import { ActivityBar } from './ActivityBar';
 import { DockNodeRenderer } from './DockNodeRenderer';
+import { useTranslation } from '../../i18n';
 
 /**
  * SideBarBox
@@ -13,6 +14,7 @@ import { DockNodeRenderer } from './DockNodeRenderer';
  * - Clean hairline sash splitter separating from central workspace
  */
 export const SideBarBox: React.FC = () => {
+  const { t } = useTranslation();
   const toolbox = useToolboxStore();
   const { slots, primarySidebarVisible, primarySidebarWidth } = useWorkbenchLayout();
   const [isResizing, setIsResizing] = useState(false);
@@ -106,7 +108,7 @@ export const SideBarBox: React.FC = () => {
         className={`w-1 h-full cursor-col-resize transition-colors flex items-center justify-center ${
           isResizing ? 'bg-sky-500 ring-1 ring-sky-300' : 'bg-transparent hover:bg-sky-400/80'
         }`}
-        title="拖动调整侧边栏宽度 (双击重置)"
+        title={t('sidebar.drag_resize_primary', 'Drag to resize sidebar (double-click to reset)')}
       >
         <div className="h-6 w-0.5 bg-slate-300 rounded-full" />
       </div>

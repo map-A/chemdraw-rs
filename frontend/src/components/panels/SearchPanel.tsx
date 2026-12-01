@@ -25,7 +25,8 @@ import {
   type DocumentIndexRecord,
   type VectorHit,
 } from '../../api/modules/storage';
-import { dispatchWasmPluginCommand } from '../../api/modules/wasm_plugins';
+import { docSearchEntities, docApplyStructureAction } from '../../api/modules/domainCalculations';
+import { smilesToMolecule } from '../../api/modules/wasm_plugins';
 
 export const SearchPanel: React.FC = () => {
   const { t } = useTranslation();
@@ -57,53 +58,49 @@ export const SearchPanel: React.FC = () => {
 
   const queryTrimmed = query.trim();
 
-  // Test match helper for in-memory items
-  const isMatch = (target: string): boolean => {
-    if (!queryTrimmed) return false;
-    if (useRegex) {
-      try {
-        const regex = new RegExp(queryTrimmed, matchCase ? '' : 'i');
-        return regex.test(target);
-      } catch {
-        return false;
-      }
-    }
-    const t = matchCase ? target : target.toLowerCase();
-    const q = matchCase ? queryTrimmed : queryTrimmed.toLowerCase();
-    if (matchWhole) {
-      return t === q;
-    }
-    return t.includes(q);
-  };
+  const [matchedAtomIds, setMatchedAtomIds] = useState<number[]>([]);
+  const [matchedBondIds, setMatchedBondIds] = useState<number[]>([]);
 
-  // Matched Atoms
+  useEffect(() => {
+    if (!queryTrimmed || !store.activeDoc) {
+      setMatchedAtomIds([]);
+      setMatchedBondIds([]);
+      return;
+    }
+    let active = true;
+    docSearchEntities(store.activeDoc.id, queryTrimmed, matchCase, true, true)
+      .then((res) => {
+        if (!active || !res) return;
+        setMatchedAtomIds(res.atom_ids);
+        setMatchedBondIds(res.bond_ids);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [store.activeDoc?.id, mol, queryTrimmed, matchCase, matchWhole, useRegex]);
+
   const matchedAtoms = useMemo(() => {
-    if (!queryTrimmed) return [];
-    return mol.atoms.filter(a => {
-      return (
-        isMatch(a.element) ||
-        isMatch(String(a.id)) ||
-        (a.charge !== 0 && isMatch(String(a.charge)))
-      );
-    });
-  }, [mol.atoms, queryTrimmed, matchCase, matchWhole, useRegex]);
+    if (matchedAtomIds.length === 0) return [];
+    const set = new Set(matchedAtomIds);
+    return mol.atoms.filter((a) => set.has(a.id));
+  }, [mol.atoms, matchedAtomIds]);
 
-  // Matched Bonds
   const matchedBonds = useMemo(() => {
-    if (!queryTrimmed) return [];
-    return mol.bonds.filter(b => {
-      return isMatch(b.bond_type) || isMatch(String(b.id));
-    });
-  }, [mol.bonds, queryTrimmed, matchCase, matchWhole, useRegex]);
+    if (matchedBondIds.length === 0) return [];
+    const set = new Set(matchedBondIds);
+    return mol.bonds.filter((b) => set.has(b.id));
+  }, [mol.bonds, matchedBondIds]);
 
-  // Matched Documents (open tabs)
   const matchedDocs = useMemo(() => {
     if (!queryTrimmed) return [];
-    const docs = store.getAllDocuments();
-    return docs.filter(d => {
-      return isMatch(d.fileName) || (d.filePath && isMatch(d.filePath));
+    const q = matchCase ? queryTrimmed : queryTrimmed.toLowerCase();
+    return store.getAllDocuments().filter((d) => {
+      const fn = matchCase ? d.fileName : d.fileName.toLowerCase();
+      const fp = d.filePath ? (matchCase ? d.filePath : d.filePath.toLowerCase()) : '';
+      return fn.includes(q) || fp.includes(q);
     });
-  }, [store.documents, store.revision, queryTrimmed, matchCase, matchWhole, useRegex]);
+  }, [store.documents, store.revision, queryTrimmed, matchCase]);
 
   // Asynchronous Search for SQLite Document Index and LanceDB Vector Store
   useEffect(() => {
@@ -156,38 +153,29 @@ export const SearchPanel: React.FC = () => {
   // Import SMILES from LanceDB vector hit
   const handleImportVectorHit = async (hit: VectorHit) => {
     try {
-      const res = await dispatchWasmPluginCommand('chemdraw.plugin.structure', {
-        command_id: 'struct.name_to_struct',
-        args: hit.smiles,
-      });
-      if (res.success && res.modified_molecule_json) {
-        const m = JSON.parse(res.modified_molecule_json);
-        store.openMoleculeAsDocument(hit.title || hit.smiles, m);
-      }
+      const m = await smilesToMolecule(hit.smiles);
+      store.openMoleculeAsDocument(hit.title || hit.smiles, m);
     } catch (e) {
       console.error('Failed to parse vector hit structure:', e);
     }
   };
 
-  // Replace Atom Element
+  // Replace Atom Element via Rust backend
   const handleReplaceAtom = (atomId: number) => {
-    if (!replaceText.trim()) return;
-    const newElement = replaceText.trim() as any;
-    const updatedAtoms = mol.atoms.map(a =>
-      a.id === atomId ? { ...a, element: newElement } : a
-    );
-    store.setMolecule({ ...mol, atoms: updatedAtoms });
+    const doc = store.activeDoc;
+    if (!replaceText.trim() || !doc) return;
+    void docApplyStructureAction(doc.id, 'replace_atom_elements', [atomId], [], replaceText.trim()).then((res) => {
+      if (res?.document_state) void store.syncBackendState(doc.id, res.document_state);
+    });
   };
 
-  // Replace All Atoms
+  // Replace All Atoms via Rust backend
   const handleReplaceAllAtoms = () => {
-    if (!replaceText.trim()) return;
-    const newElement = replaceText.trim() as any;
-    const matchedIds = new Set(matchedAtoms.map(a => a.id));
-    const updatedAtoms = mol.atoms.map(a =>
-      matchedIds.has(a.id) ? { ...a, element: newElement } : a
-    );
-    store.setMolecule({ ...mol, atoms: updatedAtoms });
+    const doc = store.activeDoc;
+    if (!replaceText.trim() || !doc || matchedAtomIds.length === 0) return;
+    void docApplyStructureAction(doc.id, 'replace_atom_elements', matchedAtomIds, [], replaceText.trim()).then((res) => {
+      if (res?.document_state) void store.syncBackendState(doc.id, res.document_state);
+    });
   };
 
   return (

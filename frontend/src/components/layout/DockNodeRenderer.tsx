@@ -6,6 +6,7 @@ import {
   SASH_THICKNESS,
 } from '../../store/workbenchLayoutStore';
 import { DockPaneRenderer } from './DockPaneRenderer';
+import { useTranslation } from '../../i18n';
 
 interface DockNodeRendererProps {
   node: DockNode;
@@ -13,6 +14,7 @@ interface DockNodeRendererProps {
 }
 
 export const DockNodeRenderer: React.FC<DockNodeRendererProps> = ({ node, slot }) => {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const [isSashActive, setIsSashActive] = useState(false);
 
@@ -91,7 +93,7 @@ export const DockNodeRenderer: React.FC<DockNodeRendererProps> = ({ node, slot }
               ? 'bg-sky-500 ring-1 ring-sky-300'
               : 'bg-slate-200/90 hover:bg-sky-400'
           }`}
-          title="双击重置为 1:1 分屏"
+          title={t('dock.reset_split', 'Double-click to reset 1:1 split')}
         >
           <div className="w-0.5 h-6 bg-slate-400/80 rounded-full" />
         </div>
@@ -129,7 +131,7 @@ export const DockNodeRenderer: React.FC<DockNodeRendererProps> = ({ node, slot }
             ? 'bg-sky-500 ring-1 ring-sky-300'
             : 'bg-slate-200/90 hover:bg-sky-400'
         }`}
-        title="双击重置为 1:1 分屏"
+        title={t('dock.reset_split', 'Double-click to reset 1:1 split')}
       >
         <div className="h-0.5 w-6 bg-slate-400/80 rounded-full" />
       </div>

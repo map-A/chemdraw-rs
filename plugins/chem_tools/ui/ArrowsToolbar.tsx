@@ -4,18 +4,20 @@ import { useDocumentStore } from '@/store';
 import { useToolboxStore } from '@/store/toolboxStore';
 import type { ChemTool } from '@/types/chem';
 import { ChemIcon } from '@/components/ui/ChemIcon';
+import { useTranslation } from '@/i18n';
 
 export const ArrowsToolbar: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const toolbox = useToolboxStore();
   const toolbarConfig = toolbox.getToolbar('arrows');
   const arrows: { id: ChemTool; label: string }[] = [
-    { id: 'arrow_reaction', label: '正向反应箭头 (→)' },
-    { id: 'arrow_equilibrium', label: '平衡双向箭头 (⇄)' },
-    { id: 'arrow_resonance', label: '共振箭头 (↔)' },
-    { id: 'arrow_retrosynthetic', label: '逆合成箭头 (⇨)' },
-    { id: 'arrow_curved', label: '电子转移弯箭头 (↷)' },
-    { id: 'arrow_curved_half', label: '单电子自由基箭头 (⤻)' },
+    { id: 'arrow_reaction', label: t('plugin.arrows.reaction', 'Reaction Arrow (→)') },
+    { id: 'arrow_equilibrium', label: t('plugin.arrows.equilibrium', 'Equilibrium Arrow (⇄)') },
+    { id: 'arrow_resonance', label: t('plugin.arrows.resonance', 'Resonance Arrow (↔)') },
+    { id: 'arrow_retrosynthetic', label: t('plugin.arrows.retrosynthetic', 'Retrosynthetic Arrow (⇨)') },
+    { id: 'arrow_curved', label: t('plugin.arrows.curved', 'Curved Electron-Transfer Arrow (↷)') },
+    { id: 'arrow_curved_half', label: t('plugin.arrows.curved_half', 'Single-Electron Radical Arrow (⤻)') },
   ];
 
   const curWidth = toolbarConfig?.size?.width ?? 68;
@@ -24,7 +26,7 @@ export const ArrowsToolbar: React.FC = () => {
   return (
     <DockableToolbarFrame
       toolbarId="arrows"
-      title="反应箭头 (Arrows)"
+      title={t('toolbar_title.arrows', 'Arrows')}
       defaultWidth={68}
       minWidth={36}
       contentClassName="p-0 overflow-hidden"

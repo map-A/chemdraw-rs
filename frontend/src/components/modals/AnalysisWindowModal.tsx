@@ -1,8 +1,8 @@
-import { useTranslation, t } from '../../i18n';
-import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from '../../i18n';
+import React, { useState, useEffect } from 'react';
 import { documentStore } from '../../store/documentStore';
 import { notificationService } from '../../services/notificationService';
-import { computeFallbackChemStats } from '@plugins/structure_analysis/ui';
+import { docCalculateProperties } from '../../api/modules/documentSession';
 import { FlaskConical, FileDown, X, Copy, Check } from 'lucide-react';
 
 export const AnalysisWindowModal: React.FC = () => {
@@ -14,6 +14,14 @@ export const AnalysisWindowModal: React.FC = () => {
   const [includeExactMass, setIncludeExactMass] = useState(true);
   const [includeMz, setIncludeMz] = useState(true);
   const [includeEA, setIncludeEA] = useState(true);
+  const [analysis, setAnalysis] = useState({
+    formula: 'N/A',
+    mw: '0.00',
+    exactMass: '0.0000',
+    mzPos: '0.0000',
+    mzNeg: '0.0000',
+    ea: '',
+  });
 
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
@@ -24,50 +32,29 @@ export const AnalysisWindowModal: React.FC = () => {
   }, []);
 
   const doc = documentStore.activeDoc;
-  const mol = doc?.molecule || { atoms: [], bonds: [] };
 
-  // Real-time calculation derived from current molecule
-  const analysis = useMemo(() => {
-    const stats = computeFallbackChemStats(mol);
-    const formula = stats.raw_formula;
-    const mw = stats.molecular_weight;
-
-    // High precision monoisotopic mass estimation
-    const masses: Record<string, number> = {
-      H: 1.007825, C: 12.000000, N: 14.003074, O: 15.994915,
-      F: 18.998403, P: 30.973762, S: 31.972071, Cl: 34.968853,
-      Br: 78.918338, I: 126.904473
+  useEffect(() => {
+    if (!isOpen || !doc) return;
+    let active = true;
+    docCalculateProperties(doc.id)
+      .then((res) => {
+        if (!active || !res) return;
+        setAnalysis({
+          formula: res.formula || 'N/A',
+          mw: res.molecular_weight.toFixed(2),
+          exactMass: res.exact_mass.toFixed(4),
+          mzPos: res.mz_positive.toFixed(4),
+          mzNeg: res.mz_negative.toFixed(4),
+          ea: res.elemental_analysis
+            .map((item) => `${item.element}: ${item.percentage.toFixed(2)}%`)
+            .join('; '),
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
     };
-
-    let exactMass = 0.0;
-    const weights: Record<string, number> = {
-      H: 1.008, C: 12.011, N: 14.007, O: 15.999,
-      F: 18.998, P: 30.974, S: 32.065, Cl: 35.453,
-      Br: 79.904, I: 126.904
-    };
-
-    const eaItems: { elem: string; pct: number }[] = [];
-    for (const [sym, count] of stats.element_counts) {
-      exactMass += count * (masses[sym] || 12.0);
-      if (mw > 0) {
-        const w = weights[sym] || 12.011;
-        const pct = ((count * w) / mw) * 100.0;
-        eaItems.push({ elem: sym, pct });
-      }
-    }
-
-    const mzPos = exactMass > 0 ? exactMass + 1.0073 : 0.0;
-    const mzNeg = exactMass > 0 ? exactMass - 1.0073 : 0.0;
-
-    return {
-      formula: formula !== '—' ? formula : 'N/A',
-      mw: mw.toFixed(2),
-      exactMass: exactMass > 0 ? exactMass.toFixed(4) : '0.0000',
-      mzPos: mzPos > 0 ? mzPos.toFixed(4) : '0.0000',
-      mzNeg: mzNeg > 0 ? mzNeg.toFixed(4) : '0.0000',
-      ea: eaItems.map(item => `${item.elem}: ${item.pct.toFixed(2)}%`).join('; '),
-    };
-  }, [mol]);
+  }, [isOpen, doc?.id, doc?.molecule]);
 
   if (!isOpen) return null;
 
@@ -95,18 +82,9 @@ export const AnalysisWindowModal: React.FC = () => {
 
   const handlePasteToCanvas = () => {
     const text = getSelectedText();
-    let posY = 350;
-    let posX = 200;
-    if (mol.atoms.length > 0) {
-      const maxY = Math.max(...mol.atoms.map(a => a.pos[1]));
-      const avgX = mol.atoms.reduce((sum, a) => sum + a.pos[0], 0) / mol.atoms.length;
-      posY = maxY + 40;
-      posX = Math.max(50, avgX - 60);
-    }
-
     documentStore.addTextAnnotation({
       text,
-      pos: [posX, posY],
+      pos: [200, 350],
       fontSize: 10,
       fontFamily: 'Arial',
       alignment: 'left',

@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { X, FileText, Check, Plus, Trash2, Info, Atom } from 'lucide-react';
+import { X, FileText, Check, Plus, Trash2, Atom } from 'lucide-react';
 import { useDocumentStore } from '@/store';
 import type { DocumentMetadata } from '@/types/chem';
+import { structureAnalysisStore, useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
+import { useTranslation } from '@/i18n';
 
 export const DocumentPropertiesModal: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
+  const analysisState = useStructureAnalysisStore();
   const [isOpen, setIsOpen] = useState(false);
 
   const [form, setForm] = useState<DocumentMetadata>(() => ({ ...store.currentMetadata }));
@@ -14,6 +18,7 @@ export const DocumentPropertiesModal: React.FC = () => {
   useEffect(() => {
     const handleOpen = () => {
       setForm({ ...store.currentMetadata });
+      void structureAnalysisStore.refreshAnalysis();
       setIsOpen(true);
     };
     window.addEventListener('chemdraw-open-document-properties', handleOpen);
@@ -25,16 +30,11 @@ export const DocumentPropertiesModal: React.FC = () => {
   const mol = store.molecule;
   const atomCount = mol?.atoms?.length || 0;
   const bondCount = mol?.bonds?.length || 0;
-
-  // Approximate formula computation
-  const elementCounts: Record<string, number> = {};
-  mol?.atoms?.forEach(a => {
-    elementCounts[a.element] = (elementCounts[a.element] || 0) + 1;
-  });
-  const formulaStr = Object.entries(elementCounts)
-    .sort(([a], [b]) => (a === 'C' ? -1 : b === 'C' ? 1 : a === 'H' ? -1 : b === 'H' ? 1 : a.localeCompare(b)))
-    .map(([elem, cnt]) => `${elem}${cnt > 1 ? cnt : ''}`)
-    .join('') || '空画卷 (Empty)';
+  const rawFormula = analysisState.chemStats.raw_formula;
+  const formulaStr =
+    atomCount > 0 && rawFormula && rawFormula !== '-'
+      ? rawFormula
+      : t('plugin.doc_props.empty_canvas', 'Empty Canvas');
 
   const handleAddCustomProp = () => {
     if (!newKey.trim()) return;
@@ -63,114 +63,132 @@ export const DocumentPropertiesModal: React.FC = () => {
   return (
     <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
       <div className="bg-white rounded-xl shadow-2xl border border-slate-200/90 w-full max-w-xl overflow-hidden flex flex-col select-none animate-in zoom-in-95 duration-150">
-        {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50/70">
           <div className="flex items-center gap-2 text-slate-800 font-semibold text-sm">
             <FileText className="w-4 h-4 text-sky-600" />
-            <span>文档属性与元数据 (Document Properties)</span>
+            <span>{t('plugin.doc_props.title', 'Document Properties & Metadata')}</span>
           </div>
           <button
             onClick={() => setIsOpen(false)}
             className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-md transition-colors"
+            title={t('action.close', 'Close')}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Content Body */}
         <div className="p-5 max-h-[460px] overflow-y-auto text-xs text-slate-700 space-y-4">
-          {/* Quick Structural Summary Card */}
           <div className="p-3 bg-sky-50/60 border border-sky-100 rounded-lg flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
                 <Atom className="w-4 h-4" />
               </div>
               <div>
-                <div className="font-semibold text-sky-950 text-xs">画卷拓扑摘要 (Summary)</div>
+                <div className="font-semibold text-sky-950 text-xs">
+                  {t('plugin.doc_props.summary_title', 'Topology Summary')}
+                </div>
                 <div className="text-[11px] text-sky-800 font-mono mt-0.5">
-                  分子式: <span className="font-semibold">{formulaStr}</span> | 原子: {atomCount} | 化学键: {bondCount}
+                  {t('plugin.doc_props.formula_label', 'Formula')}:{' '}
+                  <span className="font-semibold">{formulaStr}</span> |{' '}
+                  {t('plugin.doc_props.atoms_label', 'Atoms')}: {atomCount} |{' '}
+                  {t('plugin.doc_props.bonds_label', 'Bonds')}: {bondCount}
                 </div>
               </div>
             </div>
             <div className="text-[10px] text-sky-600 font-mono text-right">
-              {store.currentFilePath ? store.currentFilePath.split(/[/\\]/).pop() : '未落盘草稿'}
+              {store.currentFilePath
+                ? store.currentFilePath.split(/[/\\]/).pop()
+                : t('plugin.doc_props.unsaved_draft', 'Unsaved Draft')}
             </div>
           </div>
 
-          {/* Standard Metadata Fields */}
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block font-medium text-slate-800 mb-1">画稿标题 (Title):</label>
+              <label className="block font-medium text-slate-800 mb-1">
+                {t('plugin.doc_props.doc_title', 'Title:')}
+              </label>
               <input
                 type="text"
                 value={form.title}
                 onChange={e => setForm({ ...form, title: e.target.value })}
                 className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-sky-500"
-                placeholder="例如: 某天然产物全合成路线"
+                placeholder={t('plugin.doc_props.doc_title_placeholder', 'e.g. Natural Product Total Synthesis')}
               />
             </div>
             <div>
-              <label className="block font-medium text-slate-800 mb-1">创作者 / 作者 (Author):</label>
+              <label className="block font-medium text-slate-800 mb-1">
+                {t('plugin.doc_props.author', 'Author:')}
+              </label>
               <input
                 type="text"
                 value={form.author}
                 onChange={e => setForm({ ...form, author: e.target.value })}
                 className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-sky-500"
-                placeholder="例如: 张三 (San Zhang)"
+                placeholder={t('plugin.doc_props.author_placeholder', 'e.g. Jane Doe')}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block font-medium text-slate-800 mb-1">所属课题组 / 机构 (Organization):</label>
+              <label className="block font-medium text-slate-800 mb-1">
+                {t('plugin.doc_props.organization', 'Organization:')}
+              </label>
               <input
                 type="text"
                 value={form.organization}
                 onChange={e => setForm({ ...form, organization: e.target.value })}
                 className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-sky-500"
-                placeholder="例如: 化学工程系 State Key Lab"
+                placeholder={t('plugin.doc_props.org_placeholder', 'e.g. Department of Chemistry')}
               />
             </div>
             <div>
-              <label className="block font-medium text-slate-800 mb-1">关键词标签 (以逗号分隔):</label>
+              <label className="block font-medium text-slate-800 mb-1">
+                {t('plugin.doc_props.keywords', 'Keywords (comma-separated):')}
+              </label>
               <input
                 type="text"
                 value={form.keywords?.join(', ') || ''}
                 onChange={e =>
                   setForm({
                     ...form,
-                    keywords: e.target.value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
+                    keywords: e.target.value.split(/[,;]/).map(s => s.trim()).filter(Boolean),
                   })
                 }
                 className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-sky-500"
-                placeholder="有机合成, 催化, 环加成"
+                placeholder={t('plugin.doc_props.keywords_placeholder', 'synthesis, catalysis, cycloaddition')}
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-medium text-slate-800 mb-1">备注说明与实验记录 (Comments):</label>
+            <label className="block font-medium text-slate-800 mb-1">
+              {t('plugin.doc_props.comments', 'Comments & Notes:')}
+            </label>
             <textarea
               rows={2}
               value={form.comments}
               onChange={e => setForm({ ...form, comments: e.target.value })}
               className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-sky-500 resize-none text-xs"
-              placeholder="填写该画稿的设计背景、文献出处或实验注意事项..."
+              placeholder={t('plugin.doc_props.comments_placeholder', 'Enter background notes, literature references, or experimental details...')}
             />
           </div>
 
-          {/* Custom Extended Key-Value Properties */}
           <div className="pt-2 border-t border-slate-100">
             <div className="flex items-center justify-between mb-2">
-              <label className="font-semibold text-slate-800">自定义属性扩展 (Custom Properties):</label>
-              <span className="text-[10px] text-slate-400">将随 XCDX/CDXML 保存</span>
+              <label className="font-semibold text-slate-800">
+                {t('plugin.doc_props.custom_props', 'Custom Properties:')}
+              </label>
+              <span className="text-[10px] text-slate-400">
+                {t('plugin.doc_props.custom_hint', 'Persisted with XCDX/CDXML')}
+              </span>
             </div>
 
-            {/* List */}
             <div className="space-y-1.5 mb-2.5 max-h-28 overflow-y-auto">
               {Object.entries(form.custom_properties || {}).length === 0 ? (
-                <div className="text-center py-2 text-slate-400 italic text-[11px]">暂无自定义属性</div>
+                <div className="text-center py-2 text-slate-400 italic text-[11px]">
+                  {t('plugin.doc_props.no_custom_props', 'No custom properties')}
+                </div>
               ) : (
                 Object.entries(form.custom_properties || {}).map(([k, v]) => (
                   <div
@@ -185,7 +203,7 @@ export const DocumentPropertiesModal: React.FC = () => {
                     <button
                       onClick={() => handleRemoveCustomProp(k)}
                       className="text-slate-400 hover:text-red-600 p-0.5 rounded transition-colors"
-                      title="删除该属性"
+                      title={t('action.delete', 'Delete')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -194,18 +212,17 @@ export const DocumentPropertiesModal: React.FC = () => {
               )}
             </div>
 
-            {/* Add row */}
             <div className="flex items-center gap-2">
               <input
                 type="text"
-                placeholder="属性名 (如 ProjectCode)"
+                placeholder={t('plugin.doc_props.key_placeholder', 'Key (e.g. ProjectCode)')}
                 value={newKey}
                 onChange={e => setNewKey(e.target.value)}
                 className="w-1/3 px-2 py-1 rounded border border-slate-200 text-xs font-mono"
               />
               <input
                 type="text"
-                placeholder="属性值 (如 PRJ-2026-X)"
+                placeholder={t('plugin.doc_props.val_placeholder', 'Value (e.g. PRJ-2026-X)')}
                 value={newVal}
                 onChange={e => setNewVal(e.target.value)}
                 className="flex-1 px-2 py-1 rounded border border-slate-200 text-xs"
@@ -216,26 +233,25 @@ export const DocumentPropertiesModal: React.FC = () => {
                 className="flex items-center gap-1 px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs disabled:opacity-40 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                添加
+                {t('plugin.doc_props.add_btn', 'Add')}
               </button>
             </div>
           </div>
         </div>
 
-        {/* Footer Actions */}
         <div className="flex items-center justify-end px-5 py-3 bg-slate-50 border-t border-slate-200 gap-2">
           <button
             onClick={() => setIsOpen(false)}
             className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 font-medium transition-colors text-xs"
           >
-            取消
+            {t('action.cancel', 'Cancel')}
           </button>
           <button
             onClick={handleSave}
             className="flex items-center gap-1 px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-medium shadow-xs transition-colors text-xs"
           >
             <Check className="w-3.5 h-3.5" />
-            保存属性
+            {t('plugin.doc_props.save_btn', 'Save Properties')}
           </button>
         </div>
       </div>

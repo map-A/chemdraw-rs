@@ -83,7 +83,7 @@ export const SecondarySideBar: React.FC = () => {
         className={`w-1 h-full cursor-col-resize transition-colors flex items-center justify-center ${
           isResizing ? 'bg-sky-500 ring-1 ring-sky-300' : 'bg-transparent hover:bg-sky-400/80'
         }`}
-        title={t('sidebar.drag_resize', '拖动调整属性侧边栏宽度 (双击重置)')}
+        title={t('sidebar.drag_resize', 'Drag to resize inspector sidebar (double-click to reset)')}
       >
         <div className="h-6 w-0.5 bg-slate-300 rounded-full" />
       </div>

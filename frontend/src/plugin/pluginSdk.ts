@@ -1,92 +1,43 @@
-import { t } from '../i18n';
+import { t, useTranslation, i18nManager } from '../i18n';
 import type { Molecule } from '../types/chem';
 import { invoke } from '@tauri-apps/api/core';
 import { isTauri } from '../api/modules/common';
-import { dispatchWasmPluginCommand } from '../api/modules/wasm_plugins';
 import { documentStore } from '../store/documentStore';
 import { notificationService } from '../services/notificationService';
+
+declare global {
+  interface Window {
+    __CHEMDRAW_SDK__?: ChemdrawPluginSdk;
+    __CHEMDRAW_STAMP_SMILES__?: typeof stampSmiles;
+  }
+}
 
 /**
  * ChemDraw-RS Host Plugin SDK
  * Standard declarative API provided by the workbench host for vertical feature plugins.
  */
-
-/**
- * Dispatches SMILES parsing request to native Tauri backend (chemdraw_bridge)
- * or fallback Wasm structure plugin sandbox.
- */
 export async function smilesToMolecule(smiles: string, startPos?: [number, number]): Promise<Molecule> {
   const trimmed = smiles?.trim() || '';
-  if (!trimmed) {
+  if (!trimmed || !isTauri) {
     return { atoms: [], bonds: [] };
   }
-
-  if (isTauri) {
-    try {
-      return await invoke<Molecule>('smiles_to_molecule', {
-        smiles: trimmed,
-        startPos: startPos ?? null,
-      });
-    } catch (err: unknown) {
-      console.warn('Native smiles_to_molecule error, trying wasm fallback:', err);
-    }
-  }
-
-  try {
-    const res = await dispatchWasmPluginCommand('chemdraw.plugin.structure', {
-      command_id: 'struct.name_to_struct',
-      args: trimmed,
-    });
-    if (res.success && res.modified_molecule_json) {
-      return JSON.parse(res.modified_molecule_json);
-    }
-  } catch {
-    // ignore wasm fallback failure
-  }
-
-  // Pure TS fallback for standard benzene ring if backend offline
-  if (trimmed === 'c1ccccc1' || trimmed.toLowerCase() === 'benzene') {
-    const cx = startPos ? startPos[0] : 400;
-    const cy = startPos ? startPos[1] : 300;
-    const r = 42;
-    const atoms = [0, 1, 2, 3, 4, 5].map((i) => {
-      const angle = (i * Math.PI) / 3 - Math.PI / 6;
-      return {
-        id: i + 1,
-        element: 'C' as const,
-        pos: [cx + r * Math.cos(angle), cy + r * Math.sin(angle)] as [number, number],
-        charge: 0,
-      };
-    });
-    const bonds = [0, 1, 2, 3, 4, 5].map((i) => ({
-      id: i + 1,
-      source: i + 1,
-      target: ((i + 1) % 6) + 1,
-      bond_type: 'Aromatic' as const,
-    }));
-    return { atoms, bonds };
-  }
-
-  throw new Error(t('msg.failed_parse_smiles_short', 'Failed to parse SMILES'));
+  return await invoke<Molecule>('smiles_to_molecule', {
+    smiles: trimmed,
+    startPos: startPos ?? null,
+  });
 }
 
 /**
- * Converts a SMILES string to a Molecule and stamps it onto the document canvas.
+ * Converts a SMILES string to a Molecule and stamps it onto the document canvas via Rust backend.
  */
 export async function stampSmiles(
   smiles: string,
   center?: [number, number],
-  label?: string
+  _label?: string
 ): Promise<void> {
   if (!smiles) return;
   try {
-    const ok = await documentStore.pasteSmiles(smiles, center);
-    if (!ok) {
-      const incoming = await smilesToMolecule(smiles, center);
-      if (incoming && incoming.atoms.length > 0) {
-        documentStore.stampMolecule(incoming, center, label);
-      }
-    }
+    await documentStore.pasteSmiles(smiles, center);
   } catch (e) {
     console.error('stampSmiles failed:', e);
     notificationService.error(
@@ -118,6 +69,9 @@ export interface ChemdrawPluginSdk {
   pasteSmiles: typeof pasteSmiles;
   importSmiles: typeof importSmiles;
   notification: typeof notificationService;
+  t: typeof t;
+  useTranslation: typeof useTranslation;
+  i18nManager: typeof i18nManager;
 }
 
 export const chemdrawSdk: ChemdrawPluginSdk = {
@@ -126,9 +80,12 @@ export const chemdrawSdk: ChemdrawPluginSdk = {
   pasteSmiles,
   importSmiles,
   notification: notificationService,
+  t,
+  useTranslation,
+  i18nManager,
 };
 
 if (typeof window !== 'undefined') {
-  (window as any).__CHEMDRAW_SDK__ = chemdrawSdk;
-  (window as any).__CHEMDRAW_STAMP_SMILES__ = stampSmiles;
+  window.__CHEMDRAW_SDK__ = chemdrawSdk;
+  window.__CHEMDRAW_STAMP_SMILES__ = stampSmiles;
 }

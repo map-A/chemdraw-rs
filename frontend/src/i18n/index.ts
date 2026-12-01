@@ -129,7 +129,7 @@ export function useTranslation() {
 }
 
 if (typeof window !== 'undefined') {
-  (window as any).__CHEMDRAW_I18N__ = {
+  (window as unknown as Record<string, unknown>).__CHEMDRAW_I18N__ = {
     t,
     i18nManager,
   };

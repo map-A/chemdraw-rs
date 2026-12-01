@@ -27,13 +27,19 @@ export interface PackedGpuGeometry {
 
 const DEFAULT_COLOR: RgbaTuple = [0.06, 0.09, 0.16, 1.0];
 
-export function parseHexColor(hex?: string): RgbaTuple | null {
-  if (!hex || !hex.startsWith('#') || hex.length < 7) return null;
-  const r = parseInt(hex.slice(1, 3), 16) / 255;
-  const g = parseInt(hex.slice(3, 5), 16) / 255;
-  const b = parseInt(hex.slice(5, 7), 16) / 255;
-  if (isNaN(r) || isNaN(g) || isNaN(b)) return null;
-  return [r, g, b, 1.0];
+export function parseHexColor(color?: string | [number, number, number]): RgbaTuple | null {
+  if (!color) return null;
+  if (Array.isArray(color) && color.length >= 3) {
+    return [color[0], color[1], color[2], 1.0];
+  }
+  if (typeof color === 'string' && color.startsWith('#') && color.length >= 7) {
+    const r = parseInt(color.slice(1, 3), 16) / 255;
+    const g = parseInt(color.slice(3, 5), 16) / 255;
+    const b = parseInt(color.slice(5, 7), 16) / 255;
+    if (isNaN(r) || isNaN(g) || isNaN(b)) return null;
+    return [r, g, b, 1.0];
+  }
+  return null;
 }
 
 /**

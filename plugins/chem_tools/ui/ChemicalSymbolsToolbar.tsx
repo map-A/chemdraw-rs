@@ -3,18 +3,20 @@ import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame
 import { useDocumentStore } from '@/store';
 import { useToolboxStore } from '@/store/toolboxStore';
 import type { ChemTool } from '@/types/chem';
+import { useTranslation } from '@/i18n';
 
 export const ChemicalSymbolsToolbar: React.FC = () => {
+  const { t } = useTranslation();
   const store = useDocumentStore();
   const toolbox = useToolboxStore();
   const toolbarConfig = toolbox.getToolbar('chemical_symbols');
   const symbols: { id: ChemTool; label: string; text: string }[] = [
-    { id: 'charge_plus', label: '正电荷 (+)', text: '⊕' },
-    { id: 'charge_minus', label: '负电荷 (-)', text: '⊖' },
-    { id: 'radical', label: '自由基 (·)', text: '•' },
-    { id: 'lone_pair', label: '孤对电子 (:)', text: '••' },
-    { id: 'delta_plus', label: '部分正电荷 (δ+)', text: 'δ+' },
-    { id: 'delta_minus', label: '部分负电荷 (δ-)', text: 'δ−' },
+    { id: 'charge_plus', label: t('plugin.symbols.plus', 'Plus Charge (+)'), text: '⊕' },
+    { id: 'charge_minus', label: t('plugin.symbols.minus', 'Minus Charge (-)'), text: '⊖' },
+    { id: 'radical', label: t('plugin.symbols.radical', 'Radical (·)'), text: '•' },
+    { id: 'lone_pair', label: t('plugin.symbols.lone_pair', 'Lone Pair (:)'), text: '••' },
+    { id: 'delta_plus', label: t('plugin.symbols.delta_plus', 'Partial Positive (δ+)'), text: 'δ+' },
+    { id: 'delta_minus', label: t('plugin.symbols.delta_minus', 'Partial Negative (δ-)'), text: 'δ−' },
   ];
 
   const curWidth = toolbarConfig?.size?.width ?? 100;
@@ -23,7 +25,7 @@ export const ChemicalSymbolsToolbar: React.FC = () => {
   return (
     <DockableToolbarFrame
       toolbarId="chemical_symbols"
-      title="化学基元符号 (Symbols)"
+      title={t('toolbar_title.chemical_symbols', 'Chemical Symbols')}
       defaultWidth={100}
       minWidth={36}
       contentClassName="p-0 overflow-hidden"

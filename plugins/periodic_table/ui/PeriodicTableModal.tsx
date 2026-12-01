@@ -18,9 +18,10 @@ import {
   type ElementData,
 } from './periodicTableData';
 import { useDocumentStore } from '@/store';
+import { useTranslation } from '@/i18n';
 import { notificationService } from '@/services/notificationService';
-import type { ChemTool, ElementSymbol, Atom } from '@/types/chem';
-import type { ChemOp } from '@/core';
+import { docApplyStructureAction } from '@/api';
+import type { ChemTool, ElementSymbol } from '@/types/chem';
 
 const CATEGORY_COLORS: Record<string, { bg: string; border: string; text: string; badge: string }> = {
   'Reactive nonmetal': {
@@ -47,7 +48,7 @@ const CATEGORY_COLORS: Record<string, { bg: string; border: string; text: string
     text: 'text-orange-900',
     badge: 'bg-orange-100 text-orange-800 border-orange-200',
   },
-  'Metalloid': {
+  Metalloid: {
     bg: 'bg-emerald-50 hover:bg-emerald-100',
     border: 'border-emerald-300',
     text: 'text-emerald-900',
@@ -65,19 +66,19 @@ const CATEGORY_COLORS: Record<string, { bg: string; border: string; text: string
     text: 'text-amber-900',
     badge: 'bg-amber-100 text-amber-800 border-amber-200',
   },
-  'Lanthanide': {
+  Lanthanide: {
     bg: 'bg-indigo-50 hover:bg-indigo-100',
     border: 'border-indigo-300',
     text: 'text-indigo-900',
     badge: 'bg-indigo-100 text-indigo-800 border-indigo-200',
   },
-  'Actinide': {
+  Actinide: {
     bg: 'bg-pink-50 hover:bg-pink-100',
     border: 'border-pink-300',
     text: 'text-pink-900',
     badge: 'bg-pink-100 text-pink-800 border-pink-200',
   },
-  'Unknown': {
+  Unknown: {
     bg: 'bg-slate-100 hover:bg-slate-200',
     border: 'border-slate-300',
     text: 'text-slate-800',
@@ -85,45 +86,67 @@ const CATEGORY_COLORS: Record<string, { bg: string; border: string; text: string
   },
 };
 
-const CATEGORIES = [
-  'All',
-  'Reactive nonmetal',
-  'Noble gas',
-  'Alkali metal',
-  'Alkaline earth metal',
-  'Transition metal',
-  'Post-transition metal',
-  'Metalloid',
-  'Lanthanide',
-  'Actinide',
+const CATEGORIES: { id: string; key: string; fallback: string }[] = [
+  { id: 'All', key: 'plugin_ptable.cat_all', fallback: 'All (118)' },
+  { id: 'Reactive nonmetal', key: 'plugin_ptable.cat_nonmetal', fallback: 'Reactive Nonmetal' },
+  { id: 'Noble gas', key: 'plugin_ptable.cat_noble', fallback: 'Noble Gas' },
+  { id: 'Alkali metal', key: 'plugin_ptable.cat_alkali', fallback: 'Alkali Metal' },
+  {
+    id: 'Alkaline earth metal',
+    key: 'plugin_ptable.cat_alkaline',
+    fallback: 'Alkaline Earth Metal',
+  },
+  { id: 'Transition metal', key: 'plugin_ptable.cat_transition', fallback: 'Transition Metal' },
+  {
+    id: 'Post-transition metal',
+    key: 'plugin_ptable.cat_post_transition',
+    fallback: 'Post-Transition Metal',
+  },
+  { id: 'Metalloid', key: 'plugin_ptable.cat_metalloid', fallback: 'Metalloid' },
+  { id: 'Lanthanide', key: 'plugin_ptable.cat_lanthanide', fallback: 'Lanthanide' },
+  { id: 'Actinide', key: 'plugin_ptable.cat_actinide', fallback: 'Actinide' },
 ];
 
-// Chemical groupings for common elements workbench
-const COMMON_GROUPS: { title: string; desc: string; symbols: string[] }[] = [
+const COMMON_GROUPS: {
+  titleKey: string;
+  titleFallback: string;
+  descKey: string;
+  descFallback: string;
+  symbols: string[];
+}[] = [
   {
-    title: '有机核心骨架 (Organic Core)',
-    desc: '最常用的生命与有机合成结构骨架原子',
+    titleKey: 'plugin_ptable.grp_organic',
+    titleFallback: 'Organic Core',
+    descKey: 'plugin_ptable.grp_organic_desc',
+    descFallback: 'Primary organic & biochemical scaffold elements',
     symbols: ['C', 'H', 'N', 'O', 'P', 'S'],
   },
   {
-    title: '常见卤素 (Halogens)',
-    desc: '常见离去基团、极性修饰与卤化试剂',
+    titleKey: 'plugin_ptable.grp_halogens',
+    titleFallback: 'Halogens',
+    descKey: 'plugin_ptable.grp_halogens_desc',
+    descFallback: 'Common leaving groups & halogenation reagents',
     symbols: ['F', 'Cl', 'Br', 'I'],
   },
   {
-    title: '碱与金属盐 (Bases & Salts)',
-    desc: '强碱试剂、络合平衡离子与生物离子',
+    titleKey: 'plugin_ptable.grp_bases',
+    titleFallback: 'Bases & Counterions',
+    descKey: 'plugin_ptable.grp_bases_desc',
+    descFallback: 'Strong bases & counter-cations',
     symbols: ['Li', 'Na', 'K', 'Mg', 'Ca'],
   },
   {
-    title: '催化过渡金属与杂原子 (Metals & Catalysts)',
-    desc: '常见金属催化偶联、硼酸化与有机硅试剂',
+    titleKey: 'plugin_ptable.grp_catalysts',
+    titleFallback: 'Catalysts & Heteroatoms',
+    descKey: 'plugin_ptable.grp_catalysts_desc',
+    descFallback: 'Cross-coupling catalysts, boron & silicon reagents',
     symbols: ['B', 'Si', 'Fe', 'Cu', 'Pd'],
   },
 ];
 
 export const PeriodicTableModal: React.FC = () => {
   const store = useDocumentStore();
+  const { t, locale } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'common' | 'full'>('common');
   const [elements, setElements] = useState<ElementData[]>([]);
@@ -133,7 +156,11 @@ export const PeriodicTableModal: React.FC = () => {
   const [recentAtomicNumbers, setRecentAtomicNumbers] = useState<number[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Load elements from SQLite database on mount / open
+  const getElemLabel = useCallback(
+    (elem: ElementData) => (locale === 'en-US' ? elem.name_en : elem.name_zh),
+    [locale]
+  );
+
   const loadElements = useCallback(async () => {
     setIsLoading(true);
     const list = await getPeriodicTableElements();
@@ -141,8 +168,7 @@ export const PeriodicTableModal: React.FC = () => {
     setRecentAtomicNumbers(getRecentAtomicNumbers());
     setIsLoading(false);
     if (list.length > 0 && !selectedElem) {
-      // Default to Carbon (C, atomic_number = 6)
-      const carbon = list.find(e => e.atomic_number === 6) || list[0];
+      const carbon = list.find((e) => e.atomic_number === 6) || list[0];
       setSelectedElem(carbon);
     }
   }, [selectedElem]);
@@ -150,7 +176,7 @@ export const PeriodicTableModal: React.FC = () => {
   useEffect(() => {
     const handleOpen = () => {
       setIsOpen(true);
-      loadElements();
+      void loadElements();
     };
     const handleRecentUpdate = () => {
       setRecentAtomicNumbers(getRecentAtomicNumbers());
@@ -173,96 +199,96 @@ export const PeriodicTableModal: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
-  // Selected atoms on canvas
-  const selectedAtoms = useMemo(() => {
-    const allAtoms = store.activeDoc?.molecule.atoms || [];
-    return allAtoms.filter(a => store.selectedAtomIds.has(a.id));
-  }, [store.activeDoc, store.selectedAtomIds]);
+  const selectedAtomIds = useMemo(
+    () => Array.from(store.selectedAtomIds),
+    [store.selectedAtomIds]
+  );
+  const selectedAtomCount = selectedAtomIds.length;
 
-  const selectedAtomCount = selectedAtoms.length;
-
-  // Toggle favorite / pinned state
   const handleToggleFavorite = useCallback(
     async (atomicNumber: number, e?: React.MouseEvent) => {
       if (e) e.stopPropagation();
       const nextFav = await toggleFavoriteElement(atomicNumber);
-      setElements(prev =>
-        prev.map(item =>
+      setElements((prev) =>
+        prev.map((item) =>
           item.atomic_number === atomicNumber ? { ...item, is_favorite: nextFav } : item
         )
       );
       if (selectedElem && selectedElem.atomic_number === atomicNumber) {
-        setSelectedElem(prev => (prev ? { ...prev, is_favorite: nextFav } : null));
+        setSelectedElem((prev) => (prev ? { ...prev, is_favorite: nextFav } : null));
       }
       window.dispatchEvent(new CustomEvent('chemdraw-element-favorites-updated'));
       notificationService.info(
-        nextFav ? `已将元素添加到常用工作台` : `已从常用工作台移除`
+        nextFav
+          ? t('plugin_ptable.fav_added', 'Added element to favorites')
+          : t('plugin_ptable.fav_removed', 'Removed element from favorites')
       );
     },
-    [selectedElem]
+    [selectedElem, t]
   );
 
-  // Set element as active drawing tool
   const handleSelectAsDrawTool = useCallback(
     (elem: ElementData) => {
       recordRecentAtomicNumber(elem.atomic_number);
       const toolId = `atom_${elem.symbol.toLowerCase()}` as ChemTool;
       store.setActiveTool(toolId);
-      notificationService.info(`已设置绘图画笔为元素 [${elem.symbol}] (${elem.name_zh})`);
-      setIsOpen(false);
-    },
-    [store]
-  );
-
-  // Replace selected atoms on canvas with this element
-  const handleReplaceSelectedAtoms = useCallback(
-    (elem: ElementData) => {
-      if (selectedAtoms.length === 0) return;
-      recordRecentAtomicNumber(elem.atomic_number);
-
-      const ops: ChemOp[] = selectedAtoms.map(a => ({
-        type: 'set_atom_prop',
-        id: a.id,
-        field: 'element',
-        prev: a.element,
-        next: elem.symbol as ElementSymbol,
-      }));
-
-      store.applyTransaction(ops.length === 1 ? ops[0] : { type: 'batch', ops });
-      notificationService.success(
-        `已将画布上 ${selectedAtoms.length} 个原子替换为 [${elem.symbol}] (${elem.name_zh})`
+      notificationService.info(
+        t('plugin_ptable.activated_brush_toast', 'Activated [{symbol}] ({name}) brush', {
+          symbol: elem.symbol,
+          name: getElemLabel(elem),
+        })
       );
       setIsOpen(false);
     },
-    [selectedAtoms, store]
+    [store, t, getElemLabel]
   );
 
-  // Insert a single atom directly to canvas
+  const handleReplaceSelectedAtoms = useCallback(
+    async (elem: ElementData) => {
+      if (selectedAtomIds.length === 0 || !store.activeDoc) return;
+      recordRecentAtomicNumber(elem.atomic_number);
+
+      const res = await docApplyStructureAction(
+        store.activeDoc.id,
+        'replace_atom_elements',
+        selectedAtomIds,
+        [],
+        elem.symbol
+      );
+      if (res) {
+        await store.syncBackendState(store.activeDoc.id, res.document_state);
+      }
+      notificationService.success(
+        t('plugin_ptable.replaced_atoms_toast', 'Replaced {count} atoms with [{symbol}] ({name})', {
+          count: selectedAtomIds.length,
+          symbol: elem.symbol,
+          name: getElemLabel(elem),
+        })
+      );
+      setIsOpen(false);
+    },
+    [selectedAtomIds, store, t, getElemLabel]
+  );
+
   const handleInsertAtomToCanvas = useCallback(
     (elem: ElementData) => {
       recordRecentAtomicNumber(elem.atomic_number);
-      const newId = (store.activeDoc?.molecule.atoms || []).reduce(
-        (max, a) => Math.max(max, a.id),
-        0
-      ) + 1;
-      const newAtom: Atom = {
-        id: newId,
-        element: elem.symbol as ElementSymbol,
-        pos: [350, 300],
-        charge: 0,
-      };
-      store.applyTransaction({ type: 'add_atom', atom: newAtom });
-      notificationService.success(`已在画布置入原子 [${elem.symbol}] (${elem.name_zh})`);
+      store.addAtom(elem.symbol as ElementSymbol, [350, 300]);
+      notificationService.success(
+        t('plugin_ptable.inserted_atom_toast', 'Inserted [{symbol}] ({name}) onto canvas', {
+          symbol: elem.symbol,
+          name: getElemLabel(elem),
+        })
+      );
       setIsOpen(false);
     },
-    [store]
+    [store, t, getElemLabel]
   );
 
-  // Double click cell action: if atoms selected -> replace; else set tool
   const handleCellDoubleClick = useCallback(
     (elem: ElementData) => {
       if (selectedAtomCount > 0) {
-        handleReplaceSelectedAtoms(elem);
+        void handleReplaceSelectedAtoms(elem);
       } else {
         handleSelectAsDrawTool(elem);
       }
@@ -270,12 +296,11 @@ export const PeriodicTableModal: React.FC = () => {
     [selectedAtomCount, handleReplaceSelectedAtoms, handleSelectAsDrawTool]
   );
 
-  // Filtered elements by search query
   const filteredElements = useMemo(() => {
     if (!searchQuery.trim()) return elements;
     const q = searchQuery.trim().toLowerCase();
     return elements.filter(
-      e =>
+      (e) =>
         e.symbol.toLowerCase().includes(q) ||
         e.name_zh.includes(q) ||
         e.name_en.toLowerCase().includes(q) ||
@@ -283,7 +308,6 @@ export const PeriodicTableModal: React.FC = () => {
     );
   }, [elements, searchQuery]);
 
-  // Map elements by grid position: period (1-7), group (1-18)
   const { mainGridMap, lanthanides, actinides } = useMemo(() => {
     const gridMap = new Map<string, ElementData>();
     const lanth: ElementData[] = [];
@@ -301,17 +325,12 @@ export const PeriodicTableModal: React.FC = () => {
     return { mainGridMap: gridMap, lanthanides: lanth, actinides: act };
   }, [elements]);
 
-  // Favorite elements list
-  const favoriteElements = useMemo(() => {
-    return elements.filter(e => e.is_favorite);
-  }, [elements]);
+  const favoriteElements = useMemo(() => elements.filter((e) => e.is_favorite), [elements]);
 
-  // Group favorite elements into defined chemical categories + custom pinned
   const groupedFavorites = useMemo(() => {
     const groups: { title: string; desc: string; items: ElementData[] }[] = [];
 
-    // 0. Prepend Recently Used elements if any
-    const elementMap = new Map<number, ElementData>(elements.map(e => [e.atomic_number, e]));
+    const elementMap = new Map<number, ElementData>(elements.map((e) => [e.atomic_number, e]));
     const recentItems: ElementData[] = [];
     for (const num of recentAtomicNumbers) {
       const e = elementMap.get(num);
@@ -319,13 +338,13 @@ export const PeriodicTableModal: React.FC = () => {
     }
     if (recentItems.length > 0) {
       groups.push({
-        title: '🕒 最近常用 (Recently Used)',
-        desc: '近期在画布中调用或绘制过的原子',
+        title: `🕒 ${t('plugin_ptable.recent', 'Recently Used')}`,
+        desc: t('plugin_ptable.recent_desc', 'Elements recently drawn or selected on canvas'),
         items: recentItems,
       });
     }
 
-    const favMap = new Map<string, ElementData>(favoriteElements.map(e => [e.symbol, e]));
+    const favMap = new Map<string, ElementData>(favoriteElements.map((e) => [e.symbol, e]));
 
     for (const g of COMMON_GROUPS) {
       const items: ElementData[] = [];
@@ -337,24 +356,27 @@ export const PeriodicTableModal: React.FC = () => {
         }
       }
       if (items.length > 0) {
-        groups.push({ title: g.title, desc: g.desc, items });
+        groups.push({
+          title: t(g.titleKey, g.titleFallback),
+          desc: t(g.descKey, g.descFallback),
+          items,
+        });
       }
     }
 
-    // Remaining user-pinned elements
     if (favMap.size > 0) {
       const customItems = Array.from(favMap.values()).sort(
         (a, b) => a.atomic_number - b.atomic_number
       );
       groups.push({
-        title: '用户自定义收藏 (Custom Pinned)',
-        desc: '用户在完整周期表中主动加星收藏的特色元素',
+        title: t('plugin_ptable.grp_custom', 'Custom Pinned'),
+        desc: t('plugin_ptable.grp_custom_desc', 'User-pinned favorite elements'),
         items: customItems,
       });
     }
 
     return groups;
-  }, [favoriteElements]);
+  }, [elements, recentAtomicNumbers, favoriteElements, t]);
 
   if (!isOpen) return null;
 
@@ -371,6 +393,7 @@ export const PeriodicTableModal: React.FC = () => {
       elem.name_zh.includes(searchQuery.trim()) ||
       elem.name_en.toLowerCase().includes(searchQuery.trim().toLowerCase());
     const catStyle = CATEGORY_COLORS[elem.category] || CATEGORY_COLORS.Unknown;
+    const label = getElemLabel(elem);
 
     return (
       <button
@@ -387,7 +410,7 @@ export const PeriodicTableModal: React.FC = () => {
             : 'opacity-20 grayscale'
         }`}
         style={{ width: '44px', height: '48px' }}
-        title={`${elem.atomic_number}. ${elem.symbol} - ${elem.name_zh} (${elem.name_en})\n摩尔质量: ${elem.atomic_weight} g/mol\n标准价态: ${elem.standard_valence}${elem.is_favorite ? '\n[已收藏到常用工作台]' : ''}`}
+        title={`${elem.atomic_number}. ${elem.symbol} - ${label}\nMW: ${elem.atomic_weight} g/mol`}
       >
         <div className="flex items-center justify-between leading-none w-full">
           <span className="text-[9px] font-mono font-semibold text-slate-500">
@@ -396,8 +419,8 @@ export const PeriodicTableModal: React.FC = () => {
           {elem.is_favorite ? (
             <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-500 shrink-0" />
           ) : (
-            <span className="text-[9px] font-medium text-slate-600 truncate max-w-[22px]">
-              {elem.name_zh}
+            <span className="text-[8px] font-medium text-slate-600 truncate max-w-[22px]">
+              {locale === 'en-US' ? '' : elem.name_zh}
             </span>
           )}
         </div>
@@ -405,7 +428,9 @@ export const PeriodicTableModal: React.FC = () => {
           {elem.symbol}
         </div>
         <div className="text-[8px] font-mono text-slate-500 text-center truncate w-full leading-none">
-          {elem.atomic_weight > 100 ? elem.atomic_weight.toFixed(1) : elem.atomic_weight.toFixed(2)}
+          {elem.atomic_weight > 100
+            ? elem.atomic_weight.toFixed(1)
+            : elem.atomic_weight.toFixed(2)}
         </div>
       </button>
     );
@@ -413,8 +438,9 @@ export const PeriodicTableModal: React.FC = () => {
 
   const renderWorkbenchCard = (elem: ElementData) => {
     const isSelected = selectedElem?.atomic_number === elem.atomic_number;
-    const catStyle = CATEGORY_COLORS[elem.category] || CATEGORY_COLORS.Unknown;
     const isToolActive = currentActiveToolSymbol === elem.symbol;
+    const primaryLabel = getElemLabel(elem);
+    const secondaryLabel = locale === 'en-US' ? elem.symbol : elem.name_en;
 
     return (
       <div
@@ -427,25 +453,29 @@ export const PeriodicTableModal: React.FC = () => {
             : 'border-slate-200 hover:border-slate-300 hover:shadow-xs'
         }`}
       >
-        {/* Card Header: Atomic Number + Star Favorite Button */}
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-mono font-semibold text-slate-400">
             #{elem.atomic_number}
           </span>
           <button
-            onClick={e => handleToggleFavorite(elem.atomic_number, e)}
+            onClick={(e) => void handleToggleFavorite(elem.atomic_number, e)}
             className="p-1 rounded text-slate-300 hover:text-amber-500 hover:bg-amber-50 transition-colors"
-            title={elem.is_favorite ? '取消常用收藏' : '加入常用元素'}
+            title={
+              elem.is_favorite
+                ? t('plugin_ptable.unpin_fav', 'Remove from favorites')
+                : t('plugin_ptable.pin_fav', 'Add to favorites')
+            }
           >
             <Star
               className={`w-3.5 h-3.5 ${
-                elem.is_favorite ? 'fill-amber-400 text-amber-500' : 'text-slate-300 hover:text-amber-400'
+                elem.is_favorite
+                  ? 'fill-amber-400 text-amber-500'
+                  : 'text-slate-300 hover:text-amber-400'
               }`}
             />
           </button>
         </div>
 
-        {/* Card Body: Element Symbol & Name */}
         <div className="my-1 flex items-baseline gap-2">
           <span
             className="text-2xl font-black font-mono tracking-tight leading-none"
@@ -453,31 +483,27 @@ export const PeriodicTableModal: React.FC = () => {
           >
             {elem.symbol}
           </span>
-          <div className="flex flex-col">
-            <span className="text-xs font-bold text-slate-800 leading-tight">
-              {elem.name_zh}
+          <div className="flex flex-col min-w-0">
+            <span className="text-xs font-bold text-slate-800 leading-tight truncate">
+              {primaryLabel}
             </span>
-            <span className="text-[10px] text-slate-400 leading-none truncate max-w-[70px]">
-              {elem.name_en}
+            <span className="text-[10px] text-slate-400 leading-none truncate max-w-[80px]">
+              {secondaryLabel}
             </span>
           </div>
         </div>
 
-        {/* Card Footer: Valence & Mass Badge */}
         <div className="mt-1 flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-100 pt-1.5">
           <span className="font-mono bg-slate-100 px-1.5 py-0.2 rounded text-slate-600 font-medium">
-            {elem.standard_valence} 价
+            {t('plugin_ptable.valence_badge', 'Val {v}', { v: elem.standard_valence })}
           </span>
-          <span className="font-mono text-slate-400">
-            {elem.atomic_weight.toFixed(2)}
-          </span>
+          <span className="font-mono text-slate-400">{elem.atomic_weight.toFixed(2)}</span>
         </div>
 
-        {/* Hover / Active Indicator */}
         {isToolActive && (
           <div className="absolute top-1.5 right-6 px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[9px] font-semibold flex items-center gap-0.5">
             <Check className="w-2.5 h-2.5" />
-            画笔
+            {t('plugin_ptable.brush_badge', 'Brush')}
           </div>
         )}
       </div>
@@ -486,7 +512,6 @@ export const PeriodicTableModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-      {/* Defensive Desktop Viewport Clamped Container */}
       <div
         style={{
           width: '82vw',
@@ -498,7 +523,6 @@ export const PeriodicTableModal: React.FC = () => {
         }}
         className="bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col text-slate-800 text-xs select-none"
       >
-        {/* Header Bar */}
         <div className="px-5 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
@@ -507,23 +531,25 @@ export const PeriodicTableModal: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-bold text-slate-800 tracking-tight leading-tight">
-                  元素周期表与常用工作台
+                  {t('plugin_ptable.modal_title', 'Periodic Table & Element Workbench')}
                 </h2>
                 <span className="text-[10px] font-mono text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">
-                  SQLite 权威持久化
+                  IUPAC
                 </span>
               </div>
               <div className="text-[10px] text-slate-500 flex items-center gap-2 mt-0.5">
-                <span>高精度 IUPAC 常数基准</span>
+                <span>
+                  {t('plugin_ptable.favorites', 'Favorites')} ({favoriteElements.length})
+                </span>
                 <span>•</span>
-                <span>常用元素 ({favoriteElements.length})</span>
-                <span>•</span>
-                <span>全元素 (118)</span>
+                <span>{t('plugin_ptable.all_118', '118 Elements')}</span>
                 {selectedAtomCount > 0 && (
                   <>
                     <span>•</span>
                     <span className="text-sky-700 font-semibold bg-sky-100/80 px-1.5 py-0.2 rounded">
-                      当前已选中 {selectedAtomCount} 个原子
+                      {t('plugin_ptable.selected_count', '{count} atoms selected', {
+                        count: selectedAtomCount,
+                      })}
                     </span>
                   </>
                 )}
@@ -531,9 +557,7 @@ export const PeriodicTableModal: React.FC = () => {
             </div>
           </div>
 
-          {/* Tab Switcher & Search Bar */}
           <div className="flex items-center gap-3">
-            {/* View Switcher Tabs */}
             <div className="bg-slate-200/70 p-0.5 rounded-lg flex items-center text-xs">
               <button
                 onClick={() => setActiveTab('common')}
@@ -544,7 +568,7 @@ export const PeriodicTableModal: React.FC = () => {
                 }`}
               >
                 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                <span>常用元素工作台</span>
+                <span>{t('plugin_ptable.tab_workbench', 'Workbench')}</span>
                 <span className="text-[10px] font-mono px-1 rounded bg-slate-100 text-slate-600">
                   {favoriteElements.length}
                 </span>
@@ -559,18 +583,17 @@ export const PeriodicTableModal: React.FC = () => {
                 }`}
               >
                 <Layers className="w-3.5 h-3.5 text-sky-600" />
-                <span>完整 118 周期表</span>
+                <span>{t('plugin_ptable.tab_full', 'Full 118 Table')}</span>
               </button>
             </div>
 
-            {/* Quick Search Input */}
             <div className="relative w-44">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="搜索符号 / 名称 / 序号..."
+                placeholder={t('plugin_ptable.search_placeholder', 'Search symbol / name...')}
                 value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-8 pr-6 py-1 bg-white border border-slate-200 rounded-md text-[11px] focus:outline-none focus:border-sky-500 text-slate-700"
               />
               {searchQuery && (
@@ -586,41 +609,38 @@ export const PeriodicTableModal: React.FC = () => {
             <button
               onClick={() => setIsOpen(false)}
               className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer"
-              title="关闭窗口 (Esc)"
+              title={t('common.close', 'Close')}
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Category Legend & Filter Bar (Only visible in Full 118 Table Tab) */}
         {activeTab === 'full' && (
           <div className="px-5 py-2 border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto text-xs shrink-0 bg-slate-50/50">
             <span className="text-slate-400 text-[11px] font-medium mr-1 shrink-0">
-              族群分类:
+              {t('plugin_ptable.category_filter', 'Category:')}
             </span>
-            {CATEGORIES.map(cat => (
+            {CATEGORIES.map((cat) => (
               <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
+                key={cat.id}
+                onClick={() => setSelectedCategory(cat.id)}
                 className={`px-2 py-0.5 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                  selectedCategory === cat
+                  selectedCategory === cat.id
                     ? 'bg-sky-600 text-white shadow-2xs'
                     : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                {cat === 'All' ? '全部元素 (118)' : cat}
+                {t(cat.key, cat.fallback)}
               </button>
             ))}
           </div>
         )}
 
-        {/* Main Content: Left Main View + Right Detail Inspector */}
         <div
           style={{ minHeight: 0, flex: '1 1 0%' }}
           className="flex flex-row overflow-hidden p-3 gap-3 bg-slate-50/20"
         >
-          {/* TAB 1: 常用元素工作台 (Common Elements Workbench) */}
           {activeTab === 'common' && (
             <div
               style={{ minHeight: 0, flex: '1 1 0%' }}
@@ -628,32 +648,33 @@ export const PeriodicTableModal: React.FC = () => {
             >
               {isLoading ? (
                 <div className="h-full flex items-center justify-center text-slate-400 font-medium text-xs">
-                  正在加载常用元素数据...
+                  {t('common.loading', 'Loading...')}
                 </div>
               ) : searchQuery.trim() ? (
-                /* Search Results in Common View */
                 <div>
                   <div className="text-xs font-semibold text-slate-500 mb-2">
-                    搜索匹配元素 ({filteredElements.length})
+                    {t('plugin_ptable.search_results', 'Matched Elements')} (
+                    {filteredElements.length})
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
-                    {filteredElements.map(elem => renderWorkbenchCard(elem))}
+                    {filteredElements.map((elem) => renderWorkbenchCard(elem))}
                   </div>
                 </div>
               ) : groupedFavorites.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-slate-400 gap-2">
                   <Bookmark className="w-8 h-8 text-slate-300" />
-                  <p className="text-xs">暂无常用元素，请在“完整 118 周期表”中点击星标进行收藏</p>
+                  <p className="text-xs">
+                    {t('plugin_ptable.empty_favs', 'No favorite elements pinned yet.')}
+                  </p>
                   <button
                     onClick={() => setActiveTab('full')}
                     className="mt-2 px-3 py-1 bg-sky-50 text-sky-700 border border-sky-200 rounded text-xs font-medium hover:bg-sky-100"
                   >
-                    前往完整 118 元素表
+                    {t('plugin_ptable.tab_full', 'Full 118 Table')}
                   </button>
                 </div>
               ) : (
-                /* Chemical Grouped Favorites */
-                groupedFavorites.map(group => (
+                groupedFavorites.map((group) => (
                   <div key={group.title} className="space-y-2">
                     <div className="flex items-baseline justify-between border-b border-slate-100 pb-1">
                       <div className="flex items-center gap-2">
@@ -664,7 +685,7 @@ export const PeriodicTableModal: React.FC = () => {
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
-                      {group.items.map(elem => renderWorkbenchCard(elem))}
+                      {group.items.map((elem) => renderWorkbenchCard(elem))}
                     </div>
                   </div>
                 ))
@@ -672,7 +693,6 @@ export const PeriodicTableModal: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 2: 完整 118 周期表 (Full 118 Periodic Table) */}
           {activeTab === 'full' && (
             <div
               style={{ minHeight: 0, flex: '1 1 0%' }}
@@ -680,24 +700,21 @@ export const PeriodicTableModal: React.FC = () => {
             >
               {isLoading ? (
                 <div className="h-full flex items-center justify-center text-slate-400 font-medium text-xs">
-                  正在加载元素周期表数据库...
+                  {t('common.loading', 'Loading...')}
                 </div>
               ) : (
                 <div className="w-max mx-auto">
-                  {/* Standard Periods 1 to 7 (18 columns) */}
                   <div className="grid grid-cols-18 gap-1">
                     {Array.from({ length: 7 }).map((_, rIdx) => {
                       const period = rIdx + 1;
                       return Array.from({ length: 18 }).map((_, cIdx) => {
                         const group = cIdx + 1;
 
-                        // Placeholder for Lanthanides/Actinides marker in Group 3
                         if (period === 6 && group === 3) {
                           return (
                             <div
                               key="la-marker"
                               className="w-[44px] h-[48px] rounded-sm border border-indigo-200 bg-indigo-50/60 flex flex-col items-center justify-center text-[10px] font-mono text-indigo-700 font-bold"
-                              title="镧系元素 (57-71)"
                             >
                               57-71
                               <span className="text-[8px] font-normal">La-Lu</span>
@@ -709,7 +726,6 @@ export const PeriodicTableModal: React.FC = () => {
                             <div
                               key="ac-marker"
                               className="w-[44px] h-[48px] rounded-sm border border-pink-200 bg-pink-50/60 flex flex-col items-center justify-center text-[10px] font-mono text-pink-700 font-bold"
-                              title="锕系元素 (89-103)"
                             >
                               89-103
                               <span className="text-[8px] font-normal">Ac-Lr</span>
@@ -726,19 +742,18 @@ export const PeriodicTableModal: React.FC = () => {
                     })}
                   </div>
 
-                  {/* Lanthanides & Actinides separate rows */}
                   <div className="mt-3 pt-2.5 border-t border-slate-200/70 flex flex-col gap-1 pl-[96px]">
                     <div className="flex items-center gap-1">
                       <span className="w-20 text-[10px] font-bold text-indigo-700 font-mono text-right pr-2">
-                        镧系 57-71:
+                        57-71:
                       </span>
-                      {lanthanides.map(elem => renderGridCell(elem))}
+                      {lanthanides.map((elem) => renderGridCell(elem))}
                     </div>
                     <div className="flex items-center gap-1">
                       <span className="w-20 text-[10px] font-bold text-pink-700 font-mono text-right pr-2">
-                        锕系 89-103:
+                        89-103:
                       </span>
-                      {actinides.map(elem => renderGridCell(elem))}
+                      {actinides.map((elem) => renderGridCell(elem))}
                     </div>
                   </div>
                 </div>
@@ -746,14 +761,12 @@ export const PeriodicTableModal: React.FC = () => {
             </div>
           )}
 
-          {/* Right Inspector: Element Details & Deep Canvas Actions */}
           {selectedElem && (
             <div
               style={{ minHeight: 0 }}
               className="w-72 shrink-0 bg-white border border-slate-200 rounded-lg p-3.5 shadow-2xs flex flex-col justify-between overflow-y-auto"
             >
               <div>
-                {/* Hero Header */}
                 <div className="flex items-start gap-3 border-b border-slate-100 pb-3">
                   <div
                     className="w-13 h-13 rounded-lg flex flex-col items-center justify-center border font-mono shadow-2xs shrink-0"
@@ -778,20 +791,15 @@ export const PeriodicTableModal: React.FC = () => {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between">
                       <h3 className="text-base font-bold text-slate-900 leading-tight truncate">
-                        {selectedElem.name_zh}{' '}
-                        <span className="text-xs font-normal text-slate-500">
-                          {selectedElem.name_en}
-                        </span>
+                        {getElemLabel(selectedElem)}
                       </h3>
-                      {/* Pinned star button */}
                       <button
-                        onClick={e => handleToggleFavorite(selectedElem.atomic_number, e)}
+                        onClick={(e) => void handleToggleFavorite(selectedElem.atomic_number, e)}
                         className={`p-1 rounded transition-colors ${
                           selectedElem.is_favorite
                             ? 'text-amber-500 hover:bg-amber-50'
                             : 'text-slate-300 hover:text-amber-500 hover:bg-slate-100'
                         }`}
-                        title={selectedElem.is_favorite ? '已加入常用工作台 (点击取消)' : '加入常用工作台'}
                       >
                         <Star
                           className={`w-4 h-4 ${
@@ -802,7 +810,8 @@ export const PeriodicTableModal: React.FC = () => {
                     </div>
                     <span
                       className={`inline-block px-1.5 py-0.5 mt-1 rounded text-[10px] font-medium border ${
-                        CATEGORY_COLORS[selectedElem.category]?.badge || 'bg-slate-100 text-slate-700'
+                        CATEGORY_COLORS[selectedElem.category]?.badge ||
+                        'bg-slate-100 text-slate-700'
                       }`}
                     >
                       {selectedElem.category}
@@ -810,10 +819,11 @@ export const PeriodicTableModal: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Properties Matrix */}
                 <div className="mt-2.5 space-y-1.5 text-xs">
                   <div className="bg-slate-50 rounded p-1.5 border border-slate-100 flex items-center justify-between">
-                    <span className="text-[10px] text-slate-500">标准摩尔质量:</span>
+                    <span className="text-[10px] text-slate-500">
+                      {t('plugin_ptable.atomic_weight', 'Atomic Weight:')}
+                    </span>
                     <span className="font-mono font-bold text-slate-800">
                       {selectedElem.atomic_weight}{' '}
                       <span className="font-normal text-slate-400">g/mol</span>
@@ -821,7 +831,9 @@ export const PeriodicTableModal: React.FC = () => {
                   </div>
 
                   <div className="bg-slate-50 rounded p-1.5 border border-slate-100 flex items-center justify-between">
-                    <span className="text-[10px] text-slate-500">单同位素精确质量:</span>
+                    <span className="text-[10px] text-slate-500">
+                      {t('plugin_ptable.monoisotopic_mass', 'Monoisotopic Mass:')}
+                    </span>
                     <span className="font-mono font-bold text-slate-800">
                       {selectedElem.monoisotopic_mass}{' '}
                       <span className="font-normal text-slate-400">Da</span>
@@ -830,28 +842,34 @@ export const PeriodicTableModal: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-1.5">
                     <div className="bg-slate-50 rounded p-1.5 border border-slate-100">
-                      <div className="text-[10px] text-slate-400">标称价态</div>
+                      <div className="text-[10px] text-slate-400">
+                        {t('plugin_ptable.standard_valence', 'Valence')}
+                      </div>
                       <div className="font-mono font-bold text-slate-700 mt-0.5">
-                        {selectedElem.standard_valence} 价
+                        {selectedElem.standard_valence}
                       </div>
                     </div>
 
                     <div className="bg-slate-50 rounded p-1.5 border border-slate-100">
-                      <div className="text-[10px] text-slate-400">鲍林电负性</div>
+                      <div className="text-[10px] text-slate-400">
+                        {t('plugin_ptable.electronegativity', 'Electronegativity')}
+                      </div>
                       <div className="font-mono font-bold text-slate-700 mt-0.5">
                         {selectedElem.electronegativity ?? '—'}
                       </div>
                     </div>
 
                     <div className="bg-slate-50 rounded p-1.5 border border-slate-100">
-                      <div className="text-[10px] text-slate-400">周期 / 族</div>
+                      <div className="text-[10px] text-slate-400">
+                        {t('plugin_ptable.period_group', 'Period / Group')}
+                      </div>
                       <div className="font-mono font-bold text-slate-700 mt-0.5">
                         {selectedElem.period} / {selectedElem.group_num}
                       </div>
                     </div>
 
                     <div className="bg-slate-50 rounded p-1.5 border border-slate-100">
-                      <div className="text-[10px] text-slate-400">CPK 配色</div>
+                      <div className="text-[10px] text-slate-400">CPK</div>
                       <div className="flex items-center gap-1.5 font-mono text-slate-700 mt-0.5">
                         <span
                           className="w-3 h-3 rounded-xs border border-slate-300 shrink-0"
@@ -863,7 +881,9 @@ export const PeriodicTableModal: React.FC = () => {
                   </div>
 
                   <div className="bg-slate-50 rounded p-1.5 border border-slate-100">
-                    <div className="text-[10px] text-slate-400">核外电子排布</div>
+                    <div className="text-[10px] text-slate-400">
+                      {t('plugin_ptable.electron_config', 'Electron Configuration')}
+                    </div>
                     <div className="font-mono text-slate-700 text-[11px] mt-0.5">
                       {selectedElem.electron_configuration}
                     </div>
@@ -871,20 +891,21 @@ export const PeriodicTableModal: React.FC = () => {
                 </div>
               </div>
 
-              {/* Action Buttons (Deep Canvas Integration) */}
               <div className="pt-3 border-t border-slate-100 flex flex-col gap-1.5 shrink-0">
-                {/* 1. If atoms are currently selected on canvas -> Offer atomic element replacement */}
                 {selectedAtomCount > 0 && (
                   <button
-                    onClick={() => handleReplaceSelectedAtoms(selectedElem)}
+                    onClick={() => void handleReplaceSelectedAtoms(selectedElem)}
                     className="w-full py-1.5 px-2.5 rounded-md font-semibold text-xs bg-sky-600 text-white hover:bg-sky-700 flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
                   >
                     <ArrowRightLeft className="w-3.5 h-3.5" />
-                    替换选中的 {selectedAtomCount} 个原子为 [{selectedElem.symbol}]
+                    {t(
+                      'plugin_ptable.replace_action_btn',
+                      'Replace {count} atoms with [{symbol}]',
+                      { count: selectedAtomCount, symbol: selectedElem.symbol }
+                    )}
                   </button>
                 )}
 
-                {/* 2. Set as Active Drawing Tool */}
                 <button
                   onClick={() => handleSelectAsDrawTool(selectedElem)}
                   className={`w-full py-1.5 px-2.5 rounded-md font-medium text-xs flex items-center justify-center gap-1.5 transition-all shadow-2xs cursor-pointer ${
@@ -898,27 +919,30 @@ export const PeriodicTableModal: React.FC = () => {
                   {currentActiveToolSymbol === selectedElem.symbol ? (
                     <>
                       <Check className="w-3.5 h-3.5" />
-                      当前画笔工具 ({selectedElem.symbol})
+                      {t('plugin_ptable.active_brush_btn', 'Active Brush ({symbol})', {
+                        symbol: selectedElem.symbol,
+                      })}
                     </>
                   ) : (
                     <>
                       <Sparkles className="w-3.5 h-3.5" />
-                      设为画笔工具 ({selectedElem.symbol})
+                      {t('plugin_ptable.set_brush_btn', 'Set as Brush ({symbol})', {
+                        symbol: selectedElem.symbol,
+                      })}
                     </>
                   )}
                 </button>
 
-                {/* 3. Insert Atom to Canvas directly */}
                 <button
                   onClick={() => handleInsertAtomToCanvas(selectedElem)}
                   className="w-full py-1.5 px-2.5 rounded-md font-medium text-xs bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  置入孤立原子到画布中心
+                  {t('plugin_ptable.insert_atom_btn', 'Insert Atom to Canvas')}
                 </button>
 
                 <div className="text-[10px] text-slate-400 text-center mt-0.5">
-                  双击元素卡片可快速确认操作 (Esc 关闭)
+                  {t('plugin_ptable.dblclick_hint', 'Double-click element to apply (Esc to close)')}
                 </div>
               </div>
             </div>

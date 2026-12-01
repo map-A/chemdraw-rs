@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 
 export const PluginManagerModal: React.FC = () => {
+  const { t } = useTranslation();
   const toolbox = useToolboxStore();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'marketplace' | 'installed' | 'import'>('marketplace');
@@ -63,7 +64,7 @@ export const PluginManagerModal: React.FC = () => {
 
       if (slot === 'sidebar' && item.manifest.slotConfig?.id) {
         toolbox.setSidebarVisible(true);
-        toolbox.setActiveActivityTab(item.manifest.slotConfig.id as any);
+        toolbox.setActiveActivityTab(item.manifest.slotConfig.id);
       } else if (slot === 'bottom-panel') {
         const panelTarget = item.id.includes('chemscript') ? 'chemscript' : 'dft';
         window.dispatchEvent(new CustomEvent('chemdraw-focus-panel', { detail: panelTarget }));
@@ -71,13 +72,14 @@ export const PluginManagerModal: React.FC = () => {
         window.dispatchEvent(new CustomEvent('chemdraw-focus-panel', { detail: 'inspector' }));
       }
 
+      const displayName = t(`plugin_meta.${item.id}.name`, item.name);
       setStatusMessage({
-        text: t('plugin.installed_success', 'Plugin installed successfully!'),
+        text: t('plugin.installed_success', 'Plugin [{name}] installed!', { name: displayName }),
         type: 'success',
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStatusMessage({
-        text: t('plugin.install_failed', 'Failed to install plugin: ') + String(err),
+        text: t('plugin.install_failed', 'Failed to install plugin: {err}', { err: String(err) }),
         type: 'error',
       });
     }
@@ -86,13 +88,14 @@ export const PluginManagerModal: React.FC = () => {
   const handleUninstall = (pluginId: string, pluginName: string) => {
     try {
       pluginRegistry.uninstallPlugin(pluginId);
+      const displayName = t(`plugin_meta.${pluginId}.name`, pluginName);
       setStatusMessage({
-        text: t('plugin.uninstalled_success', 'Plugin uninstalled successfully.'),
+        text: t('plugin.uninstalled_success', 'Plugin [{name}] uninstalled.', { name: displayName }),
         type: 'success',
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStatusMessage({
-        text: t('plugin.uninstall_failed', 'Failed to uninstall plugin: ') + String(err),
+        text: t('plugin.uninstall_failed', 'Failed to uninstall plugin: {err}', { err: String(err) }),
         type: 'error',
       });
     }
@@ -107,18 +110,20 @@ export const PluginManagerModal: React.FC = () => {
       const targetTab = manifest.slotConfig?.id;
       if (slot === 'sidebar' && targetTab) {
         toolbox.setSidebarVisible(true);
-        toolbox.setActiveActivityTab(targetTab as any);
+        toolbox.setActiveActivityTab(targetTab);
       } else if (manifest.toolbar) {
         toolbox.toggleToolbar(manifest.toolbar.id);
       }
       setStatusMessage({
-        text: t('plugin.imported_success', 'Plugin package imported and installed!'),
+        text: t('plugin.imported_success', 'Plugin package [{name}] imported and installed!', {
+          name: manifest.name,
+        }),
         type: 'success',
       });
       setActiveTab('installed');
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStatusMessage({
-        text: t('plugin.install_failed', 'Failed to install plugin: ') + String(err),
+        text: t('plugin.install_failed', 'Failed to install plugin: {err}', { err: String(err) }),
         type: 'error',
       });
     }
@@ -129,18 +134,18 @@ export const PluginManagerModal: React.FC = () => {
     if (!file) return;
     try {
       const unpacked = await unpackPluginFile(file);
-      if (unpacked) handleInstallUnpacked(unpacked);
-    } catch (err: any) {
-      setStatusMessage({ text: err.message, type: 'error' });
+      if (unpacked) await handleInstallUnpacked(unpacked);
+    } catch (err: unknown) {
+      setStatusMessage({ text: String(err), type: 'error' });
     }
   };
 
   const handleNativeImport = async () => {
     try {
       const unpacked = await unpackPluginFile();
-      if (unpacked) handleInstallUnpacked(unpacked);
-    } catch (err: any) {
-      setStatusMessage({ text: err.message, type: 'error' });
+      if (unpacked) await handleInstallUnpacked(unpacked);
+    } catch (err: unknown) {
+      setStatusMessage({ text: String(err), type: 'error' });
     }
   };
 
@@ -151,9 +156,9 @@ export const PluginManagerModal: React.FC = () => {
     if (!file) return;
     try {
       const unpacked = await unpackPluginFile(file);
-      if (unpacked) handleInstallUnpacked(unpacked);
-    } catch (err: any) {
-      setStatusMessage({ text: err.message, type: 'error' });
+      if (unpacked) await handleInstallUnpacked(unpacked);
+    } catch (err: unknown) {
+      setStatusMessage({ text: String(err), type: 'error' });
     }
   };
 
@@ -174,8 +179,13 @@ export const PluginManagerModal: React.FC = () => {
         text: t('plugin.sample_pkg_generated', 'Generated sample plugin zip package!'),
         type: 'success',
       });
-    } catch (err: any) {
-      setStatusMessage({ text: t('plugin.sample_pkg_failed', 'Failed to generate sample package: ') + String(err), type: 'error' });
+    } catch (err: unknown) {
+      setStatusMessage({
+        text: t('plugin.sample_pkg_failed', 'Failed to generate sample package: {err}', {
+          err: String(err),
+        }),
+        type: 'error',
+      });
     }
   };
 
@@ -438,7 +448,9 @@ export const PluginManagerModal: React.FC = () => {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="font-semibold text-xs text-slate-800">{item.name}</h4>
+                            <h4 className="font-semibold text-xs text-slate-800">
+                              {t(`plugin_meta.${item.id}.name`, item.name)}
+                            </h4>
                             <span className="text-[10px] font-mono bg-slate-100 text-slate-500 px-1.5 py-0.2 rounded border border-slate-200">
                               v{item.version}
                             </span>
@@ -454,10 +466,10 @@ export const PluginManagerModal: React.FC = () => {
                             </span>
                           </div>
                           <p className="text-[11px] text-slate-500 mt-1 leading-relaxed line-clamp-2">
-                            {item.description}
+                            {t(`plugin_meta.${item.id}.desc`, item.description)}
                           </p>
                           <div className="text-[10px] text-slate-400 mt-1.5 font-mono flex items-center gap-2">
-                        <span>📦 {t('plugin.official_pkg', 'Official Package:')} plugins/{item.zipFileName}</span>
+                            <span>📦 {t('plugin.official_pkg', 'Official Package:')} plugins/{item.zipFileName}</span>
                           </div>
                         </div>
                       </div>
@@ -504,12 +516,12 @@ export const PluginManagerModal: React.FC = () => {
                               <button
                                 onClick={() => {
                                   toolbox.setSidebarVisible(true);
-                                  toolbox.setActiveActivityTab(item.manifest.slotConfig!.id as any);
+                                  toolbox.setActiveActivityTab(item.manifest.slotConfig!.id);
                                   setIsOpen(false);
                                 }}
                                 className="px-2 py-1 text-xs font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                               >
-                          {t('plugin.view_sidebar', 'View SideBar')}
+                                {t('plugin.view_sidebar', 'View SideBar')}
                               </button>
                             )}
 
@@ -548,9 +560,7 @@ export const PluginManagerModal: React.FC = () => {
                     <Package className="w-6 h-6" />
                   </div>
                   <h4 className="text-xs font-semibold text-slate-700">{t('plugin.no_installed', 'No external plugins installed')}</h4>
-                  <p className="text-[11px] text-slate-400 mt-1 max-w-sm">
                   <p className="text-[11px] text-slate-400 mt-1 max-w-md">{t('plugin.minimal_desc', 'All slot extensions are optional modules. You can install them anytime from the Marketplace.')}</p>
-                  </p>
                   <button
                     onClick={() => setActiveTab('marketplace')}
                     className="mt-4 px-3.5 py-1.5 bg-sky-500 hover:bg-sky-600 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
@@ -579,7 +589,9 @@ export const PluginManagerModal: React.FC = () => {
                       >
                         <div className="flex-1">
                           <div className="flex items-center gap-2">
-                            <h4 className="font-semibold text-xs text-slate-800">{plugin.name}</h4>
+                            <h4 className="font-semibold text-xs text-slate-800">
+                              {t(`plugin_meta.${plugin.id}.name`, plugin.name)}
+                            </h4>
                             <span className="text-[10px] font-mono bg-slate-100 text-slate-500 px-1.5 py-0.2 rounded border border-slate-200">
                               v{plugin.version}
                             </span>
@@ -588,7 +600,7 @@ export const PluginManagerModal: React.FC = () => {
                             </span>
                           </div>
                           <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                            {plugin.description}
+                            {t(`plugin_meta.${plugin.id}.desc`, plugin.description || '')}
                           </p>
                         </div>
 
@@ -598,12 +610,12 @@ export const PluginManagerModal: React.FC = () => {
                             <button
                               onClick={() => {
                                 toolbox.setSidebarVisible(true);
-                                toolbox.setActiveActivityTab(plugin.slotConfig!.id as any);
+                                toolbox.setActiveActivityTab(plugin.slotConfig!.id);
                                 setIsOpen(false);
                               }}
                               className="px-2.5 py-1 text-xs font-semibold rounded-lg border bg-sky-50 text-sky-700 border-sky-300 hover:bg-sky-100 transition-all"
                             >
-                          {t('plugin.open_sidebar', 'Open SideBar')}
+                              {t('plugin.open_sidebar', 'Open SideBar')}
                             </button>
                           )}
                           {plugin.id === 'chemdraw.plugin.ai_copilot' && (
@@ -675,12 +687,8 @@ export const PluginManagerModal: React.FC = () => {
                 <div className="w-12 h-12 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mb-3">
                   <Package className="w-6 h-6" />
                 </div>
-                <h3 className="font-semibold text-xs text-slate-800">
                 <div className="text-xs font-semibold text-slate-700">{t('plugin.dropzone_text', 'Click to choose or drag .zip / .cdxpkg plugin package here')}</div>
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-1">
                 <div className="text-[11px] text-slate-400 mt-0.5">{t('plugin.dropzone_sub', 'Package must include plugin.json manifest declaring supported slots')}</div>
-                </p>
                 <input
                   type="file"
                   ref={fileInputRef}
@@ -695,10 +703,10 @@ export const PluginManagerModal: React.FC = () => {
                 <div>
                   <h4 className="font-semibold text-xs text-sky-900 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-sky-600" />
-                    <div className="text-xs font-bold text-indigo-950">{t('plugin.sample_peptide_title', 'Polypeptide & Monomer Sample Package')}</div>
+                    <span>{t('plugin.sample_peptide_title', 'Polypeptide & Monomer Sample Package')}</span>
                   </h4>
-                  <p className="text-[11px] text-sky-700/80 mt-0.5">
-                    <div className="text-[11px] text-indigo-800/80 mt-0.5 leading-relaxed">{t('plugin.sample_peptide_desc', 'Includes 20 natural amino acids, D-enantiomers and non-natural monomers')}</div>
+                  <p className="text-[11px] text-sky-700/80 mt-0.5 leading-relaxed">
+                    {t('plugin.sample_peptide_desc', 'Includes 20 natural amino acids, D-enantiomers and non-natural monomers')}
                   </p>
                 </div>
                 <button
