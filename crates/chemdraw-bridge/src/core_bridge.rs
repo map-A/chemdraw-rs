@@ -1,15 +1,11 @@
-//! ChemDraw Bridge Native Adapter
+//! ChemDraw Bridge Pure-Rust Engine Adapter
 //!
-//! Provides direct bindings to ChemDraw native FFI algorithms (CoordGen 2D Clean-Up,
-//! ChemProp / CoreChemistry property calculations, CDXML generation, and native SDK rendering)
-//! operating directly on `chemdraw_bridge::model::Molecule`.
+//! Provides authoritative pure-Rust 2D Clean-Up, CoreChemistry-compatible molecular
+//! property calculations, CDXML serialization, and vector/raster rendering directly
+//! on `chemdraw_bridge::model::Molecule`.
 
 use crate::chemistry::ChemicalProperties;
 use crate::error::BridgeError;
-use crate::native_bridge::{
-    chemdraw_shim_calc_properties, chemdraw_shim_cleanup_2d, ChemDrawNativeBridge, ChemShimAtom,
-    ChemShimBond, ChemShimOptions, ChemShimProperties, NativeRenderFormat,
-};
 use crate::model::{BondType, Molecule};
 use std::collections::HashMap;
 
@@ -37,204 +33,19 @@ impl Default for CleanUpOptions {
     }
 }
 
-/// 2D Structure Clean-Up using ChemDraw native CoordGen / SDG algorithm directly on `chemdraw_core::Molecule`.
-///
-/// Guaranteed 100% ChemDraw official layout precision. Fails if native libraries are unavailable.
+/// 2D Structure Clean-Up in pure Rust (SSSR ring templates, fused/spiro/bridged systems,
+/// hybridization-aware chains, rotatable-bond clash flips, and harmonic minimization).
 pub fn cleanup_2d_core(mol: &mut Molecule, options: &CleanUpOptions) -> Result<(), BridgeError> {
-    let _bridge = ChemDrawNativeBridge::new()?;
-
-    let atom_count = mol.atoms.len();
-    if atom_count <= 1 {
-        return Ok(());
-    }
-
-    let mut id_to_idx = HashMap::with_capacity(atom_count);
-    let mut shim_atoms = Vec::with_capacity(atom_count);
-
-    for (idx, atom) in mol.atoms.iter().enumerate() {
-        id_to_idx.insert(atom.id, idx as i32);
-        let atomic_num = atom.element_enum().atomic_number() as i32;
-        shim_atoms.push(ChemShimAtom {
-            id: atom.id as i32,
-            atomic_number: atomic_num,
-            x: atom.pos[0],
-            y: atom.pos[1],
-        });
-    }
-
-    let mut shim_bonds = Vec::with_capacity(mol.bonds.len());
-    for bond in &mol.bonds {
-        if let (Some(&idx1), Some(&idx2)) = (id_to_idx.get(&bond.source), id_to_idx.get(&bond.target)) {
-            let order = match bond.bond_type {
-                BondType::Single
-                | BondType::Wedge
-                | BondType::HollowWedge
-                | BondType::Hash
-                | BondType::HashParallel
-                | BondType::HashedLine
-                | BondType::Dotted
-                | BondType::Bold
-                | BondType::Wavy
-                | BondType::Dative
-                | BondType::Any
-                | BondType::SingleOrDouble
-                | BondType::SingleOrAromatic => 1,
-                BondType::Double
-                | BondType::DoubleEither
-                | BondType::BoldDouble
-                | BondType::DashedDouble
-                | BondType::DoubleDashed
-                | BondType::DoubleOrAromatic
-                | BondType::Aromatic => 2,
-                BondType::Triple | BondType::Quadruple => 3,
-            };
-            shim_bonds.push(ChemShimBond {
-                atom1_idx: idx1,
-                atom2_idx: idx2,
-                order,
-            });
-        }
-    }
-
-    let target_len = if options.target_bond_length > 0.0 {
-        options.target_bond_length as f32
-    } else {
-        14.4
-    };
-
-    let shim_options = ChemShimOptions {
-        target_bond_length: target_len,
-    };
-
-    let mut out_x = vec![0.0f32; atom_count];
-    let mut out_y = vec![0.0f32; atom_count];
-
-    let ret = unsafe {
-        chemdraw_shim_cleanup_2d(
-            atom_count,
-            shim_atoms.as_ptr(),
-            shim_bonds.len(),
-            shim_bonds.as_ptr(),
-            &shim_options,
-            out_x.as_mut_ptr(),
-            out_y.as_mut_ptr(),
-        )
-    };
-
-    if ret != 0 {
-        return Err(BridgeError::CleanUpFailed(format!(
-            "ChemDraw native CoordGen 2D Clean-Up failed with return code {}",
-            ret
-        )));
-    }
-
-    for (idx, atom) in mol.atoms.iter_mut().enumerate() {
-        atom.pos = [out_x[idx], out_y[idx]];
-    }
-
-    Ok(())
+    crate::chemistry::cleanup_2d::cleanup_molecule_2d(mol, options)
 }
 
-/// Calculate high-precision molecular properties (MW, Exact Mass, Formula) via native ChemProp / CoreChemistry.
+/// Calculate high-precision molecular properties (MW, Exact Mass, Formula) in pure Rust
+/// matching `CoreChemistry::csFormulaProperties` (118 elements, isotopes, radicals, and charge electron mass).
 pub fn calc_properties_core(mol: &Molecule) -> Result<ChemicalProperties, BridgeError> {
-    let _bridge = ChemDrawNativeBridge::new()?;
-
-    let atom_count = mol.atoms.len();
-    if atom_count == 0 {
+    if mol.atoms.is_empty() {
         return Ok(ChemicalProperties::default());
     }
-
-    let mut id_to_idx = HashMap::with_capacity(atom_count);
-    let mut shim_atoms = Vec::with_capacity(atom_count);
-    let mut heavy_count = 0;
-
-    for (idx, atom) in mol.atoms.iter().enumerate() {
-        id_to_idx.insert(atom.id, idx as i32);
-        let atomic_num = atom.element_enum().atomic_number() as i32;
-        if atomic_num > 1 {
-            heavy_count += 1;
-        }
-        shim_atoms.push(ChemShimAtom {
-            id: atom.id as i32,
-            atomic_number: atomic_num,
-            x: atom.pos[0],
-            y: atom.pos[1],
-        });
-    }
-
-    let mut shim_bonds = Vec::with_capacity(mol.bonds.len());
-    for bond in &mol.bonds {
-        if let (Some(&idx1), Some(&idx2)) = (id_to_idx.get(&bond.source), id_to_idx.get(&bond.target)) {
-            let order = match bond.bond_type {
-                BondType::Single
-                | BondType::Wedge
-                | BondType::HollowWedge
-                | BondType::Hash
-                | BondType::HashParallel
-                | BondType::HashedLine
-                | BondType::Dotted
-                | BondType::Bold
-                | BondType::Wavy
-                | BondType::Dative
-                | BondType::Any
-                | BondType::SingleOrDouble
-                | BondType::SingleOrAromatic => 1,
-                BondType::Double
-                | BondType::DoubleEither
-                | BondType::BoldDouble
-                | BondType::DashedDouble
-                | BondType::DoubleDashed
-                | BondType::DoubleOrAromatic
-                | BondType::Aromatic => 2,
-                BondType::Triple | BondType::Quadruple => 3,
-            };
-            shim_bonds.push(ChemShimBond {
-                atom1_idx: idx1,
-                atom2_idx: idx2,
-                order,
-            });
-        }
-    }
-
-    let mut out_props = ChemShimProperties {
-        molecular_weight: 0.0,
-        exact_mass: 0.0,
-        formula: [0u8; 128],
-    };
-
-    let ret = unsafe {
-        chemdraw_shim_calc_properties(
-            atom_count,
-            shim_atoms.as_ptr(),
-            shim_bonds.len(),
-            shim_bonds.as_ptr(),
-            &mut out_props,
-        )
-    };
-
-    if ret != 0 {
-        return Err(BridgeError::ShimExecutionFailed {
-            code: ret,
-            message: "ChemDraw native property calculation failed".to_string(),
-        });
-    }
-
-    let formula_len = out_props
-        .formula
-        .iter()
-        .position(|&b| b == 0)
-        .unwrap_or(out_props.formula.len());
-    let formula_str = String::from_utf8_lossy(&out_props.formula[..formula_len]).to_string();
-
-    Ok(ChemicalProperties {
-        formula: formula_str,
-        molecular_weight: out_props.molecular_weight,
-        exact_mass: out_props.exact_mass,
-        atom_count,
-        heavy_atom_count: heavy_count,
-        bond_count: mol.bonds.len(),
-        elemental_analysis: Vec::new(),
-    })
+    Ok(crate::chemistry::properties::calculate_chemical_properties_precise(mol))
 }
 
 /// Serialize a `chemdraw_core::Molecule` into official CambridgeSoft CDXML format.
@@ -242,35 +53,23 @@ pub fn to_cdxml_core(mol: &Molecule) -> Result<String, BridgeError> {
     Ok(crate::molecule_to_cdxml(mol))
 }
 
-/// Render a CDXML document string directly into high-fidelity PNG bytes using native ChemDraw SDK.
+/// Render a CDXML document string directly into high-fidelity PNG bytes using the pure-Rust `RenderScene` engine.
 pub fn render_cdxml_to_png(cdxml: &str, scale: f64, transparent: bool) -> Result<Vec<u8>, BridgeError> {
-    ChemDrawNativeBridge::render_cdxml_native(cdxml, NativeRenderFormat::Png, scale, transparent)
-        .ok_or_else(|| {
-            BridgeError::SerializationError(
-                "ChemDraw native SDK rendering failed or framework is unavailable".to_string(),
-            )
-        })
+    let doc = crate::cdxml::parse_cdxml_document(cdxml)?;
+    let dpi = ((scale.max(0.1) * 72.0).round() as u32).max(18);
+    crate::export::export_cdxml_to_png(&doc, dpi, transparent)
 }
 
-/// Render a CDXML document string directly into high-fidelity SVG string using native ChemDraw SDK.
+/// Render a CDXML document string directly into high-fidelity SVG string using the pure-Rust `RenderScene` emitter.
 pub fn render_cdxml_to_svg(cdxml: &str) -> Result<String, BridgeError> {
-    let bytes = ChemDrawNativeBridge::render_cdxml_native(cdxml, NativeRenderFormat::Svg, 1.0, true)
-        .ok_or_else(|| {
-            BridgeError::SerializationError(
-                "ChemDraw native SDK SVG rendering failed or framework is unavailable".to_string(),
-            )
-        })?;
-    String::from_utf8(bytes).map_err(|e| BridgeError::SerializationError(e.to_string()))
+    let doc = crate::cdxml::parse_cdxml_document(cdxml)?;
+    crate::export::export_cdxml_to_svg(&doc, 72, true)
 }
 
-/// Render a CDXML document string directly into high-fidelity PDF bytes using native ChemDraw SDK.
+/// Render a CDXML document string directly into high-fidelity PDF bytes using the pure-Rust `RenderScene` emitter.
 pub fn render_cdxml_to_pdf(cdxml: &str) -> Result<Vec<u8>, BridgeError> {
-    ChemDrawNativeBridge::render_cdxml_native(cdxml, NativeRenderFormat::Pdf, 1.0, false)
-        .ok_or_else(|| {
-            BridgeError::SerializationError(
-                "ChemDraw native SDK PDF rendering failed or framework is unavailable".to_string(),
-            )
-        })
+    let doc = crate::cdxml::parse_cdxml_document(cdxml)?;
+    crate::export::export_cdxml_to_pdf(&doc, 72, false)
 }
 
 /// Perform chemical structure integrity verification directly on `chemdraw_core::Molecule`.

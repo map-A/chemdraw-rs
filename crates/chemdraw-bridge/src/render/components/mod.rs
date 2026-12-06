@@ -18,4 +18,6 @@ pub use bracket::emit_bracket_entity;
 pub use curve::emit_curve_entity;
 pub use label_text::emit_text_nodes;
 pub use shape::emit_shape_entity;
-pub use symbol::{emit_highlight_halos, emit_lobe_entity, emit_polymer_bead};
+pub use symbol::{
+    emit_external_connection_point, emit_highlight_halos, emit_lobe_entity, emit_polymer_bead,
+};

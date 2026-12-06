@@ -209,9 +209,8 @@ mod tests {
 
     #[test]
     fn test_draw_text_debug() {
-        use crate::native_bridge::ChemDrawNativeBridge;
         let mut buf = vec![255u8; 1000 * 1000 * 4];
-        let _ok = ChemDrawNativeBridge::draw_text(
+        let _ok = crate::render::typography::draw_text(
             &mut buf,
             1000,
             1000,
@@ -528,29 +527,22 @@ mod tests {
     }
 
     #[test]
-    fn test_native_chemdraw_sdk_png_and_svg_export_with_fallback() {
+    fn test_pure_rust_png_svg_pdf_export_parity() {
         let xml = include_str!("../../../../assets/samples/p53 Pathway.cdxml");
         let mut doc = parse_cdxml_document(xml).expect("parse p53 Pathway");
-        // parser.rs no longer persists raw_xml by default to save memory; attach it for native SDK testing
         doc.raw_xml = Some(xml.to_string());
-        assert!(doc.raw_xml.is_some());
 
-        if crate::native_bridge::ChemDrawNativeBridge::sdk_available() {
-            let png = crate::render::export_cdxml_to_png(&doc, 300, true).expect("native PNG");
-            assert!(png.starts_with(b"\x89PNG\r\n\x1a\n"));
-            let w = u32::from_be_bytes([png[16], png[17], png[18], png[19]]);
-            let h = u32::from_be_bytes([png[20], png[21], png[22], png[23]]);
-            assert_eq!((w, h), (2172, 2136));
+        let png = crate::render::export_cdxml_to_png(&doc, 300, true).expect("pure-Rust PNG");
+        assert!(png.starts_with(b"\x89PNG\r\n\x1a\n"));
+        let w = u32::from_be_bytes([png[16], png[17], png[18], png[19]]);
+        let h = u32::from_be_bytes([png[20], png[21], png[22], png[23]]);
+        assert!((w as i32 - 2172).abs() <= 4 && (h as i32 - 2136).abs() <= 4);
 
-            let svg = crate::render::export_cdxml_to_svg(&doc, 72, false).expect("native SVG");
-            assert!(svg.contains("<svg") && svg.contains("#ffff80"));
-        }
+        let svg = crate::render::export_cdxml_to_svg(&doc, 72, false).expect("pure-Rust SVG");
+        assert!(svg.starts_with("<svg") && svg.trim_end().ends_with("</svg>"));
 
-        let mut fallback_doc = doc;
-        fallback_doc.raw_xml = None;
-        let fallback_png =
-            crate::render::export_cdxml_to_png(&fallback_doc, 150, true).expect("fallback PNG");
-        assert!(fallback_png.starts_with(b"\x89PNG\r\n\x1a\n"));
+        let pdf = crate::render::export_cdxml_to_pdf(&doc, 72, false).expect("pure-Rust PDF");
+        assert!(pdf.starts_with(b"%PDF-1.4") && pdf.ends_with(b"%%EOF\n"));
     }
 
     #[test]

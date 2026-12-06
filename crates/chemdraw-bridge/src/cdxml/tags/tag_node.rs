@@ -5,7 +5,7 @@
 
 use super::tag_color::lookup_color;
 use super::tag_text::{
-    atomic_number_to_symbol, build_stacked_nh_spans, infer_element_from_label,
+    atomic_number_to_symbol, build_stacked_vertical_label_spans, infer_element_from_label,
     parse_text_spans_from_node, swap_right_justified_label,
 };
 use crate::cdxml::tree::XmlNode;
@@ -107,13 +107,40 @@ pub fn traverse_cdxml_nodes<'a>(
                     label_alignment = Some("center".to_string());
                 }
 
-                // Stacked 2-line NH labels inside heterocycles (LineStarts attribute present)
-                if child.attr("LineStarts").is_some() && custom_label.as_deref().map(|s| s.trim()) == Some("NH") {
-                    let align_below = child
-                        .attr("LabelAlignment")
-                        .map_or(false, |la| la.eq_ignore_ascii_case("below"));
-                    spans = build_stacked_nh_spans(&spans, align_below);
-                    label_alignment = Some("stacked_center".to_string());
+                // Vertically stacked 2-line atom labels (`LabelAlignment="Above" | "Below"` + `LineStarts`)
+                if child.attr("LineStarts").is_some() {
+                    let la_opt = child.attr("LabelAlignment");
+                    let is_above = la_opt.is_some_and(|la| la.eq_ignore_ascii_case("above"));
+                    let is_below = la_opt.is_some_and(|la| la.eq_ignore_ascii_case("below"));
+                    if is_above || is_below {
+                        if let Some(stacked) = build_stacked_vertical_label_spans(
+                            &spans,
+                            custom_label.as_deref().unwrap_or(""),
+                            is_below,
+                        ) {
+                            spans = stacked;
+                            let stacked_mode = if just.eq_ignore_ascii_case("center") {
+                                "stacked_center"
+                            } else if just.eq_ignore_ascii_case("right") {
+                                "stacked_right"
+                            } else {
+                                "stacked_left"
+                            };
+                            label_alignment = Some(stacked_mode.to_string());
+                            // Restrict bond-clipping `label_bbox` to the heavy-atom row (`CDAtom::GetBondEndPosition`)
+                            if let Some(bb) = &mut label_bbox {
+                                let hw = (default_label_sz * 0.72).min(bb[2] - bb[0]);
+                                let hh = (default_label_sz * 0.80).min(bb[3] - bb[1]);
+                                if is_below {
+                                    bb[2] = bb[0] + hw;
+                                    bb[3] = bb[1] + hh;
+                                } else {
+                                    bb[2] = bb[0] + hw;
+                                    bb[1] = bb[3] - hh;
+                                }
+                            }
+                        }
+                    }
                 }
 
                 formatted_spans = spans;
@@ -139,6 +166,9 @@ pub fn traverse_cdxml_nodes<'a>(
         let highlight_color = lookup_color(node.attr("highlightColor"), &doc.color_table);
         let node_type = node.attr("NodeType").map(|s| s.to_string());
         let ext_conn = node.attr("ExternalConnectionType").map(|s| s.to_string());
+        let ext_conn_num = node
+            .attr("ExternalConnectionNum")
+            .and_then(|s| s.parse::<u8>().ok());
         let charge = node.attr("Charge").and_then(|s| s.parse::<i8>().ok()).unwrap_or(0);
         let visible = !(ext_conn.as_deref() == Some("Terminus")
             && node.attr("ShowSequenceTermini") == Some("no"));
@@ -153,6 +183,7 @@ pub fn traverse_cdxml_nodes<'a>(
             a.highlight_color = highlight_color;
             a.node_type = node_type;
             a.external_connection_type = ext_conn;
+            a.external_connection_num = ext_conn_num;
             a.label_size = node_label_size;
             a.label_alignment = label_alignment;
             a.label_rotation_deg = label_rotation_deg;

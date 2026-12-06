@@ -139,12 +139,12 @@ pub fn export_to_png(
             let cx = (atom.pos[0] + offset_x) * scale;
             let cy = (atom.pos[1] + offset_y) * scale;
             let font_size = style.atom_font_size * scale;
-            let (w, _, _) = crate::native_bridge::ChemDrawNativeBridge::measure_text(label_text, "Arial", font_size, false, false);
+            let (w, _, _) = crate::render::typography::measure_text(label_text, "Arial", font_size, false, false);
             let tx = cx - w * 0.5;
             let ty = cy + font_size * 0.35;
             let col = atom.color.unwrap_or([0.0, 0.0, 0.0]);
             let rgba = [(col[0] * 255.0) as u8, (col[1] * 255.0) as u8, (col[2] * 255.0) as u8, 255];
-            crate::native_bridge::ChemDrawNativeBridge::draw_text(
+            crate::render::typography::draw_text(
                 pixmap.data_mut(),
                 width_px as i32,
                 height_px as i32,

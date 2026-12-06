@@ -2,9 +2,10 @@
 
 use super::super::resolve_cdxml_color;
 use super::super::scene::{
-    circle_segments, PathSegment, RenderScene, SceneColor, SceneFill, SceneStroke,
+    circle_segments, PathSegment, PositionedText, RenderScene, SceneColor, SceneFill,
+    SceneNodeKind, SceneSpan, SceneStroke, SceneTextLine, TextAlign,
 };
-use crate::model::{Atom, CdxmlDocument, GraphicEntity};
+use crate::model::{Atom, CdxmlDocument, GraphicEntity, Molecule};
 
 pub fn lobe_segments(bx: f32, by: f32, tx: f32, ty: f32) -> Vec<PathSegment> {
     let dx = tx - bx;
@@ -200,6 +201,172 @@ pub fn emit_polymer_bead(scene: &mut RenderScene, atom: &Atom) {
         }),
         None,
     );
+}
+
+/// Emit `NodeType="ExternalConnectionPoint"` markers (`ChemDrawBase::CDAtom::DrawAttachGraphic`
+/// & `DrawRankIndicatorNonGraphic` at `0x233280` / `0x241ffc`).
+pub fn emit_external_connection_point(
+    scene: &mut RenderScene,
+    atom: &Atom,
+    mol: &Molecule,
+    doc: &CdxmlDocument,
+) {
+    if atom.external_connection_type.as_deref() == Some("PolymerBead") {
+        emit_polymer_bead(scene, atom);
+        return;
+    }
+    if atom.node_type.as_deref() != Some("ExternalConnectionPoint") {
+        return;
+    }
+
+    let cx = atom.pos[0];
+    let cy = atom.pos[1];
+    let fg = atom.color.unwrap_or(scene.default_color);
+    let label_size = atom.label_size.unwrap_or(doc.style.atom_font_size).max(4.0);
+    let line_w = doc.style.bond_stroke_width.max(0.5);
+
+    match atom.external_connection_type.as_deref() {
+        Some("Star") => {
+            scene.push_node(
+                atom.z,
+                3,
+                SceneNodeKind::Text(PositionedText {
+                    anchor: [cx, cy + label_size * 0.35],
+                    bbox: Some([
+                        cx - label_size * 0.3,
+                        cy - label_size * 0.4,
+                        cx + label_size * 0.3,
+                        cy + label_size * 0.4,
+                    ]),
+                    align: TextAlign::Center,
+                    line_height_ratio: 1.0,
+                    rotation_deg: 0.0,
+                    is_stacked_center: false,
+                    is_atom_label: false,
+                    lines: vec![SceneTextLine {
+                        max_font_size: label_size,
+                        spans: vec![SceneSpan {
+                            text: "*".to_string(),
+                            font_family: "Symbol".to_string(),
+                            font_size: label_size,
+                            color: fg,
+                            is_bold: false,
+                            is_italic: false,
+                            is_underline: false,
+                            is_subscript: false,
+                            is_superscript: false,
+                        }],
+                    }],
+                }),
+            );
+        }
+        Some("Wavy") => {
+            let mut nx = 0.0f32;
+            let mut ny = 1.0f32;
+            for b in &mol.bonds {
+                let other_id = if b.source == atom.id {
+                    Some(b.target)
+                } else if b.target == atom.id {
+                    Some(b.source)
+                } else {
+                    None
+                };
+                if let Some(oid) = other_id {
+                    if let Some(oa) = mol.get_atom(oid) {
+                        let dx = cx - oa.pos[0];
+                        let dy = cy - oa.pos[1];
+                        let len = dx.hypot(dy);
+                        if len > 1e-3 {
+                            nx = -dy / len;
+                            ny = dx / len;
+                            break;
+                        }
+                    }
+                }
+            }
+            let half = 4.5f32;
+            let amp = 1.4f32;
+            let ax = -ny;
+            let ay = nx;
+            let pt = |t: f32, w: f32| -> [f32; 2] {
+                [cx + t * half * nx + w * amp * ax, cy + t * half * ny + w * amp * ay]
+            };
+            let segs = vec![
+                PathSegment::MoveTo(pt(-1.0, 0.0)),
+                PathSegment::CubicTo(pt(-0.66, 1.0), pt(-0.33, 1.0), pt(0.0, 0.0)),
+                PathSegment::CubicTo(pt(0.33, -1.0), pt(0.66, -1.0), pt(1.0, 0.0)),
+            ];
+            scene.push_path(
+                atom.z,
+                2,
+                segs,
+                None,
+                Some(SceneStroke {
+                    width: line_w,
+                    color: SceneColor::new(fg, 255),
+                    dash: None,
+                    round_cap: true,
+                }),
+            );
+        }
+        None | Some("Diamond") | Some("Unspecified") => {
+            // Exact `ChemDrawBase::CDAtom::CalcRankIndicator` (`0x234464`):
+            // diameter = (label_size / 20.0) * 15.0 + 2.0 * line_width; r = 0.5 * diameter
+            let r = 0.375 * label_size + line_w;
+            let segs = vec![
+                PathSegment::MoveTo([cx - r, cy]),
+                PathSegment::LineTo([cx, cy - r]),
+                PathSegment::LineTo([cx + r, cy]),
+                PathSegment::LineTo([cx, cy + r]),
+                PathSegment::Close,
+            ];
+            scene.push_path(
+                atom.z,
+                2,
+                segs,
+                Some(SceneFill::Solid(SceneColor::new(fg, 255))),
+                None,
+            );
+
+            let rank = atom.external_connection_num.unwrap_or(1);
+            let rank_size = label_size * 0.75;
+            let (is_bold, is_italic) = doc.settings.as_ref().map_or((false, false), |s| {
+                ((s.label_face & 1) != 0, (s.label_face & 2) != 0)
+            });
+            scene.push_node(
+                atom.z,
+                3,
+                SceneNodeKind::Text(PositionedText {
+                    anchor: [cx, cy + rank_size * 0.35],
+                    bbox: Some([cx - r, cy - r, cx + r, cy + r]),
+                    align: TextAlign::Center,
+                    line_height_ratio: 1.0,
+                    rotation_deg: 0.0,
+                    is_stacked_center: false,
+                    is_atom_label: false,
+                    lines: vec![SceneTextLine {
+                        max_font_size: rank_size,
+                        spans: vec![SceneSpan {
+                            text: rank.to_string(),
+                            font_family: doc
+                                .style
+                                .atom_font_family
+                                .clone()
+                                .unwrap_or_else(|| "Arial".to_string()),
+                            font_size: rank_size,
+                            color: scene.bg_color,
+                            is_bold,
+                            is_italic,
+                            is_underline: false,
+                            is_subscript: false,
+                            is_superscript: false,
+                        }],
+                    }],
+                }),
+            );
+        }
+        _ => {}
+    }
 }
 
 #[cfg(test)]

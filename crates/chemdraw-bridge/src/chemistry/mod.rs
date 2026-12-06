@@ -11,6 +11,7 @@
 //! 8. Hexagonal lattice stress testing
 
 pub mod analysis;
+pub mod cleanup_2d;
 pub mod conformer_3d;
 pub mod domain_ops;
 pub mod fingerprint;
@@ -24,6 +25,7 @@ pub use analysis::{
     compute_chemical_analysis, compute_physical_properties, ChemicalAnalysisData,
     ElementalPercentage, PhysicalPropertiesData,
 };
+pub use cleanup_2d::cleanup_molecule_2d;
 pub use conformer_3d::{generate_3d_coordinates, Atom3D, Bond3D, Molecule3D};
 pub use domain_ops::*;
 pub use fingerprint::{calculate_ecfp4, MorganFingerprint};

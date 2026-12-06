@@ -161,8 +161,10 @@ impl<'a> MolTopology<'a> {
         let uy = dy / len;
         let perp_x = -uy;
         let perp_y = ux;
-        let trim_src = src.label_bbox.is_none();
-        let trim_tgt = tgt.label_bbox.is_none();
+        let deg_s = self.degree(src.id);
+        let deg_t = self.degree(tgt.id);
+        let trim_src = src.label_bbox.is_none() && deg_s > 1;
+        let trim_tgt = tgt.label_bbox.is_none() && deg_t > 1;
 
         match bond.double_position.as_deref() {
             Some("Center") => return DoubleBondLayout::Centered,
@@ -197,8 +199,6 @@ impl<'a> MolTopology<'a> {
         }
 
         // 2. Acyclic double bonds: terminal =O/=S, diatomic, and linear cumulated bonds center
-        let deg_s = self.degree(src.id);
-        let deg_t = self.degree(tgt.id);
         if (deg_s == 1 && deg_t == 1)
             || (deg_s == 1 && matches!(src.element.as_str(), "O" | "S"))
             || (deg_t == 1 && matches!(tgt.element.as_str(), "O" | "S"))

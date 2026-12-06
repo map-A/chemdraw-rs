@@ -30,4 +30,48 @@ pub fn traverse_cdxml_elements<'a>(
 
     // Pass 2: Connect all chemical bonds (guarantees both endpoints already exist in id_map)
     traverse_cdxml_bonds(root, mol, doc, false, id_map);
+
+    // Pass 3: Populate ExternalConnectionPoint attachment ranks (`CdAttachmentOrder::Rebuild`)
+    assign_fragment_attachment_ranks(root, mol, id_map);
+}
+
+fn assign_fragment_attachment_ranks(
+    node: &XmlNode<'_>,
+    mol: &mut Molecule,
+    id_map: &HashMap<usize, usize>,
+) {
+    if node.tag == "fragment" {
+        let mut next_rank: u8 = 1;
+        if let Some(order_str) = node.attr("ConnectionOrder") {
+            for tok in order_str.split_whitespace() {
+                if let Ok(old_id) = tok.parse::<usize>() {
+                    if let Some(&mol_id) = id_map.get(&old_id) {
+                        if let Some(atom) = mol.get_atom_mut(mol_id) {
+                            if atom.external_connection_num.is_none() {
+                                atom.external_connection_num = Some(next_rank);
+                            }
+                            next_rank = next_rank.saturating_add(1);
+                        }
+                    }
+                }
+            }
+        }
+        for child in &node.children {
+            if child.tag == "n" && child.attr("NodeType") == Some("ExternalConnectionPoint") {
+                if let Some(old_id) = child.attr("id").and_then(|s| s.parse::<usize>().ok()) {
+                    if let Some(&mol_id) = id_map.get(&old_id) {
+                        if let Some(atom) = mol.get_atom_mut(mol_id) {
+                            if atom.external_connection_num.is_none() {
+                                atom.external_connection_num = Some(next_rank);
+                                next_rank = next_rank.saturating_add(1);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for child in &node.children {
+        assign_fragment_attachment_ranks(child, mol, id_map);
+    }
 }

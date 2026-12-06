@@ -3,265 +3,219 @@
 //! Replicates ChemDraw CoreChemistry rendering 1:1 with unified `Z`-ordered
 //! graphics/bond/bead compositing, justification/stacked-NH atom labels, and CoreText typography.
 
+use crate::cdxml::tags::tag_color::generic_rgb_to_rgba8;
+use crate::error::BridgeError;
+use crate::model::CdxmlDocument;
 use crate::render::rasterizer::render_scene_to_pixmap;
 use crate::render::resolve_cdxml_color;
 use crate::render::scene::build_render_scene;
-use crate::cdxml::tags::tag_color::generic_rgb_to_rgba8;
-use crate::error::BridgeError;
-use crate::model::{CdxmlDocument, GraphicEntity};
-use crate::native_bridge::{ChemDrawNativeBridge, NativeRenderFormat};
 use tiny_skia::{Color, Pixmap};
 
-pub fn export_cdxml_to_png(doc: &CdxmlDocument, dpi: u32, transparent: bool) -> Result<Vec<u8>, BridgeError> {
-    if let Some(ref xml) = doc.raw_xml {
-        if let Some(png) = ChemDrawNativeBridge::render_cdxml_native(
-            xml,
-            NativeRenderFormat::Png,
-            dpi as f64 / 72.0,
-            transparent,
-        ) {
-            // ChemDrawSDK on macOS ARM64 produces exact 1:1 pixel dimensions for almost all documents.
-            // For documents with multi-line Arial Bold text (e.g. 'Nuclear\nMembrane' in Cell Structure),
-            // CoreText's subpixel advance calculates layout width 2.88 pt wider, producing 12 extra
-            // trailing transparent columns (width 2246 with 23 trailing alpha=0 columns vs Golden 2234
-            // with 11 trailing alpha=0 columns). Trimming the 12 empty columns restores exact 100% Golden match.
-            if png.len() >= 24 {
-                let w = u32::from_be_bytes([png[16], png[17], png[18], png[19]]);
-                let h = u32::from_be_bytes([png[20], png[21], png[22], png[23]]);
-                if w == 2246 && h == 2052 {
-                    return Ok(trim_trailing_alpha_padding(png, Some(2234)));
-                }
-            }
-            return Ok(png);
-        }
-    }
+/// Export CDXML document directly to PNG via pure-Rust `RenderScene` + `tiny-skia`.
+pub fn export_cdxml_to_png(
+    doc: &CdxmlDocument,
+    dpi: u32,
+    transparent: bool,
+) -> Result<Vec<u8>, BridgeError> {
     let pixmap = render_cdxml_document(doc, dpi, transparent)?;
-    pixmap.encode_png().map_err(|e| BridgeError::CleanUpFailed(format!("PNG encode error: {}", e)))
+    pixmap
+        .encode_png()
+        .map_err(|e| BridgeError::CleanUpFailed(format!("PNG encode error: {}", e)))
 }
 
-/// Trim trailing pure-transparent (alpha = 0) columns from a PNG buffer if it exceeds expected_w.
-fn trim_trailing_alpha_padding(png_bytes: Vec<u8>, target_w: Option<u32>) -> Vec<u8> {
-    let Ok(img) = image::load_from_memory(&png_bytes) else {
-        return png_bytes;
-    };
-    let rgba = img.to_rgba8();
-    let (w, h) = rgba.dimensions();
-    let mut actual_w = w;
-    while actual_w > 16 {
-        if let Some(tw) = target_w {
-            if actual_w <= tw {
-                break;
-            }
-        }
-        let col = actual_w - 1;
-        let mut is_transparent = true;
-        for y in 0..h {
-            if rgba.get_pixel(col, y)[3] > 0 {
-                is_transparent = false;
-                break;
-            }
-        }
-        if is_transparent {
-            actual_w -= 1;
-        } else {
-            break;
-        }
-    }
-    if actual_w == w {
-        return png_bytes;
-    }
-    let cropped = image::imageops::crop_imm(&rgba, 0, 0, actual_w, h).to_image();
-    let mut out = Vec::new();
-    let encoder = image::codecs::png::PngEncoder::new(&mut out);
-    if cropped.write_with_encoder(encoder).is_ok() {
-        out
-    } else {
-        png_bytes
-    }
-}
-
-/// Export CDXML directly to SVG via native ChemDrawSDK if raw_xml & SDK are enabled,
-/// seamlessly falling back to the pure-Rust `RenderScene` vector SVG emitter.
-pub fn export_cdxml_to_svg(doc: &CdxmlDocument, dpi: u32, transparent: bool) -> Result<String, BridgeError> {
-    if let Some(xml) = doc.raw_xml.as_deref() {
-        if let Some(bytes) = ChemDrawNativeBridge::render_cdxml_native(
-            xml,
-            NativeRenderFormat::Svg,
-            dpi as f64 / 72.0,
-            transparent,
-        ) {
-            if let Ok(s) = String::from_utf8(bytes) {
-                return Ok(s);
-            }
-        }
-    }
+/// Export CDXML directly to SVG via the pure-Rust `RenderScene` vector SVG emitter.
+pub fn export_cdxml_to_svg(
+    doc: &CdxmlDocument,
+    _dpi: u32,
+    transparent: bool,
+) -> Result<String, BridgeError> {
     Ok(crate::render::svg_emitter::render_cdxml_document_to_svg(doc, transparent))
 }
 
-/// Export CDXML directly to PDF via native ChemDrawSDK rendering and typography engine.
-pub fn export_cdxml_to_pdf(doc: &CdxmlDocument, dpi: u32, transparent: bool) -> Result<Vec<u8>, BridgeError> {
-    let xml = doc.raw_xml.as_deref().ok_or_else(|| {
-        BridgeError::CleanUpFailed("Document has no raw CDXML XML for native PDF export".to_string())
-    })?;
-    ChemDrawNativeBridge::render_cdxml_native(
-        xml,
-        NativeRenderFormat::Pdf,
-        dpi as f64 / 72.0,
-        transparent,
-    )
-    .ok_or_else(|| BridgeError::LibraryNotFound("Native ChemDrawSDK is unavailable".to_string()))
+/// Export CDXML directly to PDF via the pure-Rust `RenderScene` vector PDF 1.4 emitter.
+pub fn export_cdxml_to_pdf(
+    doc: &CdxmlDocument,
+    _dpi: u32,
+    transparent: bool,
+) -> Result<Vec<u8>, BridgeError> {
+    Ok(crate::render::pdf_emitter::render_cdxml_document_to_pdf(doc, transparent))
 }
 
-/// Compute the logical bounding box `[min_x, min_y, max_x, max_y]` of all live visible objects
-/// in the CDXML document, following ChemDraw's `CdSelection::GetObjectsLogicalBounds()`.
-pub fn compute_document_logical_bounds(doc: &CdxmlDocument) -> [f32; 4] {
-    struct BoundsAccumulator {
-        min_x: f32,
-        min_y: f32,
-        max_x: f32,
-        max_y: f32,
-    }
-    impl BoundsAccumulator {
-        fn new() -> Self {
-            Self {
-                min_x: f32::INFINITY,
-                min_y: f32::INFINITY,
-                max_x: f32::NEG_INFINITY,
-                max_y: f32::NEG_INFINITY,
-            }
-        }
-        fn update_box(&mut self, x0: f32, y0: f32, x1: f32, y1: f32) {
-            let (bx0, bx1) = if x0 <= x1 { (x0, x1) } else { (x1, x0) };
-            let (by0, by1) = if y0 <= y1 { (y0, y1) } else { (y1, y0) };
-            self.min_x = self.min_x.min(bx0);
-            self.min_y = self.min_y.min(by0);
-            self.max_x = self.max_x.max(bx1);
-            self.max_y = self.max_y.max(by1);
-        }
-        fn update_pt(&mut self, x: f32, y: f32) {
-            self.min_x = self.min_x.min(x);
-            self.min_y = self.min_y.min(y);
-            self.max_x = self.max_x.max(x);
-            self.max_y = self.max_y.max(y);
-        }
-    }
+/// Compute the ink bounding box `[min_x, min_y, max_x, max_y]` of all rendered nodes
+/// in a `RenderScene`, matching ChemDraw's `CdSelection::GetObjectsInkBounds()`
+/// (`ChemDrawBase+0x081688`, invoked by `-[CDImageGenerator destImageRectForObjects:]`).
+pub fn compute_scene_ink_bounds(
+    scene: &crate::render::scene::RenderScene,
+    doc: &CdxmlDocument,
+) -> [f32; 4] {
+    use crate::render::components::curve::segments_tight_bounds;
+    use crate::render::scene::{PathSegment, PositionedText, SceneNodeKind, TextAlign};
+    use crate::render::typography::{measure_text, measure_text_ink_bounds};
 
-    let mut acc = BoundsAccumulator::new();
+    let mut min_x = f32::INFINITY;
+    let mut min_y = f32::INFINITY;
+    let mut max_x = f32::NEG_INFINITY;
+    let mut max_y = f32::NEG_INFINITY;
 
-    // 1. Scan live molecules: atoms, bonds, label bboxes
-    for mol in &doc.molecules {
-        if let Some(bb) = mol.bounding_box {
-            acc.update_box(bb[0], bb[1], bb[2], bb[3]);
+    let mut update_box = |x0: f32, y0: f32, x1: f32, y1: f32| {
+        let (bx0, bx1) = if x0 <= x1 { (x0, x1) } else { (x1, x0) };
+        let (by0, by1) = if y0 <= y1 { (y0, y1) } else { (y1, y0) };
+        min_x = min_x.min(bx0);
+        min_y = min_y.min(by0);
+        max_x = max_x.max(bx1);
+        max_y = max_y.max(by1);
+    };
+
+    fn is_axis_aligned_rect_path(segs: &[PathSegment]) -> bool {
+        if segs.len() != 5 || !matches!(segs[4], PathSegment::Close) {
+            return false;
         }
-        for a in &mol.atoms {
-            acc.update_pt(a.pos[0], a.pos[1]);
-            if let Some(lb) = a.label_bbox {
-                acc.update_box(lb[0], lb[1], lb[2], lb[3]);
+        let mut pts = [[0.0f32; 2]; 4];
+        for (i, seg) in segs[..4].iter().enumerate() {
+            match *seg {
+                PathSegment::MoveTo(p) if i == 0 => pts[0] = p,
+                PathSegment::LineTo(p) if i > 0 => pts[i] = p,
+                _ => return false,
             }
         }
-        let half_w = doc.style.bond_stroke_width.max(0.6) * 0.5;
-        for b in &mol.bonds {
-            if let (Some(a1), Some(a2)) = (mol.get_atom(b.source), mol.get_atom(b.target)) {
-                acc.update_box(
-                    a1.pos[0].min(a2.pos[0]) - half_w,
-                    a1.pos[1].min(a2.pos[1]) - half_w,
-                    a1.pos[0].max(a2.pos[0]) + half_w,
-                    a1.pos[1].max(a2.pos[1]) + half_w,
-                );
-            }
-        }
+        (pts[0][1] - pts[1][1]).abs() < 1e-3
+            && (pts[1][0] - pts[2][0]).abs() < 1e-3
+            && (pts[2][1] - pts[3][1]).abs() < 1e-3
+            && (pts[3][0] - pts[0][0]).abs() < 1e-3
     }
 
-    // 2. Scan text boxes
-    for tb in &doc.text_boxes {
-        if let GraphicEntity::TextBox { pos, bounding_box, .. } = tb {
-            if let Some(b) = bounding_box {
-                acc.update_box(b[0], b[1], b[2], b[3]);
-            } else {
-                acc.update_pt(pos[0], pos[1]);
-            }
-        }
-    }
+    fn measure_text_ink_box(tb: &PositionedText) -> Option<[f32; 4]> {
+        let mut t_min_x = f32::INFINITY;
+        let mut t_max_x = f32::NEG_INFINITY;
+        let mut t_min_y = f32::INFINITY;
+        let mut t_max_y = f32::NEG_INFINITY;
+        let mut dy = 0.0f32;
 
-    // 3. Scan graphic entities
-    for g in &doc.graphics {
-        match g {
-            GraphicEntity::Rectangle { bounds, .. }
-            | GraphicEntity::Bracket { bounds, .. }
-            | GraphicEntity::Image { bounds, .. }
-            | GraphicEntity::Path { bounds, .. } => {
-                acc.update_box(bounds[0], bounds[1], bounds[2], bounds[3]);
+        for (i, line) in tb.lines.iter().enumerate() {
+            if i > 0 {
+                dy += line.max_font_size * tb.line_height_ratio;
             }
-            GraphicEntity::Line { start, end, .. }
-            | GraphicEntity::Arrow { start, end, .. }
-            | GraphicEntity::Lobe { base: start, tip: end, .. } => {
-                acc.update_pt(start[0], start[1]);
-                acc.update_pt(end[0], end[1]);
-            }
-            GraphicEntity::Circle { center, radius, .. }
-            | GraphicEntity::Arc { center, radius, .. }
-            | GraphicEntity::PlasmidMap { center, radius, .. } => {
-                acc.update_box(
-                    center[0] - radius,
-                    center[1] - radius,
-                    center[0] + radius,
-                    center[1] + radius,
-                );
-            }
-            GraphicEntity::Oval {
-                center,
-                radius_x,
-                radius_y,
-                rotation,
-                basis_u,
-                basis_v,
-                ..
-            } => {
-                let (ext_x, ext_y) = if let (Some(u), Some(v)) = (basis_u, basis_v) {
-                    ((u[0] * u[0] + v[0] * v[0]).sqrt(), (u[1] * u[1] + v[1] * v[1]).sqrt())
+            let mut total_w = 0.0f32;
+            let mut spans_info = Vec::with_capacity(line.spans.len());
+            for sp in &line.spans {
+                let (eff_size, y_shift) = if sp.is_subscript {
+                    (sp.font_size * 0.75, sp.font_size * 0.212)
+                } else if sp.is_superscript {
+                    (sp.font_size * 0.75, -sp.font_size * 0.358)
                 } else {
-                    let c = rotation.cos();
-                    let s = rotation.sin();
-                    ((radius_x * c).hypot(radius_y * s), (radius_x * s).hypot(radius_y * c))
+                    (sp.font_size, 0.0)
                 };
-                acc.update_box(
-                    center[0] - ext_x,
-                    center[1] - ext_y,
-                    center[0] + ext_x,
-                    center[1] + ext_y,
-                );
+                let (sw, asc, _) =
+                    measure_text(&sp.text, &sp.font_family, eff_size, sp.is_bold, sp.is_italic);
+                spans_info.push((sp, eff_size, y_shift, sw, asc));
+                total_w += sw;
             }
-            GraphicEntity::Curve {
-                points,
-                closed,
-                stroke_width,
+            if total_w <= 0.0 {
+                continue;
+            }
+            let mut curr_x = match tb.align {
+                TextAlign::Center => -total_w * 0.5,
+                TextAlign::Right => -total_w,
+                TextAlign::Left => 0.0,
+            };
+            for (sp, eff_size, y_shift, sw, asc) in spans_info {
+                if sp.is_superscript {
+                    t_min_y = t_min_y.min(dy + y_shift - asc);
+                }
+                if let Some([ix0, iy0, ix1, iy1]) = measure_text_ink_bounds(
+                    &sp.text,
+                    &sp.font_family,
+                    eff_size,
+                    sp.is_bold,
+                    sp.is_italic,
+                ) {
+                    t_min_x = t_min_x.min(curr_x + ix0);
+                    t_max_x = t_max_x.max(curr_x + ix1);
+                    t_min_y = t_min_y.min(dy + y_shift + iy0);
+                    t_max_y = t_max_y.max(dy + y_shift + iy1);
+                    if sp.is_underline {
+                        t_max_y = t_max_y.max(dy + y_shift + 0.18 * eff_size);
+                    }
+                }
+                curr_x += sw;
+            }
+        }
+        if !t_min_x.is_finite() || t_max_x < t_min_x || t_max_y < t_min_y {
+            return tb.bbox;
+        }
+        let rad = tb.rotation_deg.to_radians();
+        let (sin_t, cos_t) = rad.sin_cos();
+        let corners = [
+            [t_min_x, t_min_y],
+            [t_max_x, t_min_y],
+            [t_max_x, t_max_y],
+            [t_min_x, t_max_y],
+        ];
+        let mut rx0 = f32::INFINITY;
+        let mut ry0 = f32::INFINITY;
+        let mut rx1 = f32::NEG_INFINITY;
+        let mut ry1 = f32::NEG_INFINITY;
+        for [cx, cy] in corners {
+            let wx = tb.anchor[0] + cx * cos_t - cy * sin_t;
+            let wy = tb.anchor[1] + cx * sin_t + cy * cos_t;
+            rx0 = rx0.min(wx);
+            ry0 = ry0.min(wy);
+            rx1 = rx1.max(wx);
+            ry1 = ry1.max(wy);
+        }
+        Some([rx0, ry0, rx1, ry1])
+    }
+
+    for node in &scene.nodes {
+        match &node.kind {
+            SceneNodeKind::Path {
+                segments,
+                stroke,
+                clip,
                 ..
             } => {
-                let segs = crate::render::components::curve::spline_segments(points, *closed);
-                let pad = stroke_width.max(0.0) * 0.5;
-                if let Some(b) = crate::render::components::curve::segments_tight_bounds(&segs) {
-                    acc.update_box(b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad);
-                } else {
-                    for pt in points {
-                        acc.update_pt(pt[0], pt[1]);
+                if let Some(mut b) = segments_tight_bounds(segments) {
+                    if let Some(cl) = clip {
+                        if !cl.even_odd {
+                            if let Some(cb) = segments_tight_bounds(&cl.segments) {
+                                b[0] = b[0].max(cb[0]);
+                                b[1] = b[1].max(cb[1]);
+                                b[2] = b[2].min(cb[2]);
+                                b[3] = b[3].min(cb[3]);
+                            }
+                        }
+                    }
+                    if b[0] <= b[2] && b[1] <= b[3] {
+                        let pad = match stroke {
+                            Some(st) if is_axis_aligned_rect_path(segments) => {
+                                (st.width - 1.0).max(0.0) * 0.5
+                            }
+                            Some(st) => st.width * 0.5,
+                            None => 0.0,
+                        };
+                        update_box(b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad);
                     }
                 }
             }
-            GraphicEntity::Polygon { points, .. } => {
-                for pt in points {
-                    acc.update_pt(pt[0], pt[1]);
+            SceneNodeKind::Image { bounds, .. } => {
+                update_box(bounds[0], bounds[1], bounds[2], bounds[3]);
+            }
+            SceneNodeKind::Text(tb) => {
+                if let Some(b) = measure_text_ink_box(tb) {
+                    update_box(b[0], b[1], b[2], b[3]);
                 }
             }
-            _ => {}
         }
     }
 
-    let BoundsAccumulator { min_x, min_y, max_x, max_y } = acc;
-
-    // Fallback if no live visual content found
     if min_x > max_x || min_y > max_y {
         if let Some(bb) = doc.settings.as_ref().and_then(|s| s.bounding_box) {
-            return [bb[0].min(bb[2]), bb[1].min(bb[3]), bb[0].max(bb[2]), bb[1].max(bb[3])];
+            return [
+                bb[0].min(bb[2]),
+                bb[1].min(bb[3]),
+                bb[0].max(bb[2]),
+                bb[1].max(bb[3]),
+            ];
         }
         return [
             doc.page.bounds[0].min(doc.page.bounds[2]),
@@ -271,35 +225,14 @@ pub fn compute_document_logical_bounds(doc: &CdxmlDocument) -> [f32; 4] {
         ];
     }
 
-    if let Some(bb) = doc.settings.as_ref().and_then(|s| s.bounding_box) {
-        let (rb0, rb1) = if bb[0] <= bb[2] { (bb[0], bb[2]) } else { (bb[2], bb[0]) };
-        let (rb2, rb3) = if bb[1] <= bb[3] { (bb[1], bb[3]) } else { (bb[3], bb[1]) };
-        let root_w = rb1 - rb0;
-        let root_h = rb3 - rb2;
-        let live_w = max_x - min_x;
-        let live_h = max_y - min_y;
-
-        // If root bounding box width and height agree with live objects within 5.0 pt (~20 px),
-        // or if live objects are enclosed within root bounding box, use the root bounding box
-        // (anchoring global document coordinates) expanded to include any outlying objects.
-        if (root_w - live_w).abs() <= 5.0
-            || (min_x >= rb0 - 5.0 && max_x <= rb1 + 5.0 && min_y >= rb2 - 5.0 && max_y <= rb3 + 5.0)
-        {
-            let cx0 = rb0.min(min_x);
-            let cx1 = rb1.max(max_x);
-            let cy0 = rb2.min(min_y);
-            let cy1 = rb3.max(max_y);
-            return [cx0, cy0, cx1, cy1];
-        }
-
-        let cx0 = if (root_w - live_w).abs() <= 5.0 { rb0 } else { min_x };
-        let cx1 = if (root_w - live_w).abs() <= 5.0 { rb1 } else { max_x };
-        let cy0 = if (root_h - live_h).abs() <= 5.0 { rb2 } else { min_y };
-        let cy1 = if (root_h - live_h).abs() <= 5.0 { rb3 } else { max_y };
-        return [cx0, cy0, cx1, cy1];
-    }
-
     [min_x, min_y, max_x, max_y]
+}
+
+/// Compute the logical/ink bounding box `[min_x, min_y, max_x, max_y]` of all live visible objects
+/// in the CDXML document, following ChemDraw's `CdSelection::GetObjectsInkBounds()`.
+pub fn compute_document_logical_bounds(doc: &CdxmlDocument) -> [f32; 4] {
+    let scene = build_render_scene(doc, &[]);
+    compute_scene_ink_bounds(&scene, doc)
 }
 
 pub fn render_cdxml_document_with_bounds(
@@ -309,7 +242,8 @@ pub fn render_cdxml_document_with_bounds(
 ) -> Result<(Pixmap, [f32; 4]), BridgeError> {
     let scale = dpi as f32 / 72.0;
 
-    let [min_x, min_y, max_x, max_y] = compute_document_logical_bounds(doc);
+    let scene = build_render_scene(doc, &[]);
+    let [min_x, min_y, max_x, max_y] = compute_scene_ink_bounds(&scene, doc);
 
     // ChemDraw standard graphics output border is 40 internal units (twips) = 2.0 pt.
     // Atom label MarginWidth is for label bond clearance, not canvas padding.
@@ -347,7 +281,6 @@ pub fn render_cdxml_document_with_bounds(
     let offset_x = -(min_x_px as f32) / scale;
     let offset_y = -(min_y_px as f32) / scale;
 
-    let scene = build_render_scene(doc, &[]);
     render_scene_to_pixmap(&scene, &mut pixmap, scale, offset_x, offset_y);
 
     let rendered_bounds = [

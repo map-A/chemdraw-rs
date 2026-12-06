@@ -8,10 +8,10 @@ use super::scene::{
     build_render_scene, PathSegment, PositionedText, RenderScene, SceneColor, SceneFill,
     SceneNodeKind, SceneSpan, TextAlign,
 };
+use super::typography::measure_text;
 use crate::cdxml::tags::tag_color::generic_rgb_to_rgba8;
 use crate::export::cdxml::compute_document_logical_bounds;
 use crate::model::CdxmlDocument;
-use crate::native_bridge::ChemDrawNativeBridge;
 use crate::render::resolve_cdxml_color;
 use std::fmt::Write;
 
@@ -86,7 +86,7 @@ fn span_metrics(span: &SceneSpan) -> (&str, f32, f32) {
 }
 
 fn measure_span_pt(span: &SceneSpan, eff_size: f32) -> f32 {
-    let (sw, _, _) = ChemDrawNativeBridge::measure_text(
+    let (sw, _, _) = measure_text(
         &span.text,
         &span.font_family,
         eff_size,

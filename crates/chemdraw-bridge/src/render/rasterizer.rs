@@ -4,8 +4,8 @@ use super::scene::{
     PathSegment, PositionedText, RenderScene, SceneColor, SceneFill, SceneNodeKind, SceneSpan,
     TextAlign,
 };
+use super::typography::{draw_text, measure_text};
 use crate::cdxml::tags::tag_color::generic_rgb_to_rgba8;
-use crate::native_bridge::ChemDrawNativeBridge;
 use tiny_skia::{
     Color, FillRule, FilterQuality, GradientStop, LineCap, LinearGradient, Mask, Paint, Path,
     PathBuilder, Pixmap, PixmapPaint, PixmapRef, Point, RadialGradient, Shader, SpreadMode,
@@ -67,7 +67,7 @@ fn draw_span_row(
     for &span in spans {
         let (font, eff_size, y_shift) = span_metrics(span, scale);
         let rgba = generic_rgb_to_rgba8(span.color, 255);
-        ChemDrawNativeBridge::draw_text(
+        draw_text(
             pixmap.data_mut(),
             w,
             h,
@@ -80,7 +80,7 @@ fn draw_span_row(
             span.is_bold,
             span.is_italic,
         );
-        let (sw, _, _) = ChemDrawNativeBridge::measure_text(
+        let (sw, _, _) = measure_text(
             &span.text,
             font,
             eff_size,
@@ -138,7 +138,7 @@ fn render_positioned_text(
         let refs: Vec<&SceneSpan> = line.spans.iter().collect();
         for &sp in &refs {
             let (font, eff_size, y_shift) = span_metrics(sp, scale);
-            let (sw, asc, desc) = ChemDrawNativeBridge::measure_text(
+            let (sw, asc, desc) = measure_text(
                 &sp.text,
                 font,
                 eff_size,
@@ -243,7 +243,7 @@ pub fn rasterize_positioned_text_node(
         let refs: Vec<&SceneSpan> = line.spans.iter().collect();
         for &sp in &refs {
             let (font, eff_size, y_shift) = span_metrics(sp, scale);
-            let (sw, asc, desc) = ChemDrawNativeBridge::measure_text(
+            let (sw, asc, desc) = measure_text(
                 &sp.text,
                 font,
                 eff_size,

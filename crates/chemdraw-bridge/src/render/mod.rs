@@ -8,9 +8,11 @@
 pub mod components;
 pub mod depth;
 pub mod generic_graph;
+pub mod pdf_emitter;
 pub mod rasterizer;
 pub mod scene;
 pub mod svg_emitter;
+pub mod typography;
 
 pub use crate::cdxml::tags::tag_color::resolve_cdxml_color;
 pub use crate::export::{
@@ -19,8 +21,10 @@ pub use crate::export::{
     export_to_pdf_native, export_to_png, export_to_png_native, export_to_svg,
     export_to_svg_native, render_cdxml_document, render_to_rgba_image,
 };
+pub use pdf_emitter::{render_cdxml_document_to_pdf, render_scene_to_pdf};
 pub use rasterizer::{rasterize_positioned_text_node, render_scene_to_pixmap};
 pub use svg_emitter::{render_cdxml_document_to_svg, render_scene_to_svg};
+pub use typography::{draw_text, measure_text};
 pub use components::arrow_geom::{build_curved_arrow, build_straight_arrow};
 pub use components::bond::{compute_bond_render_primitives, compute_culled_bond_render_primitives};
 pub use components::bond_geom::clip_line_to_rect;

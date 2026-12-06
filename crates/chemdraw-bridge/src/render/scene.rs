@@ -5,8 +5,8 @@
 
 use super::components::bond::compute_bond_render_primitives;
 use super::components::{
-    emit_arrow_entity, emit_bracket_entity, emit_curve_entity, emit_highlight_halos,
-    emit_lobe_entity, emit_polymer_bead, emit_shape_entity, emit_text_nodes,
+    emit_arrow_entity, emit_bracket_entity, emit_curve_entity, emit_external_connection_point,
+    emit_highlight_halos, emit_lobe_entity, emit_shape_entity, emit_text_nodes,
 };
 use super::{resolve_cdxml_color, VectorPrimitive};
 use crate::model::{CdxmlDocument, GraphicEntity};
@@ -470,17 +470,23 @@ pub fn build_render_scene_with_molecule(
 
     if let Some(mol) = mol_override {
         for atom in &mol.atoms {
-            if atom.visible && atom.external_connection_type.as_deref() == Some("PolymerBead") {
+            if atom.visible
+                && (atom.external_connection_type.as_deref() == Some("PolymerBead")
+                    || atom.node_type.as_deref() == Some("ExternalConnectionPoint"))
+            {
                 scene.set_current_entity(Some((SceneEntityKind::Atom, atom.id)));
-                emit_polymer_bead(&mut scene, atom);
+                emit_external_connection_point(&mut scene, atom, mol, doc);
             }
         }
     } else {
         for mol in &doc.molecules {
             for atom in &mol.atoms {
-                if atom.visible && atom.external_connection_type.as_deref() == Some("PolymerBead") {
+                if atom.visible
+                    && (atom.external_connection_type.as_deref() == Some("PolymerBead")
+                        || atom.node_type.as_deref() == Some("ExternalConnectionPoint"))
+                {
                     scene.set_current_entity(Some((SceneEntityKind::Atom, atom.id)));
-                    emit_polymer_bead(&mut scene, atom);
+                    emit_external_connection_point(&mut scene, atom, mol, doc);
                 }
             }
         }

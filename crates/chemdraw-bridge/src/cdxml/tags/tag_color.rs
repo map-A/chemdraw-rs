@@ -23,10 +23,31 @@ pub fn parse_colortable(ct_node: &XmlNode, color_table: &mut Vec<[f32; 3]>) {
     }
 }
 
+/// Lookup standard ChemDraw fallback palette color (`CoreChemistry::CDXColorTable` slots 0..=9).
+///
+/// Verified against `CDXColorTable::CDXColorTable()` (`CoreChemistry+0x0eb3ac`) and
+/// `docs/developer/reverse_engineering/chemdraw_color_system`:
+/// - Slots 0..=3 initialized in `CDXColorTable` constructor: Black, White, White, Black
+/// - Slots 4..=9 standard ChemDraw 8-color chemical element/highlight palette
+#[inline]
+pub fn lookup_standard_palette_color(color_idx: usize) -> Option<[f32; 3]> {
+    match color_idx {
+        0 | 3 => Some([0.0, 0.0, 0.0]),
+        1 | 2 => Some([1.0, 1.0, 1.0]),
+        4 => Some([1.0, 0.0, 0.0]),
+        5 => Some([1.0, 1.0, 0.0]),
+        6 => Some([0.0, 1.0, 0.0]),
+        7 => Some([0.0, 1.0, 1.0]),
+        8 => Some([0.0, 0.0, 1.0]),
+        9 => Some([1.0, 0.0, 1.0]),
+        _ => None,
+    }
+}
+
 /// Resolve a ChemDraw color slot index into RGB
 /// - Slot 0: Pen / Foreground (#000000)
 /// - Slot 1: Canvas / Background (#ffffff)
-/// - Slot k >= 2: color_table[k - 2], with fallback to ChemDraw native palette
+/// - Slot k >= 2: color_table[k - 2], with fallback to ChemDraw standard palette
 pub fn resolve_cdxml_color(idx_opt: Option<usize>, color_table: &[[f32; 3]]) -> Option<[f32; 3]> {
     let idx = idx_opt?;
     match idx {
@@ -36,7 +57,7 @@ pub fn resolve_cdxml_color(idx_opt: Option<usize>, color_table: &[[f32; 3]]) -> 
             if let Some(col) = color_table.get(i - 2) {
                 Some(*col)
             } else {
-                crate::native_bridge::ChemDrawNativeBridge::lookup_standard_color(i as i32)
+                lookup_standard_palette_color(i)
             }
         }
         _ => None,

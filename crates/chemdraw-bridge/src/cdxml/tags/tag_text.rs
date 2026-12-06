@@ -141,8 +141,32 @@ pub fn swap_right_justified_label(
     (out, swapped.to_string())
 }
 
-/// Build two vertically stacked centered spans for condensed `NH` inside rings (`LineStarts` attr)
+/// Build two vertically stacked spans for `LabelAlignment="Above" | "Below"` (`LineStarts` attr)
+/// supporting `NH`, `NH2`, `CH`, `CH2`, `OH`, `SH`, `PH`, `BH`, `SiH`, `SiH2`.
 pub fn build_stacked_nh_spans(spans: &[TextSpan], align_below: bool) -> Vec<TextSpan> {
+    build_stacked_vertical_label_spans(spans, "NH", align_below)
+        .unwrap_or_else(|| spans.to_vec())
+}
+
+pub fn build_stacked_vertical_label_spans(
+    spans: &[TextSpan],
+    raw_label: &str,
+    align_below: bool,
+) -> Option<Vec<TextSpan>> {
+    let split = match raw_label.trim() {
+        "NH" | "HN" => Some(("N", "H")),
+        "NH2" | "H2N" => Some(("N", "H2")),
+        "CH" | "HC" => Some(("C", "H")),
+        "CH2" | "H2C" => Some(("C", "H2")),
+        "OH" | "HO" => Some(("O", "H")),
+        "SH" | "HS" => Some(("S", "H")),
+        "PH" | "HP" => Some(("P", "H")),
+        "BH" | "HB" => Some(("B", "H")),
+        "SiH" | "HSi" => Some(("Si", "H")),
+        "SiH2" | "H2Si" => Some(("Si", "H2")),
+        _ => None,
+    }?;
+
     let base_font = spans.iter().find_map(|s| s.font_family.clone());
     let base_size = spans.first().map(|s| s.font_size).unwrap_or(10.0);
     let is_bold = spans.first().map(|s| s.is_bold).unwrap_or(false);
@@ -150,9 +174,25 @@ pub fn build_stacked_nh_spans(spans: &[TextSpan], align_below: bool) -> Vec<Text
     let is_underline = spans.first().map(|s| s.is_underline).unwrap_or(false);
     let color_idx = spans.first().and_then(|s| s.color_idx);
 
-    let (top, bot) = if align_below { ("N", "H") } else { ("H", "N") };
-    let make = |t: &str| TextSpan {
-        text: t.to_string(),
+    let (top, bot) = if align_below {
+        (split.0, split.1)
+    } else {
+        (split.1, split.0)
+    };
+
+    let mut out = Vec::new();
+    tokenize_formula_text(
+        top,
+        base_font.clone(),
+        base_size,
+        is_bold,
+        is_italic,
+        is_underline,
+        color_idx,
+        &mut out,
+    );
+    out.push(TextSpan {
+        text: "\n".to_string(),
         font_family: base_font.clone(),
         font_size: base_size,
         is_subscript: false,
@@ -161,8 +201,18 @@ pub fn build_stacked_nh_spans(spans: &[TextSpan], align_below: bool) -> Vec<Text
         is_italic,
         is_underline,
         color_idx,
-    };
-    vec![make(top), make("\n"), make(bot)]
+    });
+    tokenize_formula_text(
+        bot,
+        base_font,
+        base_size,
+        is_bold,
+        is_italic,
+        is_underline,
+        color_idx,
+        &mut out,
+    );
+    Some(out)
 }
 
 /// Parse standalone `<t>` text boxes (top-level or inside graphics containers)
@@ -229,9 +279,6 @@ fn apply_line_starts(spans: &mut [TextSpan], line_starts_attr: &str) {
         .split_whitespace()
         .filter_map(|s| s.parse::<usize>().ok())
         .collect();
-    if breaks.len() <= 1 {
-        return;
-    }
     let total_chars: usize = spans.iter().map(|s| s.text.chars().count()).sum();
     breaks.retain(|&idx| idx > 0 && idx < total_chars);
     if breaks.is_empty() {

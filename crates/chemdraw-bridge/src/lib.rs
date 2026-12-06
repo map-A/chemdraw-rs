@@ -142,25 +142,24 @@ mod tests {
             ..Default::default()
         };
 
-        if let Ok(_) = cleanup_2d_core(&mut mol, &options) {
-            let mut all_zero = true;
-            for atom in &mol.atoms {
-                if atom.pos[0].abs() > 0.001 || atom.pos[1].abs() > 0.001 {
-                    all_zero = false;
-                    break;
-                }
+        cleanup_2d_core(&mut mol, &options).expect("pure-Rust cleanup_2d_core should succeed");
+        let mut all_zero = true;
+        for atom in &mol.atoms {
+            if atom.pos[0].abs() > 0.001 || atom.pos[1].abs() > 0.001 {
+                all_zero = false;
+                break;
             }
-            assert!(!all_zero, "Benzene atoms should be arranged in 2D space");
-
-            let p0 = mol.atoms[0].pos;
-            let p1 = mol.atoms[1].pos;
-            let len = ((p1[0] - p0[0]).powi(2) + (p1[1] - p0[1]).powi(2)).sqrt();
-            assert!(
-                (len - 14.4).abs() < 1.0,
-                "Bond length should match target 14.4 pt, got: {}",
-                len
-            );
         }
+        assert!(!all_zero, "Benzene atoms should be arranged in 2D space");
+
+        let p0 = mol.atoms[0].pos;
+        let p1 = mol.atoms[1].pos;
+        let len = ((p1[0] - p0[0]).powi(2) + (p1[1] - p0[1]).powi(2)).sqrt();
+        assert!(
+            (len - 14.4).abs() < 0.2,
+            "Bond length should match target 14.4 pt, got: {}",
+            len
+        );
     }
 
     #[test]

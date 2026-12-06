@@ -35,16 +35,19 @@ pub fn emit_text_nodes(scene: &mut RenderScene, doc: &CdxmlDocument) {
 
     for mol in &doc.molecules {
         for atom in &mol.atoms {
-            if !atom.visible || atom.external_connection_type.as_deref() == Some("PolymerBead") {
+            if !atom.visible
+                || atom.external_connection_type.as_deref() == Some("PolymerBead")
+                || atom.node_type.as_deref() == Some("ExternalConnectionPoint")
+            {
                 continue;
             }
             if atom.formatted_spans.is_empty() {
                 continue;
             }
             let align_str = atom.label_alignment.as_deref().unwrap_or("left");
-            let is_stacked = align_str == "stacked_center";
+            let is_stacked = align_str.starts_with("stacked_");
             let align = match align_str {
-                "right" => TextAlign::Right,
+                "right" | "stacked_right" => TextAlign::Right,
                 "center" | "stacked_center" => TextAlign::Center,
                 _ => TextAlign::Left,
             };
@@ -67,8 +70,8 @@ pub fn emit_text_nodes(scene: &mut RenderScene, doc: &CdxmlDocument) {
                 for sp in &atom.formatted_spans {
                     if sp.text == "\n" {
                         rows.push(vec![]);
-                    } else {
-                        rows.last_mut().unwrap().push(sp);
+                    } else if let Some(last_row) = rows.last_mut() {
+                        last_row.push(sp);
                     }
                 }
                 for row in rows {
@@ -100,7 +103,15 @@ pub fn emit_text_nodes(scene: &mut RenderScene, doc: &CdxmlDocument) {
                     anchor,
                     bbox: atom.label_bbox,
                     align,
-                    line_height_ratio: if is_stacked { 0.85 } else { 1.15 },
+                    line_height_ratio: if is_stacked {
+                        if lines.first().is_some_and(|l| l.spans.iter().any(|s| s.is_subscript)) {
+                            1.04
+                        } else {
+                            0.85
+                        }
+                    } else {
+                        1.15
+                    },
                     rotation_deg: atom.label_rotation_deg,
                     is_stacked_center: is_stacked,
                     is_atom_label: true,
