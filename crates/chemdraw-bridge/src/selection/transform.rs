@@ -132,6 +132,13 @@ pub fn translate_selection(
         }
     }
 
+    if moved_any {
+        doc.raw_xml = None;
+        if let Some(ref mut s) = doc.settings {
+            s.bounding_box = None;
+        }
+    }
+
     moved_any
 }
 

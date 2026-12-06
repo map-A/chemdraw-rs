@@ -21,7 +21,7 @@ interface CachedSvgGhost {
 }
 
 const svgGhostCache = new Map<string, CachedSvgGhost>();
-const CANONICAL_BOND_LENGTH = 42.0;
+const DEFAULT_PREVIEW_BOND_LENGTH = 30.0;
 
 function parseSvgViewBoxSize(svg: string): [number, number] {
   const vbMatch = svg.match(/viewBox="([^"]+)"/);
@@ -78,6 +78,35 @@ export function drawGhostStructurePreview(
   cursorPos?: [number, number]
 ): void {
   if (!preview.points || preview.points.length === 0) return;
+
+  const lineW = Math.max(0.8, preview.line_width || 1.0);
+  const offset = Math.max(2.2, preview.bond_spacing || 3.2);
+  const baseBondLen = preview.bond_length || DEFAULT_PREVIEW_BOND_LENGTH;
+
+  // Draw snap anchor highlight for Bond fusion or Atom spiro/sprout attachment
+  if (preview.is_fused && preview.anchor_bond_ends) {
+    const [b1, b2] = preview.anchor_bond_ends;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(2, 132, 199, 0.35)';
+    ctx.lineWidth = Math.max(5.5, lineW * 5);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(b1[0], b1[1]);
+    ctx.lineTo(b2[0], b2[1]);
+    ctx.stroke();
+    ctx.restore();
+  } else if (preview.anchor_pos && preview.target_id != null) {
+    ctx.save();
+    ctx.strokeStyle = '#0284c7';
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.16)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(preview.anchor_pos[0], preview.anchor_pos[1], Math.max(5.5, baseBondLen * 0.2), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
   ctx.save();
   const isBlankPreview = !preview.is_fused && !preview.is_spiro && preview.target_id == null;
   if (isBlankPreview && cursorPos) {
@@ -86,8 +115,8 @@ export function drawGhostStructurePreview(
     if (scale !== 1.0) ctx.scale(scale, scale);
   }
 
-  ctx.strokeStyle = '#0f172a';
-  ctx.lineWidth = 1.3;
+  ctx.strokeStyle = 'rgba(2, 132, 199, 0.82)';
+  ctx.lineWidth = lineW;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.setLineDash([]);
@@ -102,17 +131,19 @@ export function drawGhostStructurePreview(
     const len = Math.hypot(dx, dy) || 1.0;
     const nx = -dy / len;
     const ny = dx / len;
-    const offset = 3.6;
 
     if (btype === 'Double' || btype === 'Aromatic') {
+      const inset = btype === 'Double' && dpos ? Math.min(len * 0.12, offset * 0.9) : 0;
+      const ux = dx / len;
+      const uy = dy / len;
       if (dpos === 'Right') {
         ctx.beginPath();
         ctx.moveTo(p1[0], p1[1]);
         ctx.lineTo(p2[0], p2[1]);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(p1[0] - nx * offset, p1[1] - ny * offset);
-        ctx.lineTo(p2[0] - nx * offset, p2[1] - ny * offset);
+        ctx.moveTo(p1[0] + ux * inset - nx * offset, p1[1] + uy * inset - ny * offset);
+        ctx.lineTo(p2[0] - ux * inset - nx * offset, p2[1] - uy * inset - ny * offset);
         ctx.stroke();
       } else if (dpos === 'Left') {
         ctx.beginPath();
@@ -120,8 +151,8 @@ export function drawGhostStructurePreview(
         ctx.lineTo(p2[0], p2[1]);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(p1[0] + nx * offset, p1[1] + ny * offset);
-        ctx.lineTo(p2[0] + nx * offset, p2[1] + ny * offset);
+        ctx.moveTo(p1[0] + ux * inset + nx * offset, p1[1] + uy * inset + ny * offset);
+        ctx.lineTo(p2[0] - ux * inset + nx * offset, p2[1] - uy * inset + ny * offset);
         ctx.stroke();
       } else {
         const half = offset * 0.5;
@@ -157,15 +188,15 @@ export function drawGhostStructurePreview(
 
   ctx.restore();
 
-  if (cursorPos && (rotationAngle !== 0 || scale !== 1.0)) {
-    const r = CANONICAL_BOND_LENGTH * scale;
+  if (isBlankPreview && cursorPos && (rotationAngle !== 0 || scale !== 1.0)) {
+    const r = baseBondLen * scale;
     ctx.save();
     ctx.beginPath();
-    ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+    ctx.strokeStyle = 'rgba(2, 132, 199, 0.45)';
     ctx.lineWidth = 1.0;
     ctx.setLineDash([3, 3]);
     ctx.moveTo(cursorPos[0], cursorPos[1]);
-    ctx.lineTo(cursorPos[0], cursorPos[1] - (r + 14));
+    ctx.lineTo(cursorPos[0], cursorPos[1] - (r + 10));
     ctx.stroke();
     ctx.restore();
   }

@@ -1,11 +1,15 @@
 use chemdraw_bridge::Molecule;
 
-pub type CdxmlRenderOutput = chemdraw_bridge::history::DocumentRasterDto;
-
 #[tauri::command]
 pub fn export_binary_format(mol: Molecule, format: String) -> Result<Vec<u8>, String> {
     match format.to_lowercase().as_str() {
-        "cdx" | "xcdx" => Err(format!("格式 {} 已弃用，请使用 CDXML 或 Molfile 导出", format)),
+        "xcdx" => {
+            let xml = chemdraw_bridge::to_cdxml(&mol);
+            let xdoc = chemdraw_xcdx::XcdxDocument::from_cdxml_str(&xml)
+                .map_err(|e| format!("编码 XCDX 失败: {}", e))?;
+            xdoc.encode_zip().map_err(|e| format!("打包 XCDX 失败: {}", e))
+        }
+        "cdx" => Err("CDX 二进制导出已由 XCDX 取代，请使用 XCDX 或 CDXML 导出".to_string()),
         "png" => {
             let style = chemdraw_bridge::ChemicalStyle::default();
             chemdraw_bridge::export_to_png(&mol, &style, 300, true).map_err(|e| e.to_string())
@@ -20,95 +24,49 @@ pub fn export_binary_format(mol: Molecule, format: String) -> Result<Vec<u8>, St
 }
 
 #[tauri::command]
-pub fn import_binary_format(_bytes: Vec<u8>, format: String) -> Result<Molecule, String> {
+pub fn import_binary_format(bytes: Vec<u8>, format: String) -> Result<Molecule, String> {
     match format.to_lowercase().as_str() {
-        "cdx" | "xcdx" => Err(format!("格式 {} 已弃用，请使用 CDXML 或 Molfile 导入", format)),
+        "xcdx" => {
+            let xdoc = chemdraw_xcdx::XcdxDocument::decode_zip(&bytes)
+                .map_err(|e| format!("解析 XCDX 失败: {}", e))?;
+            Ok(xdoc.to_cdxml_document().merged_molecule())
+        }
+        "cdx" => Err("请直接通过文件打开入口导入 CDX 或 XCDX".to_string()),
         _ => Err(format!("不支持的二进制导入格式: {}", format)),
     }
 }
 
 #[tauri::command]
-pub fn render_cdxml_native_image(xml: String, dpi: Option<u32>) -> Result<CdxmlRenderOutput, String> {
-    let mut doc = chemdraw_bridge::cdxml::parser::parse_cdxml_document(&xml)
-        .map_err(|e| format!("解析 CDXML 失败: {:?}", e))?;
-    doc.raw_xml = Some(xml.clone());
-    let bounds = chemdraw_bridge::export::cdxml::compute_document_logical_bounds(&doc);
-    let page_bounds = doc.page.bounds;
-    let dpi_val = dpi.unwrap_or(144);
-    let png_bytes = chemdraw_bridge::render::export_cdxml_to_png(&doc, dpi_val, true)
-        .map_err(|e| format!("CDXML 渲染失败: {:?}", e))?;
-
-    let scale = if dpi_val > 0 { dpi_val as f32 / 72.0 } else { 2.0 };
-    let (png_w, png_h) = if png_bytes.len() >= 24 && &png_bytes[12..16] == b"IHDR" {
-        let w = u32::from_be_bytes([png_bytes[16], png_bytes[17], png_bytes[18], png_bytes[19]]) as f32;
-        let h = u32::from_be_bytes([png_bytes[20], png_bytes[21], png_bytes[22], png_bytes[23]]) as f32;
-        (w, h)
-    } else {
-        let w = (bounds[2] - bounds[0]).max(1.0) * scale;
-        let h = (bounds[3] - bounds[1]).max(1.0) * scale;
-        (w, h)
-    };
-    let img_w_pt = png_w / scale;
-    let img_h_pt = png_h / scale;
-    let center_x = (bounds[0] + bounds[2]) * 0.5;
-    let center_y = (bounds[1] + bounds[3]) * 0.5;
-    let rendered_bounds = [
-        center_x - img_w_pt * 0.5,
-        center_y - img_h_pt * 0.5,
-        center_x + img_w_pt * 0.5,
-        center_y + img_h_pt * 0.5,
-    ];
-
-    Ok(CdxmlRenderOutput {
-        png_bytes,
-        bounds: rendered_bounds,
-        page_bounds,
-        cdxml: Some(xml),
-    })
-}
-
-#[tauri::command]
-pub fn render_molecule_native_image(molecule: chemdraw_bridge::Molecule, dpi: Option<u32>) -> Result<CdxmlRenderOutput, String> {
-    if molecule.atoms.is_empty()
-        && molecule.shapes.is_empty()
-        && molecule.texts.is_empty()
-        && molecule.arrows.is_empty()
-        && molecule.brackets.is_empty()
-    {
-        return Err("Empty molecule".to_string());
+pub fn convert_format_to_xcdx(bytes: Vec<u8>, from_format: String) -> Result<Vec<u8>, String> {
+    if chemdraw_xcdx::XcdxDocument::is_xcdx_zip(&bytes) {
+        return Ok(bytes);
     }
-    let xml = chemdraw_bridge::molecule_to_cdxml(&molecule);
-    render_cdxml_native_image(xml, dpi)
+    let fmt_hint = chemdraw_bridge::codec::detect_format_from_extension(&from_format);
+    let (cdxml_doc, _, _) = chemdraw_bridge::codec::decode_document(&bytes, fmt_hint)
+        .map_err(|e| format!("解码源格式 {} 失败: {}", from_format, e))?;
+    let xdoc = chemdraw_xcdx::XcdxDocument::from_cdxml_document(&cdxml_doc);
+    xdoc.encode_zip().map_err(|e| format!("打包 XCDX 失败: {}", e))
 }
 
 #[tauri::command]
-pub fn render_cdxml_native_svg(xml: String) -> Result<String, String> {
-    let mut doc = chemdraw_bridge::cdxml::parser::parse_cdxml_document(&xml)
-        .map_err(|e| format!("解析 CDXML 失败: {:?}", e))?;
-    doc.raw_xml = Some(xml.clone());
-    chemdraw_bridge::render::export_cdxml_to_svg(&doc, 72, true)
-        .or_else(|_| {
-            let mol = chemdraw_bridge::cdxml_to_molecule(&xml)?;
-            chemdraw_bridge::export_to_svg_native(&mol)
-                .or_else(|_| Ok::<String, chemdraw_bridge::BridgeError>(chemdraw_bridge::export_to_svg(&mol, &chemdraw_bridge::ChemicalStyle::default())))
-        })
-        .map_err(|e: chemdraw_bridge::BridgeError| format!("CDXML SVG 导出失败: {:?}", e))
-}
-
-#[tauri::command]
-pub fn parse_cdxml_structure(xml: String) -> Result<Molecule, String> {
-    chemdraw_bridge::cdxml_to_molecule(&xml)
-        .map_err(|e| format!("解析 CDXML 结构失败: {}", e))
-}
-
-#[tauri::command]
-pub fn convert_format_to_xcdx(_bytes: Vec<u8>, _from_format: String) -> Result<Vec<u8>, String> {
-    Err("XCDX 格式已弃用，请使用 CDXML 或 Molfile".to_string())
-}
-
-#[tauri::command]
-pub fn convert_xcdx_to_format(_xcdx_bytes: Vec<u8>, _to_format: String) -> Result<Vec<u8>, String> {
-    Err("XCDX 格式已弃用，请使用 CDXML 或 Molfile".to_string())
+pub fn convert_xcdx_to_format(xcdx_bytes: Vec<u8>, to_format: String) -> Result<Vec<u8>, String> {
+    let xdoc = chemdraw_xcdx::XcdxDocument::decode_zip(&xcdx_bytes)
+        .map_err(|e| format!("解码 XCDX 失败: {}", e))?;
+    match to_format.to_lowercase().as_str() {
+        "xcdx" => Ok(xcdx_bytes),
+        "cdxml" => Ok(xdoc.to_cdxml_string().into_bytes()),
+        "png" => xdoc
+            .render_png(144, false)
+            .map(|(png, _)| png)
+            .map_err(|e| e.to_string()),
+        other => {
+            let cdxml_doc = xdoc.to_cdxml_document();
+            let target_kind = chemdraw_bridge::codec::detect_format_from_extension(other)
+                .ok_or_else(|| format!("不支持的目标转换格式: {}", other))?;
+            chemdraw_bridge::codec::encode_document(&cdxml_doc, target_kind)
+                .map_err(|e| format!("转换到 {} 失败: {}", other, e))
+        }
+    }
 }
 
 #[tauri::command]

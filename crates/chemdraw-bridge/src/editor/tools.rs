@@ -78,6 +78,12 @@ pub enum ChemToolPayload {
         #[serde(default)]
         scale: Option<f32>,
     },
+    /// Commit an exact polyline of chain carbon coordinates (preserving drag direction and snaking bends)
+    ChainPoints {
+        points: Vec<[f32; 2]>,
+        #[serde(default)]
+        attach_atom_id: Option<usize>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1070,6 +1076,46 @@ pub fn apply_chem_tool(
                 new_text_ids: vec![],
                 modified_text_ids: vec![],
                 message: Some(format!("Stamped template '{}'", tmpl.name)),
+            })
+        }
+        ChemToolPayload::ChainPoints {
+            points,
+            attach_atom_id,
+        } => {
+            if points.is_empty() {
+                return Err("Chain points cannot be empty".to_string());
+            }
+            let mut new_atom_ids = Vec::with_capacity(points.len());
+            let mut new_bond_ids = Vec::with_capacity(points.len());
+            let mut prev_id = None;
+            let start_idx = if let Some(att_id) = attach_atom_id
+                && mol.get_atom(att_id).is_some()
+            {
+                prev_id = Some(att_id);
+                1usize
+            } else {
+                0usize
+            };
+
+            for pt in points.iter().skip(start_idx) {
+                let aid = mol.add_atom(Element::C, *pt);
+                new_atom_ids.push(aid);
+                if let Some(pid) = prev_id {
+                    let bid = mol.add_bond(pid, aid, BondType::Single);
+                    new_bond_ids.push(bid);
+                }
+                prev_id = Some(aid);
+            }
+
+            Ok(ChemToolResult {
+                success: true,
+                new_atom_ids,
+                new_bond_ids,
+                modified_atom_ids: attach_atom_id.into_iter().collect(),
+                modified_bond_ids: vec![],
+                new_text_ids: vec![],
+                modified_text_ids: vec![],
+                message: None,
             })
         }
     }

@@ -551,12 +551,7 @@ mod tests {
     #[test]
     fn test_step3_rect_shadow_clipping_and_corner_radius() {
         let doc = CdxmlDocument::default();
-        let mut scene = RenderScene {
-            bounds: [0.0, 0.0, 200.0, 200.0],
-            bg_color: [1.0, 1.0, 1.0],
-            default_color: [0.0, 0.0, 0.0],
-            nodes: Vec::new(),
-        };
+        let mut scene = RenderScene::new([0.0, 0.0, 200.0, 200.0], [1.0, 1.0, 1.0], [0.0, 0.0, 0.0]);
         let entity = GraphicEntity::Rectangle {
             id: 1,
             bounds: [10.0, 10.0, 90.0, 50.0],
@@ -581,12 +576,7 @@ mod tests {
     #[test]
     fn test_unfilled_sharp_rect_shadow_disjoint_strips() {
         let doc = CdxmlDocument::default();
-        let mut scene = RenderScene {
-            bounds: [0.0, 0.0, 200.0, 200.0],
-            bg_color: [1.0, 1.0, 1.0],
-            default_color: [0.0, 0.0, 0.0],
-            nodes: Vec::new(),
-        };
+        let mut scene = RenderScene::new([0.0, 0.0, 200.0, 200.0], [1.0, 1.0, 1.0], [0.0, 0.0, 0.0]);
         let entity = GraphicEntity::Rectangle {
             id: 2,
             bounds: [10.0, 10.0, 90.0, 50.0],

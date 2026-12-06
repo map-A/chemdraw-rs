@@ -351,21 +351,29 @@ pub fn open_samples_folder() -> Result<String, String> {
 
 #[tauri::command]
 pub fn save_file_dialog(default_name: Option<String>) -> Result<Option<String>, String> {
-    let def_name = default_name.unwrap_or_else(|| "untitled.cdxml".to_string());
+    let def_name = default_name.unwrap_or_else(|| "untitled.xcdx".to_string());
     let mut dialog = rfd::FileDialog::new()
         .set_title("另存为化学文件")
         .set_file_name(&def_name);
 
-    if def_name.ends_with(".cdxml") {
-        dialog = dialog.add_filter("ChemDraw CDXML (*.cdxml)", &["cdxml"]);
-    } else if def_name.ends_with(".cdx") {
-        dialog = dialog.add_filter("ChemDraw CDX (*.cdx)", &["cdx"]);
-    } else if def_name.ends_with(".xcdx") {
-        dialog = dialog.add_filter("ChemDraw XCDX (*.xcdx)", &["xcdx"]);
-    } else if def_name.ends_with(".mol") {
+    let lower = def_name.to_lowercase();
+    if lower.ends_with(".png") {
+        dialog = dialog.add_filter("PNG Image (*.png)", &["png"]);
+    } else if lower.ends_with(".svg") {
+        dialog = dialog.add_filter("SVG Vector (*.svg)", &["svg"]);
+    } else if lower.ends_with(".pdf") {
+        dialog = dialog.add_filter("PDF Document (*.pdf)", &["pdf"]);
+    } else if lower.ends_with(".mol") {
         dialog = dialog.add_filter("MDL Molfile (*.mol)", &["mol"]);
+    } else if lower.ends_with(".md") || lower.ends_with(".markdown") {
+        dialog = dialog.add_filter("Markdown (*.md)", &["md", "markdown"]);
     }
-    dialog = dialog.add_filter("所有化学文件", &["cdxml", "cdx", "xcdx", "mol", "svg", "png", "pdf", "json"]);
+
+    dialog = dialog
+        .add_filter("XCDX Document (*.xcdx)", &["xcdx"])
+        .add_filter("ChemDraw XML (*.cdxml)", &["cdxml"])
+        .add_filter("MDL Molfile (*.mol)", &["mol"])
+        .add_filter("所有支持格式", &["xcdx", "cdxml", "cdx", "mol", "svg", "png", "pdf"]);
 
     let res = dialog.save_file();
     Ok(res.map(|p| p.to_string_lossy().to_string()))
@@ -436,9 +444,43 @@ pub fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, Strin
     }
 
     let raw_bytes = std::fs::read(path).map_err(|e| format!("读取文件失败: {}", e))?;
+
+    // Native XCDX v2.0 Zip archive ingestion
+    if ext == "xcdx" || chemdraw_xcdx::XcdxDocument::is_xcdx_zip(&raw_bytes) {
+        let xdoc = chemdraw_xcdx::XcdxDocument::decode_zip(&raw_bytes)
+            .map_err(|e| format!("解析 XCDX 文件失败: {}", e))?;
+        let cdxml_doc = xdoc.to_cdxml_document();
+        let mol = cdxml_doc.merged_molecule();
+        let atom_count = mol.atoms.len();
+        let bond_count = mol.bonds.len();
+        if !mol.atoms.is_empty() {
+            index_file_in_db(&file_path, &file_name, "xcdx", &mol);
+        }
+        let page_setup = Some(chemdraw_bridge::PageSetup::from_cdxml_page(&cdxml_doc.page));
+        let style = Some(cdxml_doc.style.clone());
+        return Ok(LoadedChemicalFile {
+            file_path,
+            file_name,
+            format: "xcdx".to_string(),
+            original_format: Some("xcdx".to_string()),
+            capability: Some("CadFull".to_string()),
+            molecule: mol,
+            atom_count,
+            bond_count,
+            is_transmuted_to_xcdx: true,
+            raw_content: None,
+            page_setup,
+            style,
+        });
+    }
+
     let guessed_format = chemdraw_bridge::codec::detect_format_from_extension(&ext);
-    let (cdxml_doc, format_kind, capability) = chemdraw_bridge::codec::decode_document(&raw_bytes, guessed_format)
+    let (decoded_cdxml, format_kind, capability) = chemdraw_bridge::codec::decode_document(&raw_bytes, guessed_format)
         .map_err(|e| format!("解析化学文件失败 ({}): {}", ext, e))?;
+
+    // Normalize all incoming formats through XcdxDocument at the ingestion boundary
+    let xdoc = chemdraw_xcdx::XcdxDocument::from_cdxml_document(&decoded_cdxml);
+    let cdxml_doc = xdoc.to_cdxml_document();
 
     let mol = cdxml_doc.merged_molecule();
     let atom_count = mol.atoms.len();
@@ -452,8 +494,6 @@ pub fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, Strin
         chemdraw_bridge::codec::FormatKind::Rxn => "rxn",
         _ => "cdxml",
     }.to_string();
-
-    let raw_content = String::from_utf8(raw_bytes).ok();
 
     if !mol.atoms.is_empty() {
         index_file_in_db(&file_path, &file_name, &fmt_str, &mol);
@@ -481,8 +521,8 @@ pub fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, Strin
         molecule: mol,
         atom_count,
         bond_count,
-        is_transmuted_to_xcdx: false,
-        raw_content,
+        is_transmuted_to_xcdx: true,
+        raw_content: None,
         page_setup,
         style,
     })
@@ -542,6 +582,14 @@ pub fn save_chemical_file(
     });
 
     let written_len = match effective_format.as_str() {
+        "xcdx" => {
+            let xdoc = chemdraw_xcdx::XcdxDocument::from_cdxml_document(&cdxml_doc);
+            let bytes = xdoc
+                .encode_zip()
+                .map_err(|e| format!("编码 XCDX 失败: {}", e))?;
+            std::fs::write(&path, &bytes).map_err(|e| format!("写入 XCDX 失败: {}", e))?;
+            bytes.len()
+        }
         "cdxml" => {
             let bytes = chemdraw_bridge::codec::encode_document(
                 &cdxml_doc,

@@ -1,156 +1,145 @@
-# ChemDraw 原生格式互通与下一代 XCDX 规范架构设计书
+# ChemDraw 原生格式互通与下一代 AI 原生 XCDX v2.0 规范架构设计书
 
-**文档版本**：v1.0.0  
-**制定日期**：2026-09-25  
+**文档版本**：v2.0.0  
+**制定日期**：2026-12-01  
 **状态**：正式实施规范 (Approved Specification)
 
 ---
 
-## 一、概述与核心目标
+## 一、核心愿景与设计目标
 
-ChemDraw 自 1985 年创立以来，其原生格式 **CDX（二进制流）** 与 **CDXML（XML 格式）** 事实上垄断了近 40 年的化学结构绘制与学术发表交换标准。然而，随着现代计算化学、AI 制药、高通量材料基因组（十万至千万级晶格）以及电子实验记录本（ELN）的发展，传统格式暴露出精度受限、2D/3D割裂、多模态数据缺失、无法处理超大分子以及缺乏现代零拷贝架构等根本性缺陷。
+传统 ChemDraw 原生格式 **CDX（二进制 TLV 流）** 与 **CDXML（1990 年代 XML 树）** 存在颜色/字体槽位间接引用、几何启发式规则高度耦合、分子与富图形混杂、缺乏反应级高层语义等历史包袱。直接以 `CDXML` 作为编辑器运行时模型，会导致命中测试复杂、局部拖拽缺乏实时反馈、以及编辑前后渲染管线切换引发视觉跳变。
 
-本项目旨在实现两大战略基础设施：
-1. **官方经典格式双向无损互通**：完整支持 ChemDraw 官方 `.cdxml` 与 `.cdx` 格式的导入与导出，无缝融入现有学术与工业生态。
-2. **下一代化学交互格式 `XCDX` 规范制定与落地**：定义并实现专为未来化学设计的自适应工程容器格式，兼顾常规小分子的自省可读性与千万级纳米网格的秒级加载，消除单文件频繁自动保存的“写入放大”与生态碎片化问题。
-3. **开源独立生态 SDK**：提供独立于主 GUI 的轻量级 Python / CLI 驱动，赋能 RDKit、Jupyter Notebook 与计算管线。
+**XCDX v2.0** 将历史兼容复杂性严格隔离在转换边界（`CDXML <-> XCDX`），使渲染引擎、交互画布与 AI 工具链完全运行在规范化、自包含的现代化学场景图之上，达成四大核心目标：
 
----
-
-## 二、ChemDraw 官方格式规范与解析设计
-
-### 1. CDXML 架构规范
-CDXML 是 Revvity / PerkinElmer 发布的基于 XML 的开放交换规范，其树状结构严格映射了 ChemDraw 的数据模型：
-
-```xml
-<?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/dtd/cdxml.dtd" >
-<CDXML CreationProgram="ChemDraw-RS" Version="0.1" BoundingBox="0 0 500 500">
-  <colortable>
-    <color r="0" g="0" b="0"/>
-    <color r="1" g="0" b="0"/>
-  </colortable>
-  <fonttable>
-    <font id="1" charset="utf-8" name="Arial"/>
-  </fonttable>
-  <page id="1" Width="595.2" Height="841.9">
-    <fragment id="2">
-      <!-- 节点 (原子 / 文本标签) -->
-      <n id="3" Element="6" p="100.5 120.0" NumHydrogens="3" Charge="0"/>
-      <n id="4" Element="6" p="135.0 140.0" NumHydrogens="2" Charge="0"/>
-      <n id="5" Element="8" p="135.0 175.0" NumHydrogens="1" Charge="0"/>
-      <!-- 化学键 -->
-      <b id="6" B="3" E="4" Order="1" Display="Solid"/>
-      <b id="7" B="4" E="5" Order="1" Display="Solid"/>
-    </fragment>
-    <!-- 二维注释、图示与弯箭头 -->
-    <t id="8" p="150 120"><s font="1" size="10" color="0">Ethanol</s></t>
-  </page>
-</CDXML>
-```
-
-#### 关键映射字典：
-- **节点 `<n>` 属性**：
-  - `p="x y"`：二维坐标（单位：points，1 inch = 72 pt）。注意 ChemDraw 默认笛卡尔坐标系的 Y 轴正方向可能向下，解析时需根据包围盒对齐。
-  - `Element="N"`：原子序数（如 6 为碳，8 为氧，1 为氢）。
-  - `Charge="N"`：形式电荷。
-  - `NumHydrogens="N"`：显式指定的隐式氢数目。
-  - `NodeType="ExternalConnectionPoint / Nickname / Fragment"`：支持超原子/基团简写（如 Ph, OAc, Et）。
-- **化学键 `<b>` 属性**：
-  - `B` / `E`：始端（Begin）与终端（End）节点 ID。
-  - `Order="1 / 2 / 3 / 1.5"`：键级（Single, Double, Triple, Aromatic）。
-  - `Display="Solid / Dash / Hash / WedgedHashBegin / WedgedSolidBegin / Bold / Wavy"`：ChemDraw 经典键形样式映射到 `BondType`。
-
-### 2. CDX 二进制流协议
-CDX 是紧凑二进制 TLV（Tag-Length-Value）结构：
-- **文件魔数头（8 字节）**：`56 6A 43 44 30 31 30 30`（ASCII: `VjCD0100`）。
-- **对象标签（0x8000 ~ 0x80FF）**：
-  - `0x8000`: Document
-  - `0x8001`: Page
-  - `0x8002`: Group
-  - `0x8003`: Fragment (分子图)
-  - `0x8004`: Node (原子)
-  - `0x8005`: Bond (化学键)
-  - `0x8006`: Text (文本)
-  - `0x8008`: Graphic (箭头/轨道/括号)
-  - `0x0000`: EndObject (结束当前对象层级)
-- **属性标签（Tag: u16, Length: u16, Value: [u8]）**：
-  - `0x0200` (`kCDXProp_2DPosition`): 8 字节定点数 `(y: i32, x: i32)`，缩放因子为 $2^{16} = 65536$。
-  - `0x0400` (`kCDXProp_Node_Element`): 2 字节无符号整数表示原子序数。
-  - `0x0401` (`kCDXProp_Node_Charge`): 1 字节整数形式电荷。
-  - `0x0600` (`kCDXProp_Bond_Order`): 2 字节键级。
-  - `0x0601` (`kCDXProp_Bond_Display`): 2 字节键显示模式（单键、双键、楔形、虚线等）。
-  - `0x0604` (`kCDXProp_Bond_Begin`): 4 字节起始节点 ID。
-  - `0x0605` (`kCDXProp_Bond_End`): 4 字节目标节点 ID。
+1. **100% 像素级渲染一致性（Zero-Pixel-Diff Parity）**：通过“语义参数 + 预解算几何缓存”双存机制，纯 Rust Skia 引擎渲染 `.xcdx` 导出的 PNG 与渲染原 `.cdxml` 导出的 PNG 达到 **0 像素误差（RMSE = 0.0）**，彻底摆脱对闭源 ChemDraw SDK 动态库的运行时依赖。
+2. **极简稳定的交互与 60fps 丝滑平移**：所有可视元素（分子片段、原子、化学键、箭头、贝塞尔曲线、BioDraw 生物图元、富文本框、表格、编组）共享统一的 `EntityId + z_index + bbox + translate(dx, dy)` 契约。框选、点选与平移仅为纯坐标偏移，绝不改变任何渲染样式；配合“未选中静态底图 + 选中动态前景层”双位图合成实现 60fps 实时拖拽。
+3. **双向 AI 原生友好（Bidirectional AI-Native）**：
+   - **AI 读（高信噪比理解）**：自动预计算全图分子的规范化 `SMILES`、`InChIKey`、分子式与精确分子量，并在 `chemistry/reactions.json` 中显式构建反应步骤知识图谱（底物、产物、箭头上下方酶/试剂/条件、电子转移弯箭头映射）。
+   - **AI 写（无坐标声明式生成）**：支持大模型/Agent 仅输入 `SMILES` 与反应拓扑关系（省略 2D 原子坐标），由引擎自动完成 2D 结构排布、反应式对齐及几何缓存固化。
+4. **无损双向互通与独立工具链**：提供独立 `crates/chemdraw-xcdx` 库与 `xcdx` CLI（`convert` / `inspect` / `verify-parity` / `compose`），支持 `.cdxml <-> .xcdx` 无损往返及批量自动化校验。
 
 ---
 
-## 三、下一代 XCDX 规范架构设计
+## 二、XCDX v2.0 开放容器物理结构（Open Packaging Zip Archive）
 
-针对此前讨论中识别出的 **写入放大（Write Amplification）**、**双轨裂变（Format Fragmentation）**、**无自省性** 及 **模式向前演进（Schema Evolution）** 等潜在不足，XCDX v1.0 确立了如下核心架构原则：
+`.xcdx` 采用标准 Zip 容器（Deflate 压缩），兼顾操作系统缩略图秒开、多模态科学附件按需懒加载与 JSON 子文件的自省可读性：
 
-### 1. 单一扩展名与自适应混合载荷（Adaptive Payload in Single `.xcdx`）
-不设立分裂的双重扩展名，统一采用 `.xcdx` 扩展名。该文件是一个符合 Open Package 规范的 Zip 容器（使用 Deflate/Zstd 压缩），其内部根据数据规模自动适配存储引擎：
-
-```
-my_molecule.xcdx (Zip Archive)
-├── manifest.json            # 规范版本、软件信息、UUID、未知扩展元数据
-├── thumbnail.png            # 512x512 渲染缩略图 (OS 快速预览)
-├── document.json            # 画布排版、视口缩放、ACS 规则预设、图层
+```text
+pathway.xcdx (Zip Archive)
+├── manifest.json            # 规范版本("2.0.0")、生成器信息、特性标记、未知扩展透传字典
+├── thumbnail.png            # 预渲染缩略图 (供文件管理器 / 工作区侧边栏零解析秒开预览)
+├── document.json            # 页面几何(pt/PrintMargins/WidthPages/HeightPages/Poster) + 全局显式样式表
+├── scene/
+│   ├── graphics.json        # 规范化 CAD/BioDraw 图元、富文本框、Group 编组层次与全局 Z-order
+│   └── cdxml_compat.json    # [可选] CDXML 专属属性与原始调色板/字体槽位映射，保障 CDXML <-> XCDX 无损往返
+├── assets/
+│   └── image_<id>.png       # [可选] 内嵌位图资产(如电泳胶图)，避免 JSON Base64 膨胀与像素丢失
 ├── chemistry/
-│   ├── topology.json        # [自适应模式 1] 常规规模 (<5k 原子) 的纯文本语义拓扑
-│   ├── topology.chunk       # [自适应模式 2] 宏观规模 (>5k 原子) 的连续内存直接对齐二进制块
-│   ├── conformers_3d.bin    # 3D 真实构象与晶格基向量 (PBC)
-│   └── mechanisms.json      # 反应机理语义层 (电子推导弯箭头轨迹)
-└── analytics/               # 仪器实验与计算分析嵌装
-    ├── spectra_1h_nmr.jdx   # 1H-NMR 核磁谱图 (JCAMP-DX 标准)
-    └── properties.json      # 分子式、MW、SMILES、InChIKey 预计算缓存
+│   ├── topology.json        # 分子片段列表(原子/键/立体化学/超原子子树 + 预解算 label_bbox 与双键偏移侧)
+│   ├── topology.chunk       # [可选, >5k 原子] 与 topology.json 1:1 同构的紧凑二进制载荷 (bincode)
+│   ├── conformers_3d.bin    # [可选] 3D 构象坐标与晶格基向量 (PBC)
+│   └── reactions.json       # AI 原生反应机理与代谢通路语义图谱 (底物/产物/催化剂/电子弯箭头)
+└── analytics/
+    ├── properties.json      # 每个分子片段的 SMILES、InChIKey、分子式、分子量与精确质量缓存
+    └── spectra_*.jdx        # [可选] 1H/13C-NMR、MS、IR 实验或模拟谱图 (JCAMP-DX)
 ```
-
-### 2. 避免自动保存“写入放大”的 WAL 预写日志设计
-在桌面端交互中，用户高频编辑（每秒数百次鼠标移动、自动保存触发）不直接执行耗时的全量 Zip 打包：
-- **内存 WAL（Write-Ahead Log）**：在应用运行时，内存中维护轻量级 `DeltaOperation` 队列（如 `AddAtom(x, y)`, `TranslateSelection(dx, dy)`）。
-- **固化刷盘（Flush to `.xcdx`）**：仅在用户显式按下 `Ctrl+S`、关闭软件、切换工作区或达到设定的安全间隔（如无操作 2 分钟）时，才触发一次全量打包固化。平时自动恢复仅依赖轻量的本地 WAL 文件，消除磁盘和 CPU 的损耗。
-
-### 3. 向前/向后模式演进与未知属性透传（Unknown Field Passthrough）
-为了保证 5~10 年内软件迭代不会损坏文件数据：
-- `manifest.json` 包含：
-  ```json
-  {
-    "schema_version": "1.0.0",
-    "generator": "ChemDraw-RS v0.2.0",
-    "created_at": 1790320000,
-    "features_used": ["2d_layout", "3d_conformers", "nmr_simulation"],
-    "min_engine_version": "0.1.0",
-    "extensions": {
-      "ai_embeddings": { ... }
-    }
-  }
-  ```
-- **未知节点透传规则**：解析器在读取 `.xcdx` 时，如果遇到自身版本尚不支持的子目录或未识别 JSON 字段，必须保存在内存 `extra_fields` 字典中；保存时原样打包写回，确保老版本编辑新版本文件绝不丢失高阶数据。
-
-### 4. 2D/3D 孪生拓扑模型
-每个原子同时持有确切的：
-- `pos_2d: [f32; 2]`：用于符合期刊标准的平面发表排版。
-- `pos_3d: [f32; 3]`：用于 Chem3D 球棍模型、材料晶格或分子动力学查看。
-彻底规避从 2D 到 3D 切换时重复调用伪 3D 算法或三角函数所产生的计算延迟。
 
 ---
 
-## 四、工程落地路线图 (Execution Roadmap)
+## 三、核心子文件 Schema 规范
 
+### 1. `manifest.json` — 容器清单与演进契约
+```json
+{
+  "schema_version": "2.0.0",
+  "generator": "ChemDraw-RS chemdraw-xcdx/0.1.0",
+  "created_at": 1796131200,
+  "updated_at": 1796131200,
+  "features_used": ["2d_chemistry", "cad_graphics", "reaction_semantics"],
+  "source_format": "cdxml",
+  "extensions": {}
+}
 ```
-        ┌────────────────────────────────────────────────────────┐
-        │                 工程实施三步走推进路线                 │
-        └───────────────────────────┬────────────────────────────┘
-                                    │
-    ┌───────────────────────────────┼───────────────────────────────┐
-    ▼                               ▼                               ▼
-【第一步：官方 CDXML / CDX 互通】     【第二步：XCDX 核心基础设施】       【第三步：Python SDK 与生态】
-• 实现 `src/features/cdxml.rs`   • 实现 `src/features/xcdx.rs`    • 实现 `scripts/xcdx_sdk.py`
-• CDXML XML 双向解析与序列化      • 封装 `.xcdx` 打包与解包引擎      • 支持无 Rust 依赖读写 XCDX
-• 支持 CDX 二进制魔数解析        • 自适应存储与 3D/谱图固化       • 与 RDKit / SDF 互通测试
-• 单元测试验证 ChemDraw 兼容性     • 接入 GUI 文件菜单与保存/另存为   • 编写集成验证套件
+- **未知字段透传（Unknown Field Passthrough）**：各 JSON 对象均支持 `#[serde(flatten)] extra` 透传未知扩展属性，未知 Zip 条目原样保留在内存 `extra_entries` 中，写回时不丢失高版本数据。
+
+### 2. `document.json` — 页面几何与显式全局样式
+```json
+{
+  "title": "Alcohol Metabolism",
+  "page": {
+    "id": 4071,
+    "bounds": [0.0, 0.0, 540.0, 720.0],
+    "width": 540.0,
+    "height": 720.0,
+    "print_margins": [36.0, 36.0, 36.0, 36.0],
+    "width_pages": 1,
+    "height_pages": 1,
+    "is_poster": false,
+    "header_position": 36.0,
+    "footer_position": 36.0,
+    "print_trim_marks": true
+  },
+  "style": {
+    "bond_length": 30.0,
+    "bond_stroke_width": 1.0,
+    "bold_width": 4.0,
+    "double_bond_spacing": 3.6,
+    "hash_spacing": 2.7,
+    "atom_label_margin": 2.0,
+    "chain_angle_deg": 120.0,
+    "atom_font_family": "Arial",
+    "atom_font_size": 6.0,
+    "caption_font_family": "Arial",
+    "caption_font_size": 12.0,
+    "fg_color": "#000000",
+    "bg_color": "#ffffff"
+  }
+}
 ```
 
-本规范作为后续代码编写的权威参考基准。
+### 3. `chemistry/topology.json` — 语义 + 预解算几何分子拓扑
+- 每个 `XcdxFragment` 代表一个连通分子图（或复合片段），携带预计算包围盒 `bbox: [min_x, min_y, max_x, max_y]`：
+  - **原子（Atom）**：包含 `id`、`element`、`pos: [x, y]`、`pos_z`、`charge`、`isotope`、`explicit_hydrogens`、`radical`、`stereo`、`node_type`（支持 `Fragment`/`Nickname` 超原子缩写）、以及**预解算排版字段** `label_pos`、`label_bbox`、`formatted_spans`（颜色已解引用为 `[r, g, b]` / `#rrggbb`，字体已解引用为显式字族与上下标布尔值）。
+  - **化学键（Bond）**：包含 `id`、`source`、`target`、`bond_type`（含立体楔形/虚楔形/波浪键/芳香键）、`z`、以及**预解算几何字段** `double_bond_offset`（Left/Right/Center 偏移方向固化，平移时绝不翻转）。
+
+### 4. `scene/graphics.json` — 统一场景图元与编组（Groups & Z-Order）
+- 将所有非分子图元规范化为带显式 `z` 层级与预计算 `bbox` 的 `XcdxGraphicNode`：
+  - 支持 `Line`、`Arrow`（直箭头/弧形箭头/平衡箭头/逆合成箭头）、`Curve`（三次贝塞尔曲线/闭合阴影轨道/BioDraw 曲线）、`Bracket`、`Oval`/`Circle`/`Rectangle`（含 `Shaded` 径向/线性渐变与阴影参数）、`Polygon`、`Lobe`、`Table`、`Path`、`PlasmidMap`、`Image`（引用 `assets/image_<id>.png`）以及独立 `TextBox`。
+  - 包含 `groups: Vec<ElementGroup>`，记录 `<group>` 复合编组的成员 ID 集合（`atom_ids`、`shape_ids`、`arrow_ids`、`bracket_ids`、`text_ids`），支持一键整体点选与框选。
+
+### 5. `chemistry/reactions.json` — AI 原生反应图谱与声明式输入
+```json
+{
+  "layout_mode": "resolved",
+  "steps": [
+    {
+      "id": 1,
+      "arrow_id": 3412,
+      "reactant_fragment_ids": [0],
+      "product_fragment_ids": [1],
+      "reagent_text_ids": [3415],
+      "reagent_labels": ["Alcohol Dehydrogenase (ADH)"],
+      "cofactor_curves": [3420],
+      "electron_pushing": []
+    }
+  ],
+  "declarative_molecules": []
+}
+```
+- **无坐标声明式输入（`"layout_mode": "declarative"`）**：当外部 AI / Agent 生成 `XCDX` 时，可仅填写 `declarative_molecules: [{ "temp_id": "m1", "smiles": "CCO", "label": "Ethanol" }, ...]` 与 `steps`，省略 `topology.json` 的 2D 坐标；引擎加载时自动生成标准键长（30pt）2D 分子坐标、反应箭头与文本排版，并升级为 `"resolved"` 状态。
+
+### 6. `analytics/properties.json` — 预计算化学属性索引
+- 为每个 `fragment_id` 缓存 `smiles`、`formula`、`molecular_weight`、`monoisotopic_mass`、`atom_count`、`heavy_atom_count`，供 AI 检索与本地 SQLite / LanceDB 秒级建索引。
+
+---
+
+## 四、运行时架构与选择/平移不变量
+
+1. **入口统一编译（Transmute on Open）**：
+   - 打开 `.xcdx` 直接解包为 `XcdxDocument`；
+   - 打开 `.cdxml` / `.cdx` / `.mol` / `.smi` 在入口立即通过 `XcdxDocument::from_cdxml_document` 转化为内存 `XcdxDocument`。
+2. **零跳变渲染不变量（Single Authoritative Rasterizer）**：
+   - 文件首次打开、框选/点选、拖拽平移、撤销/重做与导出 PNG 全部走同一条 `XcdxDocument -> RenderScene -> tiny_skia` 纯 Rust 渲染管线，彻底杜绝因 SDK/Skia 管线切换或 `bounds` 居中重算引起的画面跳变。
+3. **双位图 60fps 实时选中拖拽（Dual-Layer Live Drag）**：
+   - 当存在局部选区并开始拖拽时，渲染器按选区 ID 将场景拆分为**静态背景层（未选中图元）**与**动态前景层（选中图元）**两张位图缓存；鼠标移动期间前端仅以 `(dx, dy)` 60fps 硬件加速合成前景位图与统一选区外框，松手时调用后端 `translate_selection` 原地平移坐标并提交事务历史。

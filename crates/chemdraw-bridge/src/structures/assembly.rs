@@ -16,8 +16,10 @@ use serde::{Deserialize, Serialize};
 pub enum StructureTarget {
     /// Clicked/hovered on blank space at world coordinate [x, y]
     BlankSpace([f32; 2]),
-    /// Clicked/hovered on an existing atom (spiro or substituent ring/chain attachment)
+    /// Shift-clicked/spiro on an existing atom (spiro or chain sprout sharing atom)
     Atom(usize),
+    /// Default ChemDraw ring click on an existing atom: sprouts a single connecting bond + ring (e.g. Biphenyl)
+    AtomSubstituent(usize),
     /// Clicked/hovered on an existing bond (fused / condensed ring creation)
     Bond(usize),
 }
@@ -30,6 +32,16 @@ pub struct StructurePreviewDto {
     pub is_fused: bool,
     pub is_spiro: bool,
     pub target_id: Option<usize>,
+    #[serde(default)]
+    pub bond_length: f32,
+    #[serde(default)]
+    pub line_width: f32,
+    #[serde(default)]
+    pub bond_spacing: f32,
+    #[serde(default)]
+    pub anchor_pos: Option<[f32; 2]>,
+    #[serde(default)]
+    pub anchor_bond_ends: Option<[[f32; 2]; 2]>,
 }
 
 /// Result of structure placement operation on a molecule.
@@ -419,6 +431,11 @@ pub fn compute_structure_preview(
                 is_fused: false,
                 is_spiro: false,
                 target_id: None,
+                bond_length: bond_length * scale,
+                line_width: 1.0,
+                bond_spacing: (bond_length * scale * 0.18).max(2.5),
+                anchor_pos: None,
+                anchor_bond_ends: None,
             })
         }
         StructureTarget::Bond(bond_id) => {
@@ -477,6 +494,12 @@ pub fn compute_structure_preview(
                 }
             }
 
+            // Dragging across the target bond passes |custom_rotation| > PI/2 to flip the fused ring side
+            if custom_rotation.unwrap_or(0.0).abs() > std::f32::consts::FRAC_PI_2 {
+                nx = -nx;
+                ny = -ny;
+            }
+
             let n = prim.relative_positions.len();
             if n < 2 {
                 return Err("Cannot fuse a single-atom template onto a bond".to_string());
@@ -532,6 +555,11 @@ pub fn compute_structure_preview(
                 is_fused: true,
                 is_spiro: false,
                 target_id: Some(bond_id),
+                bond_length: edge_len,
+                line_width: 1.0,
+                bond_spacing: (edge_len * 0.18).max(2.5),
+                anchor_pos: Some([(a1[0] + a2[0]) * 0.5, (a1[1] + a2[1]) * 0.5]),
+                anchor_bond_ends: Some([a1, a2]),
             })
         }
         StructureTarget::Atom(atom_id) => {
@@ -574,6 +602,61 @@ pub fn compute_structure_preview(
                 is_fused: false,
                 is_spiro: prim.relative_positions.len() > 2,
                 target_id: Some(atom_id),
+                bond_length: bond_length * scale,
+                line_width: 1.0,
+                bond_spacing: (bond_length * scale * 0.18).max(2.5),
+                anchor_pos: Some(atom_pos),
+                anchor_bond_ends: None,
+            })
+        }
+        StructureTarget::AtomSubstituent(atom_id) => {
+            let target_atom = mol
+                .get_atom(atom_id)
+                .ok_or_else(|| format!("Target atom {} not found", atom_id))?;
+            let atom_pos = target_atom.pos;
+            let eff_len = bond_length * scale;
+            let outward_angle =
+                calculate_optimal_sprout_angle(mol, atom_id) + custom_rotation.unwrap_or(0.0);
+            let new_attach_pos = [
+                atom_pos[0] + eff_len * outward_angle.cos(),
+                atom_pos[1] + eff_len * outward_angle.sin(),
+            ];
+
+            let attach_idx = prim.default_attach_idx.unwrap_or(0);
+            let v_att = prim.relative_positions[attach_idx];
+            let v_att_angle = v_att[1].atan2(v_att[0]);
+            let rot = outward_angle - (v_att_angle + std::f32::consts::PI);
+            let cos = rot.cos();
+            let sin = rot.sin();
+
+            let mut points: Vec<[f32; 2]> = prim
+                .relative_positions
+                .iter()
+                .map(|p| {
+                    let dx = p[0] - v_att[0];
+                    let dy = p[1] - v_att[1];
+                    let rx = dx * cos - dy * sin;
+                    let ry = dx * sin + dy * cos;
+                    [new_attach_pos[0] + rx, new_attach_pos[1] + ry]
+                })
+                .collect();
+            let anchor_pt_idx = points.len();
+            points.push(atom_pos);
+
+            let mut sub_bonds = bonds_dto;
+            sub_bonds.push((anchor_pt_idx, attach_idx, "Single".to_string(), None));
+
+            Ok(StructurePreviewDto {
+                points,
+                bonds: sub_bonds,
+                is_fused: false,
+                is_spiro: false,
+                target_id: Some(atom_id),
+                bond_length: eff_len,
+                line_width: 1.0,
+                bond_spacing: (eff_len * 0.18).max(2.5),
+                anchor_pos: Some(atom_pos),
+                anchor_bond_ends: None,
             })
         }
     }
@@ -785,6 +868,42 @@ pub fn apply_structure_to_molecule(
 
             Ok(PlacedStructureResult {
                 new_atom_ids: new_atoms,
+                new_bond_ids: new_bonds,
+                modified_bond_ids: Vec::new(),
+            })
+        }
+        StructureTarget::AtomSubstituent(atom_id) => {
+            let attach_idx = prim.default_attach_idx.unwrap_or(0);
+            let ring_count = prim.relative_positions.len();
+            let mut ring_atom_ids = Vec::with_capacity(ring_count);
+
+            for i in 0..ring_count {
+                let aid = mol.add_atom(Element::C, preview.points[i]);
+                copy_tmpl_atom_attrs(mol, aid, i);
+                ring_atom_ids.push(aid);
+            }
+
+            let mut new_bonds = Vec::with_capacity(prim.bonds.len() + 1);
+            if let Some(&att_aid) = ring_atom_ids.get(attach_idx) {
+                let conn_bid = mol.add_bond(atom_id, att_aid, BondType::Single);
+                new_bonds.push(conn_bid);
+            }
+            for (b_idx, (i1, i2, btype, dpos)) in prim.bonds.iter().enumerate() {
+                let u = ring_atom_ids[*i1];
+                let v = ring_atom_ids[*i2];
+                let bid = mol.add_bond(u, v, *btype);
+                if let Some(b) = mol.get_bond_mut(bid) {
+                    b.double_position = dpos.clone();
+                    if let Some(sb) = tmpl_opt.and_then(|t| t.molecule.bonds.get(b_idx)) {
+                        b.stereo = sb.stereo.clone();
+                        b.color = sb.color;
+                    }
+                }
+                new_bonds.push(bid);
+            }
+
+            Ok(PlacedStructureResult {
+                new_atom_ids: ring_atom_ids,
                 new_bond_ids: new_bonds,
                 modified_bond_ids: Vec::new(),
             })

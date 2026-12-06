@@ -4,13 +4,137 @@ import type { Molecule } from '../../types/chem';
 
 export type DocumentCapability = 'CadFull' | 'MoleculeOnly' | 'ReactionOnly';
 
+export type SceneEntityKind = 'Atom' | 'Bond' | 'Graphic' | 'TextBox';
+
+export interface SceneHitBoxDto {
+  kind: SceneEntityKind;
+  id: number;
+  bounds: [number, number, number, number];
+}
+
+export type PathSegmentDto =
+  | { MoveTo: [number, number] }
+  | { LineTo: [number, number] }
+  | { CubicTo: [[number, number], [number, number], [number, number]] }
+  | 'Close';
+
+export interface SceneColorDto {
+  rgb: [number, number, number];
+  alpha: number;
+}
+
+export interface SceneStrokeDto {
+  width: number;
+  color: SceneColorDto;
+  dash: [number, number] | null;
+  round_cap: boolean;
+}
+
+export type SceneFillDto =
+  | { Solid: SceneColorDto }
+  | {
+      Radial: {
+        center: [number, number];
+        radius: number;
+        inner: SceneColorDto;
+        outer: SceneColorDto;
+      };
+    }
+  | {
+      Linear: {
+        start: [number, number];
+        end: [number, number];
+        start_color: SceneColorDto;
+        end_color: SceneColorDto;
+      };
+    };
+
+export interface SceneSpanDto {
+  text: string;
+  font_family: string;
+  font_size: number;
+  color: [number, number, number];
+  is_bold: boolean;
+  is_italic: boolean;
+  is_underline: boolean;
+  is_subscript: boolean;
+  is_superscript: boolean;
+}
+
+export interface SceneTextLineDto {
+  spans: SceneSpanDto[];
+  max_font_size: number;
+}
+
+export interface PositionedTextDto {
+  anchor: [number, number];
+  bbox: [number, number, number, number] | null;
+  align: 'Left' | 'Center' | 'Right';
+  line_height_ratio: number;
+  rotation_deg: number;
+  is_stacked_center: boolean;
+  is_atom_label: boolean;
+  lines: SceneTextLineDto[];
+}
+
+export interface SceneClipDto {
+  segments: PathSegmentDto[];
+  even_odd: boolean;
+}
+
+export type SceneNodeKindDto =
+  | {
+      Path: {
+        segments: PathSegmentDto[];
+        fill: SceneFillDto | null;
+        stroke: SceneStrokeDto | null;
+        clip: SceneClipDto | null;
+      };
+    }
+  | {
+      Image: {
+        bounds: [number, number, number, number];
+        width: number;
+        height: number;
+        rgba: number[];
+      };
+    }
+  | {
+      Text: PositionedTextDto;
+    };
+
+export interface SceneNodeDto {
+  z: number;
+  prio: number;
+  seq: number;
+  entity_kind?: SceneEntityKind | null;
+  entity_id?: number | null;
+  kind: SceneNodeKindDto;
+}
+
+export interface RenderSceneDto {
+  bounds: [number, number, number, number];
+  bg_color: [number, number, number];
+  default_color: [number, number, number];
+  nodes: SceneNodeDto[];
+  hit_boxes?: SceneHitBoxDto[];
+}
+
+export interface DocumentRasterDto {
+  png_bytes: number[];
+  bounds: [number, number, number, number];
+  page_bounds: [number, number, number, number];
+}
+
 export interface DocumentStateDto {
   molecule: Molecule;
   can_undo: boolean;
   can_redo: boolean;
   undo_count: number;
   redo_count: number;
-  raster?: import('./workspace').CdxmlRenderOutput;
+  raster?: DocumentRasterDto;
+  scene?: RenderSceneDto;
+  page_bounds?: [number, number, number, number];
   capability?: DocumentCapability;
   format?: string;
 }
@@ -75,6 +199,7 @@ export interface PasteResultDto {
 export type RingTargetDto =
   | { type: 'BlankSpace'; id: [number, number] }
   | { type: 'Atom'; id: number }
+  | { type: 'AtomSubstituent'; id: number }
   | { type: 'Bond'; id: number };
 
 export type StructureTargetDto = RingTargetDto;
@@ -85,6 +210,11 @@ export interface StructurePreviewDto {
   is_fused: boolean;
   is_spiro: boolean;
   target_id: number | null;
+  bond_length?: number;
+  line_width?: number;
+  bond_spacing?: number;
+  anchor_pos?: [number, number] | null;
+  anchor_bond_ends?: [[number, number], [number, number]] | null;
 }
 
 export interface ApplyStructureResultDto {
@@ -102,6 +232,13 @@ export interface ApplyRingResultDto {
 }
 
 export type ChemToolPayloadDto =
+  | {
+      action: 'ChainPoints';
+      payload: {
+        points: [number, number][];
+        attach_atom_id?: number | null;
+      };
+    }
   | {
       action: 'AddTable';
       payload: {
@@ -423,17 +560,17 @@ export async function docPasteText(
 export async function docOpen(
   docId: string,
   initialMol?: Molecule,
-  cdxmlContent?: string,
   format?: string,
-  capability?: DocumentCapability
+  capability?: DocumentCapability,
+  filePath?: string
 ): Promise<DocumentStateDto | null> {
   if (!isTauri) return null;
   return await invoke<DocumentStateDto>('doc_open', {
     docId,
     initialMol: initialMol || null,
-    cdxmlContent: cdxmlContent || null,
     format: format || null,
     capability: capability || null,
+    filePath: filePath || null,
   });
 }
 
@@ -453,10 +590,10 @@ export async function docSetPageSetup(
 export async function docRenderRaster(
   docId: string,
   dpi = 144
-): Promise<import('./workspace').CdxmlRenderOutput | null> {
+): Promise<DocumentRasterDto | null> {
   if (!isTauri) return null;
   try {
-    const res = await invoke<import('./workspace').CdxmlRenderOutput>('doc_render_raster', {
+    const res = await invoke<DocumentRasterDto>('doc_render_raster', {
       docId,
       dpi,
     });

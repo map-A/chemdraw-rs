@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/chemdraw-bridge",
+    "crates/chemdraw-xcdx",
     "crates/chemdraw-plugin-api",
     "crates/chemdraw-python",
     "crates/chemdraw-storage",
@@ -21,6 +22,7 @@ license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 chemdraw-bridge = { path = "crates/chemdraw-bridge" }
+chemdraw-xcdx = { path = "crates/chemdraw-xcdx" }
 chemdraw-storage = { path = "crates/chemdraw-storage" }
 chemdraw-plugin-api = { path = "crates/chemdraw-plugin-api" }
 

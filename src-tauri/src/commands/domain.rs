@@ -160,7 +160,7 @@ pub fn doc_snap_bond_cursor(
         cursor_pos,
         fixed_angle_deg,
         fixed_length_mult,
-        canonical_bond_len.unwrap_or(42.0),
+        canonical_bond_len.unwrap_or(30.0),
     )
 }
 
@@ -175,7 +175,7 @@ pub fn doc_preview_chain(
         &chain_type,
         start_pos,
         cursor_pos,
-        bond_length.unwrap_or(42.0),
+        bond_length.unwrap_or(30.0),
     )
 }
 

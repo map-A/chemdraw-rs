@@ -42,6 +42,7 @@ pub fn emit_highlight_halos(scene: &mut RenderScene, doc: &CdxmlDocument) {
             if !a.visible || !b.visible {
                 continue;
             }
+            scene.set_current_entity(Some((super::super::scene::SceneEntityKind::Bond, bond.id)));
             scene.push_path(
                 0,
                 0,
@@ -60,6 +61,7 @@ pub fn emit_highlight_halos(scene: &mut RenderScene, doc: &CdxmlDocument) {
                 continue;
             }
             if let Some(col) = atom.highlight_color {
+                scene.set_current_entity(Some((super::super::scene::SceneEntityKind::Atom, atom.id)));
                 let fill = Some(SceneFill::Solid(SceneColor::new(col, 255)));
                 if let Some([x0, y0, x1, y1]) = atom.label_bbox {
                     let (w, h) = ((x1 - x0).abs(), (y1 - y0).abs());

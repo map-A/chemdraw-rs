@@ -1,0 +1,21 @@
+[package]
+name = "chemdraw-xcdx"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "AI-native XCDX v2.0 Open Packaging chemical scene graph format, CDXML bidirectional compiler, and PNG parity verifier"
+
+[[bin]]
+name = "xcdx"
+path = "src/bin/xcdx.rs"
+
+[dependencies]
+chemdraw-bridge = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+image = { workspace = true }
+tiny-skia = { workspace = true }
+zip = { workspace = true }
+bincode = "1.3"

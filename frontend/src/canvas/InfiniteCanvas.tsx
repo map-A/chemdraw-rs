@@ -1,8 +1,7 @@
 import { useTranslation } from '../i18n';
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { useDocumentStore } from '../store';
-import type { Atom, Bond, DrawingShape, TextAnnotation, ReactionArrow, DrawingBracket } from '../types/chem';
-import { docHitTest, type HitTestDto } from '../api/modules/domainCalculations';
+import type { Atom, Bond, DrawingShape, ElementSymbol, TextAnnotation, ReactionArrow, DrawingBracket } from '../types/chem';
 
 
 // Modular WebGPU Layer
@@ -17,6 +16,9 @@ import {
   renderLassoPath,
   renderCrosshair,
   renderCadRuler,
+  renderVectorScene,
+  hitTestSceneLocal,
+  type LiveSceneTransform,
 } from './renderers';
 
 // Modular Tool Handlers & Dispatcher
@@ -82,6 +84,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   useEffect(() => {
     if (
       currentDoc &&
+      !currentDoc.renderScene &&
       !currentDoc.nativeRenderResult &&
       (currentDoc.molecule.atoms.length > 0 ||
         (currentDoc.molecule.shapes && currentDoc.molecule.shapes.length > 0) ||
@@ -93,6 +96,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     }
   }, [
     currentDoc?.id,
+    currentDoc?.renderScene,
     currentDoc?.nativeRenderResult,
     currentDoc?.molecule?.atoms.length,
     currentDoc?.molecule?.shapes?.length,
@@ -163,7 +167,14 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   const [showReactionInterpretation, setShowReactionInterpretation] = useState(false);
   const [isSplitView, setIsSplitView] = useState(false);
 
-  const lastHitRef = useRef<HitTestDto>({});
+  const cachedHitRef = useRef<{
+    mol: unknown;
+    scene: unknown;
+    wx: number;
+    wy: number;
+    zoom: number;
+    hit: ReturnType<typeof hitTestSceneLocal>;
+  } | null>(null);
 
   // Listen to Global Menu CAD Commands
   useEffect(() => {
@@ -199,59 +210,87 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     [pan, zoom]
   );
 
-  // Backend-cached O(1) Entity Picking Helpers (populated by Rust `doc_hit_test`)
+  // 0ms Synchronous Spatial Hit-Testing Helpers (using in-memory Molecule + RenderScene hit_boxes)
+  const getLocalHit = useCallback(
+    (wx: number, wy: number) => {
+      if (!currentDoc) return null;
+      const cached = cachedHitRef.current;
+      if (
+        cached &&
+        cached.mol === currentDoc.molecule &&
+        cached.scene === currentDoc.renderScene &&
+        cached.wx === wx &&
+        cached.wy === wy &&
+        cached.zoom === zoom
+      ) {
+        return cached.hit;
+      }
+      const hit = hitTestSceneLocal(currentDoc.molecule, currentDoc.renderScene, wx, wy, zoom);
+      cachedHitRef.current = {
+        mol: currentDoc.molecule,
+        scene: currentDoc.renderScene,
+        wx,
+        wy,
+        zoom,
+        hit,
+      };
+      return hit;
+    },
+    [currentDoc, zoom]
+  );
+
   const findAtomNear = useCallback(
-    (_wx: number, _wy: number): Atom | null => {
-      const id = lastHitRef.current.atom_id;
+    (wx: number, wy: number): Atom | null => {
+      const id = getLocalHit(wx, wy)?.atomId;
       if (id == null || !currentDoc) return null;
       return currentDoc.molecule.atoms.find((a) => a.id === id) || null;
     },
-    [currentDoc]
+    [currentDoc, getLocalHit]
   );
 
   const findBondNear = useCallback(
-    (_wx: number, _wy: number): Bond | null => {
-      const id = lastHitRef.current.bond_id;
+    (wx: number, wy: number): Bond | null => {
+      const id = getLocalHit(wx, wy)?.bondId;
       if (id == null || !currentDoc) return null;
       return currentDoc.molecule.bonds.find((b) => b.id === id) || null;
     },
-    [currentDoc]
+    [currentDoc, getLocalHit]
   );
 
   const findShapeNear = useCallback(
-    (_wx: number, _wy: number): DrawingShape | null => {
-      const id = lastHitRef.current.shape_id;
+    (wx: number, wy: number): DrawingShape | null => {
+      const id = getLocalHit(wx, wy)?.shapeId;
       if (id == null || !currentDoc?.molecule.shapes) return null;
       return currentDoc.molecule.shapes.find((s) => s.id === id) || null;
     },
-    [currentDoc]
+    [currentDoc, getLocalHit]
   );
 
   const findTextNear = useCallback(
-    (_wx: number, _wy: number): TextAnnotation | null => {
-      const id = lastHitRef.current.text_id;
+    (wx: number, wy: number): TextAnnotation | null => {
+      const id = getLocalHit(wx, wy)?.textId;
       if (id == null || !currentDoc?.molecule.texts) return null;
       return currentDoc.molecule.texts.find((tx) => tx.id === id) || null;
     },
-    [currentDoc]
+    [currentDoc, getLocalHit]
   );
 
   const findArrowNear = useCallback(
-    (_wx: number, _wy: number): ReactionArrow | null => {
-      const id = lastHitRef.current.arrow_id;
+    (wx: number, wy: number): ReactionArrow | null => {
+      const id = getLocalHit(wx, wy)?.arrowId;
       if (id == null || !currentDoc?.molecule.arrows) return null;
       return currentDoc.molecule.arrows.find((arr) => arr.id === id) || null;
     },
-    [currentDoc]
+    [currentDoc, getLocalHit]
   );
 
   const findBracketNear = useCallback(
-    (_wx: number, _wy: number): DrawingBracket | null => {
-      const id = lastHitRef.current.bracket_id;
+    (wx: number, wy: number): DrawingBracket | null => {
+      const id = getLocalHit(wx, wy)?.bracketId;
       if (id == null || !currentDoc?.molecule.brackets) return null;
       return currentDoc.molecule.brackets.find((br) => br.id === id) || null;
     },
-    [currentDoc]
+    [currentDoc, getLocalHit]
   );
 
   // Initialize Rust WGPU Engine (via crates/chem-render)
@@ -312,9 +351,9 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     }
 
     // 1. WebGPU Accelerated Geometry Pass (active for ultra-scale molecules > 1500 atoms)
-    const isNativeRasterActive = Boolean(targetDoc?.nativeRenderResult?.imageBitmap);
+    const isNativeSceneActive = Boolean(targetDoc?.renderScene || targetDoc?.nativeRenderResult?.imageBitmap);
     const isUltraScale = mol.atoms.length > 1500;
-    const wgpuRenderer = !isNativeRasterActive && isUltraScale ? wgpuRendererRef.current : null;
+    const wgpuRenderer = !isNativeSceneActive && isUltraScale ? wgpuRendererRef.current : null;
     if (wgpuRenderer && gpuCanvasRef.current) {
       const gpuCanvas = gpuCanvasRef.current;
       const targetW = Math.round(width * dpr);
@@ -380,155 +419,168 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       ? findBondNear(interactiveState.cursorPos[0], interactiveState.cursorPos[1])
       : (targetDoc.hoveredBondId ? mol.bonds.find((b) => b.id === targetDoc.hoveredBondId) : null);
 
-    // 1. Bit-perfect ChemDraw Native Raster Pass (chemdraw-bridge Skia raster)
-    if (targetDoc.nativeRenderResult?.imageBitmap) {
+    const isSelectionDragging = Boolean(
+      interactiveState.draggingSelection &&
+      interactiveState.selectionMoved &&
+      interactiveState.selectionDragOrigin &&
+      interactiveState.cursorPos
+    );
+    const liveSelectionDx = isSelectionDragging
+      ? interactiveState.cursorPos![0] - interactiveState.selectionDragOrigin![0]
+      : 0;
+    const liveSelectionDy = isSelectionDragging
+      ? interactiveState.cursorPos![1] - interactiveState.selectionDragOrigin![1]
+      : 0;
+
+    const transformDrag = interactiveState.selectionTransformDrag;
+    let liveTransform: LiveSceneTransform | null = null;
+    if (isSelectionDragging || transformDrag) {
+      const selectedGraphicIds = new Set<number>();
+      for (const id of targetDoc.selectedShapeIds) selectedGraphicIds.add(id);
+      for (const id of targetDoc.selectedArrowIds) selectedGraphicIds.add(id);
+      for (const id of targetDoc.selectedBracketIds) selectedGraphicIds.add(id);
+
+      liveTransform = transformDrag
+        ? {
+            mode: transformDrag.mode,
+            dx: 0,
+            dy: 0,
+            pivot: transformDrag.pivot,
+            scale: transformDrag.scale,
+            angleRad: transformDrag.angleRad,
+            selectedAtomIds: targetDoc.selectedAtomIds,
+            selectedBondIds: targetDoc.selectedBondIds,
+            selectedGraphicIds,
+            selectedTextIds: targetDoc.selectedTextIds,
+            mol,
+            strokeWidth: targetDoc.style.bond_width || 1.0,
+          }
+        : {
+            mode: 'translate',
+            dx: liveSelectionDx,
+            dy: liveSelectionDy,
+            pivot: [0, 0],
+            scale: 1.0,
+            angleRad: 0,
+            selectedAtomIds: targetDoc.selectedAtomIds,
+            selectedBondIds: targetDoc.selectedBondIds,
+            selectedGraphicIds,
+            selectedTextIds: targetDoc.selectedTextIds,
+            mol,
+            strokeWidth: targetDoc.style.bond_width || 1.0,
+          };
+    }
+
+    // 1. Authoritative XCDX / Vector RenderScene Layout Pass (120fps Path2D + Live Transform)
+    if (targetDoc.renderScene) {
+      renderVectorScene(ctx, targetDoc.renderScene, liveTransform);
+    } else if (targetDoc.nativeRenderResult?.imageBitmap) {
       const bmp = targetDoc.nativeRenderResult.imageBitmap;
       const [minX, minY, maxX, maxY] = targetDoc.nativeRenderResult.bounds;
-      const w = maxX - minX;
-      const h = maxY - minY;
-
-      let liveDx = 0;
-      let liveDy = 0;
-      if (
-        interactiveState.draggingSelection &&
-        interactiveState.selectionMoved &&
-        interactiveState.selectionDragOrigin &&
-        interactiveState.cursorPos
-      ) {
-        const allAtomsSelected =
-          mol.atoms.length === 0 || targetDoc.selectedAtomIds.size === mol.atoms.length;
-        const allShapesSelected =
-          (mol.shapes || []).length === 0 ||
-          (targetDoc.selectedShapeIds?.size || 0) === (mol.shapes || []).length;
-        if (allAtomsSelected && allShapesSelected) {
-          liveDx = interactiveState.cursorPos[0] - interactiveState.selectionDragOrigin[0];
-          liveDy = interactiveState.cursorPos[1] - interactiveState.selectionDragOrigin[1];
-        }
-      }
-
-      ctx.drawImage(bmp, minX + liveDx, minY + liveDy, w, h);
+      ctx.drawImage(
+        bmp,
+        minX + liveSelectionDx,
+        minY + liveSelectionDy,
+        maxX - minX,
+        maxY - minY
+      );
     }
 
-    // 1b. Web-only fallback Drawing Shapes Layer (skipped when authoritative Skia nativeRenderResult is active
-    // so flat Path2D fills never overwrite 3D Shaded/FadePercent gradients and Z-ordered BioShapes!)
-    if (!isNativeRasterActive) {
-      for (const shape of mol.shapes || []) {
-        const minX = Math.min(shape.start_pos[0], shape.end_pos[0]);
-        const minY = Math.min(shape.start_pos[1], shape.end_pos[1]);
-        const maxX = Math.max(shape.start_pos[0], shape.end_pos[0]);
-        const maxY = Math.max(shape.start_pos[1], shape.end_pos[1]);
-        const sw = Math.max(1, maxX - minX);
-        const sh = Math.max(1, maxY - minY);
+    // 2. Clean ChemDraw Unified Selection Frame (8 handles + top rotation handle)
+    const unifiedSelBounds = store.getSelectionBounds(targetDoc.id);
+    if (unifiedSelBounds) {
+      const zoomSafe = Math.max(0.4, zoom);
+      const pad = 5 / zoomSafe;
+      let rx = unifiedSelBounds[0] - pad;
+      let ry = unifiedSelBounds[1] - pad;
+      let rw = Math.max(12 / zoomSafe, unifiedSelBounds[2] - unifiedSelBounds[0] + pad * 2);
+      let rh = Math.max(12 / zoomSafe, unifiedSelBounds[3] - unifiedSelBounds[1] + pad * 2);
 
-        ctx.save();
-        if (shape.svg_path) {
-          ctx.translate(minX, minY);
-          const p = new Path2D(shape.svg_path);
-          if (shape.fill_color && shape.fill_color !== 'none') {
-            ctx.fillStyle = shape.fill_color;
-            ctx.fill(p);
-          }
-          if (shape.stroke_color && shape.stroke_color !== 'none') {
-            ctx.strokeStyle = shape.stroke_color;
-            ctx.lineWidth = shape.line_width || 1.0;
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.stroke(p);
-          } else if (!shape.fill_color || shape.fill_color === 'none') {
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = shape.line_width || 1.0;
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.stroke(p);
-          }
-        } else if (shape.shape_type === 'oval') {
-          const cx = minX + sw / 2;
-          const cy = minY + sh / 2;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, sw / 2, sh / 2, 0, 0, Math.PI * 2);
-          if (shape.fill_color && shape.fill_color !== 'none') {
-            ctx.fillStyle = shape.fill_color;
-            ctx.fill();
-          }
-          if (shape.stroke_color && shape.stroke_color !== 'none') {
-            ctx.strokeStyle = shape.stroke_color;
-            ctx.lineWidth = shape.line_width || 1.0;
-            ctx.stroke();
-          } else if (!shape.fill_color || shape.fill_color === 'none') {
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = shape.line_width || 1.0;
-            ctx.stroke();
-          }
-        } else if (shape.shape_type === 'line') {
-          ctx.beginPath();
-          ctx.moveTo(shape.start_pos[0], shape.start_pos[1]);
-          ctx.lineTo(shape.end_pos[0], shape.end_pos[1]);
-          ctx.strokeStyle = shape.stroke_color || '#0f172a';
-          ctx.lineWidth = shape.line_width || 1.0;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-        } else if (shape.shape_type === 'rectangle') {
-          ctx.beginPath();
-          if (shape.corner_radius && shape.corner_radius > 0) {
-            ctx.roundRect(minX, minY, sw, sh, shape.corner_radius);
-          } else {
-            ctx.rect(minX, minY, sw, sh);
-          }
-          if (shape.fill_color && shape.fill_color !== 'none') {
-            ctx.fillStyle = shape.fill_color;
-            ctx.fill();
-          }
-          if (shape.stroke_color && shape.stroke_color !== 'none') {
-            ctx.strokeStyle = shape.stroke_color;
-            ctx.lineWidth = shape.line_width || 1.0;
-            ctx.stroke();
-          } else if (!shape.fill_color || shape.fill_color === 'none') {
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = shape.line_width || 1.0;
-            ctx.stroke();
-          }
-        }
-        ctx.restore();
-      }
-    }
-
-    // 2. Selection Halos for selected atoms on top of native bitmap
-    for (const atomId of targetDoc.selectedAtomIds) {
-      const atom = atomMap.get(atomId);
-      if (atom) {
-        ctx.save();
-        ctx.strokeStyle = '#0284c7';
-        ctx.fillStyle = 'rgba(14, 165, 233, 0.2)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(atom.pos[0], atom.pos[1], 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
-
-    // 3. Hover indicator for hovered atom
-    if (hoveredAtom && !targetDoc.selectedAtomIds.has(hoveredAtom.id)) {
       ctx.save();
-      ctx.strokeStyle = '#f59e0b';
-      ctx.fillStyle = 'rgba(245, 158, 11, 0.15)';
-      ctx.lineWidth = 1.5;
+      if (transformDrag?.mode === 'scale') {
+        const [px, py] = transformDrag.pivot;
+        rx = px + (rx - px) * transformDrag.scale;
+        ry = py + (ry - py) * transformDrag.scale;
+        rw *= transformDrag.scale;
+        rh *= transformDrag.scale;
+      } else if (transformDrag?.mode === 'rotate') {
+        const [px, py] = transformDrag.pivot;
+        ctx.translate(px, py);
+        ctx.rotate(transformDrag.angleRad);
+        ctx.translate(-px, -py);
+      } else if (isSelectionDragging) {
+        rx += liveSelectionDx;
+        ry += liveSelectionDy;
+      }
+
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.045)';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 1.2 / zoom;
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.strokeRect(rx, ry, rw, rh);
+
+      // Top circular rotation handle + stem
+      const rotHx = rx + rw * 0.5;
+      const rotHy = ry - 18 / zoomSafe;
       ctx.beginPath();
-      ctx.arc(hoveredAtom.pos[0], hoveredAtom.pos[1], 10, 0, Math.PI * 2);
+      ctx.moveTo(rotHx, ry);
+      ctx.lineTo(rotHx, rotHy);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(rotHx, rotHy, 4 / zoomSafe, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 8 crisp ChemDraw resize/frame handles
+      const hs = 5 / zoom;
+      const handlePts: [number, number][] = [
+        [rx, ry],
+        [rx + rw * 0.5, ry],
+        [rx + rw, ry],
+        [rx + rw, ry + rh * 0.5],
+        [rx + rw, ry + rh],
+        [rx + rw * 0.5, ry + rh],
+        [rx, ry + rh],
+        [rx, ry + rh * 0.5],
+      ];
+      for (const [hx, hy] of handlePts) {
+        ctx.fillRect(hx - hs * 0.5, hy - hs * 0.5, hs, hs);
+        ctx.strokeRect(hx - hs * 0.5, hy - hs * 0.5, hs, hs);
+      }
+      ctx.restore();
+    }
+
+    // 3. ChemDraw sky-blue hover indicator for hovered atom
+    if (hoveredAtom && !targetDoc.selectedAtomIds.has(hoveredAtom.id) && !isSelectionDragging && !transformDrag) {
+      const boxHalf = 7.5 / Math.max(0.5, zoom);
+      const cornerR = 2.5 / Math.max(0.5, zoom);
+      ctx.save();
+      ctx.strokeStyle = '#0284c7';
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.14)';
+      ctx.lineWidth = 1.2 / zoom;
+      ctx.beginPath();
+      ctx.roundRect(
+        hoveredAtom.pos[0] - boxHalf,
+        hoveredAtom.pos[1] - boxHalf,
+        boxHalf * 2,
+        boxHalf * 2,
+        cornerR
+      );
       ctx.fill();
       ctx.stroke();
       ctx.restore();
     }
 
-    // 4. Hover indicator for hovered bond
-    if (hoveredBond && !targetDoc.selectedBondIds.has(hoveredBond.id)) {
+    // 4. ChemDraw sky-blue hover indicator for hovered bond
+    if (hoveredBond && !targetDoc.selectedBondIds.has(hoveredBond.id) && !isSelectionDragging && !transformDrag) {
       const a1 = atomMap.get(hoveredBond.source);
       const a2 = atomMap.get(hoveredBond.target);
       if (a1 && a2) {
         ctx.save();
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
-        ctx.lineWidth = 6;
+        ctx.strokeStyle = 'rgba(2, 132, 199, 0.28)';
+        ctx.lineWidth = 7 / Math.max(0.5, zoom);
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(a1.pos[0], a1.pos[1]);
@@ -538,193 +590,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       }
     }
 
-    // 5. Selection indicators for selected bonds
-    for (const bond of mol.bonds) {
-      if (targetDoc.selectedBondIds.has(bond.id)) {
-        const a1 = atomMap.get(bond.source);
-        const a2 = atomMap.get(bond.target);
-        if (a1 && a2) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(14, 165, 233, 0.45)';
-          ctx.lineWidth = 8;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(a1.pos[0], a1.pos[1]);
-          ctx.lineTo(a2.pos[0], a2.pos[1]);
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-    }
-
-    // Track entities belonging to a selected ElementGroup so we render ONE unified figure frame per group
-    const groupedArrowIds = new Set<number>();
-    const groupedBracketIds = new Set<number>();
-    const groupedShapeIds = new Set<number>();
-    const groupedTextIds = new Set<number>();
-
-    if (mol.groups && mol.groups.length > 0) {
-      const shapeById = new Map((mol.shapes || []).map(s => [s.id, s]));
-      const arrowById = new Map((mol.arrows || []).map(a => [a.id, a]));
-      const bracketById = new Map((mol.brackets || []).map(b => [b.id, b]));
-      const textById = new Map((mol.texts || []).map(t => [t.id, t]));
-
-      for (const g of mol.groups) {
-        const isGroupSelected =
-          (g.shape_ids || []).some(id => targetDoc.selectedShapeIds?.has(id)) ||
-          (g.arrow_ids || []).some(id => targetDoc.selectedArrowIds?.has(id)) ||
-          (g.bracket_ids || []).some(id => targetDoc.selectedBracketIds?.has(id)) ||
-          (g.text_ids || []).some(id => targetDoc.selectedTextIds?.has(id)) ||
-          (g.atom_ids || []).some(id => targetDoc.selectedAtomIds.has(id));
-        if (!isGroupSelected) continue;
-
-        let gx0 = Infinity;
-        let gy0 = Infinity;
-        let gx1 = -Infinity;
-        let gy1 = -Infinity;
-
-        for (const id of g.atom_ids || []) {
-          const a = atomMap.get(id);
-          if (a) {
-            gx0 = Math.min(gx0, a.pos[0] - 8);
-            gy0 = Math.min(gy0, a.pos[1] - 8);
-            gx1 = Math.max(gx1, a.pos[0] + 8);
-            gy1 = Math.max(gy1, a.pos[1] + 8);
-          }
-        }
-        for (const id of g.shape_ids || []) {
-          groupedShapeIds.add(id);
-          const s = shapeById.get(id);
-          if (s) {
-            gx0 = Math.min(gx0, s.start_pos[0], s.end_pos[0]);
-            gy0 = Math.min(gy0, s.start_pos[1], s.end_pos[1]);
-            gx1 = Math.max(gx1, s.start_pos[0], s.end_pos[0]);
-            gy1 = Math.max(gy1, s.start_pos[1], s.end_pos[1]);
-          }
-        }
-        for (const id of g.arrow_ids || []) {
-          groupedArrowIds.add(id);
-          const arr = arrowById.get(id);
-          if (arr) {
-            gx0 = Math.min(gx0, arr.start_pos[0], arr.end_pos[0]);
-            gy0 = Math.min(gy0, arr.start_pos[1], arr.end_pos[1]);
-            gx1 = Math.max(gx1, arr.start_pos[0], arr.end_pos[0]);
-            gy1 = Math.max(gy1, arr.start_pos[1], arr.end_pos[1]);
-          }
-        }
-        for (const id of g.bracket_ids || []) {
-          groupedBracketIds.add(id);
-          const br = bracketById.get(id);
-          if (br) {
-            gx0 = Math.min(gx0, br.start_pos[0], br.end_pos[0]);
-            gy0 = Math.min(gy0, br.start_pos[1], br.end_pos[1]);
-            gx1 = Math.max(gx1, br.start_pos[0], br.end_pos[0]);
-            gy1 = Math.max(gy1, br.start_pos[1], br.end_pos[1]);
-          }
-        }
-        for (const id of g.text_ids || []) {
-          groupedTextIds.add(id);
-          const tb = textById.get(id);
-          if (tb) {
-            const [bx0, by0, bx1, by1] = tb.boundingBox || [tb.pos[0], tb.pos[1], tb.pos[0] + 36, tb.pos[1] + 16];
-            gx0 = Math.min(gx0, bx0, bx1);
-            gy0 = Math.min(gy0, by0, by1);
-            gx1 = Math.max(gx1, bx0, bx1);
-            gy1 = Math.max(gy1, by0, by1);
-          }
-        }
-
-        if (isFinite(gx0) && isFinite(gy0)) {
-          const pad = 5;
-          const rx = gx0 - pad;
-          const ry = gy0 - pad;
-          const rw = gx1 - gx0 + pad * 2;
-          const rh = gy1 - gy0 + pad * 2;
-          ctx.save();
-          ctx.strokeStyle = '#0284c7';
-          ctx.fillStyle = 'rgba(14, 165, 233, 0.05)';
-          ctx.lineWidth = 1.5 / zoom;
-          ctx.setLineDash([5 / zoom, 3 / zoom]);
-          ctx.fillRect(rx, ry, rw, rh);
-          ctx.strokeRect(rx, ry, rw, rh);
-          ctx.setLineDash([]);
-          ctx.fillStyle = '#ffffff';
-          const hs = 5 / zoom;
-          for (const [hx, hy] of [
-            [rx, ry],
-            [rx + rw, ry],
-            [rx, ry + rh],
-            [rx + rw, ry + rh],
-          ]) {
-            ctx.fillRect(hx - hs / 2, hy - hs / 2, hs, hs);
-            ctx.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs);
-          }
-          ctx.restore();
-        }
-      }
-    }
-
-    // 6. Selection indicators for selected reaction arrows
-    for (const arrow of mol.arrows || []) {
-      if (targetDoc.selectedArrowIds?.has(arrow.id) && !groupedArrowIds.has(arrow.id)) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(14, 165, 233, 0.45)';
-        ctx.lineWidth = 6;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(arrow.start_pos[0], arrow.start_pos[1]);
-        ctx.lineTo(arrow.end_pos[0], arrow.end_pos[1]);
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
-
-    // 7. Selection indicators for selected brackets
-    for (const bracket of mol.brackets || []) {
-      if (targetDoc.selectedBracketIds?.has(bracket.id) && !groupedBracketIds.has(bracket.id)) {
-        const minBX = Math.min(bracket.start_pos[0], bracket.end_pos[0]);
-        const maxBX = Math.max(bracket.start_pos[0], bracket.end_pos[0]);
-        const minBY = Math.min(bracket.start_pos[1], bracket.end_pos[1]);
-        const maxBY = Math.max(bracket.start_pos[1], bracket.end_pos[1]);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(14, 165, 233, 0.5)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 2]);
-        ctx.strokeRect(minBX - 4, minBY - 4, (maxBX - minBX) + 8, (maxBY - minBY) + 8);
-        ctx.restore();
-      }
-    }
-
-    // 8. Selection indicators for selected ungrouped shapes
-    for (const shape of mol.shapes || []) {
-      if (targetDoc.selectedShapeIds?.has(shape.id) && !groupedShapeIds.has(shape.id)) {
-        const minSX = Math.min(shape.start_pos[0], shape.end_pos[0]);
-        const maxSX = Math.max(shape.start_pos[0], shape.end_pos[0]);
-        const minSY = Math.min(shape.start_pos[1], shape.end_pos[1]);
-        const maxSY = Math.max(shape.start_pos[1], shape.end_pos[1]);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(14, 165, 233, 0.5)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 2]);
-        ctx.strokeRect(minSX - 4, minSY - 4, (maxSX - minSX) + 8, (maxSY - minSY) + 8);
-        ctx.restore();
-      }
-    }
-
-    // 9. Selection indicators for selected ungrouped texts
-    for (const text of mol.texts || []) {
-      if (targetDoc.selectedTextIds?.has(text.id) && !groupedTextIds.has(text.id)) {
-        const [bx0, by0, bx1, by1] = text.boundingBox || [text.pos[0], text.pos[1], text.pos[0] + 40, text.pos[1] + 20];
-        ctx.save();
-        ctx.strokeStyle = 'rgba(14, 165, 233, 0.5)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 2]);
-        ctx.strokeRect(Math.min(bx0, bx1) - 3, Math.min(by0, by1) - 3, Math.abs(bx1 - bx0) + 6, Math.abs(by1 - by0) + 6);
-        ctx.restore();
-      }
-    }
-
-    // 10. Real-time feedback if an atom is being dragged
+    // 5. Real-time feedback if an atom is being dragged
     if (interactiveState.dragStartAtom !== null && interactiveState.dragCurrentPos) {
       const draggedAtom = atomMap.get(interactiveState.dragStartAtom);
       if (draggedAtom) {
@@ -781,6 +647,28 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         Math.abs(current[0] - start[0]),
         Math.abs(current[1] - start[1])
       );
+      ctx.restore();
+    }
+    if (interactiveState.dragShape) {
+      const { shapeType, start, current } = interactiveState.dragShape;
+      const minX = Math.min(start[0], current[0]);
+      const minY = Math.min(start[1], current[1]);
+      const w = Math.abs(current[0] - start[0]);
+      const h = Math.abs(current[1] - start[1]);
+      ctx.save();
+      ctx.strokeStyle = '#0284c7';
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.06)';
+      ctx.lineWidth = 1.4 / zoom;
+      ctx.setLineDash([4 / zoom, 4 / zoom]);
+      if (shapeType === 'oval') {
+        ctx.beginPath();
+        ctx.ellipse(minX + w * 0.5, minY + h * 0.5, w * 0.5, h * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillRect(minX, minY, w, h);
+        ctx.strokeRect(minX, minY, w, h);
+      }
       ctx.restore();
     }
 
@@ -842,22 +730,64 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     // 12. Temporary Bond Line during drag
     renderTemporaryBond(ctx, interactiveState.dragStartAtom, interactiveState.dragCurrentPos, atomMap);
 
-    // 13. Tool Ghost Previews (supports live rotation and horizontal scaling during mouse drag)
+    // 12b. Live Eraser Sweep Highlight
+    if (interactiveState.isErasing && interactiveState.eraserBucket) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+      ctx.strokeStyle = 'rgba(220, 38, 38, 0.8)';
+      ctx.lineWidth = 1.5;
+      for (const aid of interactiveState.eraserBucket.atomIds) {
+        const a = atomMap.get(aid);
+        if (a) {
+          ctx.beginPath();
+          ctx.arc(a.pos[0], a.pos[1], 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+      for (const bid of interactiveState.eraserBucket.bondIds) {
+        const b = mol.bonds.find(x => x.id === bid);
+        const a1 = b ? atomMap.get(b.source) : undefined;
+        const a2 = b ? atomMap.get(b.target) : undefined;
+        if (a1 && a2) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.42)';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(a1.pos[0], a1.pos[1]);
+          ctx.lineTo(a2.pos[0], a2.pos[1]);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+
+    // 13. Tool Ghost Previews (ring/chain/structure ghosts appear only while mouse is held down)
     const ghostPos = interactiveState.dragPlacement
       ? interactiveState.dragPlacement.start
       : interactiveState.cursorPos;
-    const ghostAngle = interactiveState.dragPlacement?.angle || interactiveState.placementRotation || 0;
-    const ghostScale = interactiveState.dragPlacement?.scale || interactiveState.placementScale || 1.0;
+    const ghostAngle = interactiveState.dragPlacement?.angle ?? interactiveState.placementRotation ?? 0;
+    const ghostScale = interactiveState.dragPlacement?.scale ?? interactiveState.placementScale ?? 1.0;
+    const requiresDragForGhost =
+      store.activeTool.startsWith('ring_') ||
+      store.activeTool.startsWith('chain_') ||
+      (store.activeTool === 'template' && !store.activeTemplate?.isFigure);
 
     renderGhosts(
       ctx,
       ghostPos,
       store.activeTool,
-      interactiveState.dragStartAtom !== null || interactiveState.isPanning || interactiveState.isMarquee,
+      (requiresDragForGhost && !interactiveState.dragPlacement) ||
+        interactiveState.dragStartAtom !== null ||
+        interactiveState.isPanning ||
+        interactiveState.isMarquee ||
+        Boolean(interactiveState.isErasing),
       store.activeTemplate,
       ghostAngle,
       ghostScale,
-      interactiveState.structurePreview
+      interactiveState.dragPlacement ? interactiveState.structurePreview : null
     );
 
     // 14. Marquee Selection Box & Lasso Polygon
@@ -952,7 +882,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     []
   );
 
-  // Mouse Handlers
+  // Mouse Handlers (0ms local hit-testing — zero IPC on mousemove/mousedown/mouseup)
   const handleMouseDown = async (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (targetDocId && store.activeDocId !== targetDocId) {
       store.setActiveDocument(targetDocId);
@@ -960,8 +890,6 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
     const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
-    const hit = await docHitTest(targetDocId, wx, wy, zoom);
-    if (hit) lastHitRef.current = hit;
     await dispatchMouseDown(e, wx, wy, interactiveState, dispatcherActions, toolContext);
   };
 
@@ -969,9 +897,6 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
     const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
-    void docHitTest(targetDocId, wx, wy, zoom).then((hit) => {
-      if (hit) lastHitRef.current = hit;
-    });
     dispatchMouseMove(e, wx, wy, interactiveState, dispatcherActions, toolContext);
   };
 
@@ -979,8 +904,6 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
     const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
-    const hit = await docHitTest(targetDocId, wx, wy, zoom);
-    if (hit) lastHitRef.current = hit;
     await dispatchMouseUp(wx, wy, interactiveState, dispatcherActions, toolContext);
   };
 
@@ -1065,26 +988,28 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
           ...prev,
           isMarquee: false,
           marqueeBox: null,
-          isDragging: false,
+          draggingSelection: false,
           dragStartAtom: null,
           dragCurrentPos: null,
+          dragPlacement: null,
+          dragShape: null,
+          selectionTransformDrag: null,
           cursorPos: null,
         }));
         store.resetToSelectTool(targetDocId);
         render();
       }
 
-      // ChemDraw Hover Hotkeys on Bonds:
-      // [H] or [Shift+W]: Hashed Wedged Bond (toggle/flip if already Hashed Wedged)
-      // [Shift+H]: Hashed Bond (Parallel)
+      // ChemDraw Hover Hotkeys on Atoms & Bonds
       const activeTag = (document.activeElement as HTMLElement)?.tagName;
       if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+        const hoveredAtom = interactiveState.cursorPos
+          ? findAtomNear(interactiveState.cursorPos[0], interactiveState.cursorPos[1])
+          : null;
+
         // [Shift+X]: Acyclic Chain Tool (ChemDraw default hotkey [Shift+X])
         if (e.shiftKey && (e.key === 'x' || e.key === 'X') && !e.metaKey && !e.ctrlKey && !e.altKey) {
           e.preventDefault();
-          const hoveredAtom = interactiveState.cursorPos
-            ? findAtomNear(interactiveState.cursorPos[0], interactiveState.cursorPos[1])
-            : null;
           if (hoveredAtom) {
             store.applyStructureTool('chain_acyclic', { type: 'Atom', id: hoveredAtom.id }, 0, 1.0, targetDocId);
             render();
@@ -1092,6 +1017,46 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
             store.setActiveTool('chain_acyclic');
           }
           return;
+        }
+
+        // Hovered-Atom Element Relabeling & Inline Formula Editor ([Enter])
+        if (hoveredAtom && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            setEditorText(hoveredAtom.custom_label || hoveredAtom.element);
+            setInlineEditor({
+              visible: true,
+              wx: hoveredAtom.pos[0],
+              wy: hoveredAtom.pos[1],
+              targetAtomId: hoveredAtom.id,
+              targetTextId: null,
+            });
+            return;
+          }
+          if (!e.shiftKey) {
+            const atomHotkeys: Record<string, ElementSymbol> = {
+              c: 'C',
+              h: 'H',
+              o: 'O',
+              n: 'N',
+              s: 'S',
+              p: 'P',
+              f: 'F',
+              i: 'I',
+              b: 'B',
+              k: 'K',
+            };
+            const elemSym = atomHotkeys[key];
+            if (elemSym) {
+              e.preventDefault();
+              void store.updateAtom(
+                hoveredAtom.id,
+                { element: elemSym, custom_label: undefined },
+                targetDocId
+              );
+              return;
+            }
+          }
         }
 
         const hoveredBond = interactiveState.cursorPos
@@ -1165,7 +1130,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [targetDocId, store, interactiveState.cursorPos, findBondNear, render]);
+  }, [targetDocId, store, interactiveState.cursorPos, findAtomNear, findBondNear, render]);
 
   return (
     <div

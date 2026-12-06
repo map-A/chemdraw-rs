@@ -26,6 +26,7 @@ extism = "1.41"
 chemdraw-plugin-api = { path = "../crates/chemdraw-plugin-api" }
 chemdraw-storage = { path = "../crates/chemdraw-storage" }
 chemdraw-bridge = { path = "../crates/chemdraw-bridge" }
+chemdraw-xcdx = { path = "../crates/chemdraw-xcdx" }
 chemdraw-plugin-spectroscopy = { path = "../plugins/spectroscopy" }
 chemdraw-plugin-stoichiometry = { path = "../plugins/stoichiometry" }
 chemdraw-plugin-helm-monomer = { path = "../plugins/helm_monomer" }

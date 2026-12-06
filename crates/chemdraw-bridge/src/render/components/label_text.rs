@@ -5,9 +5,11 @@
 
 use super::super::resolve_cdxml_color;
 use super::super::scene::{
-    PositionedText, RenderScene, SceneNodeKind, SceneSpan, SceneTextLine, TextAlign,
+    PositionedText, RenderScene, SceneEntityKind, SceneNodeKind, SceneSpan, SceneTextLine,
+    TextAlign,
 };
 use crate::model::{CdxmlDocument, GraphicEntity, TextSpan};
+use crate::selection::Selectable;
 
 fn to_scene_span(span: &TextSpan, doc: &CdxmlDocument, default_col: [f32; 3], override_col: Option<[f32; 3]>) -> SceneSpan {
     let color = if let Some(c) = override_col {
@@ -90,6 +92,7 @@ pub fn emit_text_nodes(scene: &mut RenderScene, doc: &CdxmlDocument) {
                 lines.push(SceneTextLine { spans, max_font_size });
             }
 
+            scene.set_current_entity(Some((SceneEntityKind::Atom, atom.id)));
             scene.push_node(
                 atom.z.max(10000),
                 3,
@@ -165,6 +168,7 @@ pub fn emit_text_nodes(scene: &mut RenderScene, doc: &CdxmlDocument) {
             1.15
         };
 
+        scene.set_current_entity(Some((SceneEntityKind::TextBox, tb.entity_id())));
         scene.push_node(
             100000 + idx,
             4,

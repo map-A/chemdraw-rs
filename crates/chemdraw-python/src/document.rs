@@ -250,6 +250,7 @@ impl PyDocument {
                 StructureTarget::BlankSpace(_) => "blank",
                 StructureTarget::Bond(_) => "bond",
                 StructureTarget::Atom(_) => "atom",
+                StructureTarget::AtomSubstituent(_) => "atom_substituent",
             },
         )?;
         dict.set_item("new_atom_ids", placed.new_atom_ids)?;
@@ -321,6 +322,7 @@ impl PyDocument {
                 StructureTarget::BlankSpace(_) => "blank",
                 StructureTarget::Bond(_) => "bond",
                 StructureTarget::Atom(_) => "atom",
+                StructureTarget::AtomSubstituent(_) => "atom_substituent",
             },
         )?;
         dict.set_item("new_atom_ids", placed.new_atom_ids)?;

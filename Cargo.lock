@@ -125,6 +125,7 @@ dependencies = [
  "chemdraw-plugin-spectroscopy",
  "chemdraw-plugin-stoichiometry",
  "chemdraw-storage",
+ "chemdraw-xcdx",
  "extism",
  "log",
  "rfd",
@@ -1118,6 +1119,20 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+]
+
+[[package]]
+name = "chemdraw-xcdx"
+version = "0.1.0"
+dependencies = [
+ "bincode",
+ "chemdraw-bridge",
+ "image",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tiny-skia",
+ "zip",
 ]
 
 [[package]]

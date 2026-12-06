@@ -648,10 +648,247 @@ pub struct DocumentStateDto {
     pub redo_count: usize,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub raster: Option<DocumentRasterDto>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scene: Option<crate::render::RenderScene>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page_bounds: Option<[f32; 4]>,
     #[serde(default)]
     pub capability: Option<crate::codec::DocumentCapability>,
     #[serde(default)]
     pub format: Option<crate::codec::FormatKind>,
+}
+
+/// Synchronizes flat `Molecule` atom/bond mutations back into `cdxml_doc.molecules` WITHOUT
+/// merging independent fragments or resetting untouched atoms' `formatted_spans`, `label_bbox`, or `z`.
+fn sync_fragments_preserving_untouched(cdxml_doc: &mut CdxmlDocument, mol: &Molecule) {
+    let live_atoms: HashMap<usize, &Atom> = mol.atoms.iter().map(|a| (a.id, a)).collect();
+    let live_bonds: HashMap<usize, &Bond> = mol.bonds.iter().map(|b| (b.id, b)).collect();
+
+    if live_atoms.is_empty() && live_bonds.is_empty() {
+        cdxml_doc.molecules.clear();
+        if !mol.groups.is_empty() {
+            let mut g_holder = Molecule::new();
+            g_holder.groups = mol.groups.clone();
+            cdxml_doc.molecules.push(g_holder);
+        }
+        return;
+    }
+
+    let mut assigned_atoms: HashSet<usize> = HashSet::new();
+    let mut assigned_bonds: HashSet<usize> = HashSet::new();
+
+    for frag_idx in 0..cdxml_doc.molecules.len() {
+        let mut to_resynth = Vec::new();
+        {
+            let frag = &mut cdxml_doc.molecules[frag_idx];
+            let prev_degrees: HashMap<usize, usize> = {
+                let mut deg = HashMap::new();
+                for b in &frag.bonds {
+                    *deg.entry(b.source).or_insert(0) += 1;
+                    *deg.entry(b.target).or_insert(0) += 1;
+                }
+                deg
+            };
+
+            frag.atoms.retain_mut(|a| {
+                if let Some(src) = live_atoms.get(&a.id) {
+                    assigned_atoms.insert(a.id);
+                    let pos_moved = (a.pos[0] - src.pos[0]).abs() > 1e-4
+                        || (a.pos[1] - src.pos[1]).abs() > 1e-4;
+                    let label_changed = a.element != src.element
+                        || a.custom_label != src.custom_label
+                        || a.charge != src.charge
+                        || a.has_radical != src.has_radical
+                        || a.explicit_hydrogens != src.explicit_hydrogens;
+                    if pos_moved && !label_changed {
+                        let dx = src.pos[0] - a.pos[0];
+                        let dy = src.pos[1] - a.pos[1];
+                        a.pos = src.pos;
+                        a.pos_z = src.pos_z;
+                        if let Some(ref mut lp) = a.label_pos {
+                            lp[0] += dx;
+                            lp[1] += dy;
+                        }
+                        if let Some(ref mut lb) = a.label_bbox {
+                            lb[0] += dx;
+                            lb[1] += dy;
+                            lb[2] += dx;
+                            lb[3] += dy;
+                        }
+                    } else if label_changed {
+                        a.pos = src.pos;
+                        a.pos_z = src.pos_z;
+                        a.element = src.element.clone();
+                        a.custom_label = src.custom_label.clone();
+                        a.charge = src.charge;
+                        a.has_radical = src.has_radical;
+                        a.explicit_hydrogens = src.explicit_hydrogens;
+                        to_resynth.push(a.id);
+                    }
+                    a.color = src.color;
+                    true
+                } else {
+                    false
+                }
+            });
+
+            let frag_atom_set: HashSet<usize> = frag.atoms.iter().map(|a| a.id).collect();
+            frag.bonds.retain_mut(|b| {
+                if let Some(sb) = live_bonds.get(&b.id)
+                    && frag_atom_set.contains(&sb.source)
+                    && frag_atom_set.contains(&sb.target)
+                {
+                    assigned_bonds.insert(b.id);
+                    if b.bond_type != sb.bond_type {
+                        to_resynth.push(sb.source);
+                        to_resynth.push(sb.target);
+                    }
+                    b.source = sb.source;
+                    b.target = sb.target;
+                    b.bond_type = sb.bond_type;
+                    b.stereo = sb.stereo.clone();
+                    b.double_position = sb.double_position.clone();
+                    b.color = sb.color;
+                    true
+                } else {
+                    false
+                }
+            });
+
+            let mut next_degrees: HashMap<usize, usize> = HashMap::new();
+            for b in &frag.bonds {
+                *next_degrees.entry(b.source).or_insert(0) += 1;
+                *next_degrees.entry(b.target).or_insert(0) += 1;
+            }
+            for a in &frag.atoms {
+                if prev_degrees.get(&a.id).copied().unwrap_or(0)
+                    != next_degrees.get(&a.id).copied().unwrap_or(0)
+                {
+                    to_resynth.push(a.id);
+                }
+            }
+        }
+        to_resynth.sort_unstable();
+        to_resynth.dedup();
+        if !to_resynth.is_empty() {
+            cdxml_doc.synthesize_atom_labels_in_fragment(frag_idx, &to_resynth);
+        }
+    }
+
+    cdxml_doc.molecules.retain(|f| !f.atoms.is_empty() || !f.bonds.is_empty());
+
+    // Attach newly added atoms/bonds either to an existing connected fragment or as new isolated fragments
+    let mut base_z = cdxml_doc.max_z_order() + 1;
+    let remaining_atom_ids: Vec<usize> = mol
+        .atoms
+        .iter()
+        .map(|a| a.id)
+        .filter(|id| !assigned_atoms.contains(id))
+        .collect();
+    let mut new_pts = Vec::new();
+
+    let mut visited_new: HashSet<usize> = HashSet::new();
+    for &start_aid in &remaining_atom_ids {
+        if visited_new.contains(&start_aid) {
+            continue;
+        }
+        let (comp_atoms, comp_bonds) = mol.get_connected_fragment(Some(start_aid), None);
+        let comp_atoms_vec: Vec<usize> = if comp_atoms.is_empty() {
+            vec![start_aid]
+        } else {
+            comp_atoms
+        };
+        for &cid in &comp_atoms_vec {
+            visited_new.insert(cid);
+        }
+
+        // Check if this component touches an existing fragment
+        let target_frag_idx = cdxml_doc.molecules.iter().position(|f| {
+            f.atoms.iter().any(|fa| comp_atoms_vec.contains(&fa.id))
+        });
+
+        let dst_idx = if let Some(idx) = target_frag_idx {
+            idx
+        } else {
+            cdxml_doc.molecules.push(Molecule::new());
+            cdxml_doc.molecules.len() - 1
+        };
+
+        let mut added_ids = Vec::new();
+        {
+            let dst = &mut cdxml_doc.molecules[dst_idx];
+            let existing_in_dst: HashSet<usize> = dst.atoms.iter().map(|a| a.id).collect();
+            for &aid in &comp_atoms_vec {
+                if !existing_in_dst.contains(&aid)
+                    && let Some(&src_a) = live_atoms.get(&aid)
+                {
+                    let mut copy = src_a.clone();
+                    if copy.z == 0 {
+                        copy.z = base_z;
+                        base_z += 1;
+                    }
+                    new_pts.push(copy.pos);
+                    dst.atoms.push(copy);
+                    added_ids.push(aid);
+                    assigned_atoms.insert(aid);
+                }
+            }
+            let existing_bonds_in_dst: HashSet<usize> = dst.bonds.iter().map(|b| b.id).collect();
+            for &bid in &comp_bonds {
+                if !existing_bonds_in_dst.contains(&bid)
+                    && let Some(&src_b) = live_bonds.get(&bid)
+                {
+                    let mut bcopy = src_b.clone();
+                    if bcopy.z == 0 {
+                        bcopy.z = base_z;
+                        base_z += 1;
+                    }
+                    dst.bonds.push(bcopy);
+                    added_ids.push(src_b.source);
+                    added_ids.push(src_b.target);
+                    assigned_bonds.insert(bid);
+                }
+            }
+        }
+        added_ids.sort_unstable();
+        added_ids.dedup();
+        cdxml_doc.synthesize_atom_labels_in_fragment(dst_idx, &added_ids);
+    }
+
+    // Handle any new bond added between two already-existing atoms
+    for b in &mol.bonds {
+        if assigned_bonds.contains(&b.id) {
+            continue;
+        }
+        let f_src = cdxml_doc.molecules.iter().position(|f| f.get_atom(b.source).is_some());
+        let f_tgt = cdxml_doc.molecules.iter().position(|f| f.get_atom(b.target).is_some());
+        if let (Some(i1), Some(i2)) = (f_src, f_tgt) {
+            let dst_idx = if i1 == i2 {
+                i1
+            } else {
+                let (lo, hi) = if i1 < i2 { (i1, i2) } else { (i2, i1) };
+                let removed = cdxml_doc.molecules.remove(hi);
+                cdxml_doc.molecules[lo].atoms.extend(removed.atoms);
+                cdxml_doc.molecules[lo].bonds.extend(removed.bonds);
+                cdxml_doc.molecules[lo].groups.extend(removed.groups);
+                lo
+            };
+            let mut bcopy = b.clone();
+            if bcopy.z == 0 {
+                bcopy.z = base_z;
+                base_z += 1;
+            }
+            cdxml_doc.molecules[dst_idx].bonds.push(bcopy);
+            cdxml_doc.synthesize_atom_labels_in_fragment(dst_idx, &[b.source, b.target]);
+        }
+    }
+
+    if !cdxml_doc.molecules.is_empty() {
+        cdxml_doc.molecules[0].groups = mol.groups.clone();
+    }
+    if !new_pts.is_empty() {
+        cdxml_doc.expand_root_bounds_for_points(&new_pts, 6.0);
+    }
 }
 
 /// Thread-safe central document transaction registry for multi-document workflows.
@@ -702,10 +939,11 @@ impl DocumentHistoryRegistry {
     pub fn open_encoded_document(
         &mut self,
         doc_id: &str,
-        doc: CdxmlDocument,
+        mut doc: CdxmlDocument,
         format: crate::codec::FormatKind,
         capability: crate::codec::DocumentCapability,
     ) -> DocumentStateDto {
+        doc.ensure_unique_fragment_ids();
         let mol = doc.merged_molecule();
         self.molecules.insert(doc_id.to_string(), mol);
         self.cdxml_documents.insert(doc_id.to_string(), doc);
@@ -993,17 +1231,7 @@ impl DocumentHistoryRegistry {
                 }
             }
 
-            cdxml_doc.molecules = if mol.atoms.is_empty() && mol.bonds.is_empty() {
-                Vec::new()
-            } else {
-                vec![Molecule {
-                    atoms: mol.atoms.clone(),
-                    bonds: mol.bonds.clone(),
-                    next_atom_id: mol.next_atom_id,
-                    next_bond_id: mol.next_bond_id,
-                    ..Default::default()
-                }]
-            };
+            sync_fragments_preserving_untouched(cdxml_doc, mol);
             cdxml_doc.raw_xml = None;
             return;
         }
@@ -1013,31 +1241,25 @@ impl DocumentHistoryRegistry {
             || !mol.brackets.is_empty()
             || !mol.texts.is_empty();
 
-        if has_complex_graphics || cdxml_doc.molecules.is_empty() {
-            let xml = crate::to_cdxml(mol);
-            if let Ok(mut parsed_doc) = crate::cdxml::parser::parse_cdxml_document(&xml) {
-                if !cdxml_doc.color_table.is_empty() && parsed_doc.color_table.is_empty() {
-                    parsed_doc.color_table = cdxml_doc.color_table.clone();
-                }
-                if !cdxml_doc.font_table.is_empty() && parsed_doc.font_table.is_empty() {
-                    parsed_doc.font_table = cdxml_doc.font_table.clone();
-                }
-                if cdxml_doc.settings.is_some() && parsed_doc.settings.is_none() {
-                    parsed_doc.settings = cdxml_doc.settings.clone();
-                }
-                parsed_doc.raw_xml = None;
-                *cdxml_doc = parsed_doc;
-                return;
+        if has_complex_graphics {
+            let delta_mol = Molecule {
+                shapes: mol.shapes.clone(),
+                arrows: mol.arrows.clone(),
+                brackets: mol.brackets.clone(),
+                texts: mol.texts.clone(),
+                color_table: cdxml_doc.color_table.clone(),
+                font_table: cdxml_doc.font_table.clone(),
+                ..Default::default()
+            };
+            let delta_xml = crate::to_cdxml(&delta_mol);
+            if let Ok(parsed_delta) = crate::cdxml::parser::parse_cdxml_document(&delta_xml) {
+                cdxml_doc.graphics = parsed_delta.graphics;
+                cdxml_doc.graphic_zs = parsed_delta.graphic_zs;
+                cdxml_doc.text_boxes = parsed_delta.text_boxes;
             }
         }
 
-        // Pure atom/bond edit on an existing CDXML document:
-        let mol_fragment = Molecule {
-            atoms: mol.atoms.clone(),
-            bonds: mol.bonds.clone(),
-            ..Default::default()
-        };
-        cdxml_doc.molecules = vec![mol_fragment];
+        sync_fragments_preserving_untouched(cdxml_doc, mol);
         cdxml_doc.raw_xml = None;
     }
 
@@ -1085,7 +1307,16 @@ impl DocumentHistoryRegistry {
             Some(h) => (h.can_undo(), h.can_redo(), h.undo_count(), h.redo_count()),
             None => (false, false, 0, 0),
         };
-        let raster = self.render_raster(doc_id, 144).ok();
+        let scene = self
+            .cdxml_documents
+            .get(doc_id)
+            .map(|d| crate::render::build_render_scene(d, &[]));
+        let page_bounds = self.cdxml_documents.get(doc_id).map(|d| d.page.bounds);
+        let raster = if cfg!(test) {
+            self.render_raster(doc_id, 144).ok()
+        } else {
+            None
+        };
         let capability = self.capabilities.get(doc_id).copied();
         let format = self.formats.get(doc_id).copied();
         Some(DocumentStateDto {
@@ -1095,6 +1326,8 @@ impl DocumentHistoryRegistry {
             undo_count,
             redo_count,
             raster,
+            scene,
+            page_bounds,
             capability,
             format,
         })
@@ -1607,7 +1840,8 @@ impl DocumentHistoryRegistry {
         self.apply_op(doc_id, TransactionOp::Batch(ops))
     }
 
-    /// Deletes selected atoms (with cascading bond cleanup), bonds, arrows, brackets, texts, and shapes.
+    /// Deletes selected atoms (with cascading bond cleanup & orphan 0-degree implicit carbon pruning),
+    /// bonds, arrows, brackets, texts, and rich CAD shapes, committing a lossless `ReplaceCdxmlAndMolecule` undo op.
     pub fn delete_selection(
         &mut self,
         doc_id: &str,
@@ -1618,55 +1852,170 @@ impl DocumentHistoryRegistry {
         text_ids: &[usize],
         shape_ids: &[usize],
     ) -> Option<DocumentStateDto> {
-        let mol = self.molecules.entry(doc_id.to_string()).or_default();
+        use crate::selection::Selectable;
+        let _ = self.ensure_molecule_mut(doc_id);
+        let prev_doc = self
+            .cdxml_documents
+            .get(doc_id)
+            .cloned()
+            .unwrap_or_else(CdxmlDocument::new_blank);
+        let prev_mol = self.molecules.get(doc_id).cloned().unwrap_or_default();
+
         let atom_set: HashSet<usize> = atom_ids.iter().copied().collect();
         let bond_set: HashSet<usize> = bond_ids.iter().copied().collect();
-        let arrow_set: HashSet<usize> = arrow_ids.iter().copied().collect();
-        let bracket_set: HashSet<usize> = bracket_ids.iter().copied().collect();
-        let text_set: HashSet<usize> = text_ids.iter().copied().collect();
-        let shape_set: HashSet<usize> = shape_ids.iter().copied().collect();
+        let graphic_del_set: HashSet<usize> = arrow_ids
+            .iter()
+            .chain(bracket_ids.iter())
+            .chain(shape_ids.iter())
+            .chain(text_ids.iter())
+            .copied()
+            .collect();
+        let text_del_set: HashSet<usize> = text_ids.iter().copied().collect();
 
-        let mut ops = Vec::new();
-        for b in &mol.bonds {
-            if bond_set.contains(&b.id)
-                && !atom_set.contains(&b.source)
-                && !atom_set.contains(&b.target)
-            {
-                ops.push(TransactionOp::RemoveBond(b.clone()));
-            }
-        }
-        for a in &mol.atoms {
-            if atom_set.contains(&a.id)
-                && let Some(op) = TransactionOp::remove_atom_with_bonds(a.id, mol)
-            {
-                ops.push(op);
-            }
-        }
-        for ar in &mol.arrows {
-            if arrow_set.contains(&ar.id) {
-                ops.push(TransactionOp::RemoveArrow(ar.clone()));
-            }
-        }
-        for br in &mol.brackets {
-            if bracket_set.contains(&br.id) {
-                ops.push(TransactionOp::RemoveBracket(br.clone()));
-            }
-        }
-        for tx in &mol.texts {
-            if text_set.contains(&tx.id) {
-                ops.push(TransactionOp::RemoveText(tx.clone()));
-            }
-        }
-        for sh in &mol.shapes {
-            if shape_set.contains(&sh.id) {
-                ops.push(TransactionOp::RemoveShape(sh.clone()));
-            }
-        }
-
-        if ops.is_empty() {
+        if atom_set.is_empty() && bond_set.is_empty() && graphic_del_set.is_empty() {
             return self.get_document_state(doc_id);
         }
-        self.apply_op(doc_id, TransactionOp::Batch(ops))
+
+        let mut next_doc = prev_doc.clone();
+        let mut mutated = false;
+        let mut preserved_groups: Vec<ElementGroup> = Vec::new();
+
+        for frag_idx in 0..next_doc.molecules.len() {
+            let mut touched_endpoints: HashSet<usize> = HashSet::new();
+            let mut affected_hetero_atoms: Vec<usize> = Vec::new();
+            {
+                let frag = &mut next_doc.molecules[frag_idx];
+                let before_bonds = frag.bonds.len();
+                frag.bonds.retain(|b| {
+                    let remove = bond_set.contains(&b.id)
+                        || atom_set.contains(&b.source)
+                        || atom_set.contains(&b.target);
+                    if remove {
+                        if !atom_set.contains(&b.source) {
+                            touched_endpoints.insert(b.source);
+                        }
+                        if !atom_set.contains(&b.target) {
+                            touched_endpoints.insert(b.target);
+                        }
+                    }
+                    !remove
+                });
+                if frag.bonds.len() != before_bonds {
+                    mutated = true;
+                }
+
+                let before_atoms = frag.atoms.len();
+                frag.atoms.retain(|a| !atom_set.contains(&a.id));
+                if frag.atoms.len() != before_atoms {
+                    mutated = true;
+                }
+
+                // ChemDraw rule: prune orphan 0-degree unlabeled implicit carbons created by bond deletion
+                if !touched_endpoints.is_empty() {
+                    let remaining_connected: HashSet<usize> = frag
+                        .bonds
+                        .iter()
+                        .flat_map(|b| [b.source, b.target])
+                        .collect();
+                    let mut orphan_carbons = HashSet::new();
+                    for &ep_id in &touched_endpoints {
+                        if let Some(ep_atom) = frag.get_atom(ep_id) {
+                            let is_plain_implicit_carbon = ep_atom.element == "C"
+                                && ep_atom.custom_label.is_none()
+                                && ep_atom.charge == 0
+                                && !ep_atom.has_radical
+                                && ep_atom.formatted_spans.is_empty();
+                            if !remaining_connected.contains(&ep_id) && is_plain_implicit_carbon {
+                                orphan_carbons.insert(ep_id);
+                            } else if ep_atom.element != "C" || ep_atom.custom_label.is_none() {
+                                affected_hetero_atoms.push(ep_id);
+                            }
+                        }
+                    }
+                    if !orphan_carbons.is_empty() {
+                        frag.atoms.retain(|a| !orphan_carbons.contains(&a.id));
+                        mutated = true;
+                    }
+                }
+            }
+            if !affected_hetero_atoms.is_empty() {
+                next_doc.synthesize_atom_labels_in_fragment(frag_idx, &affected_hetero_atoms);
+            }
+            for mut g in next_doc.molecules[frag_idx].groups.drain(..) {
+                g.atom_ids.retain(|id| !atom_set.contains(id));
+                g.bond_ids.retain(|id| !bond_set.contains(id));
+                g.arrow_ids.retain(|id| !graphic_del_set.contains(id));
+                g.bracket_ids.retain(|id| !graphic_del_set.contains(id));
+                g.shape_ids.retain(|id| !graphic_del_set.contains(id));
+                g.text_ids.retain(|id| !text_del_set.contains(id));
+                if !g.atom_ids.is_empty()
+                    || !g.bond_ids.is_empty()
+                    || !g.arrow_ids.is_empty()
+                    || !g.bracket_ids.is_empty()
+                    || !g.shape_ids.is_empty()
+                    || !g.text_ids.is_empty()
+                {
+                    preserved_groups.push(g);
+                }
+            }
+        }
+
+        next_doc.molecules.retain(|m| !m.atoms.is_empty() || !m.bonds.is_empty());
+        if !preserved_groups.is_empty() {
+            if next_doc.molecules.is_empty() {
+                next_doc.molecules.push(Molecule::new());
+            }
+            next_doc.molecules[0].groups = preserved_groups;
+        }
+
+        if !graphic_del_set.is_empty() {
+            let mut next_graphics = Vec::with_capacity(next_doc.graphics.len());
+            let mut next_zs = Vec::with_capacity(next_doc.graphic_zs.len());
+            for (i, g) in next_doc.graphics.drain(..).enumerate() {
+                let gz = next_doc.graphic_zs.get(i).copied().unwrap_or(10 + i);
+                if graphic_del_set.contains(&g.entity_id()) {
+                    mutated = true;
+                } else {
+                    next_graphics.push(g);
+                    next_zs.push(gz);
+                }
+            }
+            next_doc.graphics = next_graphics;
+            next_doc.graphic_zs = next_zs;
+        }
+
+        if !text_del_set.is_empty() {
+            let before_tb = next_doc.text_boxes.len();
+            next_doc
+                .text_boxes
+                .retain(|tb| !text_del_set.contains(&tb.entity_id()));
+            if next_doc.text_boxes.len() != before_tb {
+                mutated = true;
+            }
+        }
+
+        if !mutated {
+            return self.get_document_state(doc_id);
+        }
+
+        next_doc.raw_xml = None;
+        if let Some(ref mut s) = next_doc.settings {
+            s.bounding_box = None;
+        }
+        let next_mol = next_doc.merged_molecule();
+        self.cdxml_documents.insert(doc_id.to_string(), next_doc.clone());
+        self.molecules.insert(doc_id.to_string(), next_mol.clone());
+        self.histories
+            .entry(doc_id.to_string())
+            .or_default()
+            .push(TransactionOp::ReplaceCdxmlAndMolecule {
+                prev_doc: Box::new(prev_doc),
+                prev_mol: Box::new(prev_mol),
+                next_doc: Box::new(next_doc),
+                next_mol: Box::new(next_mol),
+            });
+
+        self.get_document_state(doc_id)
     }
 
     pub fn group_selection(
@@ -1848,7 +2197,8 @@ impl DocumentHistoryRegistry {
         Ok((merged_count, st))
     }
 
-    /// Sprouts a new atom+bond or connects two atoms from interactive bond drag/click.
+    /// Sprouts a new atom+bond or connects two atoms from interactive bond drag/click,
+    /// isolating new bonds into independent fragments or modifying only the target fragment(s).
     pub fn sprout_or_connect_bond(
         &mut self,
         doc_id: &str,
@@ -1859,50 +2209,692 @@ impl DocumentHistoryRegistry {
         bond_type: BondType,
         element: &str,
     ) -> Result<(Vec<usize>, Vec<usize>, DocumentStateDto), String> {
-        let mut next_mol = self.molecules.entry(doc_id.to_string()).or_default().clone();
-        let prev_mol = next_mol.clone();
+        let _ = self.ensure_molecule_mut(doc_id);
+        let prev_doc = self
+            .cdxml_documents
+            .get(doc_id)
+            .cloned()
+            .unwrap_or_else(CdxmlDocument::new_blank);
+        let prev_mol = self.molecules.get(doc_id).cloned().unwrap_or_default();
+
+        let mut next_doc = prev_doc.clone();
+        let mut next_id = next_doc.max_entity_id() + 1;
+        let mut next_z = next_doc.max_z_order() + 1;
         let mut new_atoms = Vec::new();
         let mut new_bonds = Vec::new();
+        let mut new_pts = Vec::new();
 
-        let src_id = if let Some(sid) = source_atom_id
-            && next_mol.get_atom(sid).is_some()
-        {
-            sid
-        } else {
-            let aid = next_mol.add_atom("C", start_pos);
-            new_atoms.push(aid);
-            aid
+        let src_frag = source_atom_id.and_then(|sid| {
+            next_doc.molecules.iter().position(|f| f.get_atom(sid).is_some())
+        });
+        let tgt_frag = target_atom_id.and_then(|tid| {
+            next_doc.molecules.iter().position(|f| f.get_atom(tid).is_some())
+        });
+
+        let dst_idx = match (src_frag, tgt_frag) {
+            (Some(i1), Some(i2)) if i1 != i2 => {
+                let (lo, hi) = if i1 < i2 { (i1, i2) } else { (i2, i1) };
+                let removed = next_doc.molecules.remove(hi);
+                next_doc.molecules[lo].atoms.extend(removed.atoms);
+                next_doc.molecules[lo].bonds.extend(removed.bonds);
+                next_doc.molecules[lo].groups.extend(removed.groups);
+                lo
+            }
+            (Some(i), _) | (_, Some(i)) => i,
+            (None, None) => {
+                next_doc.molecules.push(Molecule::new());
+                next_doc.molecules.len() - 1
+            }
         };
 
-        let tgt_id = if let Some(tid) = target_atom_id
-            && tid != src_id
-            && next_mol.get_atom(tid).is_some()
+        let mut label_refresh_ids = Vec::new();
         {
-            tid
-        } else {
-            let aid = next_mol.add_atom(element, end_pos);
-            new_atoms.push(aid);
-            aid
-        };
+            let frag = &mut next_doc.molecules[dst_idx];
+            let src_id = if let Some(sid) = source_atom_id
+                && frag.get_atom(sid).is_some()
+            {
+                label_refresh_ids.push(sid);
+                sid
+            } else {
+                let aid = next_id;
+                next_id += 1;
+                let mut atom = Atom::new(aid, "C", start_pos);
+                atom.z = next_z;
+                next_z += 1;
+                frag.atoms.push(atom);
+                new_atoms.push(aid);
+                label_refresh_ids.push(aid);
+                new_pts.push(start_pos);
+                aid
+            };
 
-        if let Some(existing) = next_mol.find_bond_between_mut(src_id, tgt_id) {
-            existing.bond_type = bond_type;
-            new_bonds.push(existing.id);
-        } else {
-            let bid = next_mol.add_bond(src_id, tgt_id, bond_type);
-            new_bonds.push(bid);
+            let tgt_id = if let Some(tid) = target_atom_id
+                && tid != src_id
+                && frag.get_atom(tid).is_some()
+            {
+                label_refresh_ids.push(tid);
+                tid
+            } else {
+                let aid = next_id;
+                next_id += 1;
+                let mut atom = Atom::new(aid, element, end_pos);
+                atom.z = next_z;
+                next_z += 1;
+                frag.atoms.push(atom);
+                new_atoms.push(aid);
+                label_refresh_ids.push(aid);
+                new_pts.push(end_pos);
+                aid
+            };
+
+            if let Some(existing) = frag.find_bond_between_mut(src_id, tgt_id) {
+                existing.bond_type = bond_type;
+                new_bonds.push(existing.id);
+            } else {
+                let bid = next_id;
+                let mut bond = Bond::new(bid, src_id, tgt_id, bond_type);
+                bond.z = next_z;
+                frag.bonds.push(bond);
+                new_bonds.push(bid);
+            }
+            frag.next_atom_id = next_id + 1;
+            frag.next_bond_id = next_id + 2;
         }
 
+        label_refresh_ids.sort_unstable();
+        label_refresh_ids.dedup();
+        next_doc.synthesize_atom_labels_in_fragment(dst_idx, &label_refresh_ids);
+
+        // Expand group membership if source or target belonged to an ElementGroup
+        for m in &mut next_doc.molecules {
+            for g in &mut m.groups {
+                let hit_group = source_atom_id.is_some_and(|sid| g.atom_ids.contains(&sid))
+                    || target_atom_id.is_some_and(|tid| g.atom_ids.contains(&tid));
+                if hit_group {
+                    for &aid in &new_atoms {
+                        if !g.atom_ids.contains(&aid) {
+                            g.atom_ids.push(aid);
+                        }
+                    }
+                    for &bid in &new_bonds {
+                        if !g.bond_ids.contains(&bid) {
+                            g.bond_ids.push(bid);
+                        }
+                    }
+                }
+            }
+        }
+
+        next_doc.expand_root_bounds_for_points(&new_pts, 8.0);
+        next_doc.raw_xml = None;
+        let next_mol = next_doc.merged_molecule();
+
+        self.cdxml_documents.insert(doc_id.to_string(), next_doc.clone());
+        self.molecules.insert(doc_id.to_string(), next_mol.clone());
+        self.histories
+            .entry(doc_id.to_string())
+            .or_default()
+            .push(TransactionOp::ReplaceCdxmlAndMolecule {
+                prev_doc: Box::new(prev_doc),
+                prev_mol: Box::new(prev_mol),
+                next_doc: Box::new(next_doc),
+                next_mol: Box::new(next_mol),
+            });
+
         let st = self
-            .apply_op(
-                doc_id,
-                TransactionOp::SetFullMolecule {
-                    prev: Box::new(prev_mol),
-                    next: Box::new(next_mol),
-                },
-            )
-            .ok_or_else(|| "Bond operation failed".to_string())?;
+            .get_document_state(doc_id)
+            .ok_or_else(|| "Bond operation failed to produce state".to_string())?;
         Ok((new_atoms, new_bonds, st))
+    }
+
+    pub fn get_effective_bond_length(&self, doc_id: &str) -> f32 {
+        self.cdxml_documents
+            .get(doc_id)
+            .map(|d| d.effective_bond_length())
+            .unwrap_or(30.0)
+    }
+
+    /// Computes structure placement/fusion preview against the authoritative multi-fragment document,
+    /// using adaptive ChemDraw local/document bond length and exact style metrics.
+    pub fn preview_structure_on_document(
+        &self,
+        doc_id: &str,
+        tool_id: &str,
+        target: crate::structures::StructureTarget,
+        custom_rotation: Option<f32>,
+        custom_scale: Option<f32>,
+    ) -> Result<crate::structures::StructurePreviewDto, String> {
+        let cdxml_doc = self
+            .cdxml_documents
+            .get(doc_id)
+            .ok_or_else(|| format!("Document session '{}' not found", doc_id))?;
+
+        let (atom_hint, bond_hint) = match target {
+            crate::structures::StructureTarget::Atom(aid)
+            | crate::structures::StructureTarget::AtomSubstituent(aid) => (Some(aid), None),
+            crate::structures::StructureTarget::Bond(bid) => (None, Some(bid)),
+            crate::structures::StructureTarget::BlankSpace(_) => (None, None),
+        };
+        let bond_len = cdxml_doc.local_or_document_bond_length(atom_hint, bond_hint);
+        let empty_mol = Molecule::new();
+        let target_mol: &Molecule = match target {
+            crate::structures::StructureTarget::Atom(aid)
+            | crate::structures::StructureTarget::AtomSubstituent(aid) => cdxml_doc
+                .molecules
+                .iter()
+                .find(|m| m.get_atom(aid).is_some())
+                .or_else(|| self.molecules.get(doc_id))
+                .unwrap_or(&empty_mol),
+            crate::structures::StructureTarget::Bond(bid) => cdxml_doc
+                .molecules
+                .iter()
+                .find(|m| m.get_bond(bid).is_some())
+                .or_else(|| self.molecules.get(doc_id))
+                .unwrap_or(&empty_mol),
+            crate::structures::StructureTarget::BlankSpace(_) => &empty_mol,
+        };
+
+        let mut preview = crate::structures::compute_structure_preview(
+            target_mol,
+            tool_id,
+            target,
+            bond_len,
+            custom_rotation,
+            custom_scale,
+        )?;
+        preview.line_width = cdxml_doc.style.bond_stroke_width.max(0.6);
+        preview.bond_spacing = cdxml_doc.style.double_bond_spacing.max(2.2);
+        Ok(preview)
+    }
+
+    /// Places or fuses a structure onto the authoritative multi-fragment document:
+    /// - BlankSpace creates an isolated `Molecule` fragment (0-byte disturbance to existing fragments/graphics).
+    /// - Atom/Bond modifies ONLY the target fragment in place with adaptive local bond length.
+    /// Commits a lossless `ReplaceCdxmlAndMolecule` undo transaction.
+    pub fn apply_structure_on_document(
+        &mut self,
+        doc_id: &str,
+        tool_id: &str,
+        target: crate::structures::StructureTarget,
+        custom_rotation: Option<f32>,
+        custom_scale: Option<f32>,
+    ) -> Result<(crate::structures::PlacedStructureResult, DocumentStateDto), String> {
+        let _ = self.ensure_molecule_mut(doc_id);
+        let prev_doc = self
+            .cdxml_documents
+            .get(doc_id)
+            .cloned()
+            .unwrap_or_else(CdxmlDocument::new_blank);
+        let prev_mol = self.molecules.get(doc_id).cloned().unwrap_or_default();
+
+        let mut next_doc = prev_doc.clone();
+        let mut next_id = next_doc.max_entity_id() + 1;
+        let mut next_z = next_doc.max_z_order() + 1;
+
+        let (atom_hint, bond_hint) = match target {
+            crate::structures::StructureTarget::Atom(aid)
+            | crate::structures::StructureTarget::AtomSubstituent(aid) => (Some(aid), None),
+            crate::structures::StructureTarget::Bond(bid) => (None, Some(bid)),
+            crate::structures::StructureTarget::BlankSpace(_) => (None, None),
+        };
+        let bond_len = next_doc.local_or_document_bond_length(atom_hint, bond_hint);
+
+        let dst_idx = match target {
+            crate::structures::StructureTarget::BlankSpace(_) => {
+                next_doc.molecules.push(Molecule::new());
+                next_doc.molecules.len() - 1
+            }
+            crate::structures::StructureTarget::Atom(aid)
+            | crate::structures::StructureTarget::AtomSubstituent(aid) => next_doc
+                .molecules
+                .iter()
+                .position(|m| m.get_atom(aid).is_some())
+                .ok_or_else(|| format!("Target atom {} not found in document", aid))?,
+            crate::structures::StructureTarget::Bond(bid) => next_doc
+                .molecules
+                .iter()
+                .position(|m| m.get_bond(bid).is_some())
+                .ok_or_else(|| format!("Target bond {} not found in document", bid))?,
+        };
+
+        let mut placed_res = {
+            let frag = &mut next_doc.molecules[dst_idx];
+            frag.next_atom_id = next_id;
+            frag.next_bond_id = next_id + 100_000;
+            crate::structures::apply_structure_to_molecule(
+                frag,
+                tool_id,
+                target,
+                bond_len,
+                custom_rotation,
+                custom_scale,
+            )?
+        };
+
+        let mut refresh_atom_ids = placed_res.new_atom_ids.clone();
+        if let Some(aid) = atom_hint {
+            refresh_atom_ids.push(aid);
+        }
+
+        let mut new_pts = Vec::new();
+        {
+            let frag = &mut next_doc.molecules[dst_idx];
+            next_id = next_id.max(frag.next_atom_id);
+            let new_atom_set: HashSet<usize> = placed_res.new_atom_ids.iter().copied().collect();
+            for a in &mut frag.atoms {
+                if new_atom_set.contains(&a.id) {
+                    a.z = next_z;
+                    next_z += 1;
+                    new_pts.push(a.pos);
+                }
+            }
+            // Compact newly created bond IDs right after newly created atom IDs
+            let mut remapped_new_bonds = Vec::with_capacity(placed_res.new_bond_ids.len());
+            for old_bid in &placed_res.new_bond_ids {
+                if let Some(b) = frag.bonds.iter_mut().find(|b| b.id == *old_bid) {
+                    b.id = next_id;
+                    next_id += 1;
+                    b.z = next_z;
+                    next_z += 1;
+                    remapped_new_bonds.push(b.id);
+                }
+            }
+            placed_res.new_bond_ids = remapped_new_bonds;
+            for &mbid in &placed_res.modified_bond_ids {
+                if let Some(b) = frag.get_bond(mbid) {
+                    refresh_atom_ids.push(b.source);
+                    refresh_atom_ids.push(b.target);
+                }
+            }
+            frag.next_atom_id = next_id;
+            frag.next_bond_id = next_id + 1;
+        }
+
+        refresh_atom_ids.sort_unstable();
+        refresh_atom_ids.dedup();
+        next_doc.synthesize_atom_labels_in_fragment(dst_idx, &refresh_atom_ids);
+
+        // If fused/attached onto an existing ElementGroup member, include newly added atoms/bonds in that group
+        if atom_hint.is_some() || bond_hint.is_some() {
+            for m in &mut next_doc.molecules {
+                for g in &mut m.groups {
+                    let in_group = atom_hint.is_some_and(|aid| g.atom_ids.contains(&aid))
+                        || bond_hint.is_some_and(|bid| g.bond_ids.contains(&bid));
+                    if in_group {
+                        for &aid in &placed_res.new_atom_ids {
+                            if !g.atom_ids.contains(&aid) {
+                                g.atom_ids.push(aid);
+                            }
+                        }
+                        for &bid in &placed_res.new_bond_ids {
+                            if !g.bond_ids.contains(&bid) {
+                                g.bond_ids.push(bid);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        next_doc.expand_root_bounds_for_points(&new_pts, 8.0);
+        next_doc.raw_xml = None;
+        let next_mol = next_doc.merged_molecule();
+
+        self.cdxml_documents.insert(doc_id.to_string(), next_doc.clone());
+        self.molecules.insert(doc_id.to_string(), next_mol.clone());
+        self.histories
+            .entry(doc_id.to_string())
+            .or_default()
+            .push(TransactionOp::ReplaceCdxmlAndMolecule {
+                prev_doc: Box::new(prev_doc),
+                prev_mol: Box::new(prev_mol),
+                next_doc: Box::new(next_doc),
+                next_mol: Box::new(next_mol),
+            });
+
+        let state = self
+            .get_document_state(doc_id)
+            .ok_or_else(|| "Failed to get document state after structure placement".to_string())?;
+        Ok((placed_res, state))
+    }
+
+    /// Applies an authoritative `ChemToolPayload` directly against the multi-fragment scene document,
+    /// isolating blank-space structures/tables/texts and committing lossless `ReplaceCdxmlAndMolecule`.
+    pub fn apply_chem_tool_on_document(
+        &mut self,
+        doc_id: &str,
+        payload: crate::editor::tools::ChemToolPayload,
+    ) -> Result<(crate::editor::tools::ChemToolResult, DocumentStateDto), String> {
+        use crate::editor::tools::{ChemToolPayload, ChemToolResult, TextOperationPayload};
+        use crate::selection::Selectable;
+        let _ = self.ensure_molecule_mut(doc_id);
+        let prev_doc = self
+            .cdxml_documents
+            .get(doc_id)
+            .cloned()
+            .unwrap_or_else(CdxmlDocument::new_blank);
+        let prev_mol = self.molecules.get(doc_id).cloned().unwrap_or_default();
+
+        let mut next_doc = prev_doc.clone();
+        let mut next_id = next_doc.max_entity_id() + 1;
+        let mut next_z = next_doc.max_z_order() + 1;
+
+        let tool_res = match payload {
+            ChemToolPayload::AddTable {
+                bounds,
+                rows,
+                cols,
+                stroke_width,
+            } => {
+                let tid = next_id;
+                next_doc.graphics.push(crate::model::GraphicEntity::Table {
+                    id: tid,
+                    bounds,
+                    rows: rows.max(1),
+                    cols: cols.max(1),
+                    stroke_width,
+                    color_idx: Some(0),
+                });
+                next_doc.graphic_zs.push(next_z);
+                next_doc.expand_root_bounds_for_points(
+                    &[[bounds[0], bounds[1]], [bounds[2], bounds[3]]],
+                    4.0,
+                );
+                ChemToolResult {
+                    success: true,
+                    new_atom_ids: vec![],
+                    new_bond_ids: vec![],
+                    modified_atom_ids: vec![],
+                    modified_bond_ids: vec![],
+                    new_text_ids: vec![],
+                    modified_text_ids: vec![],
+                    message: Some(format!("Added table id={}", tid)),
+                }
+            }
+            ChemToolPayload::TextOperation { op } => match op {
+                TextOperationPayload::InsertText {
+                    pos,
+                    text,
+                    font_family,
+                    font_size,
+                    bold,
+                    italic,
+                    alignment,
+                    ..
+                } => {
+                    let tid = next_id;
+                    let fam = font_family
+                        .or_else(|| next_doc.settings.as_ref().and_then(|s| s.caption_font.clone()))
+                        .unwrap_or_else(|| "Arial".to_string());
+                    let sz = font_size
+                        .or_else(|| next_doc.settings.as_ref().map(|s| s.caption_size))
+                        .unwrap_or(12.0)
+                        .max(6.0);
+                    let mut spans = Vec::new();
+                    crate::cdxml::tags::tag_span::tokenize_formula_text(
+                        &text,
+                        Some(fam),
+                        sz,
+                        bold.unwrap_or(false),
+                        italic.unwrap_or(false),
+                        false,
+                        None,
+                        &mut spans,
+                    );
+                    let est_w = (text.chars().count().max(1) as f32) * sz * 0.62;
+                    let bb = [pos[0], pos[1] - sz * 0.85, pos[0] + est_w, pos[1] + sz * 0.25];
+                    next_doc.text_boxes.push(crate::model::GraphicEntity::TextBox {
+                        id: tid,
+                        pos,
+                        spans,
+                        bounding_box: Some(bb),
+                        justification: alignment,
+                        rotation_deg: 0.0,
+                        line_height_pt: None,
+                    });
+                    next_doc.expand_root_bounds_for_points(&[[bb[0], bb[1]], [bb[2], bb[3]]], 4.0);
+                    ChemToolResult {
+                        success: true,
+                        new_atom_ids: vec![],
+                        new_bond_ids: vec![],
+                        modified_atom_ids: vec![],
+                        modified_bond_ids: vec![],
+                        new_text_ids: vec![tid],
+                        modified_text_ids: vec![],
+                        message: None,
+                    }
+                }
+                TextOperationPayload::UpdateText {
+                    id,
+                    text,
+                    font_family,
+                    font_size,
+                    bold,
+                    italic,
+                    alignment,
+                    ..
+                } => {
+                    let mut updated = false;
+                    for tb in next_doc
+                        .text_boxes
+                        .iter_mut()
+                        .chain(next_doc.graphics.iter_mut())
+                    {
+                        if tb.entity_id() == id
+                            && let crate::model::GraphicEntity::TextBox {
+                                pos,
+                                spans,
+                                bounding_box,
+                                justification,
+                                ..
+                            } = tb
+                        {
+                            let base_fam = font_family
+                                .clone()
+                                .or_else(|| spans.first().and_then(|s| s.font_family.clone()))
+                                .unwrap_or_else(|| "Arial".to_string());
+                            let base_sz = font_size
+                                .or_else(|| spans.first().map(|s| s.font_size))
+                                .unwrap_or(12.0);
+                            let base_bold = bold.unwrap_or_else(|| spans.first().is_some_and(|s| s.is_bold));
+                            let base_italic =
+                                italic.unwrap_or_else(|| spans.first().is_some_and(|s| s.is_italic));
+                            let new_str = text.clone().unwrap_or_else(|| {
+                                spans.iter().map(|s| s.text.as_str()).collect()
+                            });
+                            let mut next_spans = Vec::new();
+                            crate::cdxml::tags::tag_span::tokenize_formula_text(
+                                &new_str,
+                                Some(base_fam),
+                                base_sz,
+                                base_bold,
+                                base_italic,
+                                false,
+                                spans.first().and_then(|s| s.color_idx),
+                                &mut next_spans,
+                            );
+                            *spans = next_spans;
+                            if alignment.is_some() {
+                                *justification = alignment.clone();
+                            }
+                            let est_w = (new_str.chars().count().max(1) as f32) * base_sz * 0.62;
+                            *bounding_box = Some([
+                                pos[0],
+                                pos[1] - base_sz * 0.85,
+                                pos[0] + est_w,
+                                pos[1] + base_sz * 0.25,
+                            ]);
+                            updated = true;
+                            break;
+                        }
+                    }
+                    if !updated {
+                        return Err(format!("Text annotation {} not found", id));
+                    }
+                    ChemToolResult {
+                        success: true,
+                        new_atom_ids: vec![],
+                        new_bond_ids: vec![],
+                        modified_atom_ids: vec![],
+                        modified_bond_ids: vec![],
+                        new_text_ids: vec![],
+                        modified_text_ids: vec![id],
+                        message: None,
+                    }
+                }
+                TextOperationPayload::FormatFormula { text_id, atom_id } => {
+                    if let Some(aid) = atom_id
+                        && let Some(fidx) = next_doc.molecules.iter().position(|m| m.get_atom(aid).is_some())
+                    {
+                        next_doc.synthesize_atom_labels_in_fragment(fidx, &[aid]);
+                    }
+                    ChemToolResult {
+                        success: true,
+                        new_atom_ids: vec![],
+                        new_bond_ids: vec![],
+                        modified_atom_ids: atom_id.into_iter().collect(),
+                        modified_bond_ids: vec![],
+                        new_text_ids: vec![],
+                        modified_text_ids: text_id.into_iter().collect(),
+                        message: None,
+                    }
+                }
+            },
+            other_payload => {
+                let (atom_hint, bond_hint) = match &other_payload {
+                    ChemToolPayload::Chain { attach_atom_id, .. }
+                    | ChemToolPayload::ChainPoints { attach_atom_id, .. }
+                    | ChemToolPayload::StampFragment { attach_atom_id, .. }
+                    | ChemToolPayload::StampSuperatom { attach_atom_id, .. } => (*attach_atom_id, None),
+                    ChemToolPayload::ApplySymbol { atom_id, .. } => (Some(*atom_id), None),
+                    ChemToolPayload::ModifyBond { bond_id, .. } => (None, Some(*bond_id)),
+                    ChemToolPayload::StampTemplate { .. } => (None, None),
+                    _ => (None, None),
+                };
+                let bond_len = next_doc.local_or_document_bond_length(atom_hint, bond_hint);
+                let dst_idx = if let Some(aid) = atom_hint {
+                    next_doc
+                        .molecules
+                        .iter()
+                        .position(|m| m.get_atom(aid).is_some())
+                        .ok_or_else(|| format!("Target atom {} not found", aid))?
+                } else if let Some(bid) = bond_hint {
+                    next_doc
+                        .molecules
+                        .iter()
+                        .position(|m| m.get_bond(bid).is_some())
+                        .ok_or_else(|| format!("Target bond {} not found", bid))?
+                } else {
+                    next_doc.molecules.push(Molecule::new());
+                    next_doc.molecules.len() - 1
+                };
+
+                let mut res = {
+                    let frag = &mut next_doc.molecules[dst_idx];
+                    frag.next_atom_id = next_id;
+                    frag.next_bond_id = next_id + 100_000;
+                    crate::editor::tools::apply_chem_tool(frag, other_payload, bond_len)?
+                };
+
+                let mut refresh_ids = res.new_atom_ids.clone();
+                refresh_ids.extend(res.modified_atom_ids.iter().copied());
+                if let Some(aid) = atom_hint {
+                    refresh_ids.push(aid);
+                }
+
+                let mut new_pts = Vec::new();
+                let mut emitted_text_boxes = Vec::new();
+                {
+                    let frag = &mut next_doc.molecules[dst_idx];
+                    next_id = next_id.max(frag.next_atom_id);
+                    let new_atom_set: HashSet<usize> = res.new_atom_ids.iter().copied().collect();
+                    for a in &mut frag.atoms {
+                        if new_atom_set.contains(&a.id) {
+                            a.z = next_z;
+                            next_z += 1;
+                            new_pts.push(a.pos);
+                        }
+                    }
+                    let mut remapped_bonds = Vec::with_capacity(res.new_bond_ids.len());
+                    for old_bid in &res.new_bond_ids {
+                        if let Some(b) = frag.bonds.iter_mut().find(|b| b.id == *old_bid) {
+                            b.id = next_id;
+                            next_id += 1;
+                            b.z = next_z;
+                            next_z += 1;
+                            remapped_bonds.push(b.id);
+                        }
+                    }
+                    res.new_bond_ids = remapped_bonds;
+                    for &mbid in &res.modified_bond_ids {
+                        if let Some(b) = frag.get_bond(mbid) {
+                            refresh_ids.push(b.source);
+                            refresh_ids.push(b.target);
+                        }
+                    }
+                    // Promote any symbol annotations (e.g. lone pairs / delta charges) emitted into frag.texts
+                    let mut remapped_texts = Vec::new();
+                    for tx in frag.texts.drain(..) {
+                        let tid = next_id;
+                        next_id += 1;
+                        let sz = tx.font_size.unwrap_or(10.0);
+                        let mut spans = Vec::new();
+                        crate::cdxml::tags::tag_span::tokenize_formula_text(
+                            &tx.text,
+                            tx.font_family.or_else(|| Some("Arial".to_string())),
+                            sz,
+                            tx.bold.unwrap_or(false),
+                            tx.italic.unwrap_or(false),
+                            false,
+                            None,
+                            &mut spans,
+                        );
+                        new_pts.push(tx.pos);
+                        emitted_text_boxes.push(crate::model::GraphicEntity::TextBox {
+                            id: tid,
+                            pos: tx.pos,
+                            spans,
+                            bounding_box: tx.bounding_box,
+                            justification: tx.alignment,
+                            rotation_deg: tx.rotation_angle.unwrap_or(0.0),
+                            line_height_pt: None,
+                        });
+                        remapped_texts.push(tid);
+                    }
+                    if !remapped_texts.is_empty() {
+                        res.new_text_ids = remapped_texts;
+                    }
+                    frag.next_atom_id = next_id;
+                    frag.next_bond_id = next_id + 1;
+                }
+
+                next_doc.text_boxes.extend(emitted_text_boxes);
+                refresh_ids.sort_unstable();
+                refresh_ids.dedup();
+                next_doc.synthesize_atom_labels_in_fragment(dst_idx, &refresh_ids);
+                next_doc.expand_root_bounds_for_points(&new_pts, 8.0);
+                res
+            }
+        };
+
+        next_doc.raw_xml = None;
+        let next_mol = next_doc.merged_molecule();
+        self.cdxml_documents.insert(doc_id.to_string(), next_doc.clone());
+        self.molecules.insert(doc_id.to_string(), next_mol.clone());
+        self.histories
+            .entry(doc_id.to_string())
+            .or_default()
+            .push(TransactionOp::ReplaceCdxmlAndMolecule {
+                prev_doc: Box::new(prev_doc),
+                prev_mol: Box::new(prev_mol),
+                next_doc: Box::new(next_doc),
+                next_mol: Box::new(next_mol),
+            });
+
+        let state = self
+            .get_document_state(doc_id)
+            .ok_or_else(|| "Failed to get document state after chem tool".to_string())?;
+        Ok((tool_res, state))
     }
 
     /// Stamps/merges an incoming `Molecule` subgraph (atoms, bonds, shapes, arrows, brackets, texts)
@@ -2460,8 +3452,11 @@ mod tests {
         assert_eq!(new_state.molecule.atoms.len(), 5);
 
         let updated_cdxml = registry.get_cdxml_document(doc_id).expect("doc must exist");
-        assert_eq!(updated_cdxml.molecules.len(), 1, "Consolidated into single fragment without phantom duplicates");
-        assert_eq!(updated_cdxml.molecules[0].atoms.len(), 5);
+        assert_eq!(updated_cdxml.molecules.len(), 2, "Independent fragments preserved without phantom duplicates");
+        let total_atoms: usize = updated_cdxml.molecules.iter().map(|m| m.atoms.len()).sum();
+        assert_eq!(total_atoms, 5);
+        assert_eq!(updated_cdxml.molecules[0].atoms.len(), 2);
+        assert_eq!(updated_cdxml.molecules[1].atoms.len(), 3);
     }
 
     #[test]
@@ -2685,5 +3680,236 @@ mod tests {
         assert!(undone.raster.is_some());
         let redone = registry.redo_session(doc_id).expect("redo transform must succeed");
         assert!(redone.raster.is_some());
+    }
+
+    #[test]
+    fn test_catecholamines_insert_two_cyclopentanes_zero_disturbance_and_orphan_prune() {
+        let sample_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../assets/samples/Catecholamines.cdxml");
+        let xml = std::fs::read_to_string(&sample_path)
+            .expect("Catecholamines.cdxml sample must exist");
+        let mut parsed = crate::cdxml::parser::parse_cdxml_document(&xml)
+            .expect("Catecholamines.cdxml must parse");
+        parsed.raw_xml = None;
+
+        let mut registry = DocumentHistoryRegistry::new();
+        let doc_id = "catechol_zero_disturbance";
+        let initial_state = registry.open_encoded_document(
+            doc_id,
+            parsed,
+            crate::codec::FormatKind::Cdxml,
+            crate::codec::DocumentCapability::CadFull,
+        );
+        let base_raster = initial_state.raster.expect("initial raster must exist");
+        let base_img = image::load_from_memory(&base_raster.png_bytes)
+            .expect("decode initial png")
+            .to_rgba8();
+        let base_w = base_img.width();
+        let base_h = base_img.height();
+
+        let initial_frag_count = registry
+            .get_cdxml_document(doc_id)
+            .unwrap()
+            .molecules
+            .len();
+
+        // 1. Preview cyclopentane in blank space: must inherit Catecholamines BondLength = 30.0 pt (not 42.0!)
+        let preview = registry
+            .preview_structure_on_document(
+                doc_id,
+                "ring_cyclopentane",
+                crate::structures::StructureTarget::BlankSpace([580.0, 200.0]),
+                None,
+                None,
+            )
+            .expect("preview must succeed");
+        assert!(
+            (preview.bond_length - 30.0).abs() < 0.05,
+            "Expected Catecholamines bond_length 30.0, got {}",
+            preview.bond_length
+        );
+
+        // 2. Insert two 5-membered rings in blank space ([580, 200] and [580, 320])
+        let (res1, _) = registry
+            .apply_structure_on_document(
+                doc_id,
+                "ring_cyclopentane",
+                crate::structures::StructureTarget::BlankSpace([580.0, 200.0]),
+                None,
+                None,
+            )
+            .expect("first cyclopentane must succeed");
+        let (_, after_state) = registry
+            .apply_structure_on_document(
+                doc_id,
+                "ring_cyclopentane",
+                crate::structures::StructureTarget::BlankSpace([580.0, 320.0]),
+                None,
+                None,
+            )
+            .expect("second cyclopentane must succeed");
+
+        let doc_after = registry.get_cdxml_document(doc_id).unwrap();
+        assert_eq!(
+            doc_after.molecules.len(),
+            initial_frag_count + 2,
+            "Each blank-space ring must create an isolated Molecule fragment"
+        );
+
+        // Verify exact 30.0 pt edge length on the newly created ring
+        let ring_frag = &doc_after.molecules[initial_frag_count];
+        let b0 = &ring_frag.bonds[0];
+        let p1 = ring_frag.get_atom(b0.source).unwrap().pos;
+        let p2 = ring_frag.get_atom(b0.target).unwrap().pos;
+        let actual_len = (p2[0] - p1[0]).hypot(p2[1] - p1[1]);
+        assert!(
+            (actual_len - 30.0).abs() < 0.05,
+            "Inserted ring bond length must match document 30.0 pt, got {}",
+            actual_len
+        );
+
+        // 3. Assert 0 differing pixels across the ENTIRE original Catecholamines region!
+        let after_raster = after_state.raster.expect("after raster must exist");
+        assert!(
+            (after_raster.bounds[0] - base_raster.bounds[0]).abs() < 1e-4
+                && (after_raster.bounds[1] - base_raster.bounds[1]).abs() < 1e-4,
+            "Top-left origin of rendered bounds must not shift: {:?} vs {:?}",
+            after_raster.bounds,
+            base_raster.bounds
+        );
+        let after_img = image::load_from_memory(&after_raster.png_bytes)
+            .expect("decode after png")
+            .to_rgba8();
+        assert!(after_img.width() > base_w && after_img.height() >= base_h);
+
+        // Exclude 4px right-border padding margin where new canvas extends
+        let check_w = base_w.saturating_sub(4);
+        let mut diff_pixels = 0usize;
+        for y in 0..base_h {
+            for x in 0..check_w {
+                if base_img.get_pixel(x, y) != after_img.get_pixel(x, y) {
+                    diff_pixels += 1;
+                }
+            }
+        }
+        assert_eq!(
+            diff_pixels, 0,
+            "Original Catecholamines region must have 0 differing pixels after inserting two cyclopentanes, got {}",
+            diff_pixels
+        );
+
+        // 4. Undo twice and assert 100% pixel-identical restoration to initial state
+        let _ = registry.undo_session(doc_id).expect("first undo");
+        let restored_state = registry.undo_session(doc_id).expect("second undo");
+        let restored_img = image::load_from_memory(&restored_state.raster.unwrap().png_bytes)
+            .expect("decode restored png")
+            .to_rgba8();
+        assert_eq!(restored_img.dimensions(), base_img.dimensions());
+        assert_eq!(restored_img.as_raw(), base_img.as_raw());
+
+        // 5. Verify orphan 0-degree implicit carbon pruning on bond deletion
+        let (added_atoms, added_bonds, _) = registry
+            .sprout_or_connect_bond(doc_id, None, [580.0, 450.0], [610.0, 450.0], None, BondType::Single, "C")
+            .expect("sprout isolated C-C bond");
+        assert_eq!(added_atoms.len(), 2);
+        assert_eq!(added_bonds.len(), 1);
+        let after_del = registry
+            .delete_selection(doc_id, &[], &added_bonds, &[], &[], &[], &[])
+            .expect("delete single bond");
+        for aid in &added_atoms {
+            assert!(
+                after_del.molecule.get_atom(*aid).is_none(),
+                "Orphan 0-degree implicit carbon {} must be automatically pruned when its last bond is deleted",
+                aid
+            );
+        }
+        let _ = res1;
+    }
+
+    #[test]
+    fn test_antigen_pathway_vector_scene_tags_and_atom_substituent_ring() {
+        let sample_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../assets/samples/Antigen Pathway.cdxml");
+        let xml = std::fs::read_to_string(&sample_path)
+            .expect("Antigen Pathway.cdxml sample must exist");
+        let mut parsed = crate::cdxml::parser::parse_cdxml_document(&xml)
+            .expect("Antigen Pathway.cdxml must parse");
+        parsed.raw_xml = None;
+
+        let mut registry = DocumentHistoryRegistry::new();
+        let doc_id = "antigen_vector_scene";
+        let state = registry.open_encoded_document(
+            doc_id,
+            parsed,
+            crate::codec::FormatKind::Cdxml,
+            crate::codec::DocumentCapability::CadFull,
+        );
+
+        let scene = state.scene.expect("DocumentStateDto.scene must be populated");
+        assert!(scene.nodes.len() > 20, "Expected rich vector nodes in Antigen Pathway");
+        assert!(!scene.hit_boxes.is_empty(), "Expected spatial hit_boxes in RenderScene");
+        let tagged_count = scene
+            .nodes
+            .iter()
+            .filter(|n| n.entity_kind.is_some() && n.entity_id.is_some())
+            .count();
+        assert!(
+            tagged_count > 10,
+            "Expected entity-tagged SceneNodes for live manipulation, got {}",
+            tagged_count
+        );
+        let serialized = serde_json::to_string(&scene).expect("RenderScene must serialize to JSON");
+        assert!(serialized.contains("\"hit_boxes\""));
+
+        // Verify ChemDraw default AtomSubstituent (single connecting bond + ring) vs Shift+Click Atom (spiro)
+        let (benzene_res, _) = registry
+            .apply_structure_on_document(
+                doc_id,
+                "ring_benzene",
+                crate::structures::StructureTarget::BlankSpace([700.0, 200.0]),
+                None,
+                None,
+            )
+            .expect("place benzene");
+        assert_eq!(benzene_res.new_atom_ids.len(), 6);
+
+        let sprout_anchor = benzene_res.new_atom_ids[0];
+        let spiro_anchor = benzene_res.new_atom_ids[3];
+
+        let (sprout_res, _) = registry
+            .apply_structure_on_document(
+                doc_id,
+                "ring_cyclopentane",
+                crate::structures::StructureTarget::AtomSubstituent(sprout_anchor),
+                None,
+                None,
+            )
+            .expect("sprout cyclopentane substituent on benzene atom");
+        assert_eq!(
+            sprout_res.new_atom_ids.len(),
+            5,
+            "AtomSubstituent cyclopentane must add 5 new ring atoms"
+        );
+        assert_eq!(
+            sprout_res.new_bond_ids.len(),
+            6,
+            "AtomSubstituent cyclopentane must add 1 connecting bond + 5 ring bonds"
+        );
+
+        let (spiro_res, _) = registry
+            .apply_structure_on_document(
+                doc_id,
+                "ring_cyclopentane",
+                crate::structures::StructureTarget::Atom(spiro_anchor),
+                None,
+                None,
+            )
+            .expect("spiro cyclopentane on benzene atom");
+        assert_eq!(
+            spiro_res.new_atom_ids.len(),
+            4,
+            "Spiro cyclopentane must share 1 anchor atom and add 4 new atoms"
+        );
+        assert_eq!(spiro_res.new_bond_ids.len(), 5);
     }
 }

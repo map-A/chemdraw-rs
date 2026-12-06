@@ -3,11 +3,21 @@ import { isTauri } from '../../api/modules/common';
 import { docSelectConnectedComponent } from '../../api/modules/domainCalculations';
 import type { SelectionResultDto } from '../../api/modules/documentSession';
 
-export function handleEraserClick(
+export interface EraserSweepBucket {
+  atomIds: Set<number>;
+  bondIds: Set<number>;
+  arrowIds: Set<number>;
+  bracketIds: Set<number>;
+  textIds: Set<number>;
+  shapeIds: Set<number>;
+}
+
+export function collectEraserHitIntoBucket(
   wx: number,
   wy: number,
-  ctx: ToolContext
-): void {
+  ctx: ToolContext,
+  bucket: EraserSweepBucket
+): boolean {
   const hitAtom = ctx.findAtomNear(wx, wy);
   const hitBond = ctx.findBondNear(wx, wy);
   const hitShape = ctx.findShapeNear(wx, wy);
@@ -16,22 +26,55 @@ export function handleEraserClick(
   const hitBracket = ctx.findBracketNear ? ctx.findBracketNear(wx, wy) : null;
 
   if (hitAtom) {
-    ctx.store.setSelection([hitAtom.id], [], [], [], [], [], ctx.targetDocId);
-    ctx.store.deleteSelected(ctx.targetDocId);
-  } else if (hitBond) {
-    ctx.store.setSelection([], [hitBond.id], [], [], [], [], ctx.targetDocId);
-    ctx.store.deleteSelected(ctx.targetDocId);
-  } else if (hitShape) {
-    ctx.store.setSelection([], [], [], [], [], [hitShape.id], ctx.targetDocId);
-    ctx.store.deleteSelected(ctx.targetDocId);
-  } else if (hitText) {
-    ctx.store.setSelection([], [], [], [], [hitText.id], [], ctx.targetDocId);
-    ctx.store.deleteSelected(ctx.targetDocId);
-  } else if (hitArrow) {
-    ctx.store.setSelection([], [], [hitArrow.id], [], [], [], ctx.targetDocId);
-    ctx.store.deleteSelected(ctx.targetDocId);
-  } else if (hitBracket) {
-    ctx.store.setSelection([], [], [], [hitBracket.id], [], [], ctx.targetDocId);
+    bucket.atomIds.add(hitAtom.id);
+    return true;
+  }
+  if (hitBond) {
+    bucket.bondIds.add(hitBond.id);
+    return true;
+  }
+  if (hitShape) {
+    bucket.shapeIds.add(hitShape.id);
+    return true;
+  }
+  if (hitText) {
+    bucket.textIds.add(hitText.id);
+    return true;
+  }
+  if (hitArrow) {
+    bucket.arrowIds.add(hitArrow.id);
+    return true;
+  }
+  if (hitBracket) {
+    bucket.bracketIds.add(hitBracket.id);
+    return true;
+  }
+  return false;
+}
+
+export function handleEraserClick(
+  wx: number,
+  wy: number,
+  ctx: ToolContext
+): void {
+  const bucket: EraserSweepBucket = {
+    atomIds: new Set(),
+    bondIds: new Set(),
+    arrowIds: new Set(),
+    bracketIds: new Set(),
+    textIds: new Set(),
+    shapeIds: new Set(),
+  };
+  if (collectEraserHitIntoBucket(wx, wy, ctx, bucket)) {
+    ctx.store.setSelection(
+      Array.from(bucket.atomIds),
+      Array.from(bucket.bondIds),
+      Array.from(bucket.arrowIds),
+      Array.from(bucket.bracketIds),
+      Array.from(bucket.textIds),
+      Array.from(bucket.shapeIds),
+      ctx.targetDocId
+    );
     ctx.store.deleteSelected(ctx.targetDocId);
   }
   ctx.requestRepaint();
@@ -63,7 +106,7 @@ export function handleSelectionDrag(
   ctx.requestRepaint();
 }
 
-function applySelectionResult(
+export function applySelectionResult(
   result: SelectionResultDto,
   ctx: ToolContext,
   isShift = false

@@ -10,8 +10,25 @@ use super::components::{
 };
 use super::{resolve_cdxml_color, VectorPrimitive};
 use crate::model::{CdxmlDocument, GraphicEntity};
+use crate::selection::Selectable;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SceneEntityKind {
+    Atom,
+    Bond,
+    Graphic,
+    TextBox,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SceneHitBox {
+    pub kind: SceneEntityKind,
+    pub id: usize,
+    pub bounds: [f32; 4],
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub enum PathSegment {
     MoveTo([f32; 2]),
     LineTo([f32; 2]),
@@ -19,7 +36,7 @@ pub enum PathSegment {
     Close,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct SceneColor {
     pub rgb: [f32; 3],
     pub alpha: u8,
@@ -31,7 +48,7 @@ impl SceneColor {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SceneStroke {
     pub width: f32,
     pub color: SceneColor,
@@ -39,7 +56,7 @@ pub struct SceneStroke {
     pub round_cap: bool,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum SceneFill {
     Solid(SceneColor),
     Radial {
@@ -56,14 +73,14 @@ pub enum SceneFill {
     },
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TextAlign {
     Left,
     Center,
     Right,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SceneSpan {
     pub text: String,
     pub font_family: String,
@@ -76,13 +93,13 @@ pub struct SceneSpan {
     pub is_superscript: bool,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SceneTextLine {
     pub spans: Vec<SceneSpan>,
     pub max_font_size: f32,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PositionedText {
     pub anchor: [f32; 2],
     pub bbox: Option<[f32; 4]>,
@@ -94,13 +111,13 @@ pub struct PositionedText {
     pub lines: Vec<SceneTextLine>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SceneClip {
     pub segments: Vec<PathSegment>,
     pub even_odd: bool,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum SceneNodeKind {
     Path {
         segments: Vec<PathSegment>,
@@ -117,23 +134,46 @@ pub enum SceneNodeKind {
     Text(PositionedText),
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SceneNode {
     pub z: usize,
     pub prio: u8,
     pub seq: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entity_kind: Option<SceneEntityKind>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entity_id: Option<usize>,
     pub kind: SceneNodeKind,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RenderScene {
     pub bounds: [f32; 4],
     pub bg_color: [f32; 3],
     pub default_color: [f32; 3],
     pub nodes: Vec<SceneNode>,
+    #[serde(default)]
+    pub hit_boxes: Vec<SceneHitBox>,
+    #[serde(skip)]
+    current_entity: Option<(SceneEntityKind, usize)>,
 }
 
 impl RenderScene {
+    pub fn new(bounds: [f32; 4], bg_color: [f32; 3], default_color: [f32; 3]) -> Self {
+        Self {
+            bounds,
+            bg_color,
+            default_color,
+            nodes: Vec::new(),
+            hit_boxes: Vec::new(),
+            current_entity: None,
+        }
+    }
+
+    pub fn set_current_entity(&mut self, entity: Option<(SceneEntityKind, usize)>) {
+        self.current_entity = entity;
+    }
+
     pub fn push_path(
         &mut self,
         z: usize,
@@ -146,10 +186,16 @@ impl RenderScene {
             return;
         }
         let seq = self.nodes.len();
+        let (entity_kind, entity_id) = match self.current_entity {
+            Some((k, id)) => (Some(k), Some(id)),
+            None => (None, None),
+        };
         self.nodes.push(SceneNode {
             z,
             prio,
             seq,
+            entity_kind,
+            entity_id,
             kind: SceneNodeKind::Path { segments, fill, stroke, clip: None },
         });
     }
@@ -167,17 +213,34 @@ impl RenderScene {
             return;
         }
         let seq = self.nodes.len();
+        let (entity_kind, entity_id) = match self.current_entity {
+            Some((k, id)) => (Some(k), Some(id)),
+            None => (None, None),
+        };
         self.nodes.push(SceneNode {
             z,
             prio,
             seq,
+            entity_kind,
+            entity_id,
             kind: SceneNodeKind::Path { segments, fill, stroke, clip: Some(clip) },
         });
     }
 
     pub fn push_node(&mut self, z: usize, prio: u8, kind: SceneNodeKind) {
         let seq = self.nodes.len();
-        self.nodes.push(SceneNode { z, prio, seq, kind });
+        let (entity_kind, entity_id) = match self.current_entity {
+            Some((k, id)) => (Some(k), Some(id)),
+            None => (None, None),
+        };
+        self.nodes.push(SceneNode {
+            z,
+            prio,
+            seq,
+            entity_kind,
+            entity_id,
+            kind,
+        });
     }
 }
 
@@ -202,6 +265,7 @@ fn emit_bond_primitives_for_mol(
     let computed = compute_bond_render_primitives(mol, style, selected_bonds);
     for cb in computed {
         let z = mol.bonds.get(cb.bond_idx).map(|b| b.z).unwrap_or(0);
+        scene.set_current_entity(Some((SceneEntityKind::Bond, cb.bond_id)));
         for prim in cb.primitives {
             match prim {
                 VectorPrimitive::Line { start, end, stroke_width, color } => {
@@ -264,6 +328,7 @@ fn emit_bond_primitives_for_mol(
             }
         }
     }
+    scene.set_current_entity(None);
 }
 
 /// Build a unified Z-ordered vector + typography `RenderScene` from `CdxmlDocument`,
@@ -294,19 +359,86 @@ pub fn build_render_scene_with_molecule(
         bg_color,
         default_color,
         nodes: Vec::new(),
+        hit_boxes: Vec::new(),
+        current_entity: None,
     };
 
     emit_highlight_halos(&mut scene, doc);
     if let Some(mol) = mol_override {
         emit_bond_primitives_for_mol(&mut scene, mol, &doc.style, selected_bonds);
+        for a in &mol.atoms {
+            if a.visible {
+                let bb = a.label_bbox.unwrap_or([
+                    a.pos[0] - 5.0,
+                    a.pos[1] - 5.0,
+                    a.pos[0] + 5.0,
+                    a.pos[1] + 5.0,
+                ]);
+                scene.hit_boxes.push(SceneHitBox {
+                    kind: SceneEntityKind::Atom,
+                    id: a.id,
+                    bounds: bb,
+                });
+            }
+        }
+        for b in &mol.bonds {
+            if let (Some(a1), Some(a2)) = (mol.get_atom(b.source), mol.get_atom(b.target)) {
+                scene.hit_boxes.push(SceneHitBox {
+                    kind: SceneEntityKind::Bond,
+                    id: b.id,
+                    bounds: [
+                        a1.pos[0].min(a2.pos[0]),
+                        a1.pos[1].min(a2.pos[1]),
+                        a1.pos[0].max(a2.pos[0]),
+                        a1.pos[1].max(a2.pos[1]),
+                    ],
+                });
+            }
+        }
     } else {
         for mol in &doc.molecules {
             emit_bond_primitives_for_mol(&mut scene, mol, &doc.style, selected_bonds);
+            for a in &mol.atoms {
+                if a.visible {
+                    let bb = a.label_bbox.unwrap_or([
+                        a.pos[0] - 5.0,
+                        a.pos[1] - 5.0,
+                        a.pos[0] + 5.0,
+                        a.pos[1] + 5.0,
+                    ]);
+                    scene.hit_boxes.push(SceneHitBox {
+                        kind: SceneEntityKind::Atom,
+                        id: a.id,
+                        bounds: bb,
+                    });
+                }
+            }
+            for b in &mol.bonds {
+                if let (Some(a1), Some(a2)) = (mol.get_atom(b.source), mol.get_atom(b.target)) {
+                    scene.hit_boxes.push(SceneHitBox {
+                        kind: SceneEntityKind::Bond,
+                        id: b.id,
+                        bounds: [
+                            a1.pos[0].min(a2.pos[0]),
+                            a1.pos[1].min(a2.pos[1]),
+                            a1.pos[0].max(a2.pos[0]),
+                            a1.pos[1].max(a2.pos[1]),
+                        ],
+                    });
+                }
+            }
         }
     }
 
     for (idx, g) in doc.graphics.iter().enumerate() {
         let z = doc.graphic_zs.get(idx).copied().unwrap_or(0);
+        let gid = g.entity_id();
+        scene.hit_boxes.push(SceneHitBox {
+            kind: SceneEntityKind::Graphic,
+            id: gid,
+            bounds: g.bounding_box(),
+        });
+        scene.set_current_entity(Some((SceneEntityKind::Graphic, gid)));
         match g {
             GraphicEntity::Image { bounds, width, height, rgba, .. } => {
                 scene.push_node(
@@ -339,6 +471,7 @@ pub fn build_render_scene_with_molecule(
     if let Some(mol) = mol_override {
         for atom in &mol.atoms {
             if atom.visible && atom.external_connection_type.as_deref() == Some("PolymerBead") {
+                scene.set_current_entity(Some((SceneEntityKind::Atom, atom.id)));
                 emit_polymer_bead(&mut scene, atom);
             }
         }
@@ -346,13 +479,24 @@ pub fn build_render_scene_with_molecule(
         for mol in &doc.molecules {
             for atom in &mol.atoms {
                 if atom.visible && atom.external_connection_type.as_deref() == Some("PolymerBead") {
+                    scene.set_current_entity(Some((SceneEntityKind::Atom, atom.id)));
                     emit_polymer_bead(&mut scene, atom);
                 }
             }
         }
     }
+    scene.set_current_entity(None);
+
+    for tb in &doc.text_boxes {
+        scene.hit_boxes.push(SceneHitBox {
+            kind: SceneEntityKind::TextBox,
+            id: tb.entity_id(),
+            bounds: tb.bounding_box(),
+        });
+    }
 
     emit_text_nodes(&mut scene, doc);
+    scene.set_current_entity(None);
     scene.nodes.sort_by_key(|n| (n.z, n.prio, n.seq));
     scene
 }

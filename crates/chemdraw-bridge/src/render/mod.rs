@@ -28,8 +28,8 @@ pub use depth::{calculate_depth_faded_rgb, compute_depth_range, DepthRange};
 pub use generic_graph::{emit_generic_graph, Generic2DEdge, Generic2DNode, GenericEdgeLineStyle};
 pub use scene::{
     build_render_scene, build_render_scene_with_molecule, PathSegment, PositionedText,
-    RenderScene, SceneClip, SceneColor, SceneFill, SceneNode, SceneNodeKind, SceneSpan,
-    SceneStroke, SceneTextLine, TextAlign,
+    RenderScene, SceneClip, SceneColor, SceneEntityKind, SceneFill, SceneHitBox, SceneNode,
+    SceneNodeKind, SceneSpan, SceneStroke, SceneTextLine, TextAlign,
 };
 
 #[derive(Debug, Clone, PartialEq)]

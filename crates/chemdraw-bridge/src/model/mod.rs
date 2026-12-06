@@ -1595,6 +1595,338 @@ impl CdxmlDocument {
         }
         merged
     }
+
+    /// Ensures all `Molecule` fragments in `self.molecules` have disjoint, positive atom and bond IDs
+    /// matching `merged_molecule()` 1:1 so per-fragment scene edits never alias across fragments.
+    pub fn ensure_unique_fragment_ids(&mut self) {
+        if self.molecules.len() <= 1 {
+            return;
+        }
+        let mut used_atom_ids: std::collections::HashSet<usize> = std::collections::HashSet::new();
+        let mut used_bond_ids: std::collections::HashSet<usize> = std::collections::HashSet::new();
+        let mut max_atom_id = 0usize;
+        let mut max_bond_id = 0usize;
+
+        for m in &self.molecules {
+            for a in &m.atoms {
+                max_atom_id = max_atom_id.max(a.id);
+            }
+            for b in &m.bonds {
+                max_bond_id = max_bond_id.max(b.id);
+            }
+        }
+
+        for m in &mut self.molecules {
+            let mut id_map = std::collections::HashMap::new();
+            for a in &mut m.atoms {
+                let new_id = if a.id > 0 && !used_atom_ids.contains(&a.id) {
+                    a.id
+                } else {
+                    max_atom_id += 1;
+                    max_atom_id
+                };
+                used_atom_ids.insert(new_id);
+                id_map.insert(a.id, new_id);
+                a.id = new_id;
+            }
+            for b in &mut m.bonds {
+                let new_bid = if b.id > 0 && !used_bond_ids.contains(&b.id) {
+                    b.id
+                } else {
+                    max_bond_id += 1;
+                    max_bond_id
+                };
+                used_bond_ids.insert(new_bid);
+                b.id = new_bid;
+                if let Some(&src) = id_map.get(&b.source) {
+                    b.source = src;
+                }
+                if let Some(&tgt) = id_map.get(&b.target) {
+                    b.target = tgt;
+                }
+            }
+            m.next_atom_id = max_atom_id + 1;
+            m.next_bond_id = max_bond_id + 1;
+        }
+    }
+
+    /// Returns the maximum entity ID across page, molecules (atoms, bonds, groups, annotations),
+    /// graphics, and text boxes so newly created entities never collide with existing IDs.
+    pub fn max_entity_id(&self) -> usize {
+        use crate::selection::Selectable;
+        let mut max_id = self.page.id;
+        for m in &self.molecules {
+            for a in &m.atoms {
+                max_id = max_id.max(a.id);
+            }
+            for b in &m.bonds {
+                max_id = max_id.max(b.id);
+            }
+            for g in &m.groups {
+                max_id = max_id.max(g.id);
+            }
+            for ar in &m.arrows {
+                max_id = max_id.max(ar.id);
+            }
+            for br in &m.brackets {
+                max_id = max_id.max(br.id);
+            }
+            for tx in &m.texts {
+                max_id = max_id.max(tx.id);
+            }
+            for sh in &m.shapes {
+                max_id = max_id.max(sh.id);
+            }
+        }
+        for g in &self.graphics {
+            max_id = max_id.max(g.entity_id());
+        }
+        for tb in &self.text_boxes {
+            max_id = max_id.max(tb.entity_id());
+        }
+        max_id
+    }
+
+    /// Returns the maximum Z-order across all molecules and graphics.
+    pub fn max_z_order(&self) -> usize {
+        let mut max_z = self.graphic_zs.iter().copied().max().unwrap_or(10);
+        for m in &self.molecules {
+            for a in &m.atoms {
+                max_z = max_z.max(a.z);
+            }
+            for b in &m.bonds {
+                max_z = max_z.max(b.z);
+            }
+        }
+        max_z
+    }
+
+    /// Returns the authoritative document bond length in world units.
+    pub fn effective_bond_length(&self) -> f32 {
+        if self.style.bond_length > 1.0 {
+            self.style.bond_length
+        } else if let Some(s) = &self.settings
+            && s.bond_length > 1.0
+        {
+            s.bond_length
+        } else {
+            30.0
+        }
+    }
+
+    /// Resolves adaptive ChemDraw bond length:
+    /// - Fusing onto a bond uses that exact bond's geometric length.
+    /// - Sprouting/spiro on an atom uses the connected fragment's average bond length (if >=1 bond).
+    /// - Blank space falls back to the document's `effective_bond_length()`.
+    pub fn local_or_document_bond_length(&self, atom_id: Option<usize>, bond_id: Option<usize>) -> f32 {
+        if let Some(bid) = bond_id {
+            for m in &self.molecules {
+                if let Some(b) = m.get_bond(bid)
+                    && let (Some(a1), Some(a2)) = (m.get_atom(b.source), m.get_atom(b.target))
+                {
+                    let len = (a2.pos[0] - a1.pos[0]).hypot(a2.pos[1] - a1.pos[1]);
+                    if len > 2.0 {
+                        return len;
+                    }
+                }
+            }
+        }
+        if let Some(aid) = atom_id {
+            for m in &self.molecules {
+                if m.get_atom(aid).is_some() {
+                    let (_, comp_bonds) = m.get_connected_fragment(Some(aid), None);
+                    if !comp_bonds.is_empty() {
+                        let mut sum = 0.0f32;
+                        let mut cnt = 0usize;
+                        for bid in comp_bonds {
+                            if let Some(b) = m.get_bond(bid)
+                                && let (Some(a1), Some(a2)) = (m.get_atom(b.source), m.get_atom(b.target))
+                            {
+                                let len = (a2.pos[0] - a1.pos[0]).hypot(a2.pos[1] - a1.pos[1]);
+                                if len > 2.0 {
+                                    sum += len;
+                                    cnt += 1;
+                                }
+                            }
+                        }
+                        if cnt > 0 {
+                            return sum / cnt as f32;
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+        self.effective_bond_length()
+    }
+
+    /// Monotonically expands the root CDXML `BoundingBox` for additive insertions so existing
+    /// rendered bounds and subpixel origins never shift or clip untouched glyphs.
+    pub fn expand_root_bounds_for_points(&mut self, pts: &[[f32; 2]], pad: f32) {
+        if pts.is_empty() {
+            return;
+        }
+        if let Some(ref mut s) = self.settings
+            && let Some(ref mut bb) = s.bounding_box
+        {
+            let mut x0 = bb[0].min(bb[2]);
+            let mut y0 = bb[1].min(bb[3]);
+            let mut x1 = bb[0].max(bb[2]);
+            let mut y1 = bb[1].max(bb[3]);
+            for p in pts {
+                x0 = x0.min(p[0] - pad);
+                y0 = y0.min(p[1] - pad);
+                x1 = x1.max(p[0] + pad);
+                y1 = y1.max(p[1] + pad);
+            }
+            *bb = [x0, y0, x1, y1];
+        }
+    }
+
+    /// Synthesizes formatted spans, alignment, and label bounding boxes ONLY for the specified
+    /// newly created or modified `atom_ids` inside `self.molecules[frag_idx]`, leaving all
+    /// untouched atoms in the document 100% bit-for-bit preserved.
+    pub fn synthesize_atom_labels_in_fragment(&mut self, frag_idx: usize, atom_ids: &[usize]) {
+        if frag_idx >= self.molecules.len() || atom_ids.is_empty() {
+            return;
+        }
+        let font_family = self
+            .settings
+            .as_ref()
+            .and_then(|s| s.label_font.clone())
+            .unwrap_or_else(|| "Arial".to_string());
+        let default_size = self
+            .settings
+            .as_ref()
+            .map(|s| s.label_size)
+            .unwrap_or(self.style.atom_font_size)
+            .max(6.0);
+        let is_bold = self
+            .settings
+            .as_ref()
+            .map(|s| (s.label_face & 1) != 0)
+            .unwrap_or(false);
+
+        let mol = &mut self.molecules[frag_idx];
+        let valence_map = mol.compute_valence_map();
+
+        for &aid in atom_ids {
+            let mut sum_dx = 0.0f32;
+            let mut degree = 0usize;
+            let atom_pos = match mol.get_atom(aid) {
+                Some(a) => a.pos,
+                None => continue,
+            };
+            for b in &mol.bonds {
+                if let Some(other_id) = b.other_atom(aid)
+                    && let Some(other) = mol.get_atom(other_id)
+                {
+                    sum_dx += other.pos[0] - atom_pos[0];
+                    degree += 1;
+                }
+            }
+            let used_val = valence_map.get(&aid).copied().unwrap_or(0);
+            let Some(atom) = mol.get_atom_mut(aid) else {
+                continue;
+            };
+
+            // Standard skeletal carbon with >= 1 bond and no custom label/charge/radical has no text label
+            if atom.element == "C"
+                && atom.custom_label.is_none()
+                && atom.charge == 0
+                && !atom.has_radical
+                && degree > 0
+            {
+                atom.formatted_spans.clear();
+                atom.label_bbox = None;
+                atom.label_pos = None;
+                atom.label_alignment = None;
+                continue;
+            }
+
+            let font_size = atom.label_size.unwrap_or(default_size).max(6.0);
+            let right_justified = atom.custom_label.is_none() && degree > 0 && (sum_dx / degree as f32) > 2.0;
+
+            let formula_text = if let Some(ref custom) = atom.custom_label {
+                custom.clone()
+            } else {
+                let elem = atom.element_enum();
+                let num_h = if let Some(exp_h) = atom.explicit_hydrogens {
+                    exp_h
+                } else if elem == Element::H {
+                    0
+                } else {
+                    elem.standard_valence().saturating_sub(used_val)
+                };
+                let h_part = match num_h {
+                    0 => String::new(),
+                    1 => "H".to_string(),
+                    n => format!("H{}", n),
+                };
+                let charge_part = match atom.charge {
+                    0 => String::new(),
+                    1 => "+".to_string(),
+                    -1 => "-".to_string(),
+                    c if c > 1 => format!("{}+", c),
+                    c => format!("{}-", -c),
+                };
+                if right_justified && !h_part.is_empty() && charge_part.is_empty() {
+                    format!("{}{}", h_part, atom.element)
+                } else {
+                    format!("{}{}{}", atom.element, h_part, charge_part)
+                }
+            };
+
+            let mut spans = Vec::new();
+            crate::cdxml::tags::tag_span::tokenize_formula_text(
+                &formula_text,
+                Some(font_family.clone()),
+                font_size,
+                is_bold,
+                false,
+                false,
+                None,
+                &mut spans,
+            );
+
+            let char_w = font_size * 0.62;
+            let est_w = (formula_text.chars().count().max(1) as f32) * char_w;
+            let half_h = font_size * 0.44;
+            let base_half = char_w * 0.5;
+
+            if right_justified {
+                let right_x = atom_pos[0] + base_half;
+                atom.label_alignment = Some("right".to_string());
+                atom.label_pos = Some([right_x, atom_pos[1] + font_size * 0.36]);
+                atom.label_bbox = Some([
+                    right_x - est_w,
+                    atom_pos[1] - half_h,
+                    right_x,
+                    atom_pos[1] + half_h,
+                ]);
+            } else if degree == 0 && formula_text.chars().count() == 1 {
+                atom.label_alignment = Some("center".to_string());
+                atom.label_pos = Some([atom_pos[0], atom_pos[1] + font_size * 0.36]);
+                atom.label_bbox = Some([
+                    atom_pos[0] - base_half,
+                    atom_pos[1] - half_h,
+                    atom_pos[0] + base_half,
+                    atom_pos[1] + half_h,
+                ]);
+            } else {
+                let left_x = atom_pos[0] - base_half;
+                atom.label_alignment = Some("left".to_string());
+                atom.label_pos = Some([left_x, atom_pos[1] + font_size * 0.36]);
+                atom.label_bbox = Some([
+                    left_x,
+                    atom_pos[1] - half_h,
+                    left_x + est_w,
+                    atom_pos[1] + half_h,
+                ]);
+            }
+            atom.formatted_spans = spans;
+        }
+    }
 }
 
 #[cfg(test)]

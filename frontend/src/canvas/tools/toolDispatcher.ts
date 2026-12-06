@@ -1,11 +1,23 @@
 import type { Molecule, Atom, ReactionArrow } from '../../types/chem';
-import type { ToolContext, DragArrowState, DragBracketState, DragPlacementState, DragTableState, DragChainState, MarqueeBox, LassoPolygon } from './toolTypes';
+import type {
+  ToolContext,
+  DragArrowState,
+  DragBracketState,
+  DragPlacementState,
+  DragShapeState,
+  DragTableState,
+  DragChainState,
+  MarqueeBox,
+  LassoPolygon,
+  SelectionTransformDragState,
+} from './toolTypes';
 import type { StructurePreviewDto } from '../../api/modules/documentSession';
 import {
   docSnapBondCursor,
   docPreviewChain,
   docRotate3DAtoms,
   docSproutOrConnectBond,
+  docDeleteSelection,
 } from '../../api/modules/domainCalculations';
 import {
   handleStructureToolClick,
@@ -19,7 +31,9 @@ import {
 } from './chemToolHandler';
 import { primitiveRegistry } from './primitiveRegistry';
 import {
-  handleEraserClick,
+  applySelectionResult,
+  collectEraserHitIntoBucket,
+  type EraserSweepBucket,
   handleSelectionDrag,
   finalizeMarqueeSelection,
   finalizeLassoSelection,
@@ -60,6 +74,64 @@ export interface CanvasInteractiveState {
   rotate3DCentroid: [number, number, number] | null;
   structurePreview?: StructurePreviewDto | null;
   structurePreviewTargetKey?: string | null;
+  isErasing?: boolean;
+  eraserBucket?: EraserSweepBucket | null;
+  dragShape?: DragShapeState | null;
+  selectionTransformDrag?: SelectionTransformDragState | null;
+}
+
+function selectWithGroupExpansion(
+  ctx: ToolContext,
+  seedAtoms: number[],
+  seedBonds: number[],
+  seedArrows: number[],
+  seedBrackets: number[],
+  seedTexts: number[],
+  seedShapes: number[],
+  shiftKey: boolean
+): void {
+  const mol = ctx.store.getMolecule(ctx.targetDocId);
+  const aSet = new Set<number>(shiftKey ? ctx.store.selectedAtomIds : []);
+  const bSet = new Set<number>(shiftKey ? ctx.store.selectedBondIds : []);
+  const arrSet = new Set<number>(shiftKey ? ctx.store.selectedArrowIds : []);
+  const brSet = new Set<number>(shiftKey ? ctx.store.selectedBracketIds : []);
+  const txSet = new Set<number>(shiftKey ? ctx.store.selectedTextIds : []);
+  const shSet = new Set<number>(shiftKey ? ctx.store.selectedShapeIds : []);
+
+  for (const id of seedAtoms) aSet.add(id);
+  for (const id of seedBonds) bSet.add(id);
+  for (const id of seedArrows) arrSet.add(id);
+  for (const id of seedBrackets) brSet.add(id);
+  for (const id of seedTexts) txSet.add(id);
+  for (const id of seedShapes) shSet.add(id);
+
+  for (const g of mol.groups || []) {
+    const hitGroup =
+      (g.atom_ids || []).some(id => seedAtoms.includes(id)) ||
+      (g.bond_ids || []).some(id => seedBonds.includes(id)) ||
+      (g.arrow_ids || []).some(id => seedArrows.includes(id)) ||
+      (g.bracket_ids || []).some(id => seedBrackets.includes(id)) ||
+      (g.text_ids || []).some(id => seedTexts.includes(id)) ||
+      (g.shape_ids || []).some(id => seedShapes.includes(id));
+    if (hitGroup) {
+      for (const id of g.atom_ids || []) aSet.add(id);
+      for (const id of g.bond_ids || []) bSet.add(id);
+      for (const id of g.arrow_ids || []) arrSet.add(id);
+      for (const id of g.bracket_ids || []) brSet.add(id);
+      for (const id of g.text_ids || []) txSet.add(id);
+      for (const id of g.shape_ids || []) shSet.add(id);
+    }
+  }
+
+  ctx.store.setSelection(
+    Array.from(aSet),
+    Array.from(bSet),
+    Array.from(arrSet),
+    Array.from(brSet),
+    Array.from(txSet),
+    Array.from(shSet),
+    ctx.targetDocId
+  );
 }
 
 export interface DispatcherActions {
@@ -189,166 +261,130 @@ export async function dispatchMouseDown(
       }
     }
 
+    const beginSelectionDrag = () => {
+      actions.setState(prev => ({
+        ...prev,
+        draggingSelection: true,
+        selectionDragStart: [wx, wy],
+        selectionDragOrigin: [wx, wy],
+        selectionInitialMolecule: null,
+        selectionMoved: false,
+      }));
+    };
+
+    // Check unified selection frame Scale (4 corners) & Rotate (top stem) handles + inside-frame drag
+    if (!e.shiftKey && e.detail < 2) {
+      const selBounds = store.getSelectionBounds(targetDocId);
+      if (selBounds) {
+        const zoomSafe = Math.max(0.4, ctx.zoom);
+        const pad = 5 / zoomSafe;
+        const rx = selBounds[0] - pad;
+        const ry = selBounds[1] - pad;
+        const rw = Math.max(12 / zoomSafe, selBounds[2] - selBounds[0] + pad * 2);
+        const rh = Math.max(12 / zoomSafe, selBounds[3] - selBounds[1] + pad * 2);
+        const cx = rx + rw * 0.5;
+        const cy = ry + rh * 0.5;
+        const handleTol = 8 / zoomSafe;
+
+        // Top circular rotation handle
+        const rotHx = cx;
+        const rotHy = ry - 18 / zoomSafe;
+        if (Math.hypot(wx - rotHx, wy - rotHy) <= handleTol) {
+          actions.setState(prev => ({
+            ...prev,
+            selectionTransformDrag: {
+              mode: 'rotate',
+              pivot: [cx, cy],
+              startDist: 1,
+              startAngle: Math.atan2(wy - cy, wx - cx),
+              scale: 1.0,
+              angleRad: 0,
+            },
+          }));
+          return;
+        }
+
+        // 4 corner proportional scale handles
+        const corners: [number, number][] = [
+          [rx, ry],
+          [rx + rw, ry],
+          [rx + rw, ry + rh],
+          [rx, ry + rh],
+        ];
+        for (const [chx, chy] of corners) {
+          if (Math.hypot(wx - chx, wy - chy) <= handleTol) {
+            actions.setState(prev => ({
+              ...prev,
+              selectionTransformDrag: {
+                mode: 'scale',
+                pivot: [cx, cy],
+                startDist: Math.max(8, Math.hypot(wx - cx, wy - cy)),
+                startAngle: 0,
+                scale: 1.0,
+                angleRad: 0,
+              },
+            }));
+            return;
+          }
+        }
+
+        if (wx >= rx && wx <= rx + rw && wy >= ry && wy <= ry + rh) {
+          beginSelectionDrag();
+          return;
+        }
+      }
+    }
+
     if (hitAtom) {
       if (!store.selectedAtomIds.has(hitAtom.id)) {
-        if (!e.shiftKey) {
-          store.setSelection([hitAtom.id], [], [], [], [], [], targetDocId);
-        } else {
-          const nextA = new Set(store.selectedAtomIds);
-          nextA.add(hitAtom.id);
-          store.setSelection(
-            Array.from(nextA),
-            Array.from(store.selectedBondIds),
-            Array.from(store.selectedArrowIds),
-            Array.from(store.selectedBracketIds),
-            Array.from(store.selectedTextIds),
-            Array.from(store.selectedShapeIds),
-            targetDocId
-          );
-        }
+        selectWithGroupExpansion(ctx, [hitAtom.id], [], [], [], [], [], e.shiftKey);
       }
-      actions.setState(prev => ({
-        ...prev,
-        draggingSelection: true,
-        selectionDragStart: [wx, wy],
-        selectionDragOrigin: [wx, wy],
-        selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
-        selectionMoved: false,
-      }));
+      beginSelectionDrag();
     } else if (hitBond) {
       if (!store.selectedBondIds.has(hitBond.id)) {
-        if (!e.shiftKey) {
-          store.setSelection([hitBond.source, hitBond.target], [hitBond.id], [], [], [], [], targetDocId);
-        } else {
-          const nextA = new Set(store.selectedAtomIds);
-          const nextB = new Set(store.selectedBondIds);
-          nextA.add(hitBond.source);
-          nextA.add(hitBond.target);
-          nextB.add(hitBond.id);
-          store.setSelection(
-            Array.from(nextA),
-            Array.from(nextB),
-            Array.from(store.selectedArrowIds),
-            Array.from(store.selectedBracketIds),
-            Array.from(store.selectedTextIds),
-            Array.from(store.selectedShapeIds),
-            targetDocId
-          );
-        }
+        selectWithGroupExpansion(ctx, [hitBond.source, hitBond.target], [hitBond.id], [], [], [], [], e.shiftKey);
       }
-      actions.setState(prev => ({
-        ...prev,
-        draggingSelection: true,
-        selectionDragStart: [wx, wy],
-        selectionDragOrigin: [wx, wy],
-        selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
-        selectionMoved: false,
-      }));
+      beginSelectionDrag();
     } else if (hitShape) {
       if (!store.selectedShapeIds.has(hitShape.id)) {
-        if (!e.shiftKey) {
-          store.setSelection([], [], [], [], [], [hitShape.id], targetDocId);
-        } else {
-          const nextS = new Set(store.selectedShapeIds);
-          nextS.add(hitShape.id);
-          store.setSelection(
-            Array.from(store.selectedAtomIds),
-            Array.from(store.selectedBondIds),
-            Array.from(store.selectedArrowIds),
-            Array.from(store.selectedBracketIds),
-            Array.from(store.selectedTextIds),
-            Array.from(nextS),
-            targetDocId
-          );
-        }
+        selectWithGroupExpansion(ctx, [], [], [], [], [], [hitShape.id], e.shiftKey);
       }
-      actions.setState(prev => ({
-        ...prev,
-        draggingSelection: true,
-        selectionDragStart: [wx, wy],
-        selectionDragOrigin: [wx, wy],
-        selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
-        selectionMoved: false,
-      }));
+      beginSelectionDrag();
     } else if (hitText) {
       if (!store.selectedTextIds.has(hitText.id)) {
-        if (!e.shiftKey) {
-          store.setSelection([], [], [], [], [hitText.id], [], targetDocId);
-        } else {
-          const nextT = new Set(store.selectedTextIds);
-          nextT.add(hitText.id);
-          store.setSelection(
-            Array.from(store.selectedAtomIds),
-            Array.from(store.selectedBondIds),
-            Array.from(store.selectedArrowIds),
-            Array.from(store.selectedBracketIds),
-            Array.from(nextT),
-            Array.from(store.selectedShapeIds),
-            targetDocId
-          );
-        }
+        selectWithGroupExpansion(ctx, [], [], [], [], [hitText.id], [], e.shiftKey);
       }
-      actions.setState(prev => ({
-        ...prev,
-        draggingSelection: true,
-        selectionDragStart: [wx, wy],
-        selectionDragOrigin: [wx, wy],
-        selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
-        selectionMoved: false,
-      }));
+      beginSelectionDrag();
     } else if (hitArrow) {
       if (!store.selectedArrowIds.has(hitArrow.id)) {
-        if (!e.shiftKey) {
-          store.setSelection([], [], [hitArrow.id], [], [], [], targetDocId);
-        } else {
-          const nextArr = new Set(store.selectedArrowIds);
-          nextArr.add(hitArrow.id);
-          store.setSelection(
-            Array.from(store.selectedAtomIds),
-            Array.from(store.selectedBondIds),
-            Array.from(nextArr),
-            Array.from(store.selectedBracketIds),
-            Array.from(store.selectedTextIds),
-            Array.from(store.selectedShapeIds),
-            targetDocId
-          );
-        }
+        selectWithGroupExpansion(ctx, [], [], [hitArrow.id], [], [], [], e.shiftKey);
       }
-      actions.setState(prev => ({
-        ...prev,
-        draggingSelection: true,
-        selectionDragStart: [wx, wy],
-        selectionDragOrigin: [wx, wy],
-        selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
-        selectionMoved: false,
-      }));
+      beginSelectionDrag();
     } else if (hitBracket) {
       if (!store.selectedBracketIds.has(hitBracket.id)) {
-        if (!e.shiftKey) {
-          store.setSelection([], [], [], [hitBracket.id], [], [], targetDocId);
-        } else {
-          const nextB = new Set(store.selectedBracketIds);
-          nextB.add(hitBracket.id);
-          store.setSelection(
-            Array.from(store.selectedAtomIds),
-            Array.from(store.selectedBondIds),
-            Array.from(store.selectedArrowIds),
-            Array.from(nextB),
-            Array.from(store.selectedTextIds),
-            Array.from(store.selectedShapeIds),
-            targetDocId
-          );
-        }
+        selectWithGroupExpansion(ctx, [], [], [], [hitBracket.id], [], [], e.shiftKey);
       }
-      actions.setState(prev => ({
-        ...prev,
-        draggingSelection: true,
-        selectionDragStart: [wx, wy],
-        selectionDragOrigin: [wx, wy],
-        selectionInitialMolecule: structuredClone(store.getMolecule(targetDocId)),
-        selectionMoved: false,
-      }));
+      beginSelectionDrag();
     } else {
+      // Authoritative backend XCDX scene hit-test (catches curves, BioShapes, captions, and <group>s!)
+      const backendHit = await store.selectAtPointWithBackend(
+        targetDocId,
+        wx,
+        wy,
+        8.0 / Math.max(0.25, ctx.zoom)
+      );
+      const hasBackendHit =
+        Boolean(backendHit) &&
+        ((backendHit!.atom_ids?.length || 0) > 0 ||
+          (backendHit!.bond_ids?.length || 0) > 0 ||
+          (backendHit!.graphic_ids?.length || 0) > 0 ||
+          (backendHit!.text_ids?.length || 0) > 0);
+      if (hasBackendHit && backendHit) {
+        applySelectionResult(backendHit, ctx, e.shiftKey);
+        beginSelectionDrag();
+        return;
+      }
+
       // Empty background: initiate box (marquee) or polygon (lasso) drag
       if (!e.shiftKey) store.clearSelection();
 
@@ -464,9 +500,23 @@ export async function dispatchMouseDown(
     return;
   }
 
-  // 4. Eraser Tool
+  // 4. Eraser Tool (supports click-to-erase and continuous drag-sweep erasing)
   if (tool === 'eraser') {
-    handleEraserClick(wx, wy, ctx);
+    const bucket: EraserSweepBucket = {
+      atomIds: new Set(),
+      bondIds: new Set(),
+      arrowIds: new Set(),
+      bracketIds: new Set(),
+      textIds: new Set(),
+      shapeIds: new Set(),
+    };
+    collectEraserHitIntoBucket(wx, wy, ctx, bucket);
+    actions.setState(prev => ({
+      ...prev,
+      isErasing: true,
+      eraserBucket: bucket,
+    }));
+    ctx.requestRepaint();
     return;
   }
 
@@ -498,9 +548,24 @@ export async function dispatchMouseDown(
     return;
   }
 
+  // Drawing Elements (Rectangles, Ovals, Circles)
+  if (tool === 'shape_rect' || tool === 'shape_oval') {
+    actions.setState(prev => ({
+      ...prev,
+      dragShape: {
+        start: [wx, wy],
+        current: [wx, wy],
+        shapeType: tool === 'shape_oval' ? 'oval' : 'rectangle',
+      },
+    }));
+    return;
+  }
+
   // 4. Universal Rotatable & Scalable Primitives (Rings, Chains, Templates, or registered custom primitives)
   if (isStructureTool(tool) || primitiveRegistry.has(tool)) {
-    const snapTarget = isStructureTool(tool) ? resolveStructureTarget(wx, wy, ctx) : undefined;
+    const snapTarget = isStructureTool(tool)
+      ? resolveStructureTarget(wx, wy, ctx, tool, e.shiftKey)
+      : undefined;
     actions.setState(prev => ({
       ...prev,
       dragPlacement: {
@@ -515,6 +580,16 @@ export async function dispatchMouseDown(
       placementRotation: 0,
       placementScale: 1.0,
     }));
+    if (snapTarget) {
+      const reqTarget =
+        snapTarget.type === 'BlankSpace'
+          ? { type: 'BlankSpace' as const, id: [0, 0] as [number, number] }
+          : snapTarget;
+      void store.getStructurePreview(tool, reqTarget, 0, 1.0, targetDocId).then(preview => {
+        actions.setState(prev => (prev.dragPlacement ? { ...prev, structurePreview: preview } : prev));
+        ctx.requestRepaint();
+      });
+    }
     return;
   }
 
@@ -574,8 +649,8 @@ export async function dispatchMouseDown(
     } else if (hitBond) {
       await handleBondToolClick(tool, hitBond.id, wx, wy, ctx);
     } else {
-      // ChemDraw canonical: clicking on blank space generates a standard 42px C-C bond
-      await handleStructureToolClick('bond_solid', wx, wy, ctx);
+      // ChemDraw canonical: clicking on blank space generates a standard C-C bond with document bond length
+      await handleStructureToolClick(tool, wx, wy, ctx);
     }
     return;
   }
@@ -685,10 +760,64 @@ export function dispatchMouseMove(
     return;
   }
 
+  if (state.selectionTransformDrag) {
+    const tf = state.selectionTransformDrag;
+    const [px, py] = tf.pivot;
+    if (tf.mode === 'scale') {
+      const curDist = Math.max(4, Math.hypot(wx - px, wy - py));
+      const scale = Math.min(5.0, Math.max(0.2, curDist / tf.startDist));
+      actions.setState(prev => ({
+        ...prev,
+        selectionTransformDrag: prev.selectionTransformDrag
+          ? { ...prev.selectionTransformDrag, scale }
+          : null,
+      }));
+    } else {
+      let deltaAngle = Math.atan2(wy - py, wx - px) - tf.startAngle;
+      if (e.shiftKey) {
+        const step = Math.PI / 12;
+        deltaAngle = Math.round(deltaAngle / step) * step;
+      }
+      actions.setState(prev => ({
+        ...prev,
+        selectionTransformDrag: prev.selectionTransformDrag
+          ? { ...prev.selectionTransformDrag, angleRad: deltaAngle }
+          : null,
+      }));
+    }
+    ctx.requestRepaint();
+    return;
+  }
+
+  if (state.dragShape) {
+    const [sx, sy] = state.dragShape.start;
+    let ex = wx;
+    let ey = wy;
+    if (e.shiftKey) {
+      const side = Math.max(Math.abs(wx - sx), Math.abs(wy - sy));
+      ex = sx + Math.sign(wx - sx || 1) * side;
+      ey = sy + Math.sign(wy - sy || 1) * side;
+    }
+    actions.setState(prev => ({
+      ...prev,
+      dragShape: prev.dragShape ? { ...prev.dragShape, current: [ex, ey] } : null,
+    }));
+    ctx.requestRepaint();
+    return;
+  }
+
+  if (state.isErasing && state.eraserBucket) {
+    if (collectEraserHitIntoBucket(wx, wy, ctx, state.eraserBucket)) {
+      ctx.requestRepaint();
+    }
+    return;
+  }
+
   if (state.dragChain) {
     const startPt = state.dragChain.start;
     const mode = state.dragChain.chainType === 'chain_snaking' ? 'snaking' : 'acyclic';
-    void docPreviewChain(mode, startPt, [wx, wy], 42.0).then((points) => {
+    const docBondLen = ctx.store.getDocument(ctx.targetDocId)?.style.bond_length || 30.0;
+    void docPreviewChain(mode, startPt, [wx, wy], docBondLen).then((points) => {
       actions.setState((prev) => ({
         ...prev,
         dragChain: prev.dragChain
@@ -709,39 +838,109 @@ export function dispatchMouseMove(
     const dx = wx - sx;
     const dy = wy - sy;
     const dist = Math.hypot(dx, dy);
+    const snapTarget = state.dragPlacement.target;
 
-    // Distance from the initial placement center (adaptive to template size so large BioDraw figures scale smoothly)
-    let baseRadius = 40;
+    // Case A: Ring / Structure Fusion on an existing Bond — dragging across the bond flips the ring face!
+    if (snapTarget?.type === 'Bond' && isStructureTool(state.dragPlacement.tool)) {
+      const curMol = ctx.store.getMolecule(ctx.targetDocId);
+      const targetBond = curMol.bonds.find(b => b.id === snapTarget.id);
+      const a1 = targetBond ? curMol.atoms.find(a => a.id === targetBond.source) : undefined;
+      const a2 = targetBond ? curMol.atoms.find(a => a.id === targetBond.target) : undefined;
+      let flipAngle = 0;
+      if (a1 && a2 && dist > 6) {
+        const bdx = a2.pos[0] - a1.pos[0];
+        const bdy = a2.pos[1] - a1.pos[1];
+        const blen = Math.hypot(bdx, bdy) || 1.0;
+        const nx = -bdy / blen;
+        const ny = bdx / blen;
+        const curSide = (wx - a1.pos[0]) * nx + (wy - a1.pos[1]) * ny;
+        // Compare against default outward normal direction of existing preview if available
+        if (state.structurePreview && state.structurePreview.points.length >= 3) {
+          let cx = 0;
+          let cy = 0;
+          for (const pt of state.structurePreview.points) {
+            cx += pt[0];
+            cy += pt[1];
+          }
+          cx /= state.structurePreview.points.length;
+          cy /= state.structurePreview.points.length;
+          const prevSide = (cx - a1.pos[0]) * nx + (cy - a1.pos[1]) * ny;
+          const baseSide = state.dragPlacement.angle ? -prevSide : prevSide;
+          if (curSide * baseSide < 0 && Math.abs(curSide) > 4.0) {
+            flipAngle = Math.PI;
+          }
+        }
+      }
+      if (flipAngle !== state.dragPlacement.angle) {
+        const toolId = state.dragPlacement.tool;
+        actions.setState(prev => ({
+          ...prev,
+          dragPlacement: prev.dragPlacement
+            ? { ...prev.dragPlacement, current: [wx, wy], angle: flipAngle, scale: 1.0 }
+            : null,
+          placementRotation: flipAngle,
+          placementScale: 1.0,
+        }));
+        void ctx.store.getStructurePreview(toolId, snapTarget, flipAngle, 1.0, ctx.targetDocId).then(preview => {
+          actions.setState(prev => ({ ...prev, structurePreview: preview }));
+          ctx.requestRepaint();
+        });
+      }
+      return;
+    }
+
+    // Case B: Substituent or Spiro Ring on an existing Atom — dragging rotates around the target atom!
+    if ((snapTarget?.type === 'Atom' || snapTarget?.type === 'AtomSubstituent') && isStructureTool(state.dragPlacement.tool)) {
+      const curMol = ctx.store.getMolecule(ctx.targetDocId);
+      const targetAtom = curMol.atoms.find(a => a.id === snapTarget.id);
+      const origin = targetAtom ? targetAtom.pos : [sx, sy];
+      let angle = 0;
+      if (dist > 6) {
+        const rawAngle = Math.atan2(wy - origin[1], wx - origin[0]) + Math.PI / 2;
+        const step = Math.PI / 12;
+        angle = e.altKey ? rawAngle : Math.round(rawAngle / step) * step;
+      }
+      const toolId = state.dragPlacement.tool;
+      actions.setState(prev => ({
+        ...prev,
+        dragPlacement: prev.dragPlacement
+          ? { ...prev.dragPlacement, current: [wx, wy], angle, scale: 1.0 }
+          : null,
+        placementRotation: angle,
+        placementScale: 1.0,
+      }));
+      void ctx.store.getStructurePreview(toolId, snapTarget, angle, 1.0, ctx.targetDocId).then(preview => {
+        actions.setState(prev => (prev.dragPlacement ? { ...prev, structurePreview: preview } : prev));
+        ctx.requestRepaint();
+      });
+      return;
+    }
+
+    // Case C: Blank space or Figure template — Authentic ChemDraw locks standard bond length (scale = 1.0)
+    // and rotates in 15° steps; holding Alt unlocks free-angle & radial scaling!
+    const docBondLen = ctx.store.getDocument(ctx.targetDocId)?.style.bond_length || 30.0;
+    let baseRadius = Math.max(16, docBondLen);
+    const isFigureTemplate = Boolean(state.dragPlacement.tool === 'template' && state.dragPlacement.template?.isFigure);
     if (state.dragPlacement.tool === 'template' && state.dragPlacement.template?.previewSvg) {
       const vb = String(state.dragPlacement.template.previewSvg).match(/viewBox="([^"]+)"/);
       if (vb) {
         const nums = vb[1].trim().split(/[\s,]+/).map(Number);
         if (nums.length === 4 && nums[2] > 0 && nums[3] > 0) {
-          baseRadius = Math.max(40, Math.hypot(nums[2], nums[3]) * 0.45);
+          baseRadius = Math.max(30, Math.hypot(nums[2], nums[3]) * 0.45);
         }
       }
     }
 
-    // Compute continuous rotation angle
     let angle = 0;
-    if (dist > 5) {
+    if (dist > 5 && !isFigureTemplate) {
       const rawAngle = Math.atan2(dy, dx) + Math.PI / 2;
-      // If Shift key held, snap to 15-degree increments (π/12)
-      if (e.shiftKey) {
-        const step = Math.PI / 12;
-        angle = Math.round(rawAngle / step) * step;
-      } else {
-        angle = rawAngle;
-      }
+      const step = Math.PI / 12;
+      angle = e.altKey ? rawAngle : Math.round(rawAngle / step) * step;
     }
 
-    // Support radial distance scaling:
-    // Dragging outward in any direction scales the primitive up proportionally to the drag radius,
-    // solving the issue of being near the right (or any) canvas border.
-    // If dragged within a small deadzone (dist <= 15), scale stays 1.0 (default click-to-place).
     let scale = 1.0;
-    if (dist > 15) {
-      scale = Math.max(0.1, Math.round((dist / baseRadius) * 100) / 100);
+    if ((e.altKey || isFigureTemplate) && dist > baseRadius * 0.65) {
+      scale = Math.max(0.25, Math.round((dist / baseRadius) * 100) / 100);
     }
 
     actions.setState(prev => ({
@@ -795,16 +994,23 @@ export function dispatchMouseMove(
     const currentMol = ctx.store.getMolecule(ctx.targetDocId);
     const startAtom = currentMol.atoms.find((a: Atom) => a.id === state.dragStartAtom);
     if (startAtom) {
-      void docSnapBondCursor(
-        startAtom.pos,
-        [wx, wy],
-        ctx.store.fixed_angle,
-        ctx.store.fixed_length,
-        42.0
-      ).then((snapped) => {
-        actions.setState((prev) => ({ ...prev, dragCurrentPos: snapped }));
+      const hitAtom = ctx.findAtomNear(wx, wy);
+      if (hitAtom && hitAtom.id !== state.dragStartAtom) {
+        actions.setState((prev) => ({ ...prev, dragCurrentPos: hitAtom.pos }));
         ctx.requestRepaint();
-      });
+      } else {
+        const docBondLen = ctx.store.getDocument(ctx.targetDocId)?.style.bond_length || 30.0;
+        void docSnapBondCursor(
+          startAtom.pos,
+          [wx, wy],
+          ctx.store.fixed_angle,
+          ctx.store.fixed_length,
+          docBondLen
+        ).then((snapped) => {
+          actions.setState((prev) => ({ ...prev, dragCurrentPos: snapped }));
+          ctx.requestRepaint();
+        });
+      }
     } else {
       actions.setState((prev) => ({ ...prev, dragCurrentPos: [wx, wy] }));
       ctx.requestRepaint();
@@ -812,58 +1018,10 @@ export function dispatchMouseMove(
     return;
   }
 
-  // Hover detection
+  // Hover detection (Authentic ChemDraw: highlight hovered Atom/Bond only; no floating ghost ring until mouseDown!)
   const hitAtom = ctx.findAtomNear(wx, wy);
   const hitBond = ctx.findBondNear(wx, wy);
   ctx.store.setHovered(hitAtom?.id ?? null, hitBond?.id ?? null);
-
-  const isChemTemplateActive =
-    ctx.store.activeTool === 'template' &&
-    Boolean(ctx.store.activeTemplate && !ctx.store.activeTemplate.isFigure && ctx.store.activeTemplate.id);
-
-  if (isStructureTool(ctx.store.activeTool) || isChemTemplateActive) {
-    const previewToolId = isChemTemplateActive
-      ? ctx.store.activeTemplate!.id!
-      : ctx.store.activeTool;
-    const resolved = resolveStructureTarget(wx, wy, ctx);
-    const targetKey = resolved.type === 'Bond'
-      ? `bond_${resolved.id}`
-      : resolved.type === 'Atom'
-      ? `atom_${resolved.id}`
-      : isChemTemplateActive
-      ? null
-      : `blank_${previewToolId}`;
-
-    if (targetKey !== state.structurePreviewTargetKey) {
-      actions.setState((prev) => ({
-        ...prev,
-        structurePreviewTargetKey: targetKey,
-      }));
-
-      if (targetKey) {
-        const reqTarget =
-          resolved.type === 'BlankSpace'
-            ? { type: 'BlankSpace' as const, id: [0, 0] as [number, number] }
-            : resolved;
-        ctx.store.getStructurePreview(previewToolId, reqTarget, 0, 1.0, ctx.targetDocId).then((preview) => {
-          actions.setState((prev) => {
-            if (prev.structurePreviewTargetKey === targetKey) {
-              return { ...prev, structurePreview: preview };
-            }
-            return prev;
-          });
-          ctx.requestRepaint();
-        });
-      } else {
-        actions.setState((prev) => ({
-          ...prev,
-          structurePreview: null,
-          structurePreviewTargetKey: null,
-        }));
-      }
-    }
-  }
-
   ctx.requestRepaint();
 }
 
@@ -974,6 +1132,75 @@ export async function dispatchMouseUp(
     return;
   }
 
+  if (state.selectionTransformDrag) {
+    const tf = state.selectionTransformDrag;
+    actions.setState(prev => ({ ...prev, selectionTransformDrag: null }));
+    if (tf.mode === 'scale' && Math.abs(tf.scale - 1.0) > 0.01) {
+      await ctx.store.scaleSelected(tf.scale);
+    } else if (tf.mode === 'rotate' && Math.abs(tf.angleRad) > 0.005) {
+      await ctx.store.rotateSelected(tf.angleRad);
+    }
+    ctx.requestRepaint();
+    return;
+  }
+
+  if (state.dragShape) {
+    const shapeDrag = state.dragShape;
+    actions.setState(prev => ({ ...prev, dragShape: null }));
+    const [sx, sy] = shapeDrag.start;
+    const [ex, ey] = shapeDrag.current;
+    if (Math.hypot(ex - sx, ey - sy) > 4) {
+      ctx.store.addShape(
+        [Math.min(sx, ex), Math.min(sy, ey)],
+        [Math.max(sx, ex), Math.max(sy, ey)],
+        shapeDrag.shapeType,
+        false,
+        false,
+        ctx.targetDocId
+      );
+    }
+    ctx.requestRepaint();
+    return;
+  }
+
+  if (state.isErasing) {
+    const bucket = state.eraserBucket;
+    actions.setState(prev => ({ ...prev, isErasing: false, eraserBucket: null }));
+    if (bucket) {
+      collectEraserHitIntoBucket(wx, wy, ctx, bucket);
+      const atomIds = Array.from(bucket.atomIds);
+      const bondIds = Array.from(bucket.bondIds);
+      const arrowIds = Array.from(bucket.arrowIds);
+      const bracketIds = Array.from(bucket.bracketIds);
+      const textIds = Array.from(bucket.textIds);
+      const shapeIds = Array.from(bucket.shapeIds);
+      if (
+        atomIds.length > 0 ||
+        bondIds.length > 0 ||
+        arrowIds.length > 0 ||
+        bracketIds.length > 0 ||
+        textIds.length > 0 ||
+        shapeIds.length > 0
+      ) {
+        ctx.store.clearSelection(ctx.targetDocId);
+        const st = await docDeleteSelection(
+          ctx.targetDocId,
+          atomIds,
+          bondIds,
+          arrowIds,
+          bracketIds,
+          textIds,
+          shapeIds
+        );
+        if (st) {
+          await ctx.store.syncBackendState(ctx.targetDocId, st);
+        }
+      }
+    }
+    ctx.requestRepaint();
+    return;
+  }
+
   if (state.dragChain) {
     const chainState = state.dragChain;
     actions.setState(prev => ({ ...prev, dragChain: null }));
@@ -988,12 +1215,19 @@ export async function dispatchMouseUp(
         type: 'chain',
         chainType: chainState.chainType,
       });
-    } else {
-      // Drag: commit generated chain points
-      const count = chainState.points.length;
-      const toolId = `${chainState.chainType}:${count}`;
-      const target = resolveStructureTarget(sx, sy, ctx);
-      await handleStructureToolClick(toolId, sx, sy, ctx, 0, 1.0, target);
+    } else if (chainState.points.length >= 2) {
+      // Drag: commit exact dragged chain polyline (preserving angle & snaking bends)
+      const startTarget = resolveStructureTarget(sx, sy, ctx);
+      await ctx.store.applyChemTool(
+        {
+          action: 'ChainPoints',
+          payload: {
+            points: chainState.points,
+            attach_atom_id: startTarget.type === 'Atom' ? startTarget.id : null,
+          },
+        },
+        ctx.targetDocId
+      );
       ctx.requestRepaint();
     }
     return;
@@ -1011,38 +1245,12 @@ export async function dispatchMouseUp(
       dragPlacement: null,
       placementRotation: 0,
       placementScale: 1.0,
+      structurePreview: null,
+      structurePreviewTargetKey: null,
     }));
 
     if (isStructureTool(placement.tool)) {
       await handleStructureToolClick(placement.tool, cx, cy, ctx, rotationAngle, scale, target);
-      // Immediately evaluate preview after placement so ghost preview doesn't jump to an un-snapped canonical ring
-      const nextResolved = resolveStructureTarget(wx, wy, ctx);
-      const nextTargetKey = nextResolved.type === 'Bond'
-        ? `bond_${nextResolved.id}`
-        : nextResolved.type === 'Atom'
-        ? `atom_${nextResolved.id}`
-        : null;
-
-      actions.setState(prev => ({
-        ...prev,
-        structurePreviewTargetKey: nextTargetKey,
-      }));
-
-      if (nextTargetKey) {
-        const preview = await ctx.store.getStructurePreview(placement.tool, nextResolved, 0, 1.0, ctx.targetDocId);
-        actions.setState(prev => {
-          if (prev.structurePreviewTargetKey === nextTargetKey) {
-            return { ...prev, structurePreview: preview };
-          }
-          return prev;
-        });
-      } else {
-        actions.setState(prev => ({
-          ...prev,
-          structurePreview: null,
-          structurePreviewTargetKey: null,
-        }));
-      }
       ctx.requestRepaint();
     } else if (primitiveRegistry.has(placement.tool)) {
       actions.setState(prev => ({
@@ -1160,11 +1368,12 @@ export async function dispatchMouseUp(
     const dragDist = startAtom ? Math.hypot(wx - startAtom.pos[0], wy - startAtom.pos[1]) : 0;
 
     if (dragDist < 6.0 && (!hitAtom || hitAtom.id === state.dragStartAtom)) {
-      await handleStructureToolClick('bond_solid', wx, wy, ctx, 0, 1.0, {
+      await handleStructureToolClick(ctx.store.activeTool, wx, wy, ctx, 0, 1.0, {
         type: 'Atom',
         id: state.dragStartAtom,
       });
     } else if (hitAtom && hitAtom.id !== state.dragStartAtom && startAtom) {
+      ctx.store.clearSelection(ctx.targetDocId);
       const res = await docSproutOrConnectBond(
         ctx.targetDocId,
         state.dragStartAtom,
@@ -1178,9 +1387,11 @@ export async function dispatchMouseUp(
         await ctx.store.syncBackendState(ctx.targetDocId, res.document_state);
       }
     } else if (!hitAtom && startAtom) {
+      ctx.store.clearSelection(ctx.targetDocId);
+      const docBondLen = ctx.store.getDocument(ctx.targetDocId)?.style.bond_length || 30.0;
       const snapped =
         state.dragCurrentPos ||
-        (await docSnapBondCursor(startAtom.pos, [wx, wy], ctx.store.fixed_angle, ctx.store.fixed_length, 42.0));
+        (await docSnapBondCursor(startAtom.pos, [wx, wy], ctx.store.fixed_angle, ctx.store.fixed_length, docBondLen));
       const res = await docSproutOrConnectBond(
         ctx.targetDocId,
         state.dragStartAtom,

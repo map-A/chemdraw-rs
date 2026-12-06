@@ -1,4 +1,4 @@
-use super::export::CdxmlRenderOutput;
+use chemdraw_bridge::history::DocumentRasterDto;
 
 #[derive(serde::Serialize)]
 pub struct SelectedFragmentDto {
@@ -54,38 +54,69 @@ pub struct ApplyStructureResultDto {
 pub fn doc_open(
     doc_id: String,
     initial_mol: Option<chemdraw_bridge::Molecule>,
-    cdxml_content: Option<String>,
     format: Option<String>,
     capability: Option<String>,
+    file_path: Option<String>,
 ) -> Result<chemdraw_bridge::history::DocumentStateDto, String> {
     let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
 
-    if let Some(ref raw) = cdxml_content {
-        if !raw.trim().is_empty() {
-            let fmt_hint = format
-                .as_deref()
-                .and_then(chemdraw_bridge::codec::detect_format_from_extension);
-
-            if let Ok((cdxml_doc, resolved_fmt, default_cap)) =
-                chemdraw_bridge::codec::decode_document(raw.as_bytes(), fmt_hint)
-            {
-                let cap = capability
-                    .as_deref()
-                    .and_then(|c| match c {
-                        "CadFull" => Some(chemdraw_bridge::codec::DocumentCapability::CadFull),
-                        "MoleculeOnly" => {
-                            Some(chemdraw_bridge::codec::DocumentCapability::MoleculeOnly)
+    if let Some(ref fp) = file_path {
+        let p = std::path::Path::new(fp);
+        if p.exists() {
+            let ext = p
+                .extension()
+                .and_then(|e| e.to_str())
+                .unwrap_or("")
+                .to_lowercase();
+            if ext != "md" && ext != "markdown" {
+                if let Ok(raw_bytes) = std::fs::read(p) {
+                    if ext == "xcdx" || chemdraw_xcdx::XcdxDocument::is_xcdx_zip(&raw_bytes) {
+                        if let Ok(xdoc) = chemdraw_xcdx::XcdxDocument::decode_zip(&raw_bytes) {
+                            let cdxml_doc = xdoc.to_cdxml_document();
+                            return Ok(history.open_encoded_document(
+                                &doc_id,
+                                cdxml_doc,
+                                chemdraw_bridge::codec::FormatKind::Cdxml,
+                                chemdraw_bridge::codec::DocumentCapability::CadFull,
+                            ));
                         }
-                        "ReactionOnly" => {
-                            Some(chemdraw_bridge::codec::DocumentCapability::ReactionOnly)
-                        }
-                        _ => None,
-                    })
-                    .unwrap_or(default_cap);
+                    }
 
-                return Ok(history.open_encoded_document(&doc_id, cdxml_doc, resolved_fmt, cap));
+                    let fmt_hint = format
+                        .as_deref()
+                        .and_then(chemdraw_bridge::codec::detect_format_from_extension)
+                        .or_else(|| chemdraw_bridge::codec::detect_format_from_extension(&ext));
+
+                    if let Ok((decoded_doc, resolved_fmt, default_cap)) =
+                        chemdraw_bridge::codec::decode_document(&raw_bytes, fmt_hint)
+                    {
+                        // Transmute every incoming format into an XCDX scene document
+                        let xdoc = chemdraw_xcdx::XcdxDocument::from_cdxml_document(&decoded_doc);
+                        let cdxml_doc = xdoc.to_cdxml_document();
+                        let cap = capability
+                            .as_deref()
+                            .and_then(|c| match c {
+                                "CadFull" => Some(chemdraw_bridge::codec::DocumentCapability::CadFull),
+                                "MoleculeOnly" => {
+                                    Some(chemdraw_bridge::codec::DocumentCapability::MoleculeOnly)
+                                }
+                                "ReactionOnly" => {
+                                    Some(chemdraw_bridge::codec::DocumentCapability::ReactionOnly)
+                                }
+                                _ => None,
+                            })
+                            .unwrap_or(default_cap);
+
+                        return Ok(history.open_encoded_document(
+                            &doc_id,
+                            cdxml_doc,
+                            resolved_fmt,
+                            cap,
+                        ));
+                    }
+                }
             }
         }
     }
@@ -116,7 +147,7 @@ pub fn doc_promote_to_cad(doc_id: String) -> Result<chemdraw_bridge::history::Do
 }
 
 #[tauri::command]
-pub fn doc_render_raster(doc_id: String, dpi: Option<u32>) -> Result<CdxmlRenderOutput, String> {
+pub fn doc_render_raster(doc_id: String, dpi: Option<u32>) -> Result<DocumentRasterDto, String> {
     let history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
@@ -638,43 +669,10 @@ pub fn doc_apply_chem_tool(
     doc_id: String,
     payload: chemdraw_bridge::editor::tools::ChemToolPayload,
 ) -> Result<ApplyChemToolResultDto, String> {
-    let prev_mol;
-    let next_mol;
-    let tool_res;
-    {
-        let mut history = chemdraw_bridge::history::global_history()
-            .lock()
-            .map_err(|e| e.to_string())?;
-        let mol = history
-            .get_molecule_mut(&doc_id)
-            .ok_or_else(|| {
-                format!(
-                    "Document session '{}' not found in history registry. Document must be opened before applying chem tools.",
-                    doc_id
-                )
-            })?;
-
-        prev_mol = mol.clone();
-        let bond_length = 42.0f32; // ChemDraw canonical bond length (14.4 pt)
-        tool_res = chemdraw_bridge::editor::tools::apply_chem_tool(mol, payload, bond_length)?;
-        next_mol = mol.clone();
-    }
-
     let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
-    history.push_op(
-        &doc_id,
-        chemdraw_bridge::history::TransactionOp::SetFullMolecule {
-            prev: Box::new(prev_mol),
-            next: Box::new(next_mol),
-        },
-    );
-
-    let doc_state = history
-        .get_document_state(&doc_id)
-        .ok_or_else(|| "Failed to get document state".to_string())?;
-
+    let (tool_res, doc_state) = history.apply_chem_tool_on_document(&doc_id, payload)?;
     Ok(ApplyChemToolResultDto {
         document_state: doc_state,
         new_atom_ids: tool_res.new_atom_ids,
@@ -697,15 +695,10 @@ pub fn doc_get_structure_preview(
     let history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
-    let mol = history
-        .get_molecule(&doc_id)
-        .ok_or_else(|| format!("Document session '{}' not found", doc_id))?;
-    let bond_length = 42.0f32;
-    chemdraw_bridge::structures::compute_structure_preview(
-        mol,
+    history.preview_structure_on_document(
+        &doc_id,
         &tool_id,
         target,
-        bond_length,
         custom_rotation,
         custom_scale,
     )
@@ -719,50 +712,16 @@ pub fn doc_apply_structure_tool(
     custom_rotation: Option<f32>,
     custom_scale: Option<f32>,
 ) -> Result<ApplyStructureResultDto, String> {
-    let prev_mol;
-    let next_mol;
-    let placed_res;
-    {
-        let mut history = chemdraw_bridge::history::global_history()
-            .lock()
-            .map_err(|e| e.to_string())?;
-        let mol = history
-            .get_molecule_mut(&doc_id)
-            .ok_or_else(|| {
-                format!(
-                    "Document session '{}' not found in history registry.",
-                    doc_id
-                )
-            })?;
-
-        prev_mol = mol.clone();
-        let bond_length = 42.0f32;
-        placed_res = chemdraw_bridge::structures::apply_structure_to_molecule(
-            mol,
-            &tool_id,
-            target,
-            bond_length,
-            custom_rotation,
-            custom_scale,
-        )?;
-        next_mol = mol.clone();
-    }
-
     let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
-    history.push_op(
+    let (placed_res, doc_state) = history.apply_structure_on_document(
         &doc_id,
-        chemdraw_bridge::history::TransactionOp::SetFullMolecule {
-            prev: Box::new(prev_mol),
-            next: Box::new(next_mol),
-        },
-    );
-
-    let doc_state = history
-        .get_document_state(&doc_id)
-        .ok_or_else(|| "Failed to get document state".to_string())?;
-
+        &tool_id,
+        target,
+        custom_rotation,
+        custom_scale,
+    )?;
     Ok(ApplyStructureResultDto {
         document_state: doc_state,
         new_atom_ids: placed_res.new_atom_ids,
@@ -779,59 +738,32 @@ pub fn doc_apply_ring_tool(
     custom_rotation: Option<f32>,
     custom_scale: Option<f32>,
 ) -> Result<ApplyRingResultDto, String> {
-    let kind = chemdraw_bridge::rings::RingToolKind::from_str_id(&ring_type)
-        .ok_or_else(|| format!("Unsupported ring type: {}", ring_type))?;
-
-    let prev_mol;
-    let next_mol;
-    let ring_res;
-    {
-        let mut history = chemdraw_bridge::history::global_history()
-            .lock()
-            .map_err(|e| e.to_string())?;
-        let mol = history
-            .get_molecule_mut(&doc_id)
-            .ok_or_else(|| {
-                format!(
-                    "Document session '{}' not found in history registry. Document must be opened before applying ring tools.",
-                    doc_id
-                )
-            })?;
-
-        prev_mol = mol.clone();
-        let bond_length = 42.0f32; // ChemDraw canonical bond length (14.4 pt)
-        ring_res = chemdraw_bridge::rings::apply_ring_tool(
-            mol,
-            kind,
-            target,
-            bond_length,
-            custom_rotation,
-            custom_scale,
-        )?;
-        next_mol = mol.clone();
-    }
-
+    let struct_target = match target {
+        chemdraw_bridge::rings::RingTarget::BlankSpace(pt) => {
+            chemdraw_bridge::structures::StructureTarget::BlankSpace(pt)
+        }
+        chemdraw_bridge::rings::RingTarget::Atom(aid) => {
+            chemdraw_bridge::structures::StructureTarget::Atom(aid)
+        }
+        chemdraw_bridge::rings::RingTarget::Bond(bid) => {
+            chemdraw_bridge::structures::StructureTarget::Bond(bid)
+        }
+    };
     let mut history = chemdraw_bridge::history::global_history()
         .lock()
         .map_err(|e| e.to_string())?;
-    // Commit snapshot to history registry for undo/redo
-    history.push_op(
+    let (placed_res, doc_state) = history.apply_structure_on_document(
         &doc_id,
-        chemdraw_bridge::history::TransactionOp::SetFullMolecule {
-            prev: Box::new(prev_mol),
-            next: Box::new(next_mol),
-        },
-    );
-
-    let doc_state = history
-        .get_document_state(&doc_id)
-        .ok_or_else(|| "Failed to get document state".to_string())?;
-
+        &ring_type,
+        struct_target,
+        custom_rotation,
+        custom_scale,
+    )?;
     Ok(ApplyRingResultDto {
         document_state: doc_state,
-        new_atom_ids: ring_res.new_atom_ids,
-        new_bond_ids: ring_res.new_bond_ids,
-        modified_bond_ids: ring_res.modified_bond_ids,
+        new_atom_ids: placed_res.new_atom_ids,
+        new_bond_ids: placed_res.new_bond_ids,
+        modified_bond_ids: placed_res.modified_bond_ids,
     })
 }
 

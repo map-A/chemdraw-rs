@@ -57,6 +57,21 @@ export interface DragBracketState {
   type: DrawingBracket['bracket_type'];
 }
 
+export interface DragShapeState {
+  start: [number, number];
+  current: [number, number];
+  shapeType: 'rectangle' | 'oval' | 'line';
+}
+
+export interface SelectionTransformDragState {
+  mode: 'scale' | 'rotate';
+  pivot: [number, number];
+  startDist: number;
+  startAngle: number;
+  scale: number;
+  angleRad: number;
+}
+
 export interface DragPlacementState {
   start: [number, number];
   current: [number, number];

@@ -57,11 +57,16 @@ export async function handlePrimitivePlacement(
 export function resolveStructureTarget(
   wx: number,
   wy: number,
-  ctx: ToolContext
+  ctx: ToolContext,
+  tool = '',
+  shiftKey = false
 ): StructureTargetDto {
   const hitAtom = ctx.findAtomNear(wx, wy);
   const hitBond = ctx.findBondNear(wx, wy);
   if (hitAtom) {
+    if (tool.startsWith('ring_') && !shiftKey) {
+      return { type: 'AtomSubstituent', id: hitAtom.id };
+    }
     return { type: 'Atom', id: hitAtom.id };
   }
   if (hitBond) {
@@ -138,35 +143,7 @@ export function isStructureTool(tool: string): boolean {
   return (
     tool.startsWith('ring_') ||
     tool.startsWith('chain_') ||
-    tool.startsWith('template_') ||
-    tool === 'bond_solid' ||
-    tool === 'bond_single' ||
-    tool === 'bond_dotted' ||
-    tool === 'bond_dashed' ||
-    tool === 'bond_bold' ||
-    tool === 'bond_wedged' ||
-    tool === 'bond_wedge' ||
-    tool === 'bond_hashed' ||
-    tool === 'bond_hashed_wedged' ||
-    tool === 'bond_hash' ||
-    tool === 'bond_hash_parallel' ||
-    tool === 'bond_hashed_line' ||
-    tool === 'bond_double' ||
-    tool === 'bond_bold_double' ||
-    tool === 'bond_dashed_double' ||
-    tool === 'bond_double_dashed' ||
-    tool === 'bond_double_either' ||
-    tool === 'bond_dative' ||
-    tool === 'bond_triple' ||
-    tool === 'bond_quadruple' ||
-    tool === 'bond_any' ||
-    tool === 'bond_single_or_double' ||
-    tool === 'bond_single_or_aromatic' ||
-    tool === 'bond_double_or_aromatic' ||
-    tool === 'bond_hollow_wedge' ||
-    tool === 'bond_hollow_wedged' ||
-    tool === 'bond_wavy' ||
-    tool === 'bond_wave'
+    tool.startsWith('template_')
   );
 }
 
@@ -215,16 +192,27 @@ export async function handleAtomToolClick(
 export async function handleBondToolClick(
   tool: string,
   hitBondId: number,
-  _wx: number,
-  _wy: number,
+  wx: number,
+  wy: number,
   ctx: ToolContext
 ): Promise<void> {
   const currentMol = ctx.store.getMolecule(ctx.targetDocId);
   const existingBond = currentMol.bonds.find((b: Bond) => b.id === hitBondId);
-  let bType = parseBondType(tool);
+  let bType: string = parseBondType(tool);
 
-  if (tool === 'bond_solid' || tool === 'bond_single' || tool === 'bond') {
-    if (existingBond) {
+  if (existingBond) {
+    if ((tool === 'bond_hashed_wedged' || tool === 'bond_hash') && existingBond.bond_type === 'Hash') {
+      bType = 'flip';
+    } else if ((tool === 'bond_wedged' || tool === 'bond_wedge') && existingBond.bond_type === 'Wedge') {
+      bType = 'flip';
+    } else if ((tool === 'bond_hollow_wedge' || tool === 'bond_hollow_wedged') && existingBond.bond_type === 'HollowWedge') {
+      bType = 'flip';
+    } else if ((tool === 'bond_wavy' || tool === 'bond_wave') && existingBond.bond_type === 'Wavy') {
+      return;
+    } else if (tool === 'bond_double' && existingBond.bond_type === 'Double') {
+      await handleStructureToolClick(tool, wx, wy, ctx, 0, 1.0, { type: 'Bond', id: hitBondId });
+      return;
+    } else if (tool === 'bond_solid' || tool === 'bond_single' || tool === 'bond') {
       if (existingBond.bond_type === 'Single') {
         bType = 'Double';
       } else if (existingBond.bond_type === 'Double') {

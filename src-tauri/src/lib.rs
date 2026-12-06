@@ -6,7 +6,6 @@ pub mod commands;
 
 pub use menu::FrontendMenuItemNode;
 pub use commands::workspace::{LoadedChemicalFile, SampleSummary, WorkspaceNode};
-pub use commands::export::CdxmlRenderOutput;
 pub use commands::document::ApplyStructureResultDto;
 
 use commands::*;
@@ -109,10 +108,6 @@ pub fn run() {
             // Binary Container & Plugin Packaging
             export_binary_format,
             import_binary_format,
-            render_cdxml_native_image,
-            render_molecule_native_image,
-            render_cdxml_native_svg,
-            parse_cdxml_structure,
             convert_format_to_xcdx,
             convert_xcdx_to_format,
             unpack_plugin_zip,

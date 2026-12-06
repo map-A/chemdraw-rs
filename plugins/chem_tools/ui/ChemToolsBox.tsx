@@ -340,6 +340,8 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
 
   const flyoutRef = useRef<HTMLDivElement>(null);
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressTriggeredRef = useRef<boolean>(false);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -362,6 +364,7 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
       if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+      if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
     };
   }, [openFlyout]);
 
@@ -463,18 +466,39 @@ export const ChemToolsBox: React.FC<ChemToolsBoxProps> = () => {
       <div key={btn.id} className="relative inline-flex flex-shrink-0">
         <button
           data-flyout-trigger={hasFlyout ? 'true' : undefined}
+          onMouseDown={e => {
+            if (e.button !== 0 || !hasFlyout || isTemplateBtn) return;
+            longPressTriggeredRef.current = false;
+            const targetEl = e.currentTarget;
+            if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = setTimeout(() => {
+              longPressTriggeredRef.current = true;
+              openButtonFlyout(btn.id, targetEl);
+            }, 240);
+          }}
+          onMouseUp={() => {
+            if (longPressTimerRef.current) {
+              clearTimeout(longPressTimerRef.current);
+              longPressTimerRef.current = null;
+            }
+          }}
+          onMouseLeave={() => {
+            if (longPressTimerRef.current) {
+              clearTimeout(longPressTimerRef.current);
+              longPressTimerRef.current = null;
+            }
+          }}
           onClick={e => {
+            if (longPressTriggeredRef.current) {
+              longPressTriggeredRef.current = false;
+              return;
+            }
             if (isTemplateBtn) {
               toggleFlyout(btn.id, e.currentTarget);
               handleSelectTool(current.tool, false, false);
               return;
             }
-            if (hasFlyout) {
-              toggleFlyout(btn.id, e.currentTarget);
-              handleSelectTool(current.tool, false, false);
-            } else {
-              handleSelectTool(current.tool, false, true);
-            }
+            handleSelectTool(current.tool, false, true);
           }}
           onDoubleClick={() => handleSelectTool(current.tool, true, true)}
           onContextMenu={e => {
