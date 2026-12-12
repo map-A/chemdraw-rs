@@ -1,13 +1,12 @@
 //! AI-Native Reaction Semantics Inference & Coordinate-Free Declarative Pathway Layout
 
-use crate::XcdxError;
-use crate::schema::{
-    DeclarativeMoleculeSpec, DeclarativeReactionStepSpec, XcdxDocument, XcdxFragment,
-    XcdxGraphicNode, XcdxProperties, XcdxReactionStep, XcdxReactions, XcdxSceneGraphics,
-    XcdxTopology,
-};
-use chemdraw_bridge::{
-    ArrowType, GraphicEntity, Selectable, TextSpan, molecule_to_smiles, smiles_to_molecule,
+use crate::properties::calculate_chemical_properties_precise;
+use crate::smiles::{molecule_to_smiles, smiles_to_molecule};
+use chemdraw_xcdx::{
+    ArrowType, DeclarativeMoleculeSpec, DeclarativeReactionStepSpec, FragmentPropertySummary,
+    GraphicEntity, Selectable, TextSpan, XcdxDocument, XcdxError, XcdxFragment, XcdxGraphicNode,
+    XcdxProperties, XcdxReactionStep, XcdxReactions, XcdxSceneGraphics, XcdxTopology,
+    compute_molecule_tight_bbox,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -328,7 +327,10 @@ pub fn compose_from_declarative(
         }
 
         let idx = doc.topology.fragments.len();
+        let frag_id = *next_id;
+        *next_id += 1;
         doc.topology.fragments.push(XcdxFragment {
+            fragment_id: frag_id,
             fragment_index: idx,
             bbox,
             molecule: mol,
@@ -432,6 +434,40 @@ pub fn compose_from_declarative(
         doc.document.page.bounds[2] = w;
     }
 
-    doc.refresh_derived_metadata();
+    doc.sync_id_counters();
+    refresh_xcdx_derived_metadata(&mut doc);
     Ok(doc)
+}
+
+/// Recompute fragment tight bboxes, exact IUPAC chemical properties, SMILES, and AI reaction steps on `XcdxDocument`.
+pub fn refresh_xcdx_derived_metadata(doc: &mut XcdxDocument) {
+    let mut summaries = Vec::with_capacity(doc.topology.fragments.len());
+    for (idx, frag) in doc.topology.fragments.iter_mut().enumerate() {
+        frag.fragment_index = idx;
+        frag.bbox = compute_molecule_tight_bbox(&frag.molecule);
+        frag.molecule.bounding_box = Some(frag.bbox);
+        let smiles = if !frag.molecule.atoms.is_empty() {
+            molecule_to_smiles(&frag.molecule)
+        } else {
+            String::new()
+        };
+        let props = calculate_chemical_properties_precise(&frag.molecule);
+        summaries.push(FragmentPropertySummary {
+            fragment_id: frag.fragment_id,
+            fragment_index: idx,
+            smiles,
+            formula: props.formula,
+            molecular_weight: props.molecular_weight,
+            monoisotopic_mass: props.exact_mass,
+            atom_count: frag.molecule.atoms.len(),
+            bond_count: frag.molecule.bonds.len(),
+        });
+    }
+    for node in &mut doc.graphics.nodes {
+        node.bbox = node.entity.bounding_box();
+    }
+    doc.properties = XcdxProperties {
+        fragments: summaries,
+    };
+    doc.reactions = infer_reactions_from_scene(&doc.topology, &doc.graphics, &doc.properties);
 }

@@ -33,7 +33,7 @@ pub fn parse_cdxml_document(xml_content: &str) -> Result<CdxmlDocument, BridgeEr
     // 2. Extract document-level style attributes from <CDXML ...>
     if let Some(cdxml_node) = find_descendant(&tree, "CDXML") {
         let settings =
-            super::settings::CdxmlDocumentSettings::from_xml_node(cdxml_node, &font_table);
+            super::settings::parse_cdxml_document_settings(cdxml_node, &font_table);
         settings.apply_to_style(&mut doc.style);
         if let Some(pm) = settings.print_margins {
             doc.page.print_margins = pm;

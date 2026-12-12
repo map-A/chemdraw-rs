@@ -119,11 +119,15 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 name = "app"
 version = "0.1.0"
 dependencies = [
+ "chemdraw-algorithms",
  "chemdraw-bridge",
+ "chemdraw-codecs",
+ "chemdraw-command",
  "chemdraw-plugin-api",
  "chemdraw-plugin-helm-monomer",
  "chemdraw-plugin-spectroscopy",
  "chemdraw-plugin-stoichiometry",
+ "chemdraw-render",
  "chemdraw-storage",
  "chemdraw-xcdx",
  "extism",
@@ -1017,12 +1021,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "chemdraw-algorithms"
+version = "0.1.0"
+dependencies = [
+ "chemdraw-xcdx",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "chemdraw-bridge"
 version = "0.1.0"
 dependencies = [
  "ab_glyph",
  "bincode",
  "bytemuck",
+ "chemdraw-algorithms",
+ "chemdraw-xcdx",
  "flate2",
  "fontdb",
  "image",
@@ -1032,6 +1048,35 @@ dependencies = [
  "tiny-skia",
  "tracing",
  "zip",
+]
+
+[[package]]
+name = "chemdraw-codecs"
+version = "0.1.0"
+dependencies = [
+ "chemdraw-algorithms",
+ "chemdraw-bridge",
+ "chemdraw-render",
+ "chemdraw-xcdx",
+ "image",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "chemdraw-command"
+version = "0.1.0"
+dependencies = [
+ "chemdraw-algorithms",
+ "chemdraw-bridge",
+ "chemdraw-codecs",
+ "chemdraw-render",
+ "chemdraw-storage",
+ "chemdraw-xcdx",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -1107,10 +1152,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "chemdraw-render"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "chemdraw-algorithms",
+ "chemdraw-xcdx",
+ "flate2",
+ "fontdb",
+ "image",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tiny-skia",
+]
+
+[[package]]
 name = "chemdraw-storage"
 version = "0.1.0"
 dependencies = [
- "chemdraw-bridge",
+ "chemdraw-algorithms",
+ "chemdraw-xcdx",
  "futures",
  "lancedb",
  "rusqlite",
@@ -1124,12 +1186,11 @@ name = "chemdraw-xcdx"
 version = "0.1.0"
 dependencies = [
  "bincode",
- "chemdraw-bridge",
+ "bytemuck",
  "image",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
- "tiny-skia",
  "zip",
 ]
 

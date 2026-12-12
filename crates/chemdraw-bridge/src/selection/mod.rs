@@ -6,10 +6,9 @@
 //! 3. In-place coordinate transformation (`translate_selection` / `translate_selection_in_molecule`).
 //! 4. Alignment, distribution, and clipboard substructure operations.
 
-pub mod geometry;
+pub use chemdraw_xcdx::spatial::{geometry, traits};
 pub mod ops;
 pub mod query;
-pub mod traits;
 pub mod transform;
 
 pub use geometry::{

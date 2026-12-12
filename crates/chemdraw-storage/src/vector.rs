@@ -153,13 +153,16 @@ impl LanceVectorStore {
     pub async fn upsert_molecule(
         &self,
         id: &str,
-        mol: &chemdraw_bridge::model::Molecule,
+        mol: &chemdraw_xcdx::Molecule,
         title: &str,
     ) -> Result<(), String> {
-        let fp = chemdraw_bridge::chemistry::calculate_ecfp4(mol);
-        let smiles = chemdraw_bridge::chemistry::molecule_to_smiles(mol);
-        let props = chemdraw_bridge::chemistry::calculate_chemical_properties(mol);
-        let vector = fp.to_vector_f32();
+        let smiles = chemdraw_algorithms::molecule_to_smiles(mol);
+        let props = chemdraw_algorithms::calculate_chemical_properties(mol);
+        let vector = if self.dimension == Self::DEFAULT_DIM {
+            chemdraw_algorithms::compute_fragment_embedding_768(mol)
+        } else {
+            chemdraw_algorithms::calculate_ecfp4(mol).to_vector_f32()
+        };
         let meta = VectorMetadata {
             smiles,
             formula: props.formula,
@@ -168,14 +171,37 @@ impl LanceVectorStore {
         self.upsert(id, &vector, meta).await
     }
 
-    /// Search for nearest structural neighbors using a query molecule's ECFP4 fingerprint
+    /// Index all molecular fragments of an `XcdxDocument` into LanceDB (2048d ECFP4 or 768d embedding).
+    pub async fn index_xcdx_document_fragments(
+        &self,
+        doc_id: &str,
+        xdoc: &chemdraw_xcdx::XcdxDocument,
+    ) -> Result<usize, String> {
+        let mut count = 0usize;
+        for frag in &xdoc.topology.fragments {
+            if frag.molecule.atoms.is_empty() {
+                continue;
+            }
+            let entry_id = format!("{}#frag_{}", doc_id, frag.fragment_id);
+            let title = format!("{} (Fragment #{})", xdoc.document.title, frag.fragment_index + 1);
+            self.upsert_molecule(&entry_id, &frag.molecule, &title)
+                .await?;
+            count += 1;
+        }
+        Ok(count)
+    }
+
+    /// Search for nearest structural neighbors using a query molecule's ECFP4 fingerprint or 768d embedding
     pub async fn search_similar_molecules(
         &self,
-        query_mol: &chemdraw_bridge::model::Molecule,
+        query_mol: &chemdraw_xcdx::Molecule,
         limit: usize,
     ) -> Result<Vec<VectorHit>, String> {
-        let fp = chemdraw_bridge::chemistry::calculate_ecfp4(query_mol);
-        let query_vec = fp.to_vector_f32();
+        let query_vec = if self.dimension == Self::DEFAULT_DIM {
+            chemdraw_algorithms::compute_fragment_embedding_768(query_mol)
+        } else {
+            chemdraw_algorithms::calculate_ecfp4(query_mol).to_vector_f32()
+        };
         self.search(&query_vec, limit).await
     }
 }
@@ -336,18 +362,18 @@ mod tests {
         let store = LanceVectorStore::open_fingerprints(&uri).await.expect("Failed to open fingerprint store");
 
         // Molecule 1: Ethanol (C-C-O)
-        let mut mol1 = chemdraw_bridge::model::Molecule::new();
+        let mut mol1 = chemdraw_xcdx::Molecule::new();
         let a1 = mol1.add_atom("C", [0.0, 0.0]);
         let a2 = mol1.add_atom("C", [1.0, 0.0]);
         let a3 = mol1.add_atom("O", [2.0, 0.0]);
-        mol1.add_bond(a1, a2, chemdraw_bridge::model::BondType::Single);
-        mol1.add_bond(a2, a3, chemdraw_bridge::model::BondType::Single);
+        mol1.add_bond(a1, a2, chemdraw_xcdx::BondType::Single);
+        mol1.add_bond(a2, a3, chemdraw_xcdx::BondType::Single);
 
         store.upsert_molecule("mol-ethanol", &mol1, "Ethanol").await.expect("Upsert ethanol failed");
 
         // Molecule 2: Benzene (6-membered ring)
-        let mut mol2 = chemdraw_bridge::model::Molecule::new();
-        chemdraw_bridge::chemistry::rings::stamp_ring(&mut mol2, [0.0, 0.0], chemdraw_bridge::chemistry::rings::RingKind::Benzene, 30.0);
+        let mut mol2 = chemdraw_xcdx::Molecule::new();
+        chemdraw_algorithms::stamp_ring(&mut mol2, [0.0, 0.0], chemdraw_algorithms::RingKind::Benzene, 30.0);
         store.upsert_molecule("mol-benzene", &mol2, "Benzene").await.expect("Upsert benzene failed");
 
         // Query with Ethanol: should find Ethanol as top hit with minimum distance

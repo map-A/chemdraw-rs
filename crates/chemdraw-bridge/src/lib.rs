@@ -14,7 +14,7 @@ pub mod export;
 pub mod history;
 pub mod model;
 pub mod native_bridge;
-pub mod page_setup;
+pub use chemdraw_xcdx::page_setup;
 pub mod render;
 pub mod rings;
 pub mod selection;

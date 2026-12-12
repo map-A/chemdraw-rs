@@ -1,0 +1,19 @@
+[package]
+name = "chemdraw-render"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Pure-Rust vector & raster rendering engine (RenderScene, CoreText/ab_glyph typography, PNG, SVG, PDF 1.4) directly over XcdxDocument"
+
+[dependencies]
+chemdraw-xcdx = { workspace = true }
+chemdraw-algorithms = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tiny-skia = { workspace = true }
+image = { workspace = true }
+fontdb = "0.24"
+ab_glyph = "0.2"
+flate2 = "1.0"

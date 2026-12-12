@@ -1,0 +1,13 @@
+[package]
+name = "chemdraw-algorithms"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Pure-Rust chemical & geometric algorithms over canonical XCDX models (2D Clean-Up, 118-element exact mass, SSSR, SMILES, ECFP4, 3D conformers, and AI reaction inference)"
+
+[dependencies]
+chemdraw-xcdx = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

@@ -444,80 +444,39 @@ pub fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, Strin
     }
 
     let raw_bytes = std::fs::read(path).map_err(|e| format!("读取文件失败: {}", e))?;
+    let (xdoc, format_kind) =
+        chemdraw_codecs::import_bytes_to_xcdx(&raw_bytes, None, Some(&ext))
+            .map_err(|e| format!("解析化学文件失败 ({}): {}", ext, e))?;
 
-    // Native XCDX v2.0 Zip archive ingestion
-    if ext == "xcdx" || chemdraw_xcdx::XcdxDocument::is_xcdx_zip(&raw_bytes) {
-        let xdoc = chemdraw_xcdx::XcdxDocument::decode_zip(&raw_bytes)
-            .map_err(|e| format!("解析 XCDX 文件失败: {}", e))?;
-        let cdxml_doc = xdoc.to_cdxml_document();
-        let mol = cdxml_doc.merged_molecule();
-        let atom_count = mol.atoms.len();
-        let bond_count = mol.bonds.len();
-        if !mol.atoms.is_empty() {
-            index_file_in_db(&file_path, &file_name, "xcdx", &mol);
-        }
-        let page_setup = Some(chemdraw_bridge::PageSetup::from_cdxml_page(&cdxml_doc.page));
-        let style = Some(cdxml_doc.style.clone());
-        return Ok(LoadedChemicalFile {
-            file_path,
-            file_name,
-            format: "xcdx".to_string(),
-            original_format: Some("xcdx".to_string()),
-            capability: Some("CadFull".to_string()),
-            molecule: mol,
-            atom_count,
-            bond_count,
-            is_transmuted_to_xcdx: true,
-            raw_content: None,
-            page_setup,
-            style,
-        });
+    let mol = xdoc.merged_molecule();
+    let atom_count = xdoc.topology.total_atom_count();
+    let bond_count = xdoc.topology.total_bond_count();
+    let fmt_str = format_kind.as_str().to_string();
+
+    if let Ok(db) = crate::storage::get_db() {
+        let doc_key = format!("doc_{}", file_path.replace(['/', '\\', ' ', '.'], "_"));
+        let hash = format!("{:x}", raw_bytes.len() ^ 0x9E37_79B9);
+        let thumb = chemdraw_render::export_xcdx_to_png(&xdoc, 72, false).ok();
+        let _ = db.index_xcdx_document(
+            &doc_key,
+            &file_path,
+            &file_name,
+            &fmt_str,
+            &hash,
+            &xdoc,
+            thumb,
+        );
     }
 
-    let guessed_format = chemdraw_bridge::codec::detect_format_from_extension(&ext);
-    let (decoded_cdxml, format_kind, capability) = chemdraw_bridge::codec::decode_document(&raw_bytes, guessed_format)
-        .map_err(|e| format!("解析化学文件失败 ({}): {}", ext, e))?;
-
-    // Normalize all incoming formats through XcdxDocument at the ingestion boundary
-    let xdoc = chemdraw_xcdx::XcdxDocument::from_cdxml_document(&decoded_cdxml);
-    let cdxml_doc = xdoc.to_cdxml_document();
-
-    let mol = cdxml_doc.merged_molecule();
-    let atom_count = mol.atoms.len();
-    let bond_count = mol.bonds.len();
-    let fmt_str = match format_kind {
-        chemdraw_bridge::codec::FormatKind::Cdxml => "cdxml",
-        chemdraw_bridge::codec::FormatKind::Cdx => "cdx",
-        chemdraw_bridge::codec::FormatKind::MolfileV2000 | chemdraw_bridge::codec::FormatKind::MolfileV3000 => "mol",
-        chemdraw_bridge::codec::FormatKind::Smiles => "smiles",
-        chemdraw_bridge::codec::FormatKind::Json => "json",
-        chemdraw_bridge::codec::FormatKind::Rxn => "rxn",
-        _ => "cdxml",
-    }.to_string();
-
-    if !mol.atoms.is_empty() {
-        index_file_in_db(&file_path, &file_name, &fmt_str, &mol);
-    }
-
-    let page_setup = match format_kind {
-        chemdraw_bridge::codec::FormatKind::Cdxml | chemdraw_bridge::codec::FormatKind::Cdx => {
-            Some(chemdraw_bridge::PageSetup::from_cdxml_page(&cdxml_doc.page))
-        }
-        _ => None,
-    };
-    let style = match format_kind {
-        chemdraw_bridge::codec::FormatKind::Cdxml | chemdraw_bridge::codec::FormatKind::Cdx => {
-            Some(cdxml_doc.style.clone())
-        }
-        _ => None,
-    };
+    let page_setup = Some(chemdraw_xcdx::PageSetup::from_cdxml_page(&xdoc.document.page));
+    let style = Some(xdoc.document.style.clone());
 
     Ok(LoadedChemicalFile {
         file_path,
         file_name,
         format: fmt_str.clone(),
         original_format: Some(fmt_str),
-        capability: Some(capability.as_str().to_string()),
+        capability: Some("CadFull".to_string()),
         molecule: mol,
         atom_count,
         bond_count,
@@ -557,117 +516,56 @@ pub fn save_chemical_file(
         let _ = std::fs::create_dir_all(parent);
     }
 
+    // Prefer the authoritative live XcdxDocument in CommandCenter!
+    if let Some(ref did) = doc_id {
+        if let Ok(mut center) = chemdraw_command::global_command_center().lock() {
+            if center.get_xdoc(did).is_some() {
+                match effective_format.as_str() {
+                    "png" | "svg" | "pdf" => {
+                        let transparent = effective_format == "png";
+                        let bytes =
+                            center.export_session(did, &effective_format, 300, transparent)?;
+                        std::fs::write(&path, &bytes)
+                            .map_err(|e| format!("写入导出文件失败: {}", e))?;
+                        return Ok(bytes.len());
+                    }
+                    other => {
+                        let fmt = chemdraw_codecs::XcdxFormatKind::from_extension(other);
+                        let db = crate::storage::get_db().ok();
+                        let _ = center.save_to_disk(did, &path, fmt, db.as_deref())?;
+                        let len = std::fs::metadata(&path).map(|m| m.len() as usize).unwrap_or(0);
+                        return Ok(len);
+                    }
+                }
+            }
+        }
+    }
+
+    // Fallback when no active doc_id session was passed
+    let xml = chemdraw_bridge::to_cdxml(&mol);
+    let xdoc = chemdraw_codecs::compile_cdxml_str_to_xcdx(&xml)
+        .map_err(|e| format!("构建 XCDX 失败: {}", e))?;
+
+    let bytes = match effective_format.as_str() {
+        "png" => chemdraw_render::export_xcdx_to_png(&xdoc, 300, true)
+            .map_err(|e| format!("渲染 PNG 失败: {}", e))?,
+        "svg" => chemdraw_render::export_xcdx_to_svg(&xdoc, false).into_bytes(),
+        "pdf" => chemdraw_render::export_xcdx_to_pdf(&xdoc, false),
+        other => {
+            let fmt = chemdraw_codecs::XcdxFormatKind::from_extension(other)
+                .ok_or_else(|| format!("不支持的保存格式: {}", other))?;
+            chemdraw_codecs::export_xcdx_to_bytes(&xdoc, fmt)
+                .map_err(|e| format!("编码 {} 失败: {}", other, e))?
+        }
+    };
+
+    std::fs::write(&path, &bytes).map_err(|e| format!("写入文件失败: {}", e))?;
     let fname = path
         .file_name()
         .map(|f| f.to_string_lossy().to_string())
         .unwrap_or_else(|| "unnamed".to_string());
-
-    let final_path_str = path.to_string_lossy().to_string();
-    index_file_in_db(&final_path_str, &fname, &effective_format, &mol);
-
-    let maybe_cdxml_doc = if let Some(ref did) = doc_id {
-        if let Ok(history) = chemdraw_bridge::history::global_history().lock() {
-            history.get_cdxml_document(did).cloned()
-        } else {
-            None
-        }
-    } else {
-        None
-    };
-
-    let cdxml_doc = maybe_cdxml_doc.unwrap_or_else(|| {
-        let xml = chemdraw_bridge::to_cdxml(&mol);
-        chemdraw_bridge::cdxml::parser::parse_cdxml_document(&xml)
-            .unwrap_or_else(|_| chemdraw_bridge::model::CdxmlDocument::new_blank())
-    });
-
-    let written_len = match effective_format.as_str() {
-        "xcdx" => {
-            let xdoc = chemdraw_xcdx::XcdxDocument::from_cdxml_document(&cdxml_doc);
-            let bytes = xdoc
-                .encode_zip()
-                .map_err(|e| format!("编码 XCDX 失败: {}", e))?;
-            std::fs::write(&path, &bytes).map_err(|e| format!("写入 XCDX 失败: {}", e))?;
-            bytes.len()
-        }
-        "cdxml" => {
-            let bytes = chemdraw_bridge::codec::encode_document(
-                &cdxml_doc,
-                chemdraw_bridge::codec::FormatKind::Cdxml,
-            )
-            .map_err(|e| format!("编码 CDXML 失败: {}", e))?;
-            std::fs::write(&path, &bytes).map_err(|e| format!("写入 CDXML 失败: {}", e))?;
-            bytes.len()
-        }
-        "mol" | "molfile" => {
-            let bytes = chemdraw_bridge::codec::encode_document(
-                &cdxml_doc,
-                chemdraw_bridge::codec::FormatKind::MolfileV2000,
-            )
-            .map_err(|e| format!("编码 Molfile 失败: {}", e))?;
-            std::fs::write(&path, &bytes).map_err(|e| format!("写入 Molfile 失败: {}", e))?;
-            bytes.len()
-        }
-        "mol_v3000" => {
-            let bytes = chemdraw_bridge::codec::encode_document(
-                &cdxml_doc,
-                chemdraw_bridge::codec::FormatKind::MolfileV3000,
-            )
-            .map_err(|e| format!("编码 Molfile V3000 失败: {}", e))?;
-            std::fs::write(&path, &bytes).map_err(|e| format!("写入 Molfile V3000 失败: {}", e))?;
-            bytes.len()
-        }
-        "cdx" => {
-            let bytes = chemdraw_bridge::codec::encode_document(
-                &cdxml_doc,
-                chemdraw_bridge::codec::FormatKind::Cdx,
-            )
-            .map_err(|e| format!("编码 CDX 失败: {}", e))?;
-            std::fs::write(&path, &bytes).map_err(|e| format!("写入 CDX 失败: {}", e))?;
-            bytes.len()
-        }
-        "svg" => {
-            let style = chemdraw_bridge::ChemicalStyle::default();
-            let svg = chemdraw_bridge::export_to_svg(&mol, &style);
-            std::fs::write(&path, svg.as_bytes()).map_err(|e| format!("写入 SVG 失败: {}", e))?;
-            svg.len()
-        }
-        "png" => {
-            let style = chemdraw_bridge::ChemicalStyle::default();
-            let bytes = chemdraw_bridge::export_to_png(&mol, &style, 300, true)
-                .map_err(|e| e.to_string())?;
-            std::fs::write(&path, &bytes).map_err(|e| format!("写入 PNG 失败: {}", e))?;
-            bytes.len()
-        }
-        "pdf" => {
-            let style = cdxml_doc.style.clone();
-            let page = chemdraw_bridge::PageSetup::from_cdxml_page(&cdxml_doc.page);
-            let bytes = chemdraw_bridge::export_to_pdf(&mol, &style, &page)?;
-            std::fs::write(&path, &bytes).map_err(|e| format!("写入 PDF 失败: {}", e))?;
-            bytes.len()
-        }
-        "smiles" | "smi" => {
-            let bytes = chemdraw_bridge::codec::encode_document(
-                &cdxml_doc,
-                chemdraw_bridge::codec::FormatKind::Smiles,
-            )
-            .map_err(|e| format!("编码 SMILES 失败: {}", e))?;
-            std::fs::write(&path, &bytes).map_err(|e| format!("写入 SMILES 失败: {}", e))?;
-            bytes.len()
-        }
-        "json" => {
-            let bytes = chemdraw_bridge::codec::encode_document(
-                &cdxml_doc,
-                chemdraw_bridge::codec::FormatKind::Json,
-            )
-            .map_err(|e| format!("编码 JSON 失败: {}", e))?;
-            std::fs::write(&path, &bytes).map_err(|e| format!("写入 JSON 失败: {}", e))?;
-            bytes.len()
-        }
-        _ => return Err(format!("不支持的保存格式: {}", format)),
-    };
-
-    Ok(written_len)
+    index_file_in_db(&path.to_string_lossy(), &fname, &effective_format, &mol);
+    Ok(bytes.len())
 }
 
 #[tauri::command]

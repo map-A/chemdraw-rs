@@ -1,6 +1,6 @@
-use crate::core_bridge::check_structure_core;
-use crate::model::{Element, Molecule};
+use crate::model::{BondType, Element, Molecule};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChemicalWarningDetail {
@@ -161,7 +161,66 @@ pub fn validate_structure_detailed(mol: &Molecule) -> Vec<ChemicalWarningDetail>
     warnings
 }
 
-/// Run native ChemDraw structure check algorithm directly via FFI bridge.
+/// Perform chemical structure integrity verification directly on `Molecule`.
+pub fn check_structure_core(mol: &Molecule) -> Vec<String> {
+    let mut warnings = Vec::new();
+    let n = mol.atoms.len();
+    for i in 0..n {
+        for j in (i + 1)..n {
+            let p1 = mol.atoms[i].pos;
+            let p2 = mol.atoms[j].pos;
+            let dist_sq = (p1[0] - p2[0]).powi(2) + (p1[1] - p2[1]).powi(2);
+            if dist_sq < 0.01 {
+                warnings.push(format!(
+                    "Atom #{} and #{} are overlapping at ({:.1}, {:.1})",
+                    mol.atoms[i].id, mol.atoms[j].id, p1[0], p1[1]
+                ));
+            }
+        }
+    }
+
+    let mut atom_bonds = HashMap::new();
+    for bond in &mol.bonds {
+        let order = match bond.bond_type {
+            BondType::Triple | BondType::Quadruple => 3,
+            BondType::Double
+            | BondType::DoubleEither
+            | BondType::BoldDouble
+            | BondType::DashedDouble
+            | BondType::DoubleDashed
+            | BondType::DoubleOrAromatic
+            | BondType::Aromatic => 2,
+            _ => 1,
+        };
+        *atom_bonds.entry(bond.source).or_insert(0) += order;
+        *atom_bonds.entry(bond.target).or_insert(0) += order;
+    }
+
+    for atom in &mol.atoms {
+        let total_order = *atom_bonds.get(&atom.id).unwrap_or(&0);
+        let max_valence = match atom.element_enum().symbol() {
+            "H" => 1,
+            "C" => 4,
+            "N" => 4,
+            "O" => 2,
+            "F" | "Cl" | "Br" | "I" => 1,
+            _ => 8,
+        };
+        if total_order > max_valence {
+            warnings.push(format!(
+                "Atom #{}: {} exceeds standard valence (bond order sum {} > max {})",
+                atom.id,
+                atom.element_enum().symbol(),
+                total_order,
+                max_valence
+            ));
+        }
+    }
+
+    warnings
+}
+
+/// Run structure check algorithm directly on `Molecule`.
 pub fn check_structure_native(mol: &Molecule) -> Vec<String> {
     check_structure_core(mol)
 }

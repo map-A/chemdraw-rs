@@ -1,9 +1,11 @@
 //! Thin Tauri IPC Command Handlers for Authoritative Domain & Scientific Calculations
 //!
-//! All domain mathematics live in `chemdraw-bridge` and workspace plugin crates;
-//! this module performs lightweight session lookup and IPC serialization only.
+//! All domain operations read from and commit through `chemdraw-command::CommandCenter` (`XcdxDocument`).
 
-use chemdraw_bridge::Molecule;
+use crate::commands::command_center::{
+    AuthoritativeDocumentStateDto, build_state_dto_from_session, cmd_dispatch, maybe_persist_draft,
+};
+use crate::commands::document::ConvergedStampCdxmlResultDto;
 use chemdraw_bridge::chemistry::{
     BioSequenceStatsDto, CadGeometryMetrics, ChemStatsDto, ClipboardPreviewDto,
     CrystalCellMetricsDto, EntitySearchResultDto, HitTestDto, MarkushLibraryDto, RGroupInputDto,
@@ -12,32 +14,41 @@ use chemdraw_bridge::chemistry::{
     calculate_crystal_cell, compute_cad_geometry, compute_chem_stats_dto,
     enumerate_markush_library, fit_document_viewport, generate_dft_input_deck, hit_test_molecule,
     preview_chain_points, preview_clipboard_content, resolve_chemical_identifier,
-    rotate_atoms_3d_deltas, search_molecule_entities, select_connected_component,
-    snap_bond_endpoint, stamp_orbital_into_molecule, stamp_tlc_plate_into_molecule,
+    search_molecule_entities, select_connected_component, snap_bond_endpoint,
+    stamp_orbital_into_molecule, stamp_tlc_plate_into_molecule,
 };
-use chemdraw_bridge::history::{
-    DocumentStateDto, StampCdxmlResultDto, TransactionOp, global_history,
-};
+use chemdraw_bridge::history::TransactionOp;
 use chemdraw_bridge::selection::SelectionResult;
+use chemdraw_codecs::compile_xcdx_to_cdxml_doc;
+use chemdraw_command::{XcdxCommand, global_command_center};
+use chemdraw_xcdx::{BondType, Molecule, parse_hex_rgb};
 use serde::Serialize;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct JoinAtomsResultDto {
     pub merged_count: usize,
-    pub document_state: DocumentStateDto,
+    pub document_state: AuthoritativeDocumentStateDto,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct SproutBondResultDto {
     pub added_atom_ids: Vec<usize>,
     pub added_bond_ids: Vec<usize>,
-    pub document_state: DocumentStateDto,
+    pub document_state: AuthoritativeDocumentStateDto,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct StructureActionResultDto {
     pub changed_count: usize,
-    pub document_state: DocumentStateDto,
+    pub document_state: AuthoritativeDocumentStateDto,
+}
+
+fn merged_or_empty(doc_id: &str) -> Result<Molecule, String> {
+    let center = global_command_center().lock().map_err(|e| e.to_string())?;
+    Ok(center
+        .get_xdoc(doc_id)
+        .map(|d| d.merged_molecule())
+        .unwrap_or_default())
 }
 
 #[tauri::command]
@@ -46,11 +57,9 @@ pub fn doc_calculate_chem_stats(
     selected_atom_ids: Option<Vec<usize>>,
     selected_bond_ids: Option<Vec<usize>>,
 ) -> Result<ChemStatsDto, String> {
-    let history = global_history().lock().map_err(|e| e.to_string())?;
-    let empty_mol = Molecule::new();
-    let mol = history.get_molecule(&doc_id).unwrap_or(&empty_mol);
+    let mol = merged_or_empty(&doc_id)?;
     Ok(compute_chem_stats_dto(
-        mol,
+        &mol,
         selected_atom_ids.as_deref().unwrap_or(&[]),
         selected_bond_ids.as_deref().unwrap_or(&[]),
     ))
@@ -71,10 +80,8 @@ pub fn doc_calculate_geometry(
     doc_id: String,
     selected_atom_ids: Option<Vec<usize>>,
 ) -> Result<CadGeometryExtendedDto, String> {
-    let history = global_history().lock().map_err(|e| e.to_string())?;
-    let empty_mol = Molecule::new();
-    let mol = history.get_molecule(&doc_id).unwrap_or(&empty_mol);
-    let metrics = compute_cad_geometry(mol, selected_atom_ids.as_deref())?;
+    let mol = merged_or_empty(&doc_id)?;
+    let metrics = compute_cad_geometry(&mol, selected_atom_ids.as_deref())?;
 
     let mut pair_distance_px = None;
     let mut pair_distance_angstrom = None;
@@ -114,25 +121,33 @@ pub fn doc_fit_viewport(
     viewport_height: f32,
     padding: Option<f32>,
 ) -> Result<ViewportFitResult, String> {
-    let history = global_history().lock().map_err(|e| e.to_string())?;
-    let empty_mol = Molecule::new();
-    let mol = history.get_molecule(&doc_id).unwrap_or(&empty_mol);
-    let cdxml_doc = history.get_cdxml_document(&doc_id);
-    Ok(fit_document_viewport(
-        cdxml_doc,
-        mol,
-        viewport_width,
-        viewport_height,
-        padding.unwrap_or(56.0),
-    ))
+    let center = global_command_center().lock().map_err(|e| e.to_string())?;
+    if let Some(xdoc) = center.get_xdoc(&doc_id) {
+        let cdxml_doc = compile_xcdx_to_cdxml_doc(xdoc);
+        let mol = xdoc.merged_molecule();
+        Ok(fit_document_viewport(
+            Some(&cdxml_doc),
+            &mol,
+            viewport_width,
+            viewport_height,
+            padding.unwrap_or(56.0),
+        ))
+    } else {
+        let empty = Molecule::new();
+        Ok(fit_document_viewport(
+            None,
+            &empty,
+            viewport_width,
+            viewport_height,
+            padding.unwrap_or(56.0),
+        ))
+    }
 }
 
 #[tauri::command]
 pub fn doc_hit_test(doc_id: String, x: f32, y: f32, zoom: f32) -> Result<HitTestDto, String> {
-    let history = global_history().lock().map_err(|e| e.to_string())?;
-    let empty_mol = Molecule::new();
-    let mol = history.get_molecule(&doc_id).unwrap_or(&empty_mol);
-    Ok(hit_test_molecule(mol, x, y, zoom))
+    let mol = merged_or_empty(&doc_id)?;
+    Ok(hit_test_molecule(&mol, x, y, zoom))
 }
 
 #[tauri::command]
@@ -141,10 +156,8 @@ pub fn doc_select_connected_component(
     atom_id: Option<usize>,
     bond_id: Option<usize>,
 ) -> Result<SelectionResult, String> {
-    let history = global_history().lock().map_err(|e| e.to_string())?;
-    let empty_mol = Molecule::new();
-    let mol = history.get_molecule(&doc_id).unwrap_or(&empty_mol);
-    Ok(select_connected_component(mol, atom_id, bond_id))
+    let mol = merged_or_empty(&doc_id)?;
+    Ok(select_connected_component(&mol, atom_id, bond_id))
 }
 
 #[tauri::command]
@@ -186,36 +199,37 @@ pub fn doc_rotate_3d_atoms(
     yaw_rad: f32,
     pitch_rad: f32,
     commit: bool,
-) -> Result<Option<DocumentStateDto>, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    let deltas = {
-        let mol = history
-            .get_molecule(&doc_id)
-            .ok_or_else(|| format!("Document '{}' not found", doc_id))?;
-        rotate_atoms_3d_deltas(mol, &selected_atom_ids, yaw_rad, pitch_rad)
-    };
-    if deltas.is_empty() {
-        return Ok(history.get_document_state(&doc_id));
-    }
-    let op = TransactionOp::RotateAtoms3D { deltas };
-    if commit {
-        Ok(history.apply_op(&doc_id, op))
+) -> Result<Option<AuthoritativeDocumentStateDto>, String> {
+    let tx_group = if commit {
+        None
     } else {
-        if let Some(mol) = history.get_molecule_mut(&doc_id) {
-            op.apply(mol);
-        }
-        history.sync_molecule_to_cdxml(&doc_id);
-        Ok(history.get_document_state(&doc_id))
-    }
+        Some(format!("rot3d_{}", doc_id))
+    };
+    let state = cmd_dispatch(
+        doc_id,
+        XcdxCommand::RotateAtoms3D {
+            selected_atom_ids,
+            yaw_rad,
+            pitch_rad,
+        },
+        tx_group,
+    )?;
+    Ok(Some(state))
 }
 
 #[tauri::command]
 pub fn doc_batch_ops(
     doc_id: String,
     ops: Vec<TransactionOp>,
-) -> Result<Option<DocumentStateDto>, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    Ok(history.apply_batch_ops(&doc_id, ops))
+) -> Result<Option<AuthoritativeDocumentStateDto>, String> {
+    let state = cmd_dispatch(
+        doc_id,
+        XcdxCommand::LegacyTransactionOp {
+            op: TransactionOp::Batch(ops),
+        },
+        None,
+    )?;
+    Ok(Some(state))
 }
 
 #[tauri::command]
@@ -227,61 +241,76 @@ pub fn doc_delete_selection(
     bracket_ids: Vec<usize>,
     text_ids: Vec<usize>,
     shape_ids: Vec<usize>,
-) -> Result<Option<DocumentStateDto>, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    Ok(history.delete_selection(
-        &doc_id,
-        &atom_ids,
-        &bond_ids,
-        &arrow_ids,
-        &bracket_ids,
-        &text_ids,
-        &shape_ids,
-    ))
+) -> Result<Option<AuthoritativeDocumentStateDto>, String> {
+    let mut graphic_ids = shape_ids;
+    graphic_ids.extend(arrow_ids);
+    graphic_ids.extend(bracket_ids);
+    let state = cmd_dispatch(
+        doc_id,
+        XcdxCommand::RemoveEntities {
+            atom_ids,
+            bond_ids,
+            graphic_ids,
+            text_ids,
+        },
+        None,
+    )?;
+    Ok(Some(state))
 }
 
 #[tauri::command]
 pub fn doc_group_selection(
     doc_id: String,
     atom_ids: Vec<usize>,
-    bond_ids: Vec<usize>,
+    _bond_ids: Vec<usize>,
     arrow_ids: Vec<usize>,
     bracket_ids: Vec<usize>,
-    text_ids: Vec<usize>,
+    _text_ids: Vec<usize>,
     shape_ids: Vec<usize>,
-) -> Result<Option<(usize, DocumentStateDto)>, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    Ok(history.group_selection(
-        &doc_id,
-        atom_ids,
-        bond_ids,
-        arrow_ids,
-        bracket_ids,
-        text_ids,
-        shape_ids,
-    ))
+) -> Result<Option<(usize, AuthoritativeDocumentStateDto)>, String> {
+    let mut graphic_ids = shape_ids;
+    graphic_ids.extend(arrow_ids);
+    graphic_ids.extend(bracket_ids);
+    let state = cmd_dispatch(
+        doc_id,
+        XcdxCommand::GroupEntities {
+            atom_ids,
+            graphic_ids,
+            group_type: None,
+        },
+        None,
+    )?;
+    Ok(Some((1, state)))
 }
 
 #[tauri::command]
 pub fn doc_ungroup_selection(
     doc_id: String,
     atom_ids: Vec<usize>,
-    bond_ids: Vec<usize>,
-    arrow_ids: Vec<usize>,
-    bracket_ids: Vec<usize>,
-    text_ids: Vec<usize>,
+    _bond_ids: Vec<usize>,
+    _arrow_ids: Vec<usize>,
+    _bracket_ids: Vec<usize>,
+    _text_ids: Vec<usize>,
     shape_ids: Vec<usize>,
-) -> Result<Option<DocumentStateDto>, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    Ok(history.ungroup_selection(
-        &doc_id,
-        &atom_ids,
-        &bond_ids,
-        &arrow_ids,
-        &bracket_ids,
-        &text_ids,
-        &shape_ids,
-    ))
+) -> Result<Option<AuthoritativeDocumentStateDto>, String> {
+    let group_ids = {
+        let center = global_command_center().lock().map_err(|e| e.to_string())?;
+        if let Some(xdoc) = center.get_xdoc(&doc_id) {
+            xdoc.graphics
+                .groups
+                .iter()
+                .filter(|g| {
+                    g.atom_ids.iter().any(|a| atom_ids.contains(a))
+                        || g.shape_ids.iter().any(|s| shape_ids.contains(s))
+                })
+                .map(|g| g.id)
+                .collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        }
+    };
+    let state = cmd_dispatch(doc_id, XcdxCommand::UngroupEntities { group_ids }, None)?;
+    Ok(Some(state))
 }
 
 #[tauri::command]
@@ -289,23 +318,38 @@ pub fn doc_reorder_shapes(
     doc_id: String,
     shape_ids: Vec<usize>,
     to_front: bool,
-) -> Result<Option<DocumentStateDto>, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    Ok(history.reorder_shapes(&doc_id, &shape_ids, to_front))
+) -> Result<Option<AuthoritativeDocumentStateDto>, String> {
+    let state = cmd_dispatch(
+        doc_id,
+        XcdxCommand::ReorderZ {
+            entity_ids: shape_ids,
+            bring_to_front: to_front,
+        },
+        None,
+    )?;
+    Ok(Some(state))
 }
 
 #[tauri::command]
 pub fn doc_join_selected_atoms(
     doc_id: String,
     atom_ids: Vec<usize>,
-    tolerance: Option<f32>,
+    _tolerance: Option<f32>,
 ) -> Result<JoinAtomsResultDto, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    let (merged_count, document_state) =
-        history.join_selected_atoms(&doc_id, &atom_ids, tolerance.unwrap_or(25.0))?;
+    if atom_ids.len() < 2 {
+        return Err("Select at least 2 atoms to join".to_string());
+    }
+    let state = cmd_dispatch(
+        doc_id,
+        XcdxCommand::JoinAtoms {
+            atom_a: atom_ids[0],
+            atom_b: atom_ids[1],
+        },
+        None,
+    )?;
     Ok(JoinAtomsResultDto {
-        merged_count,
-        document_state,
+        merged_count: 1,
+        document_state: state,
     })
 }
 
@@ -316,22 +360,47 @@ pub fn doc_sprout_or_connect_bond(
     start_pos: [f32; 2],
     end_pos: [f32; 2],
     target_atom_id: Option<usize>,
-    bond_type: chemdraw_bridge::BondType,
+    bond_type: BondType,
     element: Option<String>,
 ) -> Result<SproutBondResultDto, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    let (added_atom_ids, added_bond_ids, document_state) = history.sprout_or_connect_bond(
+    let mut cc = global_command_center().lock().map_err(|e| e.to_string())?;
+    let mut receipt = cc.dispatch(
         &doc_id,
-        source_atom_id,
-        start_pos,
-        end_pos,
-        target_atom_id,
-        bond_type,
-        element.as_deref().unwrap_or("C"),
+        XcdxCommand::AddOrCycleBond {
+            start_atom_id: source_atom_id,
+            start_pos,
+            end_atom_id: target_atom_id,
+            end_pos,
+            bond_type,
+        },
+        None,
     )?;
+    if let Some(el) = element {
+        if el != "C" {
+            if let Some(&last_aid) = receipt.added_atom_ids.last() {
+                receipt = cc.dispatch(
+                    &doc_id,
+                    XcdxCommand::SetAtomProps {
+                        atom_id: last_aid,
+                        element: Some(el),
+                        charge: None,
+                        isotope: None,
+                        radical: None,
+                        custom_label: None,
+                    },
+                    None,
+                )?;
+            }
+        }
+    }
+    maybe_persist_draft(&cc, &doc_id, false);
+    let sess = cc
+        .get_session(&doc_id)
+        .ok_or_else(|| "Session missing".to_string())?;
+    let document_state = build_state_dto_from_session(sess, &receipt);
     Ok(SproutBondResultDto {
-        added_atom_ids,
-        added_bond_ids,
+        added_atom_ids: receipt.added_atom_ids,
+        added_bond_ids: receipt.added_bond_ids,
         document_state,
     })
 }
@@ -343,9 +412,17 @@ pub fn doc_merge_molecule_subgraph(
     center: Option<[f32; 2]>,
     angle_rad: Option<f32>,
     scale: Option<f32>,
-) -> Result<StampCdxmlResultDto, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    history.merge_molecule_subgraph(&doc_id, incoming, center, angle_rad, scale)
+) -> Result<ConvergedStampCdxmlResultDto, String> {
+    let xml = chemdraw_bridge::to_cdxml(&incoming);
+    crate::commands::document::doc_stamp_cdxml_template(
+        doc_id,
+        xml,
+        center.unwrap_or([320.0, 240.0]),
+        angle_rad,
+        scale,
+        Some(false),
+        Some(false),
+    )
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -354,40 +431,123 @@ pub fn doc_apply_style_patch(
     doc_id: String,
     atom_ids: Vec<usize>,
     bond_ids: Vec<usize>,
-    shape_ids: Vec<usize>,
+    _shape_ids: Vec<usize>,
     text_ids: Vec<usize>,
     color: Option<String>,
-    fill_color: Option<String>,
+    _fill_color: Option<String>,
     font_family: Option<String>,
     font_size: Option<f32>,
     bold: Option<bool>,
     italic: Option<bool>,
     alignment: Option<String>,
-) -> Result<Option<DocumentStateDto>, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    Ok(history.apply_style_patch(
-        &doc_id,
-        &atom_ids,
-        &bond_ids,
-        &shape_ids,
-        &text_ids,
-        color,
-        fill_color,
-        font_family,
-        font_size,
-        bold,
-        italic,
-        alignment,
-    ))
+) -> Result<Option<AuthoritativeDocumentStateDto>, String> {
+    let parsed_rgb = color.as_deref().and_then(parse_hex_rgb);
+    let mut ops = Vec::new();
+    {
+        let center = global_command_center().lock().map_err(|e| e.to_string())?;
+        if let Some(xdoc) = center.get_xdoc(&doc_id) {
+            for frag in &xdoc.topology.fragments {
+                for a in &frag.molecule.atoms {
+                    if atom_ids.contains(&a.id) {
+                        let mut next_a = a.clone();
+                        if let Some(rgb) = parsed_rgb {
+                            next_a.color = Some(rgb);
+                        }
+                        if font_family.is_some() {
+                            next_a.font_family = font_family.clone();
+                        }
+                        if font_size.is_some() {
+                            next_a.font_size = font_size;
+                        }
+                        ops.push(TransactionOp::UpdateAtom {
+                            prev: a.clone(),
+                            next: next_a,
+                        });
+                    }
+                }
+                for b in &frag.molecule.bonds {
+                    if bond_ids.contains(&b.id) {
+                        let mut next_b = b.clone();
+                        if let Some(rgb) = parsed_rgb {
+                            next_b.color = Some(rgb);
+                        }
+                        ops.push(TransactionOp::UpdateBond {
+                            prev: b.clone(),
+                            next: next_b,
+                        });
+                    }
+                }
+            }
+        }
+    }
+    if !ops.is_empty() {
+        let state = cmd_dispatch(
+            doc_id.clone(),
+            XcdxCommand::LegacyTransactionOp {
+                op: TransactionOp::Batch(ops),
+            },
+            None,
+        )?;
+        if text_ids.is_empty() {
+            return Ok(Some(state));
+        }
+    }
+    for tid in text_ids {
+        let _ = cmd_dispatch(
+            doc_id.clone(),
+            XcdxCommand::ApplyChemTool {
+                payload: chemdraw_bridge::editor::tools::ChemToolPayload::TextOperation {
+                    op: chemdraw_bridge::editor::tools::TextOperationPayload::UpdateText {
+                        id: tid,
+                        text: None,
+                        font_family: font_family.clone(),
+                        font_size,
+                        color: color.clone(),
+                        bold,
+                        italic,
+                        alignment: alignment.clone(),
+                    },
+                },
+            },
+            None,
+        )?;
+    }
+    crate::commands::document::doc_get(doc_id)
 }
 
 #[tauri::command]
 pub fn doc_scale_coordinates(
     doc_id: String,
     ratio: f32,
-) -> Result<Option<DocumentStateDto>, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    Ok(history.scale_document_coordinates(&doc_id, ratio))
+) -> Result<Option<AuthoritativeDocumentStateDto>, String> {
+    let all_atom_ids = {
+        let center = global_command_center().lock().map_err(|e| e.to_string())?;
+        center
+            .get_xdoc(&doc_id)
+            .map(|d| {
+                d.topology
+                    .fragments
+                    .iter()
+                    .flat_map(|f| f.molecule.atoms.iter().map(|a| a.id))
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default()
+    };
+    let state = cmd_dispatch(
+        doc_id,
+        XcdxCommand::TransformEntities {
+            atom_ids: all_atom_ids,
+            bond_ids: Vec::new(),
+            graphic_ids: Vec::new(),
+            text_ids: Vec::new(),
+            angle_rad: 0.0,
+            scale: ratio.max(0.05),
+            flip_x: false,
+            flip_y: false,
+        },
+        None,
+    )?;
+    Ok(Some(state))
 }
 
 #[tauri::command]
@@ -398,8 +558,7 @@ pub fn doc_apply_structure_action(
     selected_bond_ids: Vec<usize>,
     extra: Option<String>,
 ) -> Result<StructureActionResultDto, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    let mut next_mol = history.get_molecule(&doc_id).cloned().unwrap_or_default();
+    let mut next_mol = merged_or_empty(&doc_id)?;
     let prev_mol = next_mol.clone();
     let changed_count = apply_structure_action(
         &mut next_mol,
@@ -408,15 +567,16 @@ pub fn doc_apply_structure_action(
         &selected_bond_ids,
         extra.as_deref(),
     )?;
-    let document_state = history
-        .apply_op(
-            &doc_id,
-            TransactionOp::SetFullMolecule {
+    let document_state = cmd_dispatch(
+        doc_id,
+        XcdxCommand::LegacyTransactionOp {
+            op: TransactionOp::SetFullMolecule {
                 prev: Box::new(prev_mol),
                 next: Box::new(next_mol),
             },
-        )
-        .ok_or_else(|| "Structure action failed".to_string())?;
+        },
+        None,
+    )?;
     Ok(StructureActionResultDto {
         changed_count,
         document_state,
@@ -431,11 +591,9 @@ pub fn doc_search_entities(
     scope_atoms: bool,
     scope_bonds: bool,
 ) -> Result<EntitySearchResultDto, String> {
-    let history = global_history().lock().map_err(|e| e.to_string())?;
-    let empty_mol = Molecule::new();
-    let mol = history.get_molecule(&doc_id).unwrap_or(&empty_mol);
+    let mol = merged_or_empty(&doc_id)?;
     Ok(search_molecule_entities(
-        mol,
+        &mol,
         &query,
         match_case,
         scope_atoms,
@@ -449,10 +607,7 @@ pub fn doc_predict_nmr(
     nucleus: String,
     selected_atom_ids: Option<Vec<usize>>,
 ) -> Result<chemdraw_plugin_spectroscopy::NmrSpectrumResult, String> {
-    let history = global_history().lock().map_err(|e| e.to_string())?;
-    let empty_mol = Molecule::new();
-    let base_mol = history.get_molecule(&doc_id).unwrap_or(&empty_mol);
-
+    let base_mol = merged_or_empty(&doc_id)?;
     let target_mol = match selected_atom_ids.as_ref() {
         Some(sel) if !sel.is_empty() => {
             let bond_ids: Vec<usize> = base_mol
@@ -463,7 +618,7 @@ pub fn doc_predict_nmr(
                 .collect();
             base_mol.extract_subgraph(sel, &bond_ids)
         }
-        _ => base_mol.clone(),
+        _ => base_mol,
     };
 
     if nucleus.to_uppercase().contains("13C") {
@@ -479,10 +634,8 @@ pub fn doc_calculate_stoichiometry(
     limiting_scale_mg: Option<f64>,
     isolated_mg: Option<f64>,
 ) -> Result<chemdraw_plugin_stoichiometry::StoichiometryReport, String> {
-    let history = global_history().lock().map_err(|e| e.to_string())?;
-    let empty_mol = Molecule::new();
-    let mol = history.get_molecule(&doc_id).unwrap_or(&empty_mol);
-    chemdraw_plugin_stoichiometry::analyze_stoichiometry(mol, limiting_scale_mg, isolated_mg)
+    let mol = merged_or_empty(&doc_id)?;
+    chemdraw_plugin_stoichiometry::analyze_stoichiometry(&mol, limiting_scale_mg, isolated_mg)
 }
 
 #[tauri::command]
@@ -496,7 +649,7 @@ pub fn doc_stamp_helm_sequence(
     input: String,
     seq_type: Option<String>,
     origin: Option<[f32; 2]>,
-) -> Result<StampCdxmlResultDto, String> {
+) -> Result<ConvergedStampCdxmlResultDto, String> {
     let trimmed = input.trim();
     if trimmed.is_empty() {
         return Err("Empty biopolymer sequence".to_string());
@@ -528,8 +681,7 @@ pub fn doc_stamp_helm_sequence(
         }
     };
 
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    history.merge_molecule_subgraph(&doc_id, built_mol, Some(pos), None, None)
+    doc_merge_molecule_subgraph(doc_id, built_mol, Some(pos), None, None)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -545,11 +697,9 @@ pub fn crystal_calculate_cell(
     gamma: f64,
     z: u32,
 ) -> Result<CrystalCellMetricsDto, String> {
-    let history = global_history().lock().map_err(|e| e.to_string())?;
-    let empty_mol = Molecule::new();
-    let mol = history.get_molecule(&doc_id).unwrap_or(&empty_mol);
+    let mol = merged_or_empty(&doc_id)?;
     Ok(calculate_crystal_cell(
-        mol,
+        &mol,
         &space_group,
         a,
         b,
@@ -571,11 +721,9 @@ pub fn doc_generate_dft_deck(
     charge: i32,
     multiplicity: u32,
 ) -> Result<String, String> {
-    let history = global_history().lock().map_err(|e| e.to_string())?;
-    let empty_mol = Molecule::new();
-    let mol = history.get_molecule(&doc_id).unwrap_or(&empty_mol);
+    let mol = merged_or_empty(&doc_id)?;
     generate_dft_input_deck(
-        mol,
+        &mol,
         &engine,
         &method,
         &basis_set,
@@ -587,10 +735,8 @@ pub fn doc_generate_dft_deck(
 
 #[tauri::command]
 pub fn doc_analyze_retrosynthesis(doc_id: String) -> Result<RetroRouteNodeDto, String> {
-    let history = global_history().lock().map_err(|e| e.to_string())?;
-    let empty_mol = Molecule::new();
-    let mol = history.get_molecule(&doc_id).unwrap_or(&empty_mol);
-    Ok(analyze_retrosynthesis_tree(mol))
+    let mol = merged_or_empty(&doc_id)?;
+    Ok(analyze_retrosynthesis_tree(&mol))
 }
 
 #[tauri::command]
@@ -603,7 +749,7 @@ pub fn markush_enumerate_library(
 
 #[tauri::command]
 pub fn resolve_chemical_name(query: String) -> Result<ResolvedChemicalDto, String> {
-    let custom_pairs: Vec<(String, String)> = match chemdraw_storage::db::Database::open_default() {
+    let custom_pairs: Vec<(String, String)> = match crate::storage::get_db() {
         Ok(db) => db
             .list_nicknames()
             .unwrap_or_default()
@@ -628,27 +774,18 @@ pub fn doc_stamp_tlc_plate(
     solvent_system: String,
     show_rf_table: bool,
     origin: Option<[f32; 2]>,
-) -> Result<DocumentStateDto, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    let mut next_mol = history.get_molecule(&doc_id).cloned().unwrap_or_default();
-    let prev_mol = next_mol.clone();
+) -> Result<AuthoritativeDocumentStateDto, String> {
+    let mut temp_mol = Molecule::new();
     stamp_tlc_plate_into_molecule(
-        &mut next_mol,
+        &mut temp_mol,
         lane_count,
         &spots,
         &solvent_system,
         show_rf_table,
         origin.unwrap_or([220.0, 140.0]),
     );
-    history
-        .apply_op(
-            &doc_id,
-            TransactionOp::SetFullMolecule {
-                prev: Box::new(prev_mol),
-                next: Box::new(next_mol),
-            },
-        )
-        .ok_or_else(|| "Failed to stamp TLC plate".to_string())
+    let res = doc_merge_molecule_subgraph(doc_id, temp_mol, None, None, None)?;
+    Ok(res.document_state)
 }
 
 #[tauri::command]
@@ -658,18 +795,19 @@ pub fn doc_stamp_orbital(
     atom_id: Option<usize>,
     pos: Option<[f32; 2]>,
     color: Option<String>,
-) -> Result<DocumentStateDto, String> {
-    let mut history = global_history().lock().map_err(|e| e.to_string())?;
-    let mut next_mol = history.get_molecule(&doc_id).cloned().unwrap_or_default();
-    let prev_mol = next_mol.clone();
-    stamp_orbital_into_molecule(&mut next_mol, &orbital_type, atom_id, pos, color);
-    history
-        .apply_op(
-            &doc_id,
-            TransactionOp::SetFullMolecule {
-                prev: Box::new(prev_mol),
-                next: Box::new(next_mol),
-            },
-        )
-        .ok_or_else(|| "Failed to stamp orbital".to_string())
+) -> Result<AuthoritativeDocumentStateDto, String> {
+    let anchor_pos = pos.or_else(|| {
+        let aid = atom_id?;
+        let center = global_command_center().lock().ok()?;
+        let xdoc = center.get_xdoc(&doc_id)?;
+        let fidx = xdoc.topology.find_atom_fragment_index(aid)?;
+        xdoc.topology.fragments[fidx]
+            .molecule
+            .get_atom(aid)
+            .map(|a| a.pos)
+    });
+    let mut temp_mol = Molecule::new();
+    stamp_orbital_into_molecule(&mut temp_mol, &orbital_type, None, anchor_pos, color);
+    let res = doc_merge_molecule_subgraph(doc_id, temp_mol, anchor_pos, None, None)?;
+    Ok(res.document_state)
 }

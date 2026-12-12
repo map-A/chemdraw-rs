@@ -1,4 +1,4 @@
-use crate::core_bridge::calc_properties_core;
+use crate::properties::calculate_chemical_properties_precise;
 use crate::model::{Element, Molecule};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -52,18 +52,8 @@ pub fn compute_chemical_analysis(mol: &Molecule) -> ChemicalAnalysisData {
         };
     }
 
-    let native_props = calc_properties_core(mol);
-    let (formula, mw, exact_mass) = if let Ok(ref p) = native_props {
-        (p.formula.clone(), p.molecular_weight, p.exact_mass)
-    } else {
-        (mol.compute_formula(), mol.compute_molecular_weight(), {
-            let mut em = 0.0;
-            for a in &mol.atoms {
-                em += a.element_enum().monoisotopic_mass();
-            }
-            em
-        })
-    };
+    let p = calculate_chemical_properties_precise(mol);
+    let (formula, mw, exact_mass) = (p.formula, p.molecular_weight, p.exact_mass);
 
     let mut elem_counts: BTreeMap<&'static str, usize> = BTreeMap::new();
     let valence_map = mol.compute_valence_map();

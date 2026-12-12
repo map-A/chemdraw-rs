@@ -120,7 +120,22 @@ pub fn run() {
             dispatch_wasm_plugin_command,
             reload_wasm_plugins,
 
-            // Core Transaction Engine
+            // Unified XCDX CommandCenter Gateway
+            cmd_open,
+            cmd_dispatch,
+            cmd_preview,
+            cmd_undo,
+            cmd_redo,
+            cmd_check_save_fidelity,
+            cmd_save,
+            cmd_export,
+            cmd_select_at_point,
+            cmd_select_in_rect,
+            cmd_select_in_polygon,
+            cmd_recover_drafts,
+            db_search_document_fragments,
+
+            // Core Transaction Engine (Converged onto CommandCenter)
             doc_open,
             doc_set_page_setup,
             doc_promote_to_cad,

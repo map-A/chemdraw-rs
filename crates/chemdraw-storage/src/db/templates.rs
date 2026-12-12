@@ -9,6 +9,8 @@ pub struct CustomTemplateRecord {
     pub category: String,
     pub name: String,
     pub molecule_json: String,
+    #[serde(default)]
+    pub xcdx_fragment_json: Option<String>,
     pub shortcut_key: Option<String>,
     pub usage_count: u32,
     pub created_at: u64,
@@ -22,12 +24,13 @@ impl Database {
         conn.execute(
             r#"
             INSERT INTO custom_templates (
-                id, category, name, molecule_json, shortcut_key, usage_count, created_at
-            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+                id, category, name, molecule_json, xcdx_fragment_json, shortcut_key, usage_count, created_at
+            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
             ON CONFLICT(id) DO UPDATE SET
                 category = excluded.category,
                 name = excluded.name,
                 molecule_json = excluded.molecule_json,
+                xcdx_fragment_json = excluded.xcdx_fragment_json,
                 shortcut_key = excluded.shortcut_key,
                 usage_count = excluded.usage_count;
             "#,
@@ -36,6 +39,7 @@ impl Database {
                 tpl.category,
                 tpl.name,
                 tpl.molecule_json,
+                tpl.xcdx_fragment_json,
                 tpl.shortcut_key,
                 tpl.usage_count as i64,
                 tpl.created_at as i64,
@@ -52,13 +56,13 @@ impl Database {
 
         let (sql, params_vec): (String, Vec<Box<dyn rusqlite::ToSql>>) = match category {
             Some(cat) => (
-                "SELECT id, category, name, molecule_json, shortcut_key, usage_count, created_at \
+                "SELECT id, category, name, molecule_json, xcdx_fragment_json, shortcut_key, usage_count, created_at \
                  FROM custom_templates WHERE category = ?1 ORDER BY usage_count DESC, created_at DESC;"
                     .to_string(),
                 vec![Box::new(cat.to_string())],
             ),
             None => (
-                "SELECT id, category, name, molecule_json, shortcut_key, usage_count, created_at \
+                "SELECT id, category, name, molecule_json, xcdx_fragment_json, shortcut_key, usage_count, created_at \
                  FROM custom_templates ORDER BY category ASC, usage_count DESC;"
                     .to_string(),
                 vec![],
@@ -74,9 +78,10 @@ impl Database {
                     category: row.get(1)?,
                     name: row.get(2)?,
                     molecule_json: row.get(3)?,
-                    shortcut_key: row.get(4)?,
-                    usage_count: row.get::<_, i64>(5)? as u32,
-                    created_at: row.get::<_, i64>(6)? as u64,
+                    xcdx_fragment_json: row.get(4)?,
+                    shortcut_key: row.get(5)?,
+                    usage_count: row.get::<_, i64>(6)? as u32,
+                    created_at: row.get::<_, i64>(7)? as u64,
                 })
             })
             .map_err(|e| e.to_string())?;

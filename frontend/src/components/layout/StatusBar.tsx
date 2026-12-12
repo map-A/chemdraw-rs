@@ -123,28 +123,9 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
         <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
           UTF-8
         </div>
-        {store.activeDoc?.capability === 'MoleculeOnly' ? (
-          <div
-            onClick={() => {
-              store.promoteActiveDocToCad().catch((e) => {
-                console.warn('Failed to promote to CAD:', e);
-              });
-            }}
-            className="bg-amber-500/30 text-amber-200 hover:bg-amber-500/50 px-1.5 py-0.5 rounded cursor-pointer flex items-center gap-1 border border-amber-400/40"
-            title={t('status.promote_cad_hint', 'Molecule-only topology mode; click to promote to full CAD canvas')}
-          >
-            <span>{t('status.topology_mode', 'Topology')}</span>
-            <span className="text-[9px] underline">{t('status.promote_cad', 'To CAD')}</span>
-          </div>
-        ) : store.activeDoc?.capability === 'ReactionOnly' ? (
-          <div className="bg-purple-500/30 text-purple-200 px-1.5 py-0.5 rounded cursor-default border border-purple-400/40">
-            {t('status.reaction_only', 'Reaction Only')}
-          </div>
-        ) : (
-          <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-default text-sky-200">
-            {t('status.cad_full', 'CAD Full')}
-          </div>
-        )}
+        <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-default text-sky-200">
+          {t('status.cad_full', 'CAD Full')}
+        </div>
         <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
           {store.activeDoc?.format === 'markdown'
             ? 'Markdown'

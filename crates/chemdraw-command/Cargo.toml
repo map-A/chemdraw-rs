@@ -1,0 +1,18 @@
+[package]
+name = "chemdraw-command"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Authoritative CommandCenter, reversible XcdxDiff Undo/Redo engine, GhostPreview, and O(fragment) SceneDiff"
+
+[dependencies]
+chemdraw-xcdx = { workspace = true }
+chemdraw-algorithms = { workspace = true }
+chemdraw-render = { workspace = true }
+chemdraw-codecs = { workspace = true }
+chemdraw-storage = { workspace = true }
+chemdraw-bridge = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

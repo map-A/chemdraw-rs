@@ -1,4 +1,4 @@
-use chemdraw_bridge::{BondType, Molecule};
+use chemdraw_xcdx::Molecule;
 use chemdraw_storage::{
     CustomTemplateRecord, Database, DocumentIndexRecord, LanceVectorStore, SessionDraftRecord,
     VectorHit, VectorMetadata, VectorStore,
@@ -34,51 +34,7 @@ pub async fn get_lance() -> Result<Arc<LanceVectorStore>, String> {
 }
 
 pub fn compute_chemical_embedding(mol: &Molecule) -> Vec<f32> {
-    let mut vec = vec![0.0f32; 768];
-    if mol.atoms.is_empty() {
-        return vec;
-    }
-    for atom in &mol.atoms {
-        let h1 = ((atom.element_enum().atomic_number() as usize) * 31) % 768;
-        vec[h1] += 1.0;
-        let h2 = ((atom.element_enum().symbol().as_bytes().iter().map(|&b| b as usize).sum::<usize>()) * 59) % 768;
-        vec[h2] += 0.5;
-    }
-    for bond in &mol.bonds {
-        let btype_val = match bond.bond_type {
-            BondType::Single => 1,
-            BondType::Double
-            | BondType::DoubleEither
-            | BondType::BoldDouble
-            | BondType::DashedDouble
-            | BondType::DoubleDashed
-            | BondType::DoubleOrAromatic => 2,
-            BondType::Triple => 3,
-            BondType::Aromatic => 4,
-            BondType::Wedge => 5,
-            BondType::Hash | BondType::HashParallel => 6,
-            BondType::Quadruple => 7,
-            BondType::HashedLine => 8,
-            BondType::Bold => 9,
-            BondType::Wavy => 10,
-            BondType::Dative => 11,
-            BondType::HollowWedge => 12,
-            BondType::Any => 13,
-            BondType::SingleOrDouble => 14,
-            BondType::SingleOrAromatic => 15,
-            BondType::Dotted => 16,
-        };
-        let h = (bond.source * 17 + bond.target * 37 + btype_val * 73) % 768;
-        vec[h] += 1.0;
-    }
-    let norm_sq: f32 = vec.iter().map(|&x| x * x).sum();
-    if norm_sq > 0.0 {
-        let norm = norm_sq.sqrt();
-        for x in &mut vec {
-            *x /= norm;
-        }
-    }
-    vec
+    chemdraw_algorithms::compute_fragment_embedding_768(mol)
 }
 
 pub fn index_file_in_db(path: &str, name: &str, format: &str, mol: &Molecule) {

@@ -109,6 +109,7 @@ export interface SceneNodeDto {
   seq: number;
   entity_kind?: SceneEntityKind | null;
   entity_id?: number | null;
+  fragment_id?: number | null;
   kind: SceneNodeKindDto;
 }
 
@@ -120,6 +121,69 @@ export interface RenderSceneDto {
   hit_boxes?: SceneHitBoxDto[];
 }
 
+export interface AtomHitEntryDto {
+  id: number;
+  fragment_id: number;
+  pos: [number, number];
+  bbox: [number, number, number, number];
+  element: string;
+}
+
+export interface BondHitEntryDto {
+  id: number;
+  fragment_id: number;
+  source_atom_id: number;
+  target_atom_id: number;
+  p1: [number, number];
+  p2: [number, number];
+}
+
+export interface GraphicHitEntryDto {
+  kind: 'Atom' | 'Bond' | 'Graphic' | 'TextBox';
+  id: number;
+  z_index: number;
+  bbox: [number, number, number, number];
+}
+
+export interface HitIndexDto {
+  atoms: AtomHitEntryDto[];
+  bonds: BondHitEntryDto[];
+  graphics: GraphicHitEntryDto[];
+}
+
+export interface FragmentSceneBucketDto {
+  fragment_id: number;
+  bbox: [number, number, number, number];
+  nodes: SceneNodeDto[];
+}
+
+export interface SceneDiffDto {
+  is_full_replace: boolean;
+  full_scene?: RenderSceneDto | null;
+  upserted_fragments: FragmentSceneBucketDto[];
+  removed_fragment_ids: number[];
+  graphics_nodes?: SceneNodeDto[] | null;
+  bounds: [number, number, number, number];
+  bg_color: [number, number, number];
+  default_color: [number, number, number];
+  hit_index: HitIndexDto;
+}
+
+export interface FragmentPropertySummaryDto {
+  fragment_id: number;
+  fragment_index: number;
+  smiles: string;
+  formula: string;
+  molecular_weight: number;
+  monoisotopic_mass: number;
+  atom_count: number;
+  bond_count: number;
+}
+
+export interface XcdxPropertiesDto {
+  fragments: FragmentPropertySummaryDto[];
+}
+
 export interface DocumentRasterDto {
   png_bytes: number[];
   bounds: [number, number, number, number];
@@ -127,14 +191,19 @@ export interface DocumentRasterDto {
 }
 
 export interface DocumentStateDto {
+  doc_id?: string;
+  title?: string;
   molecule: Molecule;
   can_undo: boolean;
   can_redo: boolean;
   undo_count: number;
   redo_count: number;
+  is_dirty?: boolean;
   raster?: DocumentRasterDto;
   scene?: RenderSceneDto;
+  scene_diff?: SceneDiffDto;
   page_bounds?: [number, number, number, number];
+  properties?: XcdxPropertiesDto;
   capability?: DocumentCapability;
   format?: string;
 }
@@ -912,7 +981,8 @@ export async function docTranslateSelection(
   graphicIds: number[],
   textIds: number[],
   dx: number,
-  dy: number
+  dy: number,
+  txGroupId?: string
 ): Promise<DocumentStateDto | null> {
   if (!isTauri) return null;
   return await invoke<DocumentStateDto>('doc_translate_selection', {
@@ -923,6 +993,7 @@ export async function docTranslateSelection(
     textIds,
     dx,
     dy,
+    txGroupId: txGroupId ?? null,
   });
 }
 
@@ -933,7 +1004,8 @@ export async function docTransformSelection(
   graphicIds: number[],
   textIds: number[],
   angleRad: number,
-  scale: number
+  scale: number,
+  txGroupId?: string
 ): Promise<DocumentStateDto | null> {
   if (!isTauri) return null;
   return await invoke<DocumentStateDto>('doc_transform_selection', {
@@ -944,6 +1016,7 @@ export async function docTransformSelection(
     textIds,
     angleRad,
     scale,
+    txGroupId: txGroupId ?? null,
   });
 }
 
@@ -974,5 +1047,397 @@ export async function docStampCdxmlTemplate(
     scale,
     normalizeBondLength,
     createGroup,
+  });
+}
+
+// ============================================================================
+// Unified XCDX CommandCenter Frontend Contract (`cmd_*` + Fragment Scene Cache)
+// ============================================================================
+
+export interface FidelityWarningDto {
+  code: string;
+  message: string;
+}
+
+export interface ExportFidelityReportDto {
+  target_format: string;
+  is_lossless: boolean;
+  recommended_format: string;
+  warnings: FidelityWarningDto[];
+}
+
+export interface SaveReceiptDto {
+  saved_path: string;
+  format: string;
+  fidelity: ExportFidelityReportDto;
+}
+
+export interface DocumentFragmentRecordDto {
+  doc_id: string;
+  fragment_id: number;
+  fragment_index: number;
+  formula: string;
+  molecular_weight: number;
+  monoisotopic_mass: number;
+  smiles: string;
+  atom_count: number;
+  bond_count: number;
+  bbox: [number, number, number, number];
+}
+
+export type XcdxCommandDto =
+  | {
+      cmd: 'AddAtom';
+      args: {
+        element: string;
+        pos: [number, number];
+        charge?: number;
+        isotope?: number | null;
+      };
+    }
+  | {
+      cmd: 'SetAtomProps';
+      args: {
+        atom_id: number;
+        element?: string;
+        charge?: number;
+        isotope?: number | null;
+        radical?: boolean;
+        custom_label?: string | null;
+      };
+    }
+  | {
+      cmd: 'ApplyAtomSymbol';
+      args: {
+        atom_id: number;
+        symbol: string;
+      };
+    }
+  | {
+      cmd: 'AddOrCycleBond';
+      args: {
+        start_atom_id?: number | null;
+        start_pos: [number, number];
+        end_atom_id?: number | null;
+        end_pos: [number, number];
+        bond_type?: string;
+      };
+    }
+  | {
+      cmd: 'ModifyBond';
+      args: {
+        bond_id: number;
+        bond_type: string;
+        swap_direction?: boolean;
+      };
+    }
+  | {
+      cmd: 'SproutBond';
+      args: {
+        atom_id: number;
+        bond_type?: string;
+        element?: string;
+        angle_rad?: number | null;
+      };
+    }
+  | {
+      cmd: 'PlaceStructure';
+      args: {
+        tool_id: string;
+        target: StructureTargetDto;
+        rotation_rad?: number | null;
+        scale?: number | null;
+      };
+    }
+  | {
+      cmd: 'GrowChain';
+      args: {
+        chain_type: string;
+        start_pos: [number, number];
+        cursor_pos: [number, number];
+        attach_atom_id?: number | null;
+      };
+    }
+  | {
+      cmd: 'ApplyChemTool';
+      args: {
+        payload: ChemToolPayloadDto;
+      };
+    }
+  | {
+      cmd: 'PasteContent';
+      args: {
+        content: string;
+        target_pos?: [number, number] | null;
+      };
+    }
+  | {
+      cmd: 'JoinAtoms';
+      args: {
+        atom_a: number;
+        atom_b: number;
+      };
+    }
+  | {
+      cmd: 'RemoveEntities';
+      args: {
+        atom_ids?: number[];
+        bond_ids?: number[];
+        graphic_ids?: number[];
+        text_ids?: number[];
+      };
+    }
+  | {
+      cmd: 'UpsertTextBox';
+      args: {
+        id?: number | null;
+        pos: [number, number];
+        text: string;
+        font_family?: string | null;
+        font_size?: number | null;
+        bold?: boolean;
+        italic?: boolean;
+        justification?: string | null;
+      };
+    }
+  | {
+      cmd: 'TranslateEntities';
+      args: {
+        atom_ids?: number[];
+        bond_ids?: number[];
+        graphic_ids?: number[];
+        text_ids?: number[];
+        dx: number;
+        dy: number;
+      };
+    }
+  | {
+      cmd: 'TransformEntities';
+      args: {
+        atom_ids?: number[];
+        bond_ids?: number[];
+        graphic_ids?: number[];
+        text_ids?: number[];
+        angle_rad: number;
+        scale: number;
+        flip_x?: boolean;
+        flip_y?: boolean;
+      };
+    }
+  | {
+      cmd: 'CleanUp2D';
+      args: {
+        fragment_ids?: number[] | null;
+        target_bond_length?: number | null;
+      };
+    }
+  | {
+      cmd: 'AlignEntities';
+      args: {
+        mode: string;
+        atom_ids: number[];
+      };
+    }
+  | {
+      cmd: 'DistributeEntities';
+      args: {
+        mode: string;
+        atom_ids: number[];
+      };
+    };
+
+export interface FragmentSceneCacheState {
+  fragments: Map<number, FragmentSceneBucketDto>;
+  graphicsNodes: SceneNodeDto[];
+  hitIndex: HitIndexDto;
+}
+
+export function createEmptyFragmentSceneCache(): FragmentSceneCacheState {
+  return {
+    fragments: new Map<number, FragmentSceneBucketDto>(),
+    graphicsNodes: [],
+    hitIndex: { atoms: [], bonds: [], graphics: [] },
+  };
+}
+
+/**
+ * Apply an O(|dirty_fragments|) `SceneDiffDto` onto a tab's fragment scene cache
+ * and assemble the updated `RenderSceneDto` without touching unchanged fragments.
+ */
+export function applySceneDiffToCache(
+  cache: FragmentSceneCacheState,
+  diff: SceneDiffDto
+): RenderSceneDto {
+  if (diff.is_full_replace) {
+    cache.fragments.clear();
+  }
+  for (const removedId of diff.removed_fragment_ids) {
+    cache.fragments.delete(removedId);
+  }
+  for (const bucket of diff.upserted_fragments) {
+    cache.fragments.set(bucket.fragment_id, bucket);
+  }
+  if (diff.graphics_nodes) {
+    cache.graphicsNodes = diff.graphics_nodes;
+  }
+  cache.hitIndex = diff.hit_index;
+
+  if (diff.full_scene) {
+    return diff.full_scene;
+  }
+
+  const mergedNodes: SceneNodeDto[] = [];
+  for (const bucket of cache.fragments.values()) {
+    for (const node of bucket.nodes) {
+      mergedNodes.push(node);
+    }
+  }
+  for (const gnode of cache.graphicsNodes) {
+    mergedNodes.push(gnode);
+  }
+  mergedNodes.sort((a, b) => a.z - b.z || a.prio - b.prio || a.seq - b.seq);
+
+  const hitBoxes: SceneHitBoxDto[] = [];
+  for (const a of diff.hit_index.atoms) {
+    hitBoxes.push({ kind: 'Atom', id: a.id, bounds: a.bbox });
+  }
+  for (const b of diff.hit_index.bonds) {
+    hitBoxes.push({
+      kind: 'Bond',
+      id: b.id,
+      bounds: [
+        Math.min(b.p1[0], b.p2[0]),
+        Math.min(b.p1[1], b.p2[1]),
+        Math.max(b.p1[0], b.p2[0]),
+        Math.max(b.p1[1], b.p2[1]),
+      ],
+    });
+  }
+  for (const g of diff.hit_index.graphics) {
+    hitBoxes.push({
+      kind: g.kind === 'TextBox' ? 'TextBox' : 'Graphic',
+      id: g.id,
+      bounds: g.bbox,
+    });
+  }
+
+  return {
+    bounds: diff.bounds,
+    bg_color: diff.bg_color,
+    default_color: diff.default_color,
+    nodes: mergedNodes,
+    hit_boxes: hitBoxes,
+  };
+}
+
+export async function cmdOpen(
+  docId: string,
+  options?: {
+    filePath?: string;
+    rawBytes?: number[];
+    formatHint?: string;
+    initialMol?: Molecule;
+  }
+): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto>('cmd_open', {
+    docId,
+    filePath: options?.filePath ?? null,
+    rawBytes: options?.rawBytes ?? null,
+    formatHint: options?.formatHint ?? null,
+    initialMol: options?.initialMol ?? null,
+  });
+}
+
+export async function cmdDispatch(
+  docId: string,
+  command: XcdxCommandDto,
+  txGroupId?: string
+): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto>('cmd_dispatch', {
+    docId,
+    command,
+    txGroupId: txGroupId ?? null,
+  });
+}
+
+export async function cmdPreview(
+  docId: string,
+  command: XcdxCommandDto
+): Promise<StructurePreviewDto | null> {
+  if (!isTauri) return null;
+  return await invoke<StructurePreviewDto>('cmd_preview', {
+    docId,
+    command,
+  });
+}
+
+export async function cmdUndo(docId: string): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto | null>('cmd_undo', { docId });
+}
+
+export async function cmdRedo(docId: string): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto | null>('cmd_redo', { docId });
+}
+
+export async function cmdCheckSaveFidelity(
+  docId: string,
+  targetFormat: string
+): Promise<ExportFidelityReportDto | null> {
+  if (!isTauri) return null;
+  return await invoke<ExportFidelityReportDto>('cmd_check_save_fidelity', {
+    docId,
+    targetFormat,
+  });
+}
+
+export async function cmdSave(
+  docId: string,
+  filePath: string,
+  format?: string
+): Promise<SaveReceiptDto | null> {
+  if (!isTauri) return null;
+  return await invoke<SaveReceiptDto>('cmd_save', {
+    docId,
+    filePath,
+    format: format ?? null,
+  });
+}
+
+export async function cmdExport(
+  docId: string,
+  format: string,
+  dpi = 300,
+  transparent = false
+): Promise<number[] | null> {
+  if (!isTauri) return null;
+  return await invoke<number[]>('cmd_export', {
+    docId,
+    format,
+    dpi,
+    transparent,
+  });
+}
+
+export async function cmdRecoverDrafts(): Promise<DocumentStateDto[]> {
+  if (!isTauri) return [];
+  return await invoke<DocumentStateDto[]>('cmd_recover_drafts');
+}
+
+export async function dbSearchDocumentFragments(
+  query: string,
+  minMw?: number,
+  maxMw?: number,
+  limit = 50
+): Promise<DocumentFragmentRecordDto[]> {
+  if (!isTauri) return [];
+  return await invoke<DocumentFragmentRecordDto[]>('db_search_document_fragments', {
+    query,
+    minMw: minMw ?? null,
+    maxMw: maxMw ?? null,
+    limit,
   });
 }

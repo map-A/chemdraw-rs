@@ -1,11 +1,15 @@
-//! `xcdx` Command-Line Tool: Bidirectional CDXML <-> XCDX Converter, AI Inspector & Parity Verifier
+//! `xcdx` Command-Line Tool: Universal Format <-> XCDX Compiler, AI Inspector & Parity Verifier
 //!
 //! Usage:
-//!   xcdx convert <input.cdxml|input.xcdx> -o <output.xcdx|output.cdxml|output.png>
-//!   xcdx inspect <input.xcdx|input.cdxml>
+//!   xcdx convert <input> -o <output.xcdx|output.cdxml|output.mol|output.sdf|output.smi|output.png|output.svg|output.pdf>
+//!   xcdx inspect <input>
 //!   xcdx verify-parity <file_or_dir>
 
-use chemdraw_xcdx::{XcdxDocument, verify_cdxml_xcdx_png_parity};
+use chemdraw_codecs::{
+    XcdxFormatKind, export_xcdx_to_bytes, import_bytes_to_xcdx, verify_cdxml_xcdx_png_parity,
+};
+use chemdraw_render::{export_xcdx_to_pdf, export_xcdx_to_png, export_xcdx_to_svg};
+use chemdraw_xcdx::XcdxDocument;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -25,13 +29,10 @@ fn write_err(msg: &str) {
 fn load_any_xcdx(path: &Path) -> Result<XcdxDocument, String> {
     let bytes =
         std::fs::read(path).map_err(|e| format!("Failed to read {}: {}", path.display(), e))?;
-    if XcdxDocument::is_xcdx_zip(&bytes) {
-        XcdxDocument::decode_zip(&bytes).map_err(|e| e.to_string())
-    } else {
-        let xml = std::str::from_utf8(&bytes)
-            .map_err(|e| format!("Expected UTF-8 CDXML or .xcdx archive: {}", e))?;
-        XcdxDocument::from_cdxml_str(xml).map_err(|e| e.to_string())
-    }
+    let ext = path.extension().and_then(|s| s.to_str());
+    import_bytes_to_xcdx(&bytes, None, ext)
+        .map(|(doc, _)| doc)
+        .map_err(|e| e.to_string())
 }
 
 fn collect_cdxml_files(target: &Path, out: &mut Vec<PathBuf>) {
@@ -89,19 +90,26 @@ fn main() -> ExitCode {
                 .unwrap_or("xcdx")
                 .to_ascii_lowercase();
             let res: Result<(), String> = match ext.as_str() {
-                "xcdx" => doc
-                    .encode_zip()
+                "png" => export_xcdx_to_png(&doc, 144, false)
                     .map_err(|e| e.to_string())
-                    .and_then(|b| std::fs::write(out_path, b).map_err(|e| e.to_string())),
-                "cdxml" => {
-                    let xml = doc.to_cdxml_string();
-                    std::fs::write(out_path, xml.as_bytes()).map_err(|e| e.to_string())
+                    .and_then(|png| std::fs::write(out_path, png).map_err(|e| e.to_string())),
+                "svg" => {
+                    let svg = export_xcdx_to_svg(&doc, false);
+                    std::fs::write(out_path, svg.as_bytes()).map_err(|e| e.to_string())
                 }
-                "png" => doc
-                    .render_png(144, false)
-                    .map_err(|e| e.to_string())
-                    .and_then(|(png, _)| std::fs::write(out_path, png).map_err(|e| e.to_string())),
-                other => Err(format!("Unsupported output extension: .{}", other)),
+                "pdf" => {
+                    let pdf = export_xcdx_to_pdf(&doc, false);
+                    std::fs::write(out_path, pdf).map_err(|e| e.to_string())
+                }
+                other => {
+                    if let Some(fmt) = XcdxFormatKind::from_extension(other) {
+                        export_xcdx_to_bytes(&doc, fmt)
+                            .map_err(|e| e.to_string())
+                            .and_then(|b| std::fs::write(out_path, b).map_err(|e| e.to_string()))
+                    } else {
+                        Err(format!("Unsupported output extension: .{}", other))
+                    }
+                }
             };
             match res {
                 Ok(()) => {
@@ -129,6 +137,7 @@ fn main() -> ExitCode {
                         "manifest": doc.manifest,
                         "page": doc.document.page,
                         "style": doc.document.style,
+                        "theme": doc.document.theme,
                         "fragment_count": doc.topology.fragments.len(),
                         "atom_count": doc.topology.total_atom_count(),
                         "bond_count": doc.topology.total_bond_count(),

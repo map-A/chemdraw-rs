@@ -10,11 +10,86 @@
 //! 4. Rotatable-bond `180°` flip search + damped harmonic stretch/bend/clash refinement
 //! 5. Best-fit rigid alignment to non-degenerate input coordinates & multi-fragment packing
 
-use crate::core_bridge::CleanUpOptions;
-use crate::error::BridgeError;
+use crate::AlgoError;
 use crate::model::{BondType, Molecule};
+use chemdraw_xcdx::XcdxDocument;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
+
+/// CleanUp 2D options matching ChemDraw SDG & CoordGen parameters
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CleanUpOptions {
+    /// Preferred standard bond length in screen points (default: 14.4 pt = ACS 1996)
+    pub target_bond_length: f64,
+    /// Whether to only clean up currently selected sub-fragments
+    pub selection_only: bool,
+    /// Atom IDs to constrain/cleanup if selection_only is true
+    pub selected_atom_ids: Vec<usize>,
+    /// Avoid steric collisions with existing unselected molecules
+    pub avoid_clashes: bool,
+}
+
+impl Default for CleanUpOptions {
+    fn default() -> Self {
+        Self {
+            target_bond_length: 14.4,
+            selection_only: false,
+            selected_atom_ids: Vec::new(),
+            avoid_clashes: true,
+        }
+    }
+}
+
+/// Clean up an `XcdxDocument` in-place (touching ONLY selected fragments when `selection_only` is true,
+/// or all fragments otherwise), returning the list of modified `fragment_id`s.
+pub fn cleanup_xcdx_document(
+    doc: &mut XcdxDocument,
+    options: &CleanUpOptions,
+) -> Result<Vec<usize>, AlgoError> {
+    let sel_set: HashSet<usize> = options.selected_atom_ids.iter().copied().collect();
+    let default_len = if options.target_bond_length > 1.0 {
+        options.target_bond_length
+    } else {
+        doc.effective_bond_length() as f64
+    };
+    let mut dirty_fragments = Vec::new();
+
+    for frag in &mut doc.topology.fragments {
+        if options.selection_only
+            && !sel_set.is_empty()
+            && !frag.molecule.atoms.iter().any(|a| sel_set.contains(&a.id))
+        {
+            continue;
+        }
+        let local_opts = CleanUpOptions {
+            target_bond_length: default_len,
+            selection_only: options.selection_only,
+            selected_atom_ids: options.selected_atom_ids.clone(),
+            avoid_clashes: options.avoid_clashes,
+        };
+        cleanup_molecule_2d(&mut frag.molecule, &local_opts)?;
+        for a in &mut frag.molecule.atoms {
+            if let Some(bb) = a.label_bbox.as_mut() {
+                let w = bb[2] - bb[0];
+                let h = bb[3] - bb[1];
+                bb[0] = a.pos[0] - w * 0.5;
+                bb[1] = a.pos[1] - h * 0.5;
+                bb[2] = a.pos[0] + w * 0.5;
+                bb[3] = a.pos[1] + h * 0.5;
+            }
+            if a.label_pos.is_some() {
+                a.label_pos = Some([a.pos[0] - 3.5, a.pos[1] + 3.6]);
+            }
+        }
+        frag.recompute_bbox();
+        dirty_fragments.push(frag.fragment_id);
+    }
+
+    if !dirty_fragments.is_empty() {
+        doc.document.theme.document_bbox = None;
+    }
+    Ok(dirty_fragments)
+}
 
 #[derive(Clone, Copy, Debug)]
 struct AdjEdge {
@@ -33,7 +108,7 @@ struct RingCycle {
 pub fn cleanup_molecule_2d(
     mol: &mut Molecule,
     options: &CleanUpOptions,
-) -> Result<(), BridgeError> {
+) -> Result<(), AlgoError> {
     let n = mol.atoms.len();
     if n <= 1 {
         return Ok(());
@@ -1763,7 +1838,7 @@ fn bbox_of(atoms: &[usize], coords: &[[f64; 2]]) -> [f64; 4] {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::chemistry::smiles::smiles_to_molecule;
+    use crate::smiles::smiles_to_molecule;
 
     fn assert_clean_bonds(mol: &Molecule, expected_len: f32, tol: f32) {
         for bond in &mol.bonds {
@@ -1891,22 +1966,29 @@ mod tests {
     }
 
     #[test]
-    fn test_cleanup_multi_fragment_and_export_roundtrip() {
-        // Caffeine + salt fragment collapsed at origin -> clean 2D coordinates + valid PNG/SVG/PDF export!
-        let mut mol = smiles_to_molecule("Cn1cnc2c1c(=O)n(C)c(=O)n2C.Cl", [0.0, 0.0])
-            .expect("parse caffeine HCl");
-        for atom in &mut mol.atoms {
-            atom.pos = [0.0, 0.0];
+    fn test_cleanup_multi_fragment_xcdx_orthogonality() {
+        let mut xdoc = XcdxDocument::new_blank();
+        let m1 = smiles_to_molecule("c1ccccc1", [100.0, 100.0]).expect("m1");
+        let mut m2 = smiles_to_molecule("Cn1cnc2c1c(=O)n(C)c(=O)n2C", [0.0, 0.0]).expect("m2");
+        for a in &mut m2.atoms {
+            a.pos = [300.0, 100.0];
         }
-        cleanup_molecule_2d(&mut mol, &CleanUpOptions::default()).expect("cleanup caffeine HCl");
-        assert_no_overlapping_atoms(&mol, 10.0);
+        let (_f1_id, _, _) = xdoc.insert_isolated_fragment(m1);
+        let snap_f1 = xdoc.topology.fragments[0].clone();
+        let (f2_id, f2_atoms, _) = xdoc.insert_isolated_fragment(m2);
 
-        let cdxml = crate::to_cdxml(&mol);
-        let png = crate::core_bridge::render_cdxml_to_png(&cdxml, 2.0, false).expect("export PNG");
-        let svg = crate::core_bridge::render_cdxml_to_svg(&cdxml).expect("export SVG");
-        let pdf = crate::core_bridge::render_cdxml_to_pdf(&cdxml).expect("export PDF");
-        assert!(png.starts_with(b"\x89PNG"));
-        assert!(svg.contains("<svg"));
-        assert!(pdf.starts_with(b"%PDF-1.4"));
+        let dirty = cleanup_xcdx_document(
+            &mut xdoc,
+            &CleanUpOptions {
+                target_bond_length: 14.4,
+                selection_only: true,
+                selected_atom_ids: f2_atoms,
+                avoid_clashes: true,
+            },
+        )
+        .expect("cleanup xdoc");
+        assert_eq!(dirty, vec![f2_id]);
+        assert_eq!(xdoc.topology.fragments[0], snap_f1);
+        assert_no_overlapping_atoms(&xdoc.topology.fragments[1].molecule, 10.0);
     }
 }

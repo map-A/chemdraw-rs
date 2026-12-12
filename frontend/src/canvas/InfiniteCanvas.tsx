@@ -85,7 +85,6 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     if (
       currentDoc &&
       !currentDoc.renderScene &&
-      !currentDoc.nativeRenderResult &&
       (currentDoc.molecule.atoms.length > 0 ||
         (currentDoc.molecule.shapes && currentDoc.molecule.shapes.length > 0) ||
         (currentDoc.molecule.texts && currentDoc.molecule.texts.length > 0) ||
@@ -97,7 +96,6 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   }, [
     currentDoc?.id,
     currentDoc?.renderScene,
-    currentDoc?.nativeRenderResult,
     currentDoc?.molecule?.atoms.length,
     currentDoc?.molecule?.shapes?.length,
     currentDoc?.molecule?.texts?.length,
@@ -351,7 +349,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     }
 
     // 1. WebGPU Accelerated Geometry Pass (active for ultra-scale molecules > 1500 atoms)
-    const isNativeSceneActive = Boolean(targetDoc?.renderScene || targetDoc?.nativeRenderResult?.imageBitmap);
+    const isNativeSceneActive = Boolean(targetDoc?.renderScene);
     const isUltraScale = mol.atoms.length > 1500;
     const wgpuRenderer = !isNativeSceneActive && isUltraScale ? wgpuRendererRef.current : null;
     if (wgpuRenderer && gpuCanvasRef.current) {
@@ -474,16 +472,6 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     // 1. Authoritative XCDX / Vector RenderScene Layout Pass (120fps Path2D + Live Transform)
     if (targetDoc.renderScene) {
       renderVectorScene(ctx, targetDoc.renderScene, liveTransform);
-    } else if (targetDoc.nativeRenderResult?.imageBitmap) {
-      const bmp = targetDoc.nativeRenderResult.imageBitmap;
-      const [minX, minY, maxX, maxY] = targetDoc.nativeRenderResult.bounds;
-      ctx.drawImage(
-        bmp,
-        minX + liveSelectionDx,
-        minY + liveSelectionDy,
-        maxX - minX,
-        maxY - minY
-      );
     }
 
     // 2. Clean ChemDraw Unified Selection Frame (8 handles + top rotation handle)

@@ -106,6 +106,35 @@ impl Database {
             CREATE INDEX IF NOT EXISTS idx_doc_inchikey ON document_index(inchikey);
             CREATE INDEX IF NOT EXISTS idx_doc_updated ON document_index(updated_at DESC);
 
+            -- 1b. Fine-Grained Document Fragments Index (XCDX Connected Components)
+            CREATE TABLE IF NOT EXISTS document_fragments (
+                doc_id TEXT NOT NULL,
+                fragment_id INTEGER NOT NULL,
+                fragment_index INTEGER NOT NULL,
+                formula TEXT NOT NULL,
+                molecular_weight REAL NOT NULL,
+                monoisotopic_mass REAL NOT NULL,
+                smiles TEXT NOT NULL,
+                atom_count INTEGER NOT NULL DEFAULT 0,
+                bond_count INTEGER NOT NULL DEFAULT 0,
+                bbox_json TEXT NOT NULL,
+                PRIMARY KEY (doc_id, fragment_index)
+            );
+            CREATE INDEX IF NOT EXISTS idx_doc_frag_formula ON document_fragments(formula);
+            CREATE INDEX IF NOT EXISTS idx_doc_frag_mw ON document_fragments(molecular_weight);
+            CREATE INDEX IF NOT EXISTS idx_doc_frag_smiles ON document_fragments(smiles);
+
+            -- 1c. Fine-Grained Document Reaction Steps Index (XCDX Reaction Semantics)
+            CREATE TABLE IF NOT EXISTS document_reactions (
+                doc_id TEXT NOT NULL,
+                step_id INTEGER NOT NULL,
+                arrow_id INTEGER NOT NULL,
+                reactant_smiles_json TEXT NOT NULL,
+                product_smiles_json TEXT NOT NULL,
+                reagent_labels_json TEXT NOT NULL,
+                PRIMARY KEY (doc_id, step_id)
+            );
+
             -- 2. Editor Sessions & Crash Recovery Drafts
             CREATE TABLE IF NOT EXISTS editor_sessions (
                 doc_id TEXT PRIMARY KEY,
@@ -123,6 +152,7 @@ impl Database {
                 category TEXT NOT NULL,
                 name TEXT NOT NULL,
                 molecule_json TEXT NOT NULL,
+                xcdx_fragment_json TEXT,
                 shortcut_key TEXT,
                 usage_count INTEGER NOT NULL DEFAULT 0,
                 created_at INTEGER NOT NULL
@@ -148,6 +178,7 @@ impl Database {
                 formula TEXT,
                 smiles TEXT,
                 cdxml TEXT,
+                xcdx_fragment_json TEXT,
                 attachment_atom_id INTEGER,
                 is_builtin INTEGER NOT NULL DEFAULT 0,
                 updated_at INTEGER NOT NULL
@@ -184,6 +215,16 @@ impl Database {
             "#,
         )
         .map_err(|e| format!("Failed to create schema: {}", e))?;
+
+        // Smooth forward migrations for existing databases
+        let _ = conn.execute(
+            "ALTER TABLE custom_templates ADD COLUMN xcdx_fragment_json TEXT",
+            [],
+        );
+        let _ = conn.execute(
+            "ALTER TABLE nicknames_dictionary ADD COLUMN xcdx_fragment_json TEXT",
+            [],
+        );
 
         Ok(())
     }
@@ -302,6 +343,7 @@ mod tests {
             formula: Some("C10H20".to_string()),
             smiles: Some("CCCC".to_string()),
             cdxml: None,
+            xcdx_fragment_json: None,
             attachment_atom_id: Some(1),
             is_builtin: false,
             updated_at: 123456,

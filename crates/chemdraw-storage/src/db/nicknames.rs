@@ -11,6 +11,8 @@ pub struct NicknameRecord {
     pub formula: Option<String>,
     pub smiles: Option<String>,
     pub cdxml: Option<String>,
+    #[serde(default)]
+    pub xcdx_fragment_json: Option<String>,
     pub attachment_atom_id: Option<i64>,
     pub is_builtin: bool,
     pub updated_at: u64,
@@ -93,7 +95,7 @@ impl Database {
         let mut stmt = conn
             .prepare(
                 r#"
-                SELECT id, name, category, formula, smiles, cdxml, attachment_atom_id, is_builtin, updated_at
+                SELECT id, name, category, formula, smiles, cdxml, xcdx_fragment_json, attachment_atom_id, is_builtin, updated_at
                 FROM nicknames_dictionary
                 ORDER BY is_builtin DESC, name ASC;
                 "#,
@@ -109,9 +111,10 @@ impl Database {
                     formula: row.get(3)?,
                     smiles: row.get(4)?,
                     cdxml: row.get(5)?,
-                    attachment_atom_id: row.get(6)?,
-                    is_builtin: row.get::<_, i32>(7)? != 0,
-                    updated_at: row.get::<_, i64>(8)? as u64,
+                    xcdx_fragment_json: row.get(6)?,
+                    attachment_atom_id: row.get(7)?,
+                    is_builtin: row.get::<_, i32>(8)? != 0,
+                    updated_at: row.get::<_, i64>(9)? as u64,
                 })
             })
             .map_err(|e| e.to_string())?;
@@ -176,7 +179,7 @@ impl Database {
 
         let query_sql = format!(
             r#"
-            SELECT id, name, category, formula, smiles, cdxml, attachment_atom_id, is_builtin, updated_at
+            SELECT id, name, category, formula, smiles, cdxml, xcdx_fragment_json, attachment_atom_id, is_builtin, updated_at
             FROM nicknames_dictionary
             {}
             ORDER BY is_builtin DESC, name ASC
@@ -201,9 +204,10 @@ impl Database {
                     formula: row.get(3)?,
                     smiles: row.get(4)?,
                     cdxml: row.get(5)?,
-                    attachment_atom_id: row.get(6)?,
-                    is_builtin: row.get::<_, i32>(7)? != 0,
-                    updated_at: row.get::<_, i64>(8)? as u64,
+                    xcdx_fragment_json: row.get(6)?,
+                    attachment_atom_id: row.get(7)?,
+                    is_builtin: row.get::<_, i32>(8)? != 0,
+                    updated_at: row.get::<_, i64>(9)? as u64,
                 })
             })
             .map_err(|e| e.to_string())?;
@@ -280,14 +284,15 @@ impl Database {
         conn.execute(
             r#"
             INSERT INTO nicknames_dictionary
-            (id, name, category, formula, smiles, cdxml, attachment_atom_id, is_builtin, updated_at)
-            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+            (id, name, category, formula, smiles, cdxml, xcdx_fragment_json, attachment_atom_id, is_builtin, updated_at)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
             ON CONFLICT(id) DO UPDATE SET
                 name = excluded.name,
                 category = excluded.category,
                 formula = excluded.formula,
                 smiles = excluded.smiles,
                 cdxml = excluded.cdxml,
+                xcdx_fragment_json = excluded.xcdx_fragment_json,
                 attachment_atom_id = excluded.attachment_atom_id,
                 updated_at = excluded.updated_at;
             "#,
@@ -298,6 +303,7 @@ impl Database {
                 item.formula,
                 item.smiles,
                 item.cdxml,
+                item.xcdx_fragment_json,
                 item.attachment_atom_id,
                 if item.is_builtin { 1 } else { 0 },
                 now as i64,

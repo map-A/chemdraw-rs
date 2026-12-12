@@ -45,38 +45,37 @@ import {
   openStationeryFolder,
   type StationerySummary,
   docOpen,
-  docRenderRaster,
   docSetPageSetup,
-  docPromoteToCad,
   type DocumentCapability,
   type DocumentStateDto,
   type RenderSceneDto,
+  type FragmentSceneCacheState,
+  type HitIndexDto,
+  type XcdxPropertiesDto,
+  createEmptyFragmentSceneCache,
+  applySceneDiffToCache,
+  cmdOpen,
+  cmdDispatch,
+  cmdPreview,
+  cmdUndo,
+  cmdRedo,
+  cmdCheckSaveFidelity,
+  cmdSave,
+  cmdRecoverDrafts,
   docClose,
   docGet,
   docApplyOp,
   docSetMolecule,
-  docUndoSession,
-  docRedoSession,
   docSelectAtPoint,
   docSelectInRect,
   docSelectInPolygon,
-  docTranslateSelection,
   docTransformSelection,
   docStampCdxmlTemplate,
   type SelectionResultDto,
-  docCleanUp,
-  docAlignSelected,
-  docDistributeSelected,
-  docCalculateProperties,
-  docCalculatePhysicalProps,
-  docValidateStructure,
-  docGenerate3D,
   docExportSelectionClipboard,
   docCutSelected,
   docPasteText,
-  docApplyRingTool,
-  docGetStructurePreview,
-  docApplyStructureTool,
+  docApplyChemTool,
   type RingTargetDto,
   type StructureTargetDto,
   type StructurePreviewDto,
@@ -89,22 +88,14 @@ import {
   docGroupSelection,
   docUngroupSelection,
   docReorderShapes,
-  docJoinSelectedAtoms,
   docSproutOrConnectBond,
   docMergeMoleculeSubgraph,
   docApplyStylePatch,
-  docScaleCoordinates,
   docApplyStructureAction,
 } from '../api';
 import { STATIONERY_OFFICIAL_PRESETS } from '../types/chem';
 import { getChemicalSampleById, OFFICIAL_CHEMICAL_SAMPLES } from '../plugin/samples/chemicalSamples';
 import { DEFAULT_MARKDOWN_TEMPLATE } from '../components/markdown';
-
-export interface NativeCdxmlRenderState {
-  imageBitmap: ImageBitmap;
-  bounds: [number, number, number, number];
-  pageBounds: [number, number, number, number];
-}
 
 export type TabLifecycleState = 'Resumed' | 'Paused' | 'Hibernated';
 
@@ -118,7 +109,9 @@ export interface DocumentItem {
   surfaceKind?: 'canvas' | 'markdown';
   tabLifecycleState?: TabLifecycleState;
   renderScene?: RenderSceneDto;
-  nativeRenderResult?: NativeCdxmlRenderState;
+  sceneCache?: FragmentSceneCacheState;
+  hitIndex?: HitIndexDto;
+  properties?: XcdxPropertiesDto;
   markdownContent?: string;
   markdownMode?: 'split' | 'edit' | 'preview';
   molecule: Molecule;
@@ -264,6 +257,7 @@ export class DocumentManager {
       originalFormat: undefined,
       capability: 'CadFull',
       surfaceKind: isMd ? 'markdown' : 'canvas',
+      sceneCache: createEmptyFragmentSceneCache(),
       markdownContent: isMd ? DEFAULT_MARKDOWN_TEMPLATE : undefined,
       markdownMode: 'split',
       molecule: { atoms: [], bonds: [] },
@@ -476,66 +470,36 @@ export class DocumentManager {
     }, 800);
   }
 
-  private rasterDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+  private sceneSyncTimer: ReturnType<typeof setTimeout> | null = null;
   public async refreshNativeRaster(docId?: string, immediate = false): Promise<void> {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc || !isTauri) return;
     if (doc.surfaceKind === 'markdown') return;
 
-    const doRender = async () => {
+    const doSync = async () => {
       try {
-        const mol = doc.molecule;
-        if (!mol) return;
-        const hasElements = mol.atoms.length > 0 ||
-          (mol.shapes && mol.shapes.length > 0) ||
-          (mol.texts && mol.texts.length > 0) ||
-          (mol.arrows && mol.arrows.length > 0) ||
-          (mol.brackets && mol.brackets.length > 0);
-
-        if (!hasElements) {
-          doc.renderScene = undefined;
-          doc.nativeRenderResult = undefined;
-          this.notify();
-          return;
-        }
-
-        if (!isTauri) return;
         const st = await docGet(doc.id);
-        if (st?.scene) {
-          doc.renderScene = st.scene;
-          doc.nativeRenderResult = undefined;
-          this.notify();
-          return;
-        }
-        const res = await docRenderRaster(doc.id, 144);
-        if (res && typeof createImageBitmap !== 'undefined') {
-          const blob = new Blob([new Uint8Array(res.png_bytes)], { type: 'image/png' });
-          const bmp = await createImageBitmap(blob);
-          doc.nativeRenderResult = {
-            imageBitmap: bmp,
-            bounds: res.bounds,
-            pageBounds: res.page_bounds,
-          };
-          this.notify();
+        if (st) {
+          await this.syncBackendState(doc.id, st, false);
         }
       } catch (err) {
-        console.warn('refreshNativeRaster failed:', err);
+        console.warn('refreshNativeRaster scene sync failed:', err);
       }
     };
 
     if (immediate) {
-      if (this.rasterDebounceTimer) {
-        clearTimeout(this.rasterDebounceTimer);
-        this.rasterDebounceTimer = null;
+      if (this.sceneSyncTimer) {
+        clearTimeout(this.sceneSyncTimer);
+        this.sceneSyncTimer = null;
       }
-      await doRender();
+      await doSync();
     } else {
-      if (this.rasterDebounceTimer) {
-        clearTimeout(this.rasterDebounceTimer);
+      if (this.sceneSyncTimer) {
+        clearTimeout(this.sceneSyncTimer);
       }
-      this.rasterDebounceTimer = setTimeout(() => {
-        doRender();
-      }, 50);
+      this.sceneSyncTimer = setTimeout(() => {
+        void doSync();
+      }, 40);
     }
   }
 
@@ -577,6 +541,31 @@ export class DocumentManager {
   public async restoreSessionDrafts(): Promise<boolean> {
     try {
       if (isTauri) {
+        try {
+          const recovered = await cmdRecoverDrafts();
+          if (recovered && recovered.length > 0) {
+            let restoredAny = false;
+            for (const st of recovered) {
+              const did = st.doc_id || `recovered_${Date.now()}`;
+              if (this.documents.has(did)) continue;
+              const fileName = st.title || t('doc.untitled_doc', 'Untitled.xcdx');
+              const newDoc = this.createDefaultDoc(did, fileName);
+              newDoc.format = st.format || 'xcdx';
+              newDoc.capability = 'CadFull';
+              newDoc.isDirty = st.is_dirty ?? true;
+              this.documents.set(did, newDoc);
+              await this.syncBackendState(did, st, newDoc.isDirty);
+              if (!this.activeDocId) this.activeDocId = did;
+              restoredAny = true;
+            }
+            if (restoredAny) {
+              this.notify();
+              return true;
+            }
+          }
+        } catch (err) {
+          console.warn('cmdRecoverDrafts fallback to metadata drafts:', err);
+        }
         const drafts = await dbListSessionDrafts();
         if (drafts && drafts.length > 0) {
           let restoredAny = false;
@@ -731,27 +720,28 @@ export class DocumentManager {
     doc.molecule = this.preserveMoleculeMetadata(state.molecule, doc.molecule);
     doc.canUndo = state.can_undo;
     doc.canRedo = state.can_redo;
-    if (state.capability) doc.capability = state.capability;
-    if (state.scene) {
+    if (state.format) doc.format = state.format;
+    if (state.properties) doc.properties = state.properties;
+    doc.capability = 'CadFull';
+
+    if (state.scene_diff) {
+      if (!doc.sceneCache) {
+        doc.sceneCache = createEmptyFragmentSceneCache();
+      }
+      doc.renderScene = applySceneDiffToCache(doc.sceneCache, state.scene_diff);
+      doc.hitIndex = state.scene_diff.hit_index;
+    } else if (state.scene) {
       doc.renderScene = state.scene;
-      doc.nativeRenderResult = undefined;
-    } else if (state.raster && typeof createImageBitmap !== 'undefined') {
-      try {
-        const blob = new Blob([new Uint8Array(state.raster.png_bytes)], { type: 'image/png' });
-        const bmp = await createImageBitmap(blob);
-        doc.nativeRenderResult = {
-          imageBitmap: bmp,
-          bounds: state.raster.bounds,
-          pageBounds: state.raster.page_bounds,
-        };
-      } catch {}
     } else if (doc.molecule.atoms.length === 0 && (!doc.molecule.shapes || doc.molecule.shapes.length === 0)) {
       doc.renderScene = undefined;
-      doc.nativeRenderResult = undefined;
+      doc.sceneCache = createEmptyFragmentSceneCache();
     }
+
     if (markDirty) {
-      doc.isDirty = true;
+      doc.isDirty = state.is_dirty ?? true;
       this.queueSessionDraftSave(doc);
+    } else if (typeof state.is_dirty === 'boolean') {
+      doc.isDirty = state.is_dirty;
     }
     this.notify();
   }
@@ -818,12 +808,12 @@ export class DocumentManager {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc || !isTauri) return;
     try {
-      const state = await docUndoSession(doc.id);
+      const state = await cmdUndo(doc.id);
       if (state) {
-        await this.syncBackendState(doc.id, state);
+        await this.syncBackendState(doc.id, state, state.is_dirty ?? state.can_undo);
       }
     } catch (e) {
-      console.warn('Backend docUndoSession failed:', e);
+      console.warn('Backend cmdUndo failed:', e);
     }
   }
 
@@ -831,31 +821,16 @@ export class DocumentManager {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc || !isTauri) return;
     try {
-      const state = await docRedoSession(doc.id);
+      const state = await cmdRedo(doc.id);
       if (state) {
-        await this.syncBackendState(doc.id, state);
+        await this.syncBackendState(doc.id, state, state.is_dirty ?? true);
       }
     } catch (e) {
-      console.warn('Backend docRedoSession failed:', e);
+      console.warn('Backend cmdRedo failed:', e);
     }
   }
 
   public setActiveTool(tool: ChemTool) {
-    if (
-      this.activeDoc &&
-      this.activeDoc.capability === 'MoleculeOnly' &&
-      (tool.startsWith('arrow_') ||
-        tool.startsWith('bracket') ||
-        tool === 'pen_curve' ||
-        tool === 'table' ||
-        tool === 'tlc_plate' ||
-        tool === 'text')
-    ) {
-      this.promoteActiveDocToCad(this.activeDoc.id).catch((e) => {
-        console.warn('Failed to promote to CAD on tool activation:', e);
-      });
-    }
-
     this.activeTool = tool;
     if (tool !== 'template') {
       this.activeTemplate = null;
@@ -866,28 +841,7 @@ export class DocumentManager {
   public async promoteActiveDocToCad(docId?: string): Promise<boolean> {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return false;
-    if (doc.capability === 'CadFull') return true;
-    if (isTauri) {
-      try {
-        const res = await docPromoteToCad(doc.id);
-        if (res && res.capability) {
-          doc.capability = res.capability;
-        } else {
-          doc.capability = 'CadFull';
-        }
-      } catch (e) {
-        console.warn('Failed to promote document to CAD:', e);
-        doc.capability = 'CadFull';
-      }
-    } else {
-      doc.capability = 'CadFull';
-    }
-    this.notify();
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-doc-capability-changed', {
-        detail: { id: doc.id, capability: doc.capability },
-      })
-    );
+    doc.capability = 'CadFull';
     return true;
   }
 
@@ -1338,10 +1292,7 @@ export class DocumentManager {
           }
           const syncState = await docGet(doc.id);
           if (syncState) {
-            doc.molecule = this.preserveMoleculeMetadata(syncState.molecule, doc.molecule);
-            doc.isDirty = true;
-            this.queueSessionDraftSave(doc);
-            await this.refreshNativeRaster(doc.id, true);
+            await this.syncBackendState(doc.id, syncState, true);
           }
           doc.selectedAtomIds.clear();
           doc.selectedBondIds.clear();
@@ -1412,10 +1363,7 @@ export class DocumentManager {
       try {
         const res = await docPasteText(doc.id, text.trim(), targetPos);
         if (res && res.document_state) {
-          doc.molecule = this.preserveMoleculeMetadata(res.document_state.molecule, doc.molecule);
-          doc.isDirty = true;
-          this.queueSessionDraftSave(doc);
-          await this.refreshNativeRaster(doc.id, true);
+          await this.syncBackendState(doc.id, res.document_state, true);
           // Set selection to the newly pasted items
           doc.selectedAtomIds.clear();
           doc.selectedBondIds.clear();
@@ -1767,10 +1715,7 @@ export class DocumentManager {
       try {
         const res = await docPasteText(doc.id, smiles.trim(), pos);
         if (res && res.document_state) {
-          doc.molecule = this.preserveMoleculeMetadata(res.document_state.molecule, doc.molecule);
-          doc.isDirty = true;
-          this.queueSessionDraftSave(doc);
-          await this.refreshNativeRaster(doc.id, true);
+          await this.syncBackendState(doc.id, res.document_state, true);
           doc.selectedAtomIds.clear();
           doc.selectedBondIds.clear();
           res.added_atom_ids.forEach(id => doc.selectedAtomIds.add(id));
@@ -1810,9 +1755,17 @@ export class DocumentManager {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc || !isTauri) return null;
     try {
-      return await docGetStructurePreview(doc.id, toolId, target, customRotation, customScale);
+      return await cmdPreview(doc.id, {
+        cmd: 'PlaceStructure',
+        args: {
+          tool_id: toolId,
+          target,
+          rotation_rad: customRotation ?? null,
+          scale: customScale ?? null,
+        },
+      });
     } catch (e) {
-      console.warn('docGetStructurePreview error:', e);
+      console.warn('cmdPreview error:', e);
       return null;
     }
   }
@@ -1829,15 +1782,18 @@ export class DocumentManager {
 
     if (isTauri) {
       try {
-        const res = await docApplyStructureTool(doc.id, toolId, target, customRotation, customScale);
-        if (res && res.document_state) {
-          if (doc.molecule.atoms.length > 0 && res.document_state.molecule.atoms.length < doc.molecule.atoms.length) {
-            console.error('docApplyStructureTool dropped atoms unexpectedly; skipping destructive assignment');
-            return false;
-          }
-          // Keep drawing view clean without hanging selection frames
+        const state = await cmdDispatch(doc.id, {
+          cmd: 'PlaceStructure',
+          args: {
+            tool_id: toolId,
+            target,
+            rotation_rad: customRotation ?? null,
+            scale: customScale ?? null,
+          },
+        });
+        if (state) {
           this.clearSelection(doc.id);
-          await this.syncBackendState(doc.id, res.document_state);
+          await this.syncBackendState(doc.id, state);
           return true;
         }
       } catch (err: unknown) {
@@ -1871,7 +1827,6 @@ export class DocumentManager {
 
     if (isTauri) {
       try {
-        const { docApplyChemTool } = await import('../api/modules/documentSession');
         const res = await docApplyChemTool(doc.id, payload);
         if (res && res.document_state) {
           this.clearSelection(doc.id);
@@ -2103,13 +2058,23 @@ export class DocumentManager {
     if (!doc || !isTauri) return false;
 
     try {
-      const state = await docTranslateSelection(doc.id, atomIds, bondIds, graphicIds, textIds, dx, dy);
+      const state = await cmdDispatch(doc.id, {
+        cmd: 'TranslateEntities',
+        args: {
+          atom_ids: atomIds,
+          bond_ids: bondIds,
+          graphic_ids: graphicIds,
+          text_ids: textIds,
+          dx,
+          dy,
+        },
+      });
       if (state) {
         await this.syncBackendState(doc.id, state);
         return true;
       }
     } catch (e) {
-      console.warn('docTranslateSelection failed:', e);
+      console.warn('cmdDispatch TranslateEntities failed:', e);
     }
     return false;
   }
@@ -2145,13 +2110,12 @@ export class DocumentManager {
     if (doc && isTauri) {
       try {
         const atomIds = Array.from(doc.selectedAtomIds);
-        const state = await docAlignSelected(doc.id, mode, atomIds);
-        if (state) {
-          doc.molecule = state.molecule;
-          doc.isDirty = true;
-          this.queueSessionDraftSave(doc);
-          await this.refreshNativeRaster(doc.id, true);
-          this.notify();
+        const aligned = await cmdDispatch(doc.id, {
+          cmd: 'AlignEntities',
+          args: { mode, atom_ids: atomIds },
+        });
+        if (aligned) {
+          await this.syncBackendState(doc.id, aligned);
           notificationService.success(t('msg.aligned_objects', 'Objects aligned: {mode}', { mode }), { source: 'Object' });
           return;
         }
@@ -2167,13 +2131,12 @@ export class DocumentManager {
     if (doc && isTauri) {
       try {
         const atomIds = Array.from(doc.selectedAtomIds);
-        const state = await docDistributeSelected(doc.id, direction, atomIds);
+        const state = await cmdDispatch(doc.id, {
+          cmd: 'DistributeEntities',
+          args: { mode: direction, atom_ids: atomIds },
+        });
         if (state) {
-          doc.molecule = state.molecule;
-          doc.isDirty = true;
-          this.queueSessionDraftSave(doc);
-          await this.refreshNativeRaster(doc.id, true);
-          this.notify();
+          await this.syncBackendState(doc.id, state);
           notificationService.success(t('msg.distributed_objects', 'Objects distributed: {direction}', { direction }), { source: 'Object' });
           return;
         }
@@ -2189,13 +2152,12 @@ export class DocumentManager {
     if (!doc) return;
     if (isTauri) {
       try {
-        const state = await docCleanUp(doc.id);
+        const state = await cmdDispatch(doc.id, {
+          cmd: 'CleanUp2D',
+          args: { fragment_ids: null, target_bond_length: null },
+        });
         if (state) {
-          doc.molecule = this.preserveMoleculeMetadata(state.molecule, doc.molecule);
-          doc.isDirty = true;
-          this.queueSessionDraftSave(doc);
-          await this.refreshNativeRaster(doc.id, true);
-          this.notify();
+          await this.syncBackendState(doc.id, state);
           notificationService.success(t('msg.cleanup_success', 'Structure cleaned up by Rust engine'), { source: 'Structure' });
           return;
         }
@@ -2236,7 +2198,7 @@ export class DocumentManager {
     }
   }
 
-  public async joinSelected(tolerance: number = 25.0) {
+  public async joinSelected(_tolerance: number = 25.0) {
     const doc = this.activeDoc;
     if (!doc) return;
     const ids = Array.from(doc.selectedAtomIds);
@@ -2247,17 +2209,20 @@ export class DocumentManager {
       );
       return;
     }
-    const res = await docJoinSelectedAtoms(doc.id, ids, tolerance);
-    if (!res || res.merged_count === 0) {
+    const state = await cmdDispatch(doc.id, {
+      cmd: 'JoinAtoms',
+      args: { atom_a: ids[0], atom_b: ids[1] },
+    }).catch(() => null);
+    if (!state) {
       notificationService.info(
         t('msg.atoms_too_far', 'Selected atoms are too far apart to join'),
         { source: 'Object' }
       );
       return;
     }
-    await this.syncBackendState(doc.id, res.document_state);
+    await this.syncBackendState(doc.id, state);
     notificationService.success(
-      t('msg.joined_atoms', 'Joined {count} atom(s)', { count: res.merged_count }),
+      t('msg.joined_atoms', 'Joined {count} atom(s)', { count: 1 }),
       { source: 'Object' }
     );
   }
@@ -2461,7 +2426,7 @@ export class DocumentManager {
         current.filePath = loaded.file_path;
         current.format = loaded.format;
         current.originalFormat = loaded.original_format;
-        current.capability = loaded.capability || (loaded.format === 'mol' || loaded.format === 'smiles' ? 'MoleculeOnly' : 'CadFull');
+        current.capability = 'CadFull';
         current.molecule = molecule;
         current.initialMolecule = structuredClone(molecule);
         current.canUndo = false;
@@ -2473,7 +2438,7 @@ export class DocumentManager {
           current.markdownMode = 'split';
         } else {
           current.surfaceKind = 'canvas';
-          current.nativeRenderResult = undefined;
+          current.sceneCache = createEmptyFragmentSceneCache();
           if (loaded.style) {
             current.style = { ...current.style, ...loaded.style };
           }
@@ -2483,10 +2448,13 @@ export class DocumentManager {
         }
         if (isTauri) {
           try {
-            const opened = await docOpen(current.id, molecule, loaded.format, current.capability, loaded.file_path);
+            const opened = await cmdOpen(current.id, {
+              filePath: loaded.file_path,
+              formatHint: loaded.format,
+              initialMol: molecule,
+            });
             if (opened) {
-              current.renderScene = opened.scene;
-              current.nativeRenderResult = undefined;
+              await this.syncBackendState(current.id, opened, false);
               const pBounds = opened.page_bounds || opened.raster?.page_bounds;
               if (!loaded.page_setup && pBounds) {
                 const [bx0, by0, bx1, by1] = pBounds;
@@ -2523,7 +2491,7 @@ export class DocumentManager {
       newDoc.filePath = loaded.file_path;
       newDoc.format = loaded.format;
       newDoc.originalFormat = loaded.original_format;
-      newDoc.capability = loaded.capability || (loaded.format === 'mol' || loaded.format === 'smiles' ? 'MoleculeOnly' : 'CadFull');
+      newDoc.capability = 'CadFull';
       newDoc.molecule = molecule;
       newDoc.initialMolecule = structuredClone(molecule);
       newDoc.metadata.title = loaded.file_name;
@@ -2533,6 +2501,7 @@ export class DocumentManager {
         newDoc.markdownMode = 'split';
       } else {
         newDoc.surfaceKind = 'canvas';
+        newDoc.sceneCache = createEmptyFragmentSceneCache();
         if (loaded.style) {
           newDoc.style = { ...newDoc.style, ...loaded.style };
         }
@@ -2543,10 +2512,20 @@ export class DocumentManager {
 
       if (isTauri) {
         try {
-          const opened = await docOpen(newId, molecule, loaded.format, newDoc.capability, loaded.file_path);
+          const opened = await cmdOpen(newId, {
+            filePath: loaded.file_path,
+            formatHint: loaded.format,
+            initialMol: molecule,
+          });
           if (opened) {
-            newDoc.renderScene = opened.scene;
-            newDoc.nativeRenderResult = undefined;
+            if (opened.scene_diff) {
+              newDoc.sceneCache = createEmptyFragmentSceneCache();
+              newDoc.renderScene = applySceneDiffToCache(newDoc.sceneCache, opened.scene_diff);
+              newDoc.hitIndex = opened.scene_diff.hit_index;
+            } else {
+              newDoc.renderScene = opened.scene;
+            }
+            if (opened.properties) newDoc.properties = opened.properties;
             const pBounds = opened.page_bounds || opened.raster?.page_bounds;
             if (!loaded.page_setup && pBounds) {
               const [bx0, by0, bx1, by1] = pBounds;
@@ -2640,6 +2619,18 @@ export class DocumentManager {
       ).toLowerCase();
       if (doc.surfaceKind === 'markdown' || ext === 'md' || ext === 'markdown') {
         await saveTextFile(doc.filePath, doc.markdownContent || '');
+      } else if (isTauri) {
+        const fidelity = await cmdCheckSaveFidelity(doc.id, ext).catch(() => null);
+        if (fidelity && !fidelity.is_lossless && fidelity.warnings.length > 0) {
+          notificationService.warn(
+            `${fidelity.warnings[0].message} (.${fidelity.recommended_format})`,
+            { source: 'SaveFidelity' }
+          );
+        }
+        const saved = await cmdSave(doc.id, doc.filePath, ext).catch(() => null);
+        if (!saved) {
+          await saveChemicalFile(doc.filePath, doc.molecule, ext, doc.id);
+        }
       } else {
         await saveChemicalFile(doc.filePath, doc.molecule, ext, doc.id);
       }
@@ -2684,6 +2675,18 @@ export class DocumentManager {
         const chosenExt = (chosenPath.split('.').pop() || fmt).toLowerCase();
         if (doc.surfaceKind === 'markdown' || chosenExt === 'md' || chosenExt === 'markdown') {
           await saveTextFile(chosenPath, doc.markdownContent || '');
+        } else if (isTauri) {
+          const fidelity = await cmdCheckSaveFidelity(doc.id, chosenExt).catch(() => null);
+          if (fidelity && !fidelity.is_lossless && fidelity.warnings.length > 0) {
+            notificationService.warn(
+              `${fidelity.warnings[0].message} (.${fidelity.recommended_format})`,
+              { source: 'SaveFidelity' }
+            );
+          }
+          const saved = await cmdSave(doc.id, chosenPath, chosenExt).catch(() => null);
+          if (!saved) {
+            await saveChemicalFile(chosenPath, doc.molecule, chosenExt, doc.id);
+          }
         } else {
           await saveChemicalFile(chosenPath, doc.molecule, chosenExt, doc.id);
         }
@@ -2828,10 +2831,17 @@ export class DocumentManager {
 
     doc.style = style;
 
-    // Scale coordinates authoritatively via Rust backend if requested
+    // Scale coordinates authoritatively via Rust CommandCenter if requested
     if (scaleCoordinates && doc.molecule.atoms.length > 0 && Math.abs(style.bond_length - oldBondLen) > 0.5 && isTauri) {
       const ratio = style.bond_length / oldBondLen;
-      void docScaleCoordinates(doc.id, ratio).then((state) => {
+      void cmdDispatch(doc.id, {
+        cmd: 'TransformEntities',
+        args: {
+          atom_ids: doc.molecule.atoms.map((a) => a.id),
+          angle_rad: 0,
+          scale: ratio,
+        },
+      }).then((state) => {
         if (state) void this.syncBackendState(doc.id, state);
       });
     }
@@ -3014,12 +3024,13 @@ export class DocumentManager {
     if (reverted) {
       if (isTauri) {
         try {
-          const opened = await docOpen(doc.id, doc.molecule, doc.format, doc.capability, doc.filePath || undefined);
-          if (opened?.scene) {
-            doc.renderScene = opened.scene;
-            doc.nativeRenderResult = undefined;
-          } else {
-            await this.refreshNativeRaster(doc.id, true);
+          const opened = await cmdOpen(doc.id, {
+            filePath: doc.filePath || undefined,
+            formatHint: doc.format,
+            initialMol: doc.molecule,
+          });
+          if (opened) {
+            await this.syncBackendState(doc.id, opened, false);
           }
         } catch (e) {
           console.warn('Failed to sync reverted document session to backend:', e);

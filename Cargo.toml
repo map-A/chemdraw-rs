@@ -1,8 +1,12 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/chemdraw-bridge",
     "crates/chemdraw-xcdx",
+    "crates/chemdraw-algorithms",
+    "crates/chemdraw-render",
+    "crates/chemdraw-codecs",
+    "crates/chemdraw-command",
+    "crates/chemdraw-bridge",
     "crates/chemdraw-plugin-api",
     "crates/chemdraw-python",
     "crates/chemdraw-storage",
@@ -23,6 +27,10 @@ license = "MIT OR Apache-2.0"
 [workspace.dependencies]
 chemdraw-bridge = { path = "crates/chemdraw-bridge" }
 chemdraw-xcdx = { path = "crates/chemdraw-xcdx" }
+chemdraw-algorithms = { path = "crates/chemdraw-algorithms" }
+chemdraw-render = { path = "crates/chemdraw-render" }
+chemdraw-codecs = { path = "crates/chemdraw-codecs" }
+chemdraw-command = { path = "crates/chemdraw-command" }
 chemdraw-storage = { path = "crates/chemdraw-storage" }
 chemdraw-plugin-api = { path = "crates/chemdraw-plugin-api" }
 

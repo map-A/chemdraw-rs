@@ -1,39 +1,30 @@
-use chemdraw_bridge::Molecule;
+use chemdraw_codecs::{
+    XcdxFormatKind, compile_cdxml_str_to_xcdx, export_xcdx_to_bytes, import_bytes_to_xcdx,
+};
+use chemdraw_render::{export_xcdx_to_pdf, export_xcdx_to_png, export_xcdx_to_svg};
+use chemdraw_xcdx::Molecule;
 
 #[tauri::command]
 pub fn export_binary_format(mol: Molecule, format: String) -> Result<Vec<u8>, String> {
+    let xml = chemdraw_bridge::to_cdxml(&mol);
+    let xdoc = compile_cdxml_str_to_xcdx(&xml).map_err(|e| e.to_string())?;
     match format.to_lowercase().as_str() {
-        "xcdx" => {
-            let xml = chemdraw_bridge::to_cdxml(&mol);
-            let xdoc = chemdraw_xcdx::XcdxDocument::from_cdxml_str(&xml)
-                .map_err(|e| format!("编码 XCDX 失败: {}", e))?;
-            xdoc.encode_zip().map_err(|e| format!("打包 XCDX 失败: {}", e))
-        }
-        "cdx" => Err("CDX 二进制导出已由 XCDX 取代，请使用 XCDX 或 CDXML 导出".to_string()),
-        "png" => {
-            let style = chemdraw_bridge::ChemicalStyle::default();
-            chemdraw_bridge::export_to_png(&mol, &style, 300, true).map_err(|e| e.to_string())
-        }
-        "pdf" => {
-            let style = chemdraw_bridge::ChemicalStyle::default();
-            let page = chemdraw_bridge::PageSetup::default();
-            chemdraw_bridge::export_to_pdf(&mol, &style, &page)
-        }
+        "xcdx" => xdoc
+            .encode_zip()
+            .map_err(|e| format!("打包 XCDX 失败: {}", e)),
+        "cdx" => export_xcdx_to_bytes(&xdoc, XcdxFormatKind::Cdx).map_err(|e| e.to_string()),
+        "png" => export_xcdx_to_png(&xdoc, 300, true).map_err(|e| e.to_string()),
+        "pdf" => Ok(export_xcdx_to_pdf(&xdoc, false)),
         _ => Err(format!("不支持的二进制导出格式: {}", format)),
     }
 }
 
 #[tauri::command]
 pub fn import_binary_format(bytes: Vec<u8>, format: String) -> Result<Molecule, String> {
-    match format.to_lowercase().as_str() {
-        "xcdx" => {
-            let xdoc = chemdraw_xcdx::XcdxDocument::decode_zip(&bytes)
-                .map_err(|e| format!("解析 XCDX 失败: {}", e))?;
-            Ok(xdoc.to_cdxml_document().merged_molecule())
-        }
-        "cdx" => Err("请直接通过文件打开入口导入 CDX 或 XCDX".to_string()),
-        _ => Err(format!("不支持的二进制导入格式: {}", format)),
-    }
+    let fmt = XcdxFormatKind::from_extension(&format);
+    let (xdoc, _) = import_bytes_to_xcdx(&bytes, fmt, Some(&format))
+        .map_err(|e| format!("导入 {} 失败: {}", format, e))?;
+    Ok(xdoc.merged_molecule())
 }
 
 #[tauri::command]
@@ -41,10 +32,9 @@ pub fn convert_format_to_xcdx(bytes: Vec<u8>, from_format: String) -> Result<Vec
     if chemdraw_xcdx::XcdxDocument::is_xcdx_zip(&bytes) {
         return Ok(bytes);
     }
-    let fmt_hint = chemdraw_bridge::codec::detect_format_from_extension(&from_format);
-    let (cdxml_doc, _, _) = chemdraw_bridge::codec::decode_document(&bytes, fmt_hint)
+    let fmt = XcdxFormatKind::from_extension(&from_format);
+    let (xdoc, _) = import_bytes_to_xcdx(&bytes, fmt, Some(&from_format))
         .map_err(|e| format!("解码源格式 {} 失败: {}", from_format, e))?;
-    let xdoc = chemdraw_xcdx::XcdxDocument::from_cdxml_document(&cdxml_doc);
     xdoc.encode_zip().map_err(|e| format!("打包 XCDX 失败: {}", e))
 }
 
@@ -52,18 +42,15 @@ pub fn convert_format_to_xcdx(bytes: Vec<u8>, from_format: String) -> Result<Vec
 pub fn convert_xcdx_to_format(xcdx_bytes: Vec<u8>, to_format: String) -> Result<Vec<u8>, String> {
     let xdoc = chemdraw_xcdx::XcdxDocument::decode_zip(&xcdx_bytes)
         .map_err(|e| format!("解码 XCDX 失败: {}", e))?;
-    match to_format.to_lowercase().as_str() {
+    match to_format.trim_start_matches('.').to_lowercase().as_str() {
         "xcdx" => Ok(xcdx_bytes),
-        "cdxml" => Ok(xdoc.to_cdxml_string().into_bytes()),
-        "png" => xdoc
-            .render_png(144, false)
-            .map(|(png, _)| png)
-            .map_err(|e| e.to_string()),
+        "png" => export_xcdx_to_png(&xdoc, 144, false).map_err(|e| e.to_string()),
+        "svg" => Ok(export_xcdx_to_svg(&xdoc, false).into_bytes()),
+        "pdf" => Ok(export_xcdx_to_pdf(&xdoc, false)),
         other => {
-            let cdxml_doc = xdoc.to_cdxml_document();
-            let target_kind = chemdraw_bridge::codec::detect_format_from_extension(other)
+            let fmt = XcdxFormatKind::from_extension(other)
                 .ok_or_else(|| format!("不支持的目标转换格式: {}", other))?;
-            chemdraw_bridge::codec::encode_document(&cdxml_doc, target_kind)
+            export_xcdx_to_bytes(&xdoc, fmt)
                 .map_err(|e| format!("转换到 {} 失败: {}", other, e))
         }
     }
