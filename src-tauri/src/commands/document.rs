@@ -17,7 +17,7 @@ use chemdraw_algorithms::{
 use chemdraw_bridge::history::DocumentRasterDto;
 use chemdraw_command::{GhostPreviewDto, XcdxCommand, global_command_center};
 use chemdraw_render::render_xcdx_document_with_bounds;
-use chemdraw_xcdx::{Molecule, PageSetup, SelectionHitSet};
+use chemdraw_xcdx::{ElementGroup, Molecule, PageSetup, Selectable, SelectionHitSet};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize)]
@@ -41,6 +41,8 @@ pub struct PasteResultDto {
     pub document_state: AuthoritativeDocumentStateDto,
     pub added_atom_ids: Vec<usize>,
     pub added_bond_ids: Vec<usize>,
+    pub added_graphic_ids: Vec<usize>,
+    pub added_text_ids: Vec<usize>,
 }
 
 #[derive(Serialize)]
@@ -263,6 +265,7 @@ pub fn doc_translate_selection(
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub fn doc_transform_selection(
     doc_id: String,
@@ -273,6 +276,8 @@ pub fn doc_transform_selection(
     angle_rad: f32,
     scale: f32,
     tx_group_id: Option<String>,
+    flip_x: Option<bool>,
+    flip_y: Option<bool>,
 ) -> Result<AuthoritativeDocumentStateDto, String> {
     cmd_dispatch(
         doc_id,
@@ -283,8 +288,8 @@ pub fn doc_transform_selection(
             text_ids,
             angle_rad,
             scale,
-            flip_x: false,
-            flip_y: false,
+            flip_x: flip_x.unwrap_or(false),
+            flip_y: flip_y.unwrap_or(false),
         },
         tx_group_id,
     )
@@ -349,10 +354,17 @@ pub fn doc_align_selected(
     doc_id: String,
     mode: String,
     atom_ids: Vec<usize>,
+    graphic_ids: Option<Vec<usize>>,
+    text_ids: Option<Vec<usize>>,
 ) -> Result<Option<AuthoritativeDocumentStateDto>, String> {
     Ok(Some(cmd_dispatch(
         doc_id,
-        XcdxCommand::AlignEntities { mode, atom_ids },
+        XcdxCommand::AlignEntities {
+            mode,
+            atom_ids,
+            graphic_ids: graphic_ids.unwrap_or_default(),
+            text_ids: text_ids.unwrap_or_default(),
+        },
         None,
     )?))
 }
@@ -362,12 +374,86 @@ pub fn doc_distribute_selected(
     doc_id: String,
     mode: String,
     atom_ids: Vec<usize>,
+    graphic_ids: Option<Vec<usize>>,
+    text_ids: Option<Vec<usize>>,
 ) -> Result<Option<AuthoritativeDocumentStateDto>, String> {
     Ok(Some(cmd_dispatch(
         doc_id,
-        XcdxCommand::DistributeEntities { mode, atom_ids },
+        XcdxCommand::DistributeEntities {
+            mode,
+            atom_ids,
+            graphic_ids: graphic_ids.unwrap_or_default(),
+            text_ids: text_ids.unwrap_or_default(),
+        },
         None,
     )?))
+}
+
+#[tauri::command]
+pub fn doc_center_on_page(
+    doc_id: String,
+    atom_ids: Option<Vec<usize>>,
+    bond_ids: Option<Vec<usize>>,
+    graphic_ids: Option<Vec<usize>>,
+    text_ids: Option<Vec<usize>>,
+) -> Result<AuthoritativeDocumentStateDto, String> {
+    cmd_dispatch(
+        doc_id,
+        XcdxCommand::CenterOnPage {
+            atom_ids: atom_ids.unwrap_or_default(),
+            bond_ids: bond_ids.unwrap_or_default(),
+            graphic_ids: graphic_ids.unwrap_or_default(),
+            text_ids: text_ids.unwrap_or_default(),
+        },
+        None,
+    )
+}
+
+#[tauri::command]
+pub fn doc_clear_document(doc_id: String) -> Result<AuthoritativeDocumentStateDto, String> {
+    cmd_dispatch(doc_id, XcdxCommand::ClearDocument, None)
+}
+
+#[tauri::command]
+pub fn doc_add_frame(
+    doc_id: String,
+    frame_type: String,
+    atom_ids: Option<Vec<usize>>,
+    bond_ids: Option<Vec<usize>>,
+    graphic_ids: Option<Vec<usize>>,
+    text_ids: Option<Vec<usize>>,
+    color: Option<String>,
+) -> Result<AuthoritativeDocumentStateDto, String> {
+    cmd_dispatch(
+        doc_id,
+        XcdxCommand::AddFrame {
+            frame_type,
+            atom_ids: atom_ids.unwrap_or_default(),
+            bond_ids: bond_ids.unwrap_or_default(),
+            graphic_ids: graphic_ids.unwrap_or_default(),
+            text_ids: text_ids.unwrap_or_default(),
+            color,
+        },
+        None,
+    )
+}
+
+#[tauri::command]
+pub fn doc_flatten_entities(
+    doc_id: String,
+    atom_ids: Option<Vec<usize>>,
+    graphic_ids: Option<Vec<usize>>,
+    text_ids: Option<Vec<usize>>,
+) -> Result<AuthoritativeDocumentStateDto, String> {
+    cmd_dispatch(
+        doc_id,
+        XcdxCommand::FlattenEntities {
+            atom_ids: atom_ids.unwrap_or_default(),
+            graphic_ids: graphic_ids.unwrap_or_default(),
+            text_ids: text_ids.unwrap_or_default(),
+        },
+        None,
+    )
 }
 
 #[tauri::command]
@@ -433,23 +519,114 @@ pub fn doc_export_selection_clipboard(
     doc_id: String,
     atom_ids: Vec<usize>,
     bond_ids: Vec<usize>,
+    graphic_ids: Option<Vec<usize>>,
+    text_ids: Option<Vec<usize>>,
 ) -> Result<ClipboardExportPayload, String> {
-    if atom_ids.is_empty() && bond_ids.is_empty() {
+    let g_ids = graphic_ids.unwrap_or_default();
+    let t_ids = text_ids.unwrap_or_default();
+    if atom_ids.is_empty() && bond_ids.is_empty() && g_ids.is_empty() && t_ids.is_empty() {
         return Err("No selection to copy".to_string());
     }
     let center = global_command_center().lock().map_err(|e| e.to_string())?;
     let xdoc = center
         .get_xdoc(&doc_id)
         .ok_or_else(|| format!("Document not found: {}", doc_id))?;
-    let merged = xdoc.merged_molecule();
-    let sub_mol = merged.extract_subgraph(&atom_ids, &bond_ids);
     let mut sub_xdoc = chemdraw_xcdx::XcdxDocument::new_blank();
     sub_xdoc.document.style = xdoc.document.style.clone();
-    sub_xdoc.insert_isolated_fragment(sub_mol.clone());
+    sub_xdoc.document.theme = xdoc.document.theme.clone();
+
+    let sub_mol = if !atom_ids.is_empty() || !bond_ids.is_empty() {
+        let merged = xdoc.merged_molecule();
+        let m = merged.extract_subgraph(&atom_ids, &bond_ids);
+        if !m.atoms.is_empty() {
+            sub_xdoc.insert_isolated_fragment(m.clone());
+        }
+        m
+    } else {
+        Molecule::new()
+    };
+
+    if !g_ids.is_empty() {
+        let gset: std::collections::HashSet<usize> = g_ids.iter().copied().collect();
+        for node in &xdoc.graphics.nodes {
+            if gset.contains(&node.id) {
+                sub_xdoc.graphics.nodes.push(node.clone());
+            }
+        }
+    }
+    if !t_ids.is_empty() || !g_ids.is_empty() {
+        let tset: std::collections::HashSet<usize> = t_ids.iter().copied().collect();
+        let gset: std::collections::HashSet<usize> = g_ids.iter().copied().collect();
+        for (i, tb) in xdoc.graphics.text_boxes.iter().enumerate() {
+            let tid = tb.entity_id();
+            if tset.contains(&tid) || gset.contains(&tid) {
+                sub_xdoc.graphics.text_boxes.push(tb.clone());
+                let tz = xdoc.graphics.text_box_zs.get(i).copied().unwrap_or(0);
+                sub_xdoc.graphics.text_box_zs.push(tz);
+            }
+        }
+    }
+    let aset: std::collections::HashSet<usize> = atom_ids.iter().copied().collect();
+    let gset: std::collections::HashSet<usize> = g_ids.iter().copied().collect();
+    let tset: std::collections::HashSet<usize> = t_ids.iter().copied().collect();
+    for grp in &xdoc.graphics.groups {
+        let match_grp = grp.atom_ids.iter().any(|id| aset.contains(id))
+            || grp.shape_ids.iter().any(|id| gset.contains(id))
+            || grp.arrow_ids.iter().any(|id| gset.contains(id))
+            || grp.bracket_ids.iter().any(|id| gset.contains(id))
+            || grp.text_ids.iter().any(|id| tset.contains(id));
+        if match_grp {
+            sub_xdoc.graphics.groups.push(ElementGroup {
+                id: grp.id,
+                atom_ids: grp
+                    .atom_ids
+                    .iter()
+                    .filter(|id| aset.contains(id))
+                    .copied()
+                    .collect(),
+                bond_ids: grp
+                    .bond_ids
+                    .iter()
+                    .filter(|id| bond_ids.contains(id))
+                    .copied()
+                    .collect(),
+                arrow_ids: grp
+                    .arrow_ids
+                    .iter()
+                    .filter(|id| gset.contains(id))
+                    .copied()
+                    .collect(),
+                bracket_ids: grp
+                    .bracket_ids
+                    .iter()
+                    .filter(|id| gset.contains(id))
+                    .copied()
+                    .collect(),
+                text_ids: grp
+                    .text_ids
+                    .iter()
+                    .filter(|id| tset.contains(id))
+                    .copied()
+                    .collect(),
+                shape_ids: grp
+                    .shape_ids
+                    .iter()
+                    .filter(|id| gset.contains(id))
+                    .copied()
+                    .collect(),
+            });
+        }
+    }
 
     let cdxml = chemdraw_codecs::compile_xcdx_to_cdxml_string(&sub_xdoc);
-    let smiles = algo_molecule_to_smiles(&sub_mol);
-    let molfile = chemdraw_bridge::export_molfile_v2000(&sub_mol, "ChemDrawSelection");
+    let (smiles, molfile) = if !sub_mol.atoms.is_empty() {
+        (
+            algo_molecule_to_smiles(&sub_mol),
+            chemdraw_bridge::export_molfile_v2000(&sub_mol, "ChemDrawSelection"),
+        )
+    } else {
+        (String::new(), String::new())
+    };
     let png_base64 = chemdraw_render::export_xcdx_to_png(&sub_xdoc, 300, true)
         .ok()
         .map(|b| encode_base64(&b));
@@ -467,16 +644,25 @@ pub fn doc_cut_selected(
     doc_id: String,
     atom_ids: Vec<usize>,
     bond_ids: Vec<usize>,
+    graphic_ids: Option<Vec<usize>>,
+    text_ids: Option<Vec<usize>>,
 ) -> Result<ClipboardExportPayload, String> {
-    let payload =
-        doc_export_selection_clipboard(doc_id.clone(), atom_ids.clone(), bond_ids.clone())?;
+    let g_ids = graphic_ids.unwrap_or_default();
+    let t_ids = text_ids.unwrap_or_default();
+    let payload = doc_export_selection_clipboard(
+        doc_id.clone(),
+        atom_ids.clone(),
+        bond_ids.clone(),
+        Some(g_ids.clone()),
+        Some(t_ids.clone()),
+    )?;
     let _ = cmd_dispatch(
         doc_id,
         XcdxCommand::RemoveEntities {
             atom_ids,
             bond_ids,
-            graphic_ids: Vec::new(),
-            text_ids: Vec::new(),
+            graphic_ids: g_ids,
+            text_ids: t_ids,
         },
         None,
     )?;
@@ -507,6 +693,8 @@ pub fn doc_paste_text(
         document_state: state,
         added_atom_ids: receipt.added_atom_ids,
         added_bond_ids: receipt.added_bond_ids,
+        added_graphic_ids: receipt.added_graphic_ids,
+        added_text_ids: receipt.added_text_ids,
     })
 }
 

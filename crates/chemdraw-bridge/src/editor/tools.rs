@@ -7,8 +7,8 @@
 //! 4. Fragment Stamping (Phenyl, Tert-butyl, Isopropyl, Acetyl, Nitro, Hydroxyl, Carboxyl, Amino)
 //! 5. Silent operation with undo/redo snapshot commitment.
 
-use crate::rings::{apply_ring_tool, RingTarget, RingToolKind};
 use crate::model::{Bond, BondType, Element, Molecule, TextAnnotation, TextRun};
+use crate::rings::{RingTarget, RingToolKind, apply_ring_tool};
 use serde::{Deserialize, Serialize};
 
 fn default_tool_pos() -> [f32; 2] {
@@ -57,9 +57,7 @@ pub enum ChemToolPayload {
         attach_atom_id: Option<usize>,
     },
     /// Authoritative text operations (Insert, Update, Format Formula)
-    TextOperation {
-        op: TextOperationPayload,
-    },
+    TextOperation { op: TextOperationPayload },
     /// Add Table graphic grid
     AddTable {
         bounds: [f32; 4],
@@ -168,8 +166,14 @@ pub fn apply_chem_tool(
                             let mut sum_dx = 0.0f32;
                             let mut sum_dy = 0.0f32;
                             for b in &connected_bonds {
-                                let other_id = if b.source == att_id { b.target } else { b.source };
-                                if let Some(other_atom) = mol.atoms.iter().find(|a| a.id == other_id) {
+                                let other_id = if b.source == att_id {
+                                    b.target
+                                } else {
+                                    b.source
+                                };
+                                if let Some(other_atom) =
+                                    mol.atoms.iter().find(|a| a.id == other_id)
+                                {
                                     sum_dx += other_atom.pos[0] - current_pos[0];
                                     sum_dy += other_atom.pos[1] - current_pos[1];
                                 }
@@ -192,7 +196,11 @@ pub fn apply_chem_tool(
                 prev_atom_id = Some(first_id);
             }
 
-            let needed_carbons = if attach_atom_id.is_some() { length } else { length - 1 };
+            let needed_carbons = if attach_atom_id.is_some() {
+                length
+            } else {
+                length - 1
+            };
 
             for _ in 0..needed_carbons {
                 let step_angle = current_angle + zigzag_sign * half_chain_angle;
@@ -224,7 +232,10 @@ pub fn apply_chem_tool(
             })
         }
 
-        ChemToolPayload::ModifyBond { bond_id, new_bond_type } => {
+        ChemToolPayload::ModifyBond {
+            bond_id,
+            new_bond_type,
+        } => {
             let normalized = new_bond_type.to_lowercase().replace('_', "");
             let bond = mol
                 .bonds
@@ -418,7 +429,11 @@ pub fn apply_chem_tool(
                     let mut sum_dx = 0.0f32;
                     let mut sum_dy = 0.0f32;
                     for b in &connected_bonds {
-                        let other_id = if b.source == att_id { b.target } else { b.source };
+                        let other_id = if b.source == att_id {
+                            b.target
+                        } else {
+                            b.source
+                        };
                         if let Some(other) = mol.atoms.iter().find(|a| a.id == other_id) {
                             sum_dx += other.pos[0] - root_pos[0];
                             sum_dy += other.pos[1] - root_pos[1];
@@ -431,7 +446,10 @@ pub fn apply_chem_tool(
             let _rotate_pt = |dx: f32, dy: f32, angle: f32| -> [f32; 2] {
                 let cos = angle.cos();
                 let sin = angle.sin();
-                [root_pos[0] + dx * cos - dy * sin, root_pos[1] + dx * sin + dy * cos]
+                [
+                    root_pos[0] + dx * cos - dy * sin,
+                    root_pos[1] + dx * sin + dy * cos,
+                ]
             };
 
             match fragment_id.to_lowercase().as_str() {
@@ -439,7 +457,11 @@ pub fn apply_chem_tool(
                     // Phenyl ring attached along outward_angle
                     // Center of phenyl ring is at root_pos + outward_dir * (bond_length + radius)
                     let radius = bond_length / (2.0 * (std::f32::consts::PI / 6.0).sin());
-                    let dist = if attach_atom_id.is_some() { bond_length + radius } else { radius };
+                    let dist = if attach_atom_id.is_some() {
+                        bond_length + radius
+                    } else {
+                        radius
+                    };
                     let center_x = root_pos[0] + dist * outward_angle.cos();
                     let center_y = root_pos[1] + dist * outward_angle.sin();
 
@@ -485,9 +507,17 @@ pub fn apply_chem_tool(
 
                     // 3 methyls branching outward
                     let branch_offsets = if attach_atom_id.is_some() {
-                        [0.0f32, std::f32::consts::FRAC_PI_3, -std::f32::consts::FRAC_PI_3]
+                        [
+                            0.0f32,
+                            std::f32::consts::FRAC_PI_3,
+                            -std::f32::consts::FRAC_PI_3,
+                        ]
                     } else {
-                        [0.0f32, 2.0 * std::f32::consts::PI / 3.0, 4.0 * std::f32::consts::PI / 3.0]
+                        [
+                            0.0f32,
+                            2.0 * std::f32::consts::PI / 3.0,
+                            4.0 * std::f32::consts::PI / 3.0,
+                        ]
                     };
                     for offset in branch_offsets {
                         let branch_ang = outward_angle + offset;
@@ -521,7 +551,8 @@ pub fn apply_chem_tool(
                         new_bond_ids.push(b_id);
                     }
 
-                    for &offset_ang in &[std::f32::consts::FRAC_PI_3, -std::f32::consts::FRAC_PI_3] {
+                    for &offset_ang in &[std::f32::consts::FRAC_PI_3, -std::f32::consts::FRAC_PI_3]
+                    {
                         let m_pos = [
                             c_center_pos[0] + bond_length * (outward_angle + offset_ang).cos(),
                             c_center_pos[1] + bond_length * (outward_angle + offset_ang).sin(),
@@ -555,8 +586,10 @@ pub fn apply_chem_tool(
 
                     // Oxygen double bond at +60 deg
                     let o_pos = [
-                        carbonyl_c_pos[0] + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).cos(),
-                        carbonyl_c_pos[1] + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).sin(),
+                        carbonyl_c_pos[0]
+                            + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).cos(),
+                        carbonyl_c_pos[1]
+                            + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).sin(),
                     ];
                     let o_id = mol.add_atom(Element::O, o_pos);
                     new_atom_ids.push(o_id);
@@ -566,8 +599,10 @@ pub fn apply_chem_tool(
 
                     // Methyl carbon at -60 deg
                     let me_pos = [
-                        carbonyl_c_pos[0] + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).cos(),
-                        carbonyl_c_pos[1] + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).sin(),
+                        carbonyl_c_pos[0]
+                            + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).cos(),
+                        carbonyl_c_pos[1]
+                            + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).sin(),
                     ];
                     let me_id = mol.add_atom(Element::C, me_pos);
                     new_atom_ids.push(me_id);
@@ -599,8 +634,10 @@ pub fn apply_chem_tool(
 
                     // Oxygen 1 (Double bond)
                     let o1_pos = [
-                        n_pos[0] + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).cos(),
-                        n_pos[1] + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).sin(),
+                        n_pos[0]
+                            + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).cos(),
+                        n_pos[1]
+                            + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).sin(),
                     ];
                     let o1_id = mol.add_atom(Element::O, o1_pos);
                     new_atom_ids.push(o1_id);
@@ -610,8 +647,10 @@ pub fn apply_chem_tool(
 
                     // Oxygen 2 (Negative single bond)
                     let o2_pos = [
-                        n_pos[0] + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).cos(),
-                        n_pos[1] + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).sin(),
+                        n_pos[0]
+                            + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).cos(),
+                        n_pos[1]
+                            + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).sin(),
                     ];
                     let o2_id = mol.add_atom(Element::O, o2_pos);
                     if let Some(o2_atom) = mol.get_atom_mut(o2_id) {
@@ -662,8 +701,10 @@ pub fn apply_chem_tool(
 
                     // =O
                     let o_pos = [
-                        c_pos[0] + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).cos(),
-                        c_pos[1] + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).sin(),
+                        c_pos[0]
+                            + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).cos(),
+                        c_pos[1]
+                            + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).sin(),
                     ];
                     let o_id = mol.add_atom(Element::O, o_pos);
                     new_atom_ids.push(o_id);
@@ -673,8 +714,10 @@ pub fn apply_chem_tool(
 
                     // -OH
                     let oh_pos = [
-                        c_pos[0] + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).cos(),
-                        c_pos[1] + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).sin(),
+                        c_pos[0]
+                            + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).cos(),
+                        c_pos[1]
+                            + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).sin(),
                     ];
                     let oh_id = mol.add_atom(Element::O, oh_pos);
                     new_atom_ids.push(oh_id);
@@ -759,7 +802,10 @@ pub fn apply_chem_tool(
                     // -C(=O)OC(CH3)3
                     // 1. Carbonyl C
                     let c_pos = if attach_atom_id.is_some() {
-                        [root_pos[0] + bond_length * outward_angle.cos(), root_pos[1] + bond_length * outward_angle.sin()]
+                        [
+                            root_pos[0] + bond_length * outward_angle.cos(),
+                            root_pos[1] + bond_length * outward_angle.sin(),
+                        ]
                     } else {
                         root_pos
                     };
@@ -771,27 +817,47 @@ pub fn apply_chem_tool(
                     }
 
                     // 2. Carbonyl =O at +60 deg
-                    let o_pos = [c_pos[0] + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).cos(), c_pos[1] + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).sin()];
+                    let o_pos = [
+                        c_pos[0]
+                            + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).cos(),
+                        c_pos[1]
+                            + bond_length * (outward_angle + std::f32::consts::FRAC_PI_3).sin(),
+                    ];
                     let o_id = mol.add_atom(Element::O, o_pos);
                     new_atom_ids.push(o_id);
                     let b = mol.add_bond(c_id, o_id, BondType::Double);
                     new_bond_ids.push(b);
 
                     // 3. Ester Oxygen at -60 deg
-                    let o_ester_pos = [c_pos[0] + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).cos(), c_pos[1] + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).sin()];
+                    let o_ester_pos = [
+                        c_pos[0]
+                            + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).cos(),
+                        c_pos[1]
+                            + bond_length * (outward_angle - std::f32::consts::FRAC_PI_3).sin(),
+                    ];
                     let o_ester_id = mol.add_atom(Element::O, o_ester_pos);
                     new_atom_ids.push(o_ester_id);
                     let b = mol.add_bond(c_id, o_ester_id, BondType::Single);
                     new_bond_ids.push(b);
 
                     // 4. Tert-butyl attached to ester oxygen
-                    let tbu_c_pos = [o_ester_pos[0] + bond_length * outward_angle.cos(), o_ester_pos[1] + bond_length * outward_angle.sin()];
+                    let tbu_c_pos = [
+                        o_ester_pos[0] + bond_length * outward_angle.cos(),
+                        o_ester_pos[1] + bond_length * outward_angle.sin(),
+                    ];
                     let tbu_c_id = mol.add_atom(Element::C, tbu_c_pos);
                     new_atom_ids.push(tbu_c_id);
                     let b = mol.add_bond(o_ester_id, tbu_c_id, BondType::Single);
                     new_bond_ids.push(b);
-                    for &ang in &[0.0f32, std::f32::consts::FRAC_PI_3, -std::f32::consts::FRAC_PI_3] {
-                        let me_pos = [tbu_c_pos[0] + bond_length * (outward_angle + ang).cos(), tbu_c_pos[1] + bond_length * (outward_angle + ang).sin()];
+                    for &ang in &[
+                        0.0f32,
+                        std::f32::consts::FRAC_PI_3,
+                        -std::f32::consts::FRAC_PI_3,
+                    ] {
+                        let me_pos = [
+                            tbu_c_pos[0] + bond_length * (outward_angle + ang).cos(),
+                            tbu_c_pos[1] + bond_length * (outward_angle + ang).sin(),
+                        ];
                         let me_id = mol.add_atom(Element::C, me_pos);
                         new_atom_ids.push(me_id);
                         let b = mol.add_bond(tbu_c_id, me_id, BondType::Single);
@@ -862,7 +928,11 @@ pub fn apply_chem_tool(
                     let mut sum_dx = 0.0f32;
                     let mut sum_dy = 0.0f32;
                     for b in &connected_bonds {
-                        let other_id = if b.source == att_id { b.target } else { b.source };
+                        let other_id = if b.source == att_id {
+                            b.target
+                        } else {
+                            b.source
+                        };
                         if let Some(other) = mol.atoms.iter().find(|a| a.id == other_id) {
                             sum_dx += other.pos[0] - root_pos[0];
                             sum_dy += other.pos[1] - root_pos[1];
@@ -905,139 +975,146 @@ pub fn apply_chem_tool(
             })
         }
 
-        ChemToolPayload::TextOperation { op } => {
-            match op {
-                TextOperationPayload::InsertText {
+        ChemToolPayload::TextOperation { op } => match op {
+            TextOperationPayload::InsertText {
+                pos,
+                text,
+                font_family,
+                font_size,
+                color,
+                bold,
+                italic,
+                alignment,
+            } => {
+                let next_id = mol.texts.iter().map(|t| t.id).max().unwrap_or(0) + 1;
+
+                let annot = TextAnnotation {
+                    id: next_id,
                     pos,
                     text,
+                    format: Some("plain".to_string()),
                     font_family,
                     font_size,
-                    color,
                     bold,
                     italic,
-                    alignment,
-                } => {
-                    let next_id = mol
-                        .texts
-                        .iter()
-                        .map(|t| t.id)
-                        .max()
-                        .unwrap_or(0)
-                        + 1;
-
-                    let annot = TextAnnotation {
-                        id: next_id,
-                        pos,
-                        text,
-                        format: Some("plain".to_string()),
-                        font_family,
-                        font_size,
-                        bold,
-                        italic,
-                        color,
-                        alignment,
-                        bounding_box: None,
-                        rotation_angle: None,
-                        runs: None,
-                    };
-                    mol.texts.push(annot);
-
-                    Ok(ChemToolResult {
-                        success: true,
-                        new_atom_ids: vec![],
-                        new_bond_ids: vec![],
-                        modified_atom_ids: vec![],
-                        modified_bond_ids: vec![],
-                        new_text_ids: vec![next_id],
-                        modified_text_ids: vec![],
-                        message: None,
-                    })
-                }
-
-                TextOperationPayload::UpdateText {
-                    id,
-                    text,
-                    font_family,
-                    font_size,
                     color,
-                    bold,
-                    italic,
                     alignment,
-                } => {
-                    let annot = mol
-                        .texts
-                        .iter_mut()
-                        .find(|t| t.id == id)
-                        .ok_or_else(|| format!("Text annotation not found: {}", id))?;
+                    bounding_box: None,
+                    rotation_angle: None,
+                    runs: None,
+                };
+                mol.texts.push(annot);
 
-                    if let Some(t) = text {
-                        annot.text = t;
-                    }
-                    if font_family.is_some() {
-                        annot.font_family = font_family;
-                    }
-                    if font_size.is_some() {
-                        annot.font_size = font_size;
-                    }
-                    if color.is_some() {
-                        annot.color = color;
-                    }
-                    if bold.is_some() {
-                        annot.bold = bold;
-                    }
-                    if italic.is_some() {
-                        annot.italic = italic;
-                    }
-                    if alignment.is_some() {
-                        annot.alignment = alignment;
-                    }
-
-                    Ok(ChemToolResult {
-                        success: true,
-                        new_atom_ids: vec![],
-                        new_bond_ids: vec![],
-                        modified_atom_ids: vec![],
-                        modified_bond_ids: vec![],
-                        new_text_ids: vec![],
-                        modified_text_ids: vec![id],
-                        message: None,
-                    })
-                }
-
-                TextOperationPayload::FormatFormula { text_id, atom_id } => {
-                    let mut modified_text_ids = Vec::new();
-                    let mut modified_atom_ids = Vec::new();
-
-                    if let Some(tid) = text_id {
-                        if let Some(annot) = mol.texts.iter_mut().find(|t| t.id == tid) {
-                            annot.runs = Some(parse_formula_runs(&annot.text, &annot.font_family, annot.font_size, &annot.color));
-                            annot.format = Some("formula".to_string());
-                            modified_text_ids.push(tid);
-                        }
-                    }
-
-                    if let Some(aid) = atom_id {
-                        if let Some(atom) = mol.atoms.iter_mut().find(|a| a.id == aid) {
-                            let label = atom.custom_label.clone().unwrap_or_else(|| atom.element.clone());
-                            let color_str = atom.color.map(|c| format!("#{:02x}{:02x}{:02x}", (c[0]*255.0) as u8, (c[1]*255.0) as u8, (c[2]*255.0) as u8));
-                            atom.label_runs = Some(parse_formula_runs(&label, &None, None, &color_str));
-                            modified_atom_ids.push(aid);
-                        }
-                    }
-
-                    Ok(ChemToolResult {
-                        success: true,
-                        new_atom_ids: vec![],
-                        new_bond_ids: vec![],
-                        modified_atom_ids,
-                        modified_bond_ids: vec![],
-                        new_text_ids: vec![],
-                        modified_text_ids,
-                        message: None,
-                    })
-                }
+                Ok(ChemToolResult {
+                    success: true,
+                    new_atom_ids: vec![],
+                    new_bond_ids: vec![],
+                    modified_atom_ids: vec![],
+                    modified_bond_ids: vec![],
+                    new_text_ids: vec![next_id],
+                    modified_text_ids: vec![],
+                    message: None,
+                })
             }
-        }
+
+            TextOperationPayload::UpdateText {
+                id,
+                text,
+                font_family,
+                font_size,
+                color,
+                bold,
+                italic,
+                alignment,
+            } => {
+                let annot = mol
+                    .texts
+                    .iter_mut()
+                    .find(|t| t.id == id)
+                    .ok_or_else(|| format!("Text annotation not found: {}", id))?;
+
+                if let Some(t) = text {
+                    annot.text = t;
+                }
+                if font_family.is_some() {
+                    annot.font_family = font_family;
+                }
+                if font_size.is_some() {
+                    annot.font_size = font_size;
+                }
+                if color.is_some() {
+                    annot.color = color;
+                }
+                if bold.is_some() {
+                    annot.bold = bold;
+                }
+                if italic.is_some() {
+                    annot.italic = italic;
+                }
+                if alignment.is_some() {
+                    annot.alignment = alignment;
+                }
+
+                Ok(ChemToolResult {
+                    success: true,
+                    new_atom_ids: vec![],
+                    new_bond_ids: vec![],
+                    modified_atom_ids: vec![],
+                    modified_bond_ids: vec![],
+                    new_text_ids: vec![],
+                    modified_text_ids: vec![id],
+                    message: None,
+                })
+            }
+
+            TextOperationPayload::FormatFormula { text_id, atom_id } => {
+                let mut modified_text_ids = Vec::new();
+                let mut modified_atom_ids = Vec::new();
+
+                if let Some(tid) = text_id {
+                    if let Some(annot) = mol.texts.iter_mut().find(|t| t.id == tid) {
+                        annot.runs = Some(parse_formula_runs(
+                            &annot.text,
+                            &annot.font_family,
+                            annot.font_size,
+                            &annot.color,
+                        ));
+                        annot.format = Some("formula".to_string());
+                        modified_text_ids.push(tid);
+                    }
+                }
+
+                if let Some(aid) = atom_id {
+                    if let Some(atom) = mol.atoms.iter_mut().find(|a| a.id == aid) {
+                        let label = atom
+                            .custom_label
+                            .clone()
+                            .unwrap_or_else(|| atom.element.clone());
+                        let color_str = atom.color.map(|c| {
+                            format!(
+                                "#{:02x}{:02x}{:02x}",
+                                (c[0] * 255.0) as u8,
+                                (c[1] * 255.0) as u8,
+                                (c[2] * 255.0) as u8
+                            )
+                        });
+                        atom.label_runs = Some(parse_formula_runs(&label, &None, None, &color_str));
+                        modified_atom_ids.push(aid);
+                    }
+                }
+
+                Ok(ChemToolResult {
+                    success: true,
+                    new_atom_ids: vec![],
+                    new_bond_ids: vec![],
+                    modified_atom_ids,
+                    modified_bond_ids: vec![],
+                    new_text_ids: vec![],
+                    modified_text_ids,
+                    message: None,
+                })
+            }
+        },
         ChemToolPayload::AddTable {
             bounds,
             rows,
@@ -1066,7 +1143,8 @@ pub fn apply_chem_tool(
                 .ok_or_else(|| format!("Unknown template ID or alias: '{}'", template_id))?;
             let angle = angle_rad.unwrap_or(0.0);
             let s = scale.unwrap_or(1.0);
-            let placed = crate::structures::stamp_template_to_molecule(mol, tmpl, target_pos, angle, s);
+            let placed =
+                crate::structures::stamp_template_to_molecule(mol, tmpl, target_pos, angle, s);
             Ok(ChemToolResult {
                 success: true,
                 new_atom_ids: placed.new_atom_ids,
@@ -1155,7 +1233,6 @@ pub fn parse_formula_runs(
         })
         .collect()
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -1511,7 +1588,10 @@ mod tests {
 
         assert_eq!(res_fmt.modified_text_ids, vec![text_id]);
         let runs = mol.texts[0].runs.as_ref().unwrap();
-        assert!(runs.iter().any(|r| r.text == "3" && r.subscript == Some(true)));
+        assert!(
+            runs.iter()
+                .any(|r| r.text == "3" && r.subscript == Some(true))
+        );
 
         // 4. Multi-digit chemical formula tokenization (C12H22O11)
         let multi_runs = parse_formula_runs("C12H22O11", &None, None, &None);

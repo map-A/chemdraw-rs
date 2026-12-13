@@ -47,7 +47,7 @@ export const RingFillToolbar: React.FC = () => {
                   ? 'bg-slate-200 border-slate-400/80 shadow-xs'
                   : 'border-transparent hover:bg-slate-100'
               }`}
-              onClick={() => store.setCurrentColor(f.hex)}
+              onClick={() => store.applyFillColor(f.hex)}
               title={t('plugin.ring_fill.color_tip', 'Ring fill color: {name}', { name: f.name })}
             >
               <span

@@ -44,7 +44,10 @@ pub fn scan_stationery_in_dirs(dirs: &[PathBuf]) -> Vec<StationerySummary> {
         let stem = file.strip_suffix(".cds").unwrap_or(file);
         seen_names.insert(stem.to_string());
         summaries.push(StationerySummary {
-            id: format!("stationery_{}", stem.to_lowercase().replace([' ', '.', '(', ')'], "_")),
+            id: format!(
+                "stationery_{}",
+                stem.to_lowercase().replace([' ', '.', '(', ')'], "_")
+            ),
             name: stem.to_string(),
             category: "Official Presets".to_string(),
             file_path: format!("embedded://{}", file),
@@ -60,13 +63,24 @@ pub fn scan_stationery_in_dirs(dirs: &[PathBuf]) -> Vec<StationerySummary> {
         if let Ok(entries) = std::fs::read_dir(dir) {
             for entry in entries.flatten() {
                 let path = entry.path();
-                let ext = path.extension().and_then(|s| s.to_str()).unwrap_or("").to_lowercase();
+                let ext = path
+                    .extension()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("")
+                    .to_lowercase();
                 if ext == "cds" || ext == "cdxml" {
-                    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
+                    let stem = path
+                        .file_stem()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("")
+                        .to_string();
                     if !seen_names.contains(&stem) {
                         seen_names.insert(stem.clone());
                         summaries.push(StationerySummary {
-                            id: format!("custom_{}", stem.to_lowercase().replace([' ', '.', '(', ')'], "_")),
+                            id: format!(
+                                "custom_{}",
+                                stem.to_lowercase().replace([' ', '.', '(', ')'], "_")
+                            ),
                             name: stem,
                             category: "Custom".to_string(),
                             file_path: path.to_string_lossy().to_string(),
@@ -88,7 +102,10 @@ pub fn load_stationery_from_disk(path: &Path) -> Result<StationeryFileResult, St
             let doc = parse_cds_document(bytes).map_err(|e| e.to_string())?;
             let page_setup = crate::page_setup::PageSetup::from_cdxml_page(&doc.page);
             return Ok(StationeryFileResult {
-                name: embedded_name.strip_suffix(".cds").unwrap_or(embedded_name).to_string(),
+                name: embedded_name
+                    .strip_suffix(".cds")
+                    .unwrap_or(embedded_name)
+                    .to_string(),
                 style: doc.style.clone(),
                 page_setup: Some(page_setup),
                 document: Some(doc),
@@ -96,11 +113,16 @@ pub fn load_stationery_from_disk(path: &Path) -> Result<StationeryFileResult, St
         }
     }
 
-    let bytes = std::fs::read(path).map_err(|e| format!("Failed to read {}: {}", path.display(), e))?;
+    let bytes =
+        std::fs::read(path).map_err(|e| format!("Failed to read {}: {}", path.display(), e))?;
     if is_cds_binary(&bytes) {
         let doc = parse_cds_document(&bytes).map_err(|e| e.to_string())?;
         let page_setup = crate::page_setup::PageSetup::from_cdxml_page(&doc.page);
-        let name = path.file_stem().and_then(|s| s.to_str()).unwrap_or("Stationery").to_string();
+        let name = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("Stationery")
+            .to_string();
         return Ok(StationeryFileResult {
             name,
             style: doc.style.clone(),
@@ -112,7 +134,11 @@ pub fn load_stationery_from_disk(path: &Path) -> Result<StationeryFileResult, St
     if let Ok(xml) = std::str::from_utf8(&bytes) {
         if let Ok(doc) = crate::cdxml::parse_cdxml_document(xml) {
             let page_setup = crate::page_setup::PageSetup::from_cdxml_page(&doc.page);
-            let name = path.file_stem().and_then(|s| s.to_str()).unwrap_or("Stationery").to_string();
+            let name = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("Stationery")
+                .to_string();
             return Ok(StationeryFileResult {
                 name,
                 style: doc.style.clone(),
@@ -122,7 +148,10 @@ pub fn load_stationery_from_disk(path: &Path) -> Result<StationeryFileResult, St
         }
     }
 
-    Err(format!("Unsupported stationery format for {}", path.display()))
+    Err(format!(
+        "Unsupported stationery format for {}",
+        path.display()
+    ))
 }
 
 pub const CDX_MAGIC: &[u8; 8] = b"VjCD0100";
@@ -327,13 +356,12 @@ pub fn parse_cds_document(bytes: &[u8]) -> Result<CdxmlDocument, BridgeError> {
     };
 
     // Page geometry: CDX Page BoundingBox is [top, left, bottom, right] in 16.16 fixed-point pt
-    let (bbox_w, bbox_h) = if let Some([top, left, bottom, right]) =
-        read_rect_f32(&page_props, TAG_BOUNDING_BOX)
-    {
-        ((right - left).abs(), (bottom - top).abs())
-    } else {
-        (0.0, 0.0)
-    };
+    let (bbox_w, bbox_h) =
+        if let Some([top, left, bottom, right]) = read_rect_f32(&page_props, TAG_BOUNDING_BOX) {
+            ((right - left).abs(), (bottom - top).abs())
+        } else {
+            (0.0, 0.0)
+        };
     let page_w_pt = read_opt_fixed_32(&page_props, TAG_PAGE_WIDTH)
         .filter(|&v| v >= 100.0)
         .unwrap_or_else(|| if bbox_w >= 100.0 { bbox_w } else { 540.0 });
@@ -341,8 +369,8 @@ pub fn parse_cds_document(bytes: &[u8]) -> Result<CdxmlDocument, BridgeError> {
         .filter(|&v| v >= 100.0)
         .unwrap_or_else(|| if bbox_h >= 100.0 { bbox_h } else { 720.0 });
 
-    let print_margins = read_rect_f32(&doc_props, TAG_PRINT_MARGINS)
-        .unwrap_or([36.0, 36.0, 36.0, 36.0]);
+    let print_margins =
+        read_rect_f32(&doc_props, TAG_PRINT_MARGINS).unwrap_or([36.0, 36.0, 36.0, 36.0]);
     let width_pages = read_u16(&page_props, TAG_WIDTH_PAGES, 1).max(1);
     let height_pages = read_u16(&page_props, TAG_HEIGHT_PAGES, 1).max(1);
     let is_poster = page_props
@@ -411,27 +439,65 @@ pub fn parse_cds_document(bytes: &[u8]) -> Result<CdxmlDocument, BridgeError> {
 pub fn get_embedded_stationery_cds(name: &str) -> Option<&'static [u8]> {
     let norm = name.strip_suffix(".cds").unwrap_or(name).trim();
     match norm {
-        "ACS Document 1996" => Some(include_bytes!("../../../assets/stationery/ACS Document 1996.cds")),
-        "Adv. Synth. Catal. Document" => Some(include_bytes!("../../../assets/stationery/Adv. Synth. Catal. Document.cds")),
+        "ACS Document 1996" => Some(include_bytes!(
+            "../../../assets/stationery/ACS Document 1996.cds"
+        )),
+        "Adv. Synth. Catal. Document" => Some(include_bytes!(
+            "../../../assets/stationery/Adv. Synth. Catal. Document.cds"
+        )),
         "Dark Mode" => Some(include_bytes!("../../../assets/stationery/Dark Mode.cds")),
-        "I Draw Styles" => Some(include_bytes!("../../../assets/stationery/I Draw Styles.cds")),
-        "J. Chin. Chem. Soc. Doc." | "J. Chin. Chem. Soc. Doc" => Some(include_bytes!("../../../assets/stationery/J. Chin. Chem. Soc. Doc.cds")),
-        "J. Het. Chem." | "J. Het. Chem" => Some(include_bytes!("../../../assets/stationery/J. Het. Chem.cds")),
-        "J. Mol. Mod. (1 Column)" => Some(include_bytes!("../../../assets/stationery/J. Mol. Mod. (1 Column).cds")),
-        "J. Mol. Mod. (2 Column)" => Some(include_bytes!("../../../assets/stationery/J. Mol. Mod. (2 Column).cds")),
-        "Labeled Monomers" => Some(include_bytes!("../../../assets/stationery/Labeled Monomers.cds")),
-        "Nature Research Document" => Some(include_bytes!("../../../assets/stationery/Nature Research Document.cds")),
-        "New A4 Document" => Some(include_bytes!("../../../assets/stationery/New A4 Document.cds")),
-        "New Document" => Some(include_bytes!("../../../assets/stationery/New Document.cds")),
+        "I Draw Styles" => Some(include_bytes!(
+            "../../../assets/stationery/I Draw Styles.cds"
+        )),
+        "J. Chin. Chem. Soc. Doc." | "J. Chin. Chem. Soc. Doc" => Some(include_bytes!(
+            "../../../assets/stationery/J. Chin. Chem. Soc. Doc.cds"
+        )),
+        "J. Het. Chem." | "J. Het. Chem" => Some(include_bytes!(
+            "../../../assets/stationery/J. Het. Chem.cds"
+        )),
+        "J. Mol. Mod. (1 Column)" => Some(include_bytes!(
+            "../../../assets/stationery/J. Mol. Mod. (1 Column).cds"
+        )),
+        "J. Mol. Mod. (2 Column)" => Some(include_bytes!(
+            "../../../assets/stationery/J. Mol. Mod. (2 Column).cds"
+        )),
+        "Labeled Monomers" => Some(include_bytes!(
+            "../../../assets/stationery/Labeled Monomers.cds"
+        )),
+        "Nature Research Document" => Some(include_bytes!(
+            "../../../assets/stationery/Nature Research Document.cds"
+        )),
+        "New A4 Document" => Some(include_bytes!(
+            "../../../assets/stationery/New A4 Document.cds"
+        )),
+        "New Document" => Some(include_bytes!(
+            "../../../assets/stationery/New Document.cds"
+        )),
         "New Slide" => Some(include_bytes!("../../../assets/stationery/New Slide.cds")),
-        "Phytomedicine Document" => Some(include_bytes!("../../../assets/stationery/Phytomedicine Document.cds")),
-        "RSC (1 Column) Document" => Some(include_bytes!("../../../assets/stationery/RSC (1 Column) Document.cds")),
-        "RSC (2 Column) Document" => Some(include_bytes!("../../../assets/stationery/RSC (2 Column) Document.cds")),
-        "SYNTHESIS, SYNLETT Document" => Some(include_bytes!("../../../assets/stationery/SYNTHESIS, SYNLETT Document.cds")),
-        "Science of Synthesis" => Some(include_bytes!("../../../assets/stationery/Science of Synthesis.cds")),
-        "Show Terminal Carbon Labels" => Some(include_bytes!("../../../assets/stationery/Show Terminal Carbon Labels.cds")),
-        "Verlag Helv. Chim. Acta Doc." | "Verlag Helv. Chim. Acta Doc" => Some(include_bytes!("../../../assets/stationery/Verlag Helv. Chim. Acta Doc.cds")),
-        "Wiley Document" => Some(include_bytes!("../../../assets/stationery/Wiley Document.cds")),
+        "Phytomedicine Document" => Some(include_bytes!(
+            "../../../assets/stationery/Phytomedicine Document.cds"
+        )),
+        "RSC (1 Column) Document" => Some(include_bytes!(
+            "../../../assets/stationery/RSC (1 Column) Document.cds"
+        )),
+        "RSC (2 Column) Document" => Some(include_bytes!(
+            "../../../assets/stationery/RSC (2 Column) Document.cds"
+        )),
+        "SYNTHESIS, SYNLETT Document" => Some(include_bytes!(
+            "../../../assets/stationery/SYNTHESIS, SYNLETT Document.cds"
+        )),
+        "Science of Synthesis" => Some(include_bytes!(
+            "../../../assets/stationery/Science of Synthesis.cds"
+        )),
+        "Show Terminal Carbon Labels" => Some(include_bytes!(
+            "../../../assets/stationery/Show Terminal Carbon Labels.cds"
+        )),
+        "Verlag Helv. Chim. Acta Doc." | "Verlag Helv. Chim. Acta Doc" => Some(include_bytes!(
+            "../../../assets/stationery/Verlag Helv. Chim. Acta Doc.cds"
+        )),
+        "Wiley Document" => Some(include_bytes!(
+            "../../../assets/stationery/Wiley Document.cds"
+        )),
         _ => None,
     }
 }
@@ -470,13 +536,17 @@ mod tests {
     #[test]
     fn test_embedded_stationery_all_exist_and_parse() {
         for name in all_embedded_stationery_names() {
-            let bytes = get_embedded_stationery_cds(name).unwrap_or_else(|| panic!("Missing embedded stationery: {}", name));
+            let bytes = get_embedded_stationery_cds(name)
+                .unwrap_or_else(|| panic!("Missing embedded stationery: {}", name));
             assert!(bytes.len() > 100);
             assert_eq!(&bytes[0..8], CDX_MAGIC);
             let doc = parse_cds_document(bytes).expect("Failed to parse stationery CDS");
             assert!(doc.style.bond_length > 0.0);
             assert!(doc.style.bond_stroke_width > 0.0);
-            assert!(doc.molecules.is_empty(), "Stationery must produce a blank document!");
+            assert!(
+                doc.molecules.is_empty(),
+                "Stationery must produce a blank document!"
+            );
         }
     }
 
@@ -486,14 +556,20 @@ mod tests {
         let a4_doc = parse_cds_document(a4_bytes).unwrap();
         let a4_setup = crate::page_setup::PageSetup::from_cdxml_page(&a4_doc.page);
         assert_eq!(a4_setup.paper_size, crate::page_setup::PaperSize::A4);
-        assert_eq!(a4_setup.orientation, crate::page_setup::PageOrientation::Portrait);
+        assert_eq!(
+            a4_setup.orientation,
+            crate::page_setup::PageOrientation::Portrait
+        );
         assert!((a4_doc.page.width - 523.2).abs() < 1.0);
         assert!((a4_doc.page.height - 769.8).abs() < 1.0);
 
         let slide_bytes = get_embedded_stationery_cds("New Slide.cds").unwrap();
         let slide_doc = parse_cds_document(slide_bytes).unwrap();
         let slide_setup = crate::page_setup::PageSetup::from_cdxml_page(&slide_doc.page);
-        assert_eq!(slide_setup.orientation, crate::page_setup::PageOrientation::Landscape);
+        assert_eq!(
+            slide_setup.orientation,
+            crate::page_setup::PageOrientation::Landscape
+        );
         assert_eq!(slide_doc.style.bg_color, "#0000ff");
         assert_eq!(slide_doc.style.fg_color, "#ffffff");
 
@@ -522,7 +598,10 @@ mod tests {
         assert!(doc.page.print_trim_marks);
         let setup = crate::page_setup::PageSetup::from_cdxml_page(&doc.page);
         assert_eq!(setup.paper_size, crate::page_setup::PaperSize::Letter);
-        assert_eq!(setup.orientation, crate::page_setup::PageOrientation::Portrait);
+        assert_eq!(
+            setup.orientation,
+            crate::page_setup::PageOrientation::Portrait
+        );
         assert_eq!(setup.content_width_pt, Some(540.0));
         assert_eq!(setup.content_height_pt, Some(720.0));
     }

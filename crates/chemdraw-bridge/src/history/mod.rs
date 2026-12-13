@@ -5,8 +5,8 @@
 
 use crate::cdxml::SelectionResult;
 use crate::model::{
-    Atom, Bond, BondType, CdxmlDocument, DrawingBracket, DrawingShape, ElementGroup, Molecule, ReactionArrow,
-    TextAnnotation,
+    Atom, Bond, BondType, CdxmlDocument, DrawingBracket, DrawingShape, ElementGroup, Molecule,
+    ReactionArrow, TextAnnotation,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -135,7 +135,10 @@ impl TransactionOp {
             .filter(|b| b.contains_atom(atom_id))
             .cloned()
             .collect();
-        Some(Self::RemoveAtom { atom, removed_bonds })
+        Some(Self::RemoveAtom {
+            atom,
+            removed_bonds,
+        })
     }
 
     /// Applies this operation mutating the target molecule.
@@ -361,7 +364,10 @@ impl TransactionOp {
                 atom: atom.clone(),
                 removed_bonds: Vec::new(),
             },
-            Self::RemoveAtom { atom, removed_bonds } => {
+            Self::RemoveAtom {
+                atom,
+                removed_bonds,
+            } => {
                 let mut ops = vec![Self::AddAtom(atom.clone())];
                 for b in removed_bonds {
                     ops.push(Self::AddBond(b.clone()));
@@ -775,7 +781,9 @@ fn sync_fragments_preserving_untouched(cdxml_doc: &mut CdxmlDocument, mol: &Mole
         }
     }
 
-    cdxml_doc.molecules.retain(|f| !f.atoms.is_empty() || !f.bonds.is_empty());
+    cdxml_doc
+        .molecules
+        .retain(|f| !f.atoms.is_empty() || !f.bonds.is_empty());
 
     // Attach newly added atoms/bonds either to an existing connected fragment or as new isolated fragments
     let mut base_z = cdxml_doc.max_z_order() + 1;
@@ -803,9 +811,10 @@ fn sync_fragments_preserving_untouched(cdxml_doc: &mut CdxmlDocument, mol: &Mole
         }
 
         // Check if this component touches an existing fragment
-        let target_frag_idx = cdxml_doc.molecules.iter().position(|f| {
-            f.atoms.iter().any(|fa| comp_atoms_vec.contains(&fa.id))
-        });
+        let target_frag_idx = cdxml_doc
+            .molecules
+            .iter()
+            .position(|f| f.atoms.iter().any(|fa| comp_atoms_vec.contains(&fa.id)));
 
         let dst_idx = if let Some(idx) = target_frag_idx {
             idx
@@ -860,8 +869,14 @@ fn sync_fragments_preserving_untouched(cdxml_doc: &mut CdxmlDocument, mol: &Mole
         if assigned_bonds.contains(&b.id) {
             continue;
         }
-        let f_src = cdxml_doc.molecules.iter().position(|f| f.get_atom(b.source).is_some());
-        let f_tgt = cdxml_doc.molecules.iter().position(|f| f.get_atom(b.target).is_some());
+        let f_src = cdxml_doc
+            .molecules
+            .iter()
+            .position(|f| f.get_atom(b.source).is_some());
+        let f_tgt = cdxml_doc
+            .molecules
+            .iter()
+            .position(|f| f.get_atom(b.target).is_some());
         if let (Some(i1), Some(i2)) = (f_src, f_tgt) {
             let dst_idx = if i1 == i2 {
                 i1
@@ -916,13 +931,15 @@ impl DocumentHistoryRegistry {
             || !mol.texts.is_empty()
         {
             let xml = crate::to_cdxml(&mol);
-            crate::cdxml::parser::parse_cdxml_document(&xml).unwrap_or_else(|_| CdxmlDocument::new_blank())
+            crate::cdxml::parser::parse_cdxml_document(&xml)
+                .unwrap_or_else(|_| CdxmlDocument::new_blank())
         } else {
             CdxmlDocument::new_blank()
         };
         self.molecules.insert(doc_id.to_string(), mol);
         self.cdxml_documents.insert(doc_id.to_string(), doc);
-        self.histories.insert(doc_id.to_string(), TransactionManager::new());
+        self.histories
+            .insert(doc_id.to_string(), TransactionManager::new());
         self.get_document_state(doc_id)
             .expect("document session must be present immediately after insert")
     }
@@ -947,7 +964,8 @@ impl DocumentHistoryRegistry {
         let mol = doc.merged_molecule();
         self.molecules.insert(doc_id.to_string(), mol);
         self.cdxml_documents.insert(doc_id.to_string(), doc);
-        self.histories.insert(doc_id.to_string(), TransactionManager::new());
+        self.histories
+            .insert(doc_id.to_string(), TransactionManager::new());
         self.formats.insert(doc_id.to_string(), format);
         self.capabilities.insert(doc_id.to_string(), capability);
         self.get_document_state(doc_id)
@@ -956,8 +974,12 @@ impl DocumentHistoryRegistry {
 
     pub fn promote_to_cad(&mut self, doc_id: &str) -> Option<DocumentStateDto> {
         if self.molecules.contains_key(doc_id) {
-            self.capabilities.insert(doc_id.to_string(), crate::codec::DocumentCapability::CadFull);
-            self.formats.insert(doc_id.to_string(), crate::codec::FormatKind::Cdxml);
+            self.capabilities.insert(
+                doc_id.to_string(),
+                crate::codec::DocumentCapability::CadFull,
+            );
+            self.formats
+                .insert(doc_id.to_string(), crate::codec::FormatKind::Cdxml);
             return self.get_document_state(doc_id);
         }
         None
@@ -1002,8 +1024,10 @@ impl DocumentHistoryRegistry {
         if !self.molecules.contains_key(doc_id) {
             let mol = Molecule::default();
             self.molecules.insert(doc_id.to_string(), mol);
-            self.cdxml_documents.insert(doc_id.to_string(), CdxmlDocument::new_blank());
-            self.histories.insert(doc_id.to_string(), TransactionManager::new());
+            self.cdxml_documents
+                .insert(doc_id.to_string(), CdxmlDocument::new_blank());
+            self.histories
+                .insert(doc_id.to_string(), TransactionManager::new());
         }
         self.molecules
             .get_mut(doc_id)
@@ -1079,7 +1103,12 @@ impl DocumentHistoryRegistry {
                             false
                         }
                     }
-                    crate::model::GraphicEntity::TextBox { pos, spans, bounding_box, .. } => {
+                    crate::model::GraphicEntity::TextBox {
+                        pos,
+                        spans,
+                        bounding_box,
+                        ..
+                    } => {
                         if let Some(t) = live_texts.get(&gid) {
                             let dx = t.pos[0] - pos[0];
                             let dy = t.pos[1] - pos[1];
@@ -1196,7 +1225,8 @@ impl DocumentHistoryRegistry {
                 };
                 let delta_xml = crate::to_cdxml(&delta_mol);
                 if let Ok(parsed_delta) = crate::cdxml::parser::parse_cdxml_document(&delta_xml) {
-                    let mut slot_map: Vec<usize> = Vec::with_capacity(parsed_delta.color_table.len());
+                    let mut slot_map: Vec<usize> =
+                        Vec::with_capacity(parsed_delta.color_table.len());
                     for col in &parsed_delta.color_table {
                         if let Some(existing_idx) = cdxml_doc.color_table.iter().position(|c| {
                             (c[0] - col[0]).abs() < 1e-4
@@ -1220,7 +1250,11 @@ impl DocumentHistoryRegistry {
                     let base_z = cdxml_doc.graphic_zs.iter().copied().max().unwrap_or(20) + 10;
                     for (i, mut g) in parsed_delta.graphics.into_iter().enumerate() {
                         crate::structures::templates::remap_graphic_colors(&mut g, remap_slot);
-                        let gz = parsed_delta.graphic_zs.get(i).copied().unwrap_or(base_z + i);
+                        let gz = parsed_delta
+                            .graphic_zs
+                            .get(i)
+                            .copied()
+                            .unwrap_or(base_z + i);
                         cdxml_doc.graphics.push(g);
                         cdxml_doc.graphic_zs.push(gz.max(base_z + i));
                     }
@@ -1264,7 +1298,11 @@ impl DocumentHistoryRegistry {
     }
 
     /// Renders the authoritative CdxmlDocument directly using native Skia rasterization.
-    pub fn render_raster(&self, doc_id: &str, dpi: u32) -> Result<DocumentRasterDto, crate::BridgeError> {
+    pub fn render_raster(
+        &self,
+        doc_id: &str,
+        dpi: u32,
+    ) -> Result<DocumentRasterDto, crate::BridgeError> {
         let mol = self.molecules.get(doc_id);
         let cdxml_doc = match self.cdxml_documents.get(doc_id) {
             Some(d) => d,
@@ -1285,13 +1323,18 @@ impl DocumentHistoryRegistry {
                 && cdxml_doc.graphics.is_empty()
                 && cdxml_doc.text_boxes.is_empty()
             {
-                return Err(crate::BridgeError::CleanUpFailed("Empty molecule".to_string()));
+                return Err(crate::BridgeError::CleanUpFailed(
+                    "Empty molecule".to_string(),
+                ));
             }
         }
 
         let page_bounds = cdxml_doc.page.bounds;
-        let (pixmap, rendered_bounds) = crate::export::cdxml::render_cdxml_document_with_bounds(cdxml_doc, dpi, true)?;
-        let png_bytes = pixmap.encode_png().map_err(|e| crate::BridgeError::CleanUpFailed(e.to_string()))?;
+        let (pixmap, rendered_bounds) =
+            crate::export::cdxml::render_cdxml_document_with_bounds(cdxml_doc, dpi, true)?;
+        let png_bytes = pixmap
+            .encode_png()
+            .map_err(|e| crate::BridgeError::CleanUpFailed(e.to_string()))?;
 
         Ok(DocumentRasterDto {
             png_bytes,
@@ -1334,7 +1377,11 @@ impl DocumentHistoryRegistry {
     }
 
     pub fn apply_op(&mut self, doc_id: &str, op: TransactionOp) -> Option<DocumentStateDto> {
-        let cap = self.capabilities.get(doc_id).copied().unwrap_or(crate::codec::DocumentCapability::CadFull);
+        let cap = self
+            .capabilities
+            .get(doc_id)
+            .copied()
+            .unwrap_or(crate::codec::DocumentCapability::CadFull);
         if !op.is_allowed_under_capability(cap) {
             return None;
         }
@@ -1346,7 +1393,12 @@ impl DocumentHistoryRegistry {
         self.get_document_state(doc_id)
     }
 
-    pub fn set_molecule(&mut self, doc_id: &str, next: Molecule, commit_history: bool) -> DocumentStateDto {
+    pub fn set_molecule(
+        &mut self,
+        doc_id: &str,
+        next: Molecule,
+        commit_history: bool,
+    ) -> DocumentStateDto {
         let mol = self.molecules.entry(doc_id.to_string()).or_default();
         let prev = mol.clone();
         *mol = next;
@@ -1359,14 +1411,21 @@ impl DocumentHistoryRegistry {
             .expect("document session must be present when replacing state")
     }
 
-    pub fn set_cdxml_document(&mut self, doc_id: &str, doc: CdxmlDocument, commit_history: bool) -> DocumentStateDto {
+    pub fn set_cdxml_document(
+        &mut self,
+        doc_id: &str,
+        doc: CdxmlDocument,
+        commit_history: bool,
+    ) -> DocumentStateDto {
         let mol = doc.merged_molecule();
-        let prev = self.molecules.entry(doc_id.to_string()).or_default().clone();
+        let prev = self
+            .molecules
+            .entry(doc_id.to_string())
+            .or_default()
+            .clone();
         self.molecules.insert(doc_id.to_string(), mol);
         self.cdxml_documents.insert(doc_id.to_string(), doc);
-        if commit_history
-            && let Some(next) = self.molecules.get(doc_id)
-        {
+        if commit_history && let Some(next) = self.molecules.get(doc_id) {
             let history = self.histories.entry(doc_id.to_string()).or_default();
             history.push_snapshot(&prev, next);
         }
@@ -1400,9 +1459,22 @@ impl DocumentHistoryRegistry {
         history.redo_stack.push(op);
         self.molecules.insert(doc_id.to_string(), mol.clone());
         match inv {
-            TransactionOp::TranslateSelection { atom_ids, graphic_ids, text_ids, dx, dy } => {
+            TransactionOp::TranslateSelection {
+                atom_ids,
+                graphic_ids,
+                text_ids,
+                dx,
+                dy,
+            } => {
                 if let Some(cdxml_doc) = self.cdxml_documents.get_mut(doc_id) {
-                    crate::selection::translate_selection(cdxml_doc, &atom_ids, &graphic_ids, &text_ids, dx, dy);
+                    crate::selection::translate_selection(
+                        cdxml_doc,
+                        &atom_ids,
+                        &graphic_ids,
+                        &text_ids,
+                        dx,
+                        dy,
+                    );
                 }
             }
             TransactionOp::ReplaceCdxmlAndMolecule { next_doc, .. } => {
@@ -1425,9 +1497,22 @@ impl DocumentHistoryRegistry {
         history.undo_stack.push(op.clone());
         self.molecules.insert(doc_id.to_string(), mol.clone());
         match op {
-            TransactionOp::TranslateSelection { atom_ids, graphic_ids, text_ids, dx, dy } => {
+            TransactionOp::TranslateSelection {
+                atom_ids,
+                graphic_ids,
+                text_ids,
+                dx,
+                dy,
+            } => {
                 if let Some(cdxml_doc) = self.cdxml_documents.get_mut(doc_id) {
-                    crate::selection::translate_selection(cdxml_doc, &atom_ids, &graphic_ids, &text_ids, dx, dy);
+                    crate::selection::translate_selection(
+                        cdxml_doc,
+                        &atom_ids,
+                        &graphic_ids,
+                        &text_ids,
+                        dx,
+                        dy,
+                    );
                 }
             }
             TransactionOp::ReplaceCdxmlAndMolecule { next_doc, .. } => {
@@ -1453,9 +1538,22 @@ impl DocumentHistoryRegistry {
         };
         if success {
             match undone_op {
-                Some(TransactionOp::TranslateSelection { atom_ids, graphic_ids, text_ids, dx, dy }) => {
+                Some(TransactionOp::TranslateSelection {
+                    atom_ids,
+                    graphic_ids,
+                    text_ids,
+                    dx,
+                    dy,
+                }) => {
                     if let Some(cdxml_doc) = self.cdxml_documents.get_mut(doc_id) {
-                        crate::selection::translate_selection(cdxml_doc, &atom_ids, &graphic_ids, &text_ids, dx, dy);
+                        crate::selection::translate_selection(
+                            cdxml_doc,
+                            &atom_ids,
+                            &graphic_ids,
+                            &text_ids,
+                            dx,
+                            dy,
+                        );
                     }
                 }
                 Some(TransactionOp::ReplaceCdxmlAndMolecule { next_doc, .. }) => {
@@ -1483,9 +1581,22 @@ impl DocumentHistoryRegistry {
         };
         if success {
             match redone_op {
-                Some(TransactionOp::TranslateSelection { atom_ids, graphic_ids, text_ids, dx, dy }) => {
+                Some(TransactionOp::TranslateSelection {
+                    atom_ids,
+                    graphic_ids,
+                    text_ids,
+                    dx,
+                    dy,
+                }) => {
                     if let Some(cdxml_doc) = self.cdxml_documents.get_mut(doc_id) {
-                        crate::selection::translate_selection(cdxml_doc, &atom_ids, &graphic_ids, &text_ids, dx, dy);
+                        crate::selection::translate_selection(
+                            cdxml_doc,
+                            &atom_ids,
+                            &graphic_ids,
+                            &text_ids,
+                            dx,
+                            dy,
+                        );
                     }
                 }
                 Some(TransactionOp::ReplaceCdxmlAndMolecule { next_doc, .. }) => {
@@ -1515,8 +1626,10 @@ impl DocumentHistoryRegistry {
         create_group: bool,
     ) -> Result<StampCdxmlResultDto, String> {
         let _ = self.ensure_molecule_mut(doc_id);
-        self.capabilities
-            .insert(doc_id.to_string(), crate::codec::DocumentCapability::CadFull);
+        self.capabilities.insert(
+            doc_id.to_string(),
+            crate::codec::DocumentCapability::CadFull,
+        );
         self.formats
             .insert(doc_id.to_string(), crate::codec::FormatKind::Cdxml);
 
@@ -1541,7 +1654,8 @@ impl DocumentHistoryRegistry {
             create_group,
         )?;
 
-        self.cdxml_documents.insert(doc_id.to_string(), next_doc.clone());
+        self.cdxml_documents
+            .insert(doc_id.to_string(), next_doc.clone());
         self.molecules.insert(doc_id.to_string(), next_mol.clone());
 
         let history = self.histories.entry(doc_id.to_string()).or_default();
@@ -1552,9 +1666,9 @@ impl DocumentHistoryRegistry {
             next_mol: Box::new(next_mol),
         });
 
-        let state = self
-            .get_document_state(doc_id)
-            .ok_or_else(|| "Failed to retrieve document state after stamping CDXML template".to_string())?;
+        let state = self.get_document_state(doc_id).ok_or_else(|| {
+            "Failed to retrieve document state after stamping CDXML template".to_string()
+        })?;
 
         Ok(StampCdxmlResultDto {
             document_state: state,
@@ -1581,7 +1695,11 @@ impl DocumentHistoryRegistry {
         if !self.cdxml_documents.contains_key(doc_id) && !self.molecules.contains_key(doc_id) {
             return Err(format!("Document session '{}' not found", doc_id));
         }
-        let s = if scale.is_finite() && scale > 0.01 { scale } else { 1.0 };
+        let s = if scale.is_finite() && scale > 0.01 {
+            scale
+        } else {
+            1.0
+        };
         if angle_rad.abs() < 1e-6 && (s - 1.0).abs() < 1e-6 {
             return self
                 .get_document_state(doc_id)
@@ -1654,7 +1772,10 @@ impl DocumentHistoryRegistry {
                 if select_all || atom_set.contains(&a.id) {
                     let dx = (a.pos[0] - pivot[0]) * s;
                     let dy = (a.pos[1] - pivot[1]) * s;
-                    a.pos = [pivot[0] + dx * cos_a - dy * sin_a, pivot[1] + dx * sin_a + dy * cos_a];
+                    a.pos = [
+                        pivot[0] + dx * cos_a - dy * sin_a,
+                        pivot[1] + dx * sin_a + dy * cos_a,
+                    ];
                     a.label_pos = None;
                     a.label_bbox = None;
                 }
@@ -1670,7 +1791,9 @@ impl DocumentHistoryRegistry {
         for tb in &mut next_doc.text_boxes {
             let tid = tb.entity_id();
             if select_all || text_set.contains(&tid) || graphic_set.contains(&tid) {
-                crate::structures::transform_graphic_entity_in_place(tb, pivot, pivot, angle_rad, s);
+                crate::structures::transform_graphic_entity_in_place(
+                    tb, pivot, pivot, angle_rad, s,
+                );
             }
         }
         next_doc.raw_xml = None;
@@ -1678,7 +1801,8 @@ impl DocumentHistoryRegistry {
         let mut next_mol = next_doc.merged_molecule();
         next_mol.groups = prev_mol.groups.clone();
 
-        self.cdxml_documents.insert(doc_id.to_string(), next_doc.clone());
+        self.cdxml_documents
+            .insert(doc_id.to_string(), next_doc.clone());
         self.molecules.insert(doc_id.to_string(), next_mol.clone());
 
         let history = self.histories.entry(doc_id.to_string()).or_default();
@@ -1826,8 +1950,11 @@ impl DocumentHistoryRegistry {
         history.push(op);
 
         // 4. Return latest DocumentStateDto (with freshly rendered Skia raster)
-        self.get_document_state(doc_id)
-            .ok_or_else(|| crate::BridgeError::CleanUpFailed("Failed to get document state after translation".to_string()))
+        self.get_document_state(doc_id).ok_or_else(|| {
+            crate::BridgeError::CleanUpFailed(
+                "Failed to get document state after translation".to_string(),
+            )
+        })
     }
 
     pub fn apply_batch_ops(
@@ -1961,7 +2088,9 @@ impl DocumentHistoryRegistry {
             }
         }
 
-        next_doc.molecules.retain(|m| !m.atoms.is_empty() || !m.bonds.is_empty());
+        next_doc
+            .molecules
+            .retain(|m| !m.atoms.is_empty() || !m.bonds.is_empty());
         if !preserved_groups.is_empty() {
             if next_doc.molecules.is_empty() {
                 next_doc.molecules.push(Molecule::new());
@@ -2004,17 +2133,17 @@ impl DocumentHistoryRegistry {
             s.bounding_box = None;
         }
         let next_mol = next_doc.merged_molecule();
-        self.cdxml_documents.insert(doc_id.to_string(), next_doc.clone());
+        self.cdxml_documents
+            .insert(doc_id.to_string(), next_doc.clone());
         self.molecules.insert(doc_id.to_string(), next_mol.clone());
-        self.histories
-            .entry(doc_id.to_string())
-            .or_default()
-            .push(TransactionOp::ReplaceCdxmlAndMolecule {
+        self.histories.entry(doc_id.to_string()).or_default().push(
+            TransactionOp::ReplaceCdxmlAndMolecule {
                 prev_doc: Box::new(prev_doc),
                 prev_mol: Box::new(prev_mol),
                 next_doc: Box::new(next_doc),
                 next_mol: Box::new(next_mol),
-            });
+            },
+        );
 
         self.get_document_state(doc_id)
     }
@@ -2098,8 +2227,11 @@ impl DocumentHistoryRegistry {
                 return self.get_document_state(doc_id);
             }
             let prev = mol.shapes.clone();
-            let (selected, unselected): (Vec<DrawingShape>, Vec<DrawingShape>) =
-                mol.shapes.iter().cloned().partition(|s| sel.contains(&s.id));
+            let (selected, unselected): (Vec<DrawingShape>, Vec<DrawingShape>) = mol
+                .shapes
+                .iter()
+                .cloned()
+                .partition(|s| sel.contains(&s.id));
             let next = if to_front {
                 let mut v = unselected;
                 v.extend(selected);
@@ -2127,11 +2259,7 @@ impl DocumentHistoryRegistry {
         atom_ids: &[usize],
         tolerance: f32,
     ) -> Result<(usize, DocumentStateDto), String> {
-        let mut next_mol = self
-            .molecules
-            .get(doc_id)
-            .cloned()
-            .unwrap_or_default();
+        let mut next_mol = self.molecules.get(doc_id).cloned().unwrap_or_default();
         let prev_mol = next_mol.clone();
 
         let sel_set: HashSet<usize> = atom_ids.iter().copied().collect();
@@ -2226,10 +2354,16 @@ impl DocumentHistoryRegistry {
         let mut new_pts = Vec::new();
 
         let src_frag = source_atom_id.and_then(|sid| {
-            next_doc.molecules.iter().position(|f| f.get_atom(sid).is_some())
+            next_doc
+                .molecules
+                .iter()
+                .position(|f| f.get_atom(sid).is_some())
         });
         let tgt_frag = target_atom_id.and_then(|tid| {
-            next_doc.molecules.iter().position(|f| f.get_atom(tid).is_some())
+            next_doc
+                .molecules
+                .iter()
+                .position(|f| f.get_atom(tid).is_some())
         });
 
         let dst_idx = match (src_frag, tgt_frag) {
@@ -2330,17 +2464,17 @@ impl DocumentHistoryRegistry {
         next_doc.raw_xml = None;
         let next_mol = next_doc.merged_molecule();
 
-        self.cdxml_documents.insert(doc_id.to_string(), next_doc.clone());
+        self.cdxml_documents
+            .insert(doc_id.to_string(), next_doc.clone());
         self.molecules.insert(doc_id.to_string(), next_mol.clone());
-        self.histories
-            .entry(doc_id.to_string())
-            .or_default()
-            .push(TransactionOp::ReplaceCdxmlAndMolecule {
+        self.histories.entry(doc_id.to_string()).or_default().push(
+            TransactionOp::ReplaceCdxmlAndMolecule {
                 prev_doc: Box::new(prev_doc),
                 prev_mol: Box::new(prev_mol),
                 next_doc: Box::new(next_doc),
                 next_mol: Box::new(next_mol),
-            });
+            },
+        );
 
         let st = self
             .get_document_state(doc_id)
@@ -2541,17 +2675,17 @@ impl DocumentHistoryRegistry {
         next_doc.raw_xml = None;
         let next_mol = next_doc.merged_molecule();
 
-        self.cdxml_documents.insert(doc_id.to_string(), next_doc.clone());
+        self.cdxml_documents
+            .insert(doc_id.to_string(), next_doc.clone());
         self.molecules.insert(doc_id.to_string(), next_mol.clone());
-        self.histories
-            .entry(doc_id.to_string())
-            .or_default()
-            .push(TransactionOp::ReplaceCdxmlAndMolecule {
+        self.histories.entry(doc_id.to_string()).or_default().push(
+            TransactionOp::ReplaceCdxmlAndMolecule {
                 prev_doc: Box::new(prev_doc),
                 prev_mol: Box::new(prev_mol),
                 next_doc: Box::new(next_doc),
                 next_mol: Box::new(next_mol),
-            });
+            },
+        );
 
         let state = self
             .get_document_state(doc_id)
@@ -2625,7 +2759,12 @@ impl DocumentHistoryRegistry {
                 } => {
                     let tid = next_id;
                     let fam = font_family
-                        .or_else(|| next_doc.settings.as_ref().and_then(|s| s.caption_font.clone()))
+                        .or_else(|| {
+                            next_doc
+                                .settings
+                                .as_ref()
+                                .and_then(|s| s.caption_font.clone())
+                        })
                         .unwrap_or_else(|| "Arial".to_string());
                     let sz = font_size
                         .or_else(|| next_doc.settings.as_ref().map(|s| s.caption_size))
@@ -2643,16 +2782,23 @@ impl DocumentHistoryRegistry {
                         &mut spans,
                     );
                     let est_w = (text.chars().count().max(1) as f32) * sz * 0.62;
-                    let bb = [pos[0], pos[1] - sz * 0.85, pos[0] + est_w, pos[1] + sz * 0.25];
-                    next_doc.text_boxes.push(crate::model::GraphicEntity::TextBox {
-                        id: tid,
-                        pos,
-                        spans,
-                        bounding_box: Some(bb),
-                        justification: alignment,
-                        rotation_deg: 0.0,
-                        line_height_pt: None,
-                    });
+                    let bb = [
+                        pos[0],
+                        pos[1] - sz * 0.85,
+                        pos[0] + est_w,
+                        pos[1] + sz * 0.25,
+                    ];
+                    next_doc
+                        .text_boxes
+                        .push(crate::model::GraphicEntity::TextBox {
+                            id: tid,
+                            pos,
+                            spans,
+                            bounding_box: Some(bb),
+                            justification: alignment,
+                            rotation_deg: 0.0,
+                            line_height_pt: None,
+                        });
                     next_doc.expand_root_bounds_for_points(&[[bb[0], bb[1]], [bb[2], bb[3]]], 4.0);
                     ChemToolResult {
                         success: true,
@@ -2697,12 +2843,13 @@ impl DocumentHistoryRegistry {
                             let base_sz = font_size
                                 .or_else(|| spans.first().map(|s| s.font_size))
                                 .unwrap_or(12.0);
-                            let base_bold = bold.unwrap_or_else(|| spans.first().is_some_and(|s| s.is_bold));
-                            let base_italic =
-                                italic.unwrap_or_else(|| spans.first().is_some_and(|s| s.is_italic));
-                            let new_str = text.clone().unwrap_or_else(|| {
-                                spans.iter().map(|s| s.text.as_str()).collect()
-                            });
+                            let base_bold =
+                                bold.unwrap_or_else(|| spans.first().is_some_and(|s| s.is_bold));
+                            let base_italic = italic
+                                .unwrap_or_else(|| spans.first().is_some_and(|s| s.is_italic));
+                            let new_str = text
+                                .clone()
+                                .unwrap_or_else(|| spans.iter().map(|s| s.text.as_str()).collect());
                             let mut next_spans = Vec::new();
                             crate::cdxml::tags::tag_span::tokenize_formula_text(
                                 &new_str,
@@ -2745,7 +2892,10 @@ impl DocumentHistoryRegistry {
                 }
                 TextOperationPayload::FormatFormula { text_id, atom_id } => {
                     if let Some(aid) = atom_id
-                        && let Some(fidx) = next_doc.molecules.iter().position(|m| m.get_atom(aid).is_some())
+                        && let Some(fidx) = next_doc
+                            .molecules
+                            .iter()
+                            .position(|m| m.get_atom(aid).is_some())
                     {
                         next_doc.synthesize_atom_labels_in_fragment(fidx, &[aid]);
                     }
@@ -2766,7 +2916,9 @@ impl DocumentHistoryRegistry {
                     ChemToolPayload::Chain { attach_atom_id, .. }
                     | ChemToolPayload::ChainPoints { attach_atom_id, .. }
                     | ChemToolPayload::StampFragment { attach_atom_id, .. }
-                    | ChemToolPayload::StampSuperatom { attach_atom_id, .. } => (*attach_atom_id, None),
+                    | ChemToolPayload::StampSuperatom { attach_atom_id, .. } => {
+                        (*attach_atom_id, None)
+                    }
                     ChemToolPayload::ApplySymbol { atom_id, .. } => (Some(*atom_id), None),
                     ChemToolPayload::ModifyBond { bond_id, .. } => (None, Some(*bond_id)),
                     ChemToolPayload::StampTemplate { .. } => (None, None),
@@ -2880,17 +3032,17 @@ impl DocumentHistoryRegistry {
 
         next_doc.raw_xml = None;
         let next_mol = next_doc.merged_molecule();
-        self.cdxml_documents.insert(doc_id.to_string(), next_doc.clone());
+        self.cdxml_documents
+            .insert(doc_id.to_string(), next_doc.clone());
         self.molecules.insert(doc_id.to_string(), next_mol.clone());
-        self.histories
-            .entry(doc_id.to_string())
-            .or_default()
-            .push(TransactionOp::ReplaceCdxmlAndMolecule {
+        self.histories.entry(doc_id.to_string()).or_default().push(
+            TransactionOp::ReplaceCdxmlAndMolecule {
                 prev_doc: Box::new(prev_doc),
                 prev_mol: Box::new(prev_mol),
                 next_doc: Box::new(next_doc),
                 next_mol: Box::new(next_mol),
-            });
+            },
+        );
 
         let state = self
             .get_document_state(doc_id)
@@ -2908,7 +3060,11 @@ impl DocumentHistoryRegistry {
         angle_rad: Option<f32>,
         scale: Option<f32>,
     ) -> Result<StampCdxmlResultDto, String> {
-        let mut next_mol = self.molecules.entry(doc_id.to_string()).or_default().clone();
+        let mut next_mol = self
+            .molecules
+            .entry(doc_id.to_string())
+            .or_default()
+            .clone();
         let prev_mol = next_mol.clone();
 
         let mut min_x = f32::INFINITY;
@@ -2974,9 +3130,9 @@ impl DocumentHistoryRegistry {
 
         for mut a in incoming.atoms {
             let old_id = a.id;
-            let new_id = next_mol.next_atom_id.max(
-                next_mol.atoms.iter().map(|x| x.id).max().unwrap_or(0) + 1,
-            );
+            let new_id = next_mol
+                .next_atom_id
+                .max(next_mol.atoms.iter().map(|x| x.id).max().unwrap_or(0) + 1);
             next_mol.next_atom_id = new_id + 1;
             a.id = new_id;
             a.pos = xform_pt(a.pos);
@@ -2988,9 +3144,9 @@ impl DocumentHistoryRegistry {
         for mut b in incoming.bonds {
             if let (Some(&ns), Some(&nt)) = (atom_id_map.get(&b.source), atom_id_map.get(&b.target))
             {
-                let new_id = next_mol.next_bond_id.max(
-                    next_mol.bonds.iter().map(|x| x.id).max().unwrap_or(0) + 1,
-                );
+                let new_id = next_mol
+                    .next_bond_id
+                    .max(next_mol.bonds.iter().map(|x| x.id).max().unwrap_or(0) + 1);
                 next_mol.next_bond_id = new_id + 1;
                 b.id = new_id;
                 b.source = ns;
@@ -3020,14 +3176,15 @@ impl DocumentHistoryRegistry {
             if let Some(ref d) = s.svg_path {
                 let s_min_x = s.start_pos[0].min(s.end_pos[0]);
                 let s_min_y = s.start_pos[1].min(s.end_pos[1]);
-                let (new_d, new_start, new_end) = crate::structures::templates::transform_svg_path_rust(
-                    d,
-                    sc,
-                    theta,
-                    s_min_x - src_cx,
-                    s_min_y - src_cy,
-                    anchor,
-                );
+                let (new_d, new_start, new_end) =
+                    crate::structures::templates::transform_svg_path_rust(
+                        d,
+                        sc,
+                        theta,
+                        s_min_x - src_cx,
+                        s_min_y - src_cy,
+                        anchor,
+                    );
                 s.svg_path = Some(new_d);
                 s.start_pos = new_start;
                 s.end_pos = new_end;
@@ -3434,11 +3591,23 @@ mod tests {
         let doc_id = "test_multi_fragment";
         let state = registry.open_cdxml_document(doc_id, doc);
 
-        assert_eq!(state.molecule.atoms.len(), 4, "Merged molecule must contain atoms from all fragments");
-        assert_eq!(state.molecule.bonds.len(), 2, "Merged molecule must contain bonds from all fragments");
+        assert_eq!(
+            state.molecule.atoms.len(),
+            4,
+            "Merged molecule must contain atoms from all fragments"
+        );
+        assert_eq!(
+            state.molecule.bonds.len(),
+            2,
+            "Merged molecule must contain bonds from all fragments"
+        );
 
         let cdxml_doc = registry.get_cdxml_document(doc_id).expect("doc must exist");
-        assert_eq!(cdxml_doc.molecules.len(), 2, "Original fragments must be preserved on open");
+        assert_eq!(
+            cdxml_doc.molecules.len(),
+            2,
+            "Original fragments must be preserved on open"
+        );
 
         assert!(state.raster.is_some());
         let raster = state.raster.unwrap();
@@ -3453,7 +3622,11 @@ mod tests {
         assert_eq!(new_state.molecule.atoms.len(), 5);
 
         let updated_cdxml = registry.get_cdxml_document(doc_id).expect("doc must exist");
-        assert_eq!(updated_cdxml.molecules.len(), 2, "Independent fragments preserved without phantom duplicates");
+        assert_eq!(
+            updated_cdxml.molecules.len(),
+            2,
+            "Independent fragments preserved without phantom duplicates"
+        );
         let total_atoms: usize = updated_cdxml.molecules.iter().map(|m| m.atoms.len()).sum();
         assert_eq!(total_atoms, 5);
         assert_eq!(updated_cdxml.molecules[0].atoms.len(), 2);
@@ -3532,7 +3705,10 @@ mod tests {
         });
 
         let state = registry.open_document(doc_id, Some(mol.clone()));
-        assert!(state.raster.is_some(), "Raster must be generated for rich molecule");
+        assert!(
+            state.raster.is_some(),
+            "Raster must be generated for rich molecule"
+        );
         let raster = state.raster.unwrap();
         assert!(!raster.png_bytes.is_empty());
         // Verify raster bounds cover the shapes/brackets/texts spanning [40, 40, 260, 180]
@@ -3572,7 +3748,10 @@ mod tests {
             crate::codec::FormatKind::MolfileV2000,
             crate::codec::DocumentCapability::MoleculeOnly,
         );
-        assert_eq!(state.capability, Some(crate::codec::DocumentCapability::MoleculeOnly));
+        assert_eq!(
+            state.capability,
+            Some(crate::codec::DocumentCapability::MoleculeOnly)
+        );
         assert_eq!(state.format, Some(crate::codec::FormatKind::MolfileV2000));
 
         // 1. Molecule editing allowed
@@ -3597,15 +3776,26 @@ mod tests {
             head_width: None,
         });
         let res_cad = registry.apply_op(doc_id, arrow_op.clone());
-        assert!(res_cad.is_none(), "Arrow edit must be rejected under MoleculeOnly");
+        assert!(
+            res_cad.is_none(),
+            "Arrow edit must be rejected under MoleculeOnly"
+        );
 
         // 3. Promote to CAD allows full CAD operations
-        let promoted = registry.promote_to_cad(doc_id).expect("Promotion must succeed");
-        assert_eq!(promoted.capability, Some(crate::codec::DocumentCapability::CadFull));
+        let promoted = registry
+            .promote_to_cad(doc_id)
+            .expect("Promotion must succeed");
+        assert_eq!(
+            promoted.capability,
+            Some(crate::codec::DocumentCapability::CadFull)
+        );
         assert_eq!(promoted.format, Some(crate::codec::FormatKind::Cdxml));
 
         let res_cad_after = registry.apply_op(doc_id, arrow_op);
-        assert!(res_cad_after.is_some(), "Arrow edit must succeed after promotion to CadFull");
+        assert!(
+            res_cad_after.is_some(),
+            "Arrow edit must succeed after promotion to CadFull"
+        );
     }
 
     #[test]
@@ -3615,10 +3805,19 @@ mod tests {
         registry.open_document(doc_id, None);
 
         // 1. Stamp a shaded BioDraw figure ("organelles/1")
-        let tmpl_fig = crate::structures::get_template("organelles/1").expect("organelles/1 must exist");
+        let tmpl_fig =
+            crate::structures::get_template("organelles/1").expect("organelles/1 must exist");
         assert!(tmpl_fig.is_figure);
         let stamp_res = registry
-            .stamp_cdxml_template(doc_id, &tmpl_fig.cdxml, [300.0, 260.0], 0.0, 1.0, None, true)
+            .stamp_cdxml_template(
+                doc_id,
+                &tmpl_fig.cdxml,
+                [300.0, 260.0],
+                0.0,
+                1.0,
+                None,
+                true,
+            )
             .expect("stamp_cdxml_template must succeed");
         assert!(!stamp_res.added_graphic_ids.is_empty());
         assert!(stamp_res.group_id.is_some());
@@ -3629,34 +3828,49 @@ mod tests {
             .unwrap()
             .graphics
             .iter()
-            .filter(|g| matches!(
-                g,
-                crate::model::GraphicEntity::Curve { shaded: true, .. }
-                    | crate::model::GraphicEntity::Oval { shaded: true, .. }
-            ))
+            .filter(|g| {
+                matches!(
+                    g,
+                    crate::model::GraphicEntity::Curve { shaded: true, .. }
+                        | crate::model::GraphicEntity::Oval { shaded: true, .. }
+                )
+            })
             .count();
 
         // 2. Stamp a normalized chemical structure ("hexoses/1") on the same canvas
         let tmpl_hex = crate::structures::get_template("hexoses/1").expect("hexoses/1 must exist");
         assert!(!tmpl_hex.is_figure);
         let stamp_chem = registry
-            .stamp_cdxml_template(doc_id, &tmpl_hex.cdxml, [560.0, 260.0], 0.0, 1.0, Some(42.0), false)
+            .stamp_cdxml_template(
+                doc_id,
+                &tmpl_hex.cdxml,
+                [560.0, 260.0],
+                0.0,
+                1.0,
+                Some(42.0),
+                false,
+            )
             .expect("chemical stamp must succeed");
         assert!(!stamp_chem.added_atom_ids.is_empty());
 
         // 3. Perform a chemical edit (add atom/bond via apply_op) and verify shaded BioDraw graphics survive intact!
-        let new_aid = registry.apply_op(doc_id, TransactionOp::AddAtom(Atom::new(9999, "O", [650.0, 260.0])));
+        let new_aid = registry.apply_op(
+            doc_id,
+            TransactionOp::AddAtom(Atom::new(9999, "O", [650.0, 260.0])),
+        );
         assert!(new_aid.is_some());
         let shaded_count_after = registry
             .get_cdxml_document(doc_id)
             .unwrap()
             .graphics
             .iter()
-            .filter(|g| matches!(
-                g,
-                crate::model::GraphicEntity::Curve { shaded: true, .. }
-                    | crate::model::GraphicEntity::Oval { shaded: true, .. }
-            ))
+            .filter(|g| {
+                matches!(
+                    g,
+                    crate::model::GraphicEntity::Curve { shaded: true, .. }
+                        | crate::model::GraphicEntity::Oval { shaded: true, .. }
+                )
+            })
             .count();
         assert_eq!(
             shaded_count_before, shaded_count_after,
@@ -3677,9 +3891,13 @@ mod tests {
             .expect("transform_selection must succeed");
         assert!(xformed.raster.is_some());
 
-        let undone = registry.undo_session(doc_id).expect("undo transform must succeed");
+        let undone = registry
+            .undo_session(doc_id)
+            .expect("undo transform must succeed");
         assert!(undone.raster.is_some());
-        let redone = registry.redo_session(doc_id).expect("redo transform must succeed");
+        let redone = registry
+            .redo_session(doc_id)
+            .expect("redo transform must succeed");
         assert!(redone.raster.is_some());
     }
 
@@ -3687,8 +3905,8 @@ mod tests {
     fn test_catecholamines_insert_two_cyclopentanes_zero_disturbance_and_orphan_prune() {
         let sample_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../assets/samples/Catecholamines.cdxml");
-        let xml = std::fs::read_to_string(&sample_path)
-            .expect("Catecholamines.cdxml sample must exist");
+        let xml =
+            std::fs::read_to_string(&sample_path).expect("Catecholamines.cdxml sample must exist");
         let mut parsed = crate::cdxml::parser::parse_cdxml_document(&xml)
             .expect("Catecholamines.cdxml must parse");
         parsed.raw_xml = None;
@@ -3708,11 +3926,7 @@ mod tests {
         let base_w = base_img.width();
         let base_h = base_img.height();
 
-        let initial_frag_count = registry
-            .get_cdxml_document(doc_id)
-            .unwrap()
-            .molecules
-            .len();
+        let initial_frag_count = registry.get_cdxml_document(doc_id).unwrap().molecules.len();
 
         // 1. Preview cyclopentane in blank space: must inherit Catecholamines BondLength = 30.0 pt (not 42.0!)
         let preview = registry
@@ -3810,7 +4024,15 @@ mod tests {
 
         // 5. Verify orphan 0-degree implicit carbon pruning on bond deletion
         let (added_atoms, added_bonds, _) = registry
-            .sprout_or_connect_bond(doc_id, None, [580.0, 450.0], [610.0, 450.0], None, BondType::Single, "C")
+            .sprout_or_connect_bond(
+                doc_id,
+                None,
+                [580.0, 450.0],
+                [610.0, 450.0],
+                None,
+                BondType::Single,
+                "C",
+            )
             .expect("sprout isolated C-C bond");
         assert_eq!(added_atoms.len(), 2);
         assert_eq!(added_bonds.len(), 1);
@@ -3831,8 +4053,8 @@ mod tests {
     fn test_antigen_pathway_vector_scene_tags_and_atom_substituent_ring() {
         let sample_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../assets/samples/Antigen Pathway.cdxml");
-        let xml = std::fs::read_to_string(&sample_path)
-            .expect("Antigen Pathway.cdxml sample must exist");
+        let xml =
+            std::fs::read_to_string(&sample_path).expect("Antigen Pathway.cdxml sample must exist");
         let mut parsed = crate::cdxml::parser::parse_cdxml_document(&xml)
             .expect("Antigen Pathway.cdxml must parse");
         parsed.raw_xml = None;
@@ -3846,9 +4068,17 @@ mod tests {
             crate::codec::DocumentCapability::CadFull,
         );
 
-        let scene = state.scene.expect("DocumentStateDto.scene must be populated");
-        assert!(scene.nodes.len() > 20, "Expected rich vector nodes in Antigen Pathway");
-        assert!(!scene.hit_boxes.is_empty(), "Expected spatial hit_boxes in RenderScene");
+        let scene = state
+            .scene
+            .expect("DocumentStateDto.scene must be populated");
+        assert!(
+            scene.nodes.len() > 20,
+            "Expected rich vector nodes in Antigen Pathway"
+        );
+        assert!(
+            !scene.hit_boxes.is_empty(),
+            "Expected spatial hit_boxes in RenderScene"
+        );
         let tagged_count = scene
             .nodes
             .iter()

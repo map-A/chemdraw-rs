@@ -3,8 +3,8 @@
 //! Guarantees that preview geometry and committed geometry are 100% mathematically and visually identical.
 
 use super::canonical::{
-    generate_canonical_chain, generate_canonical_ring, ChainToolKind, RingToolKind,
-    StructurePrimitive,
+    ChainToolKind, RingToolKind, StructurePrimitive, generate_canonical_chain,
+    generate_canonical_ring,
 };
 use super::templates::get_template_primitive;
 use crate::model::{BondType, Element, Molecule};
@@ -103,11 +103,13 @@ pub fn calculate_optimal_sprout_angle(mol: &Molecule, atom_id: usize) -> f32 {
     for b in &mol.bonds {
         if b.source == atom_id {
             if let Some(other) = mol.get_atom(b.target) {
-                connected_angles.push((other.pos[1] - atom_pos[1]).atan2(other.pos[0] - atom_pos[0]));
+                connected_angles
+                    .push((other.pos[1] - atom_pos[1]).atan2(other.pos[0] - atom_pos[0]));
             }
         } else if b.target == atom_id {
             if let Some(other) = mol.get_atom(b.source) {
-                connected_angles.push((other.pos[1] - atom_pos[1]).atan2(other.pos[0] - atom_pos[0]));
+                connected_angles
+                    .push((other.pos[1] - atom_pos[1]).atan2(other.pos[0] - atom_pos[0]));
             }
         }
     }
@@ -207,7 +209,11 @@ pub fn generate_bond(bond_type: &str, length: f32) -> StructureFragment {
 }
 
 /// Generates an isolated bond fragment with optional reverse stereochemical orientation.
-pub fn generate_bond_with_options(bond_type: &str, length: f32, reverse: bool) -> StructureFragment {
+pub fn generate_bond_with_options(
+    bond_type: &str,
+    length: f32,
+    reverse: bool,
+) -> StructureFragment {
     let mut frag = generate_bond(bond_type, length);
     if reverse && !frag.bonds.is_empty() {
         let btype = frag.bonds[0].2;
@@ -217,7 +223,10 @@ pub fn generate_bond_with_options(bond_type: &str, length: f32, reverse: bool) -
 }
 
 /// Resolves a tool identifier into its canonical StructurePrimitive.
-pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<StructurePrimitive, String> {
+pub fn resolve_structure_primitive(
+    tool_id: &str,
+    bond_length: f32,
+) -> Result<StructurePrimitive, String> {
     if tool_id == "bond_solid"
         || tool_id == "solid_bond"
         || tool_id == "bond_single"
@@ -238,16 +247,28 @@ pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<St
     let mb_type = match tool_id {
         "bond_double" | "double" => Some((BondType::Double, "Double Bond")),
         "bond_bold_double" | "bold_double" => Some((BondType::BoldDouble, "Bold Double Bond")),
-        "bond_dashed_double" | "dashed_double" => Some((BondType::DashedDouble, "Dashed Double Bond")),
-        "bond_double_dashed" | "double_dashed" => Some((BondType::DoubleDashed, "Double Dashed Double Bond")),
-        "bond_double_either" | "double_either" => Some((BondType::DoubleEither, "Double Either Bond")),
+        "bond_dashed_double" | "dashed_double" => {
+            Some((BondType::DashedDouble, "Dashed Double Bond"))
+        }
+        "bond_double_dashed" | "double_dashed" => {
+            Some((BondType::DoubleDashed, "Double Dashed Double Bond"))
+        }
+        "bond_double_either" | "double_either" => {
+            Some((BondType::DoubleEither, "Double Either Bond"))
+        }
         "bond_dative" | "dative" => Some((BondType::Dative, "Dative Bond")),
         "bond_triple" | "triple" => Some((BondType::Triple, "Triple Bond")),
         "bond_quadruple" | "quadruple" => Some((BondType::Quadruple, "Quadruple Bond")),
         "bond_any" | "any" => Some((BondType::Any, "Any Bond")),
-        "bond_single_or_double" | "single_or_double" => Some((BondType::SingleOrDouble, "Single or Double Query Bond")),
-        "bond_single_or_aromatic" | "single_or_aromatic" => Some((BondType::SingleOrAromatic, "Single or Aromatic Query Bond")),
-        "bond_double_or_aromatic" | "double_or_aromatic" => Some((BondType::DoubleOrAromatic, "Double or Aromatic Query Bond")),
+        "bond_single_or_double" | "single_or_double" => {
+            Some((BondType::SingleOrDouble, "Single or Double Query Bond"))
+        }
+        "bond_single_or_aromatic" | "single_or_aromatic" => {
+            Some((BondType::SingleOrAromatic, "Single or Aromatic Query Bond"))
+        }
+        "bond_double_or_aromatic" | "double_or_aromatic" => {
+            Some((BondType::DoubleOrAromatic, "Double or Aromatic Query Bond"))
+        }
         _ => None,
     };
     if let Some((btype, name)) = mb_type {
@@ -262,7 +283,11 @@ pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<St
     }
 
     // Dotted and Dashed Bonds Suite (ChemDraw 1x2 Matrix)
-    if tool_id == "bond_dotted" || tool_id == "dotted" || tool_id == "bond_hydrogen" || tool_id == "hydrogen" {
+    if tool_id == "bond_dotted"
+        || tool_id == "dotted"
+        || tool_id == "bond_hydrogen"
+        || tool_id == "hydrogen"
+    {
         return Ok(StructurePrimitive {
             id: "bond_dotted".to_string(),
             name: "Dotted Hydrogen Bond".to_string(),
@@ -284,7 +309,11 @@ pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<St
     }
 
     // Hashed & Hashed Wedged Bonds (ChemDraw Standalone Tools)
-    if tool_id == "bond_hashed" || tool_id == "hashed" || tool_id == "bond_hash_parallel" || tool_id == "hash_parallel" {
+    if tool_id == "bond_hashed"
+        || tool_id == "hashed"
+        || tool_id == "bond_hash_parallel"
+        || tool_id == "hash_parallel"
+    {
         return Ok(StructurePrimitive {
             id: "bond_hashed".to_string(),
             name: "Hashed Bond (Parallel)".to_string(),
@@ -294,7 +323,11 @@ pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<St
             default_attach_idx: Some(0),
         });
     }
-    if tool_id == "bond_hashed_wedged" || tool_id == "hashed_wedged" || tool_id == "bond_hash" || tool_id == "hash" {
+    if tool_id == "bond_hashed_wedged"
+        || tool_id == "hashed_wedged"
+        || tool_id == "bond_hash"
+        || tool_id == "hash"
+    {
         return Ok(StructurePrimitive {
             id: "bond_hashed_wedged".to_string(),
             name: "Hashed Wedged Bond".to_string(),
@@ -316,7 +349,11 @@ pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<St
             default_attach_idx: Some(0),
         });
     }
-    if tool_id == "bond_wedged" || tool_id == "wedged" || tool_id == "bond_wedge" || tool_id == "wedge" {
+    if tool_id == "bond_wedged"
+        || tool_id == "wedged"
+        || tool_id == "bond_wedge"
+        || tool_id == "wedge"
+    {
         return Ok(StructurePrimitive {
             id: "bond_wedged".to_string(),
             name: "Wedged Bond".to_string(),
@@ -327,7 +364,11 @@ pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<St
         });
     }
     // Hollow Wedged & Wavy Bonds (ChemDraw Standalone Tools)
-    if tool_id == "bond_hollow_wedge" || tool_id == "bond_hollow_wedged" || tool_id == "hollow_wedge" || tool_id == "hollowwedge" {
+    if tool_id == "bond_hollow_wedge"
+        || tool_id == "bond_hollow_wedged"
+        || tool_id == "hollow_wedge"
+        || tool_id == "hollowwedge"
+    {
         return Ok(StructurePrimitive {
             id: "bond_hollow_wedge".to_string(),
             name: "Hollow Wedged Bond".to_string(),
@@ -369,7 +410,11 @@ pub fn resolve_structure_primitive(tool_id: &str, bond_length: f32) -> Result<St
     }
     if let Some(stripped) = tool_id.strip_prefix("chain_") {
         if let Ok(count) = stripped.parse::<usize>() {
-            return Ok(generate_canonical_chain(ChainToolKind::Acyclic, count.max(2), bond_length));
+            return Ok(generate_canonical_chain(
+                ChainToolKind::Acyclic,
+                count.max(2),
+                bond_length,
+            ));
         }
     }
     if let Some(tpl) = get_template_primitive(tool_id, bond_length) {
@@ -530,7 +575,11 @@ pub fn compute_structure_preview(
                 .unwrap_or(v0_idx);
             let p2 = prim.relative_positions[ref_idx];
             let beta2 = (p2[0] - p0[0]) * m_x + (p2[1] - p0[1]) * m_y;
-            let s = if beta2.abs() > 1e-4 { beta2.signum() } else { 1.0 };
+            let s = if beta2.abs() > 1e-4 {
+                beta2.signum()
+            } else {
+                1.0
+            };
 
             let scale_factor = edge_len / canon_len;
 
@@ -576,7 +625,8 @@ pub fn compute_structure_preview(
                 let attach_idx = prim.default_attach_idx.unwrap_or(0);
                 let v_att = prim.relative_positions[attach_idx];
                 let v_att_angle = v_att[1].atan2(v_att[0]);
-                outward_angle - (v_att_angle + std::f32::consts::PI) + custom_rotation.unwrap_or(0.0)
+                outward_angle - (v_att_angle + std::f32::consts::PI)
+                    + custom_rotation.unwrap_or(0.0)
             };
             let cos = rot.cos();
             let sin = rot.sin();
@@ -673,11 +723,20 @@ pub fn place_structure_fragment(
     let bond_length = if frag.relative_positions.len() >= 2 {
         let p0 = frag.relative_positions[0];
         let p1 = frag.relative_positions[1];
-        ((p1[0] - p0[0]).powi(2) + (p1[1] - p0[1]).powi(2)).sqrt().max(1.0)
+        ((p1[0] - p0[0]).powi(2) + (p1[1] - p0[1]).powi(2))
+            .sqrt()
+            .max(1.0)
     } else {
         42.0
     };
-    apply_structure_to_molecule(mol, &frag.id, target, bond_length, custom_rotation, custom_scale)
+    apply_structure_to_molecule(
+        mol,
+        &frag.id,
+        target,
+        bond_length,
+        custom_rotation,
+        custom_scale,
+    )
 }
 pub fn apply_structure_to_molecule(
     mol: &mut Molecule,
@@ -793,7 +852,14 @@ pub fn apply_structure_to_molecule(
                     if prim.bonds.len() == 1 {
                         // Single-bond tool clicked directly on an existing bond: modify type or cycle double bond side
                         if let Some(b) = mol.get_bond_mut(bond_id) {
-                            if b.bond_type == *btype && matches!(b.bond_type, BondType::Double | BondType::BoldDouble | BondType::DashedDouble) {
+                            if b.bond_type == *btype
+                                && matches!(
+                                    b.bond_type,
+                                    BondType::Double
+                                        | BondType::BoldDouble
+                                        | BondType::DashedDouble
+                                )
+                            {
                                 b.double_position = match b.double_position.as_deref() {
                                     None => Some("Right".to_string()),
                                     Some("Right") => Some("Left".to_string()),
@@ -808,7 +874,9 @@ pub fn apply_structure_to_molecule(
                             }
                             modified_bonds.push(bond_id);
                         }
-                    } else if *btype == BondType::Double && existing_bond.bond_type == BondType::Single {
+                    } else if *btype == BondType::Double
+                        && existing_bond.bond_type == BondType::Single
+                    {
                         if let Some(b) = mol.get_bond_mut(bond_id) {
                             b.bond_type = BondType::Double;
                             b.double_position = dpos.clone();

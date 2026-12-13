@@ -28,7 +28,10 @@ pub fn update_container_context(node: &XmlNode, current: ContainerContext) -> Co
     let mut updated = current;
 
     if let Some(bip) = node.attr("BoundsInParent") {
-        let parts: Vec<f32> = bip.split_whitespace().filter_map(|x| x.parse().ok()).collect();
+        let parts: Vec<f32> = bip
+            .split_whitespace()
+            .filter_map(|x| x.parse().ok())
+            .collect();
         if parts.len() >= 2 {
             updated.offset[0] += parts[0];
             updated.offset[1] += parts[1];

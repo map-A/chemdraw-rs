@@ -96,19 +96,49 @@ fn traverse_with_topology<'a>(
         }
     }
 
-    let current_z = node.attr("Z").and_then(|s| s.parse::<usize>().ok()).unwrap_or(parent_z);
+    let current_z = node
+        .attr("Z")
+        .and_then(|s| s.parse::<usize>().ok())
+        .unwrap_or(parent_z);
 
     match node.tag {
         "graphic" => {
             if node.attr("SupersededBy").is_none() {
-                parse_single_graphic(node, offset, current_z, default_line_width, default_bold_width, color_table, next_id, graphics);
+                parse_single_graphic(
+                    node,
+                    offset,
+                    current_z,
+                    default_line_width,
+                    default_bold_width,
+                    color_table,
+                    next_id,
+                    graphics,
+                );
             }
         }
         "arrow" => {
-            parse_single_arrow(node, offset, current_z, default_line_width, default_bold_width, color_table, next_id, graphics);
+            parse_single_arrow(
+                node,
+                offset,
+                current_z,
+                default_line_width,
+                default_bold_width,
+                color_table,
+                next_id,
+                graphics,
+            );
         }
         "curve" => {
-            parse_single_curve(node, offset, current_z, default_line_width, default_bold_width, color_table, next_id, graphics);
+            parse_single_curve(
+                node,
+                offset,
+                current_z,
+                default_line_width,
+                default_bold_width,
+                color_table,
+                next_id,
+                graphics,
+            );
         }
         "embeddedobject" => {
             parse_embedded_object(node, offset, current_z, next_id, graphics);
@@ -120,7 +150,17 @@ fn traverse_with_topology<'a>(
             parse_plasmid_marker(node, offset, current_z, next_id, graphics);
         }
         "gepplate" => {
-            parse_gep_plate(node, font_table, color_table, offset, current_z, doc_bgcolor, next_id, graphics, text_boxes);
+            parse_gep_plate(
+                node,
+                font_table,
+                color_table,
+                offset,
+                current_z,
+                doc_bgcolor,
+                next_id,
+                graphics,
+                text_boxes,
+            );
             return;
         }
         "bioshape" => {
@@ -162,7 +202,14 @@ fn traverse_with_topology<'a>(
                     }
                 }
                 for (_, tb) in &mut text_boxes[before..] {
-                    if let GraphicEntity::TextBox { pos, spans, bounding_box, justification, .. } = tb {
+                    if let GraphicEntity::TextBox {
+                        pos,
+                        spans,
+                        bounding_box,
+                        justification,
+                        ..
+                    } = tb
+                    {
                         for sp in spans.iter_mut() {
                             let tr = sp.text.trim();
                             if tr.starts_with('(') && tr.ends_with(')') && tr.len() >= 3 {
@@ -180,7 +227,15 @@ fn traverse_with_topology<'a>(
         }
         "t" => {
             // Only standalone text boxes (ancestor is not <n>)
-            parse_standalone_text(node, offset, font_table, current_z, default_caption_size, next_id, text_boxes);
+            parse_standalone_text(
+                node,
+                offset,
+                font_table,
+                current_z,
+                default_caption_size,
+                next_id,
+                text_boxes,
+            );
             return;
         }
         "n" => {

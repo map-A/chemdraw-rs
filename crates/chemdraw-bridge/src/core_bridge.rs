@@ -15,7 +15,9 @@ pub fn calc_properties_core(mol: &Molecule) -> Result<ChemicalProperties, Bridge
     if mol.atoms.is_empty() {
         return Ok(ChemicalProperties::default());
     }
-    Ok(chemdraw_algorithms::calculate_chemical_properties_precise(mol))
+    Ok(chemdraw_algorithms::calculate_chemical_properties_precise(
+        mol,
+    ))
 }
 
 pub fn to_cdxml_core(mol: &Molecule) -> Result<String, BridgeError> {

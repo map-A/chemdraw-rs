@@ -4,7 +4,7 @@
 //! polygons for `Receptor`, `1SubstrateEnzyme`, `RibosomeA/B`, `Immunoglobin`,
 //! `IonChannel`, `GProteinAlpha/Beta/Gamma`, and `Cloud`.
 
-use crate::cdxml::tags::tag_bioshape::{push_filled_outlined_poly, AffineFrame};
+use crate::cdxml::tags::tag_bioshape::{AffineFrame, push_filled_outlined_poly};
 use crate::model::GraphicEntity;
 use std::f32::consts::PI;
 
@@ -209,8 +209,28 @@ pub(crate) fn generate_immunoglobin(
             .collect();
         let h_poly = sample_cubic_loop(frame, (s * 0.0978, -0.7088), &mh, 8);
         let l_poly = sample_cubic_loop(frame, (s * 0.4441, 0.453), &ml, 8);
-        push_filled_outlined_poly(&h_poly, z, color_idx, fade_attr, fill_type, sw, color_table, next_id, graphics);
-        push_filled_outlined_poly(&l_poly, z, color_idx, fade_attr, fill_type, sw, color_table, next_id, graphics);
+        push_filled_outlined_poly(
+            &h_poly,
+            z,
+            color_idx,
+            fade_attr,
+            fill_type,
+            sw,
+            color_table,
+            next_id,
+            graphics,
+        );
+        push_filled_outlined_poly(
+            &l_poly,
+            z,
+            color_idx,
+            fade_attr,
+            fill_type,
+            sw,
+            color_table,
+            next_id,
+            graphics,
+        );
     }
     let _ = mirror;
 }
@@ -241,7 +261,17 @@ pub(crate) fn generate_ion_channel(
             .map(|&(a, b, c, d, e, f)| (s * a, b, s * c, d, s * e, f))
             .collect();
         let pts = sample_cubic_loop(frame, (s * 0.375, 1.0), &cubics, 10);
-        push_filled_outlined_poly(&pts, z, color_idx, fade_attr, fill_type, sw, color_table, next_id, graphics);
+        push_filled_outlined_poly(
+            &pts,
+            z,
+            color_idx,
+            fade_attr,
+            fill_type,
+            sw,
+            color_table,
+            next_id,
+            graphics,
+        );
     }
 }
 
@@ -257,7 +287,10 @@ mod tests {
             v: [0.0, 40.0],
         };
         let receptor = sample_receptor_poly(&frame, 0.25);
-        assert!(receptor.len() >= 64, "Receptor should generate closed cubic loop");
+        assert!(
+            receptor.len() >= 64,
+            "Receptor should generate closed cubic loop"
+        );
         let enzyme = sample_enzyme_notched(&frame, 0.25);
         assert!(enzyme.len() >= 48, "Enzyme should generate notched loop");
         let cloud = sample_cloud_poly(&frame);

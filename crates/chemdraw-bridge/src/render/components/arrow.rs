@@ -20,8 +20,14 @@ pub fn skia_path_to_segments(path: &tiny_skia::Path) -> Vec<PathSegment> {
                 segs.push(PathSegment::LineTo(last));
             }
             SkiaSeg::QuadTo(q, p) => {
-                let c1 = [last[0] + (2.0 / 3.0) * (q.x - last[0]), last[1] + (2.0 / 3.0) * (q.y - last[1])];
-                let c2 = [p.x + (2.0 / 3.0) * (q.x - p.x), p.y + (2.0 / 3.0) * (q.y - p.y)];
+                let c1 = [
+                    last[0] + (2.0 / 3.0) * (q.x - last[0]),
+                    last[1] + (2.0 / 3.0) * (q.y - last[1]),
+                ];
+                let c2 = [
+                    p.x + (2.0 / 3.0) * (q.x - p.x),
+                    p.y + (2.0 / 3.0) * (q.y - p.y),
+                ];
                 last = [p.x, p.y];
                 segs.push(PathSegment::CubicTo(c1, c2, last));
             }
@@ -35,7 +41,12 @@ pub fn skia_path_to_segments(path: &tiny_skia::Path) -> Vec<PathSegment> {
     segs
 }
 
-pub fn emit_arrow_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &CdxmlDocument, z: usize) {
+pub fn emit_arrow_entity(
+    scene: &mut RenderScene,
+    g: &GraphicEntity,
+    doc: &CdxmlDocument,
+    z: usize,
+) {
     let GraphicEntity::Arrow {
         start,
         end,
@@ -131,4 +142,3 @@ pub fn emit_arrow_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &Cdxml
         );
     }
 }
-

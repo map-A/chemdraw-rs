@@ -213,7 +213,15 @@ export interface StylePatchParams {
   fontSize?: number | null;
   bold?: boolean | null;
   italic?: boolean | null;
+  underline?: boolean | null;
+  subscript?: boolean | null;
+  superscript?: boolean | null;
   alignment?: string | null;
+  lineHeightPt?: number | null;
+  strokeStyle?: string | null;
+  arrowheadEnd?: string | null;
+  fillStyle?: string | null;
+  lineWidth?: number | null;
 }
 
 export async function docCalculateChemStats(
@@ -471,7 +479,15 @@ export async function docApplyStylePatch(
     fontSize: params.fontSize ?? null,
     bold: params.bold ?? null,
     italic: params.italic ?? null,
+    underline: params.underline ?? null,
+    subscript: params.subscript ?? null,
+    superscript: params.superscript ?? null,
     alignment: params.alignment ?? null,
+    lineHeightPt: params.lineHeightPt ?? null,
+    strokeStyle: params.strokeStyle ?? null,
+    arrowheadEnd: params.arrowheadEnd ?? null,
+    fillStyle: params.fillStyle ?? null,
+    lineWidth: params.lineWidth ?? null,
   });
 }
 

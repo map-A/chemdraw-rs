@@ -24,7 +24,10 @@ pub fn traverse_cdxml_nodes<'a>(
 ) {
     let mut current_offset = parent_offset;
     if let Some(bip) = node.attr("BoundsInParent") {
-        let parts: Vec<f32> = bip.split_whitespace().filter_map(|x| x.parse().ok()).collect();
+        let parts: Vec<f32> = bip
+            .split_whitespace()
+            .filter_map(|x| x.parse().ok())
+            .collect();
         if parts.len() >= 2 {
             current_offset[0] += parts[0];
             current_offset[1] += parts[1];
@@ -35,10 +38,16 @@ pub fn traverse_cdxml_nodes<'a>(
         if in_contracted_n {
             return;
         }
-        let old_id = node.attr("id").and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+        let old_id = node
+            .attr("id")
+            .and_then(|s| s.parse::<usize>().ok())
+            .unwrap_or(0);
         let mut coords = [0.0f32, 0.0f32];
         if let Some(p_str) = node.attr("p") {
-            let parts: Vec<f32> = p_str.split_whitespace().filter_map(|s| s.parse().ok()).collect();
+            let parts: Vec<f32> = p_str
+                .split_whitespace()
+                .filter_map(|s| s.parse().ok())
+                .collect();
             if parts.len() >= 2 {
                 coords = [parts[0] + current_offset[0], parts[1] + current_offset[1]];
             }
@@ -57,7 +66,8 @@ pub fn traverse_cdxml_nodes<'a>(
 
         for child in &node.children {
             if child.tag == "t" {
-                let (txt, mut spans) = parse_text_spans_from_node(child, default_label_sz, font_table);
+                let (txt, mut spans) =
+                    parse_text_spans_from_node(child, default_label_sz, font_table);
                 label_rotation_deg = child
                     .attr("RotationAngle")
                     .and_then(|s| s.parse::<f32>().ok())
@@ -70,13 +80,20 @@ pub fn traverse_cdxml_nodes<'a>(
                     label_color = Some(col);
                 }
                 if let Some(p_str) = child.attr("p") {
-                    let parts: Vec<f32> = p_str.split_whitespace().filter_map(|s| s.parse().ok()).collect();
+                    let parts: Vec<f32> = p_str
+                        .split_whitespace()
+                        .filter_map(|s| s.parse().ok())
+                        .collect();
                     if parts.len() >= 2 {
-                        label_pos = Some([parts[0] + current_offset[0], parts[1] + current_offset[1]]);
+                        label_pos =
+                            Some([parts[0] + current_offset[0], parts[1] + current_offset[1]]);
                     }
                 }
                 if let Some(bb_str) = child.attr("BoundingBox") {
-                    let parts: Vec<f32> = bb_str.split_whitespace().filter_map(|s| s.parse().ok()).collect();
+                    let parts: Vec<f32> = bb_str
+                        .split_whitespace()
+                        .filter_map(|s| s.parse().ok())
+                        .collect();
                     if parts.len() >= 4 {
                         label_bbox = Some([
                             parts[0].min(parts[2]) + current_offset[0],
@@ -94,10 +111,8 @@ pub fn traverse_cdxml_nodes<'a>(
                     .unwrap_or("Auto");
 
                 if just.eq_ignore_ascii_case("right") {
-                    let (swapped_spans, swapped_lbl) = swap_right_justified_label(
-                        &spans,
-                        custom_label.as_deref().unwrap_or(""),
-                    );
+                    let (swapped_spans, swapped_lbl) =
+                        swap_right_justified_label(&spans, custom_label.as_deref().unwrap_or(""));
                     spans = swapped_spans;
                     if !swapped_lbl.is_empty() {
                         custom_label = Some(swapped_lbl);
@@ -161,7 +176,10 @@ pub fn traverse_cdxml_nodes<'a>(
         };
 
         let mol_atom_id = mol.add_atom(element_str, coords);
-        let z = node.attr("Z").and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+        let z = node
+            .attr("Z")
+            .and_then(|s| s.parse::<usize>().ok())
+            .unwrap_or(0);
         let atom_color = lookup_color(node.attr("color"), &doc.color_table).or(label_color);
         let highlight_color = lookup_color(node.attr("highlightColor"), &doc.color_table);
         let node_type = node.attr("NodeType").map(|s| s.to_string());
@@ -169,7 +187,10 @@ pub fn traverse_cdxml_nodes<'a>(
         let ext_conn_num = node
             .attr("ExternalConnectionNum")
             .and_then(|s| s.parse::<u8>().ok());
-        let charge = node.attr("Charge").and_then(|s| s.parse::<i8>().ok()).unwrap_or(0);
+        let charge = node
+            .attr("Charge")
+            .and_then(|s| s.parse::<i8>().ok())
+            .unwrap_or(0);
         let visible = !(ext_conn.as_deref() == Some("Terminus")
             && node.attr("ShowSequenceTermini") == Some("no"));
 
@@ -200,7 +221,15 @@ pub fn traverse_cdxml_nodes<'a>(
         }
     } else {
         for child in &node.children {
-            traverse_cdxml_nodes(child, mol, doc, font_table, in_contracted_n, current_offset, id_map);
+            traverse_cdxml_nodes(
+                child,
+                mol,
+                doc,
+                font_table,
+                in_contracted_n,
+                current_offset,
+                id_map,
+            );
         }
     }
 }

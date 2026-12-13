@@ -29,16 +29,31 @@ pub fn parse_single_graphic(
     let is_bold = line_type.contains("Bold") || rect_type.contains("Bold");
     let is_dashed = line_type.contains("Dashed") || rect_type.contains("Dashed");
     let stroke_width = if is_bold {
-        node.attr("BoldWidth").and_then(|s| s.parse::<f32>().ok()).unwrap_or(default_bold_width)
+        node.attr("BoldWidth")
+            .and_then(|s| s.parse::<f32>().ok())
+            .unwrap_or(default_bold_width)
     } else {
-        node.attr("LineWidth").and_then(|s| s.parse::<f32>().ok()).unwrap_or(default_line_width)
+        node.attr("LineWidth")
+            .and_then(|s| s.parse::<f32>().ok())
+            .unwrap_or(default_line_width)
     };
 
     if graphic_type == "Bracket" {
-        graphics.push((z, parse_bracket_graphic(node, offset, raw_color_idx, *next_id)));
+        graphics.push((
+            z,
+            parse_bracket_graphic(node, offset, raw_color_idx, *next_id),
+        ));
         *next_id += 1;
     } else if graphic_type == "Symbol" {
-        parse_symbol_graphic(node, offset, z, stroke_width, raw_color_idx, next_id, graphics);
+        parse_symbol_graphic(
+            node,
+            offset,
+            z,
+            stroke_width,
+            raw_color_idx,
+            next_id,
+            graphics,
+        );
     } else if let Some(at_str) = arrow_type_str {
         let (start, end) = parse_2d_endpoints(node.attr("p"), offset);
         let arrow_type = match at_str {
@@ -50,31 +65,62 @@ pub fn parse_single_graphic(
             "Hollow" => ArrowType::Hollow,
             _ => ArrowType::Full,
         };
-        let raw_hs = node.attr("HeadSize").and_then(|s| s.parse::<f32>().ok()).unwrap_or(10.0);
-        let head_size = if raw_hs > 50.0 { (raw_hs / 100.0) * stroke_width } else { raw_hs };
-        graphics.push((z, GraphicEntity::Arrow {
-            id: *next_id,
-            start,
-            end,
-            arrow_type,
-            head_size,
-            stroke_width,
-            dashed: is_dashed,
-            color_idx: raw_color_idx,
-            fill_color_idx: None,
-            shaft_spacing: None,
-            head_width: None,
-            head_center_size: None,
-            center: None,
-            angular_size: None,
-        }));
+        let raw_hs = node
+            .attr("HeadSize")
+            .and_then(|s| s.parse::<f32>().ok())
+            .unwrap_or(10.0);
+        let head_size = if raw_hs > 50.0 {
+            (raw_hs / 100.0) * stroke_width
+        } else {
+            raw_hs
+        };
+        graphics.push((
+            z,
+            GraphicEntity::Arrow {
+                id: *next_id,
+                start,
+                end,
+                arrow_type,
+                head_size,
+                stroke_width,
+                dashed: is_dashed,
+                color_idx: raw_color_idx,
+                fill_color_idx: None,
+                shaft_spacing: None,
+                head_width: None,
+                head_center_size: None,
+                center: None,
+                angular_size: None,
+            },
+        ));
         *next_id += 1;
     } else if graphic_type == "Orbital"
-        && node.attr("OrbitalType").map_or(false, |ot| ot.contains("lobe"))
+        && node
+            .attr("OrbitalType")
+            .map_or(false, |ot| ot.contains("lobe"))
     {
-        parse_lobe_orbital(node, offset, z, stroke_width, raw_color_idx, next_id, graphics);
+        parse_lobe_orbital(
+            node,
+            offset,
+            z,
+            stroke_width,
+            raw_color_idx,
+            next_id,
+            graphics,
+        );
     } else if graphic_type == "Oval" || graphic_type == "Circle" || graphic_type == "Orbital" {
-        parse_oval_or_orbital(node, graphic_type, offset, z, stroke_width, is_dashed, raw_color_idx, color_table, next_id, graphics);
+        parse_oval_or_orbital(
+            node,
+            graphic_type,
+            offset,
+            z,
+            stroke_width,
+            is_dashed,
+            raw_color_idx,
+            color_table,
+            next_id,
+            graphics,
+        );
     } else if graphic_type == "Rectangle" {
         let fade_opt = node.attr("FadePercent");
         let (bounds, corner_radius, shaded, shadow_size, shadow_dir, filled) =
@@ -86,37 +132,60 @@ pub fn parse_single_graphic(
         } else {
             None
         };
-        let border_color_idx = if shaded { fill_color_idx } else { raw_color_idx };
+        let border_color_idx = if shaded {
+            fill_color_idx
+        } else {
+            raw_color_idx
+        };
         if let Some(pts) = (!shaded && shadow_size.is_none() && corner_radius.is_none())
             .then(|| parse_rotated_rect_corners(node, offset))
             .flatten()
         {
             if filled {
-                graphics.push((z, GraphicEntity::Polygon {
-                    id: *next_id, points: pts.clone(), stroke_width: 0.0, filled: true, shaded: false, color_idx: fill_color_idx,
-                }));
+                graphics.push((
+                    z,
+                    GraphicEntity::Polygon {
+                        id: *next_id,
+                        points: pts.clone(),
+                        stroke_width: 0.0,
+                        filled: true,
+                        shaded: false,
+                        color_idx: fill_color_idx,
+                    },
+                ));
                 *next_id += 1;
             }
             if !filled || (fill_color_idx != border_color_idx && stroke_width > 0.05) {
-                graphics.push((z, GraphicEntity::Polygon {
-                    id: *next_id, points: pts, stroke_width, filled: false, shaded: false, color_idx: border_color_idx,
-                }));
+                graphics.push((
+                    z,
+                    GraphicEntity::Polygon {
+                        id: *next_id,
+                        points: pts,
+                        stroke_width,
+                        filled: false,
+                        shaded: false,
+                        color_idx: border_color_idx,
+                    },
+                ));
                 *next_id += 1;
             }
         } else {
-            graphics.push((z, GraphicEntity::Rectangle {
-                id: *next_id,
-                bounds,
-                stroke_width,
-                filled,
-                dashed: is_dashed,
-                color_idx: border_color_idx,
-                fill_color_idx,
-                corner_radius,
-                shaded,
-                shadow_size,
-                shadow_dir,
-            }));
+            graphics.push((
+                z,
+                GraphicEntity::Rectangle {
+                    id: *next_id,
+                    bounds,
+                    stroke_width,
+                    filled,
+                    dashed: is_dashed,
+                    color_idx: border_color_idx,
+                    fill_color_idx,
+                    corner_radius,
+                    shaded,
+                    shadow_size,
+                    shadow_dir,
+                },
+            ));
             *next_id += 1;
         }
     } else if graphic_type == "Line" {
@@ -125,14 +194,17 @@ pub fn parse_single_graphic(
         } else {
             parse_2d_endpoints(node.attr("BoundingBox"), offset)
         };
-        graphics.push((z, GraphicEntity::Line {
-            id: *next_id,
-            start,
-            end,
-            stroke_width,
-            dashed: is_dashed,
-            color_idx: raw_color_idx,
-        }));
+        graphics.push((
+            z,
+            GraphicEntity::Line {
+                id: *next_id,
+                start,
+                end,
+                stroke_width,
+                dashed: is_dashed,
+                color_idx: raw_color_idx,
+            },
+        ));
         *next_id += 1;
     } else if graphic_type == "Path" {
         let bounds = parse_bbox(node.attr("BoundingBox"), offset);
@@ -150,16 +222,19 @@ pub fn parse_single_graphic(
             .attr("FillColor")
             .and_then(|s| s.parse::<usize>().ok())
             .or(if filled { raw_color_idx } else { None });
-        graphics.push((z, GraphicEntity::Path {
-            id: *next_id,
-            d,
-            bounds,
-            offset: [bounds[0], bounds[1]],
-            stroke_width,
-            color_idx: raw_color_idx,
-            fill_color_idx,
-            filled,
-        }));
+        graphics.push((
+            z,
+            GraphicEntity::Path {
+                id: *next_id,
+                d,
+                bounds,
+                offset: [bounds[0], bounds[1]],
+                stroke_width,
+                color_idx: raw_color_idx,
+                fill_color_idx,
+                filled,
+            },
+        ));
         *next_id += 1;
     }
 }
@@ -177,34 +252,49 @@ fn parse_lobe_orbital(
     let ft = node.attr("FillType").unwrap_or("");
     let shaded = ot.contains("Shaded") || ft == "Shaded";
     let filled = shaded || ot.contains("Filled") || ft == "Solid";
-    let dashed = node.attr("LineType").map_or(false, |lt| lt.contains("Dashed"))
+    let dashed = node
+        .attr("LineType")
+        .map_or(false, |lt| lt.contains("Dashed"))
         || (!filled && !shaded && ot == "lobe");
 
     // Directed lobes without Center3D store raw un-normalized BoundingBox as (tip_x, tip_y, base_x, base_y)
-    let (base, tip) = if let (Some(c_str), Some(m_str)) = (node.attr("Center3D"), node.attr("MajorAxisEnd3D")) {
-        let cp: Vec<f32> = c_str.split_whitespace().filter_map(|s| s.parse().ok()).collect();
-        let mp: Vec<f32> = m_str.split_whitespace().filter_map(|s| s.parse().ok()).collect();
-        if cp.len() >= 2 && mp.len() >= 2 {
-            ([cp[0] + offset[0], cp[1] + offset[1]], [mp[0] + offset[0], mp[1] + offset[1]])
+    let (base, tip) =
+        if let (Some(c_str), Some(m_str)) = (node.attr("Center3D"), node.attr("MajorAxisEnd3D")) {
+            let cp: Vec<f32> = c_str
+                .split_whitespace()
+                .filter_map(|s| s.parse().ok())
+                .collect();
+            let mp: Vec<f32> = m_str
+                .split_whitespace()
+                .filter_map(|s| s.parse().ok())
+                .collect();
+            if cp.len() >= 2 && mp.len() >= 2 {
+                (
+                    [cp[0] + offset[0], cp[1] + offset[1]],
+                    [mp[0] + offset[0], mp[1] + offset[1]],
+                )
+            } else {
+                let (p_tip, p_base) = parse_2d_endpoints(node.attr("BoundingBox"), offset);
+                (p_base, p_tip)
+            }
         } else {
             let (p_tip, p_base) = parse_2d_endpoints(node.attr("BoundingBox"), offset);
             (p_base, p_tip)
-        }
-    } else {
-        let (p_tip, p_base) = parse_2d_endpoints(node.attr("BoundingBox"), offset);
-        (p_base, p_tip)
-    };
+        };
 
-    graphics.push((z, GraphicEntity::Lobe {
-        id: *next_id,
-        base,
-        tip,
-        stroke_width,
-        filled,
-        shaded,
-        dashed,
-        color_idx: raw_color_idx,
-    }));
+    graphics.push((
+        z,
+        GraphicEntity::Lobe {
+            id: *next_id,
+            base,
+            tip,
+            stroke_width,
+            filled,
+            shaded,
+            dashed,
+            color_idx: raw_color_idx,
+        },
+    ));
     *next_id += 1;
 }
 
@@ -226,8 +316,12 @@ fn parse_oval_or_orbital(
     let orbital_type = node.attr("OrbitalType").unwrap_or("");
     let fill_type = node.attr("FillType");
 
-    let shaded = oval_type.contains("Shaded") || orbital_type.contains("Shaded") || fill_type == Some("Shaded");
-    let is_solid_fill = fill_type == Some("Solid") || oval_type.contains("Filled") || orbital_type.contains("Filled");
+    let shaded = oval_type.contains("Shaded")
+        || orbital_type.contains("Shaded")
+        || fill_type == Some("Shaded");
+    let is_solid_fill = fill_type == Some("Solid")
+        || oval_type.contains("Filled")
+        || orbital_type.contains("Filled");
     let has_fade = node.attr("FadePercent").is_some();
     let faded_color = resolve_fade_color(raw_color_idx, node.attr("FadePercent"), color_table);
 
@@ -256,37 +350,39 @@ fn parse_oval_or_orbital(
         (false, None, raw_color_idx, sw)
     };
 
-    if !geom.has_basis
-        && (geom.rx - geom.ry).abs() < 0.5
-        && geom.rotation.abs() < 1e-4
-        && !shaded
-    {
-        graphics.push((z, GraphicEntity::Circle {
-            id: *next_id,
-            center: geom.center,
-            radius: geom.rx,
-            stroke_width,
-            filled,
-            dashed,
-            color_idx,
-            fill_color_idx,
-        }));
+    if !geom.has_basis && (geom.rx - geom.ry).abs() < 0.5 && geom.rotation.abs() < 1e-4 && !shaded {
+        graphics.push((
+            z,
+            GraphicEntity::Circle {
+                id: *next_id,
+                center: geom.center,
+                radius: geom.rx,
+                stroke_width,
+                filled,
+                dashed,
+                color_idx,
+                fill_color_idx,
+            },
+        ));
     } else {
-        graphics.push((z, GraphicEntity::Oval {
-            id: *next_id,
-            center: geom.center,
-            radius_x: geom.rx,
-            radius_y: geom.ry,
-            stroke_width,
-            filled,
-            dashed,
-            color_idx,
-            fill_color_idx,
-            shaded,
-            rotation: geom.rotation,
-            basis_u: geom.basis_u,
-            basis_v: geom.basis_v,
-        }));
+        graphics.push((
+            z,
+            GraphicEntity::Oval {
+                id: *next_id,
+                center: geom.center,
+                radius_x: geom.rx,
+                radius_y: geom.ry,
+                stroke_width,
+                filled,
+                dashed,
+                color_idx,
+                fill_color_idx,
+                shaded,
+                rotation: geom.rotation,
+                basis_u: geom.basis_u,
+                basis_v: geom.basis_v,
+            },
+        ));
     }
     *next_id += 1;
 }
@@ -309,87 +405,108 @@ fn parse_symbol_graphic(
         "LonePair" => {
             let dot_r = (span * (2.0 / 9.0)).max(0.4);
             for pt in [p0, p1] {
-                graphics.push((z, GraphicEntity::Circle {
+                graphics.push((
+                    z,
+                    GraphicEntity::Circle {
+                        id: *next_id,
+                        center: pt,
+                        radius: dot_r,
+                        stroke_width: 0.0,
+                        filled: true,
+                        dashed: false,
+                        color_idx,
+                        fill_color_idx: color_idx,
+                    },
+                ));
+                *next_id += 1;
+            }
+        }
+        "Electron" => {
+            graphics.push((
+                z,
+                GraphicEntity::Circle {
                     id: *next_id,
-                    center: pt,
-                    radius: dot_r,
+                    center: p0,
+                    radius: (span / 9.0).max(0.5),
                     stroke_width: 0.0,
                     filled: true,
                     dashed: false,
                     color_idx,
                     fill_color_idx: color_idx,
-                }));
-                *next_id += 1;
-            }
-        }
-        "Electron" => {
-            graphics.push((z, GraphicEntity::Circle {
-                id: *next_id,
-                center: p0,
-                radius: (span / 9.0).max(0.5),
-                stroke_width: 0.0,
-                filled: true,
-                dashed: false,
-                color_idx,
-                fill_color_idx: color_idx,
-            }));
+                },
+            ));
             *next_id += 1;
         }
         "CirclePlus" | "CircleMinus" => {
             let r = (span * 0.445 + 0.5 * sym_sw).max(2.6);
-            graphics.push((z, GraphicEntity::Circle {
-                id: *next_id,
-                center: p0,
-                radius: r,
-                stroke_width: sym_sw,
-                filled: false,
-                dashed: false,
-                color_idx,
-                fill_color_idx: None,
-            }));
+            graphics.push((
+                z,
+                GraphicEntity::Circle {
+                    id: *next_id,
+                    center: p0,
+                    radius: r,
+                    stroke_width: sym_sw,
+                    filled: false,
+                    dashed: false,
+                    color_idx,
+                    fill_color_idx: None,
+                },
+            ));
             *next_id += 1;
             let bar = (span * 0.23 + 0.5 * sym_sw).max(1.5);
-            graphics.push((z, GraphicEntity::Line {
-                id: *next_id,
-                start: [p0[0] - bar, p0[1]],
-                end: [p0[0] + bar, p0[1]],
-                stroke_width: sym_sw,
-                dashed: false,
-                color_idx,
-            }));
-            *next_id += 1;
-            if sym == "CirclePlus" {
-                graphics.push((z, GraphicEntity::Line {
+            graphics.push((
+                z,
+                GraphicEntity::Line {
                     id: *next_id,
-                    start: [p0[0], p0[1] - bar],
-                    end: [p0[0], p0[1] + bar],
+                    start: [p0[0] - bar, p0[1]],
+                    end: [p0[0] + bar, p0[1]],
                     stroke_width: sym_sw,
                     dashed: false,
                     color_idx,
-                }));
+                },
+            ));
+            *next_id += 1;
+            if sym == "CirclePlus" {
+                graphics.push((
+                    z,
+                    GraphicEntity::Line {
+                        id: *next_id,
+                        start: [p0[0], p0[1] - bar],
+                        end: [p0[0], p0[1] + bar],
+                        stroke_width: sym_sw,
+                        dashed: false,
+                        color_idx,
+                    },
+                ));
                 *next_id += 1;
             }
         }
         "Plus" | "Minus" => {
             let bar = (span * 0.23 + 0.5 * sym_sw).max(1.5);
-            graphics.push((z, GraphicEntity::Line {
-                id: *next_id,
-                start: [p0[0] - bar, p0[1]],
-                end: [p0[0] + bar, p0[1]],
-                stroke_width: sym_sw,
-                dashed: false,
-                color_idx,
-            }));
-            *next_id += 1;
-            if sym == "Plus" {
-                graphics.push((z, GraphicEntity::Line {
+            graphics.push((
+                z,
+                GraphicEntity::Line {
                     id: *next_id,
-                    start: [p0[0], p0[1] - bar],
-                    end: [p0[0], p0[1] + bar],
+                    start: [p0[0] - bar, p0[1]],
+                    end: [p0[0] + bar, p0[1]],
                     stroke_width: sym_sw,
                     dashed: false,
                     color_idx,
-                }));
+                },
+            ));
+            *next_id += 1;
+            if sym == "Plus" {
+                graphics.push((
+                    z,
+                    GraphicEntity::Line {
+                        id: *next_id,
+                        start: [p0[0], p0[1] - bar],
+                        end: [p0[0], p0[1] + bar],
+                        stroke_width: sym_sw,
+                        dashed: false,
+                        color_idx,
+                    },
+                ));
                 *next_id += 1;
             }
         }
@@ -408,7 +525,9 @@ struct OvalGeom {
 }
 
 fn pt2(attr: Option<&str>) -> Option<[f32; 2]> {
-    let mut it = attr?.split_whitespace().filter_map(|s| s.parse::<f32>().ok());
+    let mut it = attr?
+        .split_whitespace()
+        .filter_map(|s| s.parse::<f32>().ok());
     Some([it.next()?, it.next()?])
 }
 
@@ -441,9 +560,25 @@ fn parse_oval_geometry(node: &XmlNode, offset: [f32; 2]) -> OvalGeom {
             let v = [min[0] - cp[0], min[1] - cp[1]];
             let ry = (v[0] * v[0] + v[1] * v[1]).sqrt();
             let skewed = (u[0] * v[0] + u[1] * v[1]).abs() > 0.01 * rx * ry;
-            return OvalGeom { center: [cx, cy], rx, ry, rotation, basis_u: Some(u), basis_v: Some(v), has_basis: skewed };
+            return OvalGeom {
+                center: [cx, cy],
+                rx,
+                ry,
+                rotation,
+                basis_u: Some(u),
+                basis_v: Some(v),
+                has_basis: skewed,
+            };
         }
-        return OvalGeom { center: [cx, cy], rx, ry: rx, rotation, basis_u: None, basis_v: None, has_basis: false };
+        return OvalGeom {
+            center: [cx, cy],
+            rx,
+            ry: rx,
+            rotation,
+            basis_u: None,
+            basis_v: None,
+            has_basis: false,
+        };
     }
     let bbox = parse_bbox(node.attr("BoundingBox"), offset);
     OvalGeom {
@@ -461,7 +596,14 @@ fn parse_rectangle_geometry(
     node: &XmlNode,
     offset: [f32; 2],
     default_line_width: f32,
-) -> ([f32; 4], Option<f32>, bool, Option<f32>, Option<[f32; 2]>, bool) {
+) -> (
+    [f32; 4],
+    Option<f32>,
+    bool,
+    Option<f32>,
+    Option<[f32; 2]>,
+    bool,
+) {
     let mut shadow_dir = None;
     let bounds = if let (Some(cp), Some(maj), Some(min)) = (
         pt2(node.attr("Center3D")),
@@ -485,7 +627,10 @@ fn parse_rectangle_geometry(
     let filled = shaded
         || rect_type.contains("Filled")
         || node.attr("FadePercent").is_some()
-        || node.attr("FillType").map(|ft| ft != "None").unwrap_or(false);
+        || node
+            .attr("FillType")
+            .map(|ft| ft != "None")
+            .unwrap_or(false);
 
     let lw = default_line_width.max(0.1);
     let shadow_size = if rect_type.contains("Shadow") {
@@ -501,25 +646,53 @@ fn parse_rectangle_geometry(
         .attr("CornerRadius")
         .and_then(|s| s.parse::<f32>().ok())
         .map(|r| (r / 100.0) * lw)
-        .or_else(|| if rect_type.contains("RoundEdge") { Some(6.0 * lw) } else { None });
+        .or_else(|| {
+            if rect_type.contains("RoundEdge") {
+                Some(6.0 * lw)
+            } else {
+                None
+            }
+        });
 
-    (bounds, corner_radius, shaded, shadow_size, shadow_dir, filled)
+    (
+        bounds,
+        corner_radius,
+        shaded,
+        shadow_size,
+        shadow_dir,
+        filled,
+    )
 }
 
 pub fn parse_bbox(attr: Option<&str>, offset: [f32; 2]) -> [f32; 4] {
-    let parts: Vec<f32> = attr.unwrap_or("0 0 50 50").split_whitespace().filter_map(|s| s.parse().ok()).collect();
+    let parts: Vec<f32> = attr
+        .unwrap_or("0 0 50 50")
+        .split_whitespace()
+        .filter_map(|s| s.parse().ok())
+        .collect();
     if parts.len() >= 4 {
-        [parts[0].min(parts[2]) + offset[0], parts[1].min(parts[3]) + offset[1],
-         parts[0].max(parts[2]) + offset[0], parts[1].max(parts[3]) + offset[1]]
+        [
+            parts[0].min(parts[2]) + offset[0],
+            parts[1].min(parts[3]) + offset[1],
+            parts[0].max(parts[2]) + offset[0],
+            parts[1].max(parts[3]) + offset[1],
+        ]
     } else {
         [offset[0], offset[1], offset[0] + 50.0, offset[1] + 50.0]
     }
 }
 
 pub fn parse_2d_endpoints(attr: Option<&str>, offset: [f32; 2]) -> ([f32; 2], [f32; 2]) {
-    let parts: Vec<f32> = attr.unwrap_or("0 0 50 0").split_whitespace().filter_map(|s| s.parse().ok()).collect();
+    let parts: Vec<f32> = attr
+        .unwrap_or("0 0 50 0")
+        .split_whitespace()
+        .filter_map(|s| s.parse().ok())
+        .collect();
     if parts.len() >= 4 {
-        ([parts[0] + offset[0], parts[1] + offset[1]], [parts[2] + offset[0], parts[3] + offset[1]])
+        (
+            [parts[0] + offset[0], parts[1] + offset[1]],
+            [parts[2] + offset[0], parts[3] + offset[1]],
+        )
     } else {
         ([offset[0], offset[1]], [offset[0] + 50.0, offset[1]])
     }

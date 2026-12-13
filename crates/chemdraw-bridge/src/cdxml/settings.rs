@@ -166,7 +166,10 @@ fn parse_bool(s: &str) -> bool {
 }
 
 fn parse_vec2(s: &str) -> Option<[f32; 2]> {
-    let parts: Vec<f32> = s.split_whitespace().filter_map(|p| p.parse().ok()).collect();
+    let parts: Vec<f32> = s
+        .split_whitespace()
+        .filter_map(|p| p.parse().ok())
+        .collect();
     if parts.len() >= 2 {
         Some([parts[0], parts[1]])
     } else {
@@ -175,7 +178,10 @@ fn parse_vec2(s: &str) -> Option<[f32; 2]> {
 }
 
 fn parse_vec4(s: &str) -> Option<[f32; 4]> {
-    let parts: Vec<f32> = s.split_whitespace().filter_map(|p| p.parse().ok()).collect();
+    let parts: Vec<f32> = s
+        .split_whitespace()
+        .filter_map(|p| p.parse().ok())
+        .collect();
     if parts.len() >= 4 {
         Some([
             parts[0].min(parts[2]),

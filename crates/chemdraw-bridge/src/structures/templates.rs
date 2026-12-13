@@ -19,24 +19,24 @@ fn default_grid_columns() -> usize {
 /// Represents a single native ChemDraw template (either chemical molecule or vector graphics figure).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TemplateItem {
-    pub id: String,                 // e.g. "aromatics/10", "amino_acids/1"
-    pub name: String,               // e.g. "DNA (1)" or "L-Alanine"
-    pub category: String,           // e.g. "Advanced BioDraw"
-    pub category_slug: String,      // e.g. "advanced_biodraw"
-    pub item_index: usize,          // 1-based index within category
+    pub id: String,            // e.g. "aromatics/10", "amino_acids/1"
+    pub name: String,          // e.g. "DNA (1)" or "L-Alanine"
+    pub category: String,      // e.g. "Advanced BioDraw"
+    pub category_slug: String, // e.g. "advanced_biodraw"
+    pub item_index: usize,     // 1-based index within category
     #[serde(default = "default_grid_columns")]
-    pub grid_columns: usize,        // Native .ctp <templategrid NumColumns>
+    pub grid_columns: usize, // Native .ctp <templategrid NumColumns>
     #[serde(default)]
-    pub aliases: Vec<String>,       // e.g. ["benzene", "ph"]
+    pub aliases: Vec<String>, // e.g. ["benzene", "ph"]
     #[serde(default)]
-    pub cdxml: String,              // Lossless single-page CDXML source of truth
+    pub cdxml: String, // Lossless single-page CDXML source of truth
     #[serde(default)]
-    pub preview_svg: String,        // Pure-Rust RenderScene high-fidelity vector SVG
+    pub preview_svg: String, // Pure-Rust RenderScene high-fidelity vector SVG
     #[serde(default)]
-    pub is_figure: bool,            // True if template contains vector/CAD graphics beyond pure atoms/bonds
+    pub is_figure: bool, // True if template contains vector/CAD graphics beyond pure atoms/bonds
     #[serde(default)]
-    pub graphic_count: usize,       // Count of CDXML graphic/text entities
-    pub molecule: Molecule,         // Centered chemical Molecule (atoms & bonds)
+    pub graphic_count: usize, // Count of CDXML graphic/text entities
+    pub molecule: Molecule,    // Centered chemical Molecule (atoms & bonds)
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -119,26 +119,36 @@ impl TemplateItem {
             return None;
         }
         let rel: Vec<[f32; 2]> = self.molecule.atoms.iter().map(|a| a.pos).collect();
-        let id_map: HashMap<usize, usize> = self.molecule.atoms.iter().enumerate().map(|(i, a)| (a.id, i)).collect();
-        let bonds: Vec<(usize, usize, BondType, Option<String>)> = self.molecule.bonds.iter().filter_map(|b| {
-            let s = id_map.get(&b.source)?;
-            let t = id_map.get(&b.target)?;
-            Some((*s, *t, b.bond_type, b.double_position.clone()))
-        }).collect();
+        let id_map: HashMap<usize, usize> = self
+            .molecule
+            .atoms
+            .iter()
+            .enumerate()
+            .map(|(i, a)| (a.id, i))
+            .collect();
+        let bonds: Vec<(usize, usize, BondType, Option<String>)> = self
+            .molecule
+            .bonds
+            .iter()
+            .filter_map(|b| {
+                let s = id_map.get(&b.source)?;
+                let t = id_map.get(&b.target)?;
+                Some((*s, *t, b.bond_type, b.double_position.clone()))
+            })
+            .collect();
 
         // Calculate scale factor using median bond length (robust against long dative/bridge bonds)
         let scale = if !self.molecule.bonds.is_empty() {
             let med = compute_molecule_median_bond_length(&self.molecule);
-            if med > 1e-3 {
-                bond_length / med
-            } else {
-                1.0
-            }
+            if med > 1e-3 { bond_length / med } else { 1.0 }
         } else {
             1.0
         };
 
-        let scaled_rel: Vec<[f32; 2]> = rel.into_iter().map(|p| [p[0] * scale, p[1] * scale]).collect();
+        let scaled_rel: Vec<[f32; 2]> = rel
+            .into_iter()
+            .map(|p| [p[0] * scale, p[1] * scale])
+            .collect();
 
         // Choose attachment atom: ExternalConnectionPoint first, else peripheral atom (degree <= 2), else 0
         let mut degrees = vec![0usize; self.molecule.atoms.len()];
@@ -258,12 +268,36 @@ pub fn remap_graphic_colors(
         | Bracket { color_idx, .. } => {
             *color_idx = remap(*color_idx);
         }
-        Arrow { color_idx, fill_color_idx, .. }
-        | Circle { color_idx, fill_color_idx, .. }
-        | Oval { color_idx, fill_color_idx, .. }
-        | Rectangle { color_idx, fill_color_idx, .. }
-        | Curve { color_idx, fill_color_idx, .. }
-        | Path { color_idx, fill_color_idx, .. } => {
+        Arrow {
+            color_idx,
+            fill_color_idx,
+            ..
+        }
+        | Circle {
+            color_idx,
+            fill_color_idx,
+            ..
+        }
+        | Oval {
+            color_idx,
+            fill_color_idx,
+            ..
+        }
+        | Rectangle {
+            color_idx,
+            fill_color_idx,
+            ..
+        }
+        | Curve {
+            color_idx,
+            fill_color_idx,
+            ..
+        }
+        | Path {
+            color_idx,
+            fill_color_idx,
+            ..
+        } => {
             *color_idx = remap(*color_idx);
             *fill_color_idx = remap(*fill_color_idx);
         }
@@ -285,7 +319,11 @@ pub fn transform_graphic_entity_in_place(
     scale: f32,
 ) {
     use crate::model::GraphicEntity;
-    let s = if scale.is_finite() && scale > 0.01 { scale } else { 1.0 };
+    let s = if scale.is_finite() && scale > 0.01 {
+        scale
+    } else {
+        1.0
+    };
     let (sin_a, cos_a) = angle_rad.sin_cos();
     let xform = |p: [f32; 2]| -> [f32; 2] {
         let dx = (p[0] - origin[0]) * s;
@@ -310,7 +348,12 @@ pub fn transform_graphic_entity_in_place(
     };
 
     match g {
-        GraphicEntity::Line { start, end, stroke_width, .. } => {
+        GraphicEntity::Line {
+            start,
+            end,
+            stroke_width,
+            ..
+        } => {
             *start = xform(*start);
             *end = xform(*end);
             *stroke_width *= s;
@@ -330,14 +373,26 @@ pub fn transform_graphic_entity_in_place(
             *end = xform(*end);
             *head_size *= s;
             *stroke_width *= s;
-            if let Some(v) = shaft_spacing { *v *= s; }
-            if let Some(v) = head_width { *v *= s; }
-            if let Some(v) = head_center_size { *v *= s; }
-            if let Some(c) = center { *c = xform(*c); }
+            if let Some(v) = shaft_spacing {
+                *v *= s;
+            }
+            if let Some(v) = head_width {
+                *v *= s;
+            }
+            if let Some(v) = head_center_size {
+                *v *= s;
+            }
+            if let Some(c) = center {
+                *c = xform(*c);
+            }
         }
-        GraphicEntity::Bracket { bounds, lip_size, .. } => {
+        GraphicEntity::Bracket {
+            bounds, lip_size, ..
+        } => {
             *bounds = xform_box(*bounds);
-            if let Some(v) = lip_size { *v *= s; }
+            if let Some(v) = lip_size {
+                *v *= s;
+            }
         }
         GraphicEntity::TextBox {
             pos,
@@ -359,7 +414,12 @@ pub fn transform_graphic_entity_in_place(
                 *lh *= s;
             }
         }
-        GraphicEntity::Circle { center, radius, stroke_width, .. } => {
+        GraphicEntity::Circle {
+            center,
+            radius,
+            stroke_width,
+            ..
+        } => {
             *center = xform(*center);
             *radius *= s;
             *stroke_width *= s;
@@ -422,11 +482,22 @@ pub fn transform_graphic_entity_in_place(
             } else {
                 *bounds = xform_box(*bounds);
                 *stroke_width *= s;
-                if let Some(cr) = corner_radius { *cr *= s; }
-                if let Some(ss) = shadow_size { *ss *= s; }
+                if let Some(cr) = corner_radius {
+                    *cr *= s;
+                }
+                if let Some(ss) = shadow_size {
+                    *ss *= s;
+                }
             }
         }
-        GraphicEntity::Arc { center, radius, start_angle, end_angle, stroke_width, .. } => {
+        GraphicEntity::Arc {
+            center,
+            radius,
+            start_angle,
+            end_angle,
+            stroke_width,
+            ..
+        } => {
             *center = xform(*center);
             *radius *= s;
             *stroke_width *= s;
@@ -437,19 +508,32 @@ pub fn transform_graphic_entity_in_place(
             *center = xform(*center);
             *radius *= s;
         }
-        GraphicEntity::Curve { points, stroke_width, .. } => {
+        GraphicEntity::Curve {
+            points,
+            stroke_width,
+            ..
+        } => {
             for pt in points {
                 *pt = xform(*pt);
             }
             *stroke_width *= s;
         }
-        GraphicEntity::Polygon { points, stroke_width, .. } => {
+        GraphicEntity::Polygon {
+            points,
+            stroke_width,
+            ..
+        } => {
             for pt in points {
                 *pt = xform(*pt);
             }
             *stroke_width *= s;
         }
-        GraphicEntity::Lobe { base, tip, stroke_width, .. } => {
+        GraphicEntity::Lobe {
+            base,
+            tip,
+            stroke_width,
+            ..
+        } => {
             *base = xform(*base);
             *tip = xform(*tip);
             *stroke_width *= s;
@@ -457,11 +541,21 @@ pub fn transform_graphic_entity_in_place(
         GraphicEntity::Image { bounds, .. } => {
             *bounds = xform_box(*bounds);
         }
-        GraphicEntity::Table { bounds, stroke_width, .. } => {
+        GraphicEntity::Table {
+            bounds,
+            stroke_width,
+            ..
+        } => {
             *bounds = xform_box(*bounds);
             *stroke_width *= s;
         }
-        GraphicEntity::Path { d, bounds, offset, stroke_width, .. } => {
+        GraphicEntity::Path {
+            d,
+            bounds,
+            offset,
+            stroke_width,
+            ..
+        } => {
             let orig_min_x = bounds[0].min(bounds[2]);
             let orig_min_y = bounds[1].min(bounds[3]);
             // Shift path relative to template origin before rotating/scaling
@@ -477,6 +571,154 @@ pub fn transform_graphic_entity_in_place(
             *bounds = [new_start[0], new_start[1], new_end[0], new_end[1]];
             *offset = [new_start[0], new_start[1]];
             *stroke_width *= s;
+        }
+    }
+}
+
+/// Reflects any `GraphicEntity` in-place across `center[0]` (`flip_x`) and/or `center[1]` (`flip_y`).
+pub fn flip_graphic_entity_in_place(
+    g: &mut crate::model::GraphicEntity,
+    center: [f32; 2],
+    flip_x: bool,
+    flip_y: bool,
+) {
+    use crate::model::{ArrowType, GraphicEntity};
+    if !flip_x && !flip_y {
+        return;
+    }
+    let sx = if flip_x { -1.0 } else { 1.0 };
+    let sy = if flip_y { -1.0 } else { 1.0 };
+    let reflect = |p: [f32; 2]| -> [f32; 2] {
+        [
+            center[0] + (p[0] - center[0]) * sx,
+            center[1] + (p[1] - center[1]) * sy,
+        ]
+    };
+    let reflect_box = |b: [f32; 4]| -> [f32; 4] {
+        let p0 = reflect([b[0], b[1]]);
+        let p1 = reflect([b[2], b[3]]);
+        [
+            p0[0].min(p1[0]),
+            p0[1].min(p1[1]),
+            p0[0].max(p1[0]),
+            p0[1].max(p1[1]),
+        ]
+    };
+    let mirrored_handedness = flip_x ^ flip_y;
+
+    match g {
+        GraphicEntity::Line { start, end, .. } => {
+            *start = reflect(*start);
+            *end = reflect(*end);
+        }
+        GraphicEntity::Arrow {
+            start,
+            end,
+            center: arc_center,
+            arrow_type,
+            ..
+        } => {
+            *start = reflect(*start);
+            *end = reflect(*end);
+            if let Some(c) = arc_center {
+                *c = reflect(*c);
+            }
+            if mirrored_handedness {
+                *arrow_type = match *arrow_type {
+                    ArrowType::HalfLeft => ArrowType::HalfRight,
+                    ArrowType::HalfRight => ArrowType::HalfLeft,
+                    other => other,
+                };
+            }
+        }
+        GraphicEntity::Bracket { bounds, .. } => {
+            *bounds = reflect_box(*bounds);
+        }
+        GraphicEntity::TextBox {
+            pos,
+            bounding_box,
+            rotation_deg,
+            ..
+        } => {
+            *pos = reflect(*pos);
+            if let Some(bb) = bounding_box {
+                *bb = reflect_box(*bb);
+            }
+            if mirrored_handedness {
+                *rotation_deg = -*rotation_deg;
+            }
+        }
+        GraphicEntity::Circle { center: c, .. } | GraphicEntity::PlasmidMap { center: c, .. } => {
+            *c = reflect(*c);
+        }
+        GraphicEntity::Oval {
+            center: c,
+            rotation,
+            basis_u,
+            basis_v,
+            ..
+        } => {
+            *c = reflect(*c);
+            if let Some(u) = basis_u.as_mut() {
+                *u = [u[0] * sx, u[1] * sy];
+            }
+            if let Some(v) = basis_v.as_mut() {
+                *v = [v[0] * sx, v[1] * sy];
+            }
+            if mirrored_handedness {
+                *rotation = -*rotation;
+            }
+        }
+        GraphicEntity::Rectangle {
+            bounds, shadow_dir, ..
+        } => {
+            *bounds = reflect_box(*bounds);
+            if let Some(sd) = shadow_dir.as_mut() {
+                *sd = [sd[0] * sx, sd[1] * sy];
+            }
+        }
+        GraphicEntity::Arc {
+            center: c,
+            start_angle,
+            end_angle,
+            ..
+        } => {
+            *c = reflect(*c);
+            let reflect_angle = |mut a: f32| -> f32 {
+                if flip_x {
+                    a = std::f32::consts::PI - a;
+                }
+                if flip_y {
+                    a = -a;
+                }
+                a
+            };
+            let s = reflect_angle(*start_angle);
+            let e = reflect_angle(*end_angle);
+            if mirrored_handedness {
+                *start_angle = e;
+                *end_angle = s;
+            } else {
+                *start_angle = s;
+                *end_angle = e;
+            }
+        }
+        GraphicEntity::Curve { points, .. } | GraphicEntity::Polygon { points, .. } => {
+            for pt in points {
+                *pt = reflect(*pt);
+            }
+        }
+        GraphicEntity::Lobe { base, tip, .. } => {
+            *base = reflect(*base);
+            *tip = reflect(*tip);
+        }
+        GraphicEntity::Image { bounds, .. } | GraphicEntity::Table { bounds, .. } => {
+            *bounds = reflect_box(*bounds);
+        }
+        GraphicEntity::Path { bounds, offset, .. } => {
+            let nb = reflect_box(*bounds);
+            *bounds = nb;
+            *offset = [nb[0], nb[1]];
         }
     }
 }
@@ -501,7 +743,11 @@ pub fn stamp_cdxml_into_document(
     let [b0, b1, b2, b3] = crate::export::cdxml::compute_document_logical_bounds(&src_doc);
     let origin = [(b0 + b2) * 0.5, (b1 + b3) * 0.5];
 
-    let mut eff_scale = if scale.is_finite() && scale > 0.01 { scale } else { 1.0 };
+    let mut eff_scale = if scale.is_finite() && scale > 0.01 {
+        scale
+    } else {
+        1.0
+    };
     if let Some(tbl) = target_bond_length {
         if src_doc.graphics.is_empty() && !src_doc.molecules.is_empty() {
             let merged_src = src_doc.merged_molecule();
@@ -536,7 +782,10 @@ pub fn stamp_cdxml_into_document(
     };
 
     for (k, v) in &src_doc.font_table {
-        target_doc.font_table.entry(k.clone()).or_insert_with(|| v.clone());
+        target_doc
+            .font_table
+            .entry(k.clone())
+            .or_insert_with(|| v.clone());
     }
 
     // 2. Compute unique base IDs and monotonic Z order above existing document items
@@ -564,7 +813,12 @@ pub fn stamp_cdxml_into_document(
         .atoms
         .iter()
         .map(|a| a.id)
-        .chain(target_doc.molecules.iter().flat_map(|m| m.atoms.iter().map(|a| a.id)))
+        .chain(
+            target_doc
+                .molecules
+                .iter()
+                .flat_map(|m| m.atoms.iter().map(|a| a.id)),
+        )
         .max()
         .unwrap_or(0)
         + 1;
@@ -572,7 +826,12 @@ pub fn stamp_cdxml_into_document(
         .bonds
         .iter()
         .map(|b| b.id)
-        .chain(target_doc.molecules.iter().flat_map(|m| m.bonds.iter().map(|b| b.id)))
+        .chain(
+            target_doc
+                .molecules
+                .iter()
+                .flat_map(|m| m.bonds.iter().map(|b| b.id)),
+        )
         .max()
         .unwrap_or(0)
         + 1;
@@ -580,8 +839,18 @@ pub fn stamp_cdxml_into_document(
         .graphic_zs
         .iter()
         .copied()
-        .chain(target_doc.molecules.iter().flat_map(|m| m.atoms.iter().map(|a| a.z)))
-        .chain(target_doc.molecules.iter().flat_map(|m| m.bonds.iter().map(|b| b.z)))
+        .chain(
+            target_doc
+                .molecules
+                .iter()
+                .flat_map(|m| m.atoms.iter().map(|a| a.z)),
+        )
+        .chain(
+            target_doc
+                .molecules
+                .iter()
+                .flat_map(|m| m.bonds.iter().map(|b| b.z)),
+        )
         .max()
         .unwrap_or(10)
         + 10;
@@ -590,8 +859,18 @@ pub fn stamp_cdxml_into_document(
         .graphic_zs
         .iter()
         .copied()
-        .chain(src_doc.molecules.iter().flat_map(|m| m.atoms.iter().map(|a| a.z)))
-        .chain(src_doc.molecules.iter().flat_map(|m| m.bonds.iter().map(|b| b.z)))
+        .chain(
+            src_doc
+                .molecules
+                .iter()
+                .flat_map(|m| m.atoms.iter().map(|a| a.z)),
+        )
+        .chain(
+            src_doc
+                .molecules
+                .iter()
+                .flat_map(|m| m.bonds.iter().map(|b| b.z)),
+        )
         .min()
         .unwrap_or(0);
 
@@ -640,7 +919,9 @@ pub fn stamp_cdxml_into_document(
                 res.added_atom_ids.push(aid);
             }
             for b in &sm.bonds {
-                if let (Some(&ns), Some(&nt)) = (atom_id_map.get(&b.source), atom_id_map.get(&b.target)) {
+                if let (Some(&ns), Some(&nt)) =
+                    (atom_id_map.get(&b.source), atom_id_map.get(&b.target))
+                {
                     let bid = next_bond_id;
                     next_bond_id += 1;
                     let mut cb = b.clone();
@@ -648,8 +929,12 @@ pub fn stamp_cdxml_into_document(
                     cb.source = ns;
                     cb.target = nt;
                     cb.crossing_bond_ids.clear();
-                    if let Some(lw) = &mut cb.line_width { *lw *= eff_scale; }
-                    if let Some(bw) = &mut cb.bold_width { *bw *= eff_scale; }
+                    if let Some(lw) = &mut cb.line_width {
+                        *lw *= eff_scale;
+                    }
+                    if let Some(bw) = &mut cb.bold_width {
+                        *bw *= eff_scale;
+                    }
                     cb.z = next_z + b.z.saturating_sub(min_src_z);
                     max_added_z = max_added_z.max(cb.z);
                     dst_mol.bonds.push(cb);
@@ -674,7 +959,11 @@ pub fn stamp_cdxml_into_document(
         remap_graphic_colors(&mut g, remap_slot);
         transform_graphic_entity_in_place(&mut g, origin, center, angle_rad, eff_scale);
 
-        let src_z = src_doc.graphic_zs.get(idx).copied().unwrap_or(min_src_z + idx);
+        let src_z = src_doc
+            .graphic_zs
+            .get(idx)
+            .copied()
+            .unwrap_or(min_src_z + idx);
         let gz = next_z + src_z.saturating_sub(min_src_z);
         max_added_z = max_added_z.max(gz);
 
@@ -708,9 +997,8 @@ pub fn stamp_cdxml_into_document(
 
     // 6. Rebuild merged_molecule while preserving existing groups and adding cohesive ElementGroup
     let mut existing_groups = target_mol.groups.clone();
-    let total_added = res.added_atom_ids.len()
-        + res.added_graphic_ids.len()
-        + res.added_text_ids.len();
+    let total_added =
+        res.added_atom_ids.len() + res.added_graphic_ids.len() + res.added_text_ids.len();
     if create_group && total_added > 1 {
         let next_gid = existing_groups.iter().map(|g| g.id).max().unwrap_or(0) + 1;
         existing_groups.push(crate::model::ElementGroup {
@@ -818,8 +1106,10 @@ pub(crate) fn transform_svg_path_rust(
     }
 
     if min_x.is_infinite() {
-        min_x = anchor[0]; max_x = anchor[0];
-        min_y = anchor[1]; max_y = anchor[1];
+        min_x = anchor[0];
+        max_x = anchor[0];
+        min_y = anchor[1];
+        max_y = anchor[1];
     }
 
     let mut out_d = String::new();
@@ -877,7 +1167,9 @@ pub fn stamp_template_to_molecule(
 
     // 2. Transform and insert bonds
     for bond in &template.molecule.bonds {
-        if let (Some(&new_src), Some(&new_tgt)) = (id_map.get(&bond.source), id_map.get(&bond.target)) {
+        if let (Some(&new_src), Some(&new_tgt)) =
+            (id_map.get(&bond.source), id_map.get(&bond.target))
+        {
             let new_bid = mol.add_bond(new_src, new_tgt, bond.bond_type);
             if let Some(target_bond) = mol.get_bond_mut(new_bid) {
                 target_bond.double_position = bond.double_position.clone();
@@ -922,7 +1214,11 @@ pub fn stamp_template_to_molecule(
                 t.pos[1] -= cy;
             }
             for col in &doc.color_table {
-                if !mol.color_table.iter().any(|c| (c[0] - col[0]).abs() < 1e-3 && (c[1] - col[1]).abs() < 1e-3 && (c[2] - col[2]).abs() < 1e-3) {
+                if !mol.color_table.iter().any(|c| {
+                    (c[0] - col[0]).abs() < 1e-3
+                        && (c[1] - col[1]).abs() < 1e-3
+                        && (c[2] - col[2]).abs() < 1e-3
+                }) {
                     mol.color_table.push(*col);
                 }
             }
@@ -943,7 +1239,8 @@ pub fn stamp_template_to_molecule(
         if let Some(ref d) = shape.svg_path {
             let orig_min_x = shape.start_pos[0].min(shape.end_pos[0]);
             let orig_min_y = shape.start_pos[1].min(shape.end_pos[1]);
-            let (new_d, new_start, new_end) = transform_svg_path_rust(d, s, angle_rad, orig_min_x, orig_min_y, at);
+            let (new_d, new_start, new_end) =
+                transform_svg_path_rust(d, s, angle_rad, orig_min_x, orig_min_y, at);
             new_shape.start_pos = new_start;
             new_shape.end_pos = new_end;
             new_shape.svg_path = Some(new_d);
@@ -969,10 +1266,16 @@ pub fn stamp_template_to_molecule(
         new_arr.id = mol.arrows.len() + 1;
         let s1x = arr.start_pos[0] * s;
         let s1y = arr.start_pos[1] * s;
-        new_arr.start_pos = [at[0] + s1x * cos_a - s1y * sin_a, at[1] + s1x * sin_a + s1y * cos_a];
+        new_arr.start_pos = [
+            at[0] + s1x * cos_a - s1y * sin_a,
+            at[1] + s1x * sin_a + s1y * cos_a,
+        ];
         let s2x = arr.end_pos[0] * s;
         let s2y = arr.end_pos[1] * s;
-        new_arr.end_pos = [at[0] + s2x * cos_a - s2y * sin_a, at[1] + s2x * sin_a + s2y * cos_a];
+        new_arr.end_pos = [
+            at[0] + s2x * cos_a - s2y * sin_a,
+            at[1] + s2x * sin_a + s2y * cos_a,
+        ];
         mol.arrows.push(new_arr);
     }
 
@@ -981,10 +1284,16 @@ pub fn stamp_template_to_molecule(
         new_br.id = mol.brackets.len() + 1;
         let s1x = br.start_pos[0] * s;
         let s1y = br.start_pos[1] * s;
-        new_br.start_pos = [at[0] + s1x * cos_a - s1y * sin_a, at[1] + s1x * sin_a + s1y * cos_a];
+        new_br.start_pos = [
+            at[0] + s1x * cos_a - s1y * sin_a,
+            at[1] + s1x * sin_a + s1y * cos_a,
+        ];
         let s2x = br.end_pos[0] * s;
         let s2y = br.end_pos[1] * s;
-        new_br.end_pos = [at[0] + s2x * cos_a - s2y * sin_a, at[1] + s2x * sin_a + s2y * cos_a];
+        new_br.end_pos = [
+            at[0] + s2x * cos_a - s2y * sin_a,
+            at[1] + s2x * sin_a + s2y * cos_a,
+        ];
         mol.brackets.push(new_br);
     }
 
@@ -1002,7 +1311,11 @@ pub fn stamp_template_to_molecule(
 
     // 5. Merge color table
     for col in &template.molecule.color_table {
-        if !mol.color_table.iter().any(|c| (c[0] - col[0]).abs() < 1e-3 && (c[1] - col[1]).abs() < 1e-3 && (c[2] - col[2]).abs() < 1e-3) {
+        if !mol.color_table.iter().any(|c| {
+            (c[0] - col[0]).abs() < 1e-3
+                && (c[1] - col[1]).abs() < 1e-3
+                && (c[2] - col[2]).abs() < 1e-3
+        }) {
             mol.color_table.push(*col);
         }
     }
@@ -1035,21 +1348,30 @@ fn get_registry() -> &'static TemplateRegistry {
         }
         let mut decoder = DeflateDecoder::new(BIN_BYTES);
         let mut decompressed = Vec::new();
-        decoder.read_to_end(&mut decompressed).expect("Failed to decompress builtin_templates.bin");
-        let templates: Vec<TemplateItem> = serde_json::from_slice(&decompressed).expect("Failed to deserialize builtin_templates.bin");
+        decoder
+            .read_to_end(&mut decompressed)
+            .expect("Failed to decompress builtin_templates.bin");
+        let templates: Vec<TemplateItem> = serde_json::from_slice(&decompressed)
+            .expect("Failed to deserialize builtin_templates.bin");
 
         let mut id_map = HashMap::new();
         let mut cat_map: HashMap<String, (String, usize, usize)> = HashMap::new();
 
         for (idx, tmpl) in templates.iter().enumerate() {
             id_map.entry(tmpl.id.to_lowercase()).or_insert(idx);
-            id_map.entry(tmpl.id.replace('/', ":").to_lowercase()).or_insert(idx);
-            id_map.entry(format!("template_{}", tmpl.id.replace('/', "_")).to_lowercase()).or_insert(idx);
+            id_map
+                .entry(tmpl.id.replace('/', ":").to_lowercase())
+                .or_insert(idx);
+            id_map
+                .entry(format!("template_{}", tmpl.id.replace('/', "_")).to_lowercase())
+                .or_insert(idx);
             id_map.entry(tmpl.name.to_lowercase()).or_insert(idx);
 
             for alias in &tmpl.aliases {
                 id_map.entry(alias.to_lowercase()).or_insert(idx);
-                id_map.entry(format!("template_{}", alias).to_lowercase()).or_insert(idx);
+                id_map
+                    .entry(format!("template_{}", alias).to_lowercase())
+                    .or_insert(idx);
             }
 
             let entry = cat_map
@@ -1060,7 +1382,12 @@ fn get_registry() -> &'static TemplateRegistry {
 
         let mut categories = Vec::new();
         for (slug, (name, count, grid_columns)) in cat_map {
-            categories.push(TemplateCategory { slug, name, count, grid_columns });
+            categories.push(TemplateCategory {
+                slug,
+                name,
+                count,
+                grid_columns,
+            });
         }
         categories.sort_by(|a, b| a.slug.cmp(&b.slug));
 
@@ -1094,7 +1421,10 @@ pub fn list_template_categories() -> Vec<TemplateCategory> {
 
 /// Lists available template category name strings.
 pub fn list_template_category_names() -> Vec<String> {
-    list_template_categories().into_iter().map(|c| c.name).collect()
+    list_template_categories()
+        .into_iter()
+        .map(|c| c.name)
+        .collect()
 }
 
 /// Lists all templates, optionally filtered by category slug.
@@ -1103,7 +1433,10 @@ pub fn list_templates_in_category(category_slug: Option<&str>) -> Vec<&'static T
     match category_slug {
         Some(slug) => {
             let s = slug.trim().to_lowercase();
-            reg.templates.iter().filter(|t| t.category_slug == s || t.category.to_lowercase() == s).collect()
+            reg.templates
+                .iter()
+                .filter(|t| t.category_slug == s || t.category.to_lowercase() == s)
+                .collect()
         }
         None => reg.templates.iter().collect(),
     }
@@ -1116,12 +1449,15 @@ pub fn search_templates(query: &str) -> Vec<&'static TemplateItem> {
     if q.is_empty() {
         return reg.templates.iter().collect();
     }
-    reg.templates.iter().filter(|t| {
-        t.id.to_lowercase().contains(&q)
-            || t.name.to_lowercase().contains(&q)
-            || t.category.to_lowercase().contains(&q)
-            || t.aliases.iter().any(|a| a.to_lowercase().contains(&q))
-    }).collect()
+    reg.templates
+        .iter()
+        .filter(|t| {
+            t.id.to_lowercase().contains(&q)
+                || t.name.to_lowercase().contains(&q)
+                || t.category.to_lowercase().contains(&q)
+                || t.aliases.iter().any(|a| a.to_lowercase().contains(&q))
+        })
+        .collect()
 }
 
 /// Retrieves a registered template primitive by identifier.
@@ -1270,19 +1606,23 @@ pub fn get_template_primitive(id: &str, bond_length: f32) -> Option<StructurePri
             let r = bond_length * 1.4;
             let mut rel = Vec::with_capacity(20);
             for i in 0..5 {
-                let th = (i as f32) * (2.0 * std::f32::consts::PI / 5.0) - std::f32::consts::FRAC_PI_2;
+                let th =
+                    (i as f32) * (2.0 * std::f32::consts::PI / 5.0) - std::f32::consts::FRAC_PI_2;
                 rel.push([r * 0.45 * th.cos(), r * 0.45 * th.sin()]);
             }
             for i in 0..5 {
-                let th = (i as f32) * (2.0 * std::f32::consts::PI / 5.0) - std::f32::consts::FRAC_PI_2;
+                let th =
+                    (i as f32) * (2.0 * std::f32::consts::PI / 5.0) - std::f32::consts::FRAC_PI_2;
                 rel.push([r * 0.8 * th.cos(), r * 0.8 * th.sin()]);
             }
             for i in 0..5 {
-                let th = (i as f32 + 0.5) * (2.0 * std::f32::consts::PI / 5.0) - std::f32::consts::FRAC_PI_2;
+                let th = (i as f32 + 0.5) * (2.0 * std::f32::consts::PI / 5.0)
+                    - std::f32::consts::FRAC_PI_2;
                 rel.push([r * 1.15 * th.cos(), r * 1.15 * th.sin()]);
             }
             for i in 0..5 {
-                let th = (i as f32 + 0.5) * (2.0 * std::f32::consts::PI / 5.0) - std::f32::consts::FRAC_PI_2;
+                let th = (i as f32 + 0.5) * (2.0 * std::f32::consts::PI / 5.0)
+                    - std::f32::consts::FRAC_PI_2;
                 rel.push([r * 1.45 * th.cos(), r * 1.45 * th.sin()]);
             }
             let mut bonds = Vec::new();
@@ -1304,8 +1644,6 @@ pub fn get_template_primitive(id: &str, bond_length: f32) -> Option<StructurePri
             })
         }
         // Dynamic registry fallback for any of the 868 ChemDraw native templates
-        _ => {
-            get_template(key).and_then(|t| t.to_structure_primitive(bond_length))
-        }
+        _ => get_template(key).and_then(|t| t.to_structure_primitive(bond_length)),
     }
 }

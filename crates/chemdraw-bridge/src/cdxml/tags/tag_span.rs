@@ -13,19 +13,55 @@ pub fn decode_symbol_font_text(input: &str) -> (String, bool) {
     let mut mapped = false;
     for ch in input.chars() {
         let rep = match ch {
-            'a' => Some('α'), 'b' => Some('β'), 'g' => Some('γ'), 'd' => Some('δ'),
-            'e' => Some('ε'), 'z' => Some('ζ'), 'h' => Some('η'), 'q' => Some('θ'),
-            'i' => Some('ι'), 'k' => Some('κ'), 'l' => Some('λ'), 'm' => Some('μ'),
-            'n' => Some('ν'), 'x' => Some('ξ'), 'p' => Some('π'), 'r' => Some('ρ'),
-            's' => Some('σ'), 't' => Some('τ'), 'u' => Some('υ'), 'f' => Some('φ'),
-            'c' => Some('χ'), 'y' => Some('ψ'), 'w' => Some('ω'),
-            'A' => Some('Α'), 'B' => Some('Β'), 'G' => Some('Γ'), 'D' => Some('Δ'),
-            'E' => Some('Ε'), 'Z' => Some('Ζ'), 'H' => Some('Η'), 'Q' => Some('Θ'),
-            'I' => Some('Ι'), 'K' => Some('Κ'), 'L' => Some('Λ'), 'M' => Some('Μ'),
-            'N' => Some('Ν'), 'X' => Some('Ξ'), 'P' => Some('Π'), 'R' => Some('Ρ'),
-            'S' => Some('Σ'), 'T' => Some('Τ'), 'U' => Some('Υ'), 'F' => Some('Φ'),
-            'C' => Some('Χ'), 'Y' => Some('Ψ'), 'W' => Some('Ω'),
-            '³' => Some('≥'), '£' => Some('≤'), '±' => Some('±'),
+            'a' => Some('α'),
+            'b' => Some('β'),
+            'g' => Some('γ'),
+            'd' => Some('δ'),
+            'e' => Some('ε'),
+            'z' => Some('ζ'),
+            'h' => Some('η'),
+            'q' => Some('θ'),
+            'i' => Some('ι'),
+            'k' => Some('κ'),
+            'l' => Some('λ'),
+            'm' => Some('μ'),
+            'n' => Some('ν'),
+            'x' => Some('ξ'),
+            'p' => Some('π'),
+            'r' => Some('ρ'),
+            's' => Some('σ'),
+            't' => Some('τ'),
+            'u' => Some('υ'),
+            'f' => Some('φ'),
+            'c' => Some('χ'),
+            'y' => Some('ψ'),
+            'w' => Some('ω'),
+            'A' => Some('Α'),
+            'B' => Some('Β'),
+            'G' => Some('Γ'),
+            'D' => Some('Δ'),
+            'E' => Some('Ε'),
+            'Z' => Some('Ζ'),
+            'H' => Some('Η'),
+            'Q' => Some('Θ'),
+            'I' => Some('Ι'),
+            'K' => Some('Κ'),
+            'L' => Some('Λ'),
+            'M' => Some('Μ'),
+            'N' => Some('Ν'),
+            'X' => Some('Ξ'),
+            'P' => Some('Π'),
+            'R' => Some('Ρ'),
+            'S' => Some('Σ'),
+            'T' => Some('Τ'),
+            'U' => Some('Υ'),
+            'F' => Some('Φ'),
+            'C' => Some('Χ'),
+            'Y' => Some('Ψ'),
+            'W' => Some('Ω'),
+            '³' => Some('≥'),
+            '£' => Some('≤'),
+            '±' => Some('±'),
             _ => None,
         };
         if let Some(u) = rep {
@@ -51,12 +87,18 @@ pub fn parse_single_span<'a>(
     if raw_s.is_empty() {
         return;
     }
-    let mut font_family = child.attr("font").and_then(|fid| font_table.get(fid)).cloned();
+    let mut font_family = child
+        .attr("font")
+        .and_then(|fid| font_table.get(fid))
+        .cloned();
     let font_size = child
         .attr("size")
         .and_then(|v| v.parse::<f32>().ok())
         .unwrap_or(default_font_size);
-    let face = child.attr("face").and_then(|v| v.parse::<u32>().ok()).unwrap_or(0);
+    let face = child
+        .attr("face")
+        .and_then(|v| v.parse::<u32>().ok())
+        .unwrap_or(0);
     let bold = (face & 1) != 0;
     let italic = (face & 2) != 0;
     let underline = (face & 4) != 0;
@@ -84,7 +126,16 @@ pub fn parse_single_span<'a>(
     let is_super = (face & 64 != 0) && !is_formula;
 
     if is_formula {
-        tokenize_formula_text(s_text, font_family, font_size, bold, italic, underline, color_idx, spans);
+        tokenize_formula_text(
+            s_text,
+            font_family,
+            font_size,
+            bold,
+            italic,
+            underline,
+            color_idx,
+            spans,
+        );
     } else {
         spans.push(TextSpan {
             text: s_text.to_string(),
@@ -138,7 +189,11 @@ pub fn tokenize_formula_text(
             if i > 0 {
                 let prev = chars[i - 1];
                 let prev_ok = prev.is_ascii_alphanumeric() || matches!(prev, ')' | ']' | '}');
-                let next_ok = i + 1 == n || matches!(chars[i + 1], ' ' | ',' | '/' | ';' | ')' | ']' | '}' | '\n' | '\r');
+                let next_ok = i + 1 == n
+                    || matches!(
+                        chars[i + 1],
+                        ' ' | ',' | '/' | ';' | ')' | ']' | '}' | '\n' | '\r'
+                    );
                 if prev_ok && next_ok {
                     is_sup_flags[i] = true;
                 }
@@ -189,8 +244,20 @@ mod tests {
     #[test]
     fn test_formula_tokenization_preserves_step_numbers_and_hyphens() {
         let mut spans = Vec::new();
-        tokenize_formula_text("2. NaBD4 (NaBH4)", None, 10.0, false, false, false, None, &mut spans);
-        let sub_texts: Vec<(&str, bool)> = spans.iter().map(|s| (s.text.as_str(), s.is_subscript)).collect();
+        tokenize_formula_text(
+            "2. NaBD4 (NaBH4)",
+            None,
+            10.0,
+            false,
+            false,
+            false,
+            None,
+            &mut spans,
+        );
+        let sub_texts: Vec<(&str, bool)> = spans
+            .iter()
+            .map(|s| (s.text.as_str(), s.is_subscript))
+            .collect();
         assert_eq!(
             sub_texts,
             vec![
@@ -203,8 +270,20 @@ mod tests {
         );
 
         let mut spans2 = Vec::new();
-        tokenize_formula_text("DMSO-H2O", None, 10.0, false, false, false, None, &mut spans2);
-        let sub2: Vec<(&str, bool, bool)> = spans2.iter().map(|s| (s.text.as_str(), s.is_subscript, s.is_superscript)).collect();
+        tokenize_formula_text(
+            "DMSO-H2O",
+            None,
+            10.0,
+            false,
+            false,
+            false,
+            None,
+            &mut spans2,
+        );
+        let sub2: Vec<(&str, bool, bool)> = spans2
+            .iter()
+            .map(|s| (s.text.as_str(), s.is_subscript, s.is_superscript))
+            .collect();
         assert_eq!(
             sub2,
             vec![

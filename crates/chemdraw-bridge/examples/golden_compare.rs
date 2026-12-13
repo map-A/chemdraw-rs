@@ -4,7 +4,7 @@
 //! renders them with chemdraw-bridge tiny-skia renderer at 300 DPI,
 //! and compares dimensions and visual properties with ChemDraw's golden PNGs.
 
-use chemdraw_bridge::{export_to_png, parse_cdxml, ChemicalStyle};
+use chemdraw_bridge::{ChemicalStyle, export_to_png, parse_cdxml};
 use std::fs;
 use std::path::Path;
 
@@ -41,7 +41,10 @@ fn main() {
     let mut total = 0;
     let mut matched = 0;
 
-    println!("{:<15} {:<15} {:<15} {:<15} {:<10}", "Nickname", "chem-bridge", "ChemDraw", "DimensionDiff", "Status");
+    println!(
+        "{:<15} {:<15} {:<15} {:<15} {:<10}",
+        "Nickname", "chem-bridge", "ChemDraw", "DimensionDiff", "Status"
+    );
     println!("{:-<75}", "");
 
     for entry in entries {
@@ -112,7 +115,10 @@ fn main() {
     }
 
     println!("{:-<75}", "");
-    println!("Total processed: {}, Exact/Near Matches: {}", total, matched);
+    println!(
+        "Total processed: {}, Exact/Near Matches: {}",
+        total, matched
+    );
 }
 
 fn read_png_dimensions(bytes: &[u8]) -> Option<(u32, u32)> {

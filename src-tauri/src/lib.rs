@@ -1,12 +1,12 @@
-pub mod wasm_host;
+pub mod commands;
+pub mod menu;
 pub mod python_runtime;
 pub mod storage;
-pub mod menu;
-pub mod commands;
+pub mod wasm_host;
 
-pub use menu::FrontendMenuItemNode;
-pub use commands::workspace::{LoadedChemicalFile, SampleSummary, WorkspaceNode};
 pub use commands::document::ApplyStructureResultDto;
+pub use commands::workspace::{LoadedChemicalFile, SampleSummary, WorkspaceNode};
+pub use menu::FrontendMenuItemNode;
 
 use commands::*;
 use menu::*;
@@ -36,9 +36,16 @@ pub fn run() {
                 used_ids.insert("about".to_string());
                 used_ids.insert("settings".to_string());
                 if let Ok(app_sub) = SubmenuBuilder::new(handle, "ChemDraw-RS")
-                    .item(&MenuItemBuilder::with_id("about", "关于 ChemDraw-RS (About)...").build(handle)?)
+                    .item(
+                        &MenuItemBuilder::with_id("about", "关于 ChemDraw-RS (About)...")
+                            .build(handle)?,
+                    )
                     .separator()
-                    .item(&MenuItemBuilder::with_id("settings", "首选项与设置 (Settings)...").accelerator("CmdOrCtrl+,").build(handle)?)
+                    .item(
+                        &MenuItemBuilder::with_id("settings", "首选项与设置 (Settings)...")
+                            .accelerator("CmdOrCtrl+,")
+                            .build(handle)?,
+                    )
                     .separator()
                     .services()
                     .separator()
@@ -88,7 +95,6 @@ pub fn run() {
             delete_workspace_item,
             rename_workspace_item,
             sync_menu_item_checked,
-
             // Storage Subsystem (SQLite & LanceDB Vector Store)
             db_search_documents,
             db_list_recent_documents,
@@ -104,7 +110,6 @@ pub fn run() {
             vector_search_similar,
             vector_delete,
             compute_molecule_embedding,
-
             // Binary Container & Plugin Packaging
             export_binary_format,
             import_binary_format,
@@ -113,13 +118,11 @@ pub fn run() {
             unpack_plugin_zip,
             import_plugin_zip_dialog,
             generate_sample_peptide_plugin_zip,
-
             // Wasm Microkernel Plugin Sandbox
             list_wasm_plugins,
             get_wasm_plugin_menus,
             dispatch_wasm_plugin_command,
             reload_wasm_plugins,
-
             // Unified XCDX CommandCenter Gateway
             cmd_open,
             cmd_dispatch,
@@ -134,7 +137,6 @@ pub fn run() {
             cmd_select_in_polygon,
             cmd_recover_drafts,
             db_search_document_fragments,
-
             // Core Transaction Engine (Converged onto CommandCenter)
             doc_open,
             doc_set_page_setup,
@@ -155,6 +157,10 @@ pub fn run() {
             doc_clean_up,
             doc_align_selected,
             doc_distribute_selected,
+            doc_center_on_page,
+            doc_clear_document,
+            doc_add_frame,
+            doc_flatten_entities,
             doc_calculate_properties,
             doc_calculate_physical_props,
             doc_validate_structure,
@@ -216,7 +222,6 @@ pub fn run() {
             doc_stamp_orbital,
             get_system_fonts,
             sync_native_menu,
-
             // Embedded Python & Jupyter Kernel Subsystem
             py_get_runtime_info,
             py_exec_code,

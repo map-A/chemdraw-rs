@@ -116,8 +116,16 @@ pub fn generate_canonical_ring(kind: RingToolKind, bond_length: f32) -> Structur
             }
 
             StructurePrimitive {
-                id: if is_chair2 { "ring_chair2".to_string() } else { "ring_chair".to_string() },
-                name: if is_chair2 { "Chair Cyclohexane 2".to_string() } else { "Chair Cyclohexane 1".to_string() },
+                id: if is_chair2 {
+                    "ring_chair2".to_string()
+                } else {
+                    "ring_chair".to_string()
+                },
+                name: if is_chair2 {
+                    "Chair Cyclohexane 2".to_string()
+                } else {
+                    "Chair Cyclohexane 1".to_string()
+                },
                 category: "Rings".to_string(),
                 relative_positions,
                 bonds,
@@ -220,7 +228,11 @@ pub fn generate_canonical_ring(kind: RingToolKind, bond_length: f32) -> Structur
 }
 
 /// Generates canonical geometry and bonds for acyclic or snaking alkane chains.
-pub fn generate_canonical_chain(kind: ChainToolKind, num_carbons: usize, bond_length: f32) -> StructurePrimitive {
+pub fn generate_canonical_chain(
+    kind: ChainToolKind,
+    num_carbons: usize,
+    bond_length: f32,
+) -> StructurePrimitive {
     let count = num_carbons.max(2);
     let mut relative_positions = Vec::with_capacity(count);
     let mut bonds = Vec::with_capacity(count - 1);
@@ -274,10 +286,18 @@ pub fn generate_canonical_chain(kind: ChainToolKind, num_carbons: usize, bond_le
         let mut min_y = f32::MAX;
         let mut max_y = f32::MIN;
         for p in &relative_positions {
-            if p[0] < min_x { min_x = p[0]; }
-            if p[0] > max_x { max_x = p[0]; }
-            if p[1] < min_y { min_y = p[1]; }
-            if p[1] > max_y { max_y = p[1]; }
+            if p[0] < min_x {
+                min_x = p[0];
+            }
+            if p[0] > max_x {
+                max_x = p[0];
+            }
+            if p[1] < min_y {
+                min_y = p[1];
+            }
+            if p[1] > max_y {
+                max_y = p[1];
+            }
         }
         let cx = (min_x + max_x) * 0.5;
         let cy = (min_y + max_y) * 0.5;

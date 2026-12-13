@@ -106,7 +106,12 @@ fn split_ctp_pages(buf: &[u8]) -> Result<(Vec<u8>, Vec<(u32, Vec<u8>)>), String>
             }
             let prop_end = pos + vlen;
             // If a document-level property (like ColorTable 0x0300 or FontTable 0x0100) appears AFTER pages!
-            if depth == 0 && first_page_offset.is_some() && tag != 0x0b00 && tag != 0x0b01 && tag != 0x0b02 {
+            if depth == 0
+                && first_page_offset.is_some()
+                && tag != 0x0b00
+                && tag != 0x0b01
+                && tag != 0x0b02
+            {
                 post_page_doc_props.extend_from_slice(&buf[tag_pos..prop_end]);
             }
             pos = prop_end;
@@ -135,7 +140,8 @@ fn parse_template_grid_from_full_cdxml(full_cdxml: &str) -> (usize, usize, f32) 
         let rest = &full_cdxml[tg_idx..];
         if let Some(end_idx) = rest.find('>') {
             let tag_str = &rest[..end_idx];
-            if let Some(c) = extract_attr_value(tag_str, "NumColumns").and_then(|v| v.parse().ok()) {
+            if let Some(c) = extract_attr_value(tag_str, "NumColumns").and_then(|v| v.parse().ok())
+            {
                 if c > 0 {
                     cols = c;
                 }
@@ -143,7 +149,8 @@ fn parse_template_grid_from_full_cdxml(full_cdxml: &str) -> (usize, usize, f32) 
             if let Some(r) = extract_attr_value(tag_str, "NumRows").and_then(|v| v.parse().ok()) {
                 rows = r;
             }
-            if let Some(p) = extract_attr_value(tag_str, "PaneHeight").and_then(|v| v.parse().ok()) {
+            if let Some(p) = extract_attr_value(tag_str, "PaneHeight").and_then(|v| v.parse().ok())
+            {
                 pane_h = p;
             }
         }
@@ -238,8 +245,7 @@ fn main() {
         let slug = slugify_category(&stem);
         let raw_bytes = fs::read(ctp_path).expect("read .ctp");
 
-        let full_cdxml = ChemDrawNativeBridge::cdx_to_cdxml_native(&raw_bytes)
-            .unwrap_or_default();
+        let full_cdxml = ChemDrawNativeBridge::cdx_to_cdxml_native(&raw_bytes).unwrap_or_default();
         let (num_columns, num_rows, pane_height) = parse_template_grid_from_full_cdxml(&full_cdxml);
 
         let (prefix, pages) = split_ctp_pages(&raw_bytes).expect("split_ctp_pages");
@@ -248,7 +254,11 @@ fn main() {
         fs::create_dir_all(&cat_png_dir).unwrap();
         fs::create_dir_all(&cat_cdxml_dir).unwrap();
         if !full_cdxml.is_empty() {
-            fs::write(out_dir.join("cdxml").join(format!("{}_full.cdxml", slug)), &full_cdxml).unwrap();
+            fs::write(
+                out_dir.join("cdxml").join(format!("{}_full.cdxml", slug)),
+                &full_cdxml,
+            )
+            .unwrap();
         }
 
         let mut cat_items = Vec::new();

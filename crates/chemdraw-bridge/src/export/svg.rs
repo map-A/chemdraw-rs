@@ -1,18 +1,25 @@
-
 use crate::error::BridgeError;
-use crate::model::{
-    Atom, BondType, ChemicalStyle, Element, Molecule, TextRun,
-};
+use crate::model::{Atom, BondType, ChemicalStyle, Element, Molecule, TextRun};
 
 fn atom_has_label(atom: &Atom, valence: u8, style: &ChemicalStyle) -> bool {
     let is_carbon = atom.element_enum() == Element::C;
-    if is_carbon && valence > 0 && atom.custom_label.is_none() && atom.charge == 0 && !style.show_terminal_carbons {
+    if is_carbon
+        && valence > 0
+        && atom.custom_label.is_none()
+        && atom.charge == 0
+        && !style.show_terminal_carbons
+    {
         return false;
     }
     true
 }
 
-fn atom_label_box(atom: &Atom, offset_x: f32, offset_y: f32, style: &ChemicalStyle) -> (f32, f32, f32, f32) {
+fn atom_label_box(
+    atom: &Atom,
+    offset_x: f32,
+    offset_y: f32,
+    style: &ChemicalStyle,
+) -> (f32, f32, f32, f32) {
     if let Some(bb) = atom.label_bbox {
         (
             bb[0] + offset_x,
@@ -22,14 +29,28 @@ fn atom_label_box(atom: &Atom, offset_x: f32, offset_y: f32, style: &ChemicalSty
         )
     } else {
         let (cx, cy) = (atom.pos[0] + offset_x, atom.pos[1] + offset_y);
-        let num_chars = atom.custom_label.as_ref().map(|s| s.len()).unwrap_or(1).max(1) as f32;
+        let num_chars = atom
+            .custom_label
+            .as_ref()
+            .map(|s| s.len())
+            .unwrap_or(1)
+            .max(1) as f32;
         let half_h = (style.atom_font_size * 0.45).max(4.0);
         let half_w = (style.atom_font_size * 0.35 * num_chars).max(half_h);
         (cx - half_w, cy - half_h, cx + half_w, cy + half_h)
     }
 }
 
-fn clip_line_to_rect(x1: f32, y1: f32, x2: f32, y2: f32, rx1: f32, ry1: f32, rx2: f32, ry2: f32) -> (f32, f32) {
+fn clip_line_to_rect(
+    x1: f32,
+    y1: f32,
+    x2: f32,
+    y2: f32,
+    rx1: f32,
+    ry1: f32,
+    rx2: f32,
+    ry2: f32,
+) -> (f32, f32) {
     let dx = x2 - x1;
     let dy = y2 - y1;
     let mut t_enter = 1.0f32;
@@ -130,7 +151,8 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
         } else {
             let max_line_len = t.text.lines().map(|l| l.len()).max().unwrap_or(0);
             let approx_w = (max_line_len as f32 * t.font_size.unwrap_or(12.0) * 0.6).max(30.0);
-            let approx_h = (t.text.lines().count().max(1) as f32) * t.font_size.unwrap_or(12.0) * 1.3;
+            let approx_h =
+                (t.text.lines().count().max(1) as f32) * t.font_size.unwrap_or(12.0) * 1.3;
             min_x = min_x.min(t.pos[0]);
             max_x = max_x.max(t.pos[0] + approx_w);
             min_y = min_y.min(t.pos[1]);
@@ -139,7 +161,8 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
     }
 
     if !min_x.is_finite() || !max_x.is_finite() || !min_y.is_finite() || !max_y.is_finite() {
-        return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\"></svg>".to_string();
+        return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\"></svg>"
+            .to_string();
     }
 
     let (width, height, offset_x, offset_y) = if let Some(bb) = mol.bounding_box {
@@ -185,7 +208,10 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
         let sh = (y2 - y1).abs().max(1.0);
 
         let fill_c = s.fill_color.as_deref().unwrap_or("none");
-        let stroke_c = s.stroke_color.as_deref().unwrap_or(if fill_c == "none" { "#000000" } else { "none" });
+        let stroke_c =
+            s.stroke_color
+                .as_deref()
+                .unwrap_or(if fill_c == "none" { "#000000" } else { "none" });
         let lw = s.line_width.unwrap_or(1.5);
 
         if let Some(ref d) = s.svg_path {
@@ -215,39 +241,43 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
                     // Handled above in if let Some(ref d)
                 }
                 "table" => {
-                let rx_val = s.corner_radius.unwrap_or(0.0);
-                let stroke = if stroke_c == "none" { "#000000" } else { stroke_c };
-                svg.push_str(&format!(
+                    let rx_val = s.corner_radius.unwrap_or(0.0);
+                    let stroke = if stroke_c == "none" {
+                        "#000000"
+                    } else {
+                        stroke_c
+                    };
+                    svg.push_str(&format!(
                     "  <rect x=\"{:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{:.1}\" rx=\"{:.1}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
                     min_sx, min_sy, sw, sh, rx_val, fill_c, stroke, lw
                 ));
-                let rows = s.rows.unwrap_or(2).max(1);
-                let cols = s.cols.unwrap_or(2).max(1);
-                let cell_w = sw / (cols as f32);
-                let cell_h = sh / (rows as f32);
-                for r in 1..rows {
-                    let y = min_sy + (r as f32) * cell_h;
-                    svg.push_str(&format!(
+                    let rows = s.rows.unwrap_or(2).max(1);
+                    let cols = s.cols.unwrap_or(2).max(1);
+                    let cell_w = sw / (cols as f32);
+                    let cell_h = sh / (rows as f32);
+                    for r in 1..rows {
+                        let y = min_sy + (r as f32) * cell_h;
+                        svg.push_str(&format!(
                         "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
                         min_sx, y, min_sx + sw, y, stroke, lw
                     ));
-                }
-                for c in 1..cols {
-                    let x = min_sx + (c as f32) * cell_w;
-                    svg.push_str(&format!(
+                    }
+                    for c in 1..cols {
+                        let x = min_sx + (c as f32) * cell_w;
+                        svg.push_str(&format!(
                         "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
                         x, min_sy, x, min_sy + sh, stroke, lw
                     ));
+                    }
                 }
-            }
-            _ => {
-                let rx_val = s.corner_radius.unwrap_or(0.0);
-                svg.push_str(&format!(
+                _ => {
+                    let rx_val = s.corner_radius.unwrap_or(0.0);
+                    svg.push_str(&format!(
                     "  <rect x=\"{:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{:.1}\" rx=\"{:.1}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{:.1}\"/>\n",
                     min_sx, min_sy, sw, sh, rx_val, fill_c, stroke_c, lw
                 ));
+                }
             }
-        }
         }
     }
 
@@ -313,14 +343,25 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
 
                 let semi_w = ((bx2 - bx1) * 0.5).max(1.0);
                 let semi_h = ((by2 - by1) * 0.5).max(1.0);
-                let denom = ((semi_h * ux).powi(2) + (semi_w * uy).powi(2)).sqrt().max(1e-4);
+                let denom = ((semi_h * ux).powi(2) + (semi_w * uy).powi(2))
+                    .sqrt()
+                    .max(1e-4);
                 let radial_glyph = (semi_w * semi_h) / denom;
                 let total_dist = radial_glyph + margin;
 
                 x1 += ux * total_dist;
                 y1 += uy * total_dist;
             } else {
-                let (nx1, ny1) = clip_line_to_rect(x2, y2, x1, y1, bx1 - margin, by1 - margin, bx2 + margin, by2 + margin);
+                let (nx1, ny1) = clip_line_to_rect(
+                    x2,
+                    y2,
+                    x1,
+                    y1,
+                    bx1 - margin,
+                    by1 - margin,
+                    bx2 + margin,
+                    by2 + margin,
+                );
                 x1 = nx1;
                 y1 = ny1;
             }
@@ -345,14 +386,25 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
 
                 let semi_w = ((bx2 - bx1) * 0.5).max(1.0);
                 let semi_h = ((by2 - by1) * 0.5).max(1.0);
-                let denom = ((semi_h * ux).powi(2) + (semi_w * uy).powi(2)).sqrt().max(1e-4);
+                let denom = ((semi_h * ux).powi(2) + (semi_w * uy).powi(2))
+                    .sqrt()
+                    .max(1e-4);
                 let radial_glyph = (semi_w * semi_h) / denom;
                 let total_dist = radial_glyph + margin;
 
                 x2 += ux * total_dist;
                 y2 += uy * total_dist;
             } else {
-                let (nx2, ny2) = clip_line_to_rect(x1, y1, x2, y2, bx1 - margin, by1 - margin, bx2 + margin, by2 + margin);
+                let (nx2, ny2) = clip_line_to_rect(
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                    bx1 - margin,
+                    by1 - margin,
+                    bx2 + margin,
+                    by2 + margin,
+                );
                 x2 = nx2;
                 y2 = ny2;
             }
@@ -365,7 +417,12 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
         let perp_y = dx / len;
 
         let b_color_string = bond.color.map(|c| {
-            format!("#{:02x}{:02x}{:02x}", (c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8)
+            format!(
+                "#{:02x}{:02x}{:02x}",
+                (c[0] * 255.0) as u8,
+                (c[1] * 255.0) as u8,
+                (c[2] * 255.0) as u8
+            )
         });
         let b_color = b_color_string.as_deref().unwrap_or("#1a1a1a");
 
@@ -547,7 +604,12 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
         let is_carbon = atom.element_enum() == Element::C;
         let valence_used = valence_map.get(&atom.id).copied().unwrap_or(0);
 
-        if is_carbon && valence_used > 0 && atom.custom_label.is_none() && atom.charge == 0 && !style.show_terminal_carbons {
+        if is_carbon
+            && valence_used > 0
+            && atom.custom_label.is_none()
+            && atom.charge == 0
+            && !style.show_terminal_carbons
+        {
             continue; // standard line-angle carbon omission
         }
 
@@ -562,12 +624,20 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
                 "right" => "end",
                 _ => "middle",
             };
-            let color_hex = atom.color.map(|c| {
-                format!("#{:02x}{:02x}{:02x}", (c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8)
-            }).unwrap_or_else(|| {
-                let (r, g, b) = atom.element_enum().cpk_color();
-                format!("#{:02x}{:02x}{:02x}", r, g, b)
-            });
+            let color_hex = atom
+                .color
+                .map(|c| {
+                    format!(
+                        "#{:02x}{:02x}{:02x}",
+                        (c[0] * 255.0) as u8,
+                        (c[1] * 255.0) as u8,
+                        (c[2] * 255.0) as u8
+                    )
+                })
+                .unwrap_or_else(|| {
+                    let (r, g, b) = atom.element_enum().cpk_color();
+                    format!("#{:02x}{:02x}{:02x}", r, g, b)
+                });
 
             svg.push_str(&format!(
                 "  <text x=\"{:.1}\" y=\"{:.1}\" class=\"chem-annot\" text-anchor=\"{}\" fill=\"{}\">\n",
@@ -575,51 +645,99 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
             ));
             svg.push_str(&format!("    <tspan x=\"{:.1}\">", lx));
             for r in runs {
-                let r_weight = if r.bold.unwrap_or(false) { " font-weight=\"bold\"" } else { "" };
-                let r_style = if r.italic.unwrap_or(false) { " font-style=\"italic\"" } else { "" };
-                let r_color = if let Some(ref c) = r.color { format!(" fill=\"{}\"", c) } else { String::new() };
-                let r_size = if let Some(sz) = r.font_size { format!(" font-size=\"{:.1}\"", sz) } else { format!(" font-size=\"{:.1}\"", style.atom_font_size) };
-                if r.subscript == Some(true) {
-                    svg.push_str(&format!("<tspan baseline-shift=\"-25%\" font-size=\"80%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
-                } else if r.superscript == Some(true) {
-                    svg.push_str(&format!("<tspan baseline-shift=\"40%\" font-size=\"80%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                let r_weight = if r.bold.unwrap_or(false) {
+                    " font-weight=\"bold\""
                 } else {
-                    svg.push_str(&format!("<tspan{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                    ""
+                };
+                let r_style = if r.italic.unwrap_or(false) {
+                    " font-style=\"italic\""
+                } else {
+                    ""
+                };
+                let r_color = if let Some(ref c) = r.color {
+                    format!(" fill=\"{}\"", c)
+                } else {
+                    String::new()
+                };
+                let r_size = if let Some(sz) = r.font_size {
+                    format!(" font-size=\"{:.1}\"", sz)
+                } else {
+                    format!(" font-size=\"{:.1}\"", style.atom_font_size)
+                };
+                if r.subscript == Some(true) {
+                    svg.push_str(&format!(
+                        "<tspan baseline-shift=\"-25%\" font-size=\"80%\"{}{}{}{}>{}</tspan>",
+                        r_weight,
+                        r_style,
+                        r_color,
+                        r_size,
+                        escape_svg_text(&r.text)
+                    ));
+                } else if r.superscript == Some(true) {
+                    svg.push_str(&format!(
+                        "<tspan baseline-shift=\"40%\" font-size=\"80%\"{}{}{}{}>{}</tspan>",
+                        r_weight,
+                        r_style,
+                        r_color,
+                        r_size,
+                        escape_svg_text(&r.text)
+                    ));
+                } else {
+                    svg.push_str(&format!(
+                        "<tspan{}{}{}{}>{}</tspan>",
+                        r_weight,
+                        r_style,
+                        r_color,
+                        r_size,
+                        escape_svg_text(&r.text)
+                    ));
                 }
             }
             svg.push_str("</tspan>\n  </text>\n");
         } else {
+            let label = if let Some(ref clbl) = atom.custom_label {
+                clbl.clone()
+            } else {
+                let implicit_h = mol.implicit_hydrogens_cached(atom, valence_used);
+                let mut s = atom.element_enum().symbol().to_string();
+                if implicit_h > 1 {
+                    s.push_str(&format!(
+                        "<tspan dy=\"3\" font-size=\"{:.1}\">H{}</tspan>",
+                        style.atom_font_size * 0.8,
+                        implicit_h
+                    ));
+                } else if implicit_h == 1 {
+                    s.push('H');
+                }
+                if atom.charge == 1 {
+                    s.push('+');
+                } else if atom.charge == -1 {
+                    s.push('−');
+                } else if atom.charge > 1 {
+                    s.push_str(&format!("+{}", atom.charge));
+                } else if atom.charge < -1 {
+                    s.push_str(&format!("−{}", atom.charge.abs()));
+                }
+                s
+            };
 
-        let label = if let Some(ref clbl) = atom.custom_label {
-            clbl.clone()
-        } else {
-            let implicit_h = mol.implicit_hydrogens_cached(atom, valence_used);
-            let mut s = atom.element_enum().symbol().to_string();
-            if implicit_h > 1 {
-                s.push_str(&format!("<tspan dy=\"3\" font-size=\"{:.1}\">H{}</tspan>", style.atom_font_size * 0.8, implicit_h));
-            } else if implicit_h == 1 {
-                s.push('H');
-            }
-            if atom.charge == 1 {
-                s.push('+');
-            } else if atom.charge == -1 {
-                s.push('−');
-            } else if atom.charge > 1 {
-                s.push_str(&format!("+{}", atom.charge));
-            } else if atom.charge < -1 {
-                s.push_str(&format!("−{}", atom.charge.abs()));
-            }
-            s
-        };
+            let color_hex = atom
+                .color
+                .map(|c| {
+                    format!(
+                        "#{:02x}{:02x}{:02x}",
+                        (c[0] * 255.0) as u8,
+                        (c[1] * 255.0) as u8,
+                        (c[2] * 255.0) as u8
+                    )
+                })
+                .unwrap_or_else(|| {
+                    let (r, g, b) = atom.element_enum().cpk_color();
+                    format!("#{:02x}{:02x}{:02x}", r, g, b)
+                });
 
-        let color_hex = atom.color.map(|c| {
-            format!("#{:02x}{:02x}{:02x}", (c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8)
-        }).unwrap_or_else(|| {
-            let (r, g, b) = atom.element_enum().cpk_color();
-            format!("#{:02x}{:02x}{:02x}", r, g, b)
-        });
-
-        svg.push_str(&format!(
+            svg.push_str(&format!(
             "  <text x=\"{:.1}\" y=\"{:.1}\" class=\"chem-label\" font-size=\"{:.1}\" fill=\"{}\">{}</text>\n",
             x, y, style.atom_font_size, color_hex, label
         ));
@@ -688,10 +806,26 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
             let perp_x = -unit_dy;
             let perp_y = unit_dx;
 
-            let shaft_start_x = if has_tail { x1 + center_size * unit_dx } else { x1 };
-            let shaft_start_y = if has_tail { y1 + center_size * unit_dy } else { y1 };
-            let shaft_end_x = if has_head { x2 - center_size * unit_dx } else { x2 };
-            let shaft_end_y = if has_head { y2 - center_size * unit_dy } else { y2 };
+            let shaft_start_x = if has_tail {
+                x1 + center_size * unit_dx
+            } else {
+                x1
+            };
+            let shaft_start_y = if has_tail {
+                y1 + center_size * unit_dy
+            } else {
+                y1
+            };
+            let shaft_end_x = if has_head {
+                x2 - center_size * unit_dx
+            } else {
+                x2
+            };
+            let shaft_end_y = if has_head {
+                y2 - center_size * unit_dy
+            } else {
+                y2
+            };
 
             svg.push_str(&format!(
                 "  <line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{arr_color}\" stroke-width=\"{:.1}\" stroke-linecap=\"round\"/>\n",
@@ -737,8 +871,16 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
             "right" => "end",
             _ => "start",
         };
-        let font_weight = if t.bold.unwrap_or(false) { "bold" } else { "normal" };
-        let font_style = if t.italic.unwrap_or(false) { "italic" } else { "normal" };
+        let font_weight = if t.bold.unwrap_or(false) {
+            "bold"
+        } else {
+            "normal"
+        };
+        let font_style = if t.italic.unwrap_or(false) {
+            "italic"
+        } else {
+            "normal"
+        };
 
         if let Some(ref runs) = t.runs {
             svg.push_str(&format!(
@@ -768,35 +910,74 @@ pub fn export_to_svg(mol: &Molecule, style: &ChemicalStyle) -> String {
                 let dy = if idx == 0 { "0" } else { "1.15em" };
                 svg.push_str(&format!("    <tspan x=\"{:.1}\" dy=\"{}\">", x, dy));
                 for r in line_runs {
-                    let r_weight = if r.bold.unwrap_or(false) { " font-weight=\"bold\"" } else { "" };
-                    let r_style = if r.italic.unwrap_or(false) { " font-style=\"italic\"" } else { "" };
-                    let r_color = if let Some(ref c) = r.color { format!(" fill=\"{}\"", c) } else { String::new() };
-                    let r_size = if let Some(sz) = r.font_size { format!(" font-size=\"{:.1}\"", sz) } else { String::new() };
-                    if r.subscript == Some(true) {
-                        svg.push_str(&format!("<tspan baseline-shift=\"-25%\" font-size=\"80%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
-                    } else if r.superscript == Some(true) {
-                        svg.push_str(&format!("<tspan baseline-shift=\"40%\" font-size=\"80%\"{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                    let r_weight = if r.bold.unwrap_or(false) {
+                        " font-weight=\"bold\""
                     } else {
-                        svg.push_str(&format!("<tspan{}{}{}{}>{}</tspan>", r_weight, r_style, r_color, r_size, escape_svg_text(&r.text)));
+                        ""
+                    };
+                    let r_style = if r.italic.unwrap_or(false) {
+                        " font-style=\"italic\""
+                    } else {
+                        ""
+                    };
+                    let r_color = if let Some(ref c) = r.color {
+                        format!(" fill=\"{}\"", c)
+                    } else {
+                        String::new()
+                    };
+                    let r_size = if let Some(sz) = r.font_size {
+                        format!(" font-size=\"{:.1}\"", sz)
+                    } else {
+                        String::new()
+                    };
+                    if r.subscript == Some(true) {
+                        svg.push_str(&format!(
+                            "<tspan baseline-shift=\"-25%\" font-size=\"80%\"{}{}{}{}>{}</tspan>",
+                            r_weight,
+                            r_style,
+                            r_color,
+                            r_size,
+                            escape_svg_text(&r.text)
+                        ));
+                    } else if r.superscript == Some(true) {
+                        svg.push_str(&format!(
+                            "<tspan baseline-shift=\"40%\" font-size=\"80%\"{}{}{}{}>{}</tspan>",
+                            r_weight,
+                            r_style,
+                            r_color,
+                            r_size,
+                            escape_svg_text(&r.text)
+                        ));
+                    } else {
+                        svg.push_str(&format!(
+                            "<tspan{}{}{}{}>{}</tspan>",
+                            r_weight,
+                            r_style,
+                            r_color,
+                            r_size,
+                            escape_svg_text(&r.text)
+                        ));
                     }
                 }
                 svg.push_str("</tspan>\n");
             }
             svg.push_str("  </text>\n");
         } else {
-        let lines: Vec<&str> = t.text.split('\n').collect();
-        svg.push_str(&format!(
+            let lines: Vec<&str> = t.text.split('\n').collect();
+            svg.push_str(&format!(
             "  <text x=\"{:.1}\" y=\"{:.1}\" class=\"chem-annot\" font-size=\"{:.1}\" font-weight=\"{}\" font-style=\"{}\" text-anchor=\"{}\" fill=\"{}\">\n",
             x, y, size, font_weight, font_style, anchor, color
         ));
-        for (idx, line) in lines.iter().enumerate() {
-            let dy = if idx == 0 { "0" } else { "1.3em" };
-            svg.push_str(&format!(
-                "    <tspan x=\"{:.1}\" dy=\"{}\">{}</tspan>\n",
-                x, dy, escape_svg_text(line)
-            ));
-        }
-        svg.push_str("  </text>\n");
+            for (idx, line) in lines.iter().enumerate() {
+                let dy = if idx == 0 { "0" } else { "1.3em" };
+                svg.push_str(&format!(
+                    "    <tspan x=\"{:.1}\" dy=\"{}\">{}</tspan>\n",
+                    x,
+                    dy,
+                    escape_svg_text(line)
+                ));
+            }
+            svg.push_str("  </text>\n");
         }
     }
 

@@ -173,7 +173,9 @@ mod tests {
     #[test]
     fn test_parse_pbi_plasmid_map_cdxml() {
         let candidates = [
-            std::path::Path::new("/Users/mm/Documents/chemdraw-rs/assets/samples/pBI Plasmid.cdxml"),
+            std::path::Path::new(
+                "/Users/mm/Documents/chemdraw-rs/assets/samples/pBI Plasmid.cdxml",
+            ),
             std::path::Path::new("assets/samples/pBI Plasmid.cdxml"),
             std::path::Path::new("../../assets/samples/pBI Plasmid.cdxml"),
         ];
@@ -235,7 +237,9 @@ mod tests {
     #[test]
     fn test_parse_alcohol_metabolism_alignment() {
         let candidates = [
-            std::path::Path::new("/Users/mm/Documents/chemdraw-rs/assets/samples/Alcohol Metabolism.cdxml"),
+            std::path::Path::new(
+                "/Users/mm/Documents/chemdraw-rs/assets/samples/Alcohol Metabolism.cdxml",
+            ),
             std::path::Path::new("assets/samples/Alcohol Metabolism.cdxml"),
             std::path::Path::new("../assets/samples/Alcohol Metabolism.cdxml"),
             std::path::Path::new("../../assets/samples/Alcohol Metabolism.cdxml"),
@@ -634,7 +638,9 @@ mod tests {
         let benzyl_str = std::fs::read_to_string("assets/nicknames/Benzyl.cdxml")
             .or_else(|_| std::fs::read_to_string("../../assets/nicknames/Benzyl.cdxml"))
             .or_else(|_| std::fs::read_to_string("tests/golden_nicknames/cdxml/Benzyl.cdxml"))
-            .or_else(|_| std::fs::read_to_string("../../tests/golden_nicknames/cdxml/Benzyl.cdxml"));
+            .or_else(|_| {
+                std::fs::read_to_string("../../tests/golden_nicknames/cdxml/Benzyl.cdxml")
+            });
         let benzyl_str = match benzyl_str {
             Ok(s) => s,
             Err(_) => return,
@@ -675,7 +681,10 @@ mod tests {
 
         assert!(orig_mol_count >= 1);
         let first_mol = &doc.molecules[0];
-        assert!(first_mol.atoms.len() > 10, "Alcohol metabolism must have multiple atoms");
+        assert!(
+            first_mol.atoms.len() > 10,
+            "Alcohol metabolism must have multiple atoms"
+        );
 
         let target_atom = &first_mol.atoms[0];
         let target_id = target_atom.id;
@@ -699,8 +708,16 @@ mod tests {
             .bounds;
 
         // 2. Select atom at point
-        let sel = registry.select_at_point("alcohol_session", orig_target_pos[0], orig_target_pos[1], 5.0);
-        assert!(sel.atom_ids.contains(&target_id), "Target atom must be hit at point");
+        let sel = registry.select_at_point(
+            "alcohol_session",
+            orig_target_pos[0],
+            orig_target_pos[1],
+            5.0,
+        );
+        assert!(
+            sel.atom_ids.contains(&target_id),
+            "Target atom must be hit at point"
+        );
 
         // 3. Translate the selected atom in-place by dx=20.0, dy=-15.0
         let translated_state = registry
@@ -713,7 +730,9 @@ mod tests {
 
         // Invariant 1: ONLY target atom moved
         let updated_mol = &current_cdxml.molecules[0];
-        let moved_atom = updated_mol.get_atom(target_id).expect("target atom must exist");
+        let moved_atom = updated_mol
+            .get_atom(target_id)
+            .expect("target atom must exist");
         assert_eq!(
             moved_atom.pos,
             [orig_target_pos[0] + 20.0, orig_target_pos[1] - 15.0],
@@ -729,8 +748,14 @@ mod tests {
         // Invariant 3: Graphics, texts, page, color table, styles 100% preserved
         assert_eq!(current_cdxml.graphics.len(), orig_graphics_count);
         assert_eq!(current_cdxml.text_boxes.len(), orig_text_count);
-        assert_eq!(current_cdxml.page, orig_page, "Page bounds must not be mutated");
-        assert_eq!(current_cdxml.color_table, orig_colortable, "Color table must be preserved");
+        assert_eq!(
+            current_cdxml.page, orig_page,
+            "Page bounds must not be mutated"
+        );
+        assert_eq!(
+            current_cdxml.color_table, orig_colortable,
+            "Color table must be preserved"
+        );
 
         // Invariant 4: Raster bounds stability - document baseline coordinates do not jump
         let new_raster = translated_state.raster.expect("raster must be re-rendered");
@@ -753,7 +778,10 @@ mod tests {
             .expect("undo must succeed");
         let restored_cdxml = registry.get_cdxml_document("alcohol_session").unwrap();
         let restored_atom = restored_cdxml.molecules[0].get_atom(target_id).unwrap();
-        assert_eq!(restored_atom.pos, orig_target_pos, "Undo must restore original coordinate");
+        assert_eq!(
+            restored_atom.pos, orig_target_pos,
+            "Undo must restore original coordinate"
+        );
 
         // Invariant 6: Redo re-applies translation in-place
         let _redone_state = registry

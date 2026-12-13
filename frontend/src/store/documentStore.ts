@@ -76,6 +76,10 @@ import {
   docCutSelected,
   docPasteText,
   docApplyChemTool,
+  docCenterOnPage,
+  docClearDocument,
+  docAddFrame,
+  docFlattenEntities,
   type RingTargetDto,
   type StructureTargetDto,
   type StructurePreviewDto,
@@ -88,6 +92,7 @@ import {
   docGroupSelection,
   docUngroupSelection,
   docReorderShapes,
+  docJoinSelectedAtoms,
   docSproutOrConnectBond,
   docMergeMoleculeSubgraph,
   docApplyStylePatch,
@@ -1052,11 +1057,41 @@ export class DocumentManager {
 
   public async copyPngToClipboard(docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
-    if (!doc || doc.molecule.atoms.length === 0) {
+    const hasEntities =
+      doc &&
+      (doc.molecule.atoms.length > 0 ||
+        (doc.molecule.shapes?.length ?? 0) > 0 ||
+        (doc.molecule.arrows?.length ?? 0) > 0 ||
+        (doc.molecule.brackets?.length ?? 0) > 0 ||
+        (doc.molecule.texts?.length ?? 0) > 0);
+    if (!doc || !hasEntities) {
       notificationService.warn(t('msg.canvas_empty_copy', 'Canvas is empty, cannot copy image'), { source: 'Clipboard' });
       return;
     }
     try {
+      const sel = this.collectSelectedIds(doc);
+      const anySelected =
+        sel.atomIds.length > 0 ||
+        sel.bondIds.length > 0 ||
+        sel.graphicIds.length > 0 ||
+        sel.textIds.length > 0;
+      if (isTauri && anySelected) {
+        const clip = await docExportSelectionClipboard(
+          doc.id,
+          sel.atomIds,
+          sel.bondIds,
+          sel.graphicIds,
+          sel.textIds
+        );
+        if (clip?.png_base64 && navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+          const bin = atob(clip.png_base64);
+          const u8 = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i += 1) u8[i] = bin.charCodeAt(i);
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Blob([u8], { type: 'image/png' }) })]);
+          notificationService.success(t('msg.copied_png_300dpi', 'Copied 300 DPI PNG image to clipboard'), { source: 'Clipboard' });
+          return;
+        }
+      }
       const bytes = await exportBinaryFormat(doc.molecule, 'png');
       const blob = new Blob([new Uint8Array(bytes)], { type: 'image/png' });
       if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
@@ -1264,12 +1299,169 @@ export class DocumentManager {
     this.clearCurrentCanvas();
   }
 
+  private collectSelectedIds(doc: DocumentItem) {
+    const atomIds = Array.from(doc.selectedAtomIds);
+    const bondIds = Array.from(doc.selectedBondIds);
+    const arrowIds = Array.from(doc.selectedArrowIds);
+    const bracketIds = Array.from(doc.selectedBracketIds);
+    const shapeIds = Array.from(doc.selectedShapeIds);
+    const textIds = Array.from(doc.selectedTextIds);
+    return {
+      atomIds,
+      bondIds,
+      arrowIds,
+      bracketIds,
+      shapeIds,
+      textIds,
+      graphicIds: [...shapeIds, ...arrowIds, ...bracketIds],
+    };
+  }
+
+  private buildArrowEntityPayload(arrow: ReactionArrow): Record<string, unknown> {
+    const typeMap: Record<string, string> = {
+      equilibrium: 'Equilibrium',
+      resonance: 'Resonance',
+      retrosynthetic: 'Retrosynthetic',
+      retro: 'Retrosynthetic',
+      hollow: 'Hollow',
+      half_left: 'HalfLeft',
+      fishhook_left: 'HalfLeft',
+      half_right: 'HalfRight',
+      fishhook_right: 'HalfRight',
+      no_head: 'NoHead',
+      line: 'NoHead',
+    };
+    const rawType = arrow.arrow_type.toLowerCase();
+    let arrowType = typeMap[rawType] ?? 'Full';
+    if (!typeMap[rawType] && arrow.arrowhead_end) {
+      const endMap: Record<string, string> = {
+        full: 'Full',
+        half_left: 'HalfLeft',
+        half_right: 'HalfRight',
+        none: 'NoHead',
+      };
+      arrowType = endMap[arrow.arrowhead_end] ?? 'Full';
+    }
+    if ((arrow.fill_style === 'closed' || arrow.fill_style === 'plain') && arrowType === 'Full') {
+      arrowType = 'Hollow';
+    }
+    if (arrow.stroke_style === 'doubled' && arrowType === 'Full') {
+      arrowType = 'Equilibrium';
+    }
+    return {
+      Arrow: {
+        id: arrow.id,
+        start: arrow.start_pos,
+        end: arrow.end_pos,
+        arrow_type: arrowType,
+        head_size: 1000.0,
+        stroke_width: arrow.line_width ?? (arrow.stroke_style === 'bold' ? 2.2 : 1.0),
+        dashed: arrow.stroke_style === 'dashed' || rawType === 'dashed',
+        color_idx: 0,
+        fill_color_idx: null,
+        shaft_spacing: null,
+        head_width: 250.0,
+        head_center_size: 875.0,
+        center: null,
+        angular_size: null,
+      },
+    };
+  }
+
+  private buildBracketEntityPayload(bracket: DrawingBracket): Record<string, unknown> {
+    const bType = bracket.bracket_type.toLowerCase();
+    const bracketType =
+      bType === 'round' || bType === 'parenthesis' || bType === 'parentheses'
+        ? 'Round'
+        : bType === 'curly' || bType === 'brace' || bType === 'braces'
+          ? 'Curly'
+          : 'Square';
+    return {
+      Bracket: {
+        id: bracket.id,
+        bounds: [
+          Math.min(bracket.start_pos[0], bracket.end_pos[0]),
+          Math.min(bracket.start_pos[1], bracket.end_pos[1]),
+          Math.max(bracket.start_pos[0], bracket.end_pos[0]),
+          Math.max(bracket.start_pos[1], bracket.end_pos[1]),
+        ],
+        bracket_type: bracketType,
+        charge_label: bracket.subscript ?? null,
+        color_idx: 0,
+        lip_size: null,
+        single_sided: false,
+      },
+    };
+  }
+
+  private buildShapeEntityPayload(shape: DrawingShape): Record<string, unknown> {
+    const minX = Math.min(shape.start_pos[0], shape.end_pos[0]);
+    const minY = Math.min(shape.start_pos[1], shape.end_pos[1]);
+    const maxX = Math.max(shape.start_pos[0], shape.end_pos[0]);
+    const maxY = Math.max(shape.start_pos[1], shape.end_pos[1]);
+    const sw = Math.max(shape.line_width ?? 1.0, 0.8);
+    const dashed = shape.line_style === 'dashed';
+    const filled = Boolean(shape.fill_color && shape.fill_color !== 'none' && shape.fill_color !== 'transparent');
+    const st = shape.shape_type.toLowerCase();
+    if (st === 'line') {
+      return { Line: { id: shape.id, start: shape.start_pos, end: shape.end_pos, stroke_width: sw, dashed, color_idx: 0 } };
+    }
+    if (st === 'circle') {
+      return {
+        Circle: {
+          id: shape.id,
+          center: [(minX + maxX) * 0.5, (minY + maxY) * 0.5],
+          radius: Math.max(Math.hypot(maxX - minX, maxY - minY) * 0.5, 2.0),
+          stroke_width: sw,
+          filled,
+          dashed,
+          color_idx: 0,
+          fill_color_idx: filled ? 0 : null,
+        },
+      };
+    }
+    if (st === 'oval' || st === 'ellipse') {
+      return {
+        Oval: {
+          id: shape.id,
+          center: [(minX + maxX) * 0.5, (minY + maxY) * 0.5],
+          radius_x: Math.max((maxX - minX) * 0.5, 2.0),
+          radius_y: Math.max((maxY - minY) * 0.5, 2.0),
+          stroke_width: sw,
+          filled,
+          dashed,
+          color_idx: 0,
+          fill_color_idx: filled ? 0 : null,
+          shaded: shape.fill_type === 'shaded',
+          rotation: 0,
+          basis_u: null,
+          basis_v: null,
+        },
+      };
+    }
+    return {
+      Rectangle: {
+        id: shape.id,
+        bounds: [minX, minY, maxX, maxY],
+        stroke_width: sw,
+        filled,
+        dashed,
+        color_idx: 0,
+        fill_color_idx: filled ? 0 : null,
+        corner_radius: shape.corner_radius ?? (st.includes('round') ? 6.0 : null),
+        shaded: shape.fill_type === 'shaded',
+        shadow_size: null,
+        shadow_dir: null,
+      },
+    };
+  }
+
   public async clearCurrentCanvas(docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
     this.clearSelection(doc.id);
     if (isTauri) {
-      const state = await docSetMolecule(doc.id, { atoms: [], bonds: [] }, true);
+      const state = await docClearDocument(doc.id);
       if (state) {
         await this.syncBackendState(doc.id, state);
       }
@@ -1297,11 +1489,49 @@ export class DocumentManager {
   }
 
   public async copyAs(format: string) {
-    if (!this.hasSelection()) {
+    const doc = this.activeDoc;
+    if (!doc || !this.hasSelection()) {
       notificationService.warn(t('msg.no_selection_to_copy', 'No elements selected to copy'), {
         source: 'Clipboard',
       });
       return false;
+    }
+    if (isTauri) {
+      try {
+        const sel = this.collectSelectedIds(doc);
+        const payload = await docExportSelectionClipboard(
+          doc.id,
+          sel.atomIds,
+          sel.bondIds,
+          sel.graphicIds,
+          sel.textIds
+        );
+        if (payload) {
+          const fmt = format.toLowerCase();
+          if (fmt === 'png') {
+            await this.copyPngToClipboard(doc.id);
+            return true;
+          }
+          const outText =
+            fmt === 'smiles'
+              ? payload.smiles
+              : fmt === 'mol' || fmt === 'molfile'
+                ? payload.molfile
+                : fmt === 'cdxml'
+                  ? payload.cdxml
+                  : '';
+          if (outText && navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(outText);
+            notificationService.success(
+              t('msg.copied_as_format', 'Copied selection as {format}', { format: fmt.toUpperCase() }),
+              { source: 'Clipboard' }
+            );
+            return true;
+          }
+        }
+      } catch (e) {
+        console.warn('Native copyAs failed, falling back:', e);
+      }
     }
     try {
       const res = await dispatchWasmAction(`edit.copy_${format}`);
@@ -1323,11 +1553,15 @@ export class DocumentManager {
 
     if (isTauri) {
       try {
-        const atomIds = Array.from(doc.selectedAtomIds);
-        const bondIds = Array.from(doc.selectedBondIds);
-        const payload = await docCutSelected(doc.id, atomIds, bondIds);
+        const sel = this.collectSelectedIds(doc);
+        const payload = await docCutSelected(
+          doc.id,
+          sel.atomIds,
+          sel.bondIds,
+          sel.graphicIds,
+          sel.textIds
+        );
         if (payload) {
-          // Write to system clipboard
           if (navigator.clipboard?.writeText) {
             await navigator.clipboard.writeText(payload.cdxml || payload.smiles);
           }
@@ -1349,8 +1583,7 @@ export class DocumentManager {
       }
     }
 
-    // Fallback if not in Tauri
-    await this.copy();
+    await this.copy(doc.id);
     this.deleteSelected(doc.id);
   }
 
@@ -1365,9 +1598,14 @@ export class DocumentManager {
 
     if (isTauri) {
       try {
-        const atomIds = Array.from(doc.selectedAtomIds);
-        const bondIds = Array.from(doc.selectedBondIds);
-        const payload = await docExportSelectionClipboard(doc.id, atomIds, bondIds);
+        const sel = this.collectSelectedIds(doc);
+        const payload = await docExportSelectionClipboard(
+          doc.id,
+          sel.atomIds,
+          sel.bondIds,
+          sel.graphicIds,
+          sel.textIds
+        );
         if (payload && navigator.clipboard?.writeText) {
           await navigator.clipboard.writeText(payload.cdxml || payload.smiles);
           return;
@@ -1405,11 +1643,28 @@ export class DocumentManager {
         const res = await docPasteText(doc.id, text.trim(), targetPos);
         if (res && res.document_state) {
           await this.syncBackendState(doc.id, res.document_state, true);
-          // Set selection to the newly pasted items
           doc.selectedAtomIds.clear();
           doc.selectedBondIds.clear();
-          res.added_atom_ids.forEach(id => doc.selectedAtomIds.add(id));
-          res.added_bond_ids.forEach(id => doc.selectedBondIds.add(id));
+          doc.selectedArrowIds.clear();
+          doc.selectedBracketIds.clear();
+          doc.selectedShapeIds.clear();
+          doc.selectedTextIds.clear();
+          res.added_atom_ids.forEach((id) => doc.selectedAtomIds.add(id));
+          res.added_bond_ids.forEach((id) => doc.selectedBondIds.add(id));
+          const arrowIds = new Set((doc.molecule.arrows || []).map((a) => a.id));
+          const bracketIds = new Set((doc.molecule.brackets || []).map((b) => b.id));
+          for (const gid of res.added_graphic_ids ?? []) {
+            if (arrowIds.has(gid)) {
+              doc.selectedArrowIds.add(gid);
+            } else if (bracketIds.has(gid)) {
+              doc.selectedBracketIds.add(gid);
+            } else {
+              doc.selectedShapeIds.add(gid);
+            }
+          }
+          for (const tid of res.added_text_ids ?? []) {
+            doc.selectedTextIds.add(tid);
+          }
           this.notify();
           return;
         }
@@ -1422,7 +1677,6 @@ export class DocumentManager {
       }
     }
 
-    // Fallback web paste via custom event
     window.dispatchEvent(new CustomEvent('chemdraw-smart-paste', { detail: text }));
   }
 
@@ -1509,16 +1763,22 @@ export class DocumentManager {
 
   public bringToFront(docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
-    if (!doc || !isTauri || doc.selectedShapeIds.size === 0) return;
-    void docReorderShapes(doc.id, Array.from(doc.selectedShapeIds), true).then((state) => {
+    if (!doc || !isTauri) return;
+    const sel = this.collectSelectedIds(doc);
+    const entityIds = [...sel.graphicIds, ...sel.textIds];
+    if (entityIds.length === 0) return;
+    void docReorderShapes(doc.id, entityIds, true).then((state) => {
       if (state) void this.syncBackendState(doc.id, state);
     });
   }
 
   public sendToBack(docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
-    if (!doc || !isTauri || doc.selectedShapeIds.size === 0) return;
-    void docReorderShapes(doc.id, Array.from(doc.selectedShapeIds), false).then((state) => {
+    if (!doc || !isTauri) return;
+    const sel = this.collectSelectedIds(doc);
+    const entityIds = [...sel.graphicIds, ...sel.textIds];
+    if (entityIds.length === 0) return;
+    void docReorderShapes(doc.id, entityIds, false).then((state) => {
       if (state) void this.syncBackendState(doc.id, state);
     });
   }
@@ -1538,6 +1798,25 @@ export class DocumentManager {
       italic: textData.italic ?? this.currentFont.italic,
       alignment: (textData.alignment as 'left' | 'center' | 'right') || 'left',
     };
+    if (isTauri) {
+      void cmdDispatch(doc.id, {
+        cmd: 'UpsertTextBox',
+        args: {
+          id: null,
+          pos: newText.pos,
+          text: newText.text,
+          font_family: newText.fontFamily ?? null,
+          font_size: newText.fontSize ?? null,
+          bold: Boolean(newText.bold),
+          italic: Boolean(newText.italic),
+          justification: newText.alignment ?? null,
+          color: newText.color ?? null,
+        },
+      }).then((state) => {
+        if (state) void this.syncBackendState(doc.id, state);
+      });
+      return nextId;
+    }
     this.applyTransaction({ type: 'add_text', text: newText }, doc.id);
     return nextId;
   }
@@ -1556,7 +1835,22 @@ export class DocumentManager {
       fill_color: shapeData.fill_color,
       svg_path: shapeData.svg_path,
       corner_radius: shapeData.corner_radius,
+      line_style: shapeData.line_style,
+      fill_type: shapeData.fill_type,
     };
+    if (isTauri) {
+      void cmdDispatch(doc.id, {
+        cmd: 'AddGraphic',
+        args: {
+          entity: this.buildShapeEntityPayload({ ...newShape, id: 0 }),
+          stroke_color: newShape.stroke_color ?? null,
+          fill_color: newShape.fill_color ?? null,
+        },
+      }).then((state) => {
+        if (state) void this.syncBackendState(doc.id, state);
+      });
+      return nextId;
+    }
     this.applyTransaction({ type: 'add_shape', shape: newShape }, doc.id);
     return nextId;
   }
@@ -1589,6 +1883,15 @@ export class DocumentManager {
   public addAtom(element: ElementSymbol, pos: [number, number], docId?: string): number {
     const doc = this.ensureDoc(docId);
     const nextId = doc.molecule.atoms.reduce((max, a) => Math.max(max, a.id), 0) + 1;
+    if (isTauri) {
+      void cmdDispatch(doc.id, {
+        cmd: 'AddAtom',
+        args: { element, pos, charge: 0 },
+      }).then((state) => {
+        if (state) void this.syncBackendState(doc.id, state);
+      });
+      return nextId;
+    }
     const newAtom: Atom = {
       id: nextId,
       element,
@@ -1619,7 +1922,23 @@ export class DocumentManager {
       arrow_type: arrowType,
       start_pos: start,
       end_pos: end,
+      stroke_style: this.currentCurveSettings.strokeStyle,
+      arrowhead_end: this.currentCurveSettings.arrowheadEnd,
+      fill_style: this.currentCurveSettings.fillStyle,
+      color: this.currentColor,
     };
+    if (isTauri) {
+      void cmdDispatch(doc.id, {
+        cmd: 'AddGraphic',
+        args: {
+          entity: this.buildArrowEntityPayload({ ...newArrow, id: 0 }),
+          stroke_color: this.currentColor,
+        },
+      }).then((state) => {
+        if (state) void this.syncBackendState(doc.id, state);
+      });
+      return nextId;
+    }
     this.applyTransaction({ type: 'add_arrow', arrow: newArrow }, doc.id);
     return nextId;
   }
@@ -1633,7 +1952,20 @@ export class DocumentManager {
       start_pos: start,
       end_pos: end,
       subscript: label,
+      color: this.currentColor,
     };
+    if (isTauri) {
+      void cmdDispatch(doc.id, {
+        cmd: 'AddGraphic',
+        args: {
+          entity: this.buildBracketEntityPayload({ ...newBracket, id: 0 }),
+          stroke_color: this.currentColor,
+        },
+      }).then((state) => {
+        if (state) void this.syncBackendState(doc.id, state);
+      });
+      return nextId;
+    }
     this.applyTransaction({ type: 'add_bracket', bracket: newBracket }, doc.id);
     return nextId;
   }
@@ -1653,11 +1985,24 @@ export class DocumentManager {
       shape_type: shapeType,
       start_pos: start,
       end_pos: end,
-      stroke_color: '#000000',
-      fill_color: filled ? 'rgba(0,0,0,0.12)' : undefined,
+      stroke_color: this.currentColor,
+      fill_color: filled ? this.currentColor : undefined,
       line_width: doc.style.bond_stroke_width || 1.0,
       line_style: dashed ? 'dashed' : 'solid',
     };
+    if (isTauri) {
+      void cmdDispatch(doc.id, {
+        cmd: 'AddGraphic',
+        args: {
+          entity: this.buildShapeEntityPayload({ ...newShape, id: 0 }),
+          stroke_color: this.currentColor,
+          fill_color: filled ? this.currentColor : null,
+        },
+      }).then((state) => {
+        if (state) void this.syncBackendState(doc.id, state);
+      });
+      return nextId;
+    }
     this.applyTransaction({ type: 'add_shape', shape: newShape }, doc.id);
     return nextId;
   }
@@ -1666,6 +2011,29 @@ export class DocumentManager {
     const doc = this.ensureDoc(docId);
     const prev = doc.molecule.atoms.find((a) => a.id === id);
     if (!prev) return;
+    if (isTauri) {
+      const nextAtom = { ...prev, ...patch };
+      const propKeys = new Set(['element', 'charge', 'isotope', 'has_radical', 'custom_label']);
+      const allSimple = Object.keys(patch).every((k) => propKeys.has(k));
+      if (allSimple) {
+        void cmdDispatch(doc.id, {
+          cmd: 'SetAtomProps',
+          args: {
+            atom_id: id,
+            element: patch.element,
+            charge: patch.charge,
+            isotope: 'isotope' in patch ? (patch.isotope ?? null) : undefined,
+            radical: patch.has_radical,
+            custom_label: 'custom_label' in patch ? (patch.custom_label ?? null) : undefined,
+          },
+        }).then((state) => {
+          if (state) void this.syncBackendState(doc.id, state);
+        });
+        return;
+      }
+      this.applyTransaction({ type: 'update_atom', prev, next: nextAtom }, doc.id);
+      return;
+    }
     this.applyTransaction({ type: 'update_atom', prev, next: { ...prev, ...patch } }, doc.id);
   }
 
@@ -1673,6 +2041,16 @@ export class DocumentManager {
     const doc = this.ensureDoc(docId);
     const prev = doc.molecule.bonds.find((b) => b.id === id);
     if (!prev) return;
+    const keys = Object.keys(patch);
+    if (isTauri && keys.length === 1 && patch.bond_type !== undefined) {
+      void cmdDispatch(doc.id, {
+        cmd: 'ModifyBond',
+        args: { bond_id: id, bond_type: patch.bond_type },
+      }).then((state) => {
+        if (state) void this.syncBackendState(doc.id, state);
+      });
+      return;
+    }
     this.applyTransaction({ type: 'update_bond', prev, next: { ...prev, ...patch } }, doc.id);
   }
 
@@ -1680,7 +2058,20 @@ export class DocumentManager {
     const doc = this.ensureDoc(docId);
     const prev = (doc.molecule.brackets || []).find((b) => b.id === id);
     if (!prev) return;
-    this.applyTransaction({ type: 'update_bracket', prev, next: { ...prev, ...patch } }, doc.id);
+    const next = { ...prev, ...patch };
+    if (isTauri) {
+      void cmdDispatch(doc.id, {
+        cmd: 'UpdateGraphic',
+        args: {
+          id,
+          entity: this.buildBracketEntityPayload(next),
+        },
+      }).then((state) => {
+        if (state) void this.syncBackendState(doc.id, state);
+      });
+      return;
+    }
+    this.applyTransaction({ type: 'update_bracket', prev, next }, doc.id);
   }
 
   /**
@@ -2000,14 +2391,62 @@ export class DocumentManager {
   }
 
   public async addFrame(frameType: 'brackets' | 'parentheses' | 'braces' | 'rect' | 'round_rect' | 'rect_shadow' | 'round_rect_shadow') {
+    const doc = this.activeDoc;
+    if (doc && isTauri) {
+      const sel = this.collectSelectedIds(doc);
+      const state = await docAddFrame(
+        doc.id,
+        frameType,
+        sel.atomIds,
+        sel.bondIds,
+        sel.graphicIds,
+        sel.textIds,
+        this.currentColor
+      );
+      if (state) {
+        await this.syncBackendState(doc.id, state);
+        notificationService.success(t('msg.frame_added', 'Added frame ({type})', { type: frameType }), { source: 'Object' });
+        return;
+      }
+    }
     await dispatchWasmAction(`obj.frame_${frameType}`);
   }
 
   public async rotate180(axis: 'horizontal' | 'vertical') {
+    const doc = this.activeDoc;
+    if (doc && isTauri) {
+      const sel = this.collectSelectedIds(doc);
+      const state = await docTransformSelection(
+        doc.id,
+        sel.atomIds,
+        sel.bondIds,
+        sel.graphicIds,
+        sel.textIds,
+        Math.PI,
+        1.0,
+        undefined,
+        axis === 'horizontal',
+        axis === 'vertical'
+      );
+      if (state) {
+        await this.syncBackendState(doc.id, state);
+        return;
+      }
+    }
     await dispatchWasmAction(axis === 'vertical' ? 'obj.rotate_180_v' : 'obj.rotate_180_h');
   }
 
   public async flattenObjects() {
+    const doc = this.activeDoc;
+    if (doc && isTauri) {
+      const sel = this.collectSelectedIds(doc);
+      const state = await docFlattenEntities(doc.id, sel.atomIds, sel.graphicIds, sel.textIds);
+      if (state) {
+        await this.syncBackendState(doc.id, state);
+        notificationService.success(t('msg.flattened_objects', 'Flattened 3D perspective and groups'), { source: 'Object' });
+        return;
+      }
+    }
     await dispatchWasmAction('obj.flatten');
   }
 
@@ -2016,16 +2455,17 @@ export class DocumentManager {
     const doc = this.activeDoc;
     if (!doc || !isTauri) return;
     const angle = typeof angleRad === 'number' ? angleRad : Math.PI / 2;
-    const atomIds = Array.from(doc.selectedAtomIds);
-    const bondIds = Array.from(doc.selectedBondIds);
-    const graphicIds = [
-      ...Array.from(doc.selectedShapeIds),
-      ...Array.from(doc.selectedArrowIds),
-      ...Array.from(doc.selectedBracketIds),
-    ];
-    const textIds = Array.from(doc.selectedTextIds);
+    const sel = this.collectSelectedIds(doc);
     try {
-      const state = await docTransformSelection(doc.id, atomIds, bondIds, graphicIds, textIds, angle, 1.0);
+      const state = await docTransformSelection(
+        doc.id,
+        sel.atomIds,
+        sel.bondIds,
+        sel.graphicIds,
+        sel.textIds,
+        angle,
+        1.0
+      );
       if (state) {
         await this.syncBackendState(doc.id, state);
       }
@@ -2193,19 +2633,20 @@ export class DocumentManager {
   public async alignSelected(mode: 'left' | 'right' | 'top' | 'bottom' | 'center_x' | 'center_y') {
     const doc = this.activeDoc;
     if (doc && isTauri) {
-      try {
-        const atomIds = Array.from(doc.selectedAtomIds);
-        const aligned = await cmdDispatch(doc.id, {
-          cmd: 'AlignEntities',
-          args: { mode, atom_ids: atomIds },
-        });
-        if (aligned) {
-          await this.syncBackendState(doc.id, aligned);
-          notificationService.success(t('msg.aligned_objects', 'Objects aligned: {mode}', { mode }), { source: 'Object' });
-          return;
-        }
-      } catch (err) {
-        console.warn('Native align failed, fallback to wasm action:', err);
+      const sel = this.collectSelectedIds(doc);
+      const aligned = await cmdDispatch(doc.id, {
+        cmd: 'AlignEntities',
+        args: {
+          mode,
+          atom_ids: sel.atomIds,
+          graphic_ids: sel.graphicIds,
+          text_ids: sel.textIds,
+        },
+      });
+      if (aligned) {
+        await this.syncBackendState(doc.id, aligned);
+        notificationService.success(t('msg.aligned_objects', 'Objects aligned: {mode}', { mode }), { source: 'Object' });
+        return;
       }
     }
     await dispatchWasmAction(`obj.align_${mode}`);
@@ -2214,19 +2655,20 @@ export class DocumentManager {
   public async distributeSelected(direction: 'horizontal' | 'vertical') {
     const doc = this.activeDoc;
     if (doc && isTauri) {
-      try {
-        const atomIds = Array.from(doc.selectedAtomIds);
-        const state = await cmdDispatch(doc.id, {
-          cmd: 'DistributeEntities',
-          args: { mode: direction, atom_ids: atomIds },
-        });
-        if (state) {
-          await this.syncBackendState(doc.id, state);
-          notificationService.success(t('msg.distributed_objects', 'Objects distributed: {direction}', { direction }), { source: 'Object' });
-          return;
-        }
-      } catch (err) {
-        console.warn('Native distribute failed, fallback to wasm action:', err);
+      const sel = this.collectSelectedIds(doc);
+      const state = await cmdDispatch(doc.id, {
+        cmd: 'DistributeEntities',
+        args: {
+          mode: direction,
+          atom_ids: sel.atomIds,
+          graphic_ids: sel.graphicIds,
+          text_ids: sel.textIds,
+        },
+      });
+      if (state) {
+        await this.syncBackendState(doc.id, state);
+        notificationService.success(t('msg.distributed_objects', 'Objects distributed: {direction}', { direction }), { source: 'Object' });
+        return;
       }
     }
     await dispatchWasmAction(direction === 'vertical' ? 'obj.distribute_v' : 'obj.distribute_h');
@@ -2254,10 +2696,46 @@ export class DocumentManager {
   }
 
   public async flipSelected(horizontal: boolean) {
+    const doc = this.activeDoc;
+    if (doc && isTauri) {
+      const sel = this.collectSelectedIds(doc);
+      const state = await docTransformSelection(
+        doc.id,
+        sel.atomIds,
+        sel.bondIds,
+        sel.graphicIds,
+        sel.textIds,
+        0.0,
+        1.0,
+        undefined,
+        horizontal,
+        !horizontal
+      );
+      if (state) {
+        await this.syncBackendState(doc.id, state);
+        return;
+      }
+    }
     await dispatchWasmAction(horizontal ? 'obj.flip_h' : 'obj.flip_v');
   }
 
   public async centerSelectedOnPage() {
+    const doc = this.activeDoc;
+    if (doc && isTauri) {
+      const sel = this.collectSelectedIds(doc);
+      const state = await docCenterOnPage(
+        doc.id,
+        sel.atomIds,
+        sel.bondIds,
+        sel.graphicIds,
+        sel.textIds
+      );
+      if (state) {
+        await this.syncBackendState(doc.id, state);
+        notificationService.success(t('msg.centered_page', 'Centered on page'), { source: 'Object' });
+        return;
+      }
+    }
     await dispatchWasmAction('obj.center_page');
   }
 
@@ -2265,16 +2743,17 @@ export class DocumentManager {
     if (!isFinite(scaleFactor) || scaleFactor <= 0.01) return;
     const doc = this.activeDoc;
     if (!doc || !isTauri) return;
-    const atomIds = Array.from(doc.selectedAtomIds);
-    const bondIds = Array.from(doc.selectedBondIds);
-    const graphicIds = [
-      ...Array.from(doc.selectedShapeIds),
-      ...Array.from(doc.selectedArrowIds),
-      ...Array.from(doc.selectedBracketIds),
-    ];
-    const textIds = Array.from(doc.selectedTextIds);
+    const sel = this.collectSelectedIds(doc);
     try {
-      const state = await docTransformSelection(doc.id, atomIds, bondIds, graphicIds, textIds, 0.0, scaleFactor);
+      const state = await docTransformSelection(
+        doc.id,
+        sel.atomIds,
+        sel.bondIds,
+        sel.graphicIds,
+        sel.textIds,
+        0.0,
+        scaleFactor
+      );
       if (state) {
         await this.syncBackendState(doc.id, state);
       }
@@ -2283,7 +2762,7 @@ export class DocumentManager {
     }
   }
 
-  public async joinSelected(_tolerance: number = 25.0) {
+  public async joinSelected(tolerance: number = 25.0) {
     const doc = this.activeDoc;
     if (!doc) return;
     const ids = Array.from(doc.selectedAtomIds);
@@ -2294,22 +2773,26 @@ export class DocumentManager {
       );
       return;
     }
-    const state = await cmdDispatch(doc.id, {
-      cmd: 'JoinAtoms',
-      args: { atom_a: ids[0], atom_b: ids[1] },
-    }).catch(() => null);
-    if (!state) {
+    try {
+      const res = await docJoinSelectedAtoms(doc.id, ids, tolerance);
+      if (!res?.document_state) {
+        notificationService.info(
+          t('msg.atoms_too_far', 'Selected atoms are too far apart to join'),
+          { source: 'Object' }
+        );
+        return;
+      }
+      await this.syncBackendState(doc.id, res.document_state);
+      notificationService.success(
+        t('msg.joined_atoms', 'Joined {count} atom(s)', { count: res.merged_count || 1 }),
+        { source: 'Object' }
+      );
+    } catch {
       notificationService.info(
         t('msg.atoms_too_far', 'Selected atoms are too far apart to join'),
         { source: 'Object' }
       );
-      return;
     }
-    await this.syncBackendState(doc.id, state);
-    notificationService.success(
-      t('msg.joined_atoms', 'Joined {count} atom(s)', { count: 1 }),
-      { source: 'Object' }
-    );
   }
 
   // --- UI Modal Controls ---
@@ -2317,17 +2800,46 @@ export class DocumentManager {
     this.currentColor = color;
     const doc = this.activeDoc;
     if (doc && isTauri) {
-      const atomIds = Array.from(doc.selectedAtomIds);
-      const bondIds = Array.from(doc.selectedBondIds);
-      const shapeIds = Array.from(doc.selectedShapeIds);
-      const textIds = Array.from(doc.selectedTextIds);
-      if (atomIds.length > 0 || bondIds.length > 0 || shapeIds.length > 0 || textIds.length > 0) {
+      const sel = this.collectSelectedIds(doc);
+      if (
+        sel.atomIds.length > 0 ||
+        sel.bondIds.length > 0 ||
+        sel.graphicIds.length > 0 ||
+        sel.textIds.length > 0
+      ) {
         void docApplyStylePatch(doc.id, {
-          atomIds,
-          bondIds,
-          shapeIds,
-          textIds,
+          atomIds: sel.atomIds,
+          bondIds: sel.bondIds,
+          shapeIds: sel.graphicIds,
+          textIds: sel.textIds,
           color,
+        }).then((state) => {
+          if (state) void this.syncBackendState(doc.id, state);
+        });
+      }
+    }
+    this.notify();
+  }
+
+  public applyFillColor(fillColor: string) {
+    const doc = this.activeDoc;
+    if (fillColor !== 'none' && fillColor !== 'transparent') {
+      this.currentColor = fillColor;
+    }
+    if (doc && isTauri) {
+      const sel = this.collectSelectedIds(doc);
+      if (
+        sel.graphicIds.length > 0 ||
+        sel.atomIds.length > 0 ||
+        sel.bondIds.length > 0
+      ) {
+        void docApplyStylePatch(doc.id, {
+          atomIds: sel.graphicIds.length === 0 ? sel.atomIds : [],
+          bondIds: sel.graphicIds.length === 0 ? sel.bondIds : [],
+          shapeIds: sel.graphicIds,
+          textIds: [],
+          color: sel.graphicIds.length === 0 && fillColor !== 'none' && fillColor !== 'transparent' ? fillColor : null,
+          fillColor,
         }).then((state) => {
           if (state) void this.syncBackendState(doc.id, state);
         });
@@ -2340,23 +2852,24 @@ export class DocumentManager {
     this.currentFont = { ...this.currentFont, ...fontUpdate };
     const doc = this.activeDoc;
     if (doc && isTauri) {
-      const atomIds = Array.from(doc.selectedAtomIds);
-      const textIds = Array.from(doc.selectedTextIds);
-      if (atomIds.length > 0 || textIds.length > 0) {
+      const sel = this.collectSelectedIds(doc);
+      if (sel.atomIds.length > 0 || sel.textIds.length > 0) {
         void docApplyStylePatch(doc.id, {
-          atomIds,
+          atomIds: sel.atomIds,
           bondIds: [],
           shapeIds: [],
-          textIds,
+          textIds: sel.textIds,
           fontFamily: fontUpdate.family ?? null,
           fontSize: fontUpdate.size ?? null,
           bold: fontUpdate.bold ?? null,
           italic: fontUpdate.italic ?? null,
-          alignment:
-            fontUpdate.alignment === 'left' ||
-            fontUpdate.alignment === 'center' ||
-            fontUpdate.alignment === 'right'
-              ? fontUpdate.alignment
+          underline: fontUpdate.underline ?? null,
+          subscript: fontUpdate.subscript ?? null,
+          superscript: fontUpdate.superscript ?? null,
+          alignment: fontUpdate.alignment ?? null,
+          lineHeightPt:
+            typeof fontUpdate.lineSpacing === 'number' && fontUpdate.lineSpacing > 0
+              ? (this.currentFont.size || 12) * fontUpdate.lineSpacing
               : null,
         }).then((state) => {
           if (state) void this.syncBackendState(doc.id, state);
@@ -2429,6 +2942,26 @@ export class DocumentManager {
 
   public setCurveSettings(settings: Partial<CurveSettings>) {
     this.currentCurveSettings = { ...this.currentCurveSettings, ...settings };
+    const doc = this.activeDoc;
+    if (doc && isTauri) {
+      const targetGraphics = [
+        ...Array.from(doc.selectedArrowIds),
+        ...Array.from(doc.selectedShapeIds),
+      ];
+      if (targetGraphics.length > 0) {
+        void docApplyStylePatch(doc.id, {
+          atomIds: [],
+          bondIds: [],
+          shapeIds: targetGraphics,
+          textIds: [],
+          strokeStyle: settings.strokeStyle ?? null,
+          arrowheadEnd: settings.arrowheadEnd ?? null,
+          fillStyle: settings.fillStyle ?? null,
+        }).then((state) => {
+          if (state) void this.syncBackendState(doc.id, state);
+        });
+      }
+    }
     this.notify();
   }
 

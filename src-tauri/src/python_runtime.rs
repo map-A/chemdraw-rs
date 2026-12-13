@@ -175,8 +175,10 @@ fn configure_python_command(cmd: &mut Command, python_path: &Path) {
 
 /// Inspect current embedded Python environment details
 pub fn inspect_python_runtime() -> Result<PythonRuntimeInfo, String> {
-    let python_path = get_embedded_python_path()
-        .ok_or_else(|| "Embedded Python binary not found. Please ensure uv initialized embedded_python.".to_string())?;
+    let python_path = get_embedded_python_path().ok_or_else(|| {
+        "Embedded Python binary not found. Please ensure uv initialized embedded_python."
+            .to_string()
+    })?;
 
     let py_str = python_path.to_string_lossy().to_string();
 
@@ -192,14 +194,20 @@ pub fn inspect_python_runtime() -> Result<PythonRuntimeInfo, String> {
         .trim()
         .to_string();
     let version = if ver_str.is_empty() {
-        String::from_utf8_lossy(&ver_output.stderr).trim().to_string()
+        String::from_utf8_lossy(&ver_output.stderr)
+            .trim()
+            .to_string()
     } else {
         ver_str
     };
 
     // Query installed packages & chemdraw sdk version
     let sp_inject = if let Some(sp) = get_site_packages_dir(&python_path) {
-        format!("import sys\nif r'{}' not in sys.path:\n    sys.path.insert(0, r'{}')\n", sp.display(), sp.display())
+        format!(
+            "import sys\nif r'{}' not in sys.path:\n    sys.path.insert(0, r'{}')\n",
+            sp.display(),
+            sp.display()
+        )
     } else {
         String::new()
     };
@@ -260,7 +268,10 @@ print(json.dumps({{
                 ipykernel_available = has_kernel;
             }
             if let Some(arr) = v.get("packages").and_then(|a| a.as_array()) {
-                packages = arr.iter().filter_map(|p| p.as_str().map(|s| s.to_string())).collect();
+                packages = arr
+                    .iter()
+                    .filter_map(|p| p.as_str().map(|s| s.to_string()))
+                    .collect();
             }
         }
     }
@@ -330,7 +341,8 @@ pub struct InteractiveKernelSession {
 }
 
 fn get_sessions() -> &'static Mutex<HashMap<String, Vec<String>>> {
-    static SESSIONS: std::sync::OnceLock<Mutex<HashMap<String, Vec<String>>>> = std::sync::OnceLock::new();
+    static SESSIONS: std::sync::OnceLock<Mutex<HashMap<String, Vec<String>>>> =
+        std::sync::OnceLock::new();
     SESSIONS.get_or_init(|| Mutex::new(HashMap::new()))
 }
 

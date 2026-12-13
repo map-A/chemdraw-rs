@@ -39,7 +39,10 @@ pub fn parse_single_arrow(
     let raw_angular_size = node.attr("AngularSize").and_then(|s| s.parse::<f32>().ok());
 
     let center = if let Some(c_str) = center_3d {
-        let parts: Vec<f32> = c_str.split_whitespace().filter_map(|s| s.parse().ok()).collect();
+        let parts: Vec<f32> = c_str
+            .split_whitespace()
+            .filter_map(|s| s.parse().ok())
+            .collect();
         if parts.len() >= 2 {
             Some([parts[0] + offset[0], parts[1] + offset[1]])
         } else {
@@ -52,8 +55,14 @@ pub fn parse_single_arrow(
     let (Some(h_str), Some(t_str)) = (head_3d, tail_3d) else {
         return;
     };
-    let h_parts: Vec<f32> = h_str.split_whitespace().filter_map(|s| s.parse().ok()).collect();
-    let t_parts: Vec<f32> = t_str.split_whitespace().filter_map(|s| s.parse().ok()).collect();
+    let h_parts: Vec<f32> = h_str
+        .split_whitespace()
+        .filter_map(|s| s.parse().ok())
+        .collect();
+    let t_parts: Vec<f32> = t_str
+        .split_whitespace()
+        .filter_map(|s| s.parse().ok())
+        .collect();
     if h_parts.len() < 2 || t_parts.len() < 2 {
         return;
     }
@@ -123,27 +132,33 @@ pub fn parse_single_arrow(
             .and_then(|s| s.parse::<f32>().ok())
             .map(|v| if v > 50.0 { (v / 100.0) * lw_scale } else { v })
     };
-    let head_size = parse_scaled(node.attr("HeadSize").or_else(|| node.attr("ArrowheadHeadWidth")))
-        .unwrap_or(10.0 * lw_scale);
+    let head_size = parse_scaled(
+        node.attr("HeadSize")
+            .or_else(|| node.attr("ArrowheadHeadWidth")),
+    )
+    .unwrap_or(10.0 * lw_scale);
     let head_width = parse_scaled(node.attr("ArrowheadWidth"));
     let head_center_size = parse_scaled(node.attr("ArrowheadCenterSize"));
     let shaft_spacing = parse_scaled(node.attr("ArrowShaftSpacing"));
 
-    graphics.push((z, GraphicEntity::Arrow {
-        id: *next_id,
-        start,
-        end,
-        arrow_type,
-        head_size,
-        stroke_width,
-        dashed,
-        color_idx,
-        fill_color_idx,
-        shaft_spacing,
-        head_width,
-        head_center_size,
-        center,
-        angular_size,
-    }));
+    graphics.push((
+        z,
+        GraphicEntity::Arrow {
+            id: *next_id,
+            start,
+            end,
+            arrow_type,
+            head_size,
+            stroke_width,
+            dashed,
+            color_idx,
+            fill_color_idx,
+            shaft_spacing,
+            head_width,
+            head_center_size,
+            center,
+            angular_size,
+        },
+    ));
     *next_id += 1;
 }

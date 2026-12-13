@@ -266,6 +266,8 @@ export interface PasteResultDto {
   document_state: DocumentStateDto;
   added_atom_ids: number[];
   added_bond_ids: number[];
+  added_graphic_ids: number[];
+  added_text_ids: number[];
 }
 
 export type RingTargetDto =
@@ -593,26 +595,34 @@ export async function docApplyStructureTool(
 export async function docExportSelectionClipboard(
   docId: string,
   atomIds: number[],
-  bondIds: number[]
+  bondIds: number[],
+  graphicIds: number[] = [],
+  textIds: number[] = []
 ): Promise<ClipboardExportPayload | null> {
   if (!isTauri) return null;
   return await invoke<ClipboardExportPayload>('doc_export_selection_clipboard', {
     docId,
     atomIds,
     bondIds,
+    graphicIds,
+    textIds,
   });
 }
 
 export async function docCutSelected(
   docId: string,
   atomIds: number[],
-  bondIds: number[]
+  bondIds: number[],
+  graphicIds: number[] = [],
+  textIds: number[] = []
 ): Promise<ClipboardExportPayload | null> {
   if (!isTauri) return null;
   return await invoke<ClipboardExportPayload>('doc_cut_selected', {
     docId,
     atomIds,
     bondIds,
+    graphicIds,
+    textIds,
   });
 }
 
@@ -890,26 +900,92 @@ export async function docCleanUp(
 export async function docAlignSelected(
   docId: string,
   mode: string,
-  atomIds: number[]
+  atomIds: number[],
+  graphicIds: number[] = [],
+  textIds: number[] = []
 ): Promise<DocumentStateDto | null> {
   if (!isTauri) return null;
   return await invoke<DocumentStateDto | null>('doc_align_selected', {
     docId,
     mode,
     atomIds,
+    graphicIds,
+    textIds,
   });
 }
 
 export async function docDistributeSelected(
   docId: string,
   mode: string,
-  atomIds: number[]
+  atomIds: number[],
+  graphicIds: number[] = [],
+  textIds: number[] = []
 ): Promise<DocumentStateDto | null> {
   if (!isTauri) return null;
   return await invoke<DocumentStateDto | null>('doc_distribute_selected', {
     docId,
     mode,
     atomIds,
+    graphicIds,
+    textIds,
+  });
+}
+
+export async function docCenterOnPage(
+  docId: string,
+  atomIds: number[] = [],
+  bondIds: number[] = [],
+  graphicIds: number[] = [],
+  textIds: number[] = []
+): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto>('doc_center_on_page', {
+    docId,
+    atomIds,
+    bondIds,
+    graphicIds,
+    textIds,
+  });
+}
+
+export async function docClearDocument(docId: string): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto>('doc_clear_document', { docId });
+}
+
+export async function docAddFrame(
+  docId: string,
+  frameType: string,
+  atomIds: number[] = [],
+  bondIds: number[] = [],
+  graphicIds: number[] = [],
+  textIds: number[] = [],
+  color?: string | null
+): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto>('doc_add_frame', {
+    docId,
+    frameType,
+    atomIds,
+    bondIds,
+    graphicIds,
+    textIds,
+    color: color ?? null,
+  });
+}
+
+export async function docFlattenEntities(
+  docId: string,
+  atomIds: number[] = [],
+  graphicIds: number[] = [],
+  textIds: number[] = []
+): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto>('doc_flatten_entities', {
+    docId,
+    atomIds,
+    graphicIds,
+    textIds,
   });
 }
 
@@ -1008,7 +1084,9 @@ export async function docTransformSelection(
   textIds: number[],
   angleRad: number,
   scale: number,
-  txGroupId?: string
+  txGroupId?: string,
+  flipX = false,
+  flipY = false
 ): Promise<DocumentStateDto | null> {
   if (!isTauri) return null;
   return await invoke<DocumentStateDto>('doc_transform_selection', {
@@ -1020,6 +1098,8 @@ export async function docTransformSelection(
     angleRad,
     scale,
     txGroupId: txGroupId ?? null,
+    flipX,
+    flipY,
   });
 }
 
@@ -1191,6 +1271,22 @@ export type XcdxCommandDto =
       };
     }
   | {
+      cmd: 'AddGraphic';
+      args: {
+        entity: Record<string, unknown>;
+        z_index?: number | null;
+        stroke_color?: string | null;
+        fill_color?: string | null;
+      };
+    }
+  | {
+      cmd: 'UpdateGraphic';
+      args: {
+        id: number;
+        entity: Record<string, unknown>;
+      };
+    }
+  | {
       cmd: 'UpsertTextBox';
       args: {
         id?: number | null;
@@ -1201,6 +1297,14 @@ export type XcdxCommandDto =
         bold?: boolean;
         italic?: boolean;
         justification?: string | null;
+        color?: string | null;
+      };
+    }
+  | {
+      cmd: 'ReorderZ';
+      args: {
+        entity_ids: number[];
+        bring_to_front: boolean;
       };
     }
   | {
@@ -1239,6 +1343,8 @@ export type XcdxCommandDto =
       args: {
         mode: string;
         atom_ids: number[];
+        graphic_ids?: number[];
+        text_ids?: number[];
       };
     }
   | {
@@ -1246,6 +1352,39 @@ export type XcdxCommandDto =
       args: {
         mode: string;
         atom_ids: number[];
+        graphic_ids?: number[];
+        text_ids?: number[];
+      };
+    }
+  | {
+      cmd: 'CenterOnPage';
+      args: {
+        atom_ids?: number[];
+        bond_ids?: number[];
+        graphic_ids?: number[];
+        text_ids?: number[];
+      };
+    }
+  | {
+      cmd: 'ClearDocument';
+    }
+  | {
+      cmd: 'AddFrame';
+      args: {
+        frame_type: string;
+        atom_ids?: number[];
+        bond_ids?: number[];
+        graphic_ids?: number[];
+        text_ids?: number[];
+        color?: string | null;
+      };
+    }
+  | {
+      cmd: 'FlattenEntities';
+      args: {
+        atom_ids?: number[];
+        graphic_ids?: number[];
+        text_ids?: number[];
       };
     }
   | {

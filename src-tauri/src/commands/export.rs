@@ -35,7 +35,8 @@ pub fn convert_format_to_xcdx(bytes: Vec<u8>, from_format: String) -> Result<Vec
     let fmt = XcdxFormatKind::from_extension(&from_format);
     let (xdoc, _) = import_bytes_to_xcdx(&bytes, fmt, Some(&from_format))
         .map_err(|e| format!("解码源格式 {} 失败: {}", from_format, e))?;
-    xdoc.encode_zip().map_err(|e| format!("打包 XCDX 失败: {}", e))
+    xdoc.encode_zip()
+        .map_err(|e| format!("打包 XCDX 失败: {}", e))
 }
 
 #[tauri::command]
@@ -50,8 +51,7 @@ pub fn convert_xcdx_to_format(xcdx_bytes: Vec<u8>, to_format: String) -> Result<
         other => {
             let fmt = XcdxFormatKind::from_extension(other)
                 .ok_or_else(|| format!("不支持的目标转换格式: {}", other))?;
-            export_xcdx_to_bytes(&xdoc, fmt)
-                .map_err(|e| format!("转换到 {} 失败: {}", other, e))
+            export_xcdx_to_bytes(&xdoc, fmt).map_err(|e| format!("转换到 {} 失败: {}", other, e))
         }
     }
 }
@@ -69,8 +69,7 @@ pub fn import_plugin_zip_dialog() -> Result<Option<chemdraw_plugin_api::PluginPa
 
     match file {
         Some(path) => {
-            let bytes = std::fs::read(&path)
-                .map_err(|e| format!("读取插件文件失败: {}", e))?;
+            let bytes = std::fs::read(&path).map_err(|e| format!("读取插件文件失败: {}", e))?;
             let package = chemdraw_plugin_api::unpack_plugin_package(&bytes)?;
             Ok(Some(package))
         }

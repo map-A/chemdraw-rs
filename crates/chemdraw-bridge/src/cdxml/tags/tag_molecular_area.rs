@@ -16,7 +16,10 @@ pub fn index_topology_for_areas<'a>(
 ) {
     let mut offset = parent_offset;
     if let Some(bip) = node.attr("BoundsInParent") {
-        let parts: Vec<f32> = bip.split_whitespace().filter_map(|x| x.parse().ok()).collect();
+        let parts: Vec<f32> = bip
+            .split_whitespace()
+            .filter_map(|x| x.parse().ok())
+            .collect();
         if parts.len() >= 2 {
             offset[0] += parts[0];
             offset[1] += parts[1];
@@ -29,7 +32,10 @@ pub fn index_topology_for_areas<'a>(
                 node.attr("id").and_then(|s| s.parse::<usize>().ok()),
                 node.attr("p"),
             ) {
-                let parts: Vec<f32> = p_str.split_whitespace().filter_map(|s| s.parse().ok()).collect();
+                let parts: Vec<f32> = p_str
+                    .split_whitespace()
+                    .filter_map(|s| s.parse().ok())
+                    .collect();
                 if parts.len() >= 2 {
                     atom_pos.insert(id, [parts[0] + offset[0], parts[1] + offset[1]]);
                 }
@@ -134,22 +140,30 @@ pub fn parse_colored_molecular_area(
         pts.sort_by(|a, b| {
             let ang_a = (a[1] - cy).atan2(a[0] - cx);
             let ang_b = (b[1] - cy).atan2(b[0] - cx);
-            ang_a.partial_cmp(&ang_b).unwrap_or(std::cmp::Ordering::Equal)
+            ang_a
+                .partial_cmp(&ang_b)
+                .unwrap_or(std::cmp::Ordering::Equal)
         });
         ordered_coords = pts;
     }
 
     if ordered_coords.len() >= 3 {
         // Render molecular highlight underneath bonds & text in background graphics layer
-        let z = node.attr("Z").and_then(|s| s.parse::<usize>().ok()).unwrap_or(parent_z);
-        graphics.push((z, GraphicEntity::Polygon {
-            id: *next_id,
-            points: ordered_coords,
-            stroke_width: 0.0,
-            filled: true,
-            shaded: false,
-            color_idx: bgcolor_idx,
-        }));
+        let z = node
+            .attr("Z")
+            .and_then(|s| s.parse::<usize>().ok())
+            .unwrap_or(parent_z);
+        graphics.push((
+            z,
+            GraphicEntity::Polygon {
+                id: *next_id,
+                points: ordered_coords,
+                stroke_width: 0.0,
+                filled: true,
+                shaded: false,
+                color_idx: bgcolor_idx,
+            },
+        ));
         *next_id += 1;
     }
 }

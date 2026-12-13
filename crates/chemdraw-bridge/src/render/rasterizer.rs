@@ -8,8 +8,8 @@ use super::typography::{draw_text, measure_text};
 use crate::cdxml::tags::tag_color::generic_rgb_to_rgba8;
 use tiny_skia::{
     Color, FillRule, FilterQuality, GradientStop, LineCap, LinearGradient, Mask, Paint, Path,
-    PathBuilder, Pixmap, PixmapPaint, PixmapRef, Point, RadialGradient, Shader, SpreadMode,
-    Stroke, StrokeDash, Transform,
+    PathBuilder, Pixmap, PixmapPaint, PixmapRef, Point, RadialGradient, Shader, SpreadMode, Stroke,
+    StrokeDash, Transform,
 };
 
 #[inline]
@@ -80,13 +80,7 @@ fn draw_span_row(
             span.is_bold,
             span.is_italic,
         );
-        let (sw, _, _) = measure_text(
-            &span.text,
-            font,
-            eff_size,
-            span.is_bold,
-            span.is_italic,
-        );
+        let (sw, _, _) = measure_text(&span.text, font, eff_size, span.is_bold, span.is_italic);
         if span.is_underline && sw > 0.5 && !span.text.trim().is_empty() {
             let uy = base_y + y_shift + 0.14 * eff_size;
             let mut pb = PathBuilder::new();
@@ -138,13 +132,7 @@ fn render_positioned_text(
         let refs: Vec<&SceneSpan> = line.spans.iter().collect();
         for &sp in &refs {
             let (font, eff_size, y_shift) = span_metrics(sp, scale);
-            let (sw, asc, desc) = measure_text(
-                &sp.text,
-                font,
-                eff_size,
-                sp.is_bold,
-                sp.is_italic,
-            );
+            let (sw, asc, desc) = measure_text(&sp.text, font, eff_size, sp.is_bold, sp.is_italic);
             total_w += sw;
             top_ext = top_ext.max(asc - y_shift);
             let ul = if sp.is_underline {
@@ -243,13 +231,7 @@ pub fn rasterize_positioned_text_node(
         let refs: Vec<&SceneSpan> = line.spans.iter().collect();
         for &sp in &refs {
             let (font, eff_size, y_shift) = span_metrics(sp, scale);
-            let (sw, asc, desc) = measure_text(
-                &sp.text,
-                font,
-                eff_size,
-                sp.is_bold,
-                sp.is_italic,
-            );
+            let (sw, asc, desc) = measure_text(&sp.text, font, eff_size, sp.is_bold, sp.is_italic);
             total_w += sw;
             top_ext = top_ext.max(asc - y_shift);
             let ul = if sp.is_underline {

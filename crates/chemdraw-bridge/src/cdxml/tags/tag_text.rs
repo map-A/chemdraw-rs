@@ -11,31 +11,77 @@ use std::collections::HashMap;
 /// Convert atomic number into IUPAC chemical symbol
 pub fn atomic_number_to_symbol(atomic_num: u8) -> &'static str {
     match atomic_num {
-        1 => "H", 2 => "He", 3 => "Li", 4 => "Be", 5 => "B", 6 => "C", 7 => "N", 8 => "O",
-        9 => "F", 10 => "Ne", 11 => "Na", 12 => "Mg", 13 => "Al", 14 => "Si", 15 => "P",
-        16 => "S", 17 => "Cl", 18 => "Ar", 19 => "K", 20 => "Ca", 21 => "Sc", 22 => "Ti",
-        23 => "V", 24 => "Cr", 25 => "Mn", 26 => "Fe", 27 => "Co", 28 => "Ni", 29 => "Cu",
-        30 => "Zn", 31 => "Ga", 32 => "Ge", 33 => "As", 34 => "Se", 35 => "Br", 36 => "Kr",
-        53 => "I", _ => "C",
+        1 => "H",
+        2 => "He",
+        3 => "Li",
+        4 => "Be",
+        5 => "B",
+        6 => "C",
+        7 => "N",
+        8 => "O",
+        9 => "F",
+        10 => "Ne",
+        11 => "Na",
+        12 => "Mg",
+        13 => "Al",
+        14 => "Si",
+        15 => "P",
+        16 => "S",
+        17 => "Cl",
+        18 => "Ar",
+        19 => "K",
+        20 => "Ca",
+        21 => "Sc",
+        22 => "Ti",
+        23 => "V",
+        24 => "Cr",
+        25 => "Mn",
+        26 => "Fe",
+        27 => "Co",
+        28 => "Ni",
+        29 => "Cu",
+        30 => "Zn",
+        31 => "Ga",
+        32 => "Ge",
+        33 => "As",
+        34 => "Se",
+        35 => "Br",
+        36 => "Kr",
+        53 => "I",
+        _ => "C",
     }
 }
 
 /// Infer chemical element symbol from text label prefix
 pub fn infer_element_from_label(label: &str) -> &'static str {
     let trimmed = label.trim();
-    if trimmed.starts_with("Cl") { "Cl" }
-    else if trimmed.starts_with("Br") { "Br" }
-    else if trimmed.starts_with("Si") { "Si" }
-    else if trimmed.starts_with("Se") { "Se" }
-    else if trimmed.starts_with('O') { "O" }
-    else if trimmed.starts_with('N') { "N" }
-    else if trimmed.starts_with('S') { "S" }
-    else if trimmed.starts_with('P') { "P" }
-    else if trimmed.starts_with('F') { "F" }
-    else if trimmed.starts_with('I') { "I" }
-    else if trimmed.starts_with('B') { "B" }
-    else if trimmed.starts_with('H') { "H" }
-    else { "C" }
+    if trimmed.starts_with("Cl") {
+        "Cl"
+    } else if trimmed.starts_with("Br") {
+        "Br"
+    } else if trimmed.starts_with("Si") {
+        "Si"
+    } else if trimmed.starts_with("Se") {
+        "Se"
+    } else if trimmed.starts_with('O') {
+        "O"
+    } else if trimmed.starts_with('N') {
+        "N"
+    } else if trimmed.starts_with('S') {
+        "S"
+    } else if trimmed.starts_with('P') {
+        "P"
+    } else if trimmed.starts_with('F') {
+        "F"
+    } else if trimmed.starts_with('I') {
+        "I"
+    } else if trimmed.starts_with('B') {
+        "B"
+    } else if trimmed.starts_with('H') {
+        "H"
+    } else {
+        "C"
+    }
 }
 
 /// Parse all formatted `<s>` text runs from `<t>` node
@@ -78,10 +124,7 @@ pub fn parse_text_spans_from_node(
 
 /// Invert functional groups when attached on the left with right-justification,
 /// re-tokenizing formula subscripts/superscripts while preserving typography metadata.
-pub fn swap_right_justified_label(
-    spans: &[TextSpan],
-    raw_label: &str,
-) -> (Vec<TextSpan>, String) {
+pub fn swap_right_justified_label(spans: &[TextSpan], raw_label: &str) -> (Vec<TextSpan>, String) {
     let lbl = raw_label.trim();
     if lbl.is_empty() || spans.is_empty() {
         return (spans.to_vec(), raw_label.to_string());
@@ -130,22 +173,34 @@ pub fn swap_right_justified_label(
         .filter(|s| !s.is_subscript && !s.is_superscript)
         .map(|s| s.font_size)
         .fold(0.0f32, f32::max);
-    let eff_size = if base_size > 0.5 { base_size } else { spans[0].font_size };
+    let eff_size = if base_size > 0.5 {
+        base_size
+    } else {
+        spans[0].font_size
+    };
     let is_bold = spans[0].is_bold;
     let is_italic = spans[0].is_italic;
     let is_underline = spans[0].is_underline;
     let color_idx = spans[0].color_idx;
 
     let mut out = Vec::new();
-    tokenize_formula_text(swapped, base_font, eff_size, is_bold, is_italic, is_underline, color_idx, &mut out);
+    tokenize_formula_text(
+        swapped,
+        base_font,
+        eff_size,
+        is_bold,
+        is_italic,
+        is_underline,
+        color_idx,
+        &mut out,
+    );
     (out, swapped.to_string())
 }
 
 /// Build two vertically stacked spans for `LabelAlignment="Above" | "Below"` (`LineStarts` attr)
 /// supporting `NH`, `NH2`, `CH`, `CH2`, `OH`, `SH`, `PH`, `BH`, `SiH`, `SiH2`.
 pub fn build_stacked_nh_spans(spans: &[TextSpan], align_below: bool) -> Vec<TextSpan> {
-    build_stacked_vertical_label_spans(spans, "NH", align_below)
-        .unwrap_or_else(|| spans.to_vec())
+    build_stacked_vertical_label_spans(spans, "NH", align_below).unwrap_or_else(|| spans.to_vec())
 }
 
 pub fn build_stacked_vertical_label_spans(
@@ -231,7 +286,10 @@ pub fn parse_standalone_text(
 
     let bbox = parse_optional_bbox(node.attr("BoundingBox"), offset);
     let pos = if let Some(p_str) = node.attr("p") {
-        let parts: Vec<f32> = p_str.split_whitespace().filter_map(|s| s.parse().ok()).collect();
+        let parts: Vec<f32> = p_str
+            .split_whitespace()
+            .filter_map(|s| s.parse().ok())
+            .collect();
         if parts.len() >= 2 {
             [parts[0] + offset[0], parts[1] + offset[1]]
         } else {
@@ -261,15 +319,18 @@ pub fn parse_standalone_text(
         apply_line_starts(&mut spans, ls);
     }
     if !spans.is_empty() {
-        text_boxes.push((z, GraphicEntity::TextBox {
-            id: *next_id,
-            pos,
-            spans,
-            bounding_box: bbox,
-            justification,
-            rotation_deg,
-            line_height_pt,
-        }));
+        text_boxes.push((
+            z,
+            GraphicEntity::TextBox {
+                id: *next_id,
+                pos,
+                spans,
+                bounding_box: bbox,
+                justification,
+                rotation_deg,
+                line_height_pt,
+            },
+        ));
         *next_id += 1;
     }
 }
@@ -322,7 +383,10 @@ fn apply_line_starts(spans: &mut [TextSpan], line_starts_attr: &str) {
 }
 
 fn parse_optional_bbox(attr: Option<&str>, offset: [f32; 2]) -> Option<[f32; 4]> {
-    let parts: Vec<f32> = attr?.split_whitespace().filter_map(|s| s.parse().ok()).collect();
+    let parts: Vec<f32> = attr?
+        .split_whitespace()
+        .filter_map(|s| s.parse().ok())
+        .collect();
     if parts.len() >= 4 {
         Some([
             parts[0].min(parts[2]) + offset[0],

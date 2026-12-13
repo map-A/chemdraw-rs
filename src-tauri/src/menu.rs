@@ -39,7 +39,14 @@ pub fn load_bundled_menu_nodes() -> Vec<FrontendMenuItemNode> {
     const HELP_JSON: &str = include_str!("../../frontend/src/menus/data/helpMenu.json");
 
     let mut raw_items: Vec<RawJsonMenuItem> = Vec::new();
-    for content in [FILE_JSON, EDIT_JSON, VIEW_JSON, OBJECT_JSON, STRUCT_JSON, HELP_JSON] {
+    for content in [
+        FILE_JSON,
+        EDIT_JSON,
+        VIEW_JSON,
+        OBJECT_JSON,
+        STRUCT_JSON,
+        HELP_JSON,
+    ] {
         if let Ok(items) = serde_json::from_str::<Vec<RawJsonMenuItem>>(content) {
             raw_items.extend(items);
         }
@@ -195,7 +202,11 @@ pub fn build_submenu_recursive<R: tauri::Runtime>(
                     counter += 1;
                 }
                 effective_id = format!("{}__{}", effective_id, counter);
-                log::warn!("菜单项 ID 重复，已自动去重: '{}' -> '{}'", raw_id, effective_id);
+                log::warn!(
+                    "菜单项 ID 重复，已自动去重: '{}' -> '{}'",
+                    raw_id,
+                    effective_id
+                );
             }
             used_ids.insert(effective_id.clone());
 
@@ -227,7 +238,8 @@ pub fn build_submenu_recursive<R: tauri::Runtime>(
                             effective_id,
                             err
                         );
-                        let mut fallback = CheckMenuItemBuilder::with_id(&effective_id, &child.label);
+                        let mut fallback =
+                            CheckMenuItemBuilder::with_id(&effective_id, &child.label);
                         fallback = fallback.checked(child.checked.unwrap_or(false));
                         if child.disabled == Some(true) {
                             fallback = fallback.enabled(false);
@@ -296,7 +308,11 @@ pub fn find_menu_item<R: tauri::Runtime>(
 }
 
 #[tauri::command]
-pub fn sync_menu_item_checked(app: tauri::AppHandle, id: String, checked: bool) -> Result<(), String> {
+pub fn sync_menu_item_checked(
+    app: tauri::AppHandle,
+    id: String,
+    checked: bool,
+) -> Result<(), String> {
     if let Some(menu) = app.menu() {
         if let Some(item) = find_menu_item(&menu, &id) {
             if let Some(check_item) = item.as_check_menuitem() {
@@ -357,8 +373,11 @@ pub fn sync_native_menu(
         }
     }
 
-    let menu = menu_builder.build().map_err(|e| format!("构建原生主菜单树失败: {}", e))?;
-    app.set_menu(menu).map_err(|e| format!("应用原生菜单到窗口失败: {}", e))?;
+    let menu = menu_builder
+        .build()
+        .map_err(|e| format!("构建原生主菜单树失败: {}", e))?;
+    app.set_menu(menu)
+        .map_err(|e| format!("应用原生菜单到窗口失败: {}", e))?;
     log::info!("原生菜单树同步成功，顶级槽位数: {}", menu_nodes.len());
     Ok(())
 }

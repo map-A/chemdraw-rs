@@ -26,60 +26,57 @@ pub use codec::*;
 pub use structures::*;
 
 pub use core_bridge::{
-    calc_properties_core, check_structure_core, cleanup_2d_core, render_cdxml_to_pdf,
-    render_cdxml_to_png, render_cdxml_to_svg, to_cdxml_core, CleanUpOptions,
+    CleanUpOptions, calc_properties_core, check_structure_core, cleanup_2d_core,
+    render_cdxml_to_pdf, render_cdxml_to_png, render_cdxml_to_svg, to_cdxml_core,
 };
 
 pub use cdxml::{
-    export_molfile_v2000, export_molfile_v3000, import_molfile_auto,
-    import_molfile_v2000, import_molfile_v3000, parse_cdxml, parse_cdxml_document,
     CdxmlBioSettings, CdxmlDisplayFlags, CdxmlDocumentSettings, CdxmlReactionSettings,
+    export_molfile_v2000, export_molfile_v3000, import_molfile_auto, import_molfile_v2000,
+    import_molfile_v3000, parse_cdxml, parse_cdxml_document,
 };
 pub use chemistry::{
-    apply_atom_charge, calculate_cad_snapping, calculate_chemical_properties,
-    calculate_ecfp4, check_structure_native, compute_cad_geometry, compute_chemical_analysis,
-    compute_physical_properties, fit_viewport_to_screen, fuse_ring_to_atom, fuse_ring_to_bond,
-    generate_3d_coordinates, generate_acyclic_chain, generate_benzene_lattice, modify_or_cycle_bond,
-    molecule_to_smiles, smiles_to_molecule, stamp_ring, validate_structure_detailed, Atom3D,
-    Bond3D, CadGeometryMetrics, ChemicalAnalysisData, ChemicalProperties, ChemicalWarningDetail,
-    ElementalPercentage, Molecule3D, MorganFingerprint, PhysicalPropertiesData, RingKind,
+    Atom3D, Bond3D, CadGeometryMetrics, ChemicalAnalysisData, ChemicalProperties,
+    ChemicalWarningDetail, ElementalPercentage, Molecule3D, MorganFingerprint,
+    PhysicalPropertiesData, RingKind, apply_atom_charge, calculate_cad_snapping,
+    calculate_chemical_properties, calculate_ecfp4, check_structure_native, compute_cad_geometry,
+    compute_chemical_analysis, compute_physical_properties, fit_viewport_to_screen,
+    fuse_ring_to_atom, fuse_ring_to_bond, generate_3d_coordinates, generate_acyclic_chain,
+    generate_benzene_lattice, modify_or_cycle_bond, molecule_to_smiles, smiles_to_molecule,
+    stamp_ring, validate_structure_detailed,
 };
-pub use history::{
-    global_history, DocumentHistoryRegistry, DocumentRasterDto, DocumentStateDto,
-    TransactionManager, TransactionOp,
-};
-pub use editor::{
-    apply_chem_tool, ChemToolPayload, ChemToolResult, TextOperationPayload,
-};
-pub use rings::{
-    apply_ring_tool, PlacedRingResult, RingPrimitive, RingTarget, RingToolKind,
-};
+pub use editor::{ChemToolPayload, ChemToolResult, TextOperationPayload, apply_chem_tool};
 pub use error::BridgeError;
 pub use export::*;
+pub use history::{
+    DocumentHistoryRegistry, DocumentRasterDto, DocumentStateDto, TransactionManager,
+    TransactionOp, global_history,
+};
 pub use model::{
-    calculate_depth_faded_color, rotate_point_3d, ArrowType, Atom, Bond, BondType, BracketType,
-    CdxmlDocument, CdxmlPage, ChemicalStyle, DrawingBracket, DrawingShape, Element, ElementGroup,
-    EmbeddedGraphic, GraphicEntity, JournalPreset, Molecule, PackedAtomGpu, PackedBondGpu,
-    ReactionArrow, TextAnnotation, TextRun, TextSpan,
+    ArrowType, Atom, Bond, BondType, BracketType, CdxmlDocument, CdxmlPage, ChemicalStyle,
+    DrawingBracket, DrawingShape, Element, ElementGroup, EmbeddedGraphic, GraphicEntity,
+    JournalPreset, Molecule, PackedAtomGpu, PackedBondGpu, ReactionArrow, TextAnnotation, TextRun,
+    TextSpan, calculate_depth_faded_color, rotate_point_3d,
 };
 pub use native_bridge::{ChemDrawNativeBridge, NativeRenderFormat};
 pub use page_setup::{PageMargins, PageOrientation, PageSetup, PaperSize};
 pub use render::{
+    ComputedBondRender, PathSegment, PositionedText, RenderScene, SceneColor, SceneFill, SceneNode,
+    SceneNodeKind, SceneSpan, SceneStroke, SceneTextLine, TextAlign, VectorPrimitive,
     build_render_scene, build_render_scene_with_molecule, clip_line_to_rect,
     compute_bond_render_primitives, compute_culled_bond_render_primitives, export_cdxml_to_pdf,
     export_cdxml_to_png, export_cdxml_to_svg, export_to_pdf, export_to_pdf_native, export_to_png,
     export_to_png_native, export_to_svg, export_to_svg_native, rasterize_positioned_text_node,
-    render_cdxml_document, render_scene_to_pixmap, render_to_rgba_image, ComputedBondRender, PathSegment, PositionedText,
-    RenderScene, SceneColor, SceneFill, SceneNode, SceneNodeKind, SceneSpan, SceneStroke,
-    SceneTextLine, TextAlign, VectorPrimitive,
+    render_cdxml_document, render_scene_to_pixmap, render_to_rgba_image,
 };
+pub use rings::{PlacedRingResult, RingPrimitive, RingTarget, RingToolKind, apply_ring_tool};
 pub use selection::{
-    align_atoms, dist_to_rect, dist_to_rect_boundary, dist_to_segment, distribute_atoms,
-    export_selection_clipboard_payload, extract_selected_fragment_dto, is_point_in_polygon,
-    line_intersects_polygon, line_intersects_rect, rect_intersects_polygon, segments_intersect,
-    select_at_point, select_in_polygon, select_in_rect, translate_selection,
-    translate_selection_in_molecule, AlignmentMode, ClipboardExportPayload, DistributionMode,
-    PasteResultDto, Selectable, SelectedFragmentDto, SelectionResult, SpatialGrid2D,
+    AlignmentMode, ClipboardExportPayload, DistributionMode, PasteResultDto, Selectable,
+    SelectedFragmentDto, SelectionResult, SpatialGrid2D, align_atoms, dist_to_rect,
+    dist_to_rect_boundary, dist_to_segment, distribute_atoms, export_selection_clipboard_payload,
+    extract_selected_fragment_dto, is_point_in_polygon, line_intersects_polygon,
+    line_intersects_rect, rect_intersects_polygon, segments_intersect, select_at_point,
+    select_in_polygon, select_in_rect, translate_selection, translate_selection_in_molecule,
 };
 pub use writer::{check_structure, to_cdxml, to_molfile};
 

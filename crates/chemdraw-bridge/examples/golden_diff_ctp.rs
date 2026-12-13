@@ -93,25 +93,25 @@ fn compare_png_vs_pixmap(golden_png: &[u8], pixmap: &tiny_skia::Pixmap) -> (f64,
             } else {
                 image::Rgba([255, 255, 255, 0])
             };
-        let ga = gp[3] as f64 / 255.0;
-        let ra = rp[3] as f64 / 255.0;
+            let ga = gp[3] as f64 / 255.0;
+            let ra = rp[3] as f64 / 255.0;
 
-        let g_comp = [
-            gp[0] as f64 * ga + 255.0 * (1.0 - ga),
-            gp[1] as f64 * ga + 255.0 * (1.0 - ga),
-            gp[2] as f64 * ga + 255.0 * (1.0 - ga),
-        ];
-        let r_comp = [
-            rp[0] as f64 * ra + 255.0 * (1.0 - ra),
-            rp[1] as f64 * ra + 255.0 * (1.0 - ra),
-            rp[2] as f64 * ra + 255.0 * (1.0 - ra),
-        ];
+            let g_comp = [
+                gp[0] as f64 * ga + 255.0 * (1.0 - ga),
+                gp[1] as f64 * ga + 255.0 * (1.0 - ga),
+                gp[2] as f64 * ga + 255.0 * (1.0 - ga),
+            ];
+            let r_comp = [
+                rp[0] as f64 * ra + 255.0 * (1.0 - ra),
+                rp[1] as f64 * ra + 255.0 * (1.0 - ra),
+                rp[2] as f64 * ra + 255.0 * (1.0 - ra),
+            ];
 
-        let px_err = ((g_comp[0] - r_comp[0]).abs()
-            + (g_comp[1] - r_comp[1]).abs()
-            + (g_comp[2] - r_comp[2]).abs())
-            / (3.0 * 255.0);
-        sum_err += px_err;
+            let px_err = ((g_comp[0] - r_comp[0]).abs()
+                + (g_comp[1] - r_comp[1]).abs()
+                + (g_comp[2] - r_comp[2]).abs())
+                / (3.0 * 255.0);
+            sum_err += px_err;
 
             let g_ink = gp[3] > 24;
             let r_ink = rp[3] > 24;

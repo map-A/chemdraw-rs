@@ -31,7 +31,10 @@ pub fn extract_attr<'a>(attrs: &'a str, attr_name: &str) -> Option<&'a str> {
     None
 }
 
-pub fn parse_text_spans_from_xml(t_content: &str, default_font_size: f32) -> (String, Vec<TextSpan>) {
+pub fn parse_text_spans_from_xml(
+    t_content: &str,
+    default_font_size: f32,
+) -> (String, Vec<TextSpan>) {
     let mut spans = Vec::new();
     let mut full_text = String::new();
     let mut cursor = 0;
@@ -41,12 +44,13 @@ pub fn parse_text_spans_from_xml(t_content: &str, default_font_size: f32) -> (St
             let tag_end = tag_content_start + rel_tag_end;
             let attrs = &t_content[tag_content_start..tag_end];
 
-            let (span_text, next_cursor) = if let Some(rel_close) = t_content[tag_end + 1..].find("</s>") {
-                let close_idx = tag_end + 1 + rel_close;
-                (&t_content[tag_end + 1..close_idx], close_idx + 4)
-            } else {
-                (&t_content[tag_end + 1..], t_content.len())
-            };
+            let (span_text, next_cursor) =
+                if let Some(rel_close) = t_content[tag_end + 1..].find("</s>") {
+                    let close_idx = tag_end + 1 + rel_close;
+                    (&t_content[tag_end + 1..close_idx], close_idx + 4)
+                } else {
+                    (&t_content[tag_end + 1..], t_content.len())
+                };
 
             let font_size = extract_attr(attrs, "size")
                 .and_then(|s| s.parse::<f32>().ok())
@@ -55,8 +59,7 @@ pub fn parse_text_spans_from_xml(t_content: &str, default_font_size: f32) -> (St
             let face: u32 = extract_attr(attrs, "face")
                 .and_then(|s| s.parse::<u32>().ok())
                 .unwrap_or(0);
-            let color_idx = extract_attr(attrs, "color")
-                .and_then(|s| s.parse::<usize>().ok());
+            let color_idx = extract_attr(attrs, "color").and_then(|s| s.parse::<usize>().ok());
 
             let is_bold = (face & 1) != 0;
             let is_italic = (face & 2) != 0;
@@ -73,7 +76,11 @@ pub fn parse_text_spans_from_xml(t_content: &str, default_font_size: f32) -> (St
                         spans.push(TextSpan {
                             text: current_segment.clone(),
                             font_family: font_family.clone(),
-                            font_size: if current_is_sub { font_size * 0.8 } else { font_size },
+                            font_size: if current_is_sub {
+                                font_size * 0.8
+                            } else {
+                                font_size
+                            },
                             is_subscript: current_is_sub,
                             is_superscript: false,
                             is_bold,
@@ -90,7 +97,11 @@ pub fn parse_text_spans_from_xml(t_content: &str, default_font_size: f32) -> (St
                     spans.push(TextSpan {
                         text: current_segment,
                         font_family: font_family.clone(),
-                        font_size: if current_is_sub { font_size * 0.8 } else { font_size },
+                        font_size: if current_is_sub {
+                            font_size * 0.8
+                        } else {
+                            font_size
+                        },
                         is_subscript: current_is_sub,
                         is_superscript: false,
                         is_bold,
@@ -154,4 +165,3 @@ pub fn parse_text_spans_from_xml(t_content: &str, default_font_size: f32) -> (St
 
     (full_text, spans)
 }
-

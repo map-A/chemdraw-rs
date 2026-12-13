@@ -40,7 +40,9 @@ pub fn export_molfile_v2000(mol: &Molecule, name: &str) -> String {
 
     // 4. Bond Block
     for bond in mol.bonds.iter().take(bond_count) {
-        if let (Some(&src), Some(&tgt)) = (id_to_index.get(&bond.source), id_to_index.get(&bond.target)) {
+        if let (Some(&src), Some(&tgt)) =
+            (id_to_index.get(&bond.source), id_to_index.get(&bond.target))
+        {
             let b_type = match bond.bond_type {
                 BondType::Single
                 | BondType::Bold
@@ -67,7 +69,10 @@ pub fn export_molfile_v2000(mol: &Molecule, name: &str) -> String {
                 BondType::Hash | BondType::HashParallel | BondType::HashedLine => 6,
                 _ => 0,
             };
-            out.push_str(&format!("{:>3}{:>3}{:>3}{:>3}  0  0  0\n", src, tgt, b_type, stereo));
+            out.push_str(&format!(
+                "{:>3}{:>3}{:>3}{:>3}  0  0  0\n",
+                src, tgt, b_type, stereo
+            ));
         }
     }
 
@@ -92,13 +97,23 @@ pub fn import_molfile_v2000(content: &str) -> Result<Molecule, String> {
         .get(0..3)
         .map(str::trim)
         .and_then(|s| s.parse().ok())
-        .or_else(|| counts_line.split_whitespace().next().and_then(|s| s.parse().ok()))
+        .or_else(|| {
+            counts_line
+                .split_whitespace()
+                .next()
+                .and_then(|s| s.parse().ok())
+        })
         .ok_or_else(|| "Failed to parse atom count".to_string())?;
     let bond_count: usize = counts_line
         .get(3..6)
         .map(str::trim)
         .and_then(|s| s.parse().ok())
-        .or_else(|| counts_line.split_whitespace().nth(1).and_then(|s| s.parse().ok()))
+        .or_else(|| {
+            counts_line
+                .split_whitespace()
+                .nth(1)
+                .and_then(|s| s.parse().ok())
+        })
         .ok_or_else(|| "Failed to parse bond count".to_string())?;
 
     let mut mol = Molecule::new();
@@ -137,27 +152,27 @@ pub fn import_molfile_v2000(content: &str) -> Result<Molecule, String> {
     // Parse Bonds (V2000 fixed-width columns with whitespace fallback)
     for i in 0..bond_count {
         let line = lines[bond_start + i];
-        let (src_s, tgt_s, type_s, stereo_s) =
-            if let (Some(s1), Some(s2), Some(s3)) = (line.get(0..3), line.get(3..6), line.get(6..9))
-            {
-                (
-                    s1.trim(),
-                    s2.trim(),
-                    s3.trim(),
-                    line.get(9..12).map(str::trim).unwrap_or("0"),
-                )
-            } else {
-                let parts: Vec<&str> = line.split_whitespace().collect();
-                if parts.len() < 3 {
-                    continue;
-                }
-                (
-                    parts[0],
-                    parts[1],
-                    parts[2],
-                    parts.get(3).copied().unwrap_or("0"),
-                )
-            };
+        let (src_s, tgt_s, type_s, stereo_s) = if let (Some(s1), Some(s2), Some(s3)) =
+            (line.get(0..3), line.get(3..6), line.get(6..9))
+        {
+            (
+                s1.trim(),
+                s2.trim(),
+                s3.trim(),
+                line.get(9..12).map(str::trim).unwrap_or("0"),
+            )
+        } else {
+            let parts: Vec<&str> = line.split_whitespace().collect();
+            if parts.len() < 3 {
+                continue;
+            }
+            (
+                parts[0],
+                parts[1],
+                parts[2],
+                parts.get(3).copied().unwrap_or("0"),
+            )
+        };
         let src_seq: usize = src_s.parse().unwrap_or(0);
         let tgt_seq: usize = tgt_s.parse().unwrap_or(0);
         let b_code: usize = type_s.parse().unwrap_or(1);
@@ -195,7 +210,10 @@ pub fn export_molfile_v3000(mol: &Molecule, name: &str) -> String {
     out.push_str("M  V30 BEGIN CTAB\n");
     let atom_count = mol.atoms.len();
     let bond_count = mol.bonds.len();
-    out.push_str(&format!("M  V30 COUNTS {} {} 0 0 0\n", atom_count, bond_count));
+    out.push_str(&format!(
+        "M  V30 COUNTS {} {} 0 0 0\n",
+        atom_count, bond_count
+    ));
 
     // Atom Block
     out.push_str("M  V30 BEGIN ATOM\n");
@@ -223,7 +241,9 @@ pub fn export_molfile_v3000(mol: &Molecule, name: &str) -> String {
     out.push_str("M  V30 BEGIN BOND\n");
     for (idx, bond) in mol.bonds.iter().enumerate() {
         let b_seq = idx + 1;
-        if let (Some(&src), Some(&tgt)) = (id_to_index.get(&bond.source), id_to_index.get(&bond.target)) {
+        if let (Some(&src), Some(&tgt)) =
+            (id_to_index.get(&bond.source), id_to_index.get(&bond.target))
+        {
             let b_type = match bond.bond_type {
                 BondType::Single
                 | BondType::Bold
@@ -250,7 +270,10 @@ pub fn export_molfile_v3000(mol: &Molecule, name: &str) -> String {
                 BondType::Hash | BondType::HashParallel | BondType::HashedLine => " CFG=3",
                 _ => "",
             };
-            out.push_str(&format!("M  V30 {} {} {} {}{}\n", b_seq, b_type, src, tgt, cfg_attr));
+            out.push_str(&format!(
+                "M  V30 {} {} {} {}{}\n",
+                b_seq, b_type, src, tgt, cfg_attr
+            ));
         }
     }
     out.push_str("M  V30 END BOND\n");
@@ -334,7 +357,8 @@ pub fn import_molfile_v3000(content: &str) -> Result<Molecule, String> {
                     }
                 };
 
-                if let (Some(&src), Some(&tgt)) = (seq_to_id.get(&src_seq), seq_to_id.get(&tgt_seq)) {
+                if let (Some(&src), Some(&tgt)) = (seq_to_id.get(&src_seq), seq_to_id.get(&tgt_seq))
+                {
                     mol.add_bond(src, tgt, b_type);
                 }
             }

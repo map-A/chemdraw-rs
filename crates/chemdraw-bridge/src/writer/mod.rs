@@ -14,11 +14,17 @@ fn find_color_slot(color: [f32; 3], color_table: &[[f32; 3]]) -> Option<usize> {
     if color[0].abs() < 1e-4 && color[1].abs() < 1e-4 && color[2].abs() < 1e-4 {
         return Some(0);
     }
-    if (color[0] - 1.0).abs() < 1e-4 && (color[1] - 1.0).abs() < 1e-4 && (color[2] - 1.0).abs() < 1e-4 {
+    if (color[0] - 1.0).abs() < 1e-4
+        && (color[1] - 1.0).abs() < 1e-4
+        && (color[2] - 1.0).abs() < 1e-4
+    {
         return Some(1);
     }
     for (i, c) in color_table.iter().enumerate() {
-        if (c[0] - color[0]).abs() < 1e-3 && (c[1] - color[1]).abs() < 1e-3 && (c[2] - color[2]).abs() < 1e-3 {
+        if (c[0] - color[0]).abs() < 1e-3
+            && (c[1] - color[1]).abs() < 1e-3
+            && (c[2] - color[2]).abs() < 1e-3
+        {
             return Some(i + 2);
         }
     }
@@ -75,7 +81,10 @@ fn resolve_font_id(
     if font_table.contains_key(fallback_id) {
         return fallback_id.to_string();
     }
-    if let Some(min_id) = font_table.keys().min_by_key(|k| k.parse::<u32>().unwrap_or(u32::MAX)) {
+    if let Some(min_id) = font_table
+        .keys()
+        .min_by_key(|k| k.parse::<u32>().unwrap_or(u32::MAX))
+    {
         return min_id.clone();
     }
     fallback_id.to_string()
@@ -105,10 +114,17 @@ pub fn to_cdxml(mol: &Molecule) -> String {
         (None, _) => None,
     };
 
-    let label_font_name = mol.cdxml_settings.as_ref().and_then(|s| s.label_font.as_deref());
+    let label_font_name = mol
+        .cdxml_settings
+        .as_ref()
+        .and_then(|s| s.label_font.as_deref());
     let default_label_font_id = resolve_font_id(&mol.font_table, label_font_name, "1");
-    let caption_font_name = mol.cdxml_settings.as_ref().and_then(|s| s.caption_font.as_deref());
-    let default_caption_font_id = resolve_font_id(&mol.font_table, caption_font_name, &default_label_font_id);
+    let caption_font_name = mol
+        .cdxml_settings
+        .as_ref()
+        .and_then(|s| s.caption_font.as_deref());
+    let default_caption_font_id =
+        resolve_font_id(&mol.font_table, caption_font_name, &default_label_font_id);
     let label_size = mol
         .cdxml_settings
         .as_ref()
@@ -118,10 +134,16 @@ pub fn to_cdxml(mol: &Molecule) -> String {
 
     out.push_str("<CDXML");
     if let Some(ref s) = mol.cdxml_settings {
-        let prog = s.creation_program.as_deref().unwrap_or("ChemDraw-RS CAD Workbench");
+        let prog = s
+            .creation_program
+            .as_deref()
+            .unwrap_or("ChemDraw-RS CAD Workbench");
         out.push_str(&format!(" CreationProgram=\"{}\"", escape_xml(prog)));
         if let Some(bb) = root_bbox {
-            out.push_str(&format!(" BoundingBox=\"{:.2} {:.2} {:.2} {:.2}\"", bb[0], bb[1], bb[2], bb[3]));
+            out.push_str(&format!(
+                " BoundingBox=\"{:.2} {:.2} {:.2} {:.2}\"",
+                bb[0], bb[1], bb[2], bb[3]
+            ));
         }
         out.push_str(&format!(" LineWidth=\"{:.2}\"", s.line_width));
         out.push_str(&format!(" BoldWidth=\"{:.2}\"", s.bold_width));
@@ -145,15 +167,24 @@ pub fn to_cdxml(mol: &Molecule) -> String {
             out.push_str(&format!(" CaptionFont=\"{}\"", cf));
         }
         if !s.label_justification.is_empty() {
-            out.push_str(&format!(" LabelJustification=\"{}\"", s.label_justification));
+            out.push_str(&format!(
+                " LabelJustification=\"{}\"",
+                s.label_justification
+            ));
         }
         if !s.caption_justification.is_empty() {
-            out.push_str(&format!(" CaptionJustification=\"{}\"", s.caption_justification));
+            out.push_str(&format!(
+                " CaptionJustification=\"{}\"",
+                s.caption_justification
+            ));
         }
     } else if let Some(ref st) = mol.cdxml_style {
         out.push_str(" CreationProgram=\"ChemDraw-RS CAD Workbench\"");
         if let Some(bb) = root_bbox {
-            out.push_str(&format!(" BoundingBox=\"{:.2} {:.2} {:.2} {:.2}\"", bb[0], bb[1], bb[2], bb[3]));
+            out.push_str(&format!(
+                " BoundingBox=\"{:.2} {:.2} {:.2} {:.2}\"",
+                bb[0], bb[1], bb[2], bb[3]
+            ));
         }
         out.push_str(&format!(" LineWidth=\"{:.2}\"", st.bond_stroke_width));
         out.push_str(&format!(" BoldWidth=\"{:.2}\"", st.bold_width));
@@ -162,11 +193,17 @@ pub fn to_cdxml(mol: &Molecule) -> String {
         out.push_str(&format!(" HashSpacing=\"{:.2}\"", st.hash_spacing));
         out.push_str(&format!(" MarginWidth=\"{:.2}\"", st.atom_label_margin));
         out.push_str(&format!(" LabelSize=\"{:.1}\"", st.atom_font_size));
-        out.push_str(&format!(" CaptionSize=\"{:.1}\"", st.caption_font_size.unwrap_or(10.0)));
+        out.push_str(&format!(
+            " CaptionSize=\"{:.1}\"",
+            st.caption_font_size.unwrap_or(10.0)
+        ));
     } else {
         out.push_str(" CreationProgram=\"ChemDraw-RS CAD Workbench\"");
         if let Some(bb) = root_bbox {
-            out.push_str(&format!(" BoundingBox=\"{:.2} {:.2} {:.2} {:.2}\"", bb[0], bb[1], bb[2], bb[3]));
+            out.push_str(&format!(
+                " BoundingBox=\"{:.2} {:.2} {:.2} {:.2}\"",
+                bb[0], bb[1], bb[2], bb[3]
+            ));
         }
         out.push_str(" LineWidth=\"0.60\" BoldWidth=\"2.00\" BondLength=\"14.40\" BondSpacing=\"18.00\" HashSpacing=\"2.50\" MarginWidth=\"1.60\" LabelSize=\"10.0\" CaptionSize=\"10.0\"");
     }
@@ -176,11 +213,17 @@ pub fn to_cdxml(mol: &Molecule) -> String {
     let mut effective_color_table = mol.color_table.clone();
     let mut register_color = |rgb: [f32; 3]| {
         if (rgb[0].abs() < 1e-4 && rgb[1].abs() < 1e-4 && rgb[2].abs() < 1e-4)
-            || ((rgb[0] - 1.0).abs() < 1e-4 && (rgb[1] - 1.0).abs() < 1e-4 && (rgb[2] - 1.0).abs() < 1e-4)
+            || ((rgb[0] - 1.0).abs() < 1e-4
+                && (rgb[1] - 1.0).abs() < 1e-4
+                && (rgb[2] - 1.0).abs() < 1e-4)
         {
             return;
         }
-        if !effective_color_table.iter().any(|c| (c[0] - rgb[0]).abs() < 1e-3 && (c[1] - rgb[1]).abs() < 1e-3 && (c[2] - rgb[2]).abs() < 1e-3) {
+        if !effective_color_table.iter().any(|c| {
+            (c[0] - rgb[0]).abs() < 1e-3
+                && (c[1] - rgb[1]).abs() < 1e-3
+                && (c[2] - rgb[2]).abs() < 1e-3
+        }) {
             effective_color_table.push(rgb);
         }
     };
@@ -241,7 +284,10 @@ pub fn to_cdxml(mol: &Molecule) -> String {
     out.push_str("<colortable>\n");
     if !effective_color_table.is_empty() {
         for c in &effective_color_table {
-            out.push_str(&format!(" <color r=\"{:.3}\" g=\"{:.3}\" b=\"{:.3}\"/>\n", c[0], c[1], c[2]));
+            out.push_str(&format!(
+                " <color r=\"{:.3}\" g=\"{:.3}\" b=\"{:.3}\"/>\n",
+                c[0], c[1], c[2]
+            ));
         }
     } else {
         out.push_str(" <color r=\"1\" g=\"1\" b=\"1\"/>\n <color r=\"0\" g=\"0\" b=\"0\"/>\n");
@@ -254,16 +300,31 @@ pub fn to_cdxml(mol: &Molecule) -> String {
         let mut sorted_fonts: Vec<(&String, &String)> = mol.font_table.iter().collect();
         sorted_fonts.sort_by_key(|(id, _)| id.parse::<u32>().unwrap_or(0));
         for (id, name) in sorted_fonts {
-            out.push_str(&format!(" <font id=\"{}\" charset=\"utf-8\" name=\"{}\"/>\n", id, escape_xml(name)));
+            out.push_str(&format!(
+                " <font id=\"{}\" charset=\"utf-8\" name=\"{}\"/>\n",
+                id,
+                escape_xml(name)
+            ));
         }
         if !mol.font_table.contains_key(&default_label_font_id) {
-            out.push_str(&format!(" <font id=\"{}\" charset=\"utf-8\" name=\"Arial\"/>\n", default_label_font_id));
+            out.push_str(&format!(
+                " <font id=\"{}\" charset=\"utf-8\" name=\"Arial\"/>\n",
+                default_label_font_id
+            ));
         }
-        if default_caption_font_id != default_label_font_id && !mol.font_table.contains_key(&default_caption_font_id) {
-            out.push_str(&format!(" <font id=\"{}\" charset=\"utf-8\" name=\"Arial\"/>\n", default_caption_font_id));
+        if default_caption_font_id != default_label_font_id
+            && !mol.font_table.contains_key(&default_caption_font_id)
+        {
+            out.push_str(&format!(
+                " <font id=\"{}\" charset=\"utf-8\" name=\"Arial\"/>\n",
+                default_caption_font_id
+            ));
         }
     } else {
-        out.push_str(&format!(" <font id=\"{}\" charset=\"utf-8\" name=\"Arial\"/>\n", default_label_font_id));
+        out.push_str(&format!(
+            " <font id=\"{}\" charset=\"utf-8\" name=\"Arial\"/>\n",
+            default_label_font_id
+        ));
     }
     out.push_str("</fonttable>\n");
 
@@ -307,7 +368,10 @@ pub fn to_cdxml(mol: &Molecule) -> String {
 
         for atom in &mol.atoms {
             let label = atom.custom_label.as_deref().unwrap_or(&atom.element);
-            let mut attrs = format!("id=\"{}\" p=\"{:.2} {:.2}\"", atom.id, atom.pos[0], atom.pos[1]);
+            let mut attrs = format!(
+                "id=\"{}\" p=\"{:.2} {:.2}\"",
+                atom.id, atom.pos[0], atom.pos[1]
+            );
             if atom.charge != 0 {
                 attrs.push_str(&format!(" Charge=\"{}\"", atom.charge));
             }
@@ -332,13 +396,26 @@ pub fn to_cdxml(mol: &Molecule) -> String {
                 out.push_str(&format!("  <n {}><t>", attrs));
                 for span in &atom.formatted_spans {
                     let mut face = 0u32;
-                    if span.is_bold { face |= 1; }
-                    if span.is_italic { face |= 2; }
-                    if span.is_underline { face |= 4; }
-                    if span.is_subscript { face |= 96; }
-                    else if span.is_superscript { face |= 64; }
+                    if span.is_bold {
+                        face |= 1;
+                    }
+                    if span.is_italic {
+                        face |= 2;
+                    }
+                    if span.is_underline {
+                        face |= 4;
+                    }
+                    if span.is_subscript {
+                        face |= 96;
+                    } else if span.is_superscript {
+                        face |= 64;
+                    }
                     let mut s_attrs = format!("size=\"{:.1}\" face=\"{}\"", span.font_size, face);
-                    let fid = resolve_font_id(&mol.font_table, span.font_family.as_deref(), &default_label_font_id);
+                    let fid = resolve_font_id(
+                        &mol.font_table,
+                        span.font_family.as_deref(),
+                        &default_label_font_id,
+                    );
                     s_attrs.push_str(&format!(" font=\"{}\"", fid));
                     if let Some(c_idx) = span.color_idx {
                         s_attrs.push_str(&format!(" color=\"{}\"", c_idx));
@@ -353,7 +430,10 @@ pub fn to_cdxml(mol: &Molecule) -> String {
                     let face = if is_sub { 96 } else { 0 };
                     out.push_str(&format!(
                         "<s size=\"{:.1}\" face=\"{}\" font=\"{}\">{}</s>",
-                        label_size, face, default_label_font_id, escape_xml(&chunk)
+                        label_size,
+                        face,
+                        default_label_font_id,
+                        escape_xml(&chunk)
                     ));
                 }
                 out.push_str("</t></n>\n");
@@ -434,10 +514,22 @@ pub fn to_cdxml(mol: &Molecule) -> String {
                         "    <page BoundsInParent=\"{:.2} {:.2} {:.2} {:.2}\">\n",
                         r_min_x, r_min_y, r_max_x, r_max_y
                     ));
-                    out.push_str(&format!("      <border Side=\"top\" LineWidth=\"{:.2}\"/>\n", lw));
-                    out.push_str(&format!("      <border Side=\"bottom\" LineWidth=\"{:.2}\"/>\n", lw));
-                    out.push_str(&format!("      <border Side=\"left\" LineWidth=\"{:.2}\"/>\n", lw));
-                    out.push_str(&format!("      <border Side=\"right\" LineWidth=\"{:.2}\"/>\n", lw));
+                    out.push_str(&format!(
+                        "      <border Side=\"top\" LineWidth=\"{:.2}\"/>\n",
+                        lw
+                    ));
+                    out.push_str(&format!(
+                        "      <border Side=\"bottom\" LineWidth=\"{:.2}\"/>\n",
+                        lw
+                    ));
+                    out.push_str(&format!(
+                        "      <border Side=\"left\" LineWidth=\"{:.2}\"/>\n",
+                        lw
+                    ));
+                    out.push_str(&format!(
+                        "      <border Side=\"right\" LineWidth=\"{:.2}\"/>\n",
+                        lw
+                    ));
                     out.push_str("    </page>\n");
                 }
             }
@@ -474,7 +566,10 @@ pub fn to_cdxml(mol: &Molecule) -> String {
                 shape.id, min_x, min_y, max_x, max_y, extra
             ));
             if let Some(ref p) = shape.svg_path {
-                out.push_str(&format!("    <path data=\"{}\"/>\n", p.replace('"', "&quot;")));
+                out.push_str(&format!(
+                    "    <path data=\"{}\"/>\n",
+                    p.replace('"', "&quot;")
+                ));
             }
             out.push_str("  </graphic>\n");
             continue;
@@ -511,7 +606,12 @@ pub fn to_cdxml(mol: &Molecule) -> String {
         if gtype == "Line" {
             out.push_str(&format!(
                 "  <graphic id=\"{}\" GraphicType=\"Line\" p=\"{:.2} {:.2} {:.2} {:.2}\"{}/>\n",
-                shape.id, shape.start_pos[0], shape.start_pos[1], shape.end_pos[0], shape.end_pos[1], extra
+                shape.id,
+                shape.start_pos[0],
+                shape.start_pos[1],
+                shape.end_pos[0],
+                shape.end_pos[1],
+                extra
             ));
         } else {
             out.push_str(&format!(
@@ -586,16 +686,30 @@ pub fn to_cdxml(mol: &Molecule) -> String {
         }
         if let Some(ref runs) = text.runs {
             if !runs.is_empty() {
-                out.push_str(&format!("  <t id=\"{}\" p=\"{:.2} {:.2}\"{}>", text.id, text.pos[0], text.pos[1], extra_t));
+                out.push_str(&format!(
+                    "  <t id=\"{}\" p=\"{:.2} {:.2}\"{}>",
+                    text.id, text.pos[0], text.pos[1], extra_t
+                ));
                 for run in runs {
                     let mut face = 0u32;
-                    if run.bold.unwrap_or(false) { face |= 1; }
-                    if run.italic.unwrap_or(false) { face |= 2; }
-                    if run.subscript.unwrap_or(false) { face |= 96; }
-                    else if run.superscript.unwrap_or(false) { face |= 64; }
+                    if run.bold.unwrap_or(false) {
+                        face |= 1;
+                    }
+                    if run.italic.unwrap_or(false) {
+                        face |= 2;
+                    }
+                    if run.subscript.unwrap_or(false) {
+                        face |= 96;
+                    } else if run.superscript.unwrap_or(false) {
+                        face |= 64;
+                    }
                     let run_size = run.font_size.unwrap_or(size);
                     let mut s_attrs = format!("size=\"{:.1}\" face=\"{}\"", run_size, face);
-                    let fid = resolve_font_id(&mol.font_table, run.font_family.as_deref(), &default_caption_font_id);
+                    let fid = resolve_font_id(
+                        &mol.font_table,
+                        run.font_family.as_deref(),
+                        &default_caption_font_id,
+                    );
                     s_attrs.push_str(&format!(" font=\"{}\"", fid));
                     if let Some(ref hex) = run.color {
                         if let Some(rgb) = parse_hex_color(hex) {
@@ -611,10 +725,18 @@ pub fn to_cdxml(mol: &Molecule) -> String {
             }
         }
         let mut face = 0u32;
-        if text.bold.unwrap_or(false) { face |= 1; }
-        if text.italic.unwrap_or(false) { face |= 2; }
+        if text.bold.unwrap_or(false) {
+            face |= 1;
+        }
+        if text.italic.unwrap_or(false) {
+            face |= 2;
+        }
         let mut s_attrs = format!("size=\"{:.1}\" face=\"{}\"", size, face);
-        let fid = resolve_font_id(&mol.font_table, text.font_family.as_deref(), &default_caption_font_id);
+        let fid = resolve_font_id(
+            &mol.font_table,
+            text.font_family.as_deref(),
+            &default_caption_font_id,
+        );
         s_attrs.push_str(&format!(" font=\"{}\"", fid));
         if let Some(ref hex) = text.color {
             if let Some(rgb) = parse_hex_color(hex) {
@@ -625,7 +747,12 @@ pub fn to_cdxml(mol: &Molecule) -> String {
         }
         out.push_str(&format!(
             "  <t id=\"{}\" p=\"{:.2} {:.2}\"{}><s {}>{}</s></t>\n",
-            text.id, text.pos[0], text.pos[1], extra_t, s_attrs, escape_xml(&text.text)
+            text.id,
+            text.pos[0],
+            text.pos[1],
+            extra_t,
+            s_attrs,
+            escape_xml(&text.text)
         ));
     }
 
@@ -640,7 +767,10 @@ pub fn to_molfile(mol: &Molecule) -> String {
 
     let num_atoms = mol.atoms.len().min(999);
     let num_bonds = mol.bonds.len().min(999);
-    out.push_str(&format!("{:3}{:3}  0     0  0  0  0  0  0999 V2000\n", num_atoms, num_bonds));
+    out.push_str(&format!(
+        "{:3}{:3}  0     0  0  0  0  0  0999 V2000\n",
+        num_atoms, num_bonds
+    ));
 
     let mut id_to_1based = HashMap::new();
     for (i, atom) in mol.atoms.iter().enumerate() {
@@ -684,7 +814,10 @@ pub fn to_molfile(mol: &Molecule) -> String {
             BondType::Hash | BondType::HashParallel | BondType::HashedLine => 6,
             _ => 0,
         };
-        out.push_str(&format!("{:3}{:3}{:3}{:3}  0  0  0\n", src, tgt, btype, bstereo));
+        out.push_str(&format!(
+            "{:3}{:3}{:3}{:3}  0  0  0\n",
+            src, tgt, btype, bstereo
+        ));
     }
 
     out.push_str("M  END\n");
@@ -731,8 +864,8 @@ pub fn check_structure(mol: &Molecule) -> Vec<String> {
 pub mod tests {
     use super::*;
     use crate::cdxml::parser::parse_cdxml_document;
-    use crate::model::graphics::{DrawingBracket, DrawingShape, ReactionArrow, TextAnnotation};
     use crate::export::cdxml::render_cdxml_document;
+    use crate::model::graphics::{DrawingBracket, DrawingShape, ReactionArrow, TextAnnotation};
 
     #[test]
     fn test_to_cdxml_full_fidelity_serialization_and_render() {
@@ -825,16 +958,43 @@ pub mod tests {
         let xml = to_cdxml(&mol);
 
         // Verify XML attributes
-        assert!(xml.contains("Charge=\"1\""), "Must serialize positive charge");
-        assert!(xml.contains("Charge=\"-1\""), "Must serialize negative charge");
-        assert!(xml.contains("DoublePosition=\"Right\""), "Must serialize DoublePosition");
-        assert!(xml.contains("Display=\"WedgeBegin\""), "Must serialize WedgeBegin");
-        assert!(xml.contains("RectangleType=\"RoundEdge\""), "Must serialize RoundEdge");
-        assert!(xml.contains("LineType=\"Dashed\""), "Must serialize Dashed line");
-        assert!(xml.contains("ArrowheadType=\"Resonance\""), "Must serialize Resonance arrow");
-        assert!(xml.contains("BracketType=\"Square\""), "Must serialize Square bracket");
+        assert!(
+            xml.contains("Charge=\"1\""),
+            "Must serialize positive charge"
+        );
+        assert!(
+            xml.contains("Charge=\"-1\""),
+            "Must serialize negative charge"
+        );
+        assert!(
+            xml.contains("DoublePosition=\"Right\""),
+            "Must serialize DoublePosition"
+        );
+        assert!(
+            xml.contains("Display=\"WedgeBegin\""),
+            "Must serialize WedgeBegin"
+        );
+        assert!(
+            xml.contains("RectangleType=\"RoundEdge\""),
+            "Must serialize RoundEdge"
+        );
+        assert!(
+            xml.contains("LineType=\"Dashed\""),
+            "Must serialize Dashed line"
+        );
+        assert!(
+            xml.contains("ArrowheadType=\"Resonance\""),
+            "Must serialize Resonance arrow"
+        );
+        assert!(
+            xml.contains("BracketType=\"Square\""),
+            "Must serialize Square bracket"
+        );
         assert!(xml.contains("face=\"1\""), "Must serialize bold face");
-        assert!(xml.contains("Justification=\"Center\""), "Must serialize Center justification");
+        assert!(
+            xml.contains("Justification=\"Center\""),
+            "Must serialize Center justification"
+        );
 
         // Verify roundtrip parsing and Skia rasterization succeeds without error
         let doc = parse_cdxml_document(&xml).expect("parse serialized cdxml");
@@ -890,10 +1050,21 @@ pub mod tests {
         let png1 = crate::render::export_cdxml_to_png(&doc1, 144, true).unwrap();
 
         let mol = doc1.merged_molecule();
-        assert!(mol.cdxml_settings.is_some(), "Must copy cdxml_settings to merged Molecule");
+        assert!(
+            mol.cdxml_settings.is_some(),
+            "Must copy cdxml_settings to merged Molecule"
+        );
         assert!(mol.page.is_some(), "Must copy page to merged Molecule");
-        assert_eq!(mol.color_table.len(), 3, "Must copy color table to merged Molecule");
-        assert_eq!(mol.font_table.len(), 2, "Must copy font table to merged Molecule");
+        assert_eq!(
+            mol.color_table.len(),
+            3,
+            "Must copy color table to merged Molecule"
+        );
+        assert_eq!(
+            mol.font_table.len(),
+            2,
+            "Must copy font table to merged Molecule"
+        );
 
         let xml_reserialized = to_cdxml(&mol);
 
@@ -913,7 +1084,10 @@ pub mod tests {
 
         println!("=== ORIGINAL XML ===\n{}", sample);
         println!("=== RESERIALIZED XML ===\n{}", xml_reserialized);
-        assert_eq!(bounds1, bounds2, "Logical bounds must match exactly between original and reserialized");
+        assert_eq!(
+            bounds1, bounds2,
+            "Logical bounds must match exactly between original and reserialized"
+        );
 
         let w1 = u32::from_be_bytes([png1[16], png1[17], png1[18], png1[19]]);
         let h1 = u32::from_be_bytes([png1[20], png1[21], png1[22], png1[23]]);
@@ -944,5 +1118,3 @@ pub mod tests {
         assert!(svg.contains("<line x1="));
     }
 }
-
-

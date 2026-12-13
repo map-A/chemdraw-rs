@@ -1,8 +1,8 @@
-use chemdraw_xcdx::Molecule;
 use chemdraw_storage::{
     CustomTemplateRecord, Database, DocumentIndexRecord, LanceVectorStore, SessionDraftRecord,
     VectorHit, VectorMetadata, VectorStore,
 };
+use chemdraw_xcdx::Molecule;
 use std::sync::{Arc, Mutex};
 
 static DB_INSTANCE: Mutex<Option<Arc<Database>>> = Mutex::new(None);
@@ -125,7 +125,9 @@ pub fn db_save_custom_template(template: CustomTemplateRecord) -> Result<(), Str
 }
 
 #[tauri::command]
-pub fn db_list_custom_templates(category: Option<String>) -> Result<Vec<CustomTemplateRecord>, String> {
+pub fn db_list_custom_templates(
+    category: Option<String>,
+) -> Result<Vec<CustomTemplateRecord>, String> {
     let db = get_db()?;
     db.list_custom_templates(category.as_deref())
 }

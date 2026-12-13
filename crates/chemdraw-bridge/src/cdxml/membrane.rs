@@ -32,16 +32,19 @@ fn emit_bilayer_unit(
     let half_s = if double_layer { elem_size * 1.00 } else { 0.0 };
 
     let p_out = [p[0] + half_s * nx, p[1] + half_s * ny];
-    graphics.push((z, GraphicEntity::Circle {
-        id: *next_id,
-        center: p_out,
-        radius: head_radius,
-        stroke_width: head_stroke_w,
-        filled: head_fill_idx.is_some(),
-        dashed: false,
-        color_idx: stroke_idx,
-        fill_color_idx: head_fill_idx,
-    }));
+    graphics.push((
+        z,
+        GraphicEntity::Circle {
+            id: *next_id,
+            center: p_out,
+            radius: head_radius,
+            stroke_width: head_stroke_w,
+            filled: head_fill_idx.is_some(),
+            dashed: false,
+            color_idx: stroke_idx,
+            fill_color_idx: head_fill_idx,
+        },
+    ));
     *next_id += 1;
 
     if !double_layer {
@@ -49,32 +52,41 @@ fn emit_bilayer_unit(
         for sign in [1.0f32, -1.0f32] {
             let off_x = sign * tail_offset * ux;
             let off_y = sign * tail_offset * uy;
-            let s = [p_out[0] + off_x - head_radius * nx, p_out[1] + off_y - head_radius * ny];
+            let s = [
+                p_out[0] + off_x - head_radius * nx,
+                p_out[1] + off_y - head_radius * ny,
+            ];
             let e = [s[0] - len * nx, s[1] - len * ny];
-            graphics.push((z, GraphicEntity::Line {
-                id: *next_id,
-                start: s,
-                end: e,
-                stroke_width: tail_sw,
-                dashed: false,
-                color_idx: stroke_idx,
-            }));
+            graphics.push((
+                z,
+                GraphicEntity::Line {
+                    id: *next_id,
+                    start: s,
+                    end: e,
+                    stroke_width: tail_sw,
+                    dashed: false,
+                    color_idx: stroke_idx,
+                },
+            ));
             *next_id += 1;
         }
         return;
     }
 
     let p_in = [p[0] - half_s * nx, p[1] - half_s * ny];
-    graphics.push((z, GraphicEntity::Circle {
-        id: *next_id,
-        center: p_in,
-        radius: head_radius,
-        stroke_width: head_stroke_w,
-        filled: head_fill_idx.is_some(),
-        dashed: false,
-        color_idx: stroke_idx,
-        fill_color_idx: head_fill_idx,
-    }));
+    graphics.push((
+        z,
+        GraphicEntity::Circle {
+            id: *next_id,
+            center: p_in,
+            radius: head_radius,
+            stroke_width: head_stroke_w,
+            filled: head_fill_idx.is_some(),
+            dashed: false,
+            color_idx: stroke_idx,
+            fill_color_idx: head_fill_idx,
+        },
+    ));
     *next_id += 1;
 
     // Fatty acid tails from outer and inner heads toward bilayer midline
@@ -82,28 +94,40 @@ fn emit_bilayer_unit(
     for sign in [1.0f32, -1.0f32] {
         let off_x = sign * tail_offset * ux;
         let off_y = sign * tail_offset * uy;
-        let os = [p_out[0] + off_x - head_radius * nx, p_out[1] + off_y - head_radius * ny];
+        let os = [
+            p_out[0] + off_x - head_radius * nx,
+            p_out[1] + off_y - head_radius * ny,
+        ];
         let oe = [p[0] + off_x + mid_gap * nx, p[1] + off_y + mid_gap * ny];
-        graphics.push((z, GraphicEntity::Line {
-            id: *next_id,
-            start: os,
-            end: oe,
-            stroke_width: tail_sw,
-            dashed: false,
-            color_idx: stroke_idx,
-        }));
+        graphics.push((
+            z,
+            GraphicEntity::Line {
+                id: *next_id,
+                start: os,
+                end: oe,
+                stroke_width: tail_sw,
+                dashed: false,
+                color_idx: stroke_idx,
+            },
+        ));
         *next_id += 1;
 
-        let is = [p_in[0] + off_x + head_radius * nx, p_in[1] + off_y + head_radius * ny];
+        let is = [
+            p_in[0] + off_x + head_radius * nx,
+            p_in[1] + off_y + head_radius * ny,
+        ];
         let ie = [p[0] + off_x - mid_gap * nx, p[1] + off_y - mid_gap * ny];
-        graphics.push((z, GraphicEntity::Line {
-            id: *next_id,
-            start: is,
-            end: ie,
-            stroke_width: tail_sw,
-            dashed: false,
-            color_idx: stroke_idx,
-        }));
+        graphics.push((
+            z,
+            GraphicEntity::Line {
+                id: *next_id,
+                start: is,
+                end: ie,
+                stroke_width: tail_sw,
+                dashed: false,
+                color_idx: stroke_idx,
+            },
+        ));
         *next_id += 1;
     }
 }
@@ -127,7 +151,11 @@ pub fn generate_membrane_arc(
     next_id: &mut usize,
     graphics: &mut Vec<(usize, GraphicEntity)>,
 ) {
-    let elem_size = if element_size > 0.5 { element_size } else { 10.0 };
+    let elem_size = if element_size > 0.5 {
+        element_size
+    } else {
+        10.0
+    };
     let cx = center[0];
     let cy = center[1];
 
@@ -140,13 +168,29 @@ pub fn generate_membrane_arc(
     if rx < 0.05 && b_len_sq < 0.0025 {
         return;
     }
-    let (u_ax, u_ay) = if rx > 0.05 { (ax / rx, ay / rx) } else { (1.0, 0.0) };
-    let ry = if b_len_sq > 0.0025 { b_len_sq.sqrt() } else { rx };
-    let (u_bx, u_by) = if b_len_sq > 0.0025 { (bx / ry, by / ry) } else { (-u_ay, u_ax) };
+    let (u_ax, u_ay) = if rx > 0.05 {
+        (ax / rx, ay / rx)
+    } else {
+        (1.0, 0.0)
+    };
+    let ry = if b_len_sq > 0.0025 {
+        b_len_sq.sqrt()
+    } else {
+        rx
+    };
+    let (u_bx, u_by) = if b_len_sq > 0.0025 {
+        (bx / ry, by / ry)
+    } else {
+        (-u_ay, u_ax)
+    };
 
     // Handedness factor of (U, V) basis matches ChemDraw arc orientation across all 15 sample arcs
     let cross = ax * by - ay * bx;
-    let sgn = if cross >= 0.0 || b_len_sq <= 0.0025 { 1.0f32 } else { -1.0f32 };
+    let sgn = if cross >= 0.0 || b_len_sq <= 0.0025 {
+        1.0f32
+    } else {
+        -1.0f32
+    };
 
     let (a0, sweep) = if is_full_ellipse {
         (0.0f32, 2.0 * PI)
@@ -175,7 +219,11 @@ pub fn generate_membrane_arc(
     let arc_len = *cum_len.last().unwrap_or(&0.0);
 
     let k = ((arc_len / elem_size).round() as usize).max(2);
-    let end_i = if is_full_ellipse { k.saturating_sub(1) } else { k };
+    let end_i = if is_full_ellipse {
+        k.saturating_sub(1)
+    } else {
+        k
+    };
     let ds = arc_len / (k as f32);
     let dt_nominal = sweep / (k as f32);
 
@@ -189,7 +237,11 @@ pub fn generate_membrane_arc(
         } else {
             let s0 = cum_len[idx - 1];
             let s1 = cum_len[idx];
-            let frac = if s1 > s0 + 1e-6 { (s_clamped - s0) / (s1 - s0) } else { 0.0 };
+            let frac = if s1 > s0 + 1e-6 {
+                (s_clamped - s0) / (s1 - s0)
+            } else {
+                0.0
+            };
             a0 + ((idx - 1) as f32 + frac) * delta_a
         }
     };
@@ -268,7 +320,11 @@ pub fn generate_membrane_line(
     next_id: &mut usize,
     graphics: &mut Vec<(usize, GraphicEntity)>,
 ) {
-    let elem_size = if element_size > 0.5 { element_size } else { 10.0 };
+    let elem_size = if element_size > 0.5 {
+        element_size
+    } else {
+        10.0
+    };
     let dx = major_end[0] - center[0];
     let dy = major_end[1] - center[1];
     let half_len = (dx * dx + dy * dy).sqrt();
@@ -293,7 +349,10 @@ pub fn generate_membrane_line(
 
     for i in 0..=k {
         let frac = i as f32 / k as f32;
-        let p = [start[0] + ux * total_len * frac, start[1] + uy * total_len * frac];
+        let p = [
+            start[0] + ux * total_len * frac,
+            start[1] + uy * total_len * frac,
+        ];
         emit_bilayer_unit(
             p,
             ux,

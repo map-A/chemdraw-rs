@@ -17,24 +17,32 @@ pub fn parse_table_borders(
     next_id: &mut usize,
     graphics: &mut Vec<(usize, GraphicEntity)>,
 ) {
-    let table_color_idx = table_node.attr("color").and_then(|s| s.parse::<usize>().ok());
-    let table_z = table_node.attr("Z").and_then(|s| s.parse::<usize>().ok()).unwrap_or(z);
+    let table_color_idx = table_node
+        .attr("color")
+        .and_then(|s| s.parse::<usize>().ok());
+    let table_z = table_node
+        .attr("Z")
+        .and_then(|s| s.parse::<usize>().ok())
+        .unwrap_or(z);
 
     if doc_bgcolor != 1 && table_node.attr("BoundingBox").is_some() {
         let bounds = parse_bbox(table_node.attr("BoundingBox"), offset);
-        graphics.push((0, GraphicEntity::Rectangle {
-            id: *next_id,
-            bounds,
-            stroke_width: 0.0,
-            filled: true,
-            dashed: false,
-            color_idx: Some(doc_bgcolor),
-            fill_color_idx: Some(doc_bgcolor),
-            corner_radius: None,
-            shaded: false,
-            shadow_size: None,
-            shadow_dir: None,
-        }));
+        graphics.push((
+            0,
+            GraphicEntity::Rectangle {
+                id: *next_id,
+                bounds,
+                stroke_width: 0.0,
+                filled: true,
+                dashed: false,
+                color_idx: Some(doc_bgcolor),
+                fill_color_idx: Some(doc_bgcolor),
+                corner_radius: None,
+                shaded: false,
+                shadow_size: None,
+                shadow_dir: None,
+            },
+        ));
         *next_id += 1;
     }
 

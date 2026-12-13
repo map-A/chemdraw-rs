@@ -6,6 +6,7 @@
 
 use crate::diff::{
     DocConfigMutation, FragmentMutation, GraphicMutation, TranslationDelta, XcdxDiff,
+    compute_document_bounds,
 };
 use chemdraw_algorithms::{CleanUpOptions, cleanup_molecule_2d, refresh_xcdx_derived_metadata};
 use chemdraw_bridge::chemistry::{rotate_atoms_3d_deltas, snap_bond_endpoint};
@@ -14,11 +15,13 @@ use chemdraw_bridge::history::TransactionOp;
 use chemdraw_bridge::selection::{AlignmentMode, DistributionMode};
 use chemdraw_bridge::structures::{
     StructureTarget, apply_structure_to_molecule, calculate_optimal_sprout_angle,
-    stamp_cdxml_into_document,
+    flip_graphic_entity_in_place, remap_graphic_colors, set_graphic_id, stamp_cdxml_into_document,
+    transform_graphic_entity_in_place,
 };
 use chemdraw_codecs::{
     XcdxFormatKind, compile_cdxml_doc_to_xcdx, compile_xcdx_to_cdxml_doc, import_bytes_to_xcdx,
 };
+use chemdraw_render::color::resolve_cdxml_color;
 use chemdraw_xcdx::{
     ArrowType, Atom, Bond, BondType, BracketType, ChemicalStyle, DrawingBracket, DrawingShape,
     ElementGroup, GraphicEntity, Molecule, PageSetup, ReactionArrow, Selectable, TextAnnotation,
@@ -138,6 +141,10 @@ pub enum XcdxCommand {
         entity: GraphicEntity,
         #[serde(default)]
         z_index: Option<usize>,
+        #[serde(default)]
+        stroke_color: Option<String>,
+        #[serde(default)]
+        fill_color: Option<String>,
     },
     UpdateGraphic {
         id: usize,
@@ -158,12 +165,22 @@ pub enum XcdxCommand {
         italic: bool,
         #[serde(default)]
         justification: Option<String>,
+        #[serde(default)]
+        color: Option<String>,
     },
     GroupEntities {
         #[serde(default)]
         atom_ids: Vec<usize>,
         #[serde(default)]
+        bond_ids: Vec<usize>,
+        #[serde(default)]
         graphic_ids: Vec<usize>,
+        #[serde(default)]
+        arrow_ids: Vec<usize>,
+        #[serde(default)]
+        bracket_ids: Vec<usize>,
+        #[serde(default)]
+        text_ids: Vec<usize>,
         #[serde(default)]
         group_type: Option<String>,
     },
@@ -211,11 +228,93 @@ pub enum XcdxCommand {
     },
     AlignEntities {
         mode: String,
+        #[serde(default)]
         atom_ids: Vec<usize>,
+        #[serde(default)]
+        graphic_ids: Vec<usize>,
+        #[serde(default)]
+        text_ids: Vec<usize>,
     },
     DistributeEntities {
         mode: String,
+        #[serde(default)]
         atom_ids: Vec<usize>,
+        #[serde(default)]
+        graphic_ids: Vec<usize>,
+        #[serde(default)]
+        text_ids: Vec<usize>,
+    },
+    CenterOnPage {
+        #[serde(default)]
+        atom_ids: Vec<usize>,
+        #[serde(default)]
+        bond_ids: Vec<usize>,
+        #[serde(default)]
+        graphic_ids: Vec<usize>,
+        #[serde(default)]
+        text_ids: Vec<usize>,
+    },
+    ClearDocument,
+    AddFrame {
+        frame_type: String,
+        #[serde(default)]
+        atom_ids: Vec<usize>,
+        #[serde(default)]
+        bond_ids: Vec<usize>,
+        #[serde(default)]
+        graphic_ids: Vec<usize>,
+        #[serde(default)]
+        text_ids: Vec<usize>,
+        #[serde(default)]
+        color: Option<String>,
+    },
+    FlattenEntities {
+        #[serde(default)]
+        atom_ids: Vec<usize>,
+        #[serde(default)]
+        graphic_ids: Vec<usize>,
+        #[serde(default)]
+        text_ids: Vec<usize>,
+    },
+    PatchSelectionStyle {
+        #[serde(default)]
+        atom_ids: Vec<usize>,
+        #[serde(default)]
+        bond_ids: Vec<usize>,
+        #[serde(default)]
+        graphic_ids: Vec<usize>,
+        #[serde(default)]
+        text_ids: Vec<usize>,
+        #[serde(default)]
+        color: Option<String>,
+        #[serde(default)]
+        fill_color: Option<String>,
+        #[serde(default)]
+        font_family: Option<String>,
+        #[serde(default)]
+        font_size: Option<f32>,
+        #[serde(default)]
+        bold: Option<bool>,
+        #[serde(default)]
+        italic: Option<bool>,
+        #[serde(default)]
+        underline: Option<bool>,
+        #[serde(default)]
+        subscript: Option<bool>,
+        #[serde(default)]
+        superscript: Option<bool>,
+        #[serde(default)]
+        alignment: Option<String>,
+        #[serde(default)]
+        line_height_pt: Option<f32>,
+        #[serde(default)]
+        stroke_style: Option<String>,
+        #[serde(default)]
+        arrowhead_end: Option<String>,
+        #[serde(default)]
+        fill_style: Option<String>,
+        #[serde(default)]
+        line_width: Option<f32>,
     },
     CleanUp2D {
         #[serde(default)]
@@ -232,6 +331,15 @@ pub enum XcdxCommand {
         style: ChemicalStyle,
         #[serde(default)]
         theme: Option<XcdxRenderTheme>,
+    },
+    ApplyStructureAction {
+        action: String,
+        #[serde(default)]
+        atom_ids: Vec<usize>,
+        #[serde(default)]
+        bond_ids: Vec<usize>,
+        #[serde(default)]
+        extra: Option<String>,
     },
 
     // --- 5. Scoped Legacy TransactionOp Bridge ---
@@ -263,8 +371,197 @@ pub struct CommandEffectMeta {
     pub modified_atom_ids: Vec<usize>,
     pub modified_bond_ids: Vec<usize>,
     pub added_graphic_ids: Vec<usize>,
+    pub modified_graphic_ids: Vec<usize>,
     pub added_text_ids: Vec<usize>,
     pub modified_text_ids: Vec<usize>,
+    pub changed_count: usize,
+}
+
+fn parse_color_rgb(raw: &str) -> Option<[f32; 3]> {
+    let s = raw.trim();
+    if s.is_empty() || s.eq_ignore_ascii_case("none") || s.eq_ignore_ascii_case("transparent") {
+        return None;
+    }
+    if let Some(hex) = s.strip_prefix('#') {
+        let b = hex.as_bytes();
+        let (r, g, bl) = match b.len() {
+            3 => (
+                u8::from_str_radix(&hex[0..1].repeat(2), 16).ok()?,
+                u8::from_str_radix(&hex[1..2].repeat(2), 16).ok()?,
+                u8::from_str_radix(&hex[2..3].repeat(2), 16).ok()?,
+            ),
+            6 | 8 => {
+                if b.len() == 8 && u8::from_str_radix(&hex[6..8], 16).ok()? == 0 {
+                    return None;
+                }
+                (
+                    u8::from_str_radix(&hex[0..2], 16).ok()?,
+                    u8::from_str_radix(&hex[2..4], 16).ok()?,
+                    u8::from_str_radix(&hex[4..6], 16).ok()?,
+                )
+            }
+            _ => return None,
+        };
+        return Some([r as f32 / 255.0, g as f32 / 255.0, bl as f32 / 255.0]);
+    }
+    if let Some(inner) = s
+        .strip_prefix("rgba(")
+        .or_else(|| s.strip_prefix("rgb("))
+        .and_then(|rest| rest.strip_suffix(')'))
+    {
+        let parts: Vec<f32> = inner
+            .split(',')
+            .filter_map(|p| p.trim().parse::<f32>().ok())
+            .collect();
+        if parts.len() >= 3 {
+            if parts.len() >= 4 && parts[3] <= 0.01 {
+                return None;
+            }
+            return Some([
+                (parts[0] / 255.0).clamp(0.0, 1.0),
+                (parts[1] / 255.0).clamp(0.0, 1.0),
+                (parts[2] / 255.0).clamp(0.0, 1.0),
+            ]);
+        }
+    }
+    None
+}
+
+fn rgb_to_hex(rgb: [f32; 3]) -> String {
+    let r = (rgb[0].clamp(0.0, 1.0) * 255.0).round() as u8;
+    let g = (rgb[1].clamp(0.0, 1.0) * 255.0).round() as u8;
+    let b = (rgb[2].clamp(0.0, 1.0) * 255.0).round() as u8;
+    format!("#{:02x}{:02x}{:02x}", r, g, b)
+}
+
+fn ensure_palette_color_idx(palette: &mut Vec<[f32; 3]>, color_str: &str) -> Option<usize> {
+    let rgb = parse_color_rgb(color_str)?;
+    ensure_palette_rgb_idx(palette, rgb)
+}
+
+fn ensure_palette_rgb_idx(palette: &mut Vec<[f32; 3]>, rgb: [f32; 3]) -> Option<usize> {
+    if rgb[0] < 1e-3 && rgb[1] < 1e-3 && rgb[2] < 1e-3 {
+        return Some(0);
+    }
+    if rgb[0] > 0.999 && rgb[1] > 0.999 && rgb[2] > 0.999 {
+        return Some(1);
+    }
+    if let Some(pos) = palette.iter().position(|c| {
+        (c[0] - rgb[0]).abs() < 4e-3 && (c[1] - rgb[1]).abs() < 4e-3 && (c[2] - rgb[2]).abs() < 4e-3
+    }) {
+        return Some(pos + 2);
+    }
+    palette.push(rgb);
+    Some(palette.len() + 1)
+}
+
+fn resolve_entity_stroke_fill_hexes(
+    entity: &GraphicEntity,
+    palette: &[[f32; 3]],
+) -> (Option<String>, Option<String>) {
+    let (c_idx, f_idx) = match entity {
+        GraphicEntity::Line { color_idx, .. }
+        | GraphicEntity::Arc { color_idx, .. }
+        | GraphicEntity::Polygon { color_idx, .. }
+        | GraphicEntity::Lobe { color_idx, .. }
+        | GraphicEntity::Table { color_idx, .. }
+        | GraphicEntity::Bracket { color_idx, .. } => (*color_idx, None),
+        GraphicEntity::Arrow {
+            color_idx,
+            fill_color_idx,
+            ..
+        }
+        | GraphicEntity::Circle {
+            color_idx,
+            fill_color_idx,
+            ..
+        }
+        | GraphicEntity::Oval {
+            color_idx,
+            fill_color_idx,
+            ..
+        }
+        | GraphicEntity::Rectangle {
+            color_idx,
+            fill_color_idx,
+            ..
+        }
+        | GraphicEntity::Curve {
+            color_idx,
+            fill_color_idx,
+            ..
+        }
+        | GraphicEntity::Path {
+            color_idx,
+            fill_color_idx,
+            ..
+        } => (*color_idx, *fill_color_idx),
+        GraphicEntity::TextBox { spans, .. } => (spans.first().and_then(|s| s.color_idx), None),
+        GraphicEntity::PlasmidMap { .. } | GraphicEntity::Image { .. } => (None, None),
+    };
+    let stroke = resolve_cdxml_color(c_idx, palette)
+        .map(rgb_to_hex)
+        .or_else(|| Some("#000000".to_string()));
+    let fill = resolve_cdxml_color(f_idx, palette).map(rgb_to_hex);
+    (stroke, fill)
+}
+
+fn selection_bounds_in_doc(
+    doc: &XcdxDocument,
+    atom_ids: &[usize],
+    bond_ids: &[usize],
+    graphic_ids: &[usize],
+    text_ids: &[usize],
+) -> Option<[f32; 4]> {
+    let mut atom_set: HashSet<usize> = atom_ids.iter().copied().collect();
+    if !bond_ids.is_empty() {
+        let bset: HashSet<usize> = bond_ids.iter().copied().collect();
+        for frag in &doc.topology.fragments {
+            for b in &frag.molecule.bonds {
+                if bset.contains(&b.id) {
+                    atom_set.insert(b.source);
+                    atom_set.insert(b.target);
+                }
+            }
+        }
+    }
+    let gset: HashSet<usize> = graphic_ids.iter().copied().collect();
+    let tset: HashSet<usize> = text_ids.iter().copied().collect();
+
+    let mut min_x = f32::INFINITY;
+    let mut min_y = f32::INFINITY;
+    let mut max_x = f32::NEG_INFINITY;
+    let mut max_y = f32::NEG_INFINITY;
+    let mut expand = |b: [f32; 4]| {
+        if b[0].is_finite() && b[1].is_finite() && b[2].is_finite() && b[3].is_finite() {
+            min_x = min_x.min(b[0]).min(b[2]);
+            min_y = min_y.min(b[1]).min(b[3]);
+            max_x = max_x.max(b[0]).max(b[2]);
+            max_y = max_y.max(b[1]).max(b[3]);
+        }
+    };
+    for frag in &doc.topology.fragments {
+        for a in &frag.molecule.atoms {
+            if atom_set.contains(&a.id) {
+                expand([a.pos[0], a.pos[1], a.pos[0], a.pos[1]]);
+            }
+        }
+    }
+    for node in &doc.graphics.nodes {
+        if gset.contains(&node.id) {
+            expand(node.bbox);
+        }
+    }
+    for tb in &doc.graphics.text_boxes {
+        if tset.contains(&tb.entity_id()) {
+            expand(tb.bounding_box());
+        }
+    }
+    if min_x.is_finite() && max_x.is_finite() {
+        Some([min_x, min_y, max_x, max_y])
+    } else {
+        None
+    }
 }
 
 /// Convert legacy `ReactionArrow` directly to `GraphicEntity::Arrow` without XML roundtrip.
@@ -299,8 +596,8 @@ fn arrow_to_graphic_entity(id: usize, a: &ReactionArrow) -> GraphicEntity {
 
 fn bracket_to_graphic_entity(id: usize, b: &DrawingBracket) -> GraphicEntity {
     let bracket_type = match b.bracket_type.to_ascii_lowercase().as_str() {
-        "round" | "parenthesis" => BracketType::Round,
-        "curly" | "brace" => BracketType::Curly,
+        "round" | "parenthesis" | "parentheses" => BracketType::Round,
+        "curly" | "brace" | "braces" => BracketType::Curly,
         _ => BracketType::Square,
     };
     let bounds = [
@@ -320,14 +617,27 @@ fn bracket_to_graphic_entity(id: usize, b: &DrawingBracket) -> GraphicEntity {
     }
 }
 
-fn shape_to_graphic_entity(id: usize, s: &DrawingShape) -> GraphicEntity {
+fn shape_to_graphic_entity(
+    id: usize,
+    s: &DrawingShape,
+    palette: &mut Vec<[f32; 3]>,
+) -> GraphicEntity {
     let min_x = s.start_pos[0].min(s.end_pos[0]);
     let min_y = s.start_pos[1].min(s.end_pos[1]);
     let max_x = s.start_pos[0].max(s.end_pos[0]);
     let max_y = s.start_pos[1].max(s.end_pos[1]);
     let dashed = s.line_style.as_deref() == Some("dashed");
     let sw = s.line_width.unwrap_or(1.0).max(0.8);
-    let filled = s.fill_color.is_some();
+    let stroke_idx = s
+        .stroke_color
+        .as_deref()
+        .and_then(|c| ensure_palette_color_idx(palette, c))
+        .or(Some(0));
+    let fill_idx = s
+        .fill_color
+        .as_deref()
+        .and_then(|c| ensure_palette_color_idx(palette, c));
+    let filled = fill_idx.is_some();
     match s.shape_type.to_ascii_lowercase().as_str() {
         "line" => GraphicEntity::Line {
             id,
@@ -335,7 +645,7 @@ fn shape_to_graphic_entity(id: usize, s: &DrawingShape) -> GraphicEntity {
             end: s.end_pos,
             stroke_width: sw,
             dashed,
-            color_idx: Some(0),
+            color_idx: stroke_idx,
         },
         "circle" => {
             let cx = (min_x + max_x) * 0.5;
@@ -348,8 +658,8 @@ fn shape_to_graphic_entity(id: usize, s: &DrawingShape) -> GraphicEntity {
                 stroke_width: sw,
                 filled,
                 dashed,
-                color_idx: Some(0),
-                fill_color_idx: if filled { Some(0) } else { None },
+                color_idx: stroke_idx,
+                fill_color_idx: fill_idx,
             }
         }
         "oval" | "ellipse" => GraphicEntity::Oval {
@@ -360,8 +670,8 @@ fn shape_to_graphic_entity(id: usize, s: &DrawingShape) -> GraphicEntity {
             stroke_width: sw,
             filled,
             dashed,
-            color_idx: Some(0),
-            fill_color_idx: if filled { Some(0) } else { None },
+            color_idx: stroke_idx,
+            fill_color_idx: fill_idx,
             shaded: s.fill_type.as_deref() == Some("shaded"),
             rotation: 0.0,
             basis_u: None,
@@ -373,8 +683,8 @@ fn shape_to_graphic_entity(id: usize, s: &DrawingShape) -> GraphicEntity {
             stroke_width: sw,
             filled,
             dashed,
-            color_idx: Some(0),
-            fill_color_idx: if filled { Some(0) } else { None },
+            color_idx: stroke_idx,
+            fill_color_idx: fill_idx,
             corner_radius: s.corner_radius.or_else(|| {
                 if s.shape_type.contains("round") {
                     Some(6.0)
@@ -389,7 +699,17 @@ fn shape_to_graphic_entity(id: usize, s: &DrawingShape) -> GraphicEntity {
     }
 }
 
-fn text_annotation_to_textbox(id: usize, t: &TextAnnotation, default_size: f32) -> GraphicEntity {
+fn text_annotation_to_textbox(
+    id: usize,
+    t: &TextAnnotation,
+    default_size: f32,
+    palette: &mut Vec<[f32; 3]>,
+) -> GraphicEntity {
+    let color_idx = t
+        .color
+        .as_deref()
+        .and_then(|c| ensure_palette_color_idx(palette, c))
+        .or(Some(0));
     GraphicEntity::TextBox {
         id,
         pos: t.pos,
@@ -402,11 +722,11 @@ fn text_annotation_to_textbox(id: usize, t: &TextAnnotation, default_size: f32) 
             is_bold: t.bold.unwrap_or(false),
             is_italic: t.italic.unwrap_or(false),
             is_underline: false,
-            color_idx: Some(0),
+            color_idx,
         }],
-        bounding_box: None,
+        bounding_box: t.bounding_box,
         justification: t.alignment.clone(),
-        rotation_deg: 0.0,
+        rotation_deg: t.rotation_angle.unwrap_or(0.0),
         line_height_pt: None,
     }
 }
@@ -1028,10 +1348,10 @@ pub fn execute_command(
                         text,
                         font_family,
                         font_size: fsz,
+                        color,
                         bold,
                         italic,
                         alignment,
-                        ..
                     } => {
                         return execute_command(
                             doc,
@@ -1044,6 +1364,7 @@ pub fn execute_command(
                                 bold: bold.unwrap_or(false),
                                 italic: italic.unwrap_or(false),
                                 justification: alignment,
+                                color,
                             },
                             diff.tx_group_id,
                         );
@@ -1328,27 +1649,32 @@ pub fn execute_command(
                 );
             }
 
-            let mut min_x = f32::INFINITY;
-            let mut min_y = f32::INFINITY;
-            let mut max_x = f32::NEG_INFINITY;
-            let mut max_y = f32::NEG_INFINITY;
-            for f in &imported_xdoc.topology.fragments {
-                min_x = min_x.min(f.bbox[0]);
-                min_y = min_y.min(f.bbox[1]);
-                max_x = max_x.max(f.bbox[2]);
-                max_y = max_y.max(f.bbox[3]);
-            }
-            let (cx, cy) = if min_x <= max_x {
-                ((min_x + max_x) * 0.5, (min_y + max_y) * 0.5)
-            } else {
+            let src_bounds = compute_document_bounds(&imported_xdoc);
+            let (cx, cy) = if imported_xdoc.topology.fragments.is_empty()
+                && imported_xdoc.graphics.nodes.is_empty()
+                && imported_xdoc.graphics.text_boxes.is_empty()
+            {
                 (0.0, 0.0)
+            } else {
+                (
+                    (src_bounds[0] + src_bounds[2]) * 0.5,
+                    (src_bounds[1] + src_bounds[3]) * 0.5,
+                )
             };
             let dest = target_pos.unwrap_or([360.0, 280.0]);
             let dx = dest[0] - cx;
             let dy = dest[1] - cy;
 
+            let palette_len_before = doc.document.theme.color_palette.len();
+            let before_cfg = doc.document.clone();
+            let src_palette = &imported_xdoc.document.theme.color_palette;
+            let mut color_remap: HashMap<usize, usize> = HashMap::new();
+
+            let mut id_remap: HashMap<usize, usize> = HashMap::new();
             for frag in imported_xdoc.topology.fragments {
                 let mut m = frag.molecule;
+                let old_atom_ids: Vec<usize> = m.atoms.iter().map(|a| a.id).collect();
+                let old_bond_ids: Vec<usize> = m.bonds.iter().map(|b| b.id).collect();
                 for a in &mut m.atoms {
                     a.pos[0] += dx;
                     a.pos[1] += dy;
@@ -1362,8 +1688,17 @@ pub fn execute_command(
                         lb[2] += dx;
                         lb[3] += dy;
                     }
+                    if let Some(rgb) = a.color {
+                        let _ = ensure_palette_rgb_idx(&mut doc.document.theme.color_palette, rgb);
+                    }
                 }
                 let (_, na, nb) = doc.insert_isolated_fragment(m);
+                for (oid, &nid) in old_atom_ids.into_iter().zip(na.iter()) {
+                    id_remap.insert(oid, nid);
+                }
+                for (oid, &nid) in old_bond_ids.into_iter().zip(nb.iter()) {
+                    id_remap.insert(oid, nid);
+                }
                 let idx = doc.topology.fragments.len() - 1;
                 diff.fragments.push(FragmentMutation::Added {
                     index: idx,
@@ -1371,6 +1706,117 @@ pub fn execute_command(
                 });
                 meta.added_atom_ids.extend(na);
                 meta.added_bond_ids.extend(nb);
+            }
+
+            let remap_entity_colors =
+                |entity: &mut GraphicEntity,
+                 palette: &mut Vec<[f32; 3]>,
+                 cmap: &mut HashMap<usize, usize>| {
+                    remap_graphic_colors(entity, |c_opt| {
+                        let idx = c_opt?;
+                        if idx <= 1 {
+                            return Some(idx);
+                        }
+                        if let Some(&mapped) = cmap.get(&idx) {
+                            return Some(mapped);
+                        }
+                        if let Some(rgb) = resolve_cdxml_color(Some(idx), src_palette)
+                            && let Some(mapped) = ensure_palette_rgb_idx(palette, rgb)
+                        {
+                            cmap.insert(idx, mapped);
+                            return Some(mapped);
+                        }
+                        Some(idx)
+                    });
+                };
+
+            for mut node in imported_xdoc.graphics.nodes {
+                let old_id = node.id;
+                let new_id = doc.alloc_id();
+                id_remap.insert(old_id, new_id);
+                node.id = new_id;
+                node.z_index = doc.alloc_z();
+                set_graphic_id(&mut node.entity, new_id);
+                remap_entity_colors(
+                    &mut node.entity,
+                    &mut doc.document.theme.color_palette,
+                    &mut color_remap,
+                );
+                node.entity.translate(dx, dy);
+                node.bbox = node.entity.bounding_box();
+                let (stroke_hex, fill_hex) = resolve_entity_stroke_fill_hexes(
+                    &node.entity,
+                    &doc.document.theme.color_palette,
+                );
+                if node.resolved_stroke_hex.is_none() {
+                    node.resolved_stroke_hex = stroke_hex;
+                }
+                if node.resolved_fill_hex.is_none() {
+                    node.resolved_fill_hex = fill_hex;
+                }
+                let idx = doc.graphics.nodes.len();
+                doc.graphics.nodes.push(node.clone());
+                diff.graphics
+                    .push(GraphicMutation::AddedNode { index: idx, node });
+                meta.added_graphic_ids.push(new_id);
+            }
+
+            for mut tb in imported_xdoc.graphics.text_boxes.into_iter() {
+                let old_id = tb.entity_id();
+                let new_id = doc.alloc_id();
+                id_remap.insert(old_id, new_id);
+                set_graphic_id(&mut tb, new_id);
+                remap_entity_colors(
+                    &mut tb,
+                    &mut doc.document.theme.color_palette,
+                    &mut color_remap,
+                );
+                tb.translate(dx, dy);
+                let new_z = doc.alloc_z();
+                while doc.graphics.text_box_zs.len() < doc.graphics.text_boxes.len() {
+                    doc.graphics.text_box_zs.push(0);
+                }
+                let idx = doc.graphics.text_boxes.len();
+                doc.graphics.text_boxes.push(tb.clone());
+                doc.graphics.text_box_zs.push(new_z);
+                diff.graphics.push(GraphicMutation::AddedTextBox {
+                    index: idx,
+                    entity: tb,
+                    z: Some(new_z),
+                });
+                meta.added_text_ids.push(new_id);
+            }
+
+            if !imported_xdoc.graphics.groups.is_empty() {
+                let before_groups = doc.graphics.groups.clone();
+                for grp in imported_xdoc.graphics.groups {
+                    let gid = doc.alloc_id();
+                    let remap_vec = |ids: Vec<usize>| -> Vec<usize> {
+                        ids.into_iter()
+                            .filter_map(|old| id_remap.get(&old).copied())
+                            .collect()
+                    };
+                    doc.graphics.groups.push(ElementGroup {
+                        id: gid,
+                        atom_ids: remap_vec(grp.atom_ids),
+                        bond_ids: remap_vec(grp.bond_ids),
+                        arrow_ids: remap_vec(grp.arrow_ids),
+                        bracket_ids: remap_vec(grp.bracket_ids),
+                        text_ids: remap_vec(grp.text_ids),
+                        shape_ids: remap_vec(grp.shape_ids),
+                    });
+                }
+                diff.graphics.push(GraphicMutation::GroupsChanged {
+                    before: before_groups,
+                    after: doc.graphics.groups.clone(),
+                });
+            }
+
+            if doc.document.theme.color_palette.len() != palette_len_before {
+                diff.doc_config = Some(DocConfigMutation {
+                    before: Box::new(before_cfg),
+                    after: Box::new(doc.document.clone()),
+                });
             }
         }
 
@@ -1459,50 +1905,72 @@ pub fn execute_command(
         XcdxCommand::AddGraphic {
             mut entity,
             z_index,
+            stroke_color,
+            fill_color,
         } => {
             diff.label = "AddGraphic".to_string();
             let mut gid = entity.entity_id();
             if gid == 0 {
                 gid = doc.alloc_id();
-                match &mut entity {
-                    GraphicEntity::Line { id, .. }
-                    | GraphicEntity::Arrow { id, .. }
-                    | GraphicEntity::Bracket { id, .. }
-                    | GraphicEntity::Arc { id, .. }
-                    | GraphicEntity::Circle { id, .. }
-                    | GraphicEntity::Oval { id, .. }
-                    | GraphicEntity::Rectangle { id, .. }
-                    | GraphicEntity::Curve { id, .. }
-                    | GraphicEntity::Polygon { id, .. }
-                    | GraphicEntity::Path { id, .. }
-                    | GraphicEntity::Lobe { id, .. }
-                    | GraphicEntity::Table { id, .. }
-                    | GraphicEntity::Image { id, .. }
-                    | GraphicEntity::TextBox { id, .. }
-                    | GraphicEntity::PlasmidMap { id, .. } => *id = gid,
-                }
+                set_graphic_id(&mut entity, gid);
             } else {
                 doc.next_entity_id = doc.next_entity_id.max(gid + 1);
+            }
+            if stroke_color.is_some() || fill_color.is_some() {
+                let before_cfg = doc.document.clone();
+                let palette_len_before = doc.document.theme.color_palette.len();
+                let stroke_idx = stroke_color.as_deref().and_then(|c| {
+                    ensure_palette_color_idx(&mut doc.document.theme.color_palette, c)
+                });
+                let fill_clear = fill_color.as_deref().is_some_and(|s| {
+                    s.trim().eq_ignore_ascii_case("none")
+                        || s.trim().eq_ignore_ascii_case("transparent")
+                });
+                let fill_idx = fill_color.as_deref().and_then(|c| {
+                    ensure_palette_color_idx(&mut doc.document.theme.color_palette, c)
+                });
+                patch_graphic_node_style(
+                    &mut entity,
+                    stroke_idx,
+                    fill_idx,
+                    fill_clear,
+                    None,
+                    None,
+                    None,
+                    None,
+                );
+                if doc.document.theme.color_palette.len() != palette_len_before {
+                    diff.doc_config = Some(DocConfigMutation {
+                        before: Box::new(before_cfg),
+                        after: Box::new(doc.document.clone()),
+                    });
+                }
             }
             let z = z_index.unwrap_or_else(|| doc.alloc_z());
             doc.next_z_index = doc.next_z_index.max(z + 1);
 
             if matches!(entity, GraphicEntity::TextBox { .. }) {
+                while doc.graphics.text_box_zs.len() < doc.graphics.text_boxes.len() {
+                    doc.graphics.text_box_zs.push(0);
+                }
                 let idx = doc.graphics.text_boxes.len();
                 doc.graphics.text_boxes.push(entity.clone());
+                doc.graphics.text_box_zs.push(z);
                 diff.graphics.push(GraphicMutation::AddedTextBox {
                     index: idx,
                     entity,
-                    z: None,
+                    z: Some(z),
                 });
                 meta.added_text_ids.push(gid);
             } else {
+                let (stroke_hex, fill_hex) =
+                    resolve_entity_stroke_fill_hexes(&entity, &doc.document.theme.color_palette);
                 let node = XcdxGraphicNode {
                     id: gid,
                     z_index: z,
                     bbox: entity.bounding_box(),
-                    resolved_stroke_hex: Some("#000000".to_string()),
-                    resolved_fill_hex: None,
+                    resolved_stroke_hex: stroke_hex,
+                    resolved_fill_hex: fill_hex,
                     asset_path: None,
                     entity,
                 };
@@ -1518,11 +1986,30 @@ pub fn execute_command(
             diff.label = "UpdateGraphic".to_string();
             if let Some(node) = doc.graphics.nodes.iter_mut().find(|n| n.id == id) {
                 let before = node.clone();
+                let (stroke_hex, fill_hex) =
+                    resolve_entity_stroke_fill_hexes(&entity, &doc.document.theme.color_palette);
                 node.bbox = entity.bounding_box();
+                node.resolved_stroke_hex = stroke_hex;
+                node.resolved_fill_hex = fill_hex;
                 node.entity = entity;
                 let after = node.clone();
                 diff.graphics
                     .push(GraphicMutation::UpdatedNode { id, before, after });
+                meta.modified_graphic_ids.push(id);
+            } else if let Some(idx) = doc
+                .graphics
+                .text_boxes
+                .iter()
+                .position(|t| t.entity_id() == id)
+            {
+                let before = doc.graphics.text_boxes[idx].clone();
+                doc.graphics.text_boxes[idx] = entity.clone();
+                diff.graphics.push(GraphicMutation::UpdatedTextBox {
+                    index: idx,
+                    before,
+                    after: entity,
+                });
+                meta.modified_text_ids.push(id);
             }
         }
 
@@ -1535,8 +2022,21 @@ pub fn execute_command(
             bold,
             italic,
             justification,
+            color,
         } => {
             diff.label = "UpsertTextBox".to_string();
+            let before_cfg = doc.document.clone();
+            let palette_len_before = doc.document.theme.color_palette.len();
+            let color_idx = color
+                .as_deref()
+                .and_then(|c| ensure_palette_color_idx(&mut doc.document.theme.color_palette, c))
+                .or(Some(0));
+            if doc.document.theme.color_palette.len() != palette_len_before {
+                diff.doc_config = Some(DocConfigMutation {
+                    before: Box::new(before_cfg),
+                    after: Box::new(doc.document.clone()),
+                });
+            }
             if let Some(existing_id) = id
                 && let Some(idx) = doc
                     .graphics
@@ -1557,7 +2057,7 @@ pub fn execute_command(
                         is_bold: bold,
                         is_italic: italic,
                         is_underline: false,
-                        color_idx: Some(0),
+                        color_idx,
                     }],
                     bounding_box: None,
                     justification,
@@ -1586,19 +2086,24 @@ pub fn execute_command(
                         is_bold: bold,
                         is_italic: italic,
                         is_underline: false,
-                        color_idx: Some(0),
+                        color_idx,
                     }],
                     bounding_box: None,
                     justification,
                     rotation_deg: 0.0,
                     line_height_pt: None,
                 };
+                while doc.graphics.text_box_zs.len() < doc.graphics.text_boxes.len() {
+                    doc.graphics.text_box_zs.push(0);
+                }
                 let idx = doc.graphics.text_boxes.len();
+                let z = doc.alloc_z();
                 doc.graphics.text_boxes.push(entity.clone());
+                doc.graphics.text_box_zs.push(z);
                 diff.graphics.push(GraphicMutation::AddedTextBox {
                     index: idx,
                     entity,
-                    z: None,
+                    z: Some(z),
                 });
                 meta.added_text_ids.push(tid);
             }
@@ -1606,20 +2111,42 @@ pub fn execute_command(
 
         XcdxCommand::GroupEntities {
             atom_ids,
+            bond_ids,
             graphic_ids,
+            arrow_ids,
+            bracket_ids,
+            text_ids,
             group_type: _,
         } => {
             diff.label = "GroupEntities".to_string();
             let before = doc.graphics.groups.clone();
             let gid = doc.alloc_id();
+            let mut auto_arrows = arrow_ids;
+            let mut auto_brackets = bracket_ids;
+            let mut auto_shapes = Vec::new();
+            for id in graphic_ids {
+                match doc.graphics.nodes.iter().find(|n| n.id == id) {
+                    Some(n) if matches!(n.entity, GraphicEntity::Arrow { .. }) => {
+                        if !auto_arrows.contains(&id) {
+                            auto_arrows.push(id);
+                        }
+                    }
+                    Some(n) if matches!(n.entity, GraphicEntity::Bracket { .. }) => {
+                        if !auto_brackets.contains(&id) {
+                            auto_brackets.push(id);
+                        }
+                    }
+                    _ => auto_shapes.push(id),
+                }
+            }
             doc.graphics.groups.push(ElementGroup {
                 id: gid,
                 atom_ids,
-                bond_ids: Vec::new(),
-                shape_ids: graphic_ids,
-                arrow_ids: Vec::new(),
-                text_ids: Vec::new(),
-                bracket_ids: Vec::new(),
+                bond_ids,
+                shape_ids: auto_shapes,
+                arrow_ids: auto_arrows,
+                text_ids,
+                bracket_ids: auto_brackets,
             });
             diff.graphics.push(GraphicMutation::GroupsChanged {
                 before,
@@ -1644,21 +2171,78 @@ pub fn execute_command(
         } => {
             diff.label = "ReorderZ".to_string();
             let eset: HashSet<usize> = entity_ids.into_iter().collect();
-            for node in &mut doc.graphics.nodes {
-                if eset.contains(&node.id) {
-                    let before = node.clone();
-                    node.z_index = if bring_to_front {
-                        doc.next_z_index += 1;
-                        doc.next_z_index
-                    } else {
-                        1
-                    };
-                    let after = node.clone();
-                    diff.graphics.push(GraphicMutation::UpdatedNode {
-                        id: node.id,
-                        before,
-                        after,
-                    });
+            if !eset.is_empty() {
+                if doc.graphics.text_box_zs.len() < doc.graphics.text_boxes.len() {
+                    doc.graphics
+                        .text_box_zs
+                        .resize(doc.graphics.text_boxes.len(), 0);
+                }
+                if bring_to_front {
+                    for i in 0..doc.graphics.nodes.len() {
+                        if eset.contains(&doc.graphics.nodes[i].id) {
+                            let before = doc.graphics.nodes[i].clone();
+                            let new_z = doc.alloc_z();
+                            doc.graphics.nodes[i].z_index = new_z;
+                            let after = doc.graphics.nodes[i].clone();
+                            diff.graphics.push(GraphicMutation::UpdatedNode {
+                                id: after.id,
+                                before,
+                                after,
+                            });
+                        }
+                    }
+                    for idx in 0..doc.graphics.text_boxes.len() {
+                        let tid = doc.graphics.text_boxes[idx].entity_id();
+                        if eset.contains(&tid) {
+                            let before_z = doc.graphics.text_box_zs[idx];
+                            let after_z = doc.alloc_z();
+                            doc.graphics.text_box_zs[idx] = after_z;
+                            diff.graphics.push(GraphicMutation::UpdatedTextBoxZ {
+                                index: idx,
+                                before: before_z,
+                                after: after_z,
+                            });
+                        }
+                    }
+                } else {
+                    // Send to back cleanly: push unselected items with z <= 1 up so target z = 1 is strictly lowest
+                    for node in &mut doc.graphics.nodes {
+                        let before = node.clone();
+                        if eset.contains(&node.id) {
+                            node.z_index = 1;
+                        } else if node.z_index <= 1 {
+                            node.z_index += 1;
+                            doc.next_z_index = doc.next_z_index.max(node.z_index + 1);
+                        }
+                        if node.z_index != before.z_index {
+                            let after = node.clone();
+                            diff.graphics.push(GraphicMutation::UpdatedNode {
+                                id: node.id,
+                                before,
+                                after,
+                            });
+                        }
+                    }
+                    for (idx, tb) in doc.graphics.text_boxes.iter().enumerate() {
+                        let before_z = doc.graphics.text_box_zs[idx];
+                        let after_z = if eset.contains(&tb.entity_id()) {
+                            1
+                        } else if before_z <= 1 {
+                            let bumped = before_z + 1;
+                            doc.next_z_index = doc.next_z_index.max(bumped + 1);
+                            bumped
+                        } else {
+                            before_z
+                        };
+                        if after_z != before_z {
+                            doc.graphics.text_box_zs[idx] = after_z;
+                            diff.graphics.push(GraphicMutation::UpdatedTextBoxZ {
+                                index: idx,
+                                before: before_z,
+                                after: after_z,
+                            });
+                        }
+                    }
                 }
             }
         }
@@ -1795,13 +2379,23 @@ pub fn execute_command(
                 for node in &mut doc.graphics.nodes {
                     if gset.contains(&node.id) {
                         let before = node.clone();
-                        chemdraw_bridge::structures::transform_graphic_entity_in_place(
-                            &mut node.entity,
-                            [cx, cy],
-                            [cx, cy],
-                            angle_rad,
-                            scale,
-                        );
+                        if flip_x || flip_y {
+                            flip_graphic_entity_in_place(
+                                &mut node.entity,
+                                [cx, cy],
+                                flip_x,
+                                flip_y,
+                            );
+                        }
+                        if angle_rad.abs() > 1e-6 || (scale - 1.0).abs() > 1e-6 {
+                            transform_graphic_entity_in_place(
+                                &mut node.entity,
+                                [cx, cy],
+                                [cx, cy],
+                                angle_rad,
+                                scale,
+                            );
+                        }
                         node.bbox = node.entity.bounding_box();
                         let after = node.clone();
                         diff.graphics.push(GraphicMutation::UpdatedNode {
@@ -1814,13 +2408,18 @@ pub fn execute_command(
                 for (idx, tb) in doc.graphics.text_boxes.iter_mut().enumerate() {
                     if tset.contains(&tb.entity_id()) {
                         let before = tb.clone();
-                        chemdraw_bridge::structures::transform_graphic_entity_in_place(
-                            tb,
-                            [cx, cy],
-                            [cx, cy],
-                            angle_rad,
-                            scale,
-                        );
+                        if flip_x || flip_y {
+                            flip_graphic_entity_in_place(tb, [cx, cy], flip_x, flip_y);
+                        }
+                        if angle_rad.abs() > 1e-6 || (scale - 1.0).abs() > 1e-6 {
+                            transform_graphic_entity_in_place(
+                                tb,
+                                [cx, cy],
+                                [cx, cy],
+                                angle_rad,
+                                scale,
+                            );
+                        }
                         let after = tb.clone();
                         diff.graphics.push(GraphicMutation::UpdatedTextBox {
                             index: idx,
@@ -1880,7 +2479,12 @@ pub fn execute_command(
             }
         }
 
-        XcdxCommand::AlignEntities { mode, atom_ids } => {
+        XcdxCommand::AlignEntities {
+            mode,
+            atom_ids,
+            graphic_ids,
+            text_ids,
+        } => {
             diff.label = "AlignEntities".to_string();
             let align_mode = match mode.to_ascii_lowercase().as_str() {
                 "left" => AlignmentMode::Left,
@@ -1891,67 +2495,442 @@ pub fn execute_command(
                 "center_y" => AlignmentMode::CenterY,
                 _ => return Err(format!("Unknown alignment mode: {}", mode)),
             };
-            let aset: HashSet<usize> = atom_ids.iter().copied().collect();
-            let mut min_x = f32::INFINITY;
-            let mut max_x = f32::NEG_INFINITY;
-            let mut min_y = f32::INFINITY;
-            let mut max_y = f32::NEG_INFINITY;
-            let mut match_count = 0usize;
-            for frag in &doc.topology.fragments {
-                for a in &frag.molecule.atoms {
-                    if aset.contains(&a.id) {
-                        min_x = min_x.min(a.pos[0]);
-                        max_x = max_x.max(a.pos[0]);
-                        min_y = min_y.min(a.pos[1]);
-                        max_y = max_y.max(a.pos[1]);
-                        match_count += 1;
+            apply_align_or_distribute(
+                doc,
+                &mut diff,
+                &atom_ids,
+                &graphic_ids,
+                &text_ids,
+                Ok(align_mode),
+            );
+        }
+
+        XcdxCommand::DistributeEntities {
+            mode,
+            atom_ids,
+            graphic_ids,
+            text_ids,
+        } => {
+            diff.label = "DistributeEntities".to_string();
+            let dist_mode = match mode.to_ascii_lowercase().as_str() {
+                "horizontal" | "h" => DistributionMode::Horizontal,
+                "vertical" | "v" => DistributionMode::Vertical,
+                _ => return Err(format!("Unknown distribution mode: {}", mode)),
+            };
+            apply_align_or_distribute(
+                doc,
+                &mut diff,
+                &atom_ids,
+                &graphic_ids,
+                &text_ids,
+                Err(dist_mode),
+            );
+        }
+
+        XcdxCommand::CenterOnPage {
+            atom_ids,
+            bond_ids,
+            graphic_ids,
+            text_ids,
+        } => {
+            diff.label = "CenterOnPage".to_string();
+            let mut atom_set: BTreeSet<usize> = atom_ids.into_iter().collect();
+            let mut graphic_set: BTreeSet<usize> = graphic_ids.into_iter().collect();
+            let mut text_set: BTreeSet<usize> = text_ids.into_iter().collect();
+            if !bond_ids.is_empty() {
+                let bset: HashSet<usize> = bond_ids.into_iter().collect();
+                for frag in &doc.topology.fragments {
+                    for b in &frag.molecule.bonds {
+                        if bset.contains(&b.id) {
+                            atom_set.insert(b.source);
+                            atom_set.insert(b.target);
+                        }
                     }
                 }
             }
-            if match_count >= 2 && min_x.is_finite() {
-                let target_val = match align_mode {
-                    AlignmentMode::Left => min_x,
-                    AlignmentMode::Right => max_x,
-                    AlignmentMode::Top => min_y,
-                    AlignmentMode::Bottom => max_y,
-                    AlignmentMode::CenterX => (min_x + max_x) * 0.5,
-                    AlignmentMode::CenterY => (min_y + max_y) * 0.5,
+            let has_explicit =
+                !atom_set.is_empty() || !graphic_set.is_empty() || !text_set.is_empty();
+            if !has_explicit {
+                for frag in &doc.topology.fragments {
+                    for a in &frag.molecule.atoms {
+                        atom_set.insert(a.id);
+                    }
+                }
+                for n in &doc.graphics.nodes {
+                    graphic_set.insert(n.id);
+                }
+                for tb in &doc.graphics.text_boxes {
+                    text_set.insert(tb.entity_id());
+                }
+            }
+            let a_vec: Vec<usize> = atom_set.into_iter().collect();
+            let g_vec: Vec<usize> = graphic_set.into_iter().collect();
+            let t_vec: Vec<usize> = text_set.into_iter().collect();
+            if let Some(sel_bounds) = selection_bounds_in_doc(doc, &a_vec, &[], &g_vec, &t_vec) {
+                let pb = doc.document.page.bounds;
+                let page_cx = (pb[0] + pb[2]) * 0.5;
+                let page_cy = (pb[1] + pb[3]) * 0.5;
+                let sel_cx = (sel_bounds[0] + sel_bounds[2]) * 0.5;
+                let sel_cy = (sel_bounds[1] + sel_bounds[3]) * 0.5;
+                let dx = page_cx - sel_cx;
+                let dy = page_cy - sel_cy;
+                if dx.abs() > 1e-4 || dy.abs() > 1e-4 {
+                    doc.translate_entities(&a_vec, &g_vec, &t_vec, dx, dy);
+                    diff.translation = Some(TranslationDelta {
+                        atom_ids: a_vec,
+                        graphic_ids: g_vec,
+                        text_ids: t_vec,
+                        dx,
+                        dy,
+                    });
+                }
+            }
+        }
+
+        XcdxCommand::ClearDocument => {
+            diff.label = "ClearDocument".to_string();
+            let before_frags = doc.topology.fragments.clone();
+            doc.topology.fragments.clear();
+            diff.fragments
+                .extend(diff_fragments(&before_frags, &doc.topology.fragments));
+
+            while !doc.graphics.nodes.is_empty() {
+                let removed = doc.graphics.nodes.remove(0);
+                diff.graphics.push(GraphicMutation::RemovedNode {
+                    index: 0,
+                    node: removed,
+                });
+            }
+            while !doc.graphics.text_boxes.is_empty() {
+                let removed = doc.graphics.text_boxes.remove(0);
+                let z = if !doc.graphics.text_box_zs.is_empty() {
+                    Some(doc.graphics.text_box_zs.remove(0))
+                } else {
+                    None
                 };
+                diff.graphics.push(GraphicMutation::RemovedTextBox {
+                    index: 0,
+                    entity: removed,
+                    z,
+                });
+            }
+            doc.graphics.text_box_zs.clear();
+            if !doc.graphics.groups.is_empty() {
+                let before_groups = doc.graphics.groups.clone();
+                doc.graphics.groups.clear();
+                diff.graphics.push(GraphicMutation::GroupsChanged {
+                    before: before_groups,
+                    after: Vec::new(),
+                });
+            }
+        }
+
+        XcdxCommand::AddFrame {
+            frame_type,
+            atom_ids,
+            bond_ids,
+            graphic_ids,
+            text_ids,
+            color,
+        } => {
+            diff.label = "AddFrame".to_string();
+            let raw_bounds = if atom_ids.is_empty()
+                && bond_ids.is_empty()
+                && graphic_ids.is_empty()
+                && text_ids.is_empty()
+            {
+                if doc.topology.fragments.is_empty()
+                    && doc.graphics.nodes.is_empty()
+                    && doc.graphics.text_boxes.is_empty()
+                {
+                    [200.0, 180.0, 420.0, 320.0]
+                } else {
+                    compute_document_bounds(doc)
+                }
+            } else {
+                selection_bounds_in_doc(doc, &atom_ids, &bond_ids, &graphic_ids, &text_ids)
+                    .unwrap_or([200.0, 180.0, 420.0, 320.0])
+            };
+            let pad = 16.0;
+            let bounds = [
+                raw_bounds[0] - pad,
+                raw_bounds[1] - pad,
+                raw_bounds[2] + pad,
+                raw_bounds[3] + pad,
+            ];
+            let color_idx = color
+                .as_deref()
+                .and_then(|c| ensure_palette_color_idx(&mut doc.document.theme.color_palette, c))
+                .or(Some(0));
+            let sw = doc.document.style.bond_stroke_width.max(1.0);
+            let gid = doc.alloc_id();
+            let entity = match frame_type.to_ascii_lowercase().as_str() {
+                "brackets" | "square" => GraphicEntity::Bracket {
+                    id: gid,
+                    bounds,
+                    bracket_type: BracketType::Square,
+                    charge_label: None,
+                    color_idx,
+                    lip_size: Some(6.0),
+                    single_sided: false,
+                },
+                "parentheses" | "round" => GraphicEntity::Bracket {
+                    id: gid,
+                    bounds,
+                    bracket_type: BracketType::Round,
+                    charge_label: None,
+                    color_idx,
+                    lip_size: Some(6.0),
+                    single_sided: false,
+                },
+                "braces" | "curly" => GraphicEntity::Bracket {
+                    id: gid,
+                    bounds,
+                    bracket_type: BracketType::Curly,
+                    charge_label: None,
+                    color_idx,
+                    lip_size: Some(6.0),
+                    single_sided: false,
+                },
+                "round_rect" => GraphicEntity::Rectangle {
+                    id: gid,
+                    bounds,
+                    stroke_width: sw,
+                    filled: false,
+                    dashed: false,
+                    color_idx,
+                    fill_color_idx: None,
+                    corner_radius: Some(8.0),
+                    shaded: false,
+                    shadow_size: None,
+                    shadow_dir: None,
+                },
+                "rect_shadow" => GraphicEntity::Rectangle {
+                    id: gid,
+                    bounds,
+                    stroke_width: sw,
+                    filled: false,
+                    dashed: false,
+                    color_idx,
+                    fill_color_idx: None,
+                    corner_radius: None,
+                    shaded: false,
+                    shadow_size: Some(4.0),
+                    shadow_dir: Some([3.0, 3.0]),
+                },
+                "round_rect_shadow" => GraphicEntity::Rectangle {
+                    id: gid,
+                    bounds,
+                    stroke_width: sw,
+                    filled: false,
+                    dashed: false,
+                    color_idx,
+                    fill_color_idx: None,
+                    corner_radius: Some(8.0),
+                    shaded: false,
+                    shadow_size: Some(4.0),
+                    shadow_dir: Some([3.0, 3.0]),
+                },
+                _ => GraphicEntity::Rectangle {
+                    id: gid,
+                    bounds,
+                    stroke_width: sw,
+                    filled: false,
+                    dashed: false,
+                    color_idx,
+                    fill_color_idx: None,
+                    corner_radius: None,
+                    shaded: false,
+                    shadow_size: None,
+                    shadow_dir: None,
+                },
+            };
+            let (sub_diff, sub_meta) = execute_command(
+                doc,
+                XcdxCommand::AddGraphic {
+                    entity,
+                    z_index: None,
+                    stroke_color: None,
+                    fill_color: None,
+                },
+                None,
+            )?;
+            diff.graphics.extend(sub_diff.graphics);
+            meta.added_graphic_ids.extend(sub_meta.added_graphic_ids);
+        }
+
+        XcdxCommand::FlattenEntities {
+            atom_ids,
+            graphic_ids,
+            text_ids,
+        } => {
+            diff.label = "FlattenEntities".to_string();
+            let aset: HashSet<usize> = atom_ids.into_iter().collect();
+            let gset: HashSet<usize> = graphic_ids.into_iter().collect();
+            let tset: HashSet<usize> = text_ids.into_iter().collect();
+            let apply_all = aset.is_empty() && gset.is_empty() && tset.is_empty();
+
+            for frag in &mut doc.topology.fragments {
+                let mut touched = false;
+                let before = frag.clone();
+                for a in &mut frag.molecule.atoms {
+                    if (apply_all || aset.contains(&a.id))
+                        && (a.pos_z.is_some() || a.show_perspective == Some(true))
+                    {
+                        a.pos_z = None;
+                        a.show_perspective = Some(false);
+                        touched = true;
+                        meta.modified_atom_ids.push(a.id);
+                    }
+                }
+                if touched {
+                    frag.recompute_bbox();
+                    let after = frag.clone();
+                    diff.fragments.push(FragmentMutation::Updated {
+                        fragment_id: after.fragment_id,
+                        before,
+                        after,
+                    });
+                }
+            }
+
+            if !doc.graphics.groups.is_empty() {
+                let before_groups = doc.graphics.groups.clone();
+                if apply_all {
+                    doc.graphics.groups.clear();
+                } else {
+                    doc.graphics.groups.retain(|grp| {
+                        let hits = grp.atom_ids.iter().any(|id| aset.contains(id))
+                            || grp.shape_ids.iter().any(|id| gset.contains(id))
+                            || grp.arrow_ids.iter().any(|id| gset.contains(id))
+                            || grp.bracket_ids.iter().any(|id| gset.contains(id))
+                            || grp.text_ids.iter().any(|id| tset.contains(id));
+                        !hits
+                    });
+                }
+                if doc.graphics.groups != before_groups {
+                    diff.graphics.push(GraphicMutation::GroupsChanged {
+                        before: before_groups,
+                        after: doc.graphics.groups.clone(),
+                    });
+                }
+            }
+        }
+
+        XcdxCommand::PatchSelectionStyle {
+            atom_ids,
+            bond_ids,
+            graphic_ids,
+            text_ids,
+            color,
+            fill_color,
+            font_family,
+            font_size: new_font_size,
+            bold,
+            italic,
+            underline,
+            subscript,
+            superscript,
+            alignment,
+            line_height_pt,
+            stroke_style,
+            arrowhead_end,
+            fill_style,
+            line_width,
+        } => {
+            diff.label = "PatchSelectionStyle".to_string();
+            let before_cfg = Box::new(doc.document.clone());
+            let palette_len_before = doc.document.theme.color_palette.len();
+            let stroke_rgb = color.as_deref().and_then(parse_color_rgb);
+            let stroke_idx = stroke_rgb
+                .and_then(|rgb| ensure_palette_rgb_idx(&mut doc.document.theme.color_palette, rgb));
+            let fill_clear = fill_color.as_deref().is_some_and(|s| {
+                let t = s.trim();
+                t.eq_ignore_ascii_case("none") || t.eq_ignore_ascii_case("transparent")
+            });
+            let fill_rgb = fill_color.as_deref().and_then(parse_color_rgb);
+            let fill_idx = fill_rgb
+                .and_then(|rgb| ensure_palette_rgb_idx(&mut doc.document.theme.color_palette, rgb));
+
+            let aset: HashSet<usize> = atom_ids.into_iter().collect();
+            let bset: HashSet<usize> = bond_ids.into_iter().collect();
+            let gset: HashSet<usize> = graphic_ids.into_iter().collect();
+            let tset: HashSet<usize> = text_ids.into_iter().collect();
+
+            if !aset.is_empty() || !bset.is_empty() {
                 for frag in &mut doc.topology.fragments {
-                    if frag.molecule.atoms.iter().any(|a| aset.contains(&a.id)) {
-                        let before = frag.clone();
-                        for a in &mut frag.molecule.atoms {
-                            if aset.contains(&a.id) {
-                                match align_mode {
-                                    AlignmentMode::Left
-                                    | AlignmentMode::Right
-                                    | AlignmentMode::CenterX => {
-                                        let ddx = target_val - a.pos[0];
-                                        a.pos[0] = target_val;
-                                        if let Some(ref mut lp) = a.label_pos {
-                                            lp[0] += ddx;
-                                        }
-                                        if let Some(ref mut lb) = a.label_bbox {
-                                            lb[0] += ddx;
-                                            lb[2] += ddx;
-                                        }
+                    let before = frag.clone();
+                    let mut touched = false;
+                    for a in &mut frag.molecule.atoms {
+                        if aset.contains(&a.id) {
+                            let mut atom_touched = false;
+                            if let Some(rgb) = stroke_rgb {
+                                a.color = Some(rgb);
+                                ensure_palette_rgb_idx(&mut frag.molecule.color_table, rgb);
+                                atom_touched = true;
+                            }
+                            if let Some(ref ff) = font_family {
+                                a.font_family = Some(ff.clone());
+                                atom_touched = true;
+                            }
+                            if let Some(fsz) = new_font_size {
+                                a.font_size = Some(fsz);
+                                atom_touched = true;
+                            }
+                            let span_touch = font_family.is_some()
+                                || new_font_size.is_some()
+                                || bold.is_some()
+                                || italic.is_some()
+                                || underline.is_some()
+                                || stroke_idx.is_some();
+                            if span_touch {
+                                if a.formatted_spans.is_empty() {
+                                    refresh_atom_label_spans(a, new_font_size.unwrap_or(font_size));
+                                }
+                                for sp in &mut a.formatted_spans {
+                                    if let Some(ref ff) = font_family {
+                                        sp.font_family = Some(ff.clone());
                                     }
-                                    AlignmentMode::Top
-                                    | AlignmentMode::Bottom
-                                    | AlignmentMode::CenterY => {
-                                        let ddy = target_val - a.pos[1];
-                                        a.pos[1] = target_val;
-                                        if let Some(ref mut lp) = a.label_pos {
-                                            lp[1] += ddy;
-                                        }
-                                        if let Some(ref mut lb) = a.label_bbox {
-                                            lb[1] += ddy;
-                                            lb[3] += ddy;
-                                        }
+                                    if let Some(fsz) = new_font_size {
+                                        sp.font_size = fsz;
+                                    }
+                                    if let Some(b) = bold {
+                                        sp.is_bold = b;
+                                    }
+                                    if let Some(it) = italic {
+                                        sp.is_italic = it;
+                                    }
+                                    if let Some(ul) = underline {
+                                        sp.is_underline = ul;
+                                    }
+                                    if let Some(ci) = stroke_idx {
+                                        sp.color_idx = Some(ci);
                                     }
                                 }
+                                atom_touched = true;
+                            }
+                            if atom_touched {
+                                touched = true;
+                                meta.modified_atom_ids.push(a.id);
                             }
                         }
+                    }
+                    for b in &mut frag.molecule.bonds {
+                        if bset.contains(&b.id) {
+                            if let Some(rgb) = stroke_rgb {
+                                b.color = Some(rgb);
+                                ensure_palette_rgb_idx(&mut frag.molecule.color_table, rgb);
+                                touched = true;
+                                meta.modified_bond_ids.push(b.id);
+                            }
+                            if let Some(lw) = line_width {
+                                b.line_width = Some(lw);
+                                touched = true;
+                                meta.modified_bond_ids.push(b.id);
+                            }
+                        }
+                    }
+                    if touched {
                         frag.recompute_bbox();
                         let after = frag.clone();
                         diff.fragments.push(FragmentMutation::Updated {
@@ -1962,78 +2941,100 @@ pub fn execute_command(
                     }
                 }
             }
-        }
 
-        XcdxCommand::DistributeEntities { mode, atom_ids } => {
-            diff.label = "DistributeEntities".to_string();
-            let dist_mode = match mode.to_ascii_lowercase().as_str() {
-                "horizontal" | "h" => DistributionMode::Horizontal,
-                "vertical" | "v" => DistributionMode::Vertical,
-                _ => return Err(format!("Unknown distribution mode: {}", mode)),
-            };
-            let aset: HashSet<usize> = atom_ids.iter().copied().collect();
-            let mut entries: Vec<(usize, usize, f32)> = Vec::new();
-            for (fidx, frag) in doc.topology.fragments.iter().enumerate() {
-                for (aidx, a) in frag.molecule.atoms.iter().enumerate() {
-                    if aset.contains(&a.id) {
-                        let coord = match dist_mode {
-                            DistributionMode::Horizontal => a.pos[0],
-                            DistributionMode::Vertical => a.pos[1],
-                        };
-                        entries.push((fidx, aidx, coord));
+            for node in &mut doc.graphics.nodes {
+                if gset.contains(&node.id) {
+                    let before = node.clone();
+                    patch_graphic_node_style(
+                        &mut node.entity,
+                        stroke_idx,
+                        fill_idx,
+                        fill_clear,
+                        line_width,
+                        stroke_style.as_deref(),
+                        arrowhead_end.as_deref(),
+                        fill_style.as_deref(),
+                    );
+                    let (sh, fh) = resolve_entity_stroke_fill_hexes(
+                        &node.entity,
+                        &doc.document.theme.color_palette,
+                    );
+                    node.resolved_stroke_hex = sh;
+                    node.resolved_fill_hex = fh;
+                    node.bbox = node.entity.bounding_box();
+                    let after = node.clone();
+                    if after != before {
+                        diff.graphics.push(GraphicMutation::UpdatedNode {
+                            id: node.id,
+                            before,
+                            after,
+                        });
+                        meta.modified_graphic_ids.push(node.id);
                     }
                 }
             }
-            if entries.len() >= 3 {
-                entries.sort_by(|a, b| a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal));
-                let first_coord = entries[0].2;
-                let last_coord = entries[entries.len() - 1].2;
-                let step = (last_coord - first_coord) / (entries.len() - 1) as f32;
-                let mut touched_frags: BTreeSet<usize> = BTreeSet::new();
-                let before_frags: HashMap<usize, XcdxFragment> = entries
-                    .iter()
-                    .map(|&(fidx, _, _)| (fidx, doc.topology.fragments[fidx].clone()))
-                    .collect();
-                for (order, (fidx, aidx, _)) in entries.into_iter().enumerate() {
-                    let new_coord = first_coord + (order as f32) * step;
-                    let a = &mut doc.topology.fragments[fidx].molecule.atoms[aidx];
-                    match dist_mode {
-                        DistributionMode::Horizontal => {
-                            let ddx = new_coord - a.pos[0];
-                            a.pos[0] = new_coord;
-                            if let Some(ref mut lp) = a.label_pos {
-                                lp[0] += ddx;
+
+            for (idx, tb) in doc.graphics.text_boxes.iter_mut().enumerate() {
+                let tid = tb.entity_id();
+                if tset.contains(&tid) || gset.contains(&tid) {
+                    let before = tb.clone();
+                    if let GraphicEntity::TextBox {
+                        spans,
+                        justification,
+                        line_height_pt: lhp,
+                        ..
+                    } = tb
+                    {
+                        for sp in spans.iter_mut() {
+                            if let Some(ref ff) = font_family {
+                                sp.font_family = Some(ff.clone());
                             }
-                            if let Some(ref mut lb) = a.label_bbox {
-                                lb[0] += ddx;
-                                lb[2] += ddx;
+                            if let Some(fsz) = new_font_size {
+                                sp.font_size = fsz;
+                            }
+                            if let Some(b) = bold {
+                                sp.is_bold = b;
+                            }
+                            if let Some(it) = italic {
+                                sp.is_italic = it;
+                            }
+                            if let Some(ul) = underline {
+                                sp.is_underline = ul;
+                            }
+                            if let Some(sub) = subscript {
+                                sp.is_subscript = sub;
+                            }
+                            if let Some(sup) = superscript {
+                                sp.is_superscript = sup;
+                            }
+                            if let Some(ci) = stroke_idx {
+                                sp.color_idx = Some(ci);
                             }
                         }
-                        DistributionMode::Vertical => {
-                            let ddy = new_coord - a.pos[1];
-                            a.pos[1] = new_coord;
-                            if let Some(ref mut lp) = a.label_pos {
-                                lp[1] += ddy;
-                            }
-                            if let Some(ref mut lb) = a.label_bbox {
-                                lb[1] += ddy;
-                                lb[3] += ddy;
-                            }
+                        if let Some(ref align) = alignment {
+                            *justification = Some(align.clone());
+                        }
+                        if let Some(lh) = line_height_pt {
+                            *lhp = Some(lh);
                         }
                     }
-                    touched_frags.insert(fidx);
-                }
-                for fidx in touched_frags {
-                    doc.topology.fragments[fidx].recompute_bbox();
-                    if let Some(before) = before_frags.get(&fidx) {
-                        let after = doc.topology.fragments[fidx].clone();
-                        diff.fragments.push(FragmentMutation::Updated {
-                            fragment_id: after.fragment_id,
-                            before: before.clone(),
+                    let after = tb.clone();
+                    if after != before {
+                        diff.graphics.push(GraphicMutation::UpdatedTextBox {
+                            index: idx,
+                            before,
                             after,
                         });
+                        meta.modified_text_ids.push(tid);
                     }
                 }
+            }
+
+            if doc.document.theme.color_palette.len() != palette_len_before {
+                diff.doc_config = Some(DocConfigMutation {
+                    before: before_cfg,
+                    after: Box::new(doc.document.clone()),
+                });
             }
         }
 
@@ -2084,6 +3085,62 @@ pub fn execute_command(
             }
             let after = Box::new(doc.document.clone());
             diff.doc_config = Some(DocConfigMutation { before, after });
+        }
+
+        XcdxCommand::ApplyStructureAction {
+            action,
+            atom_ids,
+            bond_ids,
+            extra,
+        } => {
+            diff.label = format!("ApplyStructureAction:{}", action);
+            let aset: HashSet<usize> = atom_ids.into_iter().collect();
+            let bset: HashSet<usize> = bond_ids.into_iter().collect();
+            let select_all = aset.is_empty() && bset.is_empty();
+            let mut total_changed = 0usize;
+            for frag in &mut doc.topology.fragments {
+                let frag_atoms: Vec<usize> = frag
+                    .molecule
+                    .atoms
+                    .iter()
+                    .filter(|a| select_all || aset.contains(&a.id))
+                    .map(|a| a.id)
+                    .collect();
+                let frag_bonds: Vec<usize> = frag
+                    .molecule
+                    .bonds
+                    .iter()
+                    .filter(|b| select_all || bset.contains(&b.id))
+                    .map(|b| b.id)
+                    .collect();
+                let has_target = if select_all {
+                    !frag.molecule.atoms.is_empty() || !frag.molecule.bonds.is_empty()
+                } else {
+                    !frag_atoms.is_empty() || !frag_bonds.is_empty()
+                };
+                if !has_target {
+                    continue;
+                }
+                let before = frag.clone();
+                let changed = chemdraw_bridge::chemistry::apply_structure_action(
+                    &mut frag.molecule,
+                    &action,
+                    &frag_atoms,
+                    &frag_bonds,
+                    extra.as_deref(),
+                )?;
+                if changed > 0 {
+                    total_changed += changed;
+                    frag.recompute_bbox();
+                    let after = frag.clone();
+                    diff.fragments.push(FragmentMutation::Updated {
+                        fragment_id: after.fragment_id,
+                        before,
+                        after,
+                    });
+                }
+            }
+            meta.changed_count = total_changed;
         }
 
         XcdxCommand::LegacyTransactionOp { op } => {
@@ -2318,6 +3375,8 @@ fn apply_legacy_transaction_op(
                 XcdxCommand::AddGraphic {
                     entity,
                     z_index: None,
+                    stroke_color: None,
+                    fill_color: None,
                 },
                 None,
             )?;
@@ -2361,6 +3420,8 @@ fn apply_legacy_transaction_op(
                 XcdxCommand::AddGraphic {
                     entity,
                     z_index: None,
+                    stroke_color: None,
+                    fill_color: None,
                 },
                 None,
             )?;
@@ -2398,12 +3459,15 @@ fn apply_legacy_transaction_op(
             } else {
                 shape.id
             };
-            let entity = shape_to_graphic_entity(gid, &shape);
+            let entity =
+                shape_to_graphic_entity(gid, &shape, &mut doc.document.theme.color_palette);
             let (sub_diff, sub_meta) = execute_command(
                 doc,
                 XcdxCommand::AddGraphic {
                     entity,
                     z_index: None,
+                    stroke_color: None,
+                    fill_color: None,
                 },
                 None,
             )?;
@@ -2424,7 +3488,8 @@ fn apply_legacy_transaction_op(
             diff.graphics.extend(sub_diff.graphics);
         }
         TransactionOp::UpdateShape { next, .. } => {
-            let entity = shape_to_graphic_entity(next.id, &next);
+            let entity =
+                shape_to_graphic_entity(next.id, &next, &mut doc.document.theme.color_palette);
             let (sub_diff, _) = execute_command(
                 doc,
                 XcdxCommand::UpdateGraphic {
@@ -2456,12 +3521,19 @@ fn apply_legacy_transaction_op(
             } else {
                 text.id
             };
-            let entity = text_annotation_to_textbox(tid, &text, font_size);
+            let entity = text_annotation_to_textbox(
+                tid,
+                &text,
+                font_size,
+                &mut doc.document.theme.color_palette,
+            );
             let (sub_diff, sub_meta) = execute_command(
                 doc,
                 XcdxCommand::AddGraphic {
                     entity,
                     z_index: None,
+                    stroke_color: None,
+                    fill_color: None,
                 },
                 None,
             )?;
@@ -2489,7 +3561,12 @@ fn apply_legacy_transaction_op(
                 .position(|t| t.entity_id() == next.id)
             {
                 let before = doc.graphics.text_boxes[idx].clone();
-                let after = text_annotation_to_textbox(next.id, &next, font_size);
+                let after = text_annotation_to_textbox(
+                    next.id,
+                    &next,
+                    font_size,
+                    &mut doc.document.theme.color_palette,
+                );
                 doc.graphics.text_boxes[idx] = after.clone();
                 diff.graphics.push(GraphicMutation::UpdatedTextBox {
                     index: idx,
@@ -2610,11 +3687,574 @@ fn apply_legacy_transaction_op(
                 apply_legacy_transaction_op(doc, sub, diff, meta, font_size)?;
             }
         }
-        TransactionOp::SetPerspective { .. }
-        | TransactionOp::FlattenAtoms { .. }
-        | TransactionOp::ReorderShapes { .. } => {}
+        TransactionOp::SetPerspective {
+            atom_ids,
+            bond_ids,
+            next_show,
+            ..
+        } => {
+            let aset: HashSet<usize> = atom_ids.into_iter().collect();
+            let bset: HashSet<usize> = bond_ids.into_iter().collect();
+            for frag in &mut doc.topology.fragments {
+                let mut touched = false;
+                let before = frag.clone();
+                for a in &mut frag.molecule.atoms {
+                    if aset.is_empty() || aset.contains(&a.id) {
+                        a.show_perspective = Some(next_show);
+                        touched = true;
+                        meta.modified_atom_ids.push(a.id);
+                    }
+                }
+                for b in &mut frag.molecule.bonds {
+                    if bset.is_empty() || bset.contains(&b.id) {
+                        b.show_perspective = Some(next_show);
+                        touched = true;
+                        meta.modified_bond_ids.push(b.id);
+                    }
+                }
+                if touched {
+                    frag.recompute_bbox();
+                    let after = frag.clone();
+                    diff.fragments.push(FragmentMutation::Updated {
+                        fragment_id: after.fragment_id,
+                        before,
+                        after,
+                    });
+                }
+            }
+        }
+        TransactionOp::FlattenAtoms { atoms } => {
+            let pos_map: HashMap<usize, [f32; 2]> = atoms
+                .into_iter()
+                .map(|(id, _, next2d)| (id, next2d))
+                .collect();
+            for frag in &mut doc.topology.fragments {
+                let mut touched = false;
+                let before = frag.clone();
+                for a in &mut frag.molecule.atoms {
+                    if let Some(&next2d) = pos_map.get(&a.id) {
+                        a.pos = next2d;
+                        a.pos_z = None;
+                        a.show_perspective = Some(false);
+                        touched = true;
+                        meta.modified_atom_ids.push(a.id);
+                    }
+                }
+                if touched {
+                    frag.recompute_bbox();
+                    let after = frag.clone();
+                    diff.fragments.push(FragmentMutation::Updated {
+                        fragment_id: after.fragment_id,
+                        before,
+                        after,
+                    });
+                }
+            }
+        }
+        TransactionOp::ReorderShapes { next_shapes, .. } => {
+            for (order, shape) in next_shapes.iter().enumerate() {
+                if let Some(node) = doc.graphics.nodes.iter_mut().find(|n| n.id == shape.id) {
+                    let before = node.clone();
+                    let target_z = shape
+                        .z_order
+                        .map(|z| z.max(1) as usize)
+                        .unwrap_or(order + 1);
+                    if node.z_index != target_z {
+                        node.z_index = target_z;
+                        doc.next_z_index = doc.next_z_index.max(target_z + 1);
+                        let after = node.clone();
+                        diff.graphics.push(GraphicMutation::UpdatedNode {
+                            id: node.id,
+                            before,
+                            after,
+                        });
+                    }
+                }
+            }
+        }
     }
     Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn patch_graphic_node_style(
+    entity: &mut GraphicEntity,
+    stroke_idx: Option<usize>,
+    fill_idx: Option<usize>,
+    fill_clear: bool,
+    line_width: Option<f32>,
+    stroke_style: Option<&str>,
+    arrowhead_end: Option<&str>,
+    fill_style: Option<&str>,
+) {
+    let apply_stroke_color = |ci: &mut Option<usize>| {
+        if let Some(s) = stroke_idx {
+            *ci = Some(s);
+        }
+    };
+    let apply_fill_color = |fci: &mut Option<usize>, filled: Option<&mut bool>| {
+        if fill_clear {
+            *fci = None;
+            if let Some(fl) = filled {
+                *fl = false;
+            }
+        } else if let Some(fi) = fill_idx {
+            *fci = Some(fi);
+            if let Some(fl) = filled {
+                *fl = true;
+            }
+        }
+    };
+    let apply_stroke_style = |sw: &mut f32, dashed: &mut bool| {
+        if let Some(w) = line_width {
+            *sw = w.max(0.4);
+        }
+        if let Some(st) = stroke_style {
+            match st {
+                "dashed" => {
+                    *dashed = true;
+                }
+                "bold" => {
+                    *dashed = false;
+                    if line_width.is_none() {
+                        *sw = (*sw).max(2.2);
+                    }
+                }
+                "plain" | "solid" | "doubled" => {
+                    *dashed = false;
+                    if st == "plain" && line_width.is_none() && *sw > 1.8 {
+                        *sw = 1.0;
+                    }
+                }
+                _ => {}
+            }
+        }
+    };
+
+    match entity {
+        GraphicEntity::Line {
+            stroke_width,
+            dashed,
+            color_idx,
+            ..
+        } => {
+            apply_stroke_color(color_idx);
+            apply_stroke_style(stroke_width, dashed);
+        }
+        GraphicEntity::Arrow {
+            arrow_type,
+            stroke_width,
+            dashed,
+            color_idx,
+            fill_color_idx,
+            ..
+        } => {
+            apply_stroke_color(color_idx);
+            apply_fill_color(fill_color_idx, None);
+            apply_stroke_style(stroke_width, dashed);
+            if stroke_style == Some("doubled") {
+                *arrow_type = ArrowType::Equilibrium;
+            }
+            if let Some(ah) = arrowhead_end {
+                *arrow_type = match ah {
+                    "full" => ArrowType::Full,
+                    "half_left" => ArrowType::HalfLeft,
+                    "half_right" => ArrowType::HalfRight,
+                    "none" => ArrowType::NoHead,
+                    _ => *arrow_type,
+                };
+            }
+            if let Some(fs) = fill_style {
+                if fs == "hollow" || fs == "closed" || fs == "plain" {
+                    *arrow_type = ArrowType::Hollow;
+                } else if (fs == "solid" || fs == "filled" || fs == "shaded" || fs == "faded")
+                    && *arrow_type == ArrowType::Hollow
+                {
+                    *arrow_type = ArrowType::Full;
+                }
+            }
+        }
+        GraphicEntity::Bracket { color_idx, .. } => {
+            apply_stroke_color(color_idx);
+        }
+        GraphicEntity::Circle {
+            stroke_width,
+            filled,
+            dashed,
+            color_idx,
+            fill_color_idx,
+            ..
+        }
+        | GraphicEntity::Oval {
+            stroke_width,
+            filled,
+            dashed,
+            color_idx,
+            fill_color_idx,
+            ..
+        }
+        | GraphicEntity::Rectangle {
+            stroke_width,
+            filled,
+            dashed,
+            color_idx,
+            fill_color_idx,
+            ..
+        }
+        | GraphicEntity::Curve {
+            stroke_width,
+            filled,
+            dashed,
+            color_idx,
+            fill_color_idx,
+            ..
+        } => {
+            apply_stroke_color(color_idx);
+            apply_fill_color(fill_color_idx, Some(filled));
+            apply_stroke_style(stroke_width, dashed);
+            if let Some(fs) = fill_style {
+                match fs {
+                    "hollow" | "none" => *filled = false,
+                    "solid" => *filled = true,
+                    _ => {}
+                }
+            }
+        }
+        GraphicEntity::Path {
+            stroke_width,
+            color_idx,
+            fill_color_idx,
+            filled,
+            ..
+        } => {
+            apply_stroke_color(color_idx);
+            apply_fill_color(fill_color_idx, Some(filled));
+            if let Some(w) = line_width {
+                *stroke_width = w.max(0.4);
+            }
+        }
+        GraphicEntity::Arc {
+            stroke_width,
+            color_idx,
+            ..
+        }
+        | GraphicEntity::Polygon {
+            stroke_width,
+            color_idx,
+            ..
+        }
+        | GraphicEntity::Lobe {
+            stroke_width,
+            color_idx,
+            ..
+        }
+        | GraphicEntity::Table {
+            stroke_width,
+            color_idx,
+            ..
+        } => {
+            apply_stroke_color(color_idx);
+            if let Some(w) = line_width {
+                *stroke_width = w.max(0.4);
+            }
+        }
+        GraphicEntity::PlasmidMap { .. }
+        | GraphicEntity::Image { .. }
+        | GraphicEntity::TextBox { .. } => {}
+    }
+}
+
+fn translate_atom_in_frag(frag: &mut XcdxFragment, atom_idx: usize, dx: f32, dy: f32) {
+    let a = &mut frag.molecule.atoms[atom_idx];
+    a.pos[0] += dx;
+    a.pos[1] += dy;
+    if let Some(ref mut lp) = a.label_pos {
+        lp[0] += dx;
+        lp[1] += dy;
+    }
+    if let Some(ref mut lb) = a.label_bbox {
+        lb[0] += dx;
+        lb[1] += dy;
+        lb[2] += dx;
+        lb[3] += dy;
+    }
+}
+
+fn apply_align_or_distribute(
+    doc: &mut XcdxDocument,
+    diff: &mut XcdxDiff,
+    atom_ids: &[usize],
+    graphic_ids: &[usize],
+    text_ids: &[usize],
+    op: Result<AlignmentMode, DistributionMode>,
+) {
+    #[derive(Clone)]
+    enum LayoutTarget {
+        AtomPoint {
+            frag_idx: usize,
+            atom_idx: usize,
+            bbox: [f32; 4],
+        },
+        AtomGroup {
+            frag_idx: usize,
+            atom_indices: Vec<usize>,
+            bbox: [f32; 4],
+        },
+        Node {
+            node_idx: usize,
+            bbox: [f32; 4],
+        },
+        TextBox {
+            tb_idx: usize,
+            bbox: [f32; 4],
+        },
+    }
+
+    impl LayoutTarget {
+        fn bbox(&self) -> [f32; 4] {
+            match self {
+                Self::AtomPoint { bbox, .. }
+                | Self::AtomGroup { bbox, .. }
+                | Self::Node { bbox, .. }
+                | Self::TextBox { bbox, .. } => *bbox,
+            }
+        }
+    }
+
+    let aset: HashSet<usize> = atom_ids.iter().copied().collect();
+    let gset: HashSet<usize> = graphic_ids.iter().copied().collect();
+    let tset: HashSet<usize> = text_ids.iter().copied().collect();
+
+    let mut atom_components: Vec<(usize, Vec<usize>, [f32; 4])> = Vec::new();
+    for (fidx, frag) in doc.topology.fragments.iter().enumerate() {
+        let mut id_to_idx = HashMap::new();
+        for (aidx, a) in frag.molecule.atoms.iter().enumerate() {
+            if aset.contains(&a.id) {
+                id_to_idx.insert(a.id, aidx);
+            }
+        }
+        if id_to_idx.is_empty() {
+            continue;
+        }
+        let mut adj: HashMap<usize, Vec<usize>> = HashMap::new();
+        for &aid in id_to_idx.keys() {
+            adj.entry(aid).or_default();
+        }
+        for b in &frag.molecule.bonds {
+            if id_to_idx.contains_key(&b.source) && id_to_idx.contains_key(&b.target) {
+                adj.entry(b.source).or_default().push(b.target);
+                adj.entry(b.target).or_default().push(b.source);
+            }
+        }
+        let mut visited: HashSet<usize> = HashSet::new();
+        for a in &frag.molecule.atoms {
+            if !id_to_idx.contains_key(&a.id) || !visited.insert(a.id) {
+                continue;
+            }
+            let mut stack = vec![a.id];
+            let mut indices = Vec::new();
+            let mut min_x = f32::INFINITY;
+            let mut min_y = f32::INFINITY;
+            let mut max_x = f32::NEG_INFINITY;
+            let mut max_y = f32::NEG_INFINITY;
+            while let Some(cur) = stack.pop() {
+                if let Some(&aidx) = id_to_idx.get(&cur) {
+                    indices.push(aidx);
+                    let pos = frag.molecule.atoms[aidx].pos;
+                    min_x = min_x.min(pos[0]);
+                    min_y = min_y.min(pos[1]);
+                    max_x = max_x.max(pos[0]);
+                    max_y = max_y.max(pos[1]);
+                }
+                if let Some(nbrs) = adj.get(&cur) {
+                    for &nb in nbrs {
+                        if visited.insert(nb) {
+                            stack.push(nb);
+                        }
+                    }
+                }
+            }
+            if min_x.is_finite() {
+                atom_components.push((fidx, indices, [min_x, min_y, max_x, max_y]));
+            }
+        }
+    }
+
+    let mut targets: Vec<LayoutTarget> = Vec::new();
+    let single_atom_cluster_only = atom_components.len() == 1 && gset.is_empty() && tset.is_empty();
+    if single_atom_cluster_only {
+        let (fidx, indices, _) = &atom_components[0];
+        let frag = &doc.topology.fragments[*fidx];
+        for &aidx in indices {
+            let p = frag.molecule.atoms[aidx].pos;
+            targets.push(LayoutTarget::AtomPoint {
+                frag_idx: *fidx,
+                atom_idx: aidx,
+                bbox: [p[0], p[1], p[0], p[1]],
+            });
+        }
+    } else {
+        for (fidx, indices, bbox) in atom_components {
+            targets.push(LayoutTarget::AtomGroup {
+                frag_idx: fidx,
+                atom_indices: indices,
+                bbox,
+            });
+        }
+    }
+
+    for (node_idx, node) in doc.graphics.nodes.iter().enumerate() {
+        if gset.contains(&node.id) {
+            targets.push(LayoutTarget::Node {
+                node_idx,
+                bbox: node.bbox,
+            });
+        }
+    }
+    for (tb_idx, tb) in doc.graphics.text_boxes.iter().enumerate() {
+        let tid = tb.entity_id();
+        if tset.contains(&tid) || gset.contains(&tid) {
+            targets.push(LayoutTarget::TextBox {
+                tb_idx,
+                bbox: tb.bounding_box(),
+            });
+        }
+    }
+
+    let deltas: Vec<(LayoutTarget, f32, f32)> = match op {
+        Ok(align_mode) => {
+            if targets.len() < 2 {
+                return;
+            }
+            let mut min_x = f32::INFINITY;
+            let mut min_y = f32::INFINITY;
+            let mut max_x = f32::NEG_INFINITY;
+            let mut max_y = f32::NEG_INFINITY;
+            for tgt in &targets {
+                let b = tgt.bbox();
+                min_x = min_x.min(b[0]);
+                min_y = min_y.min(b[1]);
+                max_x = max_x.max(b[2]);
+                max_y = max_y.max(b[3]);
+            }
+            targets
+                .into_iter()
+                .map(|tgt| {
+                    let b = tgt.bbox();
+                    let (dx, dy) = match align_mode {
+                        AlignmentMode::Left => (min_x - b[0], 0.0),
+                        AlignmentMode::Right => (max_x - b[2], 0.0),
+                        AlignmentMode::CenterX => {
+                            ((min_x + max_x) * 0.5 - (b[0] + b[2]) * 0.5, 0.0)
+                        }
+                        AlignmentMode::Top => (0.0, min_y - b[1]),
+                        AlignmentMode::Bottom => (0.0, max_y - b[3]),
+                        AlignmentMode::CenterY => {
+                            (0.0, (min_y + max_y) * 0.5 - (b[1] + b[3]) * 0.5)
+                        }
+                    };
+                    (tgt, dx, dy)
+                })
+                .collect()
+        }
+        Err(dist_mode) => {
+            if targets.len() < 3 {
+                return;
+            }
+            let center_of = |b: [f32; 4]| match dist_mode {
+                DistributionMode::Horizontal => (b[0] + b[2]) * 0.5,
+                DistributionMode::Vertical => (b[1] + b[3]) * 0.5,
+            };
+            targets.sort_by(|a, b| {
+                center_of(a.bbox())
+                    .partial_cmp(&center_of(b.bbox()))
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            });
+            let first_c = center_of(targets[0].bbox());
+            let last_c = center_of(targets[targets.len() - 1].bbox());
+            let step = (last_c - first_c) / (targets.len() - 1) as f32;
+            targets
+                .into_iter()
+                .enumerate()
+                .map(|(order, tgt)| {
+                    let cur_c = center_of(tgt.bbox());
+                    let delta = first_c + (order as f32) * step - cur_c;
+                    match dist_mode {
+                        DistributionMode::Horizontal => (tgt, delta, 0.0),
+                        DistributionMode::Vertical => (tgt, 0.0, delta),
+                    }
+                })
+                .collect()
+        }
+    };
+
+    let mut before_frags: HashMap<usize, XcdxFragment> = HashMap::new();
+    let mut touched_frags: BTreeSet<usize> = BTreeSet::new();
+
+    for (tgt, dx, dy) in deltas {
+        if dx.abs() <= 1e-5 && dy.abs() <= 1e-5 {
+            continue;
+        }
+        match tgt {
+            LayoutTarget::AtomPoint {
+                frag_idx, atom_idx, ..
+            } => {
+                before_frags
+                    .entry(frag_idx)
+                    .or_insert_with(|| doc.topology.fragments[frag_idx].clone());
+                translate_atom_in_frag(&mut doc.topology.fragments[frag_idx], atom_idx, dx, dy);
+                touched_frags.insert(frag_idx);
+            }
+            LayoutTarget::AtomGroup {
+                frag_idx,
+                atom_indices,
+                ..
+            } => {
+                before_frags
+                    .entry(frag_idx)
+                    .or_insert_with(|| doc.topology.fragments[frag_idx].clone());
+                for aidx in atom_indices {
+                    translate_atom_in_frag(&mut doc.topology.fragments[frag_idx], aidx, dx, dy);
+                }
+                touched_frags.insert(frag_idx);
+            }
+            LayoutTarget::Node { node_idx, .. } => {
+                let node = &mut doc.graphics.nodes[node_idx];
+                let before = node.clone();
+                node.entity.translate(dx, dy);
+                node.bbox = node.entity.bounding_box();
+                let after = node.clone();
+                diff.graphics.push(GraphicMutation::UpdatedNode {
+                    id: node.id,
+                    before,
+                    after,
+                });
+            }
+            LayoutTarget::TextBox { tb_idx, .. } => {
+                let tb = &mut doc.graphics.text_boxes[tb_idx];
+                let before = tb.clone();
+                tb.translate(dx, dy);
+                let after = tb.clone();
+                diff.graphics.push(GraphicMutation::UpdatedTextBox {
+                    index: tb_idx,
+                    before,
+                    after,
+                });
+            }
+        }
+    }
+
+    for fidx in touched_frags {
+        doc.topology.fragments[fidx].recompute_bbox();
+        if let Some(before) = before_frags.get(&fidx) {
+            let after = doc.topology.fragments[fidx].clone();
+            diff.fragments.push(FragmentMutation::Updated {
+                fragment_id: after.fragment_id,
+                before: before.clone(),
+                after,
+            });
+        }
+    }
 }
 
 #[allow(dead_code)]

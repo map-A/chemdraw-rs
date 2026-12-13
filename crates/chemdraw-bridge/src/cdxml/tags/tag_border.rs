@@ -60,15 +60,20 @@ pub fn parse_cell_borders(
                 _ => continue,
             };
 
-            let dashed = child.attr("LineType").map_or(false, |lt| lt.contains("Dashed"));
-            graphics.push((border_z, GraphicEntity::Line {
-                id: *next_id,
-                start,
-                end,
-                stroke_width: line_width,
-                dashed,
-                color_idx,
-            }));
+            let dashed = child
+                .attr("LineType")
+                .map_or(false, |lt| lt.contains("Dashed"));
+            graphics.push((
+                border_z,
+                GraphicEntity::Line {
+                    id: *next_id,
+                    start,
+                    end,
+                    stroke_width: line_width,
+                    dashed,
+                    color_idx,
+                },
+            ));
             *next_id += 1;
         }
     }

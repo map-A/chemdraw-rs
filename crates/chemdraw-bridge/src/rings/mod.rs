@@ -91,7 +91,10 @@ pub fn generate_canonical_ring(kind: RingToolKind, bond_length: f32) -> RingPrim
             for i in 0..6 {
                 bonds.push((i, (i + 1) % 6, BondType::Single, None));
             }
-            RingPrimitive { relative_positions, bonds }
+            RingPrimitive {
+                relative_positions,
+                bonds,
+            }
         }
         _ => {
             let n = kind.sides();
@@ -166,7 +169,10 @@ pub fn generate_canonical_ring(kind: RingToolKind, bond_length: f32) -> RingPrim
                 bonds.push((i, next, btype, double_pos));
             }
 
-            RingPrimitive { relative_positions, bonds }
+            RingPrimitive {
+                relative_positions,
+                bonds,
+            }
         }
     }
 }
@@ -243,14 +249,17 @@ pub fn apply_ring_tool(
             // ChemDraw Fused Ring (并环/稠环):
             // The existing bond becomes one edge of the new ring.
             // (N - 2) new atoms are added, and (N - 1) new bonds are added.
-            let existing_bond = mol.get_bond(bond_id)
+            let existing_bond = mol
+                .get_bond(bond_id)
                 .cloned()
                 .ok_or_else(|| format!("Target bond {} not found", bond_id))?;
 
-            let a1 = mol.get_atom(existing_bond.source)
+            let a1 = mol
+                .get_atom(existing_bond.source)
                 .ok_or_else(|| format!("Atom {} not found", existing_bond.source))?
                 .pos;
-            let a2 = mol.get_atom(existing_bond.target)
+            let a2 = mol
+                .get_atom(existing_bond.target)
                 .ok_or_else(|| format!("Atom {} not found", existing_bond.target))?
                 .pos;
 
@@ -360,7 +369,8 @@ pub fn apply_ring_tool(
                 if (u == existing_bond.source && v == existing_bond.target)
                     || (u == existing_bond.target && v == existing_bond.source)
                 {
-                    if kind == RingToolKind::Benzene && existing_bond.bond_type == BondType::Single {
+                    if kind == RingToolKind::Benzene && existing_bond.bond_type == BondType::Single
+                    {
                         if let Some(b) = mol.get_bond_mut(existing_bond.id) {
                             b.bond_type = BondType::Double;
                             b.double_position = dpos.clone();
@@ -385,7 +395,8 @@ pub fn apply_ring_tool(
             // ChemDraw Spiro / Substituent attachment:
             // The existing atom becomes vertex 0 of the new ring.
             // The ring points outwards along the angle bisector of existing bonds at this atom.
-            let atom_pos = mol.get_atom(atom_id)
+            let atom_pos = mol
+                .get_atom(atom_id)
                 .ok_or_else(|| format!("Target atom {} not found", atom_id))?
                 .pos;
 
@@ -502,7 +513,8 @@ mod tests {
             42.0,
             None,
             None,
-        ).unwrap();
+        )
+        .unwrap();
 
         assert_eq!(res.new_atom_ids.len(), 6);
         assert_eq!(res.new_bond_ids.len(), 6);
@@ -521,7 +533,8 @@ mod tests {
             42.0,
             None,
             None,
-        ).unwrap();
+        )
+        .unwrap();
 
         let bond_to_fuse = mol.bonds[0].id;
         // Fuse a cyclopentane onto this bond
@@ -532,7 +545,8 @@ mod tests {
             42.0,
             None,
             None,
-        ).unwrap();
+        )
+        .unwrap();
 
         // 5-ring fused onto existing bond adds 3 new atoms and 4 new bonds
         assert_eq!(res.new_atom_ids.len(), 3);
@@ -546,7 +560,12 @@ mod tests {
             let p1 = mol.get_atom(b.source).unwrap().pos;
             let p2 = mol.get_atom(b.target).unwrap().pos;
             let len = ((p1[0] - p2[0]).powi(2) + (p1[1] - p2[1]).powi(2)).sqrt();
-            assert!((len - 42.0).abs() < 1.0, "Bond {} length was {} (expected ~42.0)", bid, len);
+            assert!(
+                (len - 42.0).abs() < 1.0,
+                "Bond {} length was {} (expected ~42.0)",
+                bid,
+                len
+            );
         }
     }
 
@@ -564,7 +583,8 @@ mod tests {
             42.0,
             None,
             None,
-        ).unwrap();
+        )
+        .unwrap();
 
         // 6-ring attached to 1 existing atom adds 5 new atoms and 6 bonds
         assert_eq!(res.new_atom_ids.len(), 5);
@@ -575,7 +595,12 @@ mod tests {
         // Every new ring atom must have y < 200.0 (pointing away from a0 at y=242.0)
         for &aid in &res.new_atom_ids {
             let pos = mol.get_atom(aid).unwrap().pos;
-            assert!(pos[1] < 200.0, "Atom {} pos was {:?} (expected y < 200.0 pointing away from a0)", aid, pos);
+            assert!(
+                pos[1] < 200.0,
+                "Atom {} pos was {:?} (expected y < 200.0 pointing away from a0)",
+                aid,
+                pos
+            );
         }
     }
 }

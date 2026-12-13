@@ -7,10 +7,16 @@ use std::path::Path;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    let sample_name = args.get(1).map(|s| s.as_str()).unwrap_or("Alcohol Metabolism");
+    let sample_name = args
+        .get(1)
+        .map(|s| s.as_str())
+        .unwrap_or("Alcohol Metabolism");
 
     let candidates = [
-        format!("/Users/mm/Documents/chemdraw-rs/assets/samples/{}.cdxml", sample_name),
+        format!(
+            "/Users/mm/Documents/chemdraw-rs/assets/samples/{}.cdxml",
+            sample_name
+        ),
         format!("assets/samples/{}.cdxml", sample_name),
         format!("../../assets/samples/{}.cdxml", sample_name),
     ];
@@ -46,8 +52,14 @@ fn main() {
     }
 
     let out_candidates = [
-        format!("ChemDraw-tauri/tests/golden/chemdraw_rs/{}.png", sample_name),
-        format!("../../ChemDraw-tauri/tests/golden/chemdraw_rs/{}.png", sample_name),
+        format!(
+            "ChemDraw-tauri/tests/golden/chemdraw_rs/{}.png",
+            sample_name
+        ),
+        format!(
+            "../../ChemDraw-tauri/tests/golden/chemdraw_rs/{}.png",
+            sample_name
+        ),
         format!("target/{}.png", sample_name),
     ];
 
@@ -62,4 +74,3 @@ fn main() {
         }
     }
 }
-

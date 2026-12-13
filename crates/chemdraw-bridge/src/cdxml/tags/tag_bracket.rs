@@ -18,7 +18,10 @@ pub struct BracketedGroupInfo {
 
 /// Parse `<bracketedgroup ...>` and its child `<bracketattachment ...>` elements
 pub fn parse_bracketed_group(node: &XmlNode) -> Option<BracketedGroupInfo> {
-    let id = node.attr("id").and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+    let id = node
+        .attr("id")
+        .and_then(|s| s.parse::<usize>().ok())
+        .unwrap_or(0);
     let bracketed_object_ids: Vec<usize> = node
         .attr("BracketedObjectIDs")
         .unwrap_or("")
@@ -29,7 +32,10 @@ pub fn parse_bracketed_group(node: &XmlNode) -> Option<BracketedGroupInfo> {
     let mut attachment_graphic_ids = Vec::new();
     for child in &node.children {
         if child.tag == "bracketattachment" {
-            if let Some(gid) = child.attr("GraphicID").and_then(|s| s.parse::<usize>().ok()) {
+            if let Some(gid) = child
+                .attr("GraphicID")
+                .and_then(|s| s.parse::<usize>().ok())
+            {
                 attachment_graphic_ids.push(gid);
             }
         }
@@ -68,7 +74,10 @@ pub fn parse_bracket_graphic(
             ([x1.min(x2), y1.min(y2), x1.max(x2), y1.max(y2)], false)
         }
     } else {
-        ([offset[0], offset[1], offset[0] + 50.0, offset[1] + 50.0], false)
+        (
+            [offset[0], offset[1], offset[0] + 50.0, offset[1] + 50.0],
+            false,
+        )
     };
 
     let b_type = match node.attr("BracketType").unwrap_or("Square") {
@@ -133,8 +142,24 @@ pub fn render_bracket_entity(
             .map(|l| l * scale)
             .unwrap_or_else(|| ((max_x - min_x) * 0.15).clamp(4.0 * scale, 15.0 * scale));
         // Left side spine bottom->top gives inward normal +X; right side top->bottom gives -X
-        draw_single_bracket_spine(pixmap, [min_x, max_y], [min_x, min_y], bracket_type, lip_px, &paint, &stroke);
-        draw_single_bracket_spine(pixmap, [max_x, min_y], [max_x, max_y], bracket_type, lip_px, &paint, &stroke);
+        draw_single_bracket_spine(
+            pixmap,
+            [min_x, max_y],
+            [min_x, min_y],
+            bracket_type,
+            lip_px,
+            &paint,
+            &stroke,
+        );
+        draw_single_bracket_spine(
+            pixmap,
+            [max_x, min_y],
+            [max_x, max_y],
+            bracket_type,
+            lip_px,
+            &paint,
+            &stroke,
+        );
     }
 }
 

@@ -5,6 +5,4 @@
 
 pub mod tools;
 
-pub use tools::{
-    apply_chem_tool, ChemToolPayload, ChemToolResult, TextOperationPayload,
-};
+pub use tools::{ChemToolPayload, ChemToolResult, TextOperationPayload, apply_chem_tool};

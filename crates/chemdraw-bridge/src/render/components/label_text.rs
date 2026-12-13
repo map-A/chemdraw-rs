@@ -11,7 +11,12 @@ use super::super::scene::{
 use crate::model::{CdxmlDocument, GraphicEntity, TextSpan};
 use crate::selection::Selectable;
 
-fn to_scene_span(span: &TextSpan, doc: &CdxmlDocument, default_col: [f32; 3], override_col: Option<[f32; 3]>) -> SceneSpan {
+fn to_scene_span(
+    span: &TextSpan,
+    doc: &CdxmlDocument,
+    default_col: [f32; 3],
+    override_col: Option<[f32; 3]>,
+) -> SceneSpan {
     let color = if let Some(c) = override_col {
         c
     } else {
@@ -19,7 +24,10 @@ fn to_scene_span(span: &TextSpan, doc: &CdxmlDocument, default_col: [f32; 3], ov
     };
     SceneSpan {
         text: span.text.clone(),
-        font_family: span.font_family.clone().unwrap_or_else(|| "Arial".to_string()),
+        font_family: span
+            .font_family
+            .clone()
+            .unwrap_or_else(|| "Arial".to_string()),
         font_size: span.font_size,
         color,
         is_bold: span.is_bold,
@@ -78,21 +86,36 @@ pub fn emit_text_nodes(scene: &mut RenderScene, doc: &CdxmlDocument) {
                     if row.is_empty() {
                         continue;
                     }
-                    let max_font_size = row.iter().map(|s| s.font_size).fold(0.0f32, f32::max).max(1.0);
+                    let max_font_size = row
+                        .iter()
+                        .map(|s| s.font_size)
+                        .fold(0.0f32, f32::max)
+                        .max(1.0);
                     let spans = row
                         .into_iter()
                         .map(|sp| to_scene_span(sp, doc, def_col, atom.color))
                         .collect();
-                    lines.push(SceneTextLine { spans, max_font_size });
+                    lines.push(SceneTextLine {
+                        spans,
+                        max_font_size,
+                    });
                 }
             } else {
-                let max_font_size = atom.formatted_spans.iter().map(|s| s.font_size).fold(0.0f32, f32::max).max(1.0);
+                let max_font_size = atom
+                    .formatted_spans
+                    .iter()
+                    .map(|s| s.font_size)
+                    .fold(0.0f32, f32::max)
+                    .max(1.0);
                 let spans = atom
                     .formatted_spans
                     .iter()
                     .map(|sp| to_scene_span(sp, doc, def_col, atom.color))
                     .collect();
-                lines.push(SceneTextLine { spans, max_font_size });
+                lines.push(SceneTextLine {
+                    spans,
+                    max_font_size,
+                });
             }
 
             scene.set_current_entity(Some((SceneEntityKind::Atom, atom.id)));
@@ -104,7 +127,10 @@ pub fn emit_text_nodes(scene: &mut RenderScene, doc: &CdxmlDocument) {
                     bbox: atom.label_bbox,
                     align,
                     line_height_ratio: if is_stacked {
-                        if lines.first().is_some_and(|l| l.spans.iter().any(|s| s.is_subscript)) {
+                        if lines
+                            .first()
+                            .is_some_and(|l| l.spans.iter().any(|s| s.is_subscript))
+                        {
                             1.04
                         } else {
                             0.85
@@ -220,7 +246,11 @@ mod tests {
         let doc = parse_cdxml_document(xml).expect("parse step2 cdxml");
         // Subscript ratio is 1.0 in parsed TextSpan (skia applies 0.75 * font_size without 0.8 double-shrink)
         let atom = &doc.molecules[0].atoms[0];
-        let sub = atom.formatted_spans.iter().find(|s| s.is_subscript).expect("formula sub");
+        let sub = atom
+            .formatted_spans
+            .iter()
+            .find(|s| s.is_subscript)
+            .expect("formula sub");
         assert!((sub.font_size - 10.0).abs() < 0.01);
 
         // Space span between <s>Perkin</s> and <s>[1868]</s> preserved + LineStarts wraps into 2 lines + LineHeight=14
@@ -236,7 +266,15 @@ mod tests {
             .expect("standalone text node");
         assert_eq!(tb.lines.len(), 2);
         assert!((tb.line_height_ratio - 1.4).abs() < 0.01);
-        let full: String = tb.lines.iter().flat_map(|l| l.spans.iter().map(|s| s.text.as_str())).collect();
-        assert!(full.contains("Perkin") && full.contains("[1868]") && full.contains(' '), "got {:?}", full);
+        let full: String = tb
+            .lines
+            .iter()
+            .flat_map(|l| l.spans.iter().map(|s| s.text.as_str()))
+            .collect();
+        assert!(
+            full.contains("Perkin") && full.contains("[1868]") && full.contains(' '),
+            "got {:?}",
+            full
+        );
     }
 }

@@ -33,17 +33,13 @@ const EDIT_ACTIONS: Record<string, () => void | Promise<void>> = {
     documentStore.invertSelection();
   },
   'edit.copy_smiles': () => {
-    import('../api').then(({ moleculeToSmiles }) => {
-      moleculeToSmiles(documentStore.molecule).then((smiles) => {
-        if (smiles) {
-          navigator.clipboard?.writeText(smiles);
-          notificationService.success(
-            t('msg.copied_smiles', 'Copied SMILES: {smiles}', { smiles }),
-            { source: 'Clipboard' }
-          );
-        }
-      });
-    });
+    void documentStore.copyAs('smiles');
+  },
+  'edit.copy_cdxml': () => {
+    void documentStore.copyAs('cdxml');
+  },
+  'edit.copy_mol': () => {
+    void documentStore.copyAs('mol');
   },
   'edit.copy_png': () => {
     documentStore.copyPngToClipboard();

@@ -69,7 +69,11 @@ pub fn align_atoms(atoms: &mut [Atom], selected_ids: &[usize], mode: AlignmentMo
 }
 
 /// Distribute selected atoms evenly along an axis.
-pub fn distribute_atoms(atoms: &mut [Atom], selected_ids: &[usize], mode: DistributionMode) -> bool {
+pub fn distribute_atoms(
+    atoms: &mut [Atom],
+    selected_ids: &[usize],
+    mode: DistributionMode,
+) -> bool {
     if selected_ids.len() < 3 {
         return false;
     }
@@ -172,33 +176,44 @@ pub fn export_selection_clipboard_payload(
 
     let cdxml_doc = parse_cdxml_document(&cdxml).ok();
     let png_base64 = cdxml_doc.and_then(|doc| {
-        crate::render::export_cdxml_to_png(&doc, 300, true).ok().map(|bytes| {
-            const BASE64_ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-            let mut result = String::with_capacity((bytes.len() + 2) / 3 * 4);
-            for chunk in bytes.chunks(3) {
-                let b0 = chunk[0] as usize;
-                let b1 = if chunk.len() > 1 { chunk[1] as usize } else { 0 };
-                let b2 = if chunk.len() > 2 { chunk[2] as usize } else { 0 };
+        crate::render::export_cdxml_to_png(&doc, 300, true)
+            .ok()
+            .map(|bytes| {
+                const BASE64_ALPHABET: &[u8; 64] =
+                    b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+                let mut result = String::with_capacity((bytes.len() + 2) / 3 * 4);
+                for chunk in bytes.chunks(3) {
+                    let b0 = chunk[0] as usize;
+                    let b1 = if chunk.len() > 1 {
+                        chunk[1] as usize
+                    } else {
+                        0
+                    };
+                    let b2 = if chunk.len() > 2 {
+                        chunk[2] as usize
+                    } else {
+                        0
+                    };
 
-                let triple = (b0 << 16) | (b1 << 8) | b2;
+                    let triple = (b0 << 16) | (b1 << 8) | b2;
 
-                result.push(BASE64_ALPHABET[(triple >> 18) & 0x3F] as char);
-                result.push(BASE64_ALPHABET[(triple >> 12) & 0x3F] as char);
+                    result.push(BASE64_ALPHABET[(triple >> 18) & 0x3F] as char);
+                    result.push(BASE64_ALPHABET[(triple >> 12) & 0x3F] as char);
 
-                if chunk.len() > 1 {
-                    result.push(BASE64_ALPHABET[(triple >> 6) & 0x3F] as char);
-                } else {
-                    result.push('=');
+                    if chunk.len() > 1 {
+                        result.push(BASE64_ALPHABET[(triple >> 6) & 0x3F] as char);
+                    } else {
+                        result.push('=');
+                    }
+
+                    if chunk.len() > 2 {
+                        result.push(BASE64_ALPHABET[triple & 0x3F] as char);
+                    } else {
+                        result.push('=');
+                    }
                 }
-
-                if chunk.len() > 2 {
-                    result.push(BASE64_ALPHABET[triple & 0x3F] as char);
-                } else {
-                    result.push('=');
-                }
-            }
-            result
-        })
+                result
+            })
     });
 
     Ok(ClipboardExportPayload {

@@ -66,9 +66,13 @@ pub struct CommandDispatchReceipt {
     #[serde(default)]
     pub added_graphic_ids: Vec<usize>,
     #[serde(default)]
+    pub modified_graphic_ids: Vec<usize>,
+    #[serde(default)]
     pub added_text_ids: Vec<usize>,
     #[serde(default)]
     pub modified_text_ids: Vec<usize>,
+    #[serde(default)]
+    pub changed_count: usize,
     pub page_bounds: [f32; 4],
     pub page_setup: PageSetup,
     pub style: ChemicalStyle,
@@ -123,8 +127,7 @@ impl ActiveDocumentSession {
                 }
             }
             for b in &frag.molecule.bonds {
-                if let (Some(&p1), Some(&p2)) =
-                    (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
+                if let (Some(&p1), Some(&p2)) = (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
                 {
                     scene.hit_boxes.push(chemdraw_render::SceneHitBox {
                         kind: chemdraw_render::SceneEntityKind::Bond,
@@ -183,8 +186,10 @@ impl ActiveDocumentSession {
             modified_atom_ids: meta.modified_atom_ids,
             modified_bond_ids: meta.modified_bond_ids,
             added_graphic_ids: meta.added_graphic_ids,
+            modified_graphic_ids: meta.modified_graphic_ids,
             added_text_ids: meta.added_text_ids,
             modified_text_ids: meta.modified_text_ids,
+            changed_count: meta.changed_count,
             page_bounds: self.xdoc.document.page.bounds,
             page_setup: PageSetup::from_cdxml_page(&self.xdoc.document.page),
             style: self.xdoc.document.style.clone(),
@@ -377,8 +382,7 @@ impl CommandCenter {
             }
             session.is_dirty = true;
             session.redo_stack.clear();
-            let allow_coalesce =
-                session.clean_undo_depth != Some(session.undo_stack.len());
+            let allow_coalesce = session.clean_undo_depth != Some(session.undo_stack.len());
             let pushed = if allow_coalesce {
                 if let Some(last) = session.undo_stack.last_mut() {
                     match last.try_coalesce(diff) {
@@ -394,8 +398,9 @@ impl CommandCenter {
             if let Some(d) = pushed {
                 if session.undo_stack.len() >= MAX_UNDO_DEPTH {
                     session.undo_stack.remove(0);
-                    session.clean_undo_depth =
-                        session.clean_undo_depth.and_then(|depth| depth.checked_sub(1));
+                    session.clean_undo_depth = session
+                        .clean_undo_depth
+                        .and_then(|depth| depth.checked_sub(1));
                 }
                 session.undo_stack.push(d);
             }
@@ -631,7 +636,11 @@ impl CommandCenter {
             origin_format,
             tab_index: draft.tab_index,
             is_dirty: draft.is_dirty,
-            clean_undo_depth: if draft.is_dirty { None } else { Some(undo_stack.len()) },
+            clean_undo_depth: if draft.is_dirty {
+                None
+            } else {
+                Some(undo_stack.len())
+            },
             undo_stack,
             redo_stack: Vec::new(),
             cached_fragment_nodes: HashMap::new(),

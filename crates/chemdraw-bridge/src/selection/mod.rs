@@ -12,15 +12,15 @@ pub mod query;
 pub mod transform;
 
 pub use geometry::{
-    dist_to_rect, dist_to_rect_boundary, dist_to_segment, is_point_in_polygon, line_intersects_polygon,
-    line_intersects_rect, rect_intersects_polygon, segments_intersect, SpatialGrid2D,
+    SpatialGrid2D, dist_to_rect, dist_to_rect_boundary, dist_to_segment, is_point_in_polygon,
+    line_intersects_polygon, line_intersects_rect, rect_intersects_polygon, segments_intersect,
 };
 pub use ops::{
+    AlignmentMode, ClipboardExportPayload, DistributionMode, PasteResultDto, SelectedFragmentDto,
     align_atoms, distribute_atoms, export_selection_clipboard_payload,
-    extract_selected_fragment_dto, AlignmentMode, ClipboardExportPayload, DistributionMode,
-    PasteResultDto, SelectedFragmentDto,
+    extract_selected_fragment_dto,
 };
-pub use query::{select_at_point, select_in_polygon, select_in_rect, SelectionResult};
+pub use query::{SelectionResult, select_at_point, select_in_polygon, select_in_rect};
 pub use traits::Selectable;
 pub use transform::{translate_selection, translate_selection_in_molecule};
 
@@ -31,12 +31,7 @@ pub mod tests {
 
     #[test]
     fn test_point_in_polygon_ray_casting() {
-        let square = vec![
-            [10.0, 10.0],
-            [30.0, 10.0],
-            [30.0, 30.0],
-            [10.0, 30.0],
-        ];
+        let square = vec![[10.0, 10.0], [30.0, 10.0], [30.0, 30.0], [10.0, 30.0]];
 
         assert!(is_point_in_polygon([20.0, 20.0], &square));
         assert!(!is_point_in_polygon([5.0, 20.0], &square));

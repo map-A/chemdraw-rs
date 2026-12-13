@@ -12,8 +12,8 @@ pub mod pdf;
 pub mod svg;
 
 pub use cdxml::{
-    compute_document_logical_bounds, export_cdxml_to_pdf, export_cdxml_to_png,
-    export_cdxml_to_svg, render_cdxml_document,
+    compute_document_logical_bounds, export_cdxml_to_pdf, export_cdxml_to_png, export_cdxml_to_svg,
+    render_cdxml_document,
 };
 pub use mol::{export_to_png, export_to_png_native, render_to_rgba_image};
 pub use pdf::{export_to_pdf, export_to_pdf_native};

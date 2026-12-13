@@ -1,7 +1,9 @@
 //! CDXML Cubic Bezier Curve / Spline Component Emitter
 
 use super::super::resolve_cdxml_color;
-use super::super::scene::{PathSegment, RenderScene, SceneClip, SceneColor, SceneFill, SceneStroke};
+use super::super::scene::{
+    PathSegment, RenderScene, SceneClip, SceneColor, SceneFill, SceneStroke,
+};
 use crate::model::{CdxmlDocument, GraphicEntity};
 
 pub fn spline_segments(points: &[[f32; 2]], closed: bool) -> Vec<PathSegment> {
@@ -155,7 +157,12 @@ fn scale_segments(segs: &[PathSegment], hx: f32, hy: f32, sc: f32) -> Vec<PathSe
         .collect()
 }
 
-pub fn emit_curve_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &CdxmlDocument, z: usize) {
+pub fn emit_curve_entity(
+    scene: &mut RenderScene,
+    g: &GraphicEntity,
+    doc: &CdxmlDocument,
+    z: usize,
+) {
     let GraphicEntity::Curve {
         points,
         arrow_head,
@@ -190,7 +197,10 @@ pub fn emit_curve_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &Cdxml
         let [x0, y0, x1, y1] = spline_anchor_bounds(&base_segs, points);
         let hx = x0 + 0.25 * (x1 - x0);
         let hy = y0 + 0.25 * (y1 - y0);
-        let clip = SceneClip { segments: base_segs.clone(), even_odd: false };
+        let clip = SceneClip {
+            segments: base_segs.clone(),
+            even_odd: false,
+        };
         let steps = 32usize;
         let s_max = 8.0 / 9.0;
         for i in 0..steps {

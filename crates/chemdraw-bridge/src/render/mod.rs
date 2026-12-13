@@ -16,25 +16,25 @@ pub mod typography;
 
 pub use crate::cdxml::tags::tag_color::resolve_cdxml_color;
 pub use crate::export::{
-    cdxml as cdxml_export, mol as mol_export, pdf as pdf_export, svg as svg_export,
-    export_cdxml_to_pdf, export_cdxml_to_png, export_cdxml_to_svg, export_to_pdf,
-    export_to_pdf_native, export_to_png, export_to_png_native, export_to_svg,
-    export_to_svg_native, render_cdxml_document, render_to_rgba_image,
+    cdxml as cdxml_export, export_cdxml_to_pdf, export_cdxml_to_png, export_cdxml_to_svg,
+    export_to_pdf, export_to_pdf_native, export_to_png, export_to_png_native, export_to_svg,
+    export_to_svg_native, mol as mol_export, pdf as pdf_export, render_cdxml_document,
+    render_to_rgba_image, svg as svg_export,
 };
-pub use pdf_emitter::{render_cdxml_document_to_pdf, render_scene_to_pdf};
-pub use rasterizer::{rasterize_positioned_text_node, render_scene_to_pixmap};
-pub use svg_emitter::{render_cdxml_document_to_svg, render_scene_to_svg};
-pub use typography::{draw_text, measure_text};
 pub use components::arrow_geom::{build_curved_arrow, build_straight_arrow};
 pub use components::bond::{compute_bond_render_primitives, compute_culled_bond_render_primitives};
 pub use components::bond_geom::clip_line_to_rect;
-pub use depth::{calculate_depth_faded_rgb, compute_depth_range, DepthRange};
-pub use generic_graph::{emit_generic_graph, Generic2DEdge, Generic2DNode, GenericEdgeLineStyle};
+pub use depth::{DepthRange, calculate_depth_faded_rgb, compute_depth_range};
+pub use generic_graph::{Generic2DEdge, Generic2DNode, GenericEdgeLineStyle, emit_generic_graph};
+pub use pdf_emitter::{render_cdxml_document_to_pdf, render_scene_to_pdf};
+pub use rasterizer::{rasterize_positioned_text_node, render_scene_to_pixmap};
 pub use scene::{
-    build_render_scene, build_render_scene_with_molecule, PathSegment, PositionedText,
-    RenderScene, SceneClip, SceneColor, SceneEntityKind, SceneFill, SceneHitBox, SceneNode,
-    SceneNodeKind, SceneSpan, SceneStroke, SceneTextLine, TextAlign,
+    PathSegment, PositionedText, RenderScene, SceneClip, SceneColor, SceneEntityKind, SceneFill,
+    SceneHitBox, SceneNode, SceneNodeKind, SceneSpan, SceneStroke, SceneTextLine, TextAlign,
+    build_render_scene, build_render_scene_with_molecule,
 };
+pub use svg_emitter::{render_cdxml_document_to_svg, render_scene_to_svg};
+pub use typography::{draw_text, measure_text};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum VectorPrimitive {

@@ -1,9 +1,9 @@
 //! PNG raster export and clipping utilities for ChemDraw vector models
 
-use crate::render::components::bond::compute_bond_render_primitives;
-use crate::render::VectorPrimitive;
 use crate::error::BridgeError;
 use crate::model::{ChemicalStyle, Molecule};
+use crate::render::VectorPrimitive;
+use crate::render::components::bond::compute_bond_render_primitives;
 use tiny_skia::{Color, LineCap, Paint, PathBuilder, Pixmap, Stroke, Transform};
 
 pub fn export_to_png_native(
@@ -58,8 +58,9 @@ pub fn export_to_png(
     let width_px = (width_pt * scale).ceil().max(64.0) as u32;
     let height_px = (height_pt * scale).ceil().max(64.0) as u32;
 
-    let mut pixmap = Pixmap::new(width_px, height_px)
-        .ok_or_else(|| BridgeError::CleanUpFailed("Failed to allocate tiny-skia Pixmap".to_string()))?;
+    let mut pixmap = Pixmap::new(width_px, height_px).ok_or_else(|| {
+        BridgeError::CleanUpFailed("Failed to allocate tiny-skia Pixmap".to_string())
+    })?;
 
     if !transparent {
         pixmap.fill(Color::WHITE);
@@ -76,7 +77,12 @@ pub fn export_to_png(
     for b in &computed_bonds {
         for prim in &b.primitives {
             match prim {
-                VectorPrimitive::Line { start, end, stroke_width, .. } => {
+                VectorPrimitive::Line {
+                    start,
+                    end,
+                    stroke_width,
+                    ..
+                } => {
                     let mut pb = PathBuilder::new();
                     pb.move_to((start[0] + offset_x) * scale, (start[1] + offset_y) * scale);
                     pb.line_to((end[0] + offset_x) * scale, (end[1] + offset_y) * scale);
@@ -86,7 +92,13 @@ pub fn export_to_png(
                             line_cap: LineCap::Round,
                             ..Default::default()
                         };
-                        pixmap.stroke_path(&path, &stroke_paint, &stroke, Transform::identity(), None);
+                        pixmap.stroke_path(
+                            &path,
+                            &stroke_paint,
+                            &stroke,
+                            Transform::identity(),
+                            None,
+                        );
                     }
                 }
                 VectorPrimitive::Polygon { points, filled, .. } => {
@@ -99,15 +111,36 @@ pub fn export_to_png(
                         pb.close();
                         if let Some(path) = pb.finish() {
                             if *filled {
-                                pixmap.fill_path(&path, &stroke_paint, tiny_skia::FillRule::Winding, Transform::identity(), None);
+                                pixmap.fill_path(
+                                    &path,
+                                    &stroke_paint,
+                                    tiny_skia::FillRule::Winding,
+                                    Transform::identity(),
+                                    None,
+                                );
                             } else {
-                                let stroke = Stroke { width: 1.0 * scale, ..Default::default() };
-                                pixmap.stroke_path(&path, &stroke_paint, &stroke, Transform::identity(), None);
+                                let stroke = Stroke {
+                                    width: 1.0 * scale,
+                                    ..Default::default()
+                                };
+                                pixmap.stroke_path(
+                                    &path,
+                                    &stroke_paint,
+                                    &stroke,
+                                    Transform::identity(),
+                                    None,
+                                );
                             }
                         }
                     }
                 }
-                VectorPrimitive::Circle { center, radius, stroke_width, filled, .. } => {
+                VectorPrimitive::Circle {
+                    center,
+                    radius,
+                    stroke_width,
+                    filled,
+                    ..
+                } => {
                     let mut pb = PathBuilder::new();
                     let cx = (center[0] + offset_x) * scale;
                     let cy = (center[1] + offset_y) * scale;
@@ -117,15 +150,34 @@ pub fn export_to_png(
                         let angle = (i as f32) * 2.0 * std::f32::consts::PI / (steps as f32);
                         let px_val = cx + r * angle.cos();
                         let py_val = cy + r * angle.sin();
-                        if i == 0 { pb.move_to(px_val, py_val); } else { pb.line_to(px_val, py_val); }
+                        if i == 0 {
+                            pb.move_to(px_val, py_val);
+                        } else {
+                            pb.line_to(px_val, py_val);
+                        }
                     }
                     pb.close();
                     if let Some(path) = pb.finish() {
                         if *filled {
-                            pixmap.fill_path(&path, &stroke_paint, tiny_skia::FillRule::Winding, Transform::identity(), None);
+                            pixmap.fill_path(
+                                &path,
+                                &stroke_paint,
+                                tiny_skia::FillRule::Winding,
+                                Transform::identity(),
+                                None,
+                            );
                         } else {
-                            let stroke = Stroke { width: stroke_width * scale, ..Default::default() };
-                            pixmap.stroke_path(&path, &stroke_paint, &stroke, Transform::identity(), None);
+                            let stroke = Stroke {
+                                width: stroke_width * scale,
+                                ..Default::default()
+                            };
+                            pixmap.stroke_path(
+                                &path,
+                                &stroke_paint,
+                                &stroke,
+                                Transform::identity(),
+                                None,
+                            );
                         }
                     }
                 }
@@ -134,16 +186,26 @@ pub fn export_to_png(
     }
 
     for atom in &mol.atoms {
-        let label_text = atom.custom_label.as_deref().unwrap_or(atom.element.as_str());
+        let label_text = atom
+            .custom_label
+            .as_deref()
+            .unwrap_or(atom.element.as_str());
         if label_text != "C" || atom.custom_label.is_some() {
             let cx = (atom.pos[0] + offset_x) * scale;
             let cy = (atom.pos[1] + offset_y) * scale;
             let font_size = style.atom_font_size * scale;
-            let (w, _, _) = crate::render::typography::measure_text(label_text, "Arial", font_size, false, false);
+            let (w, _, _) = crate::render::typography::measure_text(
+                label_text, "Arial", font_size, false, false,
+            );
             let tx = cx - w * 0.5;
             let ty = cy + font_size * 0.35;
             let col = atom.color.unwrap_or([0.0, 0.0, 0.0]);
-            let rgba = [(col[0] * 255.0) as u8, (col[1] * 255.0) as u8, (col[2] * 255.0) as u8, 255];
+            let rgba = [
+                (col[0] * 255.0) as u8,
+                (col[1] * 255.0) as u8,
+                (col[2] * 255.0) as u8,
+                255,
+            ];
             crate::render::typography::draw_text(
                 pixmap.data_mut(),
                 width_px as i32,
@@ -174,7 +236,7 @@ pub fn render_to_rgba_image(
     let png_bytes = export_to_png(mol, style, dpi, transparent)
         .or_else(|_| export_to_png_native(mol, dpi, transparent))
         .map_err(|e| e.to_string())?;
-    let img = image::load_from_memory(&png_bytes).map_err(|e| format!("Failed to decode PNG: {}", e))?;
+    let img =
+        image::load_from_memory(&png_bytes).map_err(|e| format!("Failed to decode PNG: {}", e))?;
     Ok(img.to_rgba8())
 }
-

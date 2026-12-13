@@ -29,7 +29,10 @@ pub fn export_cdxml_to_svg(
     _dpi: u32,
     transparent: bool,
 ) -> Result<String, BridgeError> {
-    Ok(crate::render::svg_emitter::render_cdxml_document_to_svg(doc, transparent))
+    Ok(crate::render::svg_emitter::render_cdxml_document_to_svg(
+        doc,
+        transparent,
+    ))
 }
 
 /// Export CDXML directly to PDF via the pure-Rust `RenderScene` vector PDF 1.4 emitter.
@@ -38,7 +41,10 @@ pub fn export_cdxml_to_pdf(
     _dpi: u32,
     transparent: bool,
 ) -> Result<Vec<u8>, BridgeError> {
-    Ok(crate::render::pdf_emitter::render_cdxml_document_to_pdf(doc, transparent))
+    Ok(crate::render::pdf_emitter::render_cdxml_document_to_pdf(
+        doc,
+        transparent,
+    ))
 }
 
 /// Compute the ink bounding box `[min_x, min_y, max_x, max_y]` of all rendered nodes
@@ -105,8 +111,13 @@ pub fn compute_scene_ink_bounds(
                 } else {
                     (sp.font_size, 0.0)
                 };
-                let (sw, asc, _) =
-                    measure_text(&sp.text, &sp.font_family, eff_size, sp.is_bold, sp.is_italic);
+                let (sw, asc, _) = measure_text(
+                    &sp.text,
+                    &sp.font_family,
+                    eff_size,
+                    sp.is_bold,
+                    sp.is_italic,
+                );
                 spans_info.push((sp, eff_size, y_shift, sw, asc));
                 total_w += sw;
             }
@@ -293,7 +304,11 @@ pub fn render_cdxml_document_with_bounds(
     Ok((pixmap, rendered_bounds))
 }
 
-pub fn render_cdxml_document(doc: &CdxmlDocument, dpi: u32, transparent: bool) -> Result<Pixmap, BridgeError> {
+pub fn render_cdxml_document(
+    doc: &CdxmlDocument,
+    dpi: u32,
+    transparent: bool,
+) -> Result<Pixmap, BridgeError> {
     render_cdxml_document_with_bounds(doc, dpi, transparent).map(|(p, _)| p)
 }
 

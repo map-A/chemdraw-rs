@@ -96,8 +96,14 @@ fn test_samples_cdxml_render_fidelity() {
         std::path::PathBuf::from("../../assets/samples"),
         std::path::PathBuf::from("../assets/samples"),
     ];
-    let samples_dir = candidates.into_iter().find(|p| p.exists()).expect("assets/samples must exist");
-    let mut entries: Vec<_> = fs::read_dir(samples_dir).expect("read dir").flatten().collect();
+    let samples_dir = candidates
+        .into_iter()
+        .find(|p| p.exists())
+        .expect("assets/samples must exist");
+    let mut entries: Vec<_> = fs::read_dir(samples_dir)
+        .expect("read dir")
+        .flatten()
+        .collect();
     entries.sort_by_key(|e| e.path());
 
     for entry in entries {
@@ -146,13 +152,17 @@ fn test_samples_cdxml_render_fidelity() {
 
         let dw = (w1 as i32 - w2 as i32).abs();
         let dh = (h1 as i32 - h2 as i32).abs();
-        let bounds_diff = (bounds1[0] - bounds2[0]).abs().max((bounds1[1] - bounds2[1]).abs())
-            .max((bounds1[2] - bounds2[2]).abs()).max((bounds1[3] - bounds2[3]).abs());
+        let bounds_diff = (bounds1[0] - bounds2[0])
+            .abs()
+            .max((bounds1[1] - bounds2[1]).abs())
+            .max((bounds1[2] - bounds2[2]).abs())
+            .max((bounds1[3] - bounds2[3]).abs());
 
         if dw > 10 || dh > 10 || bounds_diff > 5.0 {
-            println!("MISMATCH {}: orig={}x{} reser={}x{} (dw={}, dh={}), bounds1={:?}, bounds2={:?} (bd={:.2})",
-                fname, w1, h1, w2, h2, dw, dh, bounds1, bounds2, bounds_diff);
+            println!(
+                "MISMATCH {}: orig={}x{} reser={}x{} (dw={}, dh={}), bounds1={:?}, bounds2={:?} (bd={:.2})",
+                fname, w1, h1, w2, h2, dw, dh, bounds1, bounds2, bounds_diff
+            );
         }
     }
 }
-

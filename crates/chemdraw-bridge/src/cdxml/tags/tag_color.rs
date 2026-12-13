@@ -15,9 +15,18 @@ pub fn calibrated_to_srgb(r: f32, g: f32, b: f32) -> [f32; 3] {
 pub fn parse_colortable(ct_node: &XmlNode, color_table: &mut Vec<[f32; 3]>) {
     for child in &ct_node.children {
         if child.tag == "color" {
-            let r = child.attr("r").and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0);
-            let g = child.attr("g").and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0);
-            let b = child.attr("b").and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0);
+            let r = child
+                .attr("r")
+                .and_then(|v| v.parse::<f32>().ok())
+                .unwrap_or(0.0);
+            let g = child
+                .attr("g")
+                .and_then(|v| v.parse::<f32>().ok())
+                .unwrap_or(0.0);
+            let b = child
+                .attr("b")
+                .and_then(|v| v.parse::<f32>().ok())
+                .unwrap_or(0.0);
             color_table.push(calibrated_to_srgb(r, g, b));
         }
     }

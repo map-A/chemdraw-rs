@@ -32,7 +32,11 @@ export const HighlightColorToolbar: React.FC = () => {
             }`}
             style={c.hex !== 'transparent' ? { backgroundColor: c.hex } : {}}
             onClick={() => {
-              if (c.hex !== 'transparent') store.setCurrentColor(c.hex);
+              if (c.hex === 'transparent') {
+                store.applyFillColor('none');
+              } else {
+                store.setCurrentColor(c.hex);
+              }
             }}
             title={t('plugin.highlight.color_tip', 'Highlight color: {name}', { name: c.name })}
           >

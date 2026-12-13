@@ -55,12 +55,15 @@ pub fn parse_embedded_object(
         return;
     }
 
-    graphics.push((z, GraphicEntity::Image {
-        id: *next_id,
-        bounds,
-        width,
-        height,
-        rgba: rgba_img.into_raw(),
-    }));
+    graphics.push((
+        z,
+        GraphicEntity::Image {
+            id: *next_id,
+            bounds,
+            width,
+            height,
+            rgba: rgba_img.into_raw(),
+        },
+    ));
     *next_id += 1;
 }

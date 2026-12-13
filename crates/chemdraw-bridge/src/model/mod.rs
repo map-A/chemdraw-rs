@@ -33,7 +33,11 @@ fn resolve_color_hex(color_idx: Option<usize>, color_table: &[[f32; 3]]) -> Opti
     Some(format!("#{:02x}{:02x}{:02x}", r, g, b))
 }
 
-fn resolve_fill_color_rgba(fill_color_idx: Option<usize>, color_table: &[[f32; 3]], alpha: f32) -> Option<String> {
+fn resolve_fill_color_rgba(
+    fill_color_idx: Option<usize>,
+    color_table: &[[f32; 3]],
+    alpha: f32,
+) -> Option<String> {
     let rgb = crate::cdxml::tags::tag_color::resolve_cdxml_color(fill_color_idx, color_table)?;
     let r = (rgb[0].clamp(0.0, 1.0) * 255.0).round() as u8;
     let g = (rgb[1].clamp(0.0, 1.0) * 255.0).round() as u8;
@@ -115,7 +119,17 @@ impl CdxmlDocument {
 
         for g in &self.graphics {
             match g {
-                GraphicEntity::Arrow { id, start, end, arrow_type, stroke_width, center, dashed, color_idx, .. } => {
+                GraphicEntity::Arrow {
+                    id,
+                    start,
+                    end,
+                    arrow_type,
+                    stroke_width,
+                    center,
+                    dashed,
+                    color_idx,
+                    ..
+                } => {
                     let at_str = if center.is_some() {
                         match arrow_type {
                             ArrowType::HalfLeft | ArrowType::HalfRight => "curved_half",
@@ -134,7 +148,11 @@ impl CdxmlDocument {
                         start_pos: *start,
                         end_pos: *end,
                         arrow_type: at_str.to_string(),
-                        stroke_style: if *dashed { Some("dashed".to_string()) } else { Some("solid".to_string()) },
+                        stroke_style: if *dashed {
+                            Some("dashed".to_string())
+                        } else {
+                            Some("solid".to_string())
+                        },
                         arrowhead_start: None,
                         arrowhead_end: None,
                         fill_style: None,
@@ -145,7 +163,13 @@ impl CdxmlDocument {
                         head_width: None,
                     });
                 }
-                GraphicEntity::Bracket { id, bounds, bracket_type, color_idx, .. } => {
+                GraphicEntity::Bracket {
+                    id,
+                    bounds,
+                    bracket_type,
+                    color_idx,
+                    ..
+                } => {
                     let bt_str = match bracket_type {
                         BracketType::Round => "curve",
                         BracketType::Curly => "curly",
@@ -163,18 +187,33 @@ impl CdxmlDocument {
                         color: resolve_color_hex(*color_idx, &self.color_table),
                     });
                 }
-                GraphicEntity::TextBox { id, pos, spans, bounding_box, justification, rotation_deg, .. } => {
-                    let text = spans.iter().map(|s| s.text.as_str()).collect::<Vec<_>>().join("");
-                    let runs = spans.iter().map(|s| TextRun {
-                        text: s.text.clone(),
-                        font_family: s.font_family.clone(),
-                        font_size: Some(s.font_size),
-                        bold: Some(s.is_bold),
-                        italic: Some(s.is_italic),
-                        subscript: Some(s.is_subscript),
-                        superscript: Some(s.is_superscript),
-                        color: resolve_color_hex(s.color_idx, &self.color_table),
-                    }).collect();
+                GraphicEntity::TextBox {
+                    id,
+                    pos,
+                    spans,
+                    bounding_box,
+                    justification,
+                    rotation_deg,
+                    ..
+                } => {
+                    let text = spans
+                        .iter()
+                        .map(|s| s.text.as_str())
+                        .collect::<Vec<_>>()
+                        .join("");
+                    let runs = spans
+                        .iter()
+                        .map(|s| TextRun {
+                            text: s.text.clone(),
+                            font_family: s.font_family.clone(),
+                            font_size: Some(s.font_size),
+                            bold: Some(s.is_bold),
+                            italic: Some(s.is_italic),
+                            subscript: Some(s.is_subscript),
+                            superscript: Some(s.is_superscript),
+                            color: resolve_color_hex(s.color_idx, &self.color_table),
+                        })
+                        .collect();
                     merged.texts.push(TextAnnotation {
                         id: *id,
                         pos: *pos,
@@ -184,14 +223,24 @@ impl CdxmlDocument {
                         font_size: spans.first().map(|s| s.font_size),
                         bold: spans.first().map(|s| s.is_bold),
                         italic: spans.first().map(|s| s.is_italic),
-                        color: spans.first().and_then(|s| resolve_color_hex(s.color_idx, &self.color_table)),
+                        color: spans
+                            .first()
+                            .and_then(|s| resolve_color_hex(s.color_idx, &self.color_table)),
                         alignment: justification.clone().map(|j| j.to_lowercase()),
                         bounding_box: *bounding_box,
                         rotation_angle: Some(*rotation_deg),
                         runs: Some(runs),
                     });
                 }
-                GraphicEntity::Line { id, start, end, stroke_width, dashed, color_idx, .. } => {
+                GraphicEntity::Line {
+                    id,
+                    start,
+                    end,
+                    stroke_width,
+                    dashed,
+                    color_idx,
+                    ..
+                } => {
                     merged.shapes.push(DrawingShape {
                         id: *id,
                         shape_type: "line".to_string(),
@@ -200,7 +249,11 @@ impl CdxmlDocument {
                         stroke_color: resolve_color_hex(*color_idx, &self.color_table),
                         fill_color: None,
                         line_width: Some(*stroke_width),
-                        line_style: if *dashed { Some("dashed".to_string()) } else { Some("solid".to_string()) },
+                        line_style: if *dashed {
+                            Some("dashed".to_string())
+                        } else {
+                            Some("solid".to_string())
+                        },
                         svg_path: None,
                         z_order: None,
                         corner_radius: None,
@@ -209,15 +262,29 @@ impl CdxmlDocument {
                         cols: None,
                     });
                 }
-                GraphicEntity::Rectangle { id, bounds, stroke_width, filled, dashed, corner_radius, color_idx, fill_color_idx, .. } => {
+                GraphicEntity::Rectangle {
+                    id,
+                    bounds,
+                    stroke_width,
+                    filled,
+                    dashed,
+                    corner_radius,
+                    color_idx,
+                    fill_color_idx,
+                    ..
+                } => {
                     let min_x = bounds[0].min(bounds[2]);
                     let max_x = bounds[0].max(bounds[2]);
                     let min_y = bounds[1].min(bounds[3]);
                     let max_y = bounds[1].max(bounds[3]);
                     let stroke_color = resolve_color_hex(*color_idx, &self.color_table);
                     let fill_color = if *filled {
-                        resolve_fill_color_rgba(fill_color_idx.or(*color_idx), &self.color_table, 0.15)
-                            .or(Some("rgba(0,0,0,0.05)".to_string()))
+                        resolve_fill_color_rgba(
+                            fill_color_idx.or(*color_idx),
+                            &self.color_table,
+                            0.15,
+                        )
+                        .or(Some("rgba(0,0,0,0.05)".to_string()))
                     } else {
                         None
                     };
@@ -229,20 +296,42 @@ impl CdxmlDocument {
                         stroke_color,
                         fill_color,
                         line_width: Some(*stroke_width),
-                        line_style: if *dashed { Some("dashed".to_string()) } else { Some("solid".to_string()) },
+                        line_style: if *dashed {
+                            Some("dashed".to_string())
+                        } else {
+                            Some("solid".to_string())
+                        },
                         svg_path: None,
                         z_order: None,
                         corner_radius: *corner_radius,
-                        fill_type: if *filled { Some("solid".to_string()) } else { None },
+                        fill_type: if *filled {
+                            Some("solid".to_string())
+                        } else {
+                            None
+                        },
                         rows: None,
                         cols: None,
                     });
                 }
-                GraphicEntity::Circle { id, center, radius, stroke_width, filled, dashed, color_idx, fill_color_idx, .. } => {
+                GraphicEntity::Circle {
+                    id,
+                    center,
+                    radius,
+                    stroke_width,
+                    filled,
+                    dashed,
+                    color_idx,
+                    fill_color_idx,
+                    ..
+                } => {
                     let stroke_color = resolve_color_hex(*color_idx, &self.color_table);
                     let fill_color = if *filled {
-                        resolve_fill_color_rgba(fill_color_idx.or(*color_idx), &self.color_table, 0.15)
-                            .or(Some("rgba(0,0,0,0.05)".to_string()))
+                        resolve_fill_color_rgba(
+                            fill_color_idx.or(*color_idx),
+                            &self.color_table,
+                            0.15,
+                        )
+                        .or(Some("rgba(0,0,0,0.05)".to_string()))
                     } else {
                         None
                     };
@@ -254,20 +343,43 @@ impl CdxmlDocument {
                         stroke_color,
                         fill_color,
                         line_width: Some(*stroke_width),
-                        line_style: if *dashed { Some("dashed".to_string()) } else { Some("solid".to_string()) },
+                        line_style: if *dashed {
+                            Some("dashed".to_string())
+                        } else {
+                            Some("solid".to_string())
+                        },
                         svg_path: None,
                         z_order: None,
                         corner_radius: None,
-                        fill_type: if *filled { Some("solid".to_string()) } else { None },
+                        fill_type: if *filled {
+                            Some("solid".to_string())
+                        } else {
+                            None
+                        },
                         rows: None,
                         cols: None,
                     });
                 }
-                GraphicEntity::Oval { id, center, radius_x, radius_y, stroke_width, filled, dashed, color_idx, fill_color_idx, .. } => {
+                GraphicEntity::Oval {
+                    id,
+                    center,
+                    radius_x,
+                    radius_y,
+                    stroke_width,
+                    filled,
+                    dashed,
+                    color_idx,
+                    fill_color_idx,
+                    ..
+                } => {
                     let stroke_color = resolve_color_hex(*color_idx, &self.color_table);
                     let fill_color = if *filled {
-                        resolve_fill_color_rgba(fill_color_idx.or(*color_idx), &self.color_table, 0.15)
-                            .or(Some("rgba(0,0,0,0.05)".to_string()))
+                        resolve_fill_color_rgba(
+                            fill_color_idx.or(*color_idx),
+                            &self.color_table,
+                            0.15,
+                        )
+                        .or(Some("rgba(0,0,0,0.05)".to_string()))
                     } else {
                         None
                     };
@@ -279,16 +391,31 @@ impl CdxmlDocument {
                         stroke_color,
                         fill_color,
                         line_width: Some(*stroke_width),
-                        line_style: if *dashed { Some("dashed".to_string()) } else { Some("solid".to_string()) },
+                        line_style: if *dashed {
+                            Some("dashed".to_string())
+                        } else {
+                            Some("solid".to_string())
+                        },
                         svg_path: None,
                         z_order: None,
                         corner_radius: None,
-                        fill_type: if *filled { Some("solid".to_string()) } else { None },
+                        fill_type: if *filled {
+                            Some("solid".to_string())
+                        } else {
+                            None
+                        },
                         rows: None,
                         cols: None,
                     });
                 }
-                GraphicEntity::Polygon { id, points, stroke_width, filled, color_idx, .. } => {
+                GraphicEntity::Polygon {
+                    id,
+                    points,
+                    stroke_width,
+                    filled,
+                    color_idx,
+                    ..
+                } => {
                     if points.len() >= 2 {
                         let mut min_x = f32::INFINITY;
                         let mut max_x = f32::NEG_INFINITY;
@@ -330,13 +457,27 @@ impl CdxmlDocument {
                             svg_path: Some(path_str),
                             z_order: None,
                             corner_radius: None,
-                            fill_type: if *filled { Some("solid".to_string()) } else { None },
+                            fill_type: if *filled {
+                                Some("solid".to_string())
+                            } else {
+                                None
+                            },
                             rows: None,
                             cols: None,
                         });
                     }
                 }
-                GraphicEntity::Curve { id, points, stroke_width, filled, closed, dashed, color_idx, fill_color_idx, .. } => {
+                GraphicEntity::Curve {
+                    id,
+                    points,
+                    stroke_width,
+                    filled,
+                    closed,
+                    dashed,
+                    color_idx,
+                    fill_color_idx,
+                    ..
+                } => {
                     if points.len() >= 2 {
                         let mut min_x = f32::INFINITY;
                         let mut max_x = f32::NEG_INFINITY;
@@ -363,8 +504,12 @@ impl CdxmlDocument {
                         }
                         let stroke_color = resolve_color_hex(*color_idx, &self.color_table);
                         let fill_color = if *filled {
-                            resolve_fill_color_rgba(fill_color_idx.or(*color_idx), &self.color_table, 0.15)
-                                .or(Some("rgba(0,0,0,0.08)".to_string()))
+                            resolve_fill_color_rgba(
+                                fill_color_idx.or(*color_idx),
+                                &self.color_table,
+                                0.15,
+                            )
+                            .or(Some("rgba(0,0,0,0.08)".to_string()))
                         } else {
                             None
                         };
@@ -376,17 +521,34 @@ impl CdxmlDocument {
                             stroke_color,
                             fill_color,
                             line_width: Some(*stroke_width),
-                            line_style: if *dashed { Some("dashed".to_string()) } else { Some("solid".to_string()) },
+                            line_style: if *dashed {
+                                Some("dashed".to_string())
+                            } else {
+                                Some("solid".to_string())
+                            },
                             svg_path: Some(path_str),
                             z_order: None,
                             corner_radius: None,
-                            fill_type: if *filled { Some("solid".to_string()) } else { None },
+                            fill_type: if *filled {
+                                Some("solid".to_string())
+                            } else {
+                                None
+                            },
                             rows: None,
                             cols: None,
                         });
                     }
                 }
-                GraphicEntity::Arc { id, center, radius, start_angle, end_angle, stroke_width, color_idx, .. } => {
+                GraphicEntity::Arc {
+                    id,
+                    center,
+                    radius,
+                    start_angle,
+                    end_angle,
+                    stroke_width,
+                    color_idx,
+                    ..
+                } => {
                     let min_x = center[0] - radius;
                     let max_x = center[0] + radius;
                     let min_y = center[1] - radius;
@@ -422,7 +584,14 @@ impl CdxmlDocument {
                         cols: None,
                     });
                 }
-                GraphicEntity::Table { id, bounds, rows, cols, stroke_width, color_idx } => {
+                GraphicEntity::Table {
+                    id,
+                    bounds,
+                    rows,
+                    cols,
+                    stroke_width,
+                    color_idx,
+                } => {
                     let min_x = bounds[0].min(bounds[2]);
                     let max_x = bounds[0].max(bounds[2]);
                     let min_y = bounds[1].min(bounds[3]);
@@ -445,7 +614,16 @@ impl CdxmlDocument {
                         cols: Some(*cols),
                     });
                 }
-                GraphicEntity::Path { id, d, bounds, stroke_width, color_idx, fill_color_idx, filled, .. } => {
+                GraphicEntity::Path {
+                    id,
+                    d,
+                    bounds,
+                    stroke_width,
+                    color_idx,
+                    fill_color_idx,
+                    filled,
+                    ..
+                } => {
                     let stroke_color = resolve_color_hex(*color_idx, &self.color_table);
                     let fill_color = if *filled {
                         resolve_color_hex(fill_color_idx.or(*color_idx), &self.color_table)
@@ -465,12 +643,24 @@ impl CdxmlDocument {
                         svg_path: Some(d.clone()),
                         z_order: None,
                         corner_radius: None,
-                        fill_type: if *filled { Some("solid".to_string()) } else { None },
+                        fill_type: if *filled {
+                            Some("solid".to_string())
+                        } else {
+                            None
+                        },
                         rows: None,
                         cols: None,
                     });
                 }
-                GraphicEntity::Lobe { id, base, tip, stroke_width, filled, color_idx, .. } => {
+                GraphicEntity::Lobe {
+                    id,
+                    base,
+                    tip,
+                    stroke_width,
+                    filled,
+                    color_idx,
+                    ..
+                } => {
                     let dx = tip[0] - base[0];
                     let dy = tip[1] - base[1];
                     let len = (dx * dx + dy * dy).sqrt().max(1.0);
@@ -497,7 +687,11 @@ impl CdxmlDocument {
                         svg_path: None,
                         z_order: None,
                         corner_radius: None,
-                        fill_type: if *filled { Some("solid".to_string()) } else { None },
+                        fill_type: if *filled {
+                            Some("solid".to_string())
+                        } else {
+                            None
+                        },
                         rows: None,
                         cols: None,
                     });
@@ -507,18 +701,34 @@ impl CdxmlDocument {
         }
 
         for tb in &self.text_boxes {
-            if let GraphicEntity::TextBox { id, pos, spans, bounding_box, justification, rotation_deg, .. } = tb {
-                let text = spans.iter().map(|s| s.text.as_str()).collect::<Vec<_>>().join("");
-                let runs = spans.iter().map(|s| TextRun {
-                    text: s.text.clone(),
-                    font_family: s.font_family.clone(),
-                    font_size: Some(s.font_size),
-                    bold: Some(s.is_bold),
-                    italic: Some(s.is_italic),
-                    subscript: Some(s.is_subscript),
-                    superscript: Some(s.is_superscript),
-                    color: resolve_color_hex(s.color_idx, &self.color_table),
-                }).collect();
+            if let GraphicEntity::TextBox {
+                id,
+                pos,
+                spans,
+                bounding_box,
+                justification,
+                rotation_deg,
+                ..
+            } = tb
+            {
+                let text = spans
+                    .iter()
+                    .map(|s| s.text.as_str())
+                    .collect::<Vec<_>>()
+                    .join("");
+                let runs = spans
+                    .iter()
+                    .map(|s| TextRun {
+                        text: s.text.clone(),
+                        font_family: s.font_family.clone(),
+                        font_size: Some(s.font_size),
+                        bold: Some(s.is_bold),
+                        italic: Some(s.is_italic),
+                        subscript: Some(s.is_subscript),
+                        superscript: Some(s.is_superscript),
+                        color: resolve_color_hex(s.color_idx, &self.color_table),
+                    })
+                    .collect();
                 merged.texts.push(TextAnnotation {
                     id: *id,
                     pos: *pos,
@@ -528,7 +738,9 @@ impl CdxmlDocument {
                     font_size: spans.first().map(|s| s.font_size),
                     bold: spans.first().map(|s| s.is_bold),
                     italic: spans.first().map(|s| s.is_italic),
-                    color: spans.first().and_then(|s| resolve_color_hex(s.color_idx, &self.color_table)),
+                    color: spans
+                        .first()
+                        .and_then(|s| resolve_color_hex(s.color_idx, &self.color_table)),
                     alignment: justification.clone().map(|j| j.to_lowercase()),
                     bounding_box: *bounding_box,
                     rotation_angle: Some(*rotation_deg),
@@ -671,7 +883,11 @@ impl CdxmlDocument {
     /// - Fusing onto a bond uses that exact bond's geometric length.
     /// - Sprouting/spiro on an atom uses the connected fragment's average bond length (if >=1 bond).
     /// - Blank space falls back to the document's `effective_bond_length()`.
-    pub fn local_or_document_bond_length(&self, atom_id: Option<usize>, bond_id: Option<usize>) -> f32 {
+    pub fn local_or_document_bond_length(
+        &self,
+        atom_id: Option<usize>,
+        bond_id: Option<usize>,
+    ) -> f32 {
         if let Some(bid) = bond_id {
             for m in &self.molecules {
                 if let Some(b) = m.get_bond(bid)
@@ -693,7 +909,8 @@ impl CdxmlDocument {
                         let mut cnt = 0usize;
                         for bid in comp_bonds {
                             if let Some(b) = m.get_bond(bid)
-                                && let (Some(a1), Some(a2)) = (m.get_atom(b.source), m.get_atom(b.target))
+                                && let (Some(a1), Some(a2)) =
+                                    (m.get_atom(b.source), m.get_atom(b.target))
                             {
                                 let len = (a2.pos[0] - a1.pos[0]).hypot(a2.pos[1] - a1.pos[1]);
                                 if len > 2.0 {
@@ -798,7 +1015,8 @@ impl CdxmlDocument {
             }
 
             let font_size = atom.label_size.unwrap_or(default_size).max(6.0);
-            let right_justified = atom.custom_label.is_none() && degree > 0 && (sum_dx / degree as f32) > 2.0;
+            let right_justified =
+                atom.custom_label.is_none() && degree > 0 && (sum_dx / degree as f32) > 2.0;
 
             let formula_text = if let Some(ref custom) = atom.custom_label {
                 custom.clone()
@@ -993,24 +1211,44 @@ mod tests {
         assert_eq!(rect_shape.fill_type, Some("solid".to_string()));
 
         // Circle / Oval
-        let circle_shape = mol.shapes.iter().find(|s| s.id == 103).expect("circle shape");
+        let circle_shape = mol
+            .shapes
+            .iter()
+            .find(|s| s.id == 103)
+            .expect("circle shape");
         assert_eq!(circle_shape.shape_type, "oval");
         assert_eq!(circle_shape.start_pos, [175.0, 175.0]);
         assert_eq!(circle_shape.end_pos, [225.0, 225.0]);
 
         // Curve (path)
-        let curve_shape = mol.shapes.iter().find(|s| s.id == 104).expect("curve shape");
+        let curve_shape = mol
+            .shapes
+            .iter()
+            .find(|s| s.id == 104)
+            .expect("curve shape");
         assert_eq!(curve_shape.shape_type, "path");
         assert_eq!(curve_shape.start_pos, [10.0, 20.0]);
         assert_eq!(curve_shape.end_pos, [110.0, 45.0]);
-        assert!(curve_shape.svg_path.as_ref().unwrap().starts_with("M 0.00 0.00 L 50.00 25.00 L 100.00 0.00"));
+        assert!(
+            curve_shape
+                .svg_path
+                .as_ref()
+                .unwrap()
+                .starts_with("M 0.00 0.00 L 50.00 25.00 L 100.00 0.00")
+        );
 
         // Arc (path)
         let arc_shape = mol.shapes.iter().find(|s| s.id == 105).expect("arc shape");
         assert_eq!(arc_shape.shape_type, "path");
         assert_eq!(arc_shape.start_pos, [270.0, 270.0]);
         assert_eq!(arc_shape.end_pos, [330.0, 330.0]);
-        assert!(arc_shape.svg_path.as_ref().unwrap().starts_with("M 60.00 30.00"));
+        assert!(
+            arc_shape
+                .svg_path
+                .as_ref()
+                .unwrap()
+                .starts_with("M 60.00 30.00")
+        );
 
         // Verify text annotation
         assert_eq!(mol.texts.len(), 1);

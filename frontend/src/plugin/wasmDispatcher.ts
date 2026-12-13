@@ -500,6 +500,12 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
       documentStore.deleteSelected();
     } else if (commandId === 'edit.copy_png') {
       documentStore.copyPngToClipboard();
+    } else if (commandId === 'edit.copy_smiles') {
+      void documentStore.copyAs('smiles');
+    } else if (commandId === 'edit.copy_cdxml') {
+      void documentStore.copyAs('cdxml');
+    } else if (commandId === 'edit.copy_mol') {
+      void documentStore.copyAs('mol');
     } else if (commandId === 'edit.show_clipboard') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-clipboard-modal'));
     } else if (commandId === 'edit.clear_canvas') {

@@ -106,6 +106,11 @@ pub enum GraphicMutation {
         before: GraphicEntity,
         after: GraphicEntity,
     },
+    UpdatedTextBoxZ {
+        index: usize,
+        before: usize,
+        after: usize,
+    },
     GroupsChanged {
         before: Vec<ElementGroup>,
         after: Vec<ElementGroup>,
@@ -146,6 +151,15 @@ impl GraphicMutation {
                 index: *index,
                 before: after.clone(),
                 after: before.clone(),
+            },
+            Self::UpdatedTextBoxZ {
+                index,
+                before,
+                after,
+            } => Self::UpdatedTextBoxZ {
+                index: *index,
+                before: *after,
+                after: *before,
             },
             Self::GroupsChanged { before, after } => Self::GroupsChanged {
                 before: after.clone(),
@@ -370,10 +384,12 @@ impl XcdxDiff {
                 GraphicMutation::AddedTextBox { index, entity, z } => {
                     let pos = (*index).min(doc.graphics.text_boxes.len());
                     doc.graphics.text_boxes.insert(pos, entity.clone());
-                    if let Some(zv) = z {
-                        if doc.graphics.text_box_zs.len() >= pos {
-                            doc.graphics.text_box_zs.insert(pos, *zv);
+                    if z.is_some() || !doc.graphics.text_box_zs.is_empty() {
+                        while doc.graphics.text_box_zs.len() + 1 < doc.graphics.text_boxes.len() {
+                            doc.graphics.text_box_zs.push(0);
                         }
+                        let z_pos = pos.min(doc.graphics.text_box_zs.len());
+                        doc.graphics.text_box_zs.insert(z_pos, z.unwrap_or(0));
                     }
                 }
                 GraphicMutation::RemovedTextBox { entity, .. } => {
@@ -393,6 +409,16 @@ impl XcdxDiff {
                 GraphicMutation::UpdatedTextBox { index, after, .. } => {
                     if let Some(slot) = doc.graphics.text_boxes.get_mut(*index) {
                         *slot = after.clone();
+                    }
+                }
+                GraphicMutation::UpdatedTextBoxZ { index, after, .. } => {
+                    if *index < doc.graphics.text_boxes.len() {
+                        if doc.graphics.text_box_zs.len() < doc.graphics.text_boxes.len() {
+                            doc.graphics
+                                .text_box_zs
+                                .resize(doc.graphics.text_boxes.len(), 0);
+                        }
+                        doc.graphics.text_box_zs[*index] = *after;
                     }
                 }
                 GraphicMutation::GroupsChanged { after, .. } => {

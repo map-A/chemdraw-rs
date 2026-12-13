@@ -8,7 +8,7 @@ use super::components::{
     emit_arrow_entity, emit_bracket_entity, emit_curve_entity, emit_external_connection_point,
     emit_highlight_halos, emit_lobe_entity, emit_shape_entity, emit_text_nodes,
 };
-use super::{resolve_cdxml_color, VectorPrimitive};
+use super::{VectorPrimitive, resolve_cdxml_color};
 use crate::model::{CdxmlDocument, GraphicEntity};
 use crate::selection::Selectable;
 use serde::{Deserialize, Serialize};
@@ -196,7 +196,12 @@ impl RenderScene {
             seq,
             entity_kind,
             entity_id,
-            kind: SceneNodeKind::Path { segments, fill, stroke, clip: None },
+            kind: SceneNodeKind::Path {
+                segments,
+                fill,
+                stroke,
+                clip: None,
+            },
         });
     }
 
@@ -223,7 +228,12 @@ impl RenderScene {
             seq,
             entity_kind,
             entity_id,
-            kind: SceneNodeKind::Path { segments, fill, stroke, clip: Some(clip) },
+            kind: SceneNodeKind::Path {
+                segments,
+                fill,
+                stroke,
+                clip: Some(clip),
+            },
         });
     }
 
@@ -268,7 +278,12 @@ fn emit_bond_primitives_for_mol(
         scene.set_current_entity(Some((SceneEntityKind::Bond, cb.bond_id)));
         for prim in cb.primitives {
             match prim {
-                VectorPrimitive::Line { start, end, stroke_width, color } => {
+                VectorPrimitive::Line {
+                    start,
+                    end,
+                    stroke_width,
+                    color,
+                } => {
                     let col = color.unwrap_or(scene.default_color);
                     scene.push_path(
                         z,
@@ -283,7 +298,11 @@ fn emit_bond_primitives_for_mol(
                         }),
                     );
                 }
-                VectorPrimitive::Polygon { points, filled, color } => {
+                VectorPrimitive::Polygon {
+                    points,
+                    filled,
+                    color,
+                } => {
                     if let Some(first) = points.first() {
                         let col = color.unwrap_or(scene.default_color);
                         let mut segs = Vec::with_capacity(points.len() + 1);
@@ -308,7 +327,13 @@ fn emit_bond_primitives_for_mol(
                         scene.push_path(z, 1, segs, fill, stroke);
                     }
                 }
-                VectorPrimitive::Circle { center, radius, stroke_width, filled, color } => {
+                VectorPrimitive::Circle {
+                    center,
+                    radius,
+                    stroke_width,
+                    filled,
+                    color,
+                } => {
                     let col = color.unwrap_or(scene.default_color);
                     let (fill, stroke) = if filled {
                         (Some(SceneFill::Solid(SceneColor::new(col, 255))), None)
@@ -323,7 +348,13 @@ fn emit_bond_primitives_for_mol(
                             }),
                         )
                     };
-                    scene.push_path(z, 1, circle_segments(center[0], center[1], radius), fill, stroke);
+                    scene.push_path(
+                        z,
+                        1,
+                        circle_segments(center[0], center[1], radius),
+                        fill,
+                        stroke,
+                    );
                 }
             }
         }
@@ -440,7 +471,13 @@ pub fn build_render_scene_with_molecule(
         });
         scene.set_current_entity(Some((SceneEntityKind::Graphic, gid)));
         match g {
-            GraphicEntity::Image { bounds, width, height, rgba, .. } => {
+            GraphicEntity::Image {
+                bounds,
+                width,
+                height,
+                rgba,
+                ..
+            } => {
                 scene.push_node(
                     z,
                     0,

@@ -10,18 +10,17 @@ use chemdraw_bridge::chemistry::{
     BioSequenceStatsDto, CadGeometryMetrics, ChemStatsDto, ClipboardPreviewDto,
     CrystalCellMetricsDto, EntitySearchResultDto, HitTestDto, MarkushLibraryDto, RGroupInputDto,
     ResolvedChemicalDto, RetroRouteNodeDto, TlcSpotInputDto, ViewportFitResult,
-    analyze_biopolymer_sequence, analyze_retrosynthesis_tree, apply_structure_action,
-    calculate_crystal_cell, compute_cad_geometry, compute_chem_stats_dto,
-    enumerate_markush_library, fit_document_viewport, generate_dft_input_deck, hit_test_molecule,
-    preview_chain_points, preview_clipboard_content, resolve_chemical_identifier,
-    search_molecule_entities, select_connected_component, snap_bond_endpoint,
-    stamp_orbital_into_molecule, stamp_tlc_plate_into_molecule,
+    analyze_biopolymer_sequence, analyze_retrosynthesis_tree, calculate_crystal_cell,
+    compute_cad_geometry, compute_chem_stats_dto, enumerate_markush_library, fit_document_viewport,
+    generate_dft_input_deck, hit_test_molecule, preview_chain_points, preview_clipboard_content,
+    resolve_chemical_identifier, search_molecule_entities, select_connected_component,
+    snap_bond_endpoint, stamp_orbital_into_molecule, stamp_tlc_plate_into_molecule,
 };
 use chemdraw_bridge::history::TransactionOp;
 use chemdraw_bridge::selection::SelectionResult;
 use chemdraw_codecs::compile_xcdx_to_cdxml_doc;
 use chemdraw_command::{XcdxCommand, global_command_center};
-use chemdraw_xcdx::{BondType, Molecule, parse_hex_rgb};
+use chemdraw_xcdx::{BondType, Molecule};
 use serde::Serialize;
 
 #[derive(Debug, Clone, Serialize)]
@@ -258,24 +257,29 @@ pub fn doc_delete_selection(
     Ok(Some(state))
 }
 
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub fn doc_group_selection(
     doc_id: String,
     atom_ids: Vec<usize>,
-    _bond_ids: Vec<usize>,
+    bond_ids: Vec<usize>,
     arrow_ids: Vec<usize>,
     bracket_ids: Vec<usize>,
-    _text_ids: Vec<usize>,
+    text_ids: Vec<usize>,
     shape_ids: Vec<usize>,
 ) -> Result<Option<(usize, AuthoritativeDocumentStateDto)>, String> {
     let mut graphic_ids = shape_ids;
-    graphic_ids.extend(arrow_ids);
-    graphic_ids.extend(bracket_ids);
+    graphic_ids.extend(arrow_ids.iter().copied());
+    graphic_ids.extend(bracket_ids.iter().copied());
     let state = cmd_dispatch(
         doc_id.clone(),
         XcdxCommand::GroupEntities {
             atom_ids,
+            bond_ids,
             graphic_ids,
+            arrow_ids,
+            bracket_ids,
+            text_ids,
             group_type: None,
         },
         None,
@@ -283,19 +287,23 @@ pub fn doc_group_selection(
     let group_id = global_command_center()
         .lock()
         .ok()
-        .and_then(|c| c.get_xdoc(&doc_id).and_then(|d| d.graphics.groups.last().map(|g| g.id)))
+        .and_then(|c| {
+            c.get_xdoc(&doc_id)
+                .and_then(|d| d.graphics.groups.last().map(|g| g.id))
+        })
         .unwrap_or(1);
     Ok(Some((group_id, state)))
 }
 
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub fn doc_ungroup_selection(
     doc_id: String,
     atom_ids: Vec<usize>,
-    _bond_ids: Vec<usize>,
-    _arrow_ids: Vec<usize>,
-    _bracket_ids: Vec<usize>,
-    _text_ids: Vec<usize>,
+    bond_ids: Vec<usize>,
+    arrow_ids: Vec<usize>,
+    bracket_ids: Vec<usize>,
+    text_ids: Vec<usize>,
     shape_ids: Vec<usize>,
 ) -> Result<Option<AuthoritativeDocumentStateDto>, String> {
     let group_ids = {
@@ -306,7 +314,11 @@ pub fn doc_ungroup_selection(
                 .iter()
                 .filter(|g| {
                     g.atom_ids.iter().any(|a| atom_ids.contains(a))
+                        || g.bond_ids.iter().any(|b| bond_ids.contains(b))
                         || g.shape_ids.iter().any(|s| shape_ids.contains(s))
+                        || g.arrow_ids.iter().any(|a| arrow_ids.contains(a))
+                        || g.bracket_ids.iter().any(|b| bracket_ids.contains(b))
+                        || g.text_ids.iter().any(|t| text_ids.contains(t))
                 })
                 .map(|g| g.id)
                 .collect::<Vec<_>>()
@@ -344,28 +356,43 @@ pub fn doc_join_selected_atoms(
     if atom_ids.len() < 2 {
         return Err("Select at least 2 atoms to join".to_string());
     }
-    if let Some(max_dist) = tolerance {
+    let (atom_a, atom_b) = {
         let center = global_command_center().lock().map_err(|e| e.to_string())?;
         if let Some(xdoc) = center.get_xdoc(&doc_id) {
             let find_pos = |id: usize| -> Option<[f32; 2]> {
-                xdoc.topology.fragments.iter().find_map(|f| f.molecule.get_atom(id).map(|a| a.pos))
+                xdoc.topology
+                    .fragments
+                    .iter()
+                    .find_map(|f| f.molecule.get_atom(id).map(|a| a.pos))
             };
-            if let (Some(p1), Some(p2)) = (find_pos(atom_ids[0]), find_pos(atom_ids[1])) {
-                let d = (p1[0] - p2[0]).hypot(p1[1] - p2[1]);
-                if d > max_dist {
-                    return Err(format!("Selected atoms are {:.1} pt apart (tolerance {:.1} pt)", d, max_dist));
+            let mut best_pair = (atom_ids[0], atom_ids[1]);
+            let mut best_dist = f32::INFINITY;
+            for i in 0..atom_ids.len() {
+                for j in (i + 1)..atom_ids.len() {
+                    if let (Some(p1), Some(p2)) = (find_pos(atom_ids[i]), find_pos(atom_ids[j])) {
+                        let d = (p1[0] - p2[0]).hypot(p1[1] - p2[1]);
+                        if d < best_dist {
+                            best_dist = d;
+                            best_pair = (atom_ids[i], atom_ids[j]);
+                        }
+                    }
                 }
             }
+            if let Some(max_dist) = tolerance
+                && best_dist.is_finite()
+                && best_dist > max_dist
+            {
+                return Err(format!(
+                    "Selected atoms are {:.1} pt apart (tolerance {:.1} pt)",
+                    best_dist, max_dist
+                ));
+            }
+            best_pair
+        } else {
+            (atom_ids[0], atom_ids[1])
         }
-    }
-    let state = cmd_dispatch(
-        doc_id,
-        XcdxCommand::JoinAtoms {
-            atom_a: atom_ids[0],
-            atom_b: atom_ids[1],
-        },
-        None,
-    )?;
+    };
+    let state = cmd_dispatch(doc_id, XcdxCommand::JoinAtoms { atom_a, atom_b }, None)?;
     Ok(JoinAtomsResultDto {
         merged_count: 1,
         document_state: state,
@@ -450,97 +477,50 @@ pub fn doc_apply_style_patch(
     doc_id: String,
     atom_ids: Vec<usize>,
     bond_ids: Vec<usize>,
-    _shape_ids: Vec<usize>,
+    shape_ids: Vec<usize>,
     text_ids: Vec<usize>,
     color: Option<String>,
-    _fill_color: Option<String>,
+    fill_color: Option<String>,
     font_family: Option<String>,
     font_size: Option<f32>,
     bold: Option<bool>,
     italic: Option<bool>,
+    underline: Option<bool>,
+    subscript: Option<bool>,
+    superscript: Option<bool>,
     alignment: Option<String>,
+    line_height_pt: Option<f32>,
+    stroke_style: Option<String>,
+    arrowhead_end: Option<String>,
+    fill_style: Option<String>,
+    line_width: Option<f32>,
 ) -> Result<Option<AuthoritativeDocumentStateDto>, String> {
-    let parsed_rgb = color.as_deref().and_then(parse_hex_rgb);
-    let mut ops = Vec::new();
-    {
-        let center = global_command_center().lock().map_err(|e| e.to_string())?;
-        if let Some(xdoc) = center.get_xdoc(&doc_id) {
-            for frag in &xdoc.topology.fragments {
-                for a in &frag.molecule.atoms {
-                    if atom_ids.contains(&a.id) {
-                        let mut next_a = a.clone();
-                        if let Some(rgb) = parsed_rgb {
-                            next_a.color = Some(rgb);
-                        }
-                        if font_family.is_some() {
-                            next_a.font_family = font_family.clone();
-                        }
-                        if font_size.is_some() {
-                            next_a.font_size = font_size;
-                        }
-                        ops.push(TransactionOp::UpdateAtom {
-                            prev: a.clone(),
-                            next: next_a,
-                        });
-                    }
-                }
-                for b in &frag.molecule.bonds {
-                    if bond_ids.contains(&b.id) {
-                        let mut next_b = b.clone();
-                        if let Some(rgb) = parsed_rgb {
-                            next_b.color = Some(rgb);
-                        }
-                        ops.push(TransactionOp::UpdateBond {
-                            prev: b.clone(),
-                            next: next_b,
-                        });
-                    }
-                }
-            }
-        }
-    }
-    let patch_group_id = if !ops.is_empty() && !text_ids.is_empty() {
-        let nanos = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or(0);
-        Some(format!("batch:style_{}", nanos))
-    } else {
-        None
-    };
-    if !ops.is_empty() {
-        let state = cmd_dispatch(
-            doc_id.clone(),
-            XcdxCommand::LegacyTransactionOp {
-                op: TransactionOp::Batch(ops),
-            },
-            patch_group_id.clone(),
-        )?;
-        if text_ids.is_empty() {
-            return Ok(Some(state));
-        }
-    }
-    for tid in text_ids {
-        let _ = cmd_dispatch(
-            doc_id.clone(),
-            XcdxCommand::ApplyChemTool {
-                payload: chemdraw_bridge::editor::tools::ChemToolPayload::TextOperation {
-                    op: chemdraw_bridge::editor::tools::TextOperationPayload::UpdateText {
-                        id: tid,
-                        text: None,
-                        font_family: font_family.clone(),
-                        font_size,
-                        color: color.clone(),
-                        bold,
-                        italic,
-                        alignment: alignment.clone(),
-                    },
-                },
-            },
-            patch_group_id.clone(),
-        )?;
-    }
-    crate::commands::document::doc_get(doc_id)
+    let state = cmd_dispatch(
+        doc_id,
+        XcdxCommand::PatchSelectionStyle {
+            atom_ids,
+            bond_ids,
+            graphic_ids: shape_ids,
+            text_ids,
+            color,
+            fill_color,
+            font_family,
+            font_size,
+            bold,
+            italic,
+            underline,
+            subscript,
+            superscript,
+            alignment,
+            line_height_pt,
+            stroke_style,
+            arrowhead_end,
+            fill_style,
+            line_width,
+        },
+        None,
+    )?;
+    Ok(Some(state))
 }
 
 #[tauri::command]
@@ -586,25 +566,23 @@ pub fn doc_apply_structure_action(
     selected_bond_ids: Vec<usize>,
     extra: Option<String>,
 ) -> Result<StructureActionResultDto, String> {
-    let mut next_mol = merged_or_empty(&doc_id)?;
-    let prev_mol = next_mol.clone();
-    let changed_count = apply_structure_action(
-        &mut next_mol,
-        &action,
-        &selected_atom_ids,
-        &selected_bond_ids,
-        extra.as_deref(),
-    )?;
-    let document_state = cmd_dispatch(
-        doc_id,
-        XcdxCommand::LegacyTransactionOp {
-            op: TransactionOp::SetFullMolecule {
-                prev: Box::new(prev_mol),
-                next: Box::new(next_mol),
-            },
+    let mut cc = global_command_center().lock().map_err(|e| e.to_string())?;
+    let receipt = cc.dispatch(
+        &doc_id,
+        XcdxCommand::ApplyStructureAction {
+            action,
+            atom_ids: selected_atom_ids,
+            bond_ids: selected_bond_ids,
+            extra,
         },
         None,
     )?;
+    maybe_persist_draft(&cc, &doc_id, false);
+    let sess = cc
+        .get_session(&doc_id)
+        .ok_or_else(|| "Session missing".to_string())?;
+    let changed_count = receipt.changed_count;
+    let document_state = build_state_dto_from_session(sess, &receipt);
     Ok(StructureActionResultDto {
         changed_count,
         document_state,

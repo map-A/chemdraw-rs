@@ -93,10 +93,9 @@ export const ObjectToolbar: React.FC = () => {
           <span>{t('object.selection', 'Selection:')}</span>
           <span className="font-mono font-medium text-slate-700">
             {hasSelection
-              ? t('object.selection_counts', '{atoms} atoms / {bonds} bonds', {
-                  atoms: selectedAtomsCount,
-                  bonds: selectedBondsCount,
-                })
+              ? `${selectedAtomsCount} A · ${selectedBondsCount} B${
+                  selectedGraphicsCount > 0 ? ` · ${selectedGraphicsCount} G` : ''
+                }`
               : t('object.no_selection', 'None (Full Canvas)')}
           </span>
         </div>

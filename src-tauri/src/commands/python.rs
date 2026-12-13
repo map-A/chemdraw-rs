@@ -11,7 +11,10 @@ pub fn py_exec_code(code: String) -> Result<python_runtime::PythonExecResult, St
 }
 
 #[tauri::command]
-pub fn py_exec_cell(session_id: String, code: String) -> Result<python_runtime::PythonExecResult, String> {
+pub fn py_exec_cell(
+    session_id: String,
+    code: String,
+) -> Result<python_runtime::PythonExecResult, String> {
     python_runtime::run_interactive_cell(&session_id, &code)
 }
 

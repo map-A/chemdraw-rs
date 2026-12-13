@@ -22,8 +22,14 @@ pub fn traverse_cdxml_bonds<'a>(
         if in_contracted_n {
             return;
         }
-        let cdxml_id = node.attr("id").and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
-        let z = node.attr("Z").and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+        let cdxml_id = node
+            .attr("id")
+            .and_then(|s| s.parse::<usize>().ok())
+            .unwrap_or(0);
+        let z = node
+            .attr("Z")
+            .and_then(|s| s.parse::<usize>().ok())
+            .unwrap_or(0);
         let sn = node.attr("B").and_then(|s| s.parse::<usize>().ok());
         let en = node.attr("E").and_then(|s| s.parse::<usize>().ok());
         let order_str = node.attr("Order").unwrap_or("1");
@@ -121,7 +127,11 @@ pub fn traverse_cdxml_bonds<'a>(
 
         if let (Some(s_id), Some(e_id)) = (sn, en) {
             if let (Some(&src), Some(&tgt)) = (id_map.get(&s_id), id_map.get(&e_id)) {
-                let (b_src, b_tgt) = if swap_endpoints { (tgt, src) } else { (src, tgt) };
+                let (b_src, b_tgt) = if swap_endpoints {
+                    (tgt, src)
+                } else {
+                    (src, tgt)
+                };
                 let bond_id = mol.add_bond(b_src, b_tgt, bond_type);
                 if let Some(b) = mol.bonds.iter_mut().find(|b| b.id == bond_id) {
                     b.z = z;

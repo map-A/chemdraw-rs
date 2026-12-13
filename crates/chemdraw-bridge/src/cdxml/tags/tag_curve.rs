@@ -43,9 +43,7 @@ pub fn parse_single_curve(
     let dashed = line_type.contains("Dashed") || (curve_bits & 2) != 0;
     let bold = line_type.contains("Bold") || (curve_bits & 4) != 0;
     let shaded = fill_type == Some("Shaded") || (curve_bits & 256) != 0;
-    let explicit_fill = shaded
-        || fill_type == Some("Solid")
-        || (curve_bits & 128) != 0;
+    let explicit_fill = shaded || fill_type == Some("Solid") || (curve_bits & 128) != 0;
     let has_fade = node.attr("FadePercent").is_some();
 
     let (filled, fill_color_idx, color_idx) = if explicit_fill {
@@ -88,17 +86,20 @@ pub fn parse_single_curve(
         || (curve_bits & 8) != 0
         || (curve_bits & 16) != 0;
 
-    graphics.push((z, GraphicEntity::Curve {
-        id: *next_id,
-        points,
-        arrow_head,
-        stroke_width,
-        filled,
-        shaded,
-        closed,
-        dashed,
-        color_idx,
-        fill_color_idx,
-    }));
+    graphics.push((
+        z,
+        GraphicEntity::Curve {
+            id: *next_id,
+            points,
+            arrow_head,
+            stroke_width,
+            filled,
+            shaded,
+            closed,
+            dashed,
+            color_idx,
+            fill_color_idx,
+        },
+    ));
     *next_id += 1;
 }

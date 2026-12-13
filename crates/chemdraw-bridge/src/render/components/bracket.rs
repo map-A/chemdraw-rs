@@ -37,8 +37,14 @@ fn bracket_spine_segments(
             vec![
                 PathSegment::MoveTo(s1),
                 PathSegment::CubicTo(
-                    [p1[0] + nx * ctrl_out + ux * (len * 0.25), p1[1] + ny * ctrl_out + uy * (len * 0.25)],
-                    [mx + nx * ctrl_out - ux * (len * 0.25), my + ny * ctrl_out - uy * (len * 0.25)],
+                    [
+                        p1[0] + nx * ctrl_out + ux * (len * 0.25),
+                        p1[1] + ny * ctrl_out + uy * (len * 0.25),
+                    ],
+                    [
+                        mx + nx * ctrl_out - ux * (len * 0.25),
+                        my + ny * ctrl_out - uy * (len * 0.25),
+                    ],
                     s2,
                 ),
             ]
@@ -69,7 +75,12 @@ fn bracket_spine_segments(
     }
 }
 
-pub fn emit_bracket_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &CdxmlDocument, z: usize) {
+pub fn emit_bracket_entity(
+    scene: &mut RenderScene,
+    g: &GraphicEntity,
+    doc: &CdxmlDocument,
+    z: usize,
+) {
     let GraphicEntity::Bracket {
         bounds,
         bracket_type,
@@ -110,4 +121,3 @@ pub fn emit_bracket_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &Cdx
         scene.push_path(z, 0, right, None, stroke);
     }
 }
-

@@ -2,8 +2,8 @@
 
 use super::super::resolve_cdxml_color;
 use super::super::scene::{
-    circle_segments, PathSegment, PositionedText, RenderScene, SceneColor, SceneFill,
-    SceneNodeKind, SceneSpan, SceneStroke, SceneTextLine, TextAlign,
+    PathSegment, PositionedText, RenderScene, SceneColor, SceneFill, SceneNodeKind, SceneSpan,
+    SceneStroke, SceneTextLine, TextAlign, circle_segments,
 };
 use crate::model::{Atom, CdxmlDocument, GraphicEntity, Molecule};
 
@@ -19,7 +19,10 @@ pub fn lobe_segments(bx: f32, by: f32, tx: f32, ty: f32) -> Vec<PathSegment> {
     let nx = -uy;
     let ny = ux;
     let pt = |along: f32, across: f32| -> [f32; 2] {
-        [bx + along * len * ux + across * len * nx, by + along * len * uy + across * len * ny]
+        [
+            bx + along * len * ux + across * len * nx,
+            by + along * len * uy + across * len * ny,
+        ]
     };
     let w = 0.34f32;
     let k = 0.55228 * w;
@@ -36,7 +39,9 @@ pub fn lobe_segments(bx: f32, by: f32, tx: f32, ty: f32) -> Vec<PathSegment> {
 pub fn emit_highlight_halos(scene: &mut RenderScene, doc: &CdxmlDocument) {
     for mol in &doc.molecules {
         for bond in &mol.bonds {
-            let Some(col) = bond.highlight_color else { continue };
+            let Some(col) = bond.highlight_color else {
+                continue;
+            };
             let (Some(a), Some(b)) = (mol.get_atom(bond.source), mol.get_atom(bond.target)) else {
                 continue;
             };
@@ -62,7 +67,10 @@ pub fn emit_highlight_halos(scene: &mut RenderScene, doc: &CdxmlDocument) {
                 continue;
             }
             if let Some(col) = atom.highlight_color {
-                scene.set_current_entity(Some((super::super::scene::SceneEntityKind::Atom, atom.id)));
+                scene.set_current_entity(Some((
+                    super::super::scene::SceneEntityKind::Atom,
+                    atom.id,
+                )));
                 let fill = Some(SceneFill::Solid(SceneColor::new(col, 255)));
                 if let Some([x0, y0, x1, y1]) = atom.label_bbox {
                     let (w, h) = ((x1 - x0).abs(), (y1 - y0).abs());
@@ -70,10 +78,26 @@ pub fn emit_highlight_halos(scene: &mut RenderScene, doc: &CdxmlDocument) {
                     let ellipse_at = |cx: f32, cy: f32, rx: f32, ry: f32| {
                         vec![
                             PathSegment::MoveTo([cx + rx, cy]),
-                            PathSegment::CubicTo([cx + rx, cy + k * ry], [cx + k * rx, cy + ry], [cx, cy + ry]),
-                            PathSegment::CubicTo([cx - k * rx, cy + ry], [cx - rx, cy + k * ry], [cx - rx, cy]),
-                            PathSegment::CubicTo([cx - rx, cy - k * ry], [cx - k * rx, cy - ry], [cx, cy - ry]),
-                            PathSegment::CubicTo([cx + k * rx, cy - ry], [cx + rx, cy - k * ry], [cx + rx, cy]),
+                            PathSegment::CubicTo(
+                                [cx + rx, cy + k * ry],
+                                [cx + k * rx, cy + ry],
+                                [cx, cy + ry],
+                            ),
+                            PathSegment::CubicTo(
+                                [cx - k * rx, cy + ry],
+                                [cx - rx, cy + k * ry],
+                                [cx - rx, cy],
+                            ),
+                            PathSegment::CubicTo(
+                                [cx - rx, cy - k * ry],
+                                [cx - k * rx, cy - ry],
+                                [cx, cy - ry],
+                            ),
+                            PathSegment::CubicTo(
+                                [cx + k * rx, cy - ry],
+                                [cx + rx, cy - k * ry],
+                                [cx + rx, cy],
+                            ),
                             PathSegment::Close,
                         ]
                     };
@@ -117,7 +141,13 @@ pub fn emit_highlight_halos(scene: &mut RenderScene, doc: &CdxmlDocument) {
                         );
                     }
                 } else {
-                    scene.push_path(0, 0, circle_segments(atom.pos[0], atom.pos[1], 4.5), fill, None);
+                    scene.push_path(
+                        0,
+                        0,
+                        circle_segments(atom.pos[0], atom.pos[1], 4.5),
+                        fill,
+                        None,
+                    );
                 }
             }
         }
@@ -168,7 +198,13 @@ pub fn emit_lobe_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &CdxmlD
             }),
         );
     } else if *filled {
-        scene.push_path(z, 0, segs, Some(SceneFill::Solid(SceneColor::new(col, 255))), None);
+        scene.push_path(
+            z,
+            0,
+            segs,
+            Some(SceneFill::Solid(SceneColor::new(col, 255))),
+            None,
+        );
     } else {
         scene.push_path(
             z,
@@ -289,7 +325,10 @@ pub fn emit_external_connection_point(
             let ax = -ny;
             let ay = nx;
             let pt = |t: f32, w: f32| -> [f32; 2] {
-                [cx + t * half * nx + w * amp * ax, cy + t * half * ny + w * amp * ay]
+                [
+                    cx + t * half * nx + w * amp * ax,
+                    cy + t * half * ny + w * amp * ay,
+                ]
             };
             let segs = vec![
                 PathSegment::MoveTo(pt(-1.0, 0.0)),
@@ -386,8 +425,11 @@ mod tests {
         let doc = parse_cdxml_document(xml).expect("parse highlightColor cdxml");
         let scene = build_render_scene(&doc, &[]);
         // Highlight halo nodes (layer=0) for horizontal pill: two endcap ellipses + connecting rect = 3 paths
-        let halos = scene.nodes.iter().filter(|n| n.z == 0 && n.prio == 0).count();
+        let halos = scene
+            .nodes
+            .iter()
+            .filter(|n| n.z == 0 && n.prio == 0)
+            .count();
         assert_eq!(halos, 3);
     }
 }
-

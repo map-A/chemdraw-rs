@@ -310,4 +310,484 @@ mod tests {
         assert_eq!(indexed_frags[0].formula, "C6H6");
         let _ = std::fs::remove_file(&tmp_xcdx);
     }
+
+    #[test]
+    fn test_xcdx_mixed_align_distribute_flip_center_undo_redo() {
+        use chemdraw_xcdx::{ArrowType, GraphicEntity, Molecule, Selectable, TextSpan};
+
+        let mut center = CommandCenter::new();
+        center.open_blank("mixed-layout", None);
+
+        // Two isolated molecules (IDs assigned cleanly)
+        center
+            .dispatch(
+                "mixed-layout",
+                XcdxCommand::AddOrCycleBond {
+                    start_atom_id: None,
+                    start_pos: [100.0, 100.0],
+                    end_atom_id: None,
+                    end_pos: [140.0, 100.0],
+                    bond_type: BondType::Single,
+                },
+                None,
+            )
+            .expect("mol1");
+        center
+            .dispatch(
+                "mixed-layout",
+                XcdxCommand::AddOrCycleBond {
+                    start_atom_id: None,
+                    start_pos: [300.0, 200.0],
+                    end_atom_id: None,
+                    end_pos: [340.0, 200.0],
+                    bond_type: BondType::Double,
+                },
+                None,
+            )
+            .expect("mol2");
+
+        // Reaction arrow + text box
+        let r_arrow = center
+            .dispatch(
+                "mixed-layout",
+                XcdxCommand::AddGraphic {
+                    entity: GraphicEntity::Arrow {
+                        id: 0,
+                        start: [180.0, 150.0],
+                        end: [240.0, 150.0],
+                        arrow_type: ArrowType::Full,
+                        head_size: 1000.0,
+                        stroke_width: 1.5,
+                        dashed: false,
+                        color_idx: Some(0),
+                        fill_color_idx: None,
+                        shaft_spacing: None,
+                        head_width: None,
+                        head_center_size: None,
+                        center: None,
+                        angular_size: None,
+                    },
+                    z_index: None,
+                    stroke_color: None,
+                    fill_color: None,
+                },
+                None,
+            )
+            .expect("arrow");
+        let arrow_id = r_arrow.added_graphic_ids[0];
+
+        let r_tb = center
+            .dispatch(
+                "mixed-layout",
+                XcdxCommand::AddGraphic {
+                    entity: GraphicEntity::TextBox {
+                        id: 0,
+                        pos: [210.0, 120.0],
+                        spans: vec![TextSpan::plain("Pd(PPh3)4")],
+                        bounding_box: Some([190.0, 110.0, 250.0, 130.0]),
+                        justification: None,
+                        rotation_deg: 0.0,
+                        line_height_pt: None,
+                    },
+                    z_index: None,
+                    stroke_color: None,
+                    fill_color: None,
+                },
+                None,
+            )
+            .expect("tb");
+        let tb_id = r_tb.added_text_ids[0];
+
+        let all_atoms: Vec<usize> = center
+            .get_xdoc("mixed-layout")
+            .unwrap()
+            .topology
+            .fragments
+            .iter()
+            .flat_map(|f| f.molecule.atoms.iter().map(|a| a.id))
+            .collect();
+        assert_eq!(all_atoms.len(), 4);
+
+        // Align center_y across two fragments + arrow + textbox
+        center
+            .dispatch(
+                "mixed-layout",
+                XcdxCommand::AlignEntities {
+                    mode: "center_y".to_string(),
+                    atom_ids: all_atoms.clone(),
+                    graphic_ids: vec![arrow_id],
+                    text_ids: vec![tb_id],
+                },
+                None,
+            )
+            .expect("align center_y");
+
+        let xdoc_aligned = center.get_xdoc("mixed-layout").unwrap();
+        let frag0_cy = (xdoc_aligned.topology.fragments[0].bbox[1]
+            + xdoc_aligned.topology.fragments[0].bbox[3])
+            * 0.5;
+        let frag1_cy = (xdoc_aligned.topology.fragments[1].bbox[1]
+            + xdoc_aligned.topology.fragments[1].bbox[3])
+            * 0.5;
+        let arrow_cy =
+            (xdoc_aligned.graphics.nodes[0].bbox[1] + xdoc_aligned.graphics.nodes[0].bbox[3]) * 0.5;
+        let tb_b = xdoc_aligned.graphics.text_boxes[0].bounding_box();
+        let tb_cy = (tb_b[1] + tb_b[3]) * 0.5;
+        assert!((frag0_cy - arrow_cy).abs() < 1e-2);
+        assert!((frag1_cy - arrow_cy).abs() < 1e-2);
+        assert!((tb_cy - arrow_cy).abs() < 1e-2);
+
+        // Distribute horizontally across frag0, arrow, frag1
+        center
+            .dispatch(
+                "mixed-layout",
+                XcdxCommand::DistributeEntities {
+                    mode: "horizontal".to_string(),
+                    atom_ids: all_atoms.clone(),
+                    graphic_ids: vec![arrow_id],
+                    text_ids: Vec::new(),
+                },
+                None,
+            )
+            .expect("distribute_h");
+        let xdoc_dist = center.get_xdoc("mixed-layout").unwrap();
+        let c0 = (xdoc_dist.topology.fragments[0].bbox[0]
+            + xdoc_dist.topology.fragments[0].bbox[2])
+            * 0.5;
+        let ca = (xdoc_dist.graphics.nodes[0].bbox[0] + xdoc_dist.graphics.nodes[0].bbox[2]) * 0.5;
+        let c1 = (xdoc_dist.topology.fragments[1].bbox[0]
+            + xdoc_dist.topology.fragments[1].bbox[2])
+            * 0.5;
+        assert!(((ca - c0) - (c1 - ca)).abs() < 1e-2);
+
+        // Flip horizontally flips BOTH fragments AND arrow points around shared center
+        let arrow_before_flip = xdoc_dist.graphics.nodes[0].entity.clone();
+        center
+            .dispatch(
+                "mixed-layout",
+                XcdxCommand::TransformEntities {
+                    atom_ids: all_atoms.clone(),
+                    bond_ids: Vec::new(),
+                    graphic_ids: vec![arrow_id],
+                    text_ids: vec![tb_id],
+                    angle_rad: 0.0,
+                    scale: 1.0,
+                    flip_x: true,
+                    flip_y: false,
+                },
+                None,
+            )
+            .expect("flip_x");
+        if let (
+            GraphicEntity::Arrow {
+                start: s0, end: e0, ..
+            },
+            GraphicEntity::Arrow {
+                start: s1, end: e1, ..
+            },
+        ) = (
+            arrow_before_flip,
+            center.get_xdoc("mixed-layout").unwrap().graphics.nodes[0]
+                .entity
+                .clone(),
+        ) {
+            // Arrow should now point opposite horizontally (`e1[0] - s1[0] == -(e0[0] - s0[0])`)
+            assert!(((e1[0] - s1[0]) + (e0[0] - s0[0])).abs() < 1e-2);
+        } else {
+            panic!("Expected arrow");
+        }
+
+        // CenterOnPage moves overall doc bounds center to page center and Undoes cleanly
+        let before_center_bounds =
+            crate::diff::compute_document_bounds(center.get_xdoc("mixed-layout").unwrap());
+        center
+            .dispatch(
+                "mixed-layout",
+                XcdxCommand::CenterOnPage {
+                    atom_ids: Vec::new(),
+                    bond_ids: Vec::new(),
+                    graphic_ids: Vec::new(),
+                    text_ids: Vec::new(),
+                },
+                None,
+            )
+            .expect("center_on_page");
+        let xdoc_centered = center.get_xdoc("mixed-layout").unwrap();
+        let cb = crate::diff::compute_document_bounds(xdoc_centered);
+        let pb = xdoc_centered.document.page.bounds;
+        assert!((((cb[0] + cb[2]) * 0.5) - ((pb[0] + pb[2]) * 0.5)).abs() < 1e-2);
+        assert!((((cb[1] + cb[3]) * 0.5) - ((pb[1] + pb[3]) * 0.5)).abs() < 1e-2);
+
+        center.undo("mixed-layout").expect("undo center");
+        let restored =
+            crate::diff::compute_document_bounds(center.get_xdoc("mixed-layout").unwrap());
+        assert!((restored[0] - before_center_bounds[0]).abs() < 1e-3);
+        let _ = Molecule::default();
+    }
+
+    #[test]
+    fn test_xcdx_reorder_z_text_graphics_and_clipboard_paste() {
+        use chemdraw_xcdx::{GraphicEntity, TextSpan};
+
+        let mut center = CommandCenter::new();
+        center.open_blank("z-paste", None);
+
+        let r_rect = center
+            .dispatch(
+                "z-paste",
+                XcdxCommand::AddGraphic {
+                    entity: GraphicEntity::Rectangle {
+                        id: 0,
+                        bounds: [100.0, 100.0, 200.0, 180.0],
+                        stroke_width: 1.5,
+                        filled: true,
+                        dashed: false,
+                        color_idx: Some(0),
+                        fill_color_idx: Some(0),
+                        corner_radius: None,
+                        shaded: false,
+                        shadow_size: None,
+                        shadow_dir: None,
+                    },
+                    z_index: None,
+                    stroke_color: Some("#2563eb".to_string()),
+                    fill_color: Some("#dbeafe".to_string()),
+                },
+                None,
+            )
+            .expect("rect");
+        let rect_id = r_rect.added_graphic_ids[0];
+        let rect_z_initial = center.get_xdoc("z-paste").unwrap().graphics.nodes[0].z_index;
+
+        let r_tb = center
+            .dispatch(
+                "z-paste",
+                XcdxCommand::UpsertTextBox {
+                    id: None,
+                    pos: [150.0, 140.0],
+                    text: "Solvent".to_string(),
+                    font_family: None,
+                    font_size: Some(14.0),
+                    bold: false,
+                    italic: false,
+                    justification: None,
+                    color: Some("#dc2626".to_string()),
+                },
+                None,
+            )
+            .expect("tb");
+        let tb_id = r_tb.added_text_ids[0];
+        let tb_z_initial = center.get_xdoc("z-paste").unwrap().graphics.text_box_zs[0];
+        assert!(tb_z_initial > rect_z_initial);
+
+        // Send textbox to back (lower Z than rect!)
+        center
+            .dispatch(
+                "z-paste",
+                XcdxCommand::ReorderZ {
+                    entity_ids: vec![tb_id],
+                    bring_to_front: false,
+                },
+                None,
+            )
+            .expect("send_to_back");
+        let xdoc_back = center.get_xdoc("z-paste").unwrap();
+        assert_eq!(xdoc_back.graphics.text_box_zs[0], 1);
+        assert!(xdoc_back.graphics.nodes[0].z_index > 1);
+
+        // Undo restores initial text_box_zs cleanly
+        center.undo("z-paste").expect("undo z");
+        assert_eq!(
+            center.get_xdoc("z-paste").unwrap().graphics.text_box_zs[0],
+            tb_z_initial
+        );
+
+        // Build a rich CDXML payload containing molecule + graphic node + textbox and PasteContent
+        let mut src_doc = chemdraw_xcdx::XcdxDocument::new_blank();
+        let mut m = chemdraw_xcdx::Molecule::new();
+        let a1 = m.add_atom("C", [10.0, 10.0]);
+        let a2 = m.add_atom("N", [40.0, 10.0]);
+        m.add_bond(a1, a2, BondType::Single);
+        src_doc.insert_isolated_fragment(m);
+        let nid = src_doc.alloc_id();
+        src_doc.graphics.nodes.push(chemdraw_xcdx::XcdxGraphicNode {
+            id: nid,
+            z_index: 5,
+            bbox: [0.0, 0.0, 60.0, 30.0],
+            resolved_stroke_hex: Some("#000000".to_string()),
+            resolved_fill_hex: None,
+            asset_path: None,
+            entity: GraphicEntity::Rectangle {
+                id: nid,
+                bounds: [0.0, 0.0, 60.0, 30.0],
+                stroke_width: 1.0,
+                filled: false,
+                dashed: false,
+                color_idx: Some(0),
+                fill_color_idx: None,
+                corner_radius: None,
+                shaded: false,
+                shadow_size: None,
+                shadow_dir: None,
+            },
+        });
+        let tid = src_doc.alloc_id();
+        src_doc.graphics.text_boxes.push(GraphicEntity::TextBox {
+            id: tid,
+            pos: [30.0, 45.0],
+            spans: vec![TextSpan::plain("HCl")],
+            bounding_box: Some([20.0, 35.0, 45.0, 50.0]),
+            justification: None,
+            rotation_deg: 0.0,
+            line_height_pt: None,
+        });
+        let cdxml = chemdraw_codecs::compile_xcdx_to_cdxml_string(&src_doc);
+
+        let paste_rec = center
+            .dispatch(
+                "z-paste",
+                XcdxCommand::PasteContent {
+                    content: cdxml,
+                    target_pos: Some([420.0, 320.0]),
+                },
+                None,
+            )
+            .expect("paste rich cdxml");
+        assert!(!paste_rec.added_atom_ids.is_empty());
+        assert!(!paste_rec.added_graphic_ids.is_empty());
+        assert!(!paste_rec.added_text_ids.is_empty());
+        let final_xdoc = center.get_xdoc("z-paste").unwrap();
+        assert_eq!(final_xdoc.topology.fragments.len(), 1);
+        assert_eq!(final_xdoc.graphics.nodes.len(), 2);
+        assert_eq!(final_xdoc.graphics.text_boxes.len(), 2);
+        assert_ne!(paste_rec.added_graphic_ids[0], rect_id);
+        let _ = tb_id;
+    }
+
+    #[test]
+    fn test_xcdx_style_patch_frame_flatten_clear_and_fragment_isolation() {
+        let mut center = CommandCenter::new();
+        center.open_blank("style-ops", None);
+
+        // Fragment 1 (double bond) + Fragment 2 (untouched single bond)
+        let r1 = center
+            .dispatch(
+                "style-ops",
+                XcdxCommand::AddOrCycleBond {
+                    start_atom_id: None,
+                    start_pos: [100.0, 100.0],
+                    end_atom_id: None,
+                    end_pos: [140.0, 100.0],
+                    bond_type: BondType::Double,
+                },
+                None,
+            )
+            .expect("f1");
+        let r2 = center
+            .dispatch(
+                "style-ops",
+                XcdxCommand::AddOrCycleBond {
+                    start_atom_id: None,
+                    start_pos: [260.0, 100.0],
+                    end_atom_id: None,
+                    end_pos: [300.0, 100.0],
+                    bond_type: BondType::Single,
+                },
+                None,
+            )
+            .expect("f2");
+        let frag2_id_before =
+            center.get_xdoc("style-ops").unwrap().topology.fragments[1].fragment_id;
+
+        // Apply structure action ONLY on fragment 1 bond -> fragment 2 preserves exact ID & bond
+        let sa = center
+            .dispatch(
+                "style-ops",
+                XcdxCommand::ApplyStructureAction {
+                    action: "toggle_aromatic".to_string(),
+                    atom_ids: r1.added_atom_ids.clone(),
+                    bond_ids: r1.added_bond_ids.clone(),
+                    extra: None,
+                },
+                None,
+            )
+            .expect("structure action");
+        assert_eq!(sa.changed_count, 1);
+        let doc_after_sa = center.get_xdoc("style-ops").unwrap();
+        assert_eq!(doc_after_sa.topology.fragments.len(), 2);
+        assert_eq!(
+            doc_after_sa.topology.fragments[1].fragment_id,
+            frag2_id_before
+        );
+        assert_eq!(
+            doc_after_sa.topology.fragments[0].molecule.bonds[0].bond_type,
+            BondType::Aromatic
+        );
+        assert_eq!(
+            doc_after_sa.topology.fragments[1].molecule.bonds[0].bond_type,
+            BondType::Single
+        );
+
+        // AddFrame around fragment 1
+        let frame_rec = center
+            .dispatch(
+                "style-ops",
+                XcdxCommand::AddFrame {
+                    frame_type: "round_rect".to_string(),
+                    atom_ids: r1.added_atom_ids.clone(),
+                    bond_ids: r1.added_bond_ids.clone(),
+                    graphic_ids: Vec::new(),
+                    text_ids: Vec::new(),
+                    color: Some("#0f172a".to_string()),
+                },
+                None,
+            )
+            .expect("add frame");
+        let frame_id = frame_rec.added_graphic_ids[0];
+
+        // PatchSelectionStyle applies stroke + fill to frame + color to atom
+        center
+            .dispatch(
+                "style-ops",
+                XcdxCommand::PatchSelectionStyle {
+                    atom_ids: vec![r2.added_atom_ids[0]],
+                    bond_ids: Vec::new(),
+                    graphic_ids: vec![frame_id],
+                    text_ids: Vec::new(),
+                    color: Some("#e11d48".to_string()),
+                    fill_color: Some("#cffafe".to_string()),
+                    font_family: None,
+                    font_size: None,
+                    bold: None,
+                    italic: None,
+                    underline: None,
+                    subscript: None,
+                    superscript: None,
+                    alignment: None,
+                    line_height_pt: None,
+                    stroke_style: Some("dashed".to_string()),
+                    arrowhead_end: None,
+                    fill_style: None,
+                    line_width: Some(2.0),
+                },
+                None,
+            )
+            .expect("patch style");
+        let styled_node = &center.get_xdoc("style-ops").unwrap().graphics.nodes[0];
+        assert_eq!(styled_node.resolved_stroke_hex.as_deref(), Some("#e11d48"));
+        assert_eq!(styled_node.resolved_fill_hex.as_deref(), Some("#cffafe"));
+
+        // ClearDocument clears ALL fragments & graphics & restores cleanly on Undo
+        center
+            .dispatch("style-ops", XcdxCommand::ClearDocument, None)
+            .expect("clear doc");
+        let cleared = center.get_xdoc("style-ops").unwrap();
+        assert!(cleared.topology.fragments.is_empty());
+        assert!(cleared.graphics.nodes.is_empty());
+
+        center.undo("style-ops").expect("undo clear");
+        let restored = center.get_xdoc("style-ops").unwrap();
+        assert_eq!(restored.topology.fragments.len(), 2);
+        assert_eq!(restored.graphics.nodes.len(), 1);
+    }
 }

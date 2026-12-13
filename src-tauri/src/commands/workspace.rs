@@ -1,5 +1,5 @@
-use chemdraw_bridge::Molecule;
 use crate::storage::index_file_in_db;
+use chemdraw_bridge::Molecule;
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct WorkspaceNode {
@@ -43,7 +43,12 @@ fn scan_dir_recursive(
     parent_id: Option<String>,
 ) -> Option<WorkspaceNode> {
     let name = path.file_name()?.to_string_lossy().to_string();
-    if name.starts_with('.') || name == "node_modules" || name == "target" || name == "dist" || name == ".gemini" {
+    if name.starts_with('.')
+        || name == "node_modules"
+        || name == "target"
+        || name == "dist"
+        || name == ".gemini"
+    {
         return None;
     }
     let full_path = path.to_string_lossy().to_string();
@@ -127,7 +132,10 @@ pub fn open_folder_dialog() -> Result<Option<String>, String> {
 pub fn open_file_dialog() -> Result<Option<String>, String> {
     let file = rfd::FileDialog::new()
         .set_title("选择化学绘图文件")
-        .add_filter("化学文件 (*.cdxml, *.cdx, *.xcdx, *.mol, *.smi, *.json)", &["cdxml", "cdx", "xcdx", "mol", "smi", "json"])
+        .add_filter(
+            "化学文件 (*.cdxml, *.cdx, *.xcdx, *.mol, *.smi, *.json)",
+            &["cdxml", "cdx", "xcdx", "mol", "smi", "json"],
+        )
         .add_filter("所有文件 (*.*)", &["*"])
         .pick_file();
     Ok(file.map(|p| p.to_string_lossy().to_string()))
@@ -137,7 +145,10 @@ pub fn open_file_dialog() -> Result<Option<String>, String> {
 pub fn open_stationery_dialog() -> Result<Option<String>, String> {
     let file = rfd::FileDialog::new()
         .set_title("选择期刊规范样式表 (Stationery)")
-        .add_filter("样式表文件 (*.cds, *.cdxml, *.json)", &["cds", "cdxml", "json"])
+        .add_filter(
+            "样式表文件 (*.cds, *.cdxml, *.json)",
+            &["cds", "cdxml", "json"],
+        )
         .add_filter("ChemDraw 样式表 (*.cds)", &["cds"])
         .add_filter("ChemDraw XML (*.cdxml)", &["cdxml"])
         .add_filter("JSON 规范 (*.json)", &["json"])
@@ -168,7 +179,10 @@ pub fn scan_stationery_directories(
     if dot_stationery.exists() {
         scan_dirs.push(dot_stationery);
     }
-    let user_stationery = home.join("Documents").join("chemdraw-rs").join("stationery");
+    let user_stationery = home
+        .join("Documents")
+        .join("chemdraw-rs")
+        .join("stationery");
     if user_stationery.exists() {
         scan_dirs.push(user_stationery);
     }
@@ -216,7 +230,9 @@ pub fn open_stationery_folder() -> Result<String, String> {
     let home_dir = std::env::var("HOME")
         .or_else(|_| std::env::var("USERPROFILE"))
         .unwrap_or_else(|_| ".".to_string());
-    let folder = std::path::PathBuf::from(home_dir).join(".chemdraw").join("stationery");
+    let folder = std::path::PathBuf::from(home_dir)
+        .join(".chemdraw")
+        .join("stationery");
     let _ = std::fs::create_dir_all(&folder);
     let folder_str = folder.to_string_lossy().to_string();
 
@@ -226,11 +242,15 @@ pub fn open_stationery_folder() -> Result<String, String> {
     }
     #[cfg(target_os = "windows")]
     {
-        let _ = std::process::Command::new("explorer").arg(&folder_str).spawn();
+        let _ = std::process::Command::new("explorer")
+            .arg(&folder_str)
+            .spawn();
     }
     #[cfg(target_os = "linux")]
     {
-        let _ = std::process::Command::new("xdg-open").arg(&folder_str).spawn();
+        let _ = std::process::Command::new("xdg-open")
+            .arg(&folder_str)
+            .spawn();
     }
 
     Ok(folder_str)
@@ -252,9 +272,7 @@ pub struct SampleSummary {
 }
 
 #[tauri::command]
-pub fn scan_sample_files(
-    custom_paths: Option<Vec<String>>,
-) -> Result<Vec<SampleSummary>, String> {
+pub fn scan_sample_files(custom_paths: Option<Vec<String>>) -> Result<Vec<SampleSummary>, String> {
     let mut scan_dirs = Vec::new();
 
     if let Some(paths) = custom_paths {
@@ -324,10 +342,18 @@ pub fn scan_sample_files(
                     if !seen_paths.insert(file_path.clone()) {
                         continue;
                     }
-                    let file_name = path.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string();
+                    let file_name = path
+                        .file_name()
+                        .and_then(|n| n.to_str())
+                        .unwrap_or("")
+                        .to_string();
                     let metadata = entry.metadata().ok();
                     let file_size = metadata.map(|m| m.len()).unwrap_or(0);
-                    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
+                    let stem = path
+                        .file_stem()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("")
+                        .to_string();
                     let id = stem.to_lowercase().replace(' ', "_");
                     results.push(SampleSummary {
                         command_id: format!("sample.{}", id),
@@ -355,7 +381,9 @@ pub fn open_samples_folder() -> Result<String, String> {
     let home_dir = std::env::var("HOME")
         .or_else(|_| std::env::var("USERPROFILE"))
         .unwrap_or_else(|_| ".".to_string());
-    let folder = std::path::PathBuf::from(home_dir).join(".chemdraw").join("samples");
+    let folder = std::path::PathBuf::from(home_dir)
+        .join(".chemdraw")
+        .join("samples");
     let _ = std::fs::create_dir_all(&folder);
     let folder_str = folder.to_string_lossy().to_string();
 
@@ -365,11 +393,15 @@ pub fn open_samples_folder() -> Result<String, String> {
     }
     #[cfg(target_os = "windows")]
     {
-        let _ = std::process::Command::new("explorer").arg(&folder_str).spawn();
+        let _ = std::process::Command::new("explorer")
+            .arg(&folder_str)
+            .spawn();
     }
     #[cfg(target_os = "linux")]
     {
-        let _ = std::process::Command::new("xdg-open").arg(&folder_str).spawn();
+        let _ = std::process::Command::new("xdg-open")
+            .arg(&folder_str)
+            .spawn();
     }
 
     Ok(folder_str)
@@ -399,14 +431,20 @@ pub fn save_file_dialog(default_name: Option<String>) -> Result<Option<String>, 
         .add_filter("XCDX Document (*.xcdx)", &["xcdx"])
         .add_filter("ChemDraw XML (*.cdxml)", &["cdxml"])
         .add_filter("MDL Molfile (*.mol)", &["mol"])
-        .add_filter("所有支持格式", &["xcdx", "cdxml", "cdx", "mol", "svg", "png", "pdf"]);
+        .add_filter(
+            "所有支持格式",
+            &["xcdx", "cdxml", "cdx", "mol", "svg", "png", "pdf"],
+        );
 
     let res = dialog.save_file();
     Ok(res.map(|p| p.to_string_lossy().to_string()))
 }
 
 #[tauri::command]
-pub fn read_workspace_directory(dir_path: String, max_depth: Option<usize>) -> Result<WorkspaceNode, String> {
+pub fn read_workspace_directory(
+    dir_path: String,
+    max_depth: Option<usize>,
+) -> Result<WorkspaceNode, String> {
     let p = std::path::Path::new(&dir_path);
     if !p.exists() || !p.is_dir() {
         return Err(format!("目录不存在或不是有效文件夹: {}", dir_path));
@@ -470,9 +508,8 @@ pub fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, Strin
     }
 
     let raw_bytes = std::fs::read(path).map_err(|e| format!("读取文件失败: {}", e))?;
-    let (xdoc, format_kind) =
-        chemdraw_codecs::import_bytes_to_xcdx(&raw_bytes, None, Some(&ext))
-            .map_err(|e| format!("解析化学文件失败 ({}): {}", ext, e))?;
+    let (xdoc, format_kind) = chemdraw_codecs::import_bytes_to_xcdx(&raw_bytes, None, Some(&ext))
+        .map_err(|e| format!("解析化学文件失败 ({}): {}", ext, e))?;
 
     let mol = xdoc.merged_molecule();
     let atom_count = xdoc.topology.total_atom_count();
@@ -488,17 +525,13 @@ pub fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, Strin
             None
         };
         let _ = db.index_xcdx_document(
-            &doc_key,
-            &file_path,
-            &file_name,
-            &fmt_str,
-            &hash,
-            &xdoc,
-            thumb,
+            &doc_key, &file_path, &file_name, &fmt_str, &hash, &xdoc, thumb,
         );
     }
 
-    let page_setup = Some(chemdraw_xcdx::PageSetup::from_cdxml_page(&xdoc.document.page));
+    let page_setup = Some(chemdraw_xcdx::PageSetup::from_cdxml_page(
+        &xdoc.document.page,
+    ));
     let style = Some(xdoc.document.style.clone());
 
     Ok(LoadedChemicalFile {
@@ -563,7 +596,9 @@ pub fn save_chemical_file(
                         let fmt = chemdraw_codecs::XcdxFormatKind::from_extension(other);
                         let db = crate::storage::get_db().ok();
                         let _ = center.save_to_disk(did, &path, fmt, db.as_deref())?;
-                        let len = std::fs::metadata(&path).map(|m| m.len() as usize).unwrap_or(0);
+                        let len = std::fs::metadata(&path)
+                            .map(|m| m.len() as usize)
+                            .unwrap_or(0);
                         return Ok(len);
                     }
                 }
@@ -599,9 +634,18 @@ pub fn save_chemical_file(
 }
 
 #[tauri::command]
-pub fn create_workspace_item(parent_path: String, name: String, is_dir: bool) -> Result<WorkspaceNode, String> {
+pub fn create_workspace_item(
+    parent_path: String,
+    name: String,
+    is_dir: bool,
+) -> Result<WorkspaceNode, String> {
     let base = validate_workspace_path(&parent_path)?;
-    if name.trim().is_empty() || name.contains('/') || name.contains('\\') || name == "." || name == ".." {
+    if name.trim().is_empty()
+        || name.contains('/')
+        || name.contains('\\')
+        || name == "."
+        || name == ".."
+    {
         return Err("非法文件名".to_string());
     }
     let p = base.join(&name);
@@ -619,7 +663,11 @@ pub fn delete_workspace_item(path: String) -> Result<(), String> {
     let p = validate_workspace_path(&path)?;
     let canonical = std::fs::canonicalize(&p).map_err(|e| format!("无效目标路径: {}", e))?;
     if canonical.parent().is_none()
-        || std::env::var("HOME").ok().and_then(|h| std::fs::canonicalize(h).ok()).as_ref() == Some(&canonical)
+        || std::env::var("HOME")
+            .ok()
+            .and_then(|h| std::fs::canonicalize(h).ok())
+            .as_ref()
+            == Some(&canonical)
         || canonical.file_name().and_then(|n| n.to_str()) == Some(".git")
     {
         return Err("拒绝删除受保护的系统或仓库目录".to_string());

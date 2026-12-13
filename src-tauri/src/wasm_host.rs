@@ -1,6 +1,4 @@
-use chemdraw_plugin_api::{
-    CommandContext, CommandResult, MenuContribution, PluginManifest,
-};
+use chemdraw_plugin_api::{CommandContext, CommandResult, MenuContribution, PluginManifest};
 use extism::{Manifest, Plugin, Wasm};
 use log::{error, info, warn};
 use std::collections::BTreeMap;
@@ -59,7 +57,10 @@ impl WasmPluginHost {
                 self.load_from_directory(&dir);
             }
         }
-        info!("WasmPluginHost: 总共装载了 {} 个编译型 Wasm 插件", self.plugins.len());
+        info!(
+            "WasmPluginHost: 总共装载了 {} 个编译型 Wasm 插件",
+            self.plugins.len()
+        );
     }
 
     pub fn load_from_directory(&mut self, dir: &Path) {
@@ -177,7 +178,11 @@ impl WasmPluginHost {
         all
     }
 
-    pub fn dispatch(&mut self, plugin_id: &str, ctx: CommandContext) -> Result<CommandResult, String> {
+    pub fn dispatch(
+        &mut self,
+        plugin_id: &str,
+        ctx: CommandContext,
+    ) -> Result<CommandResult, String> {
         let loaded = self
             .plugins
             .get_mut(plugin_id)

@@ -62,7 +62,8 @@ pub fn export_to_pdf(
         } else {
             let max_line_len = t.text.lines().map(|l| l.len()).max().unwrap_or(0);
             let approx_w = (max_line_len as f32 * t.font_size.unwrap_or(12.0) * 0.6).max(30.0);
-            let approx_h = (t.text.lines().count().max(1) as f32) * t.font_size.unwrap_or(12.0) * 1.3;
+            let approx_h =
+                (t.text.lines().count().max(1) as f32) * t.font_size.unwrap_or(12.0) * 1.3;
             min_x = min_x.min(t.pos[0]);
             max_x = max_x.max(t.pos[0] + approx_w);
             min_y = min_y.min(t.pos[1]);
@@ -70,11 +71,12 @@ pub fn export_to_pdf(
         }
     }
 
-    let (mol_min_x, mol_max_x, mol_min_y, mol_max_y) = if min_x.is_finite() && max_x.is_finite() && min_y.is_finite() && max_y.is_finite() {
-        (min_x, max_x, min_y, max_y)
-    } else {
-        (0.0, 100.0, 0.0, 100.0)
-    };
+    let (mol_min_x, mol_max_x, mol_min_y, mol_max_y) =
+        if min_x.is_finite() && max_x.is_finite() && min_y.is_finite() && max_y.is_finite() {
+            (min_x, max_x, min_y, max_y)
+        } else {
+            (0.0, 100.0, 0.0, 100.0)
+        };
 
     let mol_w = (mol_max_x - mol_min_x).max(1.0);
     let mol_h = (mol_max_y - mol_min_y).max(1.0);
@@ -87,7 +89,9 @@ pub fn export_to_pdf(
     // Calculate scale and centering offset
     let user_scale = (page.scale_percent / 100.0).clamp(0.1, 10.0);
     // Base scale fits into printable area if it exceeds bounds, or uses 1.0 * user_scale
-    let fit_scale = (printable_w / (mol_w + 40.0)).min(printable_h / (mol_h + 40.0)).min(1.0);
+    let fit_scale = (printable_w / (mol_w + 40.0))
+        .min(printable_h / (mol_h + 40.0))
+        .min(1.0);
     let scale = fit_scale * user_scale;
 
     // Center of printable area
@@ -114,7 +118,8 @@ pub fn export_to_pdf(
         stream.push_str("BT /F1 9 Tf 0.4 0.4 0.4 rg\n");
         stream.push_str(&format!(
             "{:.2} {:.2} Td (ChemDraw-RS Document - Publication Print Layout) Tj\n",
-            margin_left, margin_top + 8.0
+            margin_left,
+            margin_top + 8.0
         ));
         stream.push_str("ET\n");
     }
@@ -163,16 +168,40 @@ pub fn export_to_pdf(
                 let off = style.double_bond_spacing * 0.5 * scale;
                 let ox = perp_x * off;
                 let oy = perp_y * off;
-                stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", x1 + ox, y1 + oy, x2 + ox, y2 + oy));
-                stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", x1 - ox, y1 - oy, x2 - ox, y2 - oy));
+                stream.push_str(&format!(
+                    "{:.2} {:.2} m {:.2} {:.2} l S\n",
+                    x1 + ox,
+                    y1 + oy,
+                    x2 + ox,
+                    y2 + oy
+                ));
+                stream.push_str(&format!(
+                    "{:.2} {:.2} m {:.2} {:.2} l S\n",
+                    x1 - ox,
+                    y1 - oy,
+                    x2 - ox,
+                    y2 - oy
+                ));
             }
             BondType::Triple | BondType::Quadruple => {
                 let off = style.double_bond_spacing * 0.8 * scale;
                 let ox = perp_x * off;
                 let oy = perp_y * off;
                 stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", x1, y1, x2, y2));
-                stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", x1 + ox, y1 + oy, x2 + ox, y2 + oy));
-                stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", x1 - ox, y1 - oy, x2 - ox, y2 - oy));
+                stream.push_str(&format!(
+                    "{:.2} {:.2} m {:.2} {:.2} l S\n",
+                    x1 + ox,
+                    y1 + oy,
+                    x2 + ox,
+                    y2 + oy
+                ));
+                stream.push_str(&format!(
+                    "{:.2} {:.2} m {:.2} {:.2} l S\n",
+                    x1 - ox,
+                    y1 - oy,
+                    x2 - ox,
+                    y2 - oy
+                ));
             }
             BondType::Wedge | BondType::HollowWedge => {
                 let half_w = (style.bold_width * 0.5 * scale).max(2.0);
@@ -180,7 +209,10 @@ pub fn export_to_pdf(
                 let wy1 = y2 + perp_y * half_w;
                 let wx2 = x2 - perp_x * half_w;
                 let wy2 = y2 - perp_y * half_w;
-                stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l {:.2} {:.2} l h f\n", x1, y1, wx1, wy1, wx2, wy2));
+                stream.push_str(&format!(
+                    "{:.2} {:.2} m {:.2} {:.2} l {:.2} {:.2} l h f\n",
+                    x1, y1, wx1, wy1, wx2, wy2
+                ));
             }
             BondType::Hash | BondType::HashParallel => {
                 let steps = 6;
@@ -194,7 +226,10 @@ pub fn export_to_pdf(
                     let hy1 = cy + perp_y * cur_w;
                     let hx2 = cx - perp_x * cur_w;
                     let hy2 = cy - perp_y * cur_w;
-                    stream.push_str(&format!("{:.2} {:.2} m {:.2} {:.2} l S\n", hx1, hy1, hx2, hy2));
+                    stream.push_str(&format!(
+                        "{:.2} {:.2} m {:.2} {:.2} l S\n",
+                        hx1, hy1, hx2, hy2
+                    ));
                 }
             }
             BondType::Aromatic => {
@@ -206,7 +241,10 @@ pub fn export_to_pdf(
     // Render Atoms (Labels & Background cleanouts)
     let font_size = (style.atom_font_size * scale).max(6.0);
     for atom in &mol.atoms {
-        if atom.element_enum() == Element::C && atom.charge == 0 && atom.explicit_hydrogens.is_none() {
+        if atom.element_enum() == Element::C
+            && atom.charge == 0
+            && atom.explicit_hydrogens.is_none()
+        {
             continue; // Skeletal carbon
         }
 
@@ -215,7 +253,13 @@ pub fn export_to_pdf(
 
         // White halo disk behind atom label to prevent bond intersection
         let r = font_size * 0.65;
-        stream.push_str(&format!("1 1 1 rg {:.2} {:.2} {:.2} {:.2} re f\n", x - r, y - r, r * 2.0, r * 2.0));
+        stream.push_str(&format!(
+            "1 1 1 rg {:.2} {:.2} {:.2} {:.2} re f\n",
+            x - r,
+            y - r,
+            r * 2.0,
+            r * 2.0
+        ));
 
         // Draw symbol
         let (cr, cg, cb) = atom.element_enum().cpk_color();
@@ -226,7 +270,12 @@ pub fn export_to_pdf(
         stream.push_str(&format!("BT /F1 {:.2} Tf\n", font_size));
         // Center text horizontally & vertically (approx. half cap height)
         let approx_w = font_size * 0.3 * label.len() as f32;
-        stream.push_str(&format!("{:.2} {:.2} Td ({}) Tj\n", x - approx_w, y - font_size * 0.35, label));
+        stream.push_str(&format!(
+            "{:.2} {:.2} Td ({}) Tj\n",
+            x - approx_w,
+            y - font_size * 0.35,
+            label
+        ));
         stream.push_str("ET\n");
     }
 

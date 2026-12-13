@@ -24,7 +24,7 @@ export async function loadPreset(name: string): Promise<void> {
       current.molecule.atoms.length === 0 &&
       documentStore.documents.size === 1
     ) {
-      current.fileName = `${name}.cdxml`;
+      current.fileName = `${name}.xcdx`;
       documentStore.setMolecule(mol, true);
       window.dispatchEvent(
         new CustomEvent('chemdraw-update-tab-title', {
@@ -32,7 +32,7 @@ export async function loadPreset(name: string): Promise<void> {
         })
       );
     } else {
-      documentStore.openMoleculeAsDocument(`${name}.cdxml`, mol);
+      documentStore.openMoleculeAsDocument(`${name}.xcdx`, mol);
     }
   } catch (e) {
     console.error('Failed to load preset:', e);

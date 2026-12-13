@@ -1,5 +1,5 @@
-pub mod cdxml;
 pub mod cdx;
+pub mod cdxml;
 pub mod json;
 pub mod molfile;
 pub mod rxn;
@@ -178,19 +178,23 @@ mod tests {
     fn test_codec_detection_and_decoding() {
         // 1. SMILES
         let smiles_bytes = b"CCO";
-        let (doc, kind, cap) = decode_document(smiles_bytes, Some(FormatKind::Smiles)).expect("Decode SMILES");
+        let (doc, kind, cap) =
+            decode_document(smiles_bytes, Some(FormatKind::Smiles)).expect("Decode SMILES");
         assert_eq!(kind, FormatKind::Smiles);
         assert_eq!(cap, DocumentCapability::MoleculeOnly);
         let mol = doc.merged_molecule();
         assert_eq!(mol.atoms.len(), 3);
 
         // 2. Encode to Molfile V2000
-        let molfile_bytes = encode_document(&doc, FormatKind::MolfileV2000).expect("Encode Molfile");
+        let molfile_bytes =
+            encode_document(&doc, FormatKind::MolfileV2000).expect("Encode Molfile");
         let molfile_str = String::from_utf8(molfile_bytes).unwrap();
         assert!(molfile_str.contains("V2000"));
 
         // 3. Decode Molfile V2000
-        let (doc2, kind2, cap2) = decode_document(molfile_str.as_bytes(), Some(FormatKind::MolfileV2000)).expect("Decode Molfile");
+        let (doc2, kind2, cap2) =
+            decode_document(molfile_str.as_bytes(), Some(FormatKind::MolfileV2000))
+                .expect("Decode Molfile");
         assert_eq!(kind2, FormatKind::MolfileV2000);
         assert_eq!(cap2, DocumentCapability::MoleculeOnly);
         assert_eq!(doc2.merged_molecule().atoms.len(), 3);

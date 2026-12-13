@@ -10,8 +10,8 @@ use chemdraw_bridge::cdxml::parse_cdxml_document;
 use chemdraw_bridge::model::Molecule;
 use chemdraw_bridge::render::render_cdxml_document_to_svg;
 use chemdraw_bridge::structures::TemplateItem;
-use flate2::write::DeflateEncoder;
 use flate2::Compression;
+use flate2::write::DeflateEncoder;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
@@ -148,9 +148,18 @@ fn custom_aliases_map() -> HashMap<&'static str, Vec<&'static str>> {
         ("amino_acids/18", vec!["tryptophan", "trp"]),
         ("amino_acids/19", vec!["tyrosine", "tyr"]),
         ("amino_acids/20", vec!["valine", "val"]),
-        ("supramolecules/1", vec!["crown_ether_12_crown_4", "12_crown_4"]),
-        ("supramolecules/2", vec!["crown_ether_15_crown_5", "15_crown_5"]),
-        ("supramolecules/3", vec!["crown_ether_18_crown_6", "18_crown_6"]),
+        (
+            "supramolecules/1",
+            vec!["crown_ether_12_crown_4", "12_crown_4"],
+        ),
+        (
+            "supramolecules/2",
+            vec!["crown_ether_15_crown_5", "15_crown_5"],
+        ),
+        (
+            "supramolecules/3",
+            vec!["crown_ether_18_crown_6", "18_crown_6"],
+        ),
         ("supramolecules/4", vec!["cryptand_222", "cryptand"]),
         ("supramolecules/8", vec!["fullerene_c60", "c60"]),
         ("supramolecules/9", vec!["fullerene_c70", "c70"]),
@@ -228,7 +237,11 @@ fn split_full_cdxml_into_pages(full_cdxml: &str) -> (String, Vec<String>) {
             match (next_open, next_close) {
                 (Some(o), Some(c)) if o < c => {
                     // Verify `<page` is followed by whitespace or `>`
-                    let after = full_cdxml.as_bytes().get(search + o + 5).copied().unwrap_or(b' ');
+                    let after = full_cdxml
+                        .as_bytes()
+                        .get(search + o + 5)
+                        .copied()
+                        .unwrap_or(b' ');
                     if after.is_ascii_whitespace() || after == b'>' {
                         depth += 1;
                     }
@@ -410,11 +423,8 @@ fn main() {
 
             // Detect row/column header cells in Hexoses / DNA Templates / RNA Templates:
             // They have `<t>` (and optionally a plain rectangle box) with NO `<fragment>`, `<curve>`, `<bioshape>`, `<arrow>`.
-            let is_header_cell = is_table_header_cat
-                && !has_fragment
-                && !has_curve
-                && !has_bioshape
-                && !has_arrow;
+            let is_header_cell =
+                is_table_header_cat && !has_fragment && !has_curve && !has_bioshape && !has_arrow;
 
             let single_cdxml = compact_cdxml(&header, page_xml);
             let Ok(doc) = parse_cdxml_document(&single_cdxml) else {
@@ -457,7 +467,13 @@ fn main() {
             }
 
             // Also skip pure text-only non-drawable cells in other categories (if any)
-            if !has_fragment && !has_curve && !has_bioshape && !has_arrow && !has_bracket && !has_graphic {
+            if !has_fragment
+                && !has_curve
+                && !has_bioshape
+                && !has_arrow
+                && !has_bracket
+                && !has_graphic
+            {
                 frontend_cells.push(FrontendTemplateCell {
                     id: None,
                     name: String::new(),
@@ -583,8 +599,7 @@ fn main() {
     }
 
     // 30th category: Solvents (from accessories/assets/templates/solvents.json)
-    let solvents_path =
-        root_dir.join("plugins/accessories/assets/templates/solvents.json");
+    let solvents_path = root_dir.join("plugins/accessories/assets/templates/solvents.json");
     if solvents_path.exists() {
         #[derive(Deserialize)]
         #[serde(rename_all = "camelCase")]
@@ -597,7 +612,8 @@ fn main() {
             keywords: Vec<String>,
         }
         let raw_solvents: Vec<RawSolvent> =
-            serde_json::from_slice(&fs::read(&solvents_path).unwrap()).expect("parse solvents.json");
+            serde_json::from_slice(&fs::read(&solvents_path).unwrap())
+                .expect("parse solvents.json");
         let sol_count = raw_solvents.len();
         for (idx, s) in raw_solvents.into_iter().enumerate() {
             let item_index = idx + 1;
@@ -631,12 +647,14 @@ fn main() {
             grid_columns: 5,
             file: "solvents.json".to_string(),
         });
-        println!("  Packed {:<24} -> {:>3} templates (cols=5, domain=accessories)", "Solvents", sol_count);
+        println!(
+            "  Packed {:<24} -> {:>3} templates (cols=5, domain=accessories)",
+            "Solvents", sol_count
+        );
     }
 
     // Write categories_index.json
-    let cat_index_path =
-        root_dir.join("plugins/template_library/assets/categories_index.json");
+    let cat_index_path = root_dir.join("plugins/template_library/assets/categories_index.json");
     fs::write(
         &cat_index_path,
         serde_json::to_string_pretty(&cat_index_entries).unwrap(),

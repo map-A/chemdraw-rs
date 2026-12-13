@@ -5,8 +5,8 @@
 //! stacked/rotated typography, and embedded RGBA images—with zero ChemDrawSDK dependency.
 
 use super::scene::{
-    build_render_scene, PathSegment, PositionedText, RenderScene, SceneColor, SceneFill,
-    SceneNodeKind, SceneSpan, TextAlign,
+    PathSegment, PositionedText, RenderScene, SceneColor, SceneFill, SceneNodeKind, SceneSpan,
+    TextAlign, build_render_scene,
 };
 use super::typography::measure_text;
 use crate::cdxml::tags::tag_color::generic_rgb_to_rgba8;
@@ -138,8 +138,16 @@ fn emit_svg_text(tb: &PositionedText, body: &mut String, off_x: f32, off_y: f32)
             if !sp.text.is_empty() {
                 let (font, eff_size, y_shift) = span_metrics(sp);
                 let col_hex = rgb_to_hex(sp.color);
-                let weight = if sp.is_bold { " font-weight=\"bold\"" } else { "" };
-                let style = if sp.is_italic { " font-style=\"italic\"" } else { "" };
+                let weight = if sp.is_bold {
+                    " font-weight=\"bold\""
+                } else {
+                    ""
+                };
+                let style = if sp.is_italic {
+                    " font-style=\"italic\""
+                } else {
+                    ""
+                };
                 let deco = if sp.is_underline {
                     " text-decoration=\"underline\""
                 } else {
