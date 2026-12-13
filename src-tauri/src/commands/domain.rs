@@ -272,7 +272,7 @@ pub fn doc_group_selection(
     graphic_ids.extend(arrow_ids);
     graphic_ids.extend(bracket_ids);
     let state = cmd_dispatch(
-        doc_id,
+        doc_id.clone(),
         XcdxCommand::GroupEntities {
             atom_ids,
             graphic_ids,
@@ -280,7 +280,12 @@ pub fn doc_group_selection(
         },
         None,
     )?;
-    Ok(Some((1, state)))
+    let group_id = global_command_center()
+        .lock()
+        .ok()
+        .and_then(|c| c.get_xdoc(&doc_id).and_then(|d| d.graphics.groups.last().map(|g| g.id)))
+        .unwrap_or(1);
+    Ok(Some((group_id, state)))
 }
 
 #[tauri::command]
@@ -334,10 +339,24 @@ pub fn doc_reorder_shapes(
 pub fn doc_join_selected_atoms(
     doc_id: String,
     atom_ids: Vec<usize>,
-    _tolerance: Option<f32>,
+    tolerance: Option<f32>,
 ) -> Result<JoinAtomsResultDto, String> {
     if atom_ids.len() < 2 {
         return Err("Select at least 2 atoms to join".to_string());
+    }
+    if let Some(max_dist) = tolerance {
+        let center = global_command_center().lock().map_err(|e| e.to_string())?;
+        if let Some(xdoc) = center.get_xdoc(&doc_id) {
+            let find_pos = |id: usize| -> Option<[f32; 2]> {
+                xdoc.topology.fragments.iter().find_map(|f| f.molecule.get_atom(id).map(|a| a.pos))
+            };
+            if let (Some(p1), Some(p2)) = (find_pos(atom_ids[0]), find_pos(atom_ids[1])) {
+                let d = (p1[0] - p2[0]).hypot(p1[1] - p2[1]);
+                if d > max_dist {
+                    return Err(format!("Selected atoms are {:.1} pt apart (tolerance {:.1} pt)", d, max_dist));
+                }
+            }
+        }
     }
     let state = cmd_dispatch(
         doc_id,
@@ -480,13 +499,22 @@ pub fn doc_apply_style_patch(
             }
         }
     }
+    let patch_group_id = if !ops.is_empty() && !text_ids.is_empty() {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        Some(format!("batch:style_{}", nanos))
+    } else {
+        None
+    };
     if !ops.is_empty() {
         let state = cmd_dispatch(
             doc_id.clone(),
             XcdxCommand::LegacyTransactionOp {
                 op: TransactionOp::Batch(ops),
             },
-            None,
+            patch_group_id.clone(),
         )?;
         if text_ids.is_empty() {
             return Ok(Some(state));
@@ -509,7 +537,7 @@ pub fn doc_apply_style_patch(
                     },
                 },
             },
-            None,
+            patch_group_id.clone(),
         )?;
     }
     crate::commands::document::doc_get(doc_id)

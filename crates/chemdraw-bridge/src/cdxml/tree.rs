@@ -83,11 +83,21 @@ pub fn parse_xml_to_tree<'a>(xml: &'a str) -> Result<XmlNode<'a>, String> {
             break;
         }
 
-        // Skip comments, processing instructions and doctype declarations
+        // Skip comments, CDATA, processing instructions and doctype declarations
         if bytes[pos] == b'?' || bytes[pos] == b'!' {
             if xml[pos..].starts_with("!--") {
                 if let Some(end_idx) = xml[pos..].find("-->") {
                     pos += end_idx + 3;
+                } else {
+                    pos = len;
+                }
+            } else if xml[pos..].starts_with("![CDATA[") {
+                let cdata_start = pos + 8;
+                if let Some(end_rel) = xml[cdata_start..].find("]]>") {
+                    if let Some(top) = stack.last_mut() {
+                        top.text.push_str(&xml[cdata_start..cdata_start + end_rel]);
+                    }
+                    pos = cdata_start + end_rel + 3;
                 } else {
                     pos = len;
                 }
@@ -185,9 +195,13 @@ pub fn parse_xml_to_tree<'a>(xml: &'a str) -> Result<XmlNode<'a>, String> {
         }
 
         if is_end_tag {
-            if stack.len() > 1 {
-                if let Some(finished) = stack.pop() {
-                    if let Some(parent) = stack.last_mut() {
+            if let Some(match_idx) = stack.iter().rposition(|n| n.tag == tag_name)
+                && match_idx > 0
+            {
+                while stack.len() > match_idx {
+                    if let Some(finished) = stack.pop()
+                        && let Some(parent) = stack.last_mut()
+                    {
                         parent.children.push(finished);
                     }
                 }
@@ -237,6 +251,24 @@ pub fn unescape_xml_into(s: &str, out: &mut String) {
                 "amp" => out.push('&'),
                 "apos" => out.push('\''),
                 "quot" => out.push('"'),
+                _ if entity.starts_with("#x") || entity.starts_with("#X") => {
+                    if let Ok(cp) = u32::from_str_radix(&entity[2..], 16)
+                        && let Some(ch) = char::from_u32(cp)
+                    {
+                        out.push(ch);
+                    } else {
+                        out.push_str(&remainder[..=semi_pos]);
+                    }
+                }
+                _ if entity.starts_with('#') => {
+                    if let Ok(cp) = entity[1..].parse::<u32>()
+                        && let Some(ch) = char::from_u32(cp)
+                    {
+                        out.push(ch);
+                    } else {
+                        out.push_str(&remainder[..=semi_pos]);
+                    }
+                }
                 _ => {
                     out.push_str(&remainder[..=semi_pos]);
                 }

@@ -217,7 +217,8 @@ impl VectorStore for LanceVectorStore {
         }
 
         // Delete previous entry if exists
-        let _ = self.table.delete(&format!("id = '{}'", id)).await;
+        let escaped_id = id.replace('\'', "''");
+        let _ = self.table.delete(&format!("id = '{}'", escaped_id)).await;
 
         let id_array = Arc::new(StringArray::from(vec![id]));
         let values = Arc::new(Float32Array::from(vector.to_vec()));
@@ -309,8 +310,9 @@ impl VectorStore for LanceVectorStore {
     }
 
     async fn delete(&self, id: &str) -> Result<(), String> {
+        let escaped_id = id.replace('\'', "''");
         self.table
-            .delete(&format!("id = '{}'", id))
+            .delete(&format!("id = '{}'", escaped_id))
             .await
             .map_err(|e| format!("Failed to delete vector from LanceDB: {}", e))?;
         Ok(())

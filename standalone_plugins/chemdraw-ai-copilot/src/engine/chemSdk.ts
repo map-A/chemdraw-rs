@@ -47,8 +47,45 @@ export interface ChemCommands {
   clearSelection(): void;
 }
 
+export interface ChemDocumentSnapshot {
+  id: string;
+  fileName?: string;
+  molecule?: {
+    atoms?: AtomAST[];
+    bonds?: BondAST[];
+  };
+  selectedAtomIds?: Set<number>;
+  selectedBondIds?: Set<number>;
+}
+
+export interface ChemStoreHost {
+  activeDoc: ChemDocumentSnapshot | null;
+  undo?: (docId?: string) => Promise<void> | void;
+  redo?: (docId?: string) => Promise<void> | void;
+  selectAll?: (docId?: string) => void;
+  clearSelection?: (docId?: string) => void;
+  updateAtom: (id: number, patch: Partial<AtomAST>, docId?: string) => void;
+  addAtom: (element: string, pos: [number, number], docId?: string) => number;
+  addBond: (source: number, target: number, bondType?: string, docId?: string) => number;
+  updateBond: (id: number, patch: Partial<BondAST>, docId?: string) => void;
+  deleteSelected: (docId?: string) => void;
+  deleteEntities?: (
+    entities: {
+      atomIds?: number[];
+      bondIds?: number[];
+    },
+    docId?: string
+  ) => void;
+  notify?: () => void;
+}
+
+interface ChemdrawWindowHost extends Window {
+  __CHEMDRAW_EXECUTE_ACTION__?: (commandId: string, args?: Record<string, unknown>) => Promise<unknown>;
+  __CHEMDRAW_STAMP_SMILES__?: (smiles: string, pos?: [number, number], label?: string) => Promise<void>;
+}
+
 export interface ChemContext {
-  doc: any;
+  doc: ChemDocumentSnapshot;
   selection: {
     hasSelection: boolean;
     selectedAtomIds: number[];
@@ -70,7 +107,7 @@ export interface ChemContext {
   notify(message: string, type?: 'success' | 'info' | 'warning' | 'error'): void;
 }
 
-export function createChemContext(store: any): ChemContext {
+export function createChemContext(store: ChemStoreHost): ChemContext {
   const doc = store.activeDoc;
   if (!doc) {
     throw new Error('当前画卷无活跃文档 (No Active Document)');
@@ -79,6 +116,7 @@ export function createChemContext(store: any): ChemContext {
   const selectedIds: Set<number> = doc.selectedAtomIds || new Set();
   const selectedBondIds: Set<number> = doc.selectedBondIds || new Set();
   const hasSelection = selectedIds.size > 0;
+  const hostWin = typeof window !== 'undefined' ? (window as ChemdrawWindowHost) : undefined;
 
   const math: ChemMath = {
     centroid(atoms: AtomAST[]): [number, number] {
@@ -152,7 +190,7 @@ export function createChemContext(store: any): ChemContext {
 
   const commands: ChemCommands = {
     async cleanUp2D() {
-      const exec = (window as any).__CHEMDRAW_EXECUTE_ACTION__;
+      const exec = hostWin?.__CHEMDRAW_EXECUTE_ACTION__;
       if (typeof exec === 'function') {
         await exec('struct.cleanup');
       } else {
@@ -160,18 +198,22 @@ export function createChemContext(store: any): ChemContext {
       }
     },
     undo() {
-      store.undo?.(doc.id);
+      void store.undo?.(doc.id);
     },
     redo() {
-      store.redo?.(doc.id);
+      void store.redo?.(doc.id);
     },
     selectAll() {
       store.selectAll?.();
     },
     clearSelection() {
-      doc.selectedAtomIds?.clear();
-      doc.selectedBondIds?.clear();
-      store.notify?.();
+      if (store.clearSelection) {
+        store.clearSelection(doc.id);
+      } else {
+        doc.selectedAtomIds?.clear();
+        doc.selectedBondIds?.clear();
+        store.notify?.();
+      }
     },
   };
 
@@ -186,7 +228,7 @@ export function createChemContext(store: any): ChemContext {
     getSelectedAtoms(): AtomAST[] {
       const atoms = doc.molecule?.atoms || [];
       if (hasSelection) {
-        return atoms.filter((a: any) => selectedIds.has(a.id));
+        return atoms.filter((a) => selectedIds.has(a.id));
       }
       return atoms;
     },
@@ -194,90 +236,68 @@ export function createChemContext(store: any): ChemContext {
     getSelectedBonds(): BondAST[] {
       const bonds = doc.molecule?.bonds || [];
       if (hasSelection) {
-        return bonds.filter((b: any) => selectedIds.has(b.source) && selectedIds.has(b.target));
+        return bonds.filter((b) => selectedIds.has(b.source) && selectedIds.has(b.target));
       }
       return bonds;
     },
 
     updateAtom(id: number, patch: Partial<AtomAST>) {
-      store.updateAtom(id, patch);
+      store.updateAtom(id, patch, doc.id);
     },
 
     updateAtoms(ids: number[], updater: (atom: AtomAST) => Partial<AtomAST>) {
       ids.forEach((id) => {
-        const atom = doc.molecule?.atoms?.find((a: any) => a.id === id);
+        const atom = doc.molecule?.atoms?.find((a) => a.id === id);
         if (atom) {
           const patch = updater(atom);
-          store.updateAtom(id, patch);
+          store.updateAtom(id, patch, doc.id);
         }
       });
     },
 
     addAtom(atomData: { element: string; pos: [number, number]; charge?: number }): number {
-      const atoms = doc.molecule?.atoms || [];
-      const newId = atoms.reduce((max: number, a: any) => Math.max(max, a.id), 0) + 1;
-      const newAtom: AtomAST = {
-        id: newId,
-        element: atomData.element.toUpperCase(),
-        pos: [Math.round(atomData.pos[0] * 10) / 10, Math.round(atomData.pos[1] * 10) / 10],
-        charge: atomData.charge ?? 0,
-      };
-      doc.molecule.atoms.push(newAtom);
-      doc.isDirty = true;
-      store.notify?.();
+      const pos: [number, number] = [
+        Math.round(atomData.pos[0] * 10) / 10,
+        Math.round(atomData.pos[1] * 10) / 10,
+      ];
+      const newId = store.addAtom(atomData.element.toUpperCase(), pos, doc.id);
+      if (typeof atomData.charge === 'number' && atomData.charge !== 0) {
+        store.updateAtom(newId, { charge: atomData.charge }, doc.id);
+      }
       return newId;
     },
 
     addBond(bondData: { source: number; target: number; bond_type?: string }): number {
-      const bonds = doc.molecule?.bonds || [];
-      const newId = bonds.reduce((max: number, b: any) => Math.max(max, b.id), 0) + 1;
-      const newBond: BondAST = {
-        id: newId,
-        source: bondData.source,
-        target: bondData.target,
-        bond_type: bondData.bond_type || 'Single',
-      };
-      doc.molecule.bonds.push(newBond);
-      doc.isDirty = true;
-      store.notify?.();
-      return newId;
+      return store.addBond(bondData.source, bondData.target, bondData.bond_type || 'Single', doc.id);
     },
 
     updateBond(source: number, target: number, patch: Partial<BondAST>) {
       const bond = doc.molecule?.bonds?.find(
-        (b: any) => (b.source === source && b.target === target) || (b.source === target && b.target === source)
+        (b) => (b.source === source && b.target === target) || (b.source === target && b.target === source)
       );
       if (bond) {
-        Object.assign(bond, patch);
-        doc.isDirty = true;
-        store.notify?.();
+        store.updateBond(bond.id, patch, doc.id);
       }
     },
 
     deleteSelection() {
       if (!hasSelection) return;
-      const remainingAtoms = doc.molecule.atoms.filter((a: any) => !selectedIds.has(a.id));
-      const remainingBonds = doc.molecule.bonds.filter(
-        (b: any) => !selectedIds.has(b.source) && !selectedIds.has(b.target)
-      );
-      store.setMolecule({ ...doc.molecule, atoms: remainingAtoms, bonds: remainingBonds }, true, doc.id);
-      doc.selectedAtomIds.clear();
-      doc.selectedBondIds.clear();
+      store.deleteSelected(doc.id);
     },
 
     deleteAtom(id: number) {
-      const remainingAtoms = doc.molecule.atoms.filter((a: any) => a.id !== id);
-      const remainingBonds = doc.molecule.bonds.filter((b: any) => b.source !== id && b.target !== id);
-      store.setMolecule({ ...doc.molecule, atoms: remainingAtoms, bonds: remainingBonds }, true, doc.id);
+      const connectedBondIds = (doc.molecule?.bonds || [])
+        .filter((b) => b.source === id || b.target === id)
+        .map((b) => b.id);
+      store.deleteEntities?.({ atomIds: [id], bondIds: connectedBondIds }, doc.id);
     },
 
     deleteBond(id: number) {
-      const remainingBonds = doc.molecule.bonds.filter((b: any) => b.id !== id);
-      store.setMolecule({ ...doc.molecule, bonds: remainingBonds }, true, doc.id);
+      store.deleteEntities?.({ bondIds: [id] }, doc.id);
     },
 
     async insertMolecule(smiles: string, pos?: [number, number], label?: string): Promise<void> {
-      const stampFn = (window as any).__CHEMDRAW_STAMP_SMILES__;
+      const stampFn = hostWin?.__CHEMDRAW_STAMP_SMILES__;
       if (typeof stampFn === 'function') {
         await stampFn(smiles, pos, label);
       } else {

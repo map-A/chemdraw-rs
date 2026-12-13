@@ -375,6 +375,25 @@ class WorkbenchLayoutManager {
     }
   }
 
+  private saveTimer: ReturnType<typeof setTimeout> | null = null;
+  private dragCleanup: (() => void) | null = null;
+
+  private scheduleSaveState() {
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => {
+      this.saveTimer = null;
+      this.saveState();
+    }, 150);
+  }
+
+  public flushSaveState() {
+    if (this.saveTimer) {
+      clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+    }
+    this.saveState();
+  }
+
   private saveState() {
     try {
       localStorage.setItem('chemdraw_bsp_layout_tree', JSON.stringify(this.slots));
@@ -675,7 +694,7 @@ class WorkbenchLayoutManager {
     for (const s of ['primary_sidebar', 'central_area', 'secondary_sidebar', 'bottom_panel'] as DockSlot[]) {
       const slot = this.slots[s];
       if (slot.root && updateSplitRatio(slot.root, splitId, ratio)) {
-        this.saveState();
+        this.scheduleSaveState();
         this.notify();
         return;
       }
@@ -803,7 +822,7 @@ class WorkbenchLayoutManager {
   public setPrimarySidebarWidth(width: number) {
     this.slots.primary_sidebar.size = Math.max(180, Math.min(width, 600));
     toolboxStore.sidebarWidth = this.slots.primary_sidebar.size;
-    this.saveState();
+    this.scheduleSaveState();
     this.notify();
   }
 
@@ -833,7 +852,7 @@ class WorkbenchLayoutManager {
   public setBottomPanelHeight(height: number) {
     this.slots.bottom_panel.size = Math.max(100, Math.min(height, 800));
     toolboxStore.bottomPanelHeight = this.slots.bottom_panel.size;
-    this.saveState();
+    this.scheduleSaveState();
     this.notify();
   }
 
@@ -863,7 +882,7 @@ class WorkbenchLayoutManager {
   public setSecondarySidebarWidth(width: number) {
     this.slots.secondary_sidebar.size = Math.max(180, Math.min(width, 600));
     toolboxStore.secondarySidebarWidth = this.slots.secondary_sidebar.size;
-    this.saveState();
+    this.scheduleSaveState();
     this.notify();
   }
 
@@ -1072,8 +1091,20 @@ class WorkbenchLayoutManager {
     this.notify();
   }
 
+  public cancelViewDrag() {
+    if (this.dragCleanup) {
+      this.dragCleanup();
+      this.dragCleanup = null;
+    }
+    if (this.activeViewDrag) {
+      this.activeViewDrag = null;
+      this.notify();
+    }
+  }
+
   // Interactive 5-Way Drag & Drop Session
   public startViewDrag(viewId: string, sourceSlot: DockSlot, mouseX: number, mouseY: number, sourcePaneId?: number) {
+    this.cancelViewDrag();
     this.activeViewDrag = {
       viewId,
       sourceSlot,
@@ -1185,9 +1216,23 @@ class WorkbenchLayoutManager {
       this.notify();
     };
 
-    const handleMouseUp = () => {
+    const cleanupListeners = () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('blur', handleCancel);
+      this.dragCleanup = null;
+    };
+
+    const handleCancel = () => {
+      cleanupListeners();
+      if (this.activeViewDrag) {
+        this.activeViewDrag = null;
+        this.notify();
+      }
+    };
+
+    const handleMouseUp = () => {
+      cleanupListeners();
 
       if (this.activeViewDrag && this.activeViewDrag.target) {
         this.dropView(this.activeViewDrag.viewId, this.activeViewDrag.target);
@@ -1196,8 +1241,10 @@ class WorkbenchLayoutManager {
       this.notify();
     };
 
+    this.dragCleanup = cleanupListeners;
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('blur', handleCancel);
   }
 }
 

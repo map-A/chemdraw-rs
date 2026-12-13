@@ -107,7 +107,9 @@ fn dfs_write_smiles(
         if visited_bonds.contains(&bond.id) {
             continue;
         }
-        let other_id = bond.other_atom(current_atom_id).unwrap();
+        let Some(other_id) = bond.other_atom(current_atom_id) else {
+            continue;
+        };
         if Some(other_id) == parent_atom_id {
             continue;
         }
@@ -136,7 +138,9 @@ fn dfs_write_smiles(
         if visited_bonds.contains(&bond.id) {
             continue;
         }
-        let other_id = bond.other_atom(current_atom_id).unwrap();
+        let Some(other_id) = bond.other_atom(current_atom_id) else {
+            continue;
+        };
         if !visited_atoms.contains(&other_id) {
             children.push((other_id, bond));
         }

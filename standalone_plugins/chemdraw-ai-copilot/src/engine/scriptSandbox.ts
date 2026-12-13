@@ -1,9 +1,14 @@
-import { createChemContext } from './chemSdk';
+import { createChemContext, type ChemStoreHost } from './chemSdk';
 import type { ToolExecutionRecord } from '../types';
 
-function getDocumentStore(): any {
+interface SandboxWindow extends Window {
+  __CHEMDRAW_DOCUMENT_STORE__?: ChemStoreHost;
+  __CHEMDRAW_EXECUTE_ACTION__?: (commandId: string, args?: Record<string, unknown>) => Promise<unknown>;
+}
+
+function getDocumentStore(): ChemStoreHost | null {
   if (typeof window !== 'undefined') {
-    return (window as any).__CHEMDRAW_DOCUMENT_STORE__;
+    return (window as SandboxWindow).__CHEMDRAW_DOCUMENT_STORE__ ?? null;
   }
   return null;
 }
@@ -38,24 +43,18 @@ export async function executeChemScript(
     };
   }
 
-  // Record a history snapshot before script mutation for single-step Undo (⌘Z)
-  if (typeof store.recordDocHistory === 'function') {
-    store.recordDocHistory(doc.id);
-  }
-
   try {
     const chemContext = createChemContext(store);
 
     // Construct AsyncFunction sandbox
     // Arguments: 'chem'
-    const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+    const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor as new (
+      argName: string,
+      body: string
+    ) => (ctx: typeof chemContext) => Promise<unknown>;
     const runner = new AsyncFunction('chem', `"use strict";\n${script}`);
 
     const scriptOutput = await runner(chemContext);
-
-    // Notify UI / canvas update
-    doc.isDirty = true;
-    store.notify?.();
 
     const outputMessage = typeof scriptOutput === 'string' && scriptOutput.trim()
       ? scriptOutput.trim()
@@ -70,13 +69,14 @@ export async function executeChemScript(
       success: true,
       message: outputMessage,
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('ChemScript execution failed:', err);
-    const errMsg = err?.message || String(err);
+    const errObj = err instanceof Error ? err : null;
+    const errMsg = errObj ? errObj.message : String(err);
     return {
       toolName: 'eval_chem_script',
       args: { script, intent },
-      result: { error: errMsg, stack: err?.stack },
+      result: { error: errMsg, stack: errObj?.stack },
       success: false,
       message: `执行失败: ${errMsg}`,
     };
@@ -88,10 +88,11 @@ export async function executeChemScript(
  */
 export async function dispatchHostCommand(
   commandId: string,
-  args?: any
+  args?: Record<string, unknown>
 ): Promise<ToolExecutionRecord> {
   try {
-    const exec = (window as any).__CHEMDRAW_EXECUTE_ACTION__;
+    const exec =
+      typeof window !== 'undefined' ? (window as SandboxWindow).__CHEMDRAW_EXECUTE_ACTION__ : undefined;
     if (typeof exec === 'function') {
       const res = await exec(commandId, args);
       return {
@@ -115,13 +116,14 @@ export async function dispatchHostCommand(
       success: true,
       message: `✓ 已发送宿主命令事件 [${commandId}]`,
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const errMsg = err instanceof Error ? err.message : String(err);
     return {
       toolName: 'dispatch_host_command',
       args: { command_id: commandId, args },
       result: null,
       success: false,
-      message: `宿主命令执行失败: ${err.message || err}`,
+      message: `宿主命令执行失败: ${errMsg}`,
     };
   }
 }

@@ -4,7 +4,10 @@
 //! crash-recovering, and saving canonical `XcdxDocument` sessions across all open tabs.
 
 use crate::command::{CommandEffectMeta, XcdxCommand, execute_command};
-use crate::diff::{SceneDiff, XcdxDiff, build_full_scene_diff, build_incremental_scene_diff};
+use crate::diff::{
+    SceneDiff, XcdxDiff, build_full_scene_diff, build_incremental_scene_diff,
+    compute_document_bounds,
+};
 use crate::preview::{GhostPreviewDto, preview_command};
 use chemdraw_codecs::{
     ExportFidelityReport, XcdxFormatKind, check_export_fidelity, export_xcdx_to_bytes,
@@ -31,6 +34,7 @@ pub struct ActiveDocumentSession {
     pub origin_format: XcdxFormatKind,
     pub tab_index: i32,
     pub is_dirty: bool,
+    pub clean_undo_depth: Option<usize>,
     pub undo_stack: Vec<XcdxDiff>,
     pub redo_stack: Vec<XcdxDiff>,
     /// Incrementally maintained per-fragment `SceneNode` cache (`O(|dirty_fragment|)` updates)
@@ -92,13 +96,7 @@ impl ActiveDocumentSession {
     /// Assemble the complete Z-ordered `RenderScene` from cached fragment & graphic buckets
     /// without re-running bond geometry or CoreText measurement on untouched fragments!
     pub fn compose_cached_render_scene(&self) -> chemdraw_render::RenderScene {
-        let bounds = self
-            .xdoc
-            .topology
-            .fragments
-            .first()
-            .map(|f| f.bbox)
-            .unwrap_or(self.xdoc.document.page.bounds);
+        let bounds = compute_document_bounds(&self.xdoc);
         let mut scene = chemdraw_render::RenderScene::new(
             bounds,
             self.xdoc.document.theme.bg_rgb,
@@ -108,7 +106,9 @@ impl ActiveDocumentSession {
             if let Some(nodes) = self.cached_fragment_nodes.get(&frag.fragment_id) {
                 scene.nodes.extend(nodes.iter().cloned());
             }
+            let mut pos_by_id = HashMap::with_capacity(frag.molecule.atoms.len());
             for a in &frag.molecule.atoms {
+                pos_by_id.insert(a.id, a.pos);
                 if a.visible {
                     scene.hit_boxes.push(chemdraw_render::SceneHitBox {
                         kind: chemdraw_render::SceneEntityKind::Atom,
@@ -123,18 +123,17 @@ impl ActiveDocumentSession {
                 }
             }
             for b in &frag.molecule.bonds {
-                if let (Some(a1), Some(a2)) = (
-                    frag.molecule.get_atom(b.source),
-                    frag.molecule.get_atom(b.target),
-                ) {
+                if let (Some(&p1), Some(&p2)) =
+                    (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
+                {
                     scene.hit_boxes.push(chemdraw_render::SceneHitBox {
                         kind: chemdraw_render::SceneEntityKind::Bond,
                         id: b.id,
                         bounds: [
-                            a1.pos[0].min(a2.pos[0]),
-                            a1.pos[1].min(a2.pos[1]),
-                            a1.pos[0].max(a2.pos[0]),
-                            a1.pos[1].max(a2.pos[1]),
+                            p1[0].min(p2[0]),
+                            p1[1].min(p2[1]),
+                            p1[0].max(p2[0]),
+                            p1[1].max(p2[1]),
                         ],
                     });
                 }
@@ -237,6 +236,7 @@ impl CommandCenter {
             origin_format: XcdxFormatKind::Xcdx,
             tab_index,
             is_dirty: false,
+            clean_undo_depth: Some(0),
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
             cached_fragment_nodes: HashMap::new(),
@@ -276,6 +276,7 @@ impl CommandCenter {
             origin_format: detected_fmt,
             tab_index,
             is_dirty: false,
+            clean_undo_depth: Some(0),
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
             cached_fragment_nodes: HashMap::new(),
@@ -308,7 +309,11 @@ impl CommandCenter {
                 .and_then(|n| n.to_str())
                 .unwrap_or("document");
             let hash = format!("{:x}", bytes.len() ^ 0x9E37_79B9);
-            let thumb = export_xcdx_to_png(&sess.xdoc, 72, false).ok();
+            let thumb = if bytes.len() <= 2_000_000 {
+                export_xcdx_to_png(&sess.xdoc, 72, false).ok()
+            } else {
+                None
+            };
             let _ = database.index_xcdx_document(
                 doc_id,
                 &path_str,
@@ -364,12 +369,24 @@ impl CommandCenter {
         session.sync_cache_from_diff(&scene_diff);
 
         if !diff.is_noop() {
+            if session
+                .clean_undo_depth
+                .is_some_and(|d| d > session.undo_stack.len())
+            {
+                session.clean_undo_depth = None;
+            }
             session.is_dirty = true;
             session.redo_stack.clear();
-            let pushed = if let Some(last) = session.undo_stack.last_mut() {
-                match last.try_coalesce(diff) {
-                    Ok(()) => None,
-                    Err(unmerged) => Some(unmerged),
+            let allow_coalesce =
+                session.clean_undo_depth != Some(session.undo_stack.len());
+            let pushed = if allow_coalesce {
+                if let Some(last) = session.undo_stack.last_mut() {
+                    match last.try_coalesce(diff) {
+                        Ok(()) => None,
+                        Err(unmerged) => Some(unmerged),
+                    }
+                } else {
+                    Some(diff)
                 }
             } else {
                 Some(diff)
@@ -377,6 +394,8 @@ impl CommandCenter {
             if let Some(d) = pushed {
                 if session.undo_stack.len() >= MAX_UNDO_DEPTH {
                     session.undo_stack.remove(0);
+                    session.clean_undo_depth =
+                        session.clean_undo_depth.and_then(|depth| depth.checked_sub(1));
                 }
                 session.undo_stack.push(d);
             }
@@ -401,7 +420,7 @@ impl CommandCenter {
         let scene_diff = build_incremental_scene_diff(&session.xdoc, &inv);
         session.sync_cache_from_diff(&scene_diff);
         session.redo_stack.push(diff);
-        session.is_dirty = !session.undo_stack.is_empty();
+        session.is_dirty = session.clean_undo_depth != Some(session.undo_stack.len());
         Some(session.build_receipt(scene_diff, CommandEffectMeta::default()))
     }
 
@@ -413,7 +432,7 @@ impl CommandCenter {
         let scene_diff = build_incremental_scene_diff(&session.xdoc, &diff);
         session.sync_cache_from_diff(&scene_diff);
         session.undo_stack.push(diff);
-        session.is_dirty = true;
+        session.is_dirty = session.clean_undo_depth != Some(session.undo_stack.len());
         Some(session.build_receipt(scene_diff, CommandEffectMeta::default()))
     }
 
@@ -517,6 +536,7 @@ impl CommandCenter {
             sess.origin_path = Some(path_str.clone());
             sess.origin_format = target_fmt;
             sess.is_dirty = false;
+            sess.clean_undo_depth = Some(sess.undo_stack.len());
             if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
                 sess.xdoc.document.title = stem.to_string();
             }
@@ -527,7 +547,11 @@ impl CommandCenter {
                     .and_then(|n| n.to_str())
                     .unwrap_or("document.xcdx");
                 let hash = format!("{:x}", bytes.len() ^ 0x517C_C1B7);
-                let thumb = export_xcdx_to_png(&sess.xdoc, 72, false).ok();
+                let thumb = if bytes.len() <= 2_000_000 {
+                    export_xcdx_to_png(&sess.xdoc, 72, false).ok()
+                } else {
+                    None
+                };
                 let _ = database.index_xcdx_document(
                     doc_id,
                     &path_str,
@@ -607,6 +631,7 @@ impl CommandCenter {
             origin_format,
             tab_index: draft.tab_index,
             is_dirty: draft.is_dirty,
+            clean_undo_depth: if draft.is_dirty { None } else { Some(undo_stack.len()) },
             undo_stack,
             redo_stack: Vec::new(),
             cached_fragment_nodes: HashMap::new(),

@@ -318,7 +318,7 @@ pub fn to_cdxml(mol: &Molecule) -> String {
                 attrs.push_str(" Radical=\"Doublet\"");
             }
             if let Some(ref nt) = atom.node_type {
-                attrs.push_str(&format!(" NodeType=\"{}\"", nt));
+                attrs.push_str(&format!(" NodeType=\"{}\"", escape_xml(nt)));
             }
             if let Some(c) = atom.color {
                 if let Some(slot) = find_color_slot(c, &effective_color_table) {
@@ -387,12 +387,12 @@ pub fn to_cdxml(mol: &Molecule) -> String {
             };
             let mut extra = String::new();
             if let Some(ref d) = bond.display {
-                extra.push_str(&format!(" Display=\"{}\"", d));
+                extra.push_str(&format!(" Display=\"{}\"", escape_xml(d)));
             } else if !display_attr.is_empty() {
                 extra.push_str(display_attr);
             }
             if let Some(ref dp) = bond.double_position {
-                extra.push_str(&format!(" DoublePosition=\"{}\"", dp));
+                extra.push_str(&format!(" DoublePosition=\"{}\"", escape_xml(dp)));
             }
             if let Some(c) = bond.color {
                 if let Some(slot) = find_color_slot(c, &effective_color_table) {

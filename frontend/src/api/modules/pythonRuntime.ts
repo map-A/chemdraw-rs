@@ -73,8 +73,9 @@ export async function executeCanvasAction(act: CanvasAction): Promise<void> {
       await documentStore.stampMolecule(act.molecule, act.center);
     } else if (act.action === 'stamp_ring') {
       const ringKind = act.kind || 'benzene';
-      const cx = doc ? (500 - doc.pan[0]) / doc.zoom : 400;
-      const cy = doc ? (350 - doc.pan[1]) / doc.zoom : 300;
+      const safeZoom = doc && Number.isFinite(doc.zoom) ? Math.max(0.1, doc.zoom) : 1.0;
+      const cx = doc ? (500 - doc.pan[0]) / safeZoom : 400;
+      const cy = doc ? (350 - doc.pan[1]) / safeZoom : 300;
       const pos: [number, number] = act.center || [cx, cy];
       const ok = await documentStore.applyRingTool(ringKind, { type: 'BlankSpace', id: pos });
       if (!ok && act.molecule) {

@@ -8,7 +8,7 @@ export type ActivityBarLocation = 'left' | 'right';
 export type ActivityBarPosition = 'left' | 'right' | 'top' | 'bottom';
 export type ActivityBarAlign = 'top' | 'bottom' | 'center';
 
-export const TOOL_GRID_FACTORS = [1, 2, 3, 4, 6, 9, 12, 18, 36] as const;
+const TOOL_GRID_FACTORS = [1, 2, 3, 4, 6, 9, 12, 18, 36] as const;
 
 /**
  * Area-based geometry formula for 36 ChemDraw tools:
@@ -113,7 +113,7 @@ export interface DockableToolbarConfig {
   collapsed?: boolean;
 }
 
-export interface ToolboxState {
+interface ToolboxState {
   quickToolbarDock: DockPosition;
   quickToolbarPos: { x: number; y: number };
   quickToolbarVisible: boolean;
@@ -652,10 +652,28 @@ class ToolboxManager {
     this.notify();
   }
 
+  private saveTimer: ReturnType<typeof setTimeout> | null = null;
+
+  public scheduleSaveToolbarsState() {
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => {
+      this.saveTimer = null;
+      this.saveToolbarsState();
+    }, 150);
+  }
+
+  public flushToolbarsState() {
+    if (this.saveTimer) {
+      clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+    }
+    this.saveToolbarsState();
+  }
+
   public setToolbarSize(id: string, size: { width?: number; height?: number }) {
     const tb = this.ensureToolbar(id);
     tb.size = { ...tb.size, ...size };
-    this.saveToolbarsState();
+    this.scheduleSaveToolbarsState();
     this.notify();
   }
 
@@ -672,7 +690,11 @@ class ToolboxManager {
 
   public bringToFront(id: string) {
     const tb = this.ensureToolbar(id);
-    const list = (this.dockOrder['floating'] || []).filter(item => item !== id);
+    const current = this.dockOrder['floating'] || [];
+    if (current.length > 0 && current[current.length - 1] === tb.id) {
+      return;
+    }
+    const list = current.filter(item => item !== id);
     list.push(tb.id);
     this.dockOrder['floating'] = list;
     this.saveToolbarsState();

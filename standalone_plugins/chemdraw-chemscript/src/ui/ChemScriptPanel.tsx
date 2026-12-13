@@ -150,13 +150,13 @@ export const ChemScriptPanel: React.FC = () => {
 
     if (language === 'javascript') {
       const virtualConsole = {
-        log: (...args: any[]) => {
+        log: (...args: unknown[]) => {
           appendLog(args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' '));
         },
-        warn: (...args: any[]) => {
+        warn: (...args: unknown[]) => {
           appendLog('[WARN] ' + args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' '));
         },
-        error: (...args: any[]) => {
+        error: (...args: unknown[]) => {
           appendLog('[ERROR] ' + args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' '));
         },
       };
@@ -165,8 +165,9 @@ export const ChemScriptPanel: React.FC = () => {
         const runner = new Function('chemdraw', 'console', scriptCode);
         await Promise.resolve(runner(host, virtualConsole));
         appendLog('✓ JavaScript 脚本执行成功 (Status: OK)');
-      } catch (err: any) {
-        appendLog(`❌ 运行时异常: ${err?.message || String(err)}`);
+      } catch (err: unknown) {
+        const errMsg = err instanceof Error ? err.message : String(err);
+        appendLog(`❌ 运行时异常: ${errMsg}`);
       }
     } else {
       // Python runtime (Pyodide)
@@ -184,10 +185,11 @@ export const ChemScriptPanel: React.FC = () => {
           get_formula: () => host.getFormula(),
           get_molecular_weight: () => host.getMolecularWeight(),
           stamp_smiles: (smiles: string, name?: string) => host.stampSmiles(smiles, name),
-          notify: (msg: string, type?: string) => host.notify(msg, (type as any) || 'info'),
+          notify: (msg: string, type?: 'info' | 'success' | 'warning' | 'error') =>
+            host.notify(msg, type || 'info'),
         };
 
-        (pyodide as any).registerJsModule('chemdraw', pyBridge);
+        pyodide.registerJsModule('chemdraw', pyBridge);
 
         // Redirect stdout
         pyodide.setStdout({
@@ -203,8 +205,9 @@ export const ChemScriptPanel: React.FC = () => {
 
         await pyodide.runPythonAsync(scriptCode);
         appendLog('✓ Python 脚本执行成功 (Status: OK)');
-      } catch (err: any) {
-        appendLog(`❌ Python 执行异常: ${err?.message || String(err)}`);
+      } catch (err: unknown) {
+        const errMsg = err instanceof Error ? err.message : String(err);
+        appendLog(`❌ Python 执行异常: ${errMsg}`);
       }
     }
 

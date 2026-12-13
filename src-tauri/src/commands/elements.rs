@@ -1,24 +1,24 @@
 #[tauri::command]
 pub fn elements_list_all() -> Result<Vec<chemdraw_storage::db::ElementRecord>, String> {
-    let db = chemdraw_storage::db::Database::open_default()?;
+    let db = crate::storage::get_db()?;
     db.list_elements()
 }
 
 #[tauri::command]
 pub fn elements_list_favorites() -> Result<Vec<chemdraw_storage::db::ElementRecord>, String> {
-    let db = chemdraw_storage::db::Database::open_default()?;
+    let db = crate::storage::get_db()?;
     db.list_favorite_elements()
 }
 
 #[tauri::command]
 pub fn elements_toggle_favorite(atomic_number: u32) -> Result<bool, String> {
-    let db = chemdraw_storage::db::Database::open_default()?;
+    let db = crate::storage::get_db()?;
     db.toggle_element_favorite(atomic_number)
 }
 
 #[tauri::command]
 pub fn nickname_list_all() -> Result<Vec<chemdraw_storage::db::NicknameRecord>, String> {
-    let db = chemdraw_storage::db::Database::open_default()?;
+    let db = crate::storage::get_db()?;
     db.list_nicknames()
 }
 
@@ -29,31 +29,31 @@ pub fn nickname_query_page(
     page: usize,
     page_size: usize,
 ) -> Result<chemdraw_storage::db::NicknamePageResult, String> {
-    let db = chemdraw_storage::db::Database::open_default()?;
+    let db = crate::storage::get_db()?;
     db.query_nicknames_page(search.as_deref(), category.as_deref(), page, page_size)
 }
 
 #[tauri::command]
 pub fn nickname_list_categories() -> Result<Vec<String>, String> {
-    let db = chemdraw_storage::db::Database::open_default()?;
+    let db = crate::storage::get_db()?;
     db.list_nickname_categories()
 }
 
 #[tauri::command]
 pub fn nickname_save(record: chemdraw_storage::db::NicknameRecord) -> Result<(), String> {
-    let db = chemdraw_storage::db::Database::open_default()?;
+    let db = crate::storage::get_db()?;
     db.save_nickname(&record)
 }
 
 #[tauri::command]
 pub fn nickname_delete(id: String) -> Result<bool, String> {
-    let db = chemdraw_storage::db::Database::open_default()?;
+    let db = crate::storage::get_db()?;
     db.delete_nickname(&id)
 }
 
 #[tauri::command]
 pub fn nickname_get_preview(id: String) -> Result<String, String> {
-    let db = chemdraw_storage::db::Database::open_default()?;
+    let db = crate::storage::get_db()?;
     let (cdxml_opt, smiles_opt) = db
         .get_nickname_structure_source(&id)?
         .ok_or_else(|| format!("Nickname not found: {}", id))?;

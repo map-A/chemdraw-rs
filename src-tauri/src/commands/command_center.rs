@@ -50,7 +50,7 @@ pub fn build_state_dto_from_session(
     session: &ActiveDocumentSession,
     receipt: &CommandDispatchReceipt,
 ) -> AuthoritativeDocumentStateDto {
-    let scene = session.compose_cached_render_scene();
+    let scene_diff = Some(receipt.scene_diff.clone());
     AuthoritativeDocumentStateDto {
         doc_id: receipt.doc_id.clone(),
         title: receipt.title.clone(),
@@ -60,8 +60,8 @@ pub fn build_state_dto_from_session(
         undo_count: receipt.undo_count,
         redo_count: receipt.redo_count,
         is_dirty: receipt.is_dirty,
-        scene: Some(scene),
-        scene_diff: Some(receipt.scene_diff.clone()),
+        scene: None,
+        scene_diff,
         page_bounds: receipt.page_bounds,
         page_setup: receipt.page_setup.clone(),
         style: receipt.style.clone(),
@@ -103,8 +103,10 @@ pub fn cmd_open(
         if p.exists() {
             let db = get_db().ok();
             center.open_file(&doc_id, p, parsed_hint, db.as_deref())?
+        } else if let Some(mol) = initial_mol {
+            center.open_blank(&doc_id, Some(mol))
         } else {
-            center.open_blank(&doc_id, initial_mol)
+            return Err(format!("Chemical document file not found: {}", fp));
         }
     } else if let Some(ref bytes) = raw_bytes {
         center.open_bytes(&doc_id, bytes, None, parsed_hint)?

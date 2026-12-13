@@ -244,6 +244,10 @@ export const PluginManagerModal: React.FC = () => {
 
   const installedUserPlugins = pluginRegistry.getInstalledUserPlugins();
   const installedCount = installedUserPlugins.length;
+  const sidebarCount = MARKETPLACE_PLUGINS.filter((item) => item.slotType === 'sidebar').length;
+  const bottomPanelCount = MARKETPLACE_PLUGINS.filter((item) => item.slotType === 'bottom-panel').length;
+  const inspectorCount = MARKETPLACE_PLUGINS.filter((item) => item.slotType === 'inspector').length;
+  const toolbarCount = MARKETPLACE_PLUGINS.filter((item) => item.slotType === 'floating-toolbar').length;
 
   const filteredMarketplace = MARKETPLACE_PLUGINS.filter((item) => {
     if (marketplaceFilter === 'sidebar' && item.slotType !== 'sidebar') return false;
@@ -391,7 +395,7 @@ export const PluginManagerModal: React.FC = () => {
                       : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
                   }`}
                 >
-            📌 {t('plugin.cat_sidebar', 'SideBar')} (3)
+            📌 {t('plugin.cat_sidebar', 'SideBar')} ({sidebarCount})
                 </button>
                 <button
                   onClick={() => setMarketplaceFilter('bottom-panel')}
@@ -401,7 +405,7 @@ export const PluginManagerModal: React.FC = () => {
                       : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
                   }`}
                 >
-            🖥️ {t('plugin.cat_panel', 'Bottom Panel')} (2)
+            🖥️ {t('plugin.cat_panel', 'Bottom Panel')} ({bottomPanelCount})
                 </button>
                 <button
                   onClick={() => setMarketplaceFilter('inspector')}
@@ -411,7 +415,7 @@ export const PluginManagerModal: React.FC = () => {
                       : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
                   }`}
                 >
-            📊 {t('plugin.cat_inspector', 'Inspector')} (2)
+            📊 {t('plugin.cat_inspector', 'Inspector')} ({inspectorCount})
                 </button>
                 <button
                   onClick={() => setMarketplaceFilter('toolbar')}
@@ -421,7 +425,7 @@ export const PluginManagerModal: React.FC = () => {
                       : 'bg-sky-50 text-sky-700 hover:bg-sky-100'
                   }`}
                 >
-            🛠️ {t('plugin.cat_toolbar', 'Toolbars')} (9)
+            🛠️ {t('plugin.cat_toolbar', 'Toolbars')} ({toolbarCount})
                 </button>
               </div>
 

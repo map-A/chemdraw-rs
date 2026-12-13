@@ -10,6 +10,12 @@ use chemdraw_bridge::structures::{
 use crate::molecule::PyMolecule;
 use crate::primitives::{resolve_py_target, PyStructureFragment};
 
+fn emit_canvas_action(payload: &serde_json::Value) {
+    use std::io::Write;
+    let mut out = std::io::stdout().lock();
+    let _ = writeln!(out, "__CHEMDRAW_CANVAS_ACTION__:{}", payload);
+}
+
 /// Python wrapper for interactive ChemDraw Document and Canvas Transaction
 #[pyclass(name = "Document")]
 pub struct PyDocument {
@@ -27,8 +33,8 @@ impl PyDocument {
                 "doc_{}",
                 std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap()
-                    .as_millis()
+                    .map(|d| d.as_millis())
+                    .unwrap_or(0)
             )
         });
         Self {
@@ -73,11 +79,12 @@ impl PyDocument {
             },
         );
         let smiles = mol.to_smiles();
-        let mol_json = serde_json::to_string(&mol.inner).unwrap_or_default();
-        println!(
-            "__CHEMDRAW_CANVAS_ACTION__:{{\"action\":\"stamp_molecule\",\"molecule\":{},\"smiles\":\"{}\"}}",
-            mol_json, smiles
-        );
+        let payload = serde_json::json!({
+            "action": "stamp_molecule",
+            "molecule": &mol.inner,
+            "smiles": smiles,
+        });
+        emit_canvas_action(&payload);
         Ok(())
     }
 
@@ -100,11 +107,12 @@ impl PyDocument {
                 next: Box::new(next.clone()),
             },
         );
-        let mol_json = serde_json::to_string(&next).unwrap_or_default();
-        println!(
-            "__CHEMDRAW_CANVAS_ACTION__:{{\"action\":\"paste_smiles\",\"smiles\":\"{}\",\"molecule\":{}}}",
-            smiles, mol_json
-        );
+        let payload = serde_json::json!({
+            "action": "paste_smiles",
+            "smiles": smiles,
+            "molecule": &next,
+        });
+        emit_canvas_action(&payload);
         Ok(())
     }
 
@@ -178,11 +186,15 @@ impl PyDocument {
             RingKind::Cyclooctane => "C1CCCCCCC1",
             _ => "c1ccccc1",
         };
-        let mol_json = serde_json::to_string(&next).unwrap_or_default();
-        println!(
-            "__CHEMDRAW_CANVAS_ACTION__:{{\"action\":\"stamp_ring\",\"kind\":\"{}\",\"center\":[{},{}],\"bond_length\":{},\"smiles\":\"{}\",\"molecule\":{}}}",
-            ring_kind_str, center.0, center.1, bond_length, ring_smiles, mol_json
-        );
+        let payload = serde_json::json!({
+            "action": "stamp_ring",
+            "kind": ring_kind_str,
+            "center": [center.0, center.1],
+            "bond_length": bond_length,
+            "smiles": ring_smiles,
+            "molecule": &next,
+        });
+        emit_canvas_action(&payload);
         Ok(())
     }
 
@@ -230,16 +242,15 @@ impl PyDocument {
             },
         );
 
-        let target_json = serde_json::to_value(&target).unwrap_or(serde_json::Value::Null);
-        let mol_json = serde_json::to_string(&next).unwrap_or_default();
-        println!(
-            "__CHEMDRAW_CANVAS_ACTION__:{{\"action\":\"apply_structure\",\"tool_id\":\"{}\",\"target\":{},\"rotation\":{},\"scale\":{},\"molecule\":{}}}",
-            tool_id,
-            target_json,
-            rotation.unwrap_or(0.0),
-            scale.unwrap_or(1.0),
-            mol_json
-        );
+        let payload = serde_json::json!({
+            "action": "apply_structure",
+            "tool_id": tool_id,
+            "target": &target,
+            "rotation": rotation.unwrap_or(0.0),
+            "scale": scale.unwrap_or(1.0),
+            "molecule": &next,
+        });
+        emit_canvas_action(&payload);
 
         let dict = PyDict::new(py);
         dict.set_item("success", true)?;
@@ -302,16 +313,15 @@ impl PyDocument {
             },
         );
 
-        let target_json = serde_json::to_value(&target).unwrap_or(serde_json::Value::Null);
-        let mol_json = serde_json::to_string(&next).unwrap_or_default();
-        println!(
-            "__CHEMDRAW_CANVAS_ACTION__:{{\"action\":\"apply_structure\",\"tool_id\":\"{}\",\"target\":{},\"rotation\":{},\"scale\":{},\"molecule\":{}}}",
-            fragment.inner.id,
-            target_json,
-            rotation.unwrap_or(0.0),
-            scale.unwrap_or(1.0),
-            mol_json
-        );
+        let payload = serde_json::json!({
+            "action": "apply_structure",
+            "tool_id": &fragment.inner.id,
+            "target": &target,
+            "rotation": rotation.unwrap_or(0.0),
+            "scale": scale.unwrap_or(1.0),
+            "molecule": &next,
+        });
+        emit_canvas_action(&payload);
 
         let dict = PyDict::new(py);
         dict.set_item("success", true)?;

@@ -106,6 +106,14 @@ const hasContractOrBridge = stagedFiles.some(f =>
 const hasDocsOnly = stagedFiles.every(f => f.startsWith("docs/") || f.endsWith(".md"));
 const hasDocsMixed = stagedFiles.some(f => f.startsWith("docs/") || f.endsWith(".md")) && stagedFiles.some(f => !f.startsWith("docs/") && !f.endsWith(".md"));
 
+if (hasDocsOnly) {
+  logInfo("仅文档变更，跳过跨边界与代码卫生检查。");
+  process.exit(0);
+}
+if (hasDocsMixed) {
+  logWarn("检测到文档/Markdown 与代码混改，请确认未夹带无关重构或文档外溢。");
+}
+
 // 边界规则 A: 纯前端 UI 调整 + Rust 核心计算联动，但缺少 IPC/API 契约
 if (hasFrontendUI && hasRustCore && !hasContractOrBridge) {
   logError(`检测到非预期的跨边界修改！
@@ -196,10 +204,17 @@ for (const file of stagedFiles) {
         }
       }
 
-      // 架构契约检查 (前端严禁直接突变化学状态)
-      if (file.startsWith("frontend/src/")) {
+      // 架构契约检查 (前端与插件严禁直接突变化学状态)
+      if (
+        file.startsWith("frontend/src/") ||
+        file.startsWith("plugins/") ||
+        file.startsWith("standalone_plugins/")
+      ) {
         // 禁止直接修改 molecule 内部对象
-        if (/(molecule\.(atoms|bonds)\s*(\[\w+\]|\.push|\.splice|\.delete)\s*=)/.test(line)) {
+        if (
+          /(molecule\.(atoms|bonds)\s*(\[\w+\]|\.push|\.splice|\.pop|\.shift|\.unshift|\.delete\b))/.test(line) ||
+          /Object\.assign\s*\(\s*(atom|bond|b|a)\b/.test(line)
+        ) {
           logError(`[架构契约违规] 在 ${file} 中检测到直接突变化学 Molecule 状态: \`${line}\`
    依据权威后端架构 (backend_authoritative_architecture.md)，前端只读，必须通过 docSessionApi.applyOp 发送 TransactionOp！`);
           hasErrors = true;

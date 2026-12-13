@@ -130,8 +130,14 @@ fn stamp_bicyclo_heptane(
     bond_length: f32,
 ) -> Vec<usize> {
     let ring_atoms = stamp_regular_ring(mol, center, RingKind::Cyclohexane, bond_length);
-    let p1 = mol.atoms.iter().find(|a| a.id == ring_atoms[0]).unwrap().pos;
-    let p4 = mol.atoms.iter().find(|a| a.id == ring_atoms[3]).unwrap().pos;
+    let (Some(a1), Some(a4)) = (
+        mol.atoms.iter().find(|a| a.id == ring_atoms[0]),
+        mol.atoms.iter().find(|a| a.id == ring_atoms[3]),
+    ) else {
+        return ring_atoms;
+    };
+    let p1 = a1.pos;
+    let p4 = a4.pos;
     let bridge_x = (p1[0] + p4[0]) * 0.5;
     let bridge_y = (p1[1] + p4[1]) * 0.5 - bond_length * 0.9;
 
@@ -250,7 +256,9 @@ pub fn fuse_ring_to_bond(
             }
             _ => BondType::Single,
         };
-        mol.add_bond(*new_atom_ids.last().unwrap(), bond.source, last_btype);
+        if let Some(&last_id) = new_atom_ids.last() {
+            mol.add_bond(last_id, bond.source, last_btype);
+        }
     }
 
     new_atom_ids
@@ -318,7 +326,9 @@ pub fn fuse_ring_to_atom(
         for i in 0..new_atom_ids.len() - 1 {
             mol.add_bond(new_atom_ids[i], new_atom_ids[i + 1], BondType::Single);
         }
-        mol.add_bond(*new_atom_ids.last().unwrap(), atom_id, BondType::Single);
+        if let Some(&last_id) = new_atom_ids.last() {
+            mol.add_bond(last_id, atom_id, BondType::Single);
+        }
     }
 
     new_atom_ids

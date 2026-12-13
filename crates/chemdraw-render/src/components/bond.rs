@@ -1,8 +1,9 @@
 //! Vector bond rendering primitives computation matching ACS / ChemDraw standard geometry
 
 use super::super::{ComputedBondRender, VectorPrimitive};
-use super::bond_geom::{clip_line_to_rect, DoubleBondLayout, MolTopology};
-use super::bond_geom::split_segment_for_crossings;
+use super::bond_geom::{
+    DoubleBondLayout, MolTopology, clip_line_to_rect, split_segment_for_crossings_with_topo,
+};
 use crate::model::{Bond, BondType, ChemicalStyle, Molecule};
 
 pub fn compute_bond_render_primitives(
@@ -30,7 +31,9 @@ pub fn compute_culled_bond_render_primitives(
         }
 
         let is_selected = selected_bonds.contains(&bond.id);
-        let (Some(atom_src), Some(atom_tgt)) = (mol.get_atom(bond.source), mol.get_atom(bond.target)) else {
+        let (Some(atom_src), Some(atom_tgt)) =
+            (topo.get_atom(bond.source), topo.get_atom(bond.target))
+        else {
             continue;
         };
         if !atom_src.visible || !atom_tgt.visible {
@@ -64,17 +67,17 @@ pub fn compute_culled_bond_render_primitives(
                 let y_bar = y1.min(y2) - bond.hash_spacing.unwrap_or(15.0);
                 let top_src = atom_src.label_bbox.map(|b| b[1] - margin * 0.5).unwrap_or(y1 - margin);
                 let top_tgt = atom_tgt.label_bbox.map(|b| b[1] - margin * 0.5).unwrap_or(y2 - margin);
-                push_crossing_line(&mut prims, [x1, top_src], [x1, y_bar], bond, mol, stroke_w, bond_color);
-                push_crossing_line(&mut prims, [x1, y_bar], [x2, y_bar], bond, mol, stroke_w, bond_color);
-                push_crossing_line(&mut prims, [x2, y_bar], [x2, top_tgt], bond, mol, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x1, top_src], [x1, y_bar], bond, &topo, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x1, y_bar], [x2, y_bar], bond, &topo, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x2, y_bar], [x2, top_tgt], bond, &topo, stroke_w, bond_color);
             } else {
                 let (upper, lower) = if y1 <= y2 { (atom_src, atom_tgt) } else { (atom_tgt, atom_src) };
                 let y_top = upper.label_bbox.map(|b| b[3] + margin * 0.5).unwrap_or(upper.pos[1] + margin);
                 let y_bot = lower.label_bbox.map(|b| b[1] - margin * 0.5).unwrap_or(lower.pos[1] - margin);
                 let y_mid = (y_top + y_bot) * 0.5;
-                push_crossing_line(&mut prims, [upper.pos[0], y_top], [upper.pos[0], y_mid], bond, mol, stroke_w, bond_color);
-                push_crossing_line(&mut prims, [upper.pos[0], y_mid], [lower.pos[0], y_mid], bond, mol, stroke_w, bond_color);
-                push_crossing_line(&mut prims, [lower.pos[0], y_mid], [lower.pos[0], y_bot], bond, mol, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [upper.pos[0], y_top], [upper.pos[0], y_mid], bond, &topo, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [upper.pos[0], y_mid], [lower.pos[0], y_mid], bond, &topo, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [lower.pos[0], y_mid], [lower.pos[0], y_bot], bond, &topo, stroke_w, bond_color);
             }
             results.push(ComputedBondRender {
                 bond_idx,
@@ -112,20 +115,20 @@ pub fn compute_culled_bond_render_primitives(
 
         match bond.bond_type {
             BondType::Single => {
-                push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, mol, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, &topo, stroke_w, bond_color);
             }
             BondType::Double => {
                 match topo.compute_double_bond_layout(bond, atom_src, atom_tgt, x1, y1, x2, y2) {
                     DoubleBondLayout::Centered => {
                         let px = -uy * (double_spacing * 0.5);
                         let py = ux * (double_spacing * 0.5);
-                        push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, mol, stroke_w, bond_color);
-                        push_crossing_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, mol, stroke_w, bond_color);
+                        push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, &topo, stroke_w, bond_color);
+                        push_crossing_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, &topo, stroke_w, bond_color);
                     }
                     DoubleBondLayout::Offset { sign, trim_src, trim_tgt } => {
                         let ox = -uy * (double_spacing * sign);
                         let oy = ux * (double_spacing * sign);
-                        push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, mol, stroke_w, bond_color);
+                        push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, &topo, stroke_w, bond_color);
                         let trim = (len * 0.14).min(double_spacing * 1.6);
                         let s_trim = if trim_src { trim } else { 0.0 };
                         let t_trim = if trim_tgt { trim } else { 0.0 };
@@ -134,7 +137,7 @@ pub fn compute_culled_bond_render_primitives(
                             [x1 + ox + ux * s_trim, y1 + oy + uy * s_trim],
                             [x2 + ox - ux * t_trim, y2 + oy - uy * t_trim],
                             bond,
-                            mol,
+                            &topo,
                             stroke_w,
                             bond_color,
                         );
@@ -144,19 +147,19 @@ pub fn compute_culled_bond_render_primitives(
             BondType::Triple => {
                 let px = -uy * double_spacing;
                 let py = ux * double_spacing;
-                push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, mol, stroke_w, bond_color);
-                push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, mol, stroke_w, bond_color);
-                push_crossing_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, mol, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, &topo, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, &topo, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, &topo, stroke_w, bond_color);
             }
             BondType::Quadruple => {
                 let px = -uy * (double_spacing * 0.5);
                 let py = ux * (double_spacing * 0.5);
                 let px2 = -uy * (double_spacing * 1.5);
                 let py2 = ux * (double_spacing * 1.5);
-                push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, mol, stroke_w, bond_color);
-                push_crossing_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, mol, stroke_w, bond_color);
-                push_crossing_line(&mut prims, [x1 + px2, y1 + py2], [x2 + px2, y2 + py2], bond, mol, stroke_w, bond_color);
-                push_crossing_line(&mut prims, [x1 - px2, y1 - py2], [x2 - px2, y2 - py2], bond, mol, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, &topo, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, &topo, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x1 + px2, y1 + py2], [x2 + px2, y2 + py2], bond, &topo, stroke_w, bond_color);
+                push_crossing_line(&mut prims, [x1 - px2, y1 - py2], [x2 - px2, y2 - py2], bond, &topo, stroke_w, bond_color);
             }
             BondType::Wedge | BondType::HollowWedge => {
                 let is_filled = matches!(bond.bond_type, BondType::Wedge);
@@ -197,20 +200,20 @@ pub fn compute_culled_bond_render_primitives(
                         [cx - px * hw, cy - py * hw],
                         [cx + px * hw, cy + py * hw],
                         bond,
-                        mol,
+                        &topo,
                         stroke_w,
                         bond_color,
                     );
                 }
             }
             BondType::HashedLine => {
-                push_dashed_line(&mut prims, [x1, y1], [x2, y2], bond, mol, stroke_w, hash_spacing, bond_color);
+                push_dashed_line(&mut prims, [x1, y1], [x2, y2], bond, &topo, stroke_w, hash_spacing, bond_color);
             }
             BondType::Dotted => {
                 push_dotted_line(&mut prims, [x1, y1], [x2, y2], stroke_w, hash_spacing, bond_color);
             }
             BondType::Bold => {
-                push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, mol, bold_w, bond_color);
+                push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, &topo, bold_w, bond_color);
             }
             BondType::Wavy => {
                 let half_wave = (hash_spacing * 1.5).max(1.5);
@@ -240,13 +243,13 @@ pub fn compute_culled_bond_render_primitives(
                     DoubleBondLayout::Centered => {
                         let px = -uy * (double_spacing * 0.5);
                         let py = ux * (double_spacing * 0.5);
-                        push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, mol, stroke_w, bond_color);
-                        push_dashed_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, mol, stroke_w * 0.85, hash_spacing, bond_color);
+                        push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, &topo, stroke_w, bond_color);
+                        push_dashed_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, &topo, stroke_w * 0.85, hash_spacing, bond_color);
                     }
                     DoubleBondLayout::Offset { sign, trim_src, trim_tgt } => {
                         let ox = -uy * (double_spacing * sign);
                         let oy = ux * (double_spacing * sign);
-                        push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, mol, stroke_w, bond_color);
+                        push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, &topo, stroke_w, bond_color);
                         let trim = (len * 0.14).min(double_spacing * 1.6);
                         let s_trim = if trim_src { trim } else { 0.0 };
                         let t_trim = if trim_tgt { trim } else { 0.0 };
@@ -255,7 +258,7 @@ pub fn compute_culled_bond_render_primitives(
                             [x1 + ox + ux * s_trim, y1 + oy + uy * s_trim],
                             [x2 + ox - ux * t_trim, y2 + oy - uy * t_trim],
                             bond,
-                            mol,
+                            &topo,
                             stroke_w * 0.9,
                             hash_spacing,
                             bond_color,
@@ -274,7 +277,7 @@ pub fn compute_culled_bond_render_primitives(
                     [x1, y1],
                     [x2 - ux * notch, y2 - uy * notch],
                     bond,
-                    mol,
+                    &topo,
                     stroke_w,
                     bond_color,
                 );
@@ -310,13 +313,13 @@ pub fn compute_culled_bond_render_primitives(
                     DoubleBondLayout::Centered => {
                         let px = -uy * (double_spacing * 0.5);
                         let py = ux * (double_spacing * 0.5);
-                        push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, mol, bold_w, bond_color);
-                        push_crossing_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, mol, bold_w, bond_color);
+                        push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, &topo, bold_w, bond_color);
+                        push_crossing_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, &topo, bold_w, bond_color);
                     }
                     DoubleBondLayout::Offset { sign, trim_src, trim_tgt } => {
                         let ox = -uy * (double_spacing * sign);
                         let oy = ux * (double_spacing * sign);
-                        push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, mol, bold_w, bond_color);
+                        push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, &topo, bold_w, bond_color);
                         let trim = (len * 0.14).min(double_spacing * 1.6);
                         let s_trim = if trim_src { trim } else { 0.0 };
                         let t_trim = if trim_tgt { trim } else { 0.0 };
@@ -325,7 +328,7 @@ pub fn compute_culled_bond_render_primitives(
                             [x1 + ox + ux * s_trim, y1 + oy + uy * s_trim],
                             [x2 + ox - ux * t_trim, y2 + oy - uy * t_trim],
                             bond,
-                            mol,
+                            &topo,
                             bold_w,
                             bond_color,
                         );
@@ -337,13 +340,13 @@ pub fn compute_culled_bond_render_primitives(
                     DoubleBondLayout::Centered => {
                         let px = -uy * (double_spacing * 0.5);
                         let py = ux * (double_spacing * 0.5);
-                        push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, mol, stroke_w, bond_color);
-                        push_dashed_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, mol, stroke_w, hash_spacing, bond_color);
+                        push_crossing_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, &topo, stroke_w, bond_color);
+                        push_dashed_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, &topo, stroke_w, hash_spacing, bond_color);
                     }
                     DoubleBondLayout::Offset { sign, trim_src, trim_tgt } => {
                         let ox = -uy * (double_spacing * sign);
                         let oy = ux * (double_spacing * sign);
-                        push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, mol, stroke_w, bond_color);
+                        push_crossing_line(&mut prims, [x1, y1], [x2, y2], bond, &topo, stroke_w, bond_color);
                         let trim = (len * 0.14).min(double_spacing * 1.6);
                         let s_trim = if trim_src { trim } else { 0.0 };
                         let t_trim = if trim_tgt { trim } else { 0.0 };
@@ -352,7 +355,7 @@ pub fn compute_culled_bond_render_primitives(
                             [x1 + ox + ux * s_trim, y1 + oy + uy * s_trim],
                             [x2 + ox - ux * t_trim, y2 + oy - uy * t_trim],
                             bond,
-                            mol,
+                            &topo,
                             stroke_w,
                             hash_spacing,
                             bond_color,
@@ -365,13 +368,13 @@ pub fn compute_culled_bond_render_primitives(
                     DoubleBondLayout::Centered => {
                         let px = -uy * (double_spacing * 0.5);
                         let py = ux * (double_spacing * 0.5);
-                        push_dashed_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, mol, stroke_w, hash_spacing, bond_color);
-                        push_dashed_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, mol, stroke_w, hash_spacing, bond_color);
+                        push_dashed_line(&mut prims, [x1 + px, y1 + py], [x2 + px, y2 + py], bond, &topo, stroke_w, hash_spacing, bond_color);
+                        push_dashed_line(&mut prims, [x1 - px, y1 - py], [x2 - px, y2 - py], bond, &topo, stroke_w, hash_spacing, bond_color);
                     }
                     DoubleBondLayout::Offset { sign, trim_src, trim_tgt } => {
                         let ox = -uy * (double_spacing * sign);
                         let oy = ux * (double_spacing * sign);
-                        push_dashed_line(&mut prims, [x1, y1], [x2, y2], bond, mol, stroke_w, hash_spacing, bond_color);
+                        push_dashed_line(&mut prims, [x1, y1], [x2, y2], bond, &topo, stroke_w, hash_spacing, bond_color);
                         let trim = (len * 0.14).min(double_spacing * 1.6);
                         let s_trim = if trim_src { trim } else { 0.0 };
                         let t_trim = if trim_tgt { trim } else { 0.0 };
@@ -380,7 +383,7 @@ pub fn compute_culled_bond_render_primitives(
                             [x1 + ox + ux * s_trim, y1 + oy + uy * s_trim],
                             [x2 + ox - ux * t_trim, y2 + oy - uy * t_trim],
                             bond,
-                            mol,
+                            &topo,
                             stroke_w,
                             hash_spacing,
                             bond_color,
@@ -389,7 +392,7 @@ pub fn compute_culled_bond_render_primitives(
                 }
             }
             BondType::Any => {
-                push_dashed_line(&mut prims, [x1, y1], [x2, y2], bond, mol, stroke_w, hash_spacing, bond_color);
+                push_dashed_line(&mut prims, [x1, y1], [x2, y2], bond, &topo, stroke_w, hash_spacing, bond_color);
             }
         }
 
@@ -409,12 +412,12 @@ fn push_crossing_line(
     p1: [f32; 2],
     p2: [f32; 2],
     bond: &Bond,
-    mol: &Molecule,
+    topo: &MolTopology<'_>,
     stroke_width: f32,
     color: Option<[f32; 3]>,
 ) {
     let half_gap = stroke_width * 3.0;
-    for (s, e) in split_segment_for_crossings(p1, p2, bond, mol, half_gap) {
+    for (s, e) in split_segment_for_crossings_with_topo(p1, p2, bond, topo, half_gap) {
         prims.push(VectorPrimitive::Line {
             start: s,
             end: e,
@@ -430,7 +433,7 @@ fn push_dashed_line(
     p1: [f32; 2],
     p2: [f32; 2],
     bond: &Bond,
-    mol: &Molecule,
+    topo: &MolTopology<'_>,
     stroke_width: f32,
     hash_spacing: f32,
     color: Option<[f32; 3]>,
@@ -449,7 +452,7 @@ fn push_dashed_line(
         let t1 = (2 * i + 1) as f32 / denom;
         let s = [p1[0] + dx * t0, p1[1] + dy * t0];
         let e = [p1[0] + dx * t1, p1[1] + dy * t1];
-        push_crossing_line(prims, s, e, bond, mol, stroke_width, color);
+        push_crossing_line(prims, s, e, bond, topo, stroke_width, color);
     }
 }
 

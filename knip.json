@@ -1,5 +1,32 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["frontend/src/main.tsx"],
-  "project": ["frontend/src/**/*.{ts,tsx}"]
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "ignoreBinaries": ["hdiutil", "lint"],
+  "workspaces": {
+    ".": {
+      "paths": {
+        "@/*": ["frontend/src/*"],
+        "@plugins/*": ["plugins/*"],
+        "@standalone_plugins/*": ["standalone_plugins/*"]
+      },
+      "ignoreDependencies": ["react", "react-dom", "lucide-react"],
+      "ignoreFiles": ["assets/**"]
+    },
+    "frontend": {
+      "entry": [
+        "src/**/*.test.{ts,tsx}",
+        "src/plugin/structureActions.ts",
+        "src/plugin/samples/chemicalSamples.ts",
+        "src/plugin/wasmDispatcher.ts"
+      ],
+      "project": ["src/**/*.{ts,tsx}"],
+      "ignoreDependencies": ["clsx", "tailwind-merge", "tailwindcss", "@testing-library/react"],
+      "ignore": [
+        "src/canvas/wgpu/wasm/*.d.ts",
+        "src/api/modules/*.ts",
+        "src/types/*.ts",
+        "src/constants/cadConstants.ts"
+      ]
+    }
+  }
 }

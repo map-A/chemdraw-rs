@@ -36,7 +36,7 @@ export const CustomZoomModal: React.FC = () => {
     if (doc) {
       documentStore.setPanZoom(doc.pan, newZoom, doc.id);
     } else {
-      documentStore.zoom = newZoom;
+      documentStore.setPanZoom(documentStore.pan, newZoom);
     }
 
     notificationService.success(

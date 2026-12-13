@@ -62,19 +62,40 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   const [pan, setPan] = useState<[number, number]>(() => currentDoc?.pan || [0, 0]);
   const [zoom, setZoom] = useState<number>(() => currentDoc?.zoom || 1.0);
 
-  // Track current docId to ensure pan/zoom state is isolated per document
+  // Track current docId & store-driven viewport changes (fitToPage / fitToScreen / menu zoom)
   const prevDocIdRef = useRef<string>(targetDocId);
+  const syncingFromStoreRef = useRef(false);
   useEffect(() => {
     if (prevDocIdRef.current !== targetDocId) {
       prevDocIdRef.current = targetDocId;
       if (currentDoc) {
+        syncingFromStoreRef.current = true;
         setPan(currentDoc.pan || [0, 0]);
-        setZoom(currentDoc.zoom || 1.0);
+        setZoom(Math.max(0.1, Number.isFinite(currentDoc.zoom) ? currentDoc.zoom : 1.0));
       }
     }
   }, [targetDocId, currentDoc]);
 
   useEffect(() => {
+    return store.subscribeViewport(() => {
+      const doc = (docId ? store.getDocument(docId) : null) || store.activeDoc;
+      if (!doc) return;
+      const nextZoom = Math.max(0.1, Number.isFinite(doc.zoom) ? doc.zoom : 1.0);
+      const nextPan: [number, number] = [
+        Number.isFinite(doc.pan[0]) ? doc.pan[0] : 0,
+        Number.isFinite(doc.pan[1]) ? doc.pan[1] : 0,
+      ];
+      syncingFromStoreRef.current = true;
+      setPan((prev) => (prev[0] === nextPan[0] && prev[1] === nextPan[1] ? prev : nextPan));
+      setZoom((prev) => (Math.abs(prev - nextZoom) < 1e-5 ? prev : nextZoom));
+    });
+  }, [store, docId]);
+
+  useEffect(() => {
+    if (syncingFromStoreRef.current) {
+      syncingFromStoreRef.current = false;
+      return;
+    }
     if (currentDoc && prevDocIdRef.current === targetDocId) {
       currentDoc.pan = pan;
       currentDoc.zoom = zoom;
@@ -161,8 +182,6 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   const [showGrid, setShowGrid] = useState(true);
   const [showCrosshair, setShowCrosshair] = useState(false);
   const [showRuler, setShowRuler] = useState(false);
-  const [showChemicalWarnings, setShowChemicalWarnings] = useState(true);
-  const [showReactionInterpretation, setShowReactionInterpretation] = useState(false);
   const [isSplitView, setIsSplitView] = useState(false);
 
   const cachedHitRef = useRef<{
@@ -179,33 +198,28 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     const handleToggleGrid = () => setShowGrid(prev => !prev);
     const handleToggleCrosshair = () => setShowCrosshair(prev => !prev);
     const handleToggleRuler = () => setShowRuler(prev => !prev);
-    const handleToggleWarnings = () => setShowChemicalWarnings(prev => !prev);
-    const handleToggleReactionInterpretation = () => setShowReactionInterpretation(prev => !prev);
     const handleToggleSplitter = () => setIsSplitView(prev => !prev);
 
     window.addEventListener('chemdraw-toggle-grid', handleToggleGrid);
     window.addEventListener('chemdraw-toggle-crosshair', handleToggleCrosshair);
     window.addEventListener('chemdraw-toggle-ruler', handleToggleRuler);
-    window.addEventListener('chemdraw-toggle-warnings', handleToggleWarnings);
-    window.addEventListener('chemdraw-toggle-reaction-interpretation', handleToggleReactionInterpretation);
     window.addEventListener('chemdraw-toggle-splitter', handleToggleSplitter);
 
     return () => {
       window.removeEventListener('chemdraw-toggle-grid', handleToggleGrid);
       window.removeEventListener('chemdraw-toggle-crosshair', handleToggleCrosshair);
       window.removeEventListener('chemdraw-toggle-ruler', handleToggleRuler);
-      window.removeEventListener('chemdraw-toggle-warnings', handleToggleWarnings);
-      window.removeEventListener('chemdraw-toggle-reaction-interpretation', handleToggleReactionInterpretation);
       window.removeEventListener('chemdraw-toggle-splitter', handleToggleSplitter);
     };
   }, []);
 
   // Coordinate Conversion: Screen -> World
+  const safeCanvasZoom = Math.max(0.05, Number.isFinite(zoom) ? zoom : 1.0);
   const screenToWorld = useCallback(
     (sx: number, sy: number): [number, number] => {
-      return [(sx - pan[0]) / zoom, (sy - pan[1]) / zoom];
+      return [(sx - pan[0]) / safeCanvasZoom, (sy - pan[1]) / safeCanvasZoom];
     },
-    [pan, zoom]
+    [pan, safeCanvasZoom]
   );
 
   // 0ms Synchronous Spatial Hit-Testing Helpers (using in-memory Molecule + RenderScene hit_boxes)
@@ -402,12 +416,13 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     ctx.scale(zoom, zoom);
 
     // Viewport Culling Bounds
-    const viewMargin = 80 / zoom;
+    const activeZoom = Math.max(0.05, Number.isFinite(zoom) ? zoom : 1.0);
+    const viewMargin = 80 / activeZoom;
     const viewBounds = {
-      minX: -pan[0] / zoom - viewMargin,
-      maxX: (width - pan[0]) / zoom + viewMargin,
-      minY: -pan[1] / zoom - viewMargin,
-      maxY: (height - pan[1]) / zoom + viewMargin,
+      minX: -pan[0] / activeZoom - viewMargin,
+      maxX: (width - pan[0]) / activeZoom + viewMargin,
+      minY: -pan[1] / activeZoom - viewMargin,
+      maxY: (height - pan[1]) / activeZoom + viewMargin,
     };
 
     const hoveredAtom = interactiveState.cursorPos
@@ -451,7 +466,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
             selectedGraphicIds,
             selectedTextIds: targetDoc.selectedTextIds,
             mol,
-            strokeWidth: targetDoc.style.bond_width || 1.0,
+            strokeWidth: targetDoc.style.bond_stroke_width || 1.0,
           }
         : {
             mode: 'translate',
@@ -465,13 +480,13 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
             selectedGraphicIds,
             selectedTextIds: targetDoc.selectedTextIds,
             mol,
-            strokeWidth: targetDoc.style.bond_width || 1.0,
+            strokeWidth: targetDoc.style.bond_stroke_width || 1.0,
           };
     }
 
     // 1. Authoritative XCDX / Vector RenderScene Layout Pass (120fps Path2D + Live Transform)
     if (targetDoc.renderScene) {
-      renderVectorScene(ctx, targetDoc.renderScene, liveTransform);
+      renderVectorScene(ctx, targetDoc.renderScene, liveTransform, viewBounds);
     }
 
     // 2. Clean ChemDraw Unified Selection Frame (8 handles + top rotation handle)
@@ -646,8 +661,8 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       ctx.save();
       ctx.strokeStyle = '#0284c7';
       ctx.fillStyle = 'rgba(2, 132, 199, 0.06)';
-      ctx.lineWidth = 1.4 / zoom;
-      ctx.setLineDash([4 / zoom, 4 / zoom]);
+      ctx.lineWidth = 1.4 / activeZoom;
+      ctx.setLineDash([4 / activeZoom, 4 / activeZoom]);
       if (shapeType === 'oval') {
         ctx.beginPath();
         ctx.ellipse(minX + w * 0.5, minY + h * 0.5, w * 0.5, h * 0.5, 0, 0, Math.PI * 2);
@@ -806,24 +821,34 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     findBondNear,
   ]);
 
-  // Synchronous auto-repaint on any update
-  useEffect(() => {
-    render();
-  });
+  const renderRef = useRef<() => void>(() => {});
+  renderRef.current = render;
+  const requestStableRepaint = useCallback(() => {
+    renderRef.current();
+  }, []);
 
-  // Direct subscription to store mutations guarantees instant repaint
   useEffect(() => {
-    return store.subscribe(() => {
-      render();
-    });
-  }, [store, render]);
+    renderRef.current();
+  }, [render]);
+
+  // Direct subscription to store structural/viewport/hover updates guarantees instant repaint without listener churn
+  useEffect(() => {
+    const unsubDoc = store.subscribe(() => renderRef.current());
+    const unsubViewport = store.subscribeViewport(() => renderRef.current());
+    const unsubHover = store.subscribeHover(() => renderRef.current());
+    return () => {
+      unsubDoc();
+      unsubViewport();
+      unsubHover();
+    };
+  }, [store]);
 
   // Handle Window Resize
   useEffect(() => {
-    const handleResize = () => render();
+    const handleResize = () => renderRef.current();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [render]);
+  }, []);
 
   // Construct ToolContext
   const toolContext: ToolContext = useMemo(
@@ -843,7 +868,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       findTextNear,
       findArrowNear,
       findBracketNear,
-      requestRepaint: render,
+      requestRepaint: requestStableRepaint,
       openInlineEditor: ({ wx, wy, targetAtomId, targetTextId, initialText }) => {
         setEditorText(initialText || '');
         setInlineEditor({ visible: true, wx, wy, targetAtomId: targetAtomId ?? null, targetTextId: targetTextId ?? null });
@@ -852,7 +877,7 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         setInputPopover({ visible: true, wx, wy, type, chainType });
       },
     }),
-    [store, store.activeTool, targetDocId, pan, zoom, screenToWorld, findAtomNear, findBondNear, findShapeNear, findTextNear, findArrowNear, findBracketNear, render]
+    [store, store.activeTool, targetDocId, pan, zoom, screenToWorld, findAtomNear, findBondNear, findShapeNear, findTextNear, findArrowNear, findBracketNear, requestStableRepaint]
   );
 
   // Dispatcher Actions
@@ -903,11 +928,12 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
 
+    const safePrevZoom = Math.max(0.05, Number.isFinite(zoom) ? zoom : 1.0);
     const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
-    const newZoom = Math.min(Math.max(zoom * zoomFactor, 0.2), 5.0);
+    const newZoom = Math.min(Math.max(safePrevZoom * zoomFactor, 0.2), 5.0);
 
-    const newPanX = sx - (sx - pan[0]) * (newZoom / zoom);
-    const newPanY = sy - (sy - pan[1]) * (newZoom / zoom);
+    const newPanX = sx - (sx - pan[0]) * (newZoom / safePrevZoom);
+    const newPanY = sy - (sy - pan[1]) * (newZoom / safePrevZoom);
 
     setZoom(newZoom);
     setPan([newPanX, newPanY]);

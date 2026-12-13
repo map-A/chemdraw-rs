@@ -70,11 +70,12 @@ export function renderCrosshair(
   viewBounds: { minX: number; maxX: number; minY: number; maxY: number },
   zoom: number
 ): void {
-  if (!cursorPos) return;
+  if (!cursorPos || !Number.isFinite(zoom) || zoom <= 0.01) return;
+  const safeZoom = Math.max(0.05, zoom);
   ctx.save();
   ctx.strokeStyle = 'rgba(100, 116, 139, 0.4)';
-  ctx.lineWidth = 1 / zoom;
-  ctx.setLineDash([4 / zoom, 4 / zoom]);
+  ctx.lineWidth = 1 / safeZoom;
+  ctx.setLineDash([4 / safeZoom, 4 / safeZoom]);
   ctx.beginPath();
   ctx.moveTo(viewBounds.minX, cursorPos[1]);
   ctx.lineTo(viewBounds.maxX, cursorPos[1]);
@@ -93,6 +94,16 @@ export function renderCadRuler(
   cursorPos: [number, number] | null
 ): void {
   const rulerSize = 20;
+  if (
+    !Number.isFinite(zoom) ||
+    zoom <= 0.01 ||
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= rulerSize ||
+    height <= rulerSize
+  ) {
+    return;
+  }
   ctx.save();
 
   // Top ruler bar

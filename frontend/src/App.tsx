@@ -25,7 +25,7 @@ import { workbenchLayoutStore } from './store/workbenchLayoutStore';
 import { documentStore } from './store';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
-export function App() {
+function App() {
   useNativeMenuBridge();
   const toolbox = useToolboxStore();
 

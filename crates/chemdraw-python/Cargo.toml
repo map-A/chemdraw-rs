@@ -7,8 +7,12 @@ edition = "2024"
 name = "chemdraw"
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = []
+extension-module = ["pyo3/extension-module"]
+
 [dependencies]
-pyo3 = { version = "0.23", features = ["extension-module", "abi3-py38"] }
+pyo3 = { version = "0.23", features = ["abi3-py38"] }
 chemdraw-bridge = { workspace = true }
 chemdraw-storage = { workspace = true }
 serde = { version = "1.0", features = ["derive"] }

@@ -17,6 +17,7 @@ interface CompiledPathNode {
   entityKind?: SceneEntityKind | null;
   entityId?: number | null;
   path: Path2D;
+  bounds: [number, number, number, number] | null;
   clipPath: Path2D | null;
   clipEvenOdd: boolean;
   fill: SceneFillDto | null;
@@ -64,21 +65,58 @@ function rgbFloatToCss(rgb: [number, number, number]): string {
   return `rgb(${r},${g},${b})`;
 }
 
-function buildPath2D(segments: PathSegmentDto[]): Path2D {
+function buildPath2DWithBounds(
+  segments: PathSegmentDto[],
+  pad: number = 0
+): { path: Path2D; bounds: [number, number, number, number] | null } {
   const p = new Path2D();
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+
+  const includePt = (x: number, y: number) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    if (x < minX) minX = x;
+    if (y < minY) minY = y;
+    if (x > maxX) maxX = x;
+    if (y > maxY) maxY = y;
+  };
+
   for (const seg of segments) {
     if (seg === 'Close') {
       p.closePath();
     } else if ('MoveTo' in seg) {
       p.moveTo(seg.MoveTo[0], seg.MoveTo[1]);
+      includePt(seg.MoveTo[0], seg.MoveTo[1]);
     } else if ('LineTo' in seg) {
       p.lineTo(seg.LineTo[0], seg.LineTo[1]);
+      includePt(seg.LineTo[0], seg.LineTo[1]);
     } else if ('CubicTo' in seg) {
       const [c1, c2, end] = seg.CubicTo;
       p.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], end[0], end[1]);
+      includePt(c1[0], c1[1]);
+      includePt(c2[0], c2[1]);
+      includePt(end[0], end[1]);
     }
   }
-  return p;
+
+  const bounds: [number, number, number, number] | null =
+    minX <= maxX && minY <= maxY ? [minX - pad, minY - pad, maxX + pad, maxY + pad] : null;
+  return { path: p, bounds };
+}
+
+function boundsIntersectView(
+  bounds: [number, number, number, number] | null | undefined,
+  viewBounds: { minX: number; maxX: number; minY: number; maxY: number } | null | undefined
+): boolean {
+  if (!bounds || !viewBounds) return true;
+  return (
+    bounds[2] >= viewBounds.minX &&
+    bounds[0] <= viewBounds.maxX &&
+    bounds[3] >= viewBounds.minY &&
+    bounds[1] <= viewBounds.maxY
+  );
 }
 
 function decodeRgbaCanvas(width: number, height: number, rgba: number[]): HTMLCanvasElement | null {
@@ -98,12 +136,15 @@ function decodeRgbaCanvas(width: number, height: number, rgba: number[]): HTMLCa
 function compileSceneNode(node: SceneNodeDto): CompiledNode {
   if ('Path' in node.kind) {
     const pk = node.kind.Path;
+    const strokePad = pk.stroke ? Math.max(2, pk.stroke.width * 0.75) : 1;
+    const { path, bounds } = buildPath2DWithBounds(pk.segments, strokePad);
     return {
       kind: 'path',
       entityKind: node.entity_kind,
       entityId: node.entity_id,
-      path: buildPath2D(pk.segments),
-      clipPath: pk.clip ? buildPath2D(pk.clip.segments) : null,
+      path,
+      bounds,
+      clipPath: pk.clip ? buildPath2DWithBounds(pk.clip.segments).path : null,
       clipEvenOdd: pk.clip?.even_odd ?? false,
       fill: pk.fill,
       stroke: pk.stroke,
@@ -136,7 +177,9 @@ export function getCompiledScene(scene: RenderSceneDto): CompiledScene {
   const nodes = scene.nodes.map(compileSceneNode);
   const hitBoxByKey = new Map<string, [number, number, number, number]>();
   for (const hb of scene.hit_boxes || []) {
-    hitBoxByKey.set(`${hb.kind}:${hb.id}`, hb.bounds);
+    if (Array.isArray(hb.bounds) && hb.bounds.length >= 4) {
+      hitBoxByKey.set(`${hb.kind}:${hb.id}`, hb.bounds);
+    }
   }
   const compiled: CompiledScene = { nodes, hitBoxByKey };
   compiledSceneCache.set(scene, compiled);
@@ -316,7 +359,7 @@ function drawCompiledNode(ctx: CanvasRenderingContext2D, node: CompiledNode): vo
       ctx.restore();
     }
   } else if (node.kind === 'image') {
-    if (node.canvas) {
+    if (node.canvas && Array.isArray(node.bounds) && node.bounds.length >= 4) {
       const [x0, y0, x1, y1] = node.bounds;
       ctx.drawImage(node.canvas, x0, y0, x1 - x0, y1 - y0);
     }
@@ -328,12 +371,16 @@ function drawCompiledNode(ctx: CanvasRenderingContext2D, node: CompiledNode): vo
 export function renderVectorScene(
   ctx: CanvasRenderingContext2D,
   scene: RenderSceneDto,
-  liveTransform?: LiveSceneTransform | null
+  liveTransform?: LiveSceneTransform | null,
+  viewBounds?: { minX: number; maxX: number; minY: number; maxY: number } | null
 ): void {
   const compiled = getCompiledScene(scene);
 
   if (!liveTransform) {
     for (const node of compiled.nodes) {
+      if (node.kind !== 'text' && !boundsIntersectView(node.bounds, viewBounds)) {
+        continue;
+      }
       drawCompiledNode(ctx, node);
     }
     return;
@@ -371,6 +418,9 @@ export function renderVectorScene(
         movingNodes.push(node);
         continue;
       }
+    }
+    if (node.kind !== 'text' && !boundsIntersectView(node.bounds, viewBounds)) {
+      continue;
     }
     drawCompiledNode(ctx, node);
   }
@@ -459,7 +509,7 @@ export function hitTestSceneLocal(
   // Also check atom label hit boxes (e.g. wide "COOH" or "NH2" labels)
   if (scene?.hit_boxes) {
     for (const hb of scene.hit_boxes) {
-      if (hb.kind === 'Atom') {
+      if (hb.kind === 'Atom' && Array.isArray(hb.bounds) && hb.bounds.length >= 4) {
         const [x0, y0, x1, y1] = hb.bounds;
         if (wx >= x0 - 2 && wx <= x1 + 2 && wy >= y0 - 2 && wy <= y1 + 2) {
           return { atomId: hb.id, bondId: null, arrowId: null, bracketId: null, shapeId: null, textId: null };
@@ -488,7 +538,7 @@ export function hitTestSceneLocal(
   if (scene?.hit_boxes) {
     for (let i = scene.hit_boxes.length - 1; i >= 0; i--) {
       const hb = scene.hit_boxes[i];
-      if (hb.kind === 'TextBox') {
+      if (hb.kind === 'TextBox' && Array.isArray(hb.bounds) && hb.bounds.length >= 4) {
         const [x0, y0, x1, y1] = hb.bounds;
         if (wx >= x0 - 3 && wx <= x1 + 3 && wy >= y0 - 3 && wy <= y1 + 3) {
           return { atomId: null, bondId: null, arrowId: null, bracketId: null, shapeId: null, textId: hb.id };
@@ -497,7 +547,11 @@ export function hitTestSceneLocal(
     }
   }
   for (const tx of mol.texts || []) {
-    const [x0, y0, x1, y1] = tx.boundingBox || [tx.pos[0], tx.pos[1] - 12, tx.pos[0] + 40, tx.pos[1] + 4];
+    const rawBox =
+      Array.isArray(tx.boundingBox) && tx.boundingBox.length >= 4
+        ? tx.boundingBox
+        : ([tx.pos[0], tx.pos[1] - 12, tx.pos[0] + 40, tx.pos[1] + 4] as [number, number, number, number]);
+    const [x0, y0, x1, y1] = rawBox;
     if (wx >= Math.min(x0, x1) - 3 && wx <= Math.max(x0, x1) + 3 && wy >= Math.min(y0, y1) - 3 && wy <= Math.max(y0, y1) + 3) {
       return { atomId: null, bondId: null, arrowId: null, bracketId: null, shapeId: null, textId: tx.id };
     }
@@ -533,7 +587,7 @@ export function hitTestSceneLocal(
   if (scene?.hit_boxes) {
     for (let i = scene.hit_boxes.length - 1; i >= 0; i--) {
       const hb: SceneHitBoxDto = scene.hit_boxes[i];
-      if (hb.kind !== 'Graphic') continue;
+      if (hb.kind !== 'Graphic' || !Array.isArray(hb.bounds) || hb.bounds.length < 4) continue;
       const [bx0, by0, bx1, by1] = hb.bounds;
       const x0 = Math.min(bx0, bx1);
       const x1 = Math.max(bx0, bx1);

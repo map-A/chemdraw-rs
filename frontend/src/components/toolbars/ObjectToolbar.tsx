@@ -37,29 +37,34 @@ export const ObjectToolbar: React.FC = () => {
     store.selectedTextIds.size;
   const hasSelection = selectedAtomsCount > 0 || selectedBondsCount > 0 || selectedGraphicsCount > 0;
   const [tolerance, setTolerance] = useState<number>(25);
+  const [numericPopover, setNumericPopover] = useState<{
+    kind: 'rotate' | 'scale';
+    value: string;
+  } | null>(null);
 
   const handleJoin = () => {
     store.joinSelected(tolerance);
   };
 
   const handleCustomRotate = () => {
-    const deg = prompt(t('object.rotate_prompt', 'Rotate CW angle (-360 ~ 360):'), '45');
-    if (deg) {
-      const val = parseFloat(deg);
-      if (!isNaN(val)) {
-        store.rotateSelected((val * Math.PI) / 180);
-      }
-    }
+    setNumericPopover({ kind: 'rotate', value: '45' });
   };
 
   const handleCustomScale = () => {
-    const s = prompt(t('object.scale_prompt', 'Scale ratio (e.g. 1.2 for +20%, 0.8 for -20%):'), '1.2');
-    if (s) {
-      const val = parseFloat(s);
-      if (!isNaN(val) && val > 0) {
+    setNumericPopover({ kind: 'scale', value: '1.2' });
+  };
+
+  const handleCommitNumericPopover = () => {
+    if (!numericPopover) return;
+    const val = parseFloat(numericPopover.value);
+    if (!Number.isNaN(val)) {
+      if (numericPopover.kind === 'rotate') {
+        store.rotateSelected((val * Math.PI) / 180);
+      } else if (val > 0) {
         store.scaleSelected(val);
       }
     }
+    setNumericPopover(null);
   };
 
   const handleGroup = () => {
@@ -290,6 +295,39 @@ export const ObjectToolbar: React.FC = () => {
               <span>-10%</span>
             </button>
           </div>
+          {numericPopover && (
+            <div className="mt-1 p-1.5 rounded bg-slate-50 border border-sky-200 flex items-center gap-1">
+              <span className="text-[10px] text-slate-600 shrink-0">
+                {numericPopover.kind === 'rotate' ? t('object.rotate_deg_short', 'Deg:') : t('object.scale_short', 'Scale:')}
+              </span>
+              <input
+                type="number"
+                step={numericPopover.kind === 'rotate' ? '5' : '0.1'}
+                autoFocus
+                value={numericPopover.value}
+                onChange={(e) =>
+                  setNumericPopover((prev) => (prev ? { ...prev, value: e.target.value } : null))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleCommitNumericPopover();
+                  if (e.key === 'Escape') setNumericPopover(null);
+                }}
+                className="w-full min-w-0 px-1 py-0.5 text-[11px] bg-white border border-slate-300 rounded focus:outline-none focus:border-sky-500 font-mono"
+              />
+              <button
+                onClick={handleCommitNumericPopover}
+                className="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px] font-medium hover:bg-sky-700 shrink-0"
+              >
+                {t('action.apply', 'OK')}
+              </button>
+              <button
+                onClick={() => setNumericPopover(null)}
+                className="px-1 py-0.5 rounded text-slate-500 hover:bg-slate-200 text-[10px] shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+          )}
         </div>
 
         {/* 5. PAGE & GROUPING */}

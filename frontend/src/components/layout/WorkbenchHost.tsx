@@ -118,6 +118,7 @@ export const WorkbenchHost: React.FC = () => {
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
       setIsSashDragging(false);
+      workbenchLayoutStore.flushSaveState();
     };
 
     window.addEventListener('mousemove', handleMouseMove);

@@ -14,6 +14,28 @@ pub struct WorkspaceNode {
     pub children: Option<Vec<WorkspaceNode>>,
 }
 
+fn fnv1a64(bytes: &[u8]) -> u64 {
+    let mut hash: u64 = 0xcbf29ce484222325;
+    for &b in bytes {
+        hash ^= u64::from(b);
+        hash = hash.wrapping_mul(0x100000001b3);
+    }
+    hash
+}
+
+fn validate_workspace_path(raw: &str) -> Result<std::path::PathBuf, String> {
+    if raw.trim().is_empty() || raw.contains('\0') {
+        return Err("无效的文件路径".to_string());
+    }
+    let path = std::path::Path::new(raw);
+    for comp in path.components() {
+        if matches!(comp, std::path::Component::ParentDir) {
+            return Err("路径包含非法上溯段 (..)".to_string());
+        }
+    }
+    Ok(path.to_path_buf())
+}
+
 fn scan_dir_recursive(
     path: &std::path::Path,
     depth: usize,
@@ -141,14 +163,14 @@ pub fn scan_stationery_directories(
         .unwrap_or_else(|_| ".".to_string());
     let home = std::path::PathBuf::from(home_dir);
 
-    // 1. User document directory: ~/Documents/chemdraw-rs/stationery/
-    let user_stationery = home.join("Documents").join("chemdraw-rs").join("stationery");
-    let _ = std::fs::create_dir_all(&user_stationery);
-    scan_dirs.push(user_stationery);
-
+    // 1. User document directory: ~/.chemdraw/stationery/ & optional ~/Documents/chemdraw-rs/stationery/ (read-only scan)
     let dot_stationery = home.join(".chemdraw").join("stationery");
     if dot_stationery.exists() {
         scan_dirs.push(dot_stationery);
+    }
+    let user_stationery = home.join("Documents").join("chemdraw-rs").join("stationery");
+    if user_stationery.exists() {
+        scan_dirs.push(user_stationery);
     }
 
     // 2. Project local stationery directories
@@ -194,7 +216,7 @@ pub fn open_stationery_folder() -> Result<String, String> {
     let home_dir = std::env::var("HOME")
         .or_else(|_| std::env::var("USERPROFILE"))
         .unwrap_or_else(|_| ".".to_string());
-    let folder = std::path::PathBuf::from(home_dir).join("Documents").join("chemdraw-rs").join("stationery");
+    let folder = std::path::PathBuf::from(home_dir).join(".chemdraw").join("stationery");
     let _ = std::fs::create_dir_all(&folder);
     let folder_str = folder.to_string_lossy().to_string();
 
@@ -246,14 +268,14 @@ pub fn scan_sample_files(
         .unwrap_or_else(|_| ".".to_string());
     let home = std::path::PathBuf::from(home_dir);
 
-    // 1. User document directory: ~/Documents/chemdraw-rs/samples/
-    let user_samples = home.join("Documents").join("chemdraw-rs").join("samples");
-    let _ = std::fs::create_dir_all(&user_samples);
-    scan_dirs.push(user_samples);
-
+    // 1. User document directory: ~/.chemdraw/samples/ & optional ~/Documents/chemdraw-rs/samples/ (read-only scan)
     let dot_samples = home.join(".chemdraw").join("samples");
     if dot_samples.exists() {
         scan_dirs.push(dot_samples);
+    }
+    let user_samples = home.join("Documents").join("chemdraw-rs").join("samples");
+    if user_samples.exists() {
+        scan_dirs.push(user_samples);
     }
 
     // 2. Project local samples directory
@@ -293,7 +315,11 @@ pub fn scan_sample_files(
         if let Ok(entries) = std::fs::read_dir(dir) {
             for entry in entries.flatten() {
                 let path = entry.path();
-                if path.extension().and_then(|e| e.to_str()) == Some("cdxml") {
+                if path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("cdxml"))
+                {
                     let file_path = path.to_string_lossy().to_string();
                     if !seen_paths.insert(file_path.clone()) {
                         continue;
@@ -329,7 +355,7 @@ pub fn open_samples_folder() -> Result<String, String> {
     let home_dir = std::env::var("HOME")
         .or_else(|_| std::env::var("USERPROFILE"))
         .unwrap_or_else(|_| ".".to_string());
-    let folder = std::path::PathBuf::from(home_dir).join("Documents").join("chemdraw-rs").join("samples");
+    let folder = std::path::PathBuf::from(home_dir).join(".chemdraw").join("samples");
     let _ = std::fs::create_dir_all(&folder);
     let folder_str = folder.to_string_lossy().to_string();
 
@@ -454,9 +480,13 @@ pub fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, Strin
     let fmt_str = format_kind.as_str().to_string();
 
     if let Ok(db) = crate::storage::get_db() {
-        let doc_key = format!("doc_{}", file_path.replace(['/', '\\', ' ', '.'], "_"));
-        let hash = format!("{:x}", raw_bytes.len() ^ 0x9E37_79B9);
-        let thumb = chemdraw_render::export_xcdx_to_png(&xdoc, 72, false).ok();
+        let doc_key = format!("doc_{:016x}", fnv1a64(file_path.as_bytes()));
+        let hash = format!("{:016x}", fnv1a64(&raw_bytes));
+        let thumb = if raw_bytes.len() <= 2_000_000 {
+            chemdraw_render::export_xcdx_to_png(&xdoc, 72, false).ok()
+        } else {
+            None
+        };
         let _ = db.index_xcdx_document(
             &doc_key,
             &file_path,
@@ -489,11 +519,11 @@ pub fn read_chemical_file(file_path: String) -> Result<LoadedChemicalFile, Strin
 
 #[tauri::command]
 pub fn save_text_file(file_path: String, content: String) -> Result<usize, String> {
-    let path = std::path::Path::new(&file_path);
+    let path = validate_workspace_path(&file_path)?;
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
-    std::fs::write(path, content.as_bytes()).map_err(|e| format!("写入文件失败: {}", e))?;
+    std::fs::write(&path, content.as_bytes()).map_err(|e| format!("写入文件失败: {}", e))?;
     Ok(content.len())
 }
 
@@ -504,7 +534,7 @@ pub fn save_chemical_file(
     format: String,
     doc_id: Option<String>,
 ) -> Result<usize, String> {
-    let mut path = std::path::PathBuf::from(&file_path);
+    let mut path = validate_workspace_path(&file_path)?;
     let effective_format = if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
         ext.to_lowercase()
     } else {
@@ -570,32 +600,43 @@ pub fn save_chemical_file(
 
 #[tauri::command]
 pub fn create_workspace_item(parent_path: String, name: String, is_dir: bool) -> Result<WorkspaceNode, String> {
-    let p = std::path::Path::new(&parent_path).join(&name);
+    let base = validate_workspace_path(&parent_path)?;
+    if name.trim().is_empty() || name.contains('/') || name.contains('\\') || name == "." || name == ".." {
+        return Err("非法文件名".to_string());
+    }
+    let p = base.join(&name);
     if is_dir {
         std::fs::create_dir_all(&p).map_err(|e| format!("创建目录失败: {}", e))?;
-    } else {
-        if !p.exists() {
-            std::fs::write(&p, b"").map_err(|e| format!("创建文件失败: {}", e))?;
-        }
+    } else if !p.exists() {
+        std::fs::write(&p, b"").map_err(|e| format!("创建文件失败: {}", e))?;
     }
-    let parent_id = format!("ws_{}", parent_path.replace(['/', '\\', ' ', '.'], "_"));
+    let parent_id = format!("ws_{:016x}", fnv1a64(parent_path.as_bytes()));
     scan_dir_recursive(&p, 0, 1, Some(parent_id)).ok_or_else(|| "生成新建条目失败".to_string())
 }
 
 #[tauri::command]
 pub fn delete_workspace_item(path: String) -> Result<(), String> {
-    let p = std::path::Path::new(&path);
-    if p.is_dir() {
-        std::fs::remove_dir_all(p).map_err(|e| format!("删除目录失败: {}", e))?;
-    } else if p.is_file() {
-        std::fs::remove_file(p).map_err(|e| format!("删除文件失败: {}", e))?;
+    let p = validate_workspace_path(&path)?;
+    let canonical = std::fs::canonicalize(&p).map_err(|e| format!("无效目标路径: {}", e))?;
+    if canonical.parent().is_none()
+        || std::env::var("HOME").ok().and_then(|h| std::fs::canonicalize(h).ok()).as_ref() == Some(&canonical)
+        || canonical.file_name().and_then(|n| n.to_str()) == Some(".git")
+    {
+        return Err("拒绝删除受保护的系统或仓库目录".to_string());
+    }
+    if canonical.is_dir() {
+        std::fs::remove_dir_all(&canonical).map_err(|e| format!("删除目录失败: {}", e))?;
+    } else if canonical.is_file() {
+        std::fs::remove_file(&canonical).map_err(|e| format!("删除文件失败: {}", e))?;
     }
     Ok(())
 }
 
 #[tauri::command]
 pub fn rename_workspace_item(old_path: String, new_path: String) -> Result<String, String> {
-    std::fs::rename(&old_path, &new_path).map_err(|e| format!("重命名失败: {}", e))?;
+    let old_p = validate_workspace_path(&old_path)?;
+    let new_p = validate_workspace_path(&new_path)?;
+    std::fs::rename(old_p, new_p).map_err(|e| format!("重命名失败: {}", e))?;
     Ok(new_path)
 }
 

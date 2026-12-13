@@ -10,14 +10,6 @@ import { toolbarDragManager, useToolbarDrag } from '../../store/toolbarDragStore
 import { useTranslation } from '../../i18n';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 
-export interface DragSnapInfo {
-  edge: DockPosition | null;
-  width: number;
-  height: number;
-  title: string;
-  toolbarId: string;
-}
-
 export interface DockableToolbarFrameProps {
   toolbarId: string;
   title: string;
@@ -249,6 +241,7 @@ export const DockableToolbarFrame: React.FC<DockableToolbarFrameProps> = ({
         width: Math.round(lastW),
         height: Math.round(lastH),
       });
+      toolbox.flushToolbarsState();
     };
 
     window.addEventListener('mousemove', handleMouseMove);

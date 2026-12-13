@@ -85,7 +85,7 @@ export const PageSetupModal: React.FC = () => {
             <div className="grid grid-cols-2 gap-2">
               {paperSizes.map(item => (
                 <button
-                  key={item.id}
+                  key={typeof item.id === 'string' ? item.id : 'Custom'}
                   onClick={() => setForm({ ...form, paper_size: item.id })}
                   className={`p-2.5 rounded-lg border text-left transition-all ${
                     form.paper_size === item.id

@@ -123,7 +123,7 @@ export function parseBondTypeToGpuCode(bondType?: string): number {
   return 1;
 }
 
-export function compileMoleculeToGpuGeometry(
+export function packMoleculeForGpu(
   mol: Molecule,
   selectedAtomIds: Set<number>,
   selectedBondIds: Set<number>,
@@ -193,6 +193,3 @@ export function compileMoleculeToGpuGeometry(
 
   return packGenericGraphForGpu(nodes, edges, bufferPool);
 }
-
-// Re-export alias for seamless compatibility
-export const packMoleculeForGpu = compileMoleculeToGpuGeometry;

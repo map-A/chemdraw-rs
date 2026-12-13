@@ -3,7 +3,7 @@
 //! Guarantees mathematical invertibility (`apply(invert(diff)) == identity`) with zero
 //! full-document cloning on localized edits, plus `tx_group_id` gesture coalescing.
 
-use chemdraw_render::{RenderScene, SceneNode, build_render_scene, compile_fragment_scene_nodes};
+use chemdraw_render::{RenderScene, SceneNode, compile_fragment_scene_nodes};
 use chemdraw_xcdx::{
     ElementGroup, GraphicEntity, HitIndex, Selectable, XcdxDocument, XcdxDocumentConfig,
     XcdxFragment, XcdxGraphicNode,
@@ -303,6 +303,21 @@ impl XcdxDiff {
             }
         }
 
+        // Case 3: Explicit batched composite command (`batch:` prefix)
+        if let Some(gid) = self.tx_group_id.as_deref()
+            && gid.starts_with("batch:")
+            && self.translation.is_none()
+            && newer.translation.is_none()
+            && self.doc_config.is_none()
+            && newer.doc_config.is_none()
+        {
+            self.fragments.extend(newer.fragments);
+            self.graphics.extend(newer.graphics);
+            self.after_next_entity_id = newer.after_next_entity_id;
+            self.after_next_z_index = newer.after_next_z_index;
+            return Ok(());
+        }
+
         Err(newer)
     }
 
@@ -418,9 +433,41 @@ pub struct SceneDiff {
     pub hit_index: HitIndex,
 }
 
+/// Compute the union bounding box across all fragments, graphics, and text boxes.
+pub fn compute_document_bounds(doc: &XcdxDocument) -> [f32; 4] {
+    let mut min_x = f32::INFINITY;
+    let mut min_y = f32::INFINITY;
+    let mut max_x = f32::NEG_INFINITY;
+    let mut max_y = f32::NEG_INFINITY;
+    let mut expand = |b: [f32; 4]| {
+        if b[0].is_finite() && b[1].is_finite() && b[2].is_finite() && b[3].is_finite() {
+            min_x = min_x.min(b[0]).min(b[2]);
+            min_y = min_y.min(b[1]).min(b[3]);
+            max_x = max_x.max(b[0]).max(b[2]);
+            max_y = max_y.max(b[1]).max(b[3]);
+        }
+    };
+    for frag in &doc.topology.fragments {
+        if !frag.molecule.atoms.is_empty() {
+            expand(frag.bbox);
+        }
+    }
+    for node in &doc.graphics.nodes {
+        expand(node.bbox);
+    }
+    for tb in &doc.graphics.text_boxes {
+        expand(tb.bounding_box());
+    }
+    if min_x.is_finite() && min_y.is_finite() && max_x.is_finite() && max_y.is_finite() {
+        [min_x, min_y, max_x, max_y]
+    } else {
+        doc.document.page.bounds
+    }
+}
+
 /// Compile ONLY the non-fragment CAD graphic + standalone text box `SceneNode`s of `doc`.
 pub fn compile_graphics_only_nodes(doc: &XcdxDocument) -> Vec<SceneNode> {
-    let mut g_doc = XcdxDocument {
+    let g_doc = XcdxDocument {
         manifest: doc.manifest.clone(),
         document: doc.document.clone(),
         topology: Default::default(),
@@ -432,13 +479,11 @@ pub fn compile_graphics_only_nodes(doc: &XcdxDocument) -> Vec<SceneNode> {
         next_entity_id: doc.next_entity_id,
         next_z_index: doc.next_z_index,
     };
-    g_doc.topology.fragments.clear();
-    build_render_scene(&g_doc, &[]).nodes
+    chemdraw_render::build_render_scene(&g_doc, &[]).nodes
 }
 
-/// Build a full `SceneDiff` (used on `open` or global style/theme change).
+/// Build a full `SceneDiff` in a single pass (used on `open` or global style/theme change).
 pub fn build_full_scene_diff(doc: &XcdxDocument) -> SceneDiff {
-    let full = build_render_scene(doc, &[]);
     let mut buckets = Vec::with_capacity(doc.topology.fragments.len());
     for frag in &doc.topology.fragments {
         buckets.push(FragmentSceneBucket {
@@ -450,10 +495,10 @@ pub fn build_full_scene_diff(doc: &XcdxDocument) -> SceneDiff {
     let graphics_nodes = Some(compile_graphics_only_nodes(doc));
     SceneDiff {
         is_full_replace: true,
-        bounds: full.bounds,
-        bg_color: full.bg_color,
-        default_color: full.default_color,
-        full_scene: Some(full),
+        bounds: compute_document_bounds(doc),
+        bg_color: doc.document.theme.bg_rgb,
+        default_color: doc.document.theme.fg_rgb,
+        full_scene: None,
         upserted_fragments: buckets,
         removed_fragment_ids: Vec::new(),
         graphics_nodes,
@@ -515,12 +560,7 @@ pub fn build_incremental_scene_diff(doc: &XcdxDocument, diff: &XcdxDiff) -> Scen
         None
     };
 
-    let bounds = doc
-        .topology
-        .fragments
-        .first()
-        .map(|f| f.bbox)
-        .unwrap_or(doc.document.page.bounds);
+    let bounds = compute_document_bounds(doc);
 
     SceneDiff {
         is_full_replace: false,

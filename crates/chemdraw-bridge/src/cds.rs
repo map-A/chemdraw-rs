@@ -399,6 +399,7 @@ pub fn parse_cds_document(bytes: &[u8]) -> Result<CdxmlDocument, BridgeError> {
         graphics: Vec::new(),
         graphic_zs: Vec::new(),
         text_boxes: Vec::new(),
+        text_box_zs: Vec::new(),
         color_table,
         font_table: std::collections::HashMap::new(),
         settings: None,

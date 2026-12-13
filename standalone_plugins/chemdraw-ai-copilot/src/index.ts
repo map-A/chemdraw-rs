@@ -9,9 +9,24 @@ export * from './engine/canvasToolExecutor';
 export * from './api/llmClient';
 export * from './api/toolsDefinition';
 
+interface HostCopilotWindow extends Window {
+  __CHEMDRAW_FEATURE_REGISTRY__?: {
+    registerPanel?: (id: string, comp: typeof AICopilotPanel) => void;
+    registerModal?: (id: string, comp: typeof CopilotSettingsModal) => void;
+  };
+  __CHEMDRAW_TOOLBOX_STORE__?: {
+    activeActivityTab?: string;
+    sidebarVisible?: boolean;
+    toggleSidebar: () => void;
+    setSidebarVisible: (visible: boolean) => void;
+    setActiveActivityTab: (tab: string) => void;
+  };
+}
+
 // Automatic runtime hook for ChemDraw-RS Host Environment
 if (typeof window !== 'undefined') {
-  const featRegistry = (window as any).__CHEMDRAW_FEATURE_REGISTRY__;
+  const hostWin = window as HostCopilotWindow;
+  const featRegistry = hostWin.__CHEMDRAW_FEATURE_REGISTRY__;
   if (featRegistry) {
     if (typeof featRegistry.registerPanel === 'function') {
       featRegistry.registerPanel('ai_copilot', AICopilotPanel);
@@ -23,7 +38,7 @@ if (typeof window !== 'undefined') {
 
   // Register shortcut or command listener
   window.addEventListener('chemdraw-toggle-ai-copilot', () => {
-    const toolbox = (window as any).__CHEMDRAW_TOOLBOX_STORE__;
+    const toolbox = hostWin.__CHEMDRAW_TOOLBOX_STORE__;
     if (toolbox) {
       if (toolbox.activeActivityTab === 'ai_copilot' && toolbox.sidebarVisible) {
         toolbox.toggleSidebar();

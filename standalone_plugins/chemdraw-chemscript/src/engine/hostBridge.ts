@@ -3,8 +3,32 @@
  * Provides access to ChemDraw-RS Document Store and actions.
  */
 
+interface HostMoleculeAtom {
+  id: number;
+  element: string;
+  pos: [number, number];
+}
+
+interface HostMolecule {
+  atoms: HostMoleculeAtom[];
+  bonds: Array<{ id: number; source: number; target: number; bond_type: string }>;
+}
+
+interface HostStore {
+  activeDoc?: { id: string; molecule?: HostMolecule } | null;
+  undo?: (docId?: string) => Promise<void> | void;
+  redo?: (docId?: string) => Promise<void> | void;
+}
+
+interface HostWindow extends Window {
+  __CHEMDRAW_DOCUMENT_STORE__?: HostStore;
+  __CHEMDRAW_SDK__?: { stampSmiles?: (smiles: string, pos?: [number, number], name?: string) => void };
+  __CHEMDRAW_EXECUTE_ACTION__?: (commandId: string, args?: Record<string, unknown>) => Promise<unknown>;
+  __CHEMDRAW_STAMP_SMILES__?: (smiles: string, pos?: [number, number], name?: string) => void;
+}
+
 export interface ChemdrawScriptHost {
-  getActiveMolecule(): any;
+  getActiveMolecule(): HostMolecule;
   getFormula(): string;
   getMolecularWeight(): number;
   stampSmiles(smiles: string, name?: string): void;
@@ -15,9 +39,10 @@ export interface ChemdrawScriptHost {
 }
 
 export function getChemScriptHost(): ChemdrawScriptHost {
-  const store = typeof window !== 'undefined' ? (window as any).__CHEMDRAW_DOCUMENT_STORE__ : null;
-  const sdk = typeof window !== 'undefined' ? (window as any).__CHEMDRAW_SDK__ : null;
-  const exec = typeof window !== 'undefined' ? (window as any).__CHEMDRAW_EXECUTE_ACTION__ : null;
+  const hostWin = typeof window !== 'undefined' ? (window as HostWindow) : undefined;
+  const store = hostWin?.__CHEMDRAW_DOCUMENT_STORE__ ?? null;
+  const sdk = hostWin?.__CHEMDRAW_SDK__ ?? null;
+  const exec = hostWin?.__CHEMDRAW_EXECUTE_ACTION__ ?? null;
 
   return {
     getActiveMolecule: () => {
@@ -27,7 +52,7 @@ export function getChemScriptHost(): ChemdrawScriptHost {
       const mol = store?.activeDoc?.molecule;
       if (!mol || !mol.atoms || mol.atoms.length === 0) return 'N/A';
       const counts: Record<string, number> = {};
-      mol.atoms.forEach((a: any) => {
+      mol.atoms.forEach((a) => {
         counts[a.element] = (counts[a.element] || 0) + 1;
       });
       const parts: string[] = [];
@@ -46,14 +71,14 @@ export function getChemScriptHost(): ChemdrawScriptHost {
       const mol = store?.activeDoc?.molecule;
       if (!mol || !mol.atoms) return 0;
       let mw = 0;
-      mol.atoms.forEach((a: any) => {
+      mol.atoms.forEach((a) => {
         mw += weights[a.element] || 12.0;
       });
       return Math.round(mw * 1000) / 1000;
     },
     stampSmiles: (smiles: string, name?: string) => {
-      if (typeof (window as any).__CHEMDRAW_STAMP_SMILES__ === 'function') {
-        (window as any).__CHEMDRAW_STAMP_SMILES__(smiles, undefined, name);
+      if (typeof hostWin?.__CHEMDRAW_STAMP_SMILES__ === 'function') {
+        hostWin.__CHEMDRAW_STAMP_SMILES__(smiles, undefined, name);
       } else if (sdk?.stampSmiles) {
         sdk.stampSmiles(smiles, undefined, name);
       } else {

@@ -3,12 +3,23 @@
  * Loads Pyodide asynchronously on demand so it does not block the application startup.
  */
 
-let pyodideInstance: any = null;
-let pyodideLoadingPromise: Promise<any> | null = null;
+export interface PyodideRuntime {
+  registerJsModule: (name: string, module: Record<string, unknown>) => void;
+  setStdout: (opts: { batched: (text: string) => void }) => void;
+  setStderr: (opts: { batched: (text: string) => void }) => void;
+  runPythonAsync: (code: string) => Promise<unknown>;
+}
+
+interface PyodideWindow extends Window {
+  loadPyodide?: (opts: { indexURL: string }) => Promise<PyodideRuntime>;
+}
+
+let pyodideInstance: PyodideRuntime | null = null;
+let pyodideLoadingPromise: Promise<PyodideRuntime> | null = null;
 
 const PYODIDE_CDN = 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js';
 
-export async function getPyodide(onProgress?: (msg: string) => void): Promise<any> {
+export async function getPyodide(onProgress?: (msg: string) => void): Promise<PyodideRuntime> {
   if (pyodideInstance) {
     return pyodideInstance;
   }
@@ -20,8 +31,9 @@ export async function getPyodide(onProgress?: (msg: string) => void): Promise<an
   pyodideLoadingPromise = (async () => {
     onProgress?.('正在从 CDN 载入 Python (Pyodide Wasm) 运行环境...');
 
+    const pyWin = window as PyodideWindow;
     // Load pyodide script if not present
-    if (typeof (window as any).loadPyodide !== 'function') {
+    if (typeof pyWin.loadPyodide !== 'function') {
       await new Promise<void>((resolve, reject) => {
         const script = document.createElement('script');
         script.src = PYODIDE_CDN;
@@ -32,7 +44,10 @@ export async function getPyodide(onProgress?: (msg: string) => void): Promise<an
     }
 
     onProgress?.('正在初始化 Python 3.12 虚拟解释器内核...');
-    const loadPyodideFn = (window as any).loadPyodide;
+    const loadPyodideFn = pyWin.loadPyodide;
+    if (typeof loadPyodideFn !== 'function') {
+      throw new Error('Pyodide loader unavailable');
+    }
     const pyodide = await loadPyodideFn({
       indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/',
     });

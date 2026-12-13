@@ -67,5 +67,3 @@ export const TemplatePanel: React.FC<TemplatePanelProps> = ({ onRunAction }) => 
     </div>
   );
 };
-
-export default TemplatePanel;

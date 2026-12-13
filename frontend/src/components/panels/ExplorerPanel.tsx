@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useDocumentStore } from '../../store';
+import { createWorkspaceItem } from '../../api';
 import { loadPreset, loadBenchmark } from '@plugins/template_library/ui';
 import { useToolboxStore } from '../../store/toolboxStore';
 import { useTranslation } from '../../i18n';
@@ -89,6 +90,13 @@ export const ExplorerPanel: React.FC = () => {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const renameInputRef = useRef<HTMLInputElement>(null);
+  const [creatingItem, setCreatingItem] = useState<{
+    type: 'file' | 'folder';
+    parentId: string | null;
+    parentPath?: string;
+    value: string;
+  } | null>(null);
+  const createInputRef = useRef<HTMLInputElement>(null);
 
   // Drag and Drop file moving state
   const [draggedNodeId, setDraggedNodeId] = useState<string | null>(null);
@@ -186,6 +194,13 @@ export const ExplorerPanel: React.FC = () => {
     }
   }, [renamingId]);
 
+  useEffect(() => {
+    if (creatingItem && createInputRef.current) {
+      createInputRef.current.focus();
+      createInputRef.current.select();
+    }
+  }, [creatingItem]);
+
   // Recursive helpers for tree operations
   const findNode = (nodes: FileNode[], id: string): FileNode | null => {
     for (const n of nodes) {
@@ -270,47 +285,87 @@ export const ExplorerPanel: React.FC = () => {
     await store.openFolderDialog();
   };
 
-  // 2. New File
+  // 2. New File (inline input + disk creation when workspace path is available)
   const handleNewFile = (parentFolderId?: string) => {
-    const targetFolder = parentFolderId || 'folder_workspace';
-    const fileName = window.prompt(t('explorer.prompt_new_file', 'New chemical file name (.cdxml / .mol):'), 'new_molecule.cdxml');
-    if (!fileName || !fileName.trim()) return;
-
-    const trimmed = fileName.trim();
-    const newId = `file_${Date.now()}`;
-    const newNode: FileNode = {
-      id: newId,
-      name: trimmed,
+    const parentNode = parentFolderId ? findNode(fileTree, parentFolderId) : null;
+    const parentPath = parentNode?.path || store.workspaceNode?.path;
+    if (parentFolderId) {
+      setExpandedFolders(prev => ({ ...prev, [parentFolderId]: true }));
+    }
+    setCreatingItem({
       type: 'file',
-      parentId: targetFolder,
-      format: trimmed.endsWith('.mol') ? 'mol' : 'cdxml',
-    };
-
-    const updated = insertNodeIntoFolder(fileTree, targetFolder, newNode);
-    saveTree(updated);
-    setExpandedFolders(prev => ({ ...prev, [targetFolder]: true }));
-    setActiveFileId(newId);
+      parentId: parentFolderId ?? null,
+      parentPath,
+      value: 'new_molecule.cdxml',
+    });
   };
 
-  // 3. New Folder
+  // 3. New Folder (inline input + disk creation when workspace path is available)
   const handleNewFolder = (parentFolderId?: string) => {
-    const targetFolder = parentFolderId || null;
-    const folderName = window.prompt(t('explorer.prompt_new_folder', 'New folder name:'), 'new_folder');
-    if (!folderName || !folderName.trim()) return;
-
-    const newId = `folder_${Date.now()}`;
-    const newNode: FileNode = {
-      id: newId,
-      name: folderName.trim(),
+    const parentNode = parentFolderId ? findNode(fileTree, parentFolderId) : null;
+    const parentPath = parentNode?.path || store.workspaceNode?.path;
+    if (parentFolderId) {
+      setExpandedFolders(prev => ({ ...prev, [parentFolderId]: true }));
+    }
+    setCreatingItem({
       type: 'folder',
-      parentId: targetFolder,
-      children: [],
-    };
+      parentId: parentFolderId ?? null,
+      parentPath,
+      value: 'new_folder',
+    });
+  };
 
-    const updated = insertNodeIntoFolder(fileTree, targetFolder, newNode);
+  const handleCommitCreate = async () => {
+    const pending = creatingItem;
+    setCreatingItem(null);
+    if (!pending) return;
+    const trimmed = pending.value.trim();
+    if (!trimmed) return;
+
+    if (pending.parentPath) {
+      try {
+        const created = await createWorkspaceItem(
+          pending.parentPath,
+          trimmed,
+          pending.type === 'folder'
+        );
+        if (store.workspaceNode?.path) {
+          await store.loadWorkspace(store.workspaceNode.path);
+        } else {
+          const newNode = convertWorkspaceNodeToFileNode(created);
+          const updated = insertNodeIntoFolder(fileTree, pending.parentId, newNode);
+          saveTree(updated);
+        }
+        if (pending.type === 'file') {
+          setActiveFileId(created.id);
+        }
+        return;
+      } catch (err) {
+        console.warn('Failed to create workspace item on disk:', err);
+      }
+    }
+
+    const newId = `${pending.type}_${Date.now()}`;
+    const newNode: FileNode =
+      pending.type === 'file'
+        ? {
+            id: newId,
+            name: trimmed,
+            type: 'file',
+            parentId: pending.parentId,
+            format: trimmed.endsWith('.mol') ? 'mol' : 'cdxml',
+          }
+        : {
+            id: newId,
+            name: trimmed,
+            type: 'folder',
+            parentId: pending.parentId,
+            children: [],
+          };
+    const updated = insertNodeIntoFolder(fileTree, pending.parentId, newNode);
     saveTree(updated);
-    if (targetFolder) {
-      setExpandedFolders(prev => ({ ...prev, [targetFolder]: true }));
+    if (pending.type === 'file') {
+      setActiveFileId(newId);
     }
   };
 
@@ -736,8 +791,31 @@ export const ExplorerPanel: React.FC = () => {
 
           {!collapsed.projectFiles && (
             <div>
-              {workspaceName && fileTree.length > 0 ? (
+              {workspaceName && (fileTree.length > 0 || creatingItem) ? (
                 <div className="px-1 py-1 space-y-0.5">
+                  {creatingItem && (
+                    <div className="flex items-center gap-1.5 py-1 px-2 rounded bg-sky-50 border border-sky-200">
+                      {creatingItem.type === 'folder' ? (
+                        <Folder className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                      ) : (
+                        <FileCode className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                      )}
+                      <input
+                        ref={createInputRef}
+                        type="text"
+                        value={creatingItem.value}
+                        onChange={(e) =>
+                          setCreatingItem((prev) => (prev ? { ...prev, value: e.target.value } : null))
+                        }
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') void handleCommitCreate();
+                          if (e.key === 'Escape') setCreatingItem(null);
+                        }}
+                        onBlur={() => void handleCommitCreate()}
+                        className="flex-1 min-w-0 px-1 py-0.5 text-xs bg-white border border-sky-400 rounded focus:outline-none"
+                      />
+                    </div>
+                  )}
                   {renderTreeNodes(fileTree)}
                 </div>
               ) : (

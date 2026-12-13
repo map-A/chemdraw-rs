@@ -72,20 +72,47 @@ pub fn clip_line_to_rect(
     }
 }
 
-/// Precomputed molecular adjacency index for O(1) degree & shortest-ring lookups
+/// Precomputed molecular adjacency & atom lookup index for O(1) degree, atom & crossing lookups
 pub struct MolTopology<'a> {
     mol: &'a Molecule,
+    atoms: HashMap<usize, &'a Atom>,
     adj: HashMap<usize, Vec<usize>>,
+    pub has_crossings: bool,
+    incoming_crossings: HashMap<usize, Vec<&'a Bond>>,
 }
 
 impl<'a> MolTopology<'a> {
     pub fn build(mol: &'a Molecule) -> Self {
+        let mut atoms = HashMap::with_capacity(mol.atoms.len());
+        for a in &mol.atoms {
+            atoms.insert(a.id, a);
+        }
         let mut adj: HashMap<usize, Vec<usize>> = HashMap::with_capacity(mol.atoms.len());
+        let mut has_crossings = false;
+        let mut incoming_crossings: HashMap<usize, Vec<&'a Bond>> = HashMap::new();
         for b in &mol.bonds {
             adj.entry(b.source).or_default().push(b.target);
             adj.entry(b.target).or_default().push(b.source);
+            if !b.crossing_bond_ids.is_empty() {
+                has_crossings = true;
+                for &cid in &b.crossing_bond_ids {
+                    if cid > 0 {
+                        incoming_crossings.entry(cid).or_default().push(b);
+                    }
+                }
+            }
         }
-        Self { mol, adj }
+        Self {
+            mol,
+            atoms,
+            adj,
+            has_crossings,
+            incoming_crossings,
+        }
+    }
+
+    pub fn get_atom(&self, atom_id: usize) -> Option<&'a Atom> {
+        self.atoms.get(&atom_id).copied()
     }
 
     pub fn degree(&self, atom_id: usize) -> usize {
@@ -120,7 +147,7 @@ impl<'a> MolTopology<'a> {
                             let mut count = 0usize;
                             let mut walk = Some(tgt);
                             while let Some(aid) = walk {
-                                if let Some(a) = self.mol.get_atom(aid) {
+                                if let Some(a) = self.get_atom(aid) {
                                     sum[0] += a.pos[0];
                                     sum[1] += a.pos[1];
                                     count += 1;
@@ -213,7 +240,7 @@ impl<'a> MolTopology<'a> {
                 if nid == tgt.id {
                     continue;
                 }
-                if let Some(na) = self.mol.get_atom(nid) {
+                if let Some(na) = self.get_atom(nid) {
                     let vx = na.pos[0] - src.pos[0];
                     let vy = na.pos[1] - src.pos[1];
                     let vl = (vx * vx + vy * vy).sqrt().max(1e-4);
@@ -229,7 +256,7 @@ impl<'a> MolTopology<'a> {
                 if nid == src.id {
                     continue;
                 }
-                if let Some(na) = self.mol.get_atom(nid) {
+                if let Some(na) = self.get_atom(nid) {
                     let vx = na.pos[0] - tgt.pos[0];
                     let vy = na.pos[1] - tgt.pos[1];
                     let vl = (vx * vx + vy * vy).sqrt().max(1e-4);
@@ -252,6 +279,24 @@ impl<'a> MolTopology<'a> {
         }
     }
 }
+/// Fast path: split `[p1, p2]` around crossing bonds using precomputed `MolTopology` ($O(1)$ when absent).
+pub fn split_segment_for_crossings_with_topo(
+    p1: [f32; 2],
+    p2: [f32; 2],
+    bond: &Bond,
+    topo: &MolTopology<'_>,
+    half_gap: f32,
+) -> Vec<([f32; 2], [f32; 2])> {
+    if !topo.has_crossings {
+        return vec![(p1, p2)];
+    }
+    let incoming = topo.incoming_crossings.get(&bond.cdxml_id);
+    if bond.crossing_bond_ids.is_empty() && incoming.is_none() {
+        return vec![(p1, p2)];
+    }
+    split_segment_for_crossings(p1, p2, bond, topo.mol, half_gap)
+}
+
 /// Split a single line segment `[p1, p2]` around any foreground crossing bonds
 pub fn split_segment_for_crossings(
     p1: [f32; 2],

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useDocumentStore } from '../../store';
+import { useDocumentStore, documentStore } from '../../store';
 import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
 import { useTranslation } from '../../i18n';
 import { useNotificationStore } from '../../store/notificationStore';
@@ -19,6 +19,13 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
   const notifStore = useNotificationStore();
+  const [, setViewportRev] = useState(0);
+
+  useEffect(() => {
+    return documentStore.subscribeViewport(() => {
+      setViewportRev((r) => r + 1);
+    });
+  }, []);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;

@@ -1364,8 +1364,9 @@ impl DocumentHistoryRegistry {
         let prev = self.molecules.entry(doc_id.to_string()).or_default().clone();
         self.molecules.insert(doc_id.to_string(), mol);
         self.cdxml_documents.insert(doc_id.to_string(), doc);
-        if commit_history {
-            let next = self.molecules.get(doc_id).unwrap();
+        if commit_history
+            && let Some(next) = self.molecules.get(doc_id)
+        {
             let history = self.histories.entry(doc_id.to_string()).or_default();
             history.push_snapshot(&prev, next);
         }

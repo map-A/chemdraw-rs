@@ -78,7 +78,14 @@ pub fn parse_cdxml_document(xml_content: &str) -> Result<CdxmlDocument, BridgeEr
         .map_or(true, |s| s.display_flags.show_atom_enhanced_stereo);
     let doc_line_width = doc.style.bond_stroke_width;
     let doc_bold_width = doc.style.bold_width;
-    let mut next_graphic_id = 1;
+    let mut next_graphic_id = mol
+        .atoms
+        .iter()
+        .map(|a| a.id)
+        .chain(mol.bonds.iter().map(|b| b.id))
+        .max()
+        .unwrap_or(0)
+        + 1;
     let mut raw_graphics = Vec::new();
     let mut raw_text_boxes = Vec::new();
     traverse_cdxml_graphics(
@@ -101,6 +108,7 @@ pub fn parse_cdxml_document(xml_content: &str) -> Result<CdxmlDocument, BridgeEr
     raw_text_boxes.sort_by_key(|(z, _)| *z);
     doc.graphic_zs = raw_graphics.iter().map(|(z, _)| *z).collect();
     doc.graphics = raw_graphics.into_iter().map(|(_, g)| g).collect();
+    doc.text_box_zs = raw_text_boxes.iter().map(|(z, _)| *z).collect();
     doc.text_boxes = raw_text_boxes.into_iter().map(|(_, t)| t).collect();
 
     doc.molecules.push(mol);

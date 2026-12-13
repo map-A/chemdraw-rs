@@ -91,6 +91,8 @@ export interface Atom {
   isotopic_abundance?: string | null;
   pos_z?: number | null;
   showPerspective?: boolean | null;
+  visible?: boolean;
+  label_bbox?: [number, number, number, number] | null;
 }
 
 export interface Bond {

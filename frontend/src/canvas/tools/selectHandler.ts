@@ -52,34 +52,6 @@ export function collectEraserHitIntoBucket(
   return false;
 }
 
-export function handleEraserClick(
-  wx: number,
-  wy: number,
-  ctx: ToolContext
-): void {
-  const bucket: EraserSweepBucket = {
-    atomIds: new Set(),
-    bondIds: new Set(),
-    arrowIds: new Set(),
-    bracketIds: new Set(),
-    textIds: new Set(),
-    shapeIds: new Set(),
-  };
-  if (collectEraserHitIntoBucket(wx, wy, ctx, bucket)) {
-    ctx.store.setSelection(
-      Array.from(bucket.atomIds),
-      Array.from(bucket.bondIds),
-      Array.from(bucket.arrowIds),
-      Array.from(bucket.bracketIds),
-      Array.from(bucket.textIds),
-      Array.from(bucket.shapeIds),
-      ctx.targetDocId
-    );
-    ctx.store.deleteSelected(ctx.targetDocId);
-  }
-  ctx.requestRepaint();
-}
-
 /**
  * Selects the full connected molecular component via Rust backend BFS (`doc_select_connected_component`).
  */

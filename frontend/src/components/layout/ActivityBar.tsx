@@ -270,6 +270,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({ layoutMode }) => {
                 draggable
                 style={{ WebkitUserDrag: 'element' } as React.CSSProperties}
                 onDragStart={(e) => {
+                  workbenchLayoutStore.cancelViewDrag();
                   e.dataTransfer.setData('text/plain', tab.id);
                   e.dataTransfer.effectAllowed = 'move';
                   setDraggedTab(tab.id);

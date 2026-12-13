@@ -5,6 +5,12 @@ import { i18nManager } from '../i18n';
 
 export type PluginModuleLoader = () => Promise<FeatureModule>;
 
+const standalonePluginManifests = import.meta.glob<Record<string, unknown>>(
+  '@standalone_plugins/*/plugin.json',
+  { eager: true, import: 'default' }
+);
+const standalonePluginModules = import.meta.glob<FeatureModule>('@standalone_plugins/*/src/index.ts');
+
 /**
  * Dynamic External Plugin Loader & Host Runtime.
  * 
@@ -15,6 +21,18 @@ export type PluginModuleLoader = () => Promise<FeatureModule>;
 class ExternalPluginLoader {
   private customLoaders = new Map<string, PluginModuleLoader>();
   private loadedPlugins = new Map<string, FeatureModule>();
+
+  constructor() {
+    for (const [manifestPath, manifest] of Object.entries(standalonePluginManifests)) {
+      const pluginId = typeof manifest?.id === 'string' ? manifest.id : '';
+      if (!pluginId) continue;
+      const entryPath = manifestPath.replace(/\/plugin\.json$/, '/src/index.ts');
+      const loader = standalonePluginModules[entryPath];
+      if (loader) {
+        this.registerLoader(pluginId, loader);
+      }
+    }
+  }
 
   /**
    * Registers a dynamic loader for an external plugin.
@@ -73,6 +91,12 @@ class ExternalPluginLoader {
       }
 
       if (!module) {
+        if (manifest.contributes?.localizations && manifest.contributes.localizations.length > 0) {
+          for (const loc of manifest.contributes.localizations) {
+            i18nManager.registerLanguagePack(loc);
+          }
+          return true;
+        }
         return false;
       }
 

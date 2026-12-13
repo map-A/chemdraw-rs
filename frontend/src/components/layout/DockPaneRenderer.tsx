@@ -206,6 +206,7 @@ export const DockPaneRenderer: React.FC<DockPaneRendererProps> = ({ pane, slot }
                   <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-sky-600' : 'text-slate-400'}`} />
                   <span className="truncate max-w-[140px]">{meta.title}</span>
                   <button
+                    onMouseDown={(e) => e.stopPropagation()}
                     onClick={(e) => handleCloseTab(viewId, e)}
                     className="p-0.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition-colors opacity-70 group-hover/tab:opacity-100"
                     title={t('common.close', 'Close')}

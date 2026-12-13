@@ -147,8 +147,6 @@ export function isStructureTool(tool: string): boolean {
   );
 }
 
-export const handleRingToolClick = handleStructureToolClick;
-
 export async function handleChargeToolClick(
   tool: string,
   atomId: number,

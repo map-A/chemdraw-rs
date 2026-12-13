@@ -14,6 +14,8 @@ pub struct CdxmlDocument {
     pub graphic_zs: Vec<usize>,
     pub text_boxes: Vec<GraphicEntity>,
     #[serde(default)]
+    pub text_box_zs: Vec<usize>,
+    #[serde(default)]
     pub color_table: Vec<[f32; 3]>,
     #[serde(default)]
     pub font_table: HashMap<String, String>,
@@ -53,6 +55,7 @@ impl CdxmlDocument {
             graphics: Vec::new(),
             graphic_zs: Vec::new(),
             text_boxes: Vec::new(),
+            text_box_zs: Vec::new(),
             color_table: Vec::new(),
             font_table: std::collections::HashMap::new(),
             settings: Some(crate::cdxml::settings::CdxmlDocumentSettings::default()),

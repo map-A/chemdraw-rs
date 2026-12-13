@@ -11,7 +11,7 @@ use chemdraw_algorithms::{CleanUpOptions, cleanup_molecule_2d, refresh_xcdx_deri
 use chemdraw_bridge::chemistry::{rotate_atoms_3d_deltas, snap_bond_endpoint};
 use chemdraw_bridge::editor::tools::{ChemToolPayload, TextOperationPayload, apply_chem_tool};
 use chemdraw_bridge::history::TransactionOp;
-use chemdraw_bridge::selection::{AlignmentMode, DistributionMode, align_atoms, distribute_atoms};
+use chemdraw_bridge::selection::{AlignmentMode, DistributionMode};
 use chemdraw_bridge::structures::{
     StructureTarget, apply_structure_to_molecule, calculate_optimal_sprout_angle,
     stamp_cdxml_into_document,
@@ -22,7 +22,8 @@ use chemdraw_codecs::{
 use chemdraw_xcdx::{
     ArrowType, Atom, Bond, BondType, BracketType, ChemicalStyle, DrawingBracket, DrawingShape,
     ElementGroup, GraphicEntity, Molecule, PageSetup, ReactionArrow, Selectable, TextAnnotation,
-    TextSpan, XcdxDocument, XcdxGraphicNode, XcdxRenderTheme, compute_molecule_tight_bbox,
+    TextSpan, XcdxDocument, XcdxFragment, XcdxGraphicNode, XcdxRenderTheme,
+    compute_molecule_tight_bbox,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -421,7 +422,9 @@ fn refresh_atom_label_spans(atom: &mut Atom, font_size: f32) {
         && !atom.has_radical
         && atom.custom_label.is_none()
     {
-        atom.visible = false;
+        if atom.external_connection_type.as_deref() != Some("Terminus") {
+            atom.visible = true;
+        }
         atom.formatted_spans.clear();
         atom.label_bbox = None;
         return;
@@ -699,7 +702,6 @@ pub fn execute_command(
                     let new_bz = doc.alloc_z();
                     let mut new_atom = Atom::new(new_aid, "C", p1);
                     new_atom.z = new_az;
-                    new_atom.visible = false;
                     let mut new_bond = Bond::new(new_bid, a1, new_aid, bond_type);
                     new_bond.z = new_bz;
                     let mol = &mut doc.topology.fragments[fidx].molecule;
@@ -729,7 +731,6 @@ pub fn execute_command(
                     let new_bz = doc.alloc_z();
                     let mut new_atom = Atom::new(new_aid, "C", start_pos);
                     new_atom.z = new_az;
-                    new_atom.visible = false;
                     let mut new_bond = Bond::new(new_bid, new_aid, a2, bond_type);
                     new_bond.z = new_bz;
                     let mol = &mut doc.topology.fragments[fidx].molecule;
@@ -1698,7 +1699,7 @@ pub fn execute_command(
             atom_ids,
             bond_ids,
             graphic_ids,
-            text_ids: _,
+            text_ids,
             angle_rad,
             scale,
             flip_x,
@@ -1718,6 +1719,7 @@ pub fn execute_command(
                 }
             }
             let gset: HashSet<usize> = graphic_ids.into_iter().collect();
+            let tset: HashSet<usize> = text_ids.into_iter().collect();
 
             let mut min_x = f32::INFINITY;
             let mut min_y = f32::INFINITY;
@@ -1739,6 +1741,15 @@ pub fn execute_command(
                     min_y = min_y.min(node.bbox[1]);
                     max_x = max_x.max(node.bbox[2]);
                     max_y = max_y.max(node.bbox[3]);
+                }
+            }
+            for tb in &doc.graphics.text_boxes {
+                if tset.contains(&tb.entity_id()) {
+                    let b = tb.bounding_box();
+                    min_x = min_x.min(b[0]);
+                    min_y = min_y.min(b[1]);
+                    max_x = max_x.max(b[2]);
+                    max_y = max_y.max(b[3]);
                 }
             }
             if min_x <= max_x {
@@ -1795,6 +1806,24 @@ pub fn execute_command(
                         let after = node.clone();
                         diff.graphics.push(GraphicMutation::UpdatedNode {
                             id: node.id,
+                            before,
+                            after,
+                        });
+                    }
+                }
+                for (idx, tb) in doc.graphics.text_boxes.iter_mut().enumerate() {
+                    if tset.contains(&tb.entity_id()) {
+                        let before = tb.clone();
+                        chemdraw_bridge::structures::transform_graphic_entity_in_place(
+                            tb,
+                            [cx, cy],
+                            [cx, cy],
+                            angle_rad,
+                            scale,
+                        );
+                        let after = tb.clone();
+                        diff.graphics.push(GraphicMutation::UpdatedTextBox {
+                            index: idx,
                             before,
                             after,
                         });
@@ -1863,17 +1892,74 @@ pub fn execute_command(
                 _ => return Err(format!("Unknown alignment mode: {}", mode)),
             };
             let aset: HashSet<usize> = atom_ids.iter().copied().collect();
-            for frag in &mut doc.topology.fragments {
-                if frag.molecule.atoms.iter().any(|a| aset.contains(&a.id)) {
-                    let before = frag.clone();
-                    align_atoms(&mut frag.molecule.atoms, &atom_ids, align_mode);
-                    frag.recompute_bbox();
-                    let after = frag.clone();
-                    diff.fragments.push(FragmentMutation::Updated {
-                        fragment_id: after.fragment_id,
-                        before,
-                        after,
-                    });
+            let mut min_x = f32::INFINITY;
+            let mut max_x = f32::NEG_INFINITY;
+            let mut min_y = f32::INFINITY;
+            let mut max_y = f32::NEG_INFINITY;
+            let mut match_count = 0usize;
+            for frag in &doc.topology.fragments {
+                for a in &frag.molecule.atoms {
+                    if aset.contains(&a.id) {
+                        min_x = min_x.min(a.pos[0]);
+                        max_x = max_x.max(a.pos[0]);
+                        min_y = min_y.min(a.pos[1]);
+                        max_y = max_y.max(a.pos[1]);
+                        match_count += 1;
+                    }
+                }
+            }
+            if match_count >= 2 && min_x.is_finite() {
+                let target_val = match align_mode {
+                    AlignmentMode::Left => min_x,
+                    AlignmentMode::Right => max_x,
+                    AlignmentMode::Top => min_y,
+                    AlignmentMode::Bottom => max_y,
+                    AlignmentMode::CenterX => (min_x + max_x) * 0.5,
+                    AlignmentMode::CenterY => (min_y + max_y) * 0.5,
+                };
+                for frag in &mut doc.topology.fragments {
+                    if frag.molecule.atoms.iter().any(|a| aset.contains(&a.id)) {
+                        let before = frag.clone();
+                        for a in &mut frag.molecule.atoms {
+                            if aset.contains(&a.id) {
+                                match align_mode {
+                                    AlignmentMode::Left
+                                    | AlignmentMode::Right
+                                    | AlignmentMode::CenterX => {
+                                        let ddx = target_val - a.pos[0];
+                                        a.pos[0] = target_val;
+                                        if let Some(ref mut lp) = a.label_pos {
+                                            lp[0] += ddx;
+                                        }
+                                        if let Some(ref mut lb) = a.label_bbox {
+                                            lb[0] += ddx;
+                                            lb[2] += ddx;
+                                        }
+                                    }
+                                    AlignmentMode::Top
+                                    | AlignmentMode::Bottom
+                                    | AlignmentMode::CenterY => {
+                                        let ddy = target_val - a.pos[1];
+                                        a.pos[1] = target_val;
+                                        if let Some(ref mut lp) = a.label_pos {
+                                            lp[1] += ddy;
+                                        }
+                                        if let Some(ref mut lb) = a.label_bbox {
+                                            lb[1] += ddy;
+                                            lb[3] += ddy;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        frag.recompute_bbox();
+                        let after = frag.clone();
+                        diff.fragments.push(FragmentMutation::Updated {
+                            fragment_id: after.fragment_id,
+                            before,
+                            after,
+                        });
+                    }
                 }
             }
         }
@@ -1886,17 +1972,67 @@ pub fn execute_command(
                 _ => return Err(format!("Unknown distribution mode: {}", mode)),
             };
             let aset: HashSet<usize> = atom_ids.iter().copied().collect();
-            for frag in &mut doc.topology.fragments {
-                if frag.molecule.atoms.iter().any(|a| aset.contains(&a.id)) {
-                    let before = frag.clone();
-                    distribute_atoms(&mut frag.molecule.atoms, &atom_ids, dist_mode);
-                    frag.recompute_bbox();
-                    let after = frag.clone();
-                    diff.fragments.push(FragmentMutation::Updated {
-                        fragment_id: after.fragment_id,
-                        before,
-                        after,
-                    });
+            let mut entries: Vec<(usize, usize, f32)> = Vec::new();
+            for (fidx, frag) in doc.topology.fragments.iter().enumerate() {
+                for (aidx, a) in frag.molecule.atoms.iter().enumerate() {
+                    if aset.contains(&a.id) {
+                        let coord = match dist_mode {
+                            DistributionMode::Horizontal => a.pos[0],
+                            DistributionMode::Vertical => a.pos[1],
+                        };
+                        entries.push((fidx, aidx, coord));
+                    }
+                }
+            }
+            if entries.len() >= 3 {
+                entries.sort_by(|a, b| a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal));
+                let first_coord = entries[0].2;
+                let last_coord = entries[entries.len() - 1].2;
+                let step = (last_coord - first_coord) / (entries.len() - 1) as f32;
+                let mut touched_frags: BTreeSet<usize> = BTreeSet::new();
+                let before_frags: HashMap<usize, XcdxFragment> = entries
+                    .iter()
+                    .map(|&(fidx, _, _)| (fidx, doc.topology.fragments[fidx].clone()))
+                    .collect();
+                for (order, (fidx, aidx, _)) in entries.into_iter().enumerate() {
+                    let new_coord = first_coord + (order as f32) * step;
+                    let a = &mut doc.topology.fragments[fidx].molecule.atoms[aidx];
+                    match dist_mode {
+                        DistributionMode::Horizontal => {
+                            let ddx = new_coord - a.pos[0];
+                            a.pos[0] = new_coord;
+                            if let Some(ref mut lp) = a.label_pos {
+                                lp[0] += ddx;
+                            }
+                            if let Some(ref mut lb) = a.label_bbox {
+                                lb[0] += ddx;
+                                lb[2] += ddx;
+                            }
+                        }
+                        DistributionMode::Vertical => {
+                            let ddy = new_coord - a.pos[1];
+                            a.pos[1] = new_coord;
+                            if let Some(ref mut lp) = a.label_pos {
+                                lp[1] += ddy;
+                            }
+                            if let Some(ref mut lb) = a.label_bbox {
+                                lb[1] += ddy;
+                                lb[3] += ddy;
+                            }
+                        }
+                    }
+                    touched_frags.insert(fidx);
+                }
+                for fidx in touched_frags {
+                    doc.topology.fragments[fidx].recompute_bbox();
+                    if let Some(before) = before_frags.get(&fidx) {
+                        let after = doc.topology.fragments[fidx].clone();
+                        diff.fragments.push(FragmentMutation::Updated {
+                            fragment_id: after.fragment_id,
+                            before: before.clone(),
+                            after,
+                        });
+                    }
                 }
             }
         }

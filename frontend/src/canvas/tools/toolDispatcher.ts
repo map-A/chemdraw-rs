@@ -45,6 +45,13 @@ import {
   finalizeDragBracket,
 } from './shapeHandler';
 
+// Monotonic request epochs & deduplication keys to coalesce fast pointer-move RPCs
+let rotate3DEpoch = 0;
+let chainPreviewEpoch = 0;
+let structurePreviewEpoch = 0;
+let lastStructurePreviewKey = '';
+let bondSnapEpoch = 0;
+
 export interface CanvasInteractiveState {
   isPanning: boolean;
   panStart: [number, number];
@@ -585,7 +592,10 @@ export async function dispatchMouseDown(
         snapTarget.type === 'BlankSpace'
           ? { type: 'BlankSpace' as const, id: [0, 0] as [number, number] }
           : snapTarget;
+      const reqEpoch = ++structurePreviewEpoch;
+      lastStructurePreviewKey = `${tool}:${reqTarget.type}:${Array.isArray(reqTarget.id) ? reqTarget.id.join(',') : reqTarget.id}:0:1`;
       void store.getStructurePreview(tool, reqTarget, 0, 1.0, targetDocId).then(preview => {
+        if (reqEpoch !== structurePreviewEpoch) return;
         actions.setState(prev => (prev.dragPlacement ? { ...prev, structurePreview: preview } : prev));
         ctx.requestRepaint();
       });
@@ -704,7 +714,9 @@ export function dispatchMouseMove(
     const pitch = -dy * 0.008;
     actions.setState((prev) => ({ ...prev, rotate3DStart: [e.clientX, e.clientY] }));
     const atomIds = state.rotate3DInitialAtoms.map((a) => a.id);
+    const reqEpoch = ++rotate3DEpoch;
     void docRotate3DAtoms(ctx.targetDocId, atomIds, yaw, pitch, false).then((st) => {
+      if (reqEpoch !== rotate3DEpoch) return;
       if (st) void ctx.store.syncBackendState(ctx.targetDocId, st, false);
     });
     return;
@@ -817,7 +829,9 @@ export function dispatchMouseMove(
     const startPt = state.dragChain.start;
     const mode = state.dragChain.chainType === 'chain_snaking' ? 'snaking' : 'acyclic';
     const docBondLen = ctx.store.getDocument(ctx.targetDocId)?.style.bond_length || 30.0;
+    const reqEpoch = ++chainPreviewEpoch;
     void docPreviewChain(mode, startPt, [wx, wy], docBondLen).then((points) => {
+      if (reqEpoch !== chainPreviewEpoch) return;
       actions.setState((prev) => ({
         ...prev,
         dragChain: prev.dragChain
@@ -881,10 +895,16 @@ export function dispatchMouseMove(
           placementRotation: flipAngle,
           placementScale: 1.0,
         }));
-        void ctx.store.getStructurePreview(toolId, snapTarget, flipAngle, 1.0, ctx.targetDocId).then(preview => {
-          actions.setState(prev => ({ ...prev, structurePreview: preview }));
-          ctx.requestRepaint();
-        });
+        const reqKey = `${toolId}:${snapTarget.type}:${snapTarget.id}:${flipAngle.toFixed(4)}:1`;
+        if (reqKey !== lastStructurePreviewKey) {
+          lastStructurePreviewKey = reqKey;
+          const reqEpoch = ++structurePreviewEpoch;
+          void ctx.store.getStructurePreview(toolId, snapTarget, flipAngle, 1.0, ctx.targetDocId).then(preview => {
+            if (reqEpoch !== structurePreviewEpoch) return;
+            actions.setState(prev => ({ ...prev, structurePreview: preview }));
+            ctx.requestRepaint();
+          });
+        }
       }
       return;
     }
@@ -901,18 +921,26 @@ export function dispatchMouseMove(
         angle = e.altKey ? rawAngle : Math.round(rawAngle / step) * step;
       }
       const toolId = state.dragPlacement.tool;
-      actions.setState(prev => ({
-        ...prev,
-        dragPlacement: prev.dragPlacement
-          ? { ...prev.dragPlacement, current: [wx, wy], angle, scale: 1.0 }
-          : null,
-        placementRotation: angle,
-        placementScale: 1.0,
-      }));
-      void ctx.store.getStructurePreview(toolId, snapTarget, angle, 1.0, ctx.targetDocId).then(preview => {
-        actions.setState(prev => (prev.dragPlacement ? { ...prev, structurePreview: preview } : prev));
-        ctx.requestRepaint();
-      });
+      if (Math.abs(angle - state.dragPlacement.angle) > 1e-4) {
+        actions.setState(prev => ({
+          ...prev,
+          dragPlacement: prev.dragPlacement
+            ? { ...prev.dragPlacement, current: [wx, wy], angle, scale: 1.0 }
+            : null,
+          placementRotation: angle,
+          placementScale: 1.0,
+        }));
+      }
+      const reqKey = `${toolId}:${snapTarget.type}:${snapTarget.id}:${angle.toFixed(4)}:1`;
+      if (reqKey !== lastStructurePreviewKey) {
+        lastStructurePreviewKey = reqKey;
+        const reqEpoch = ++structurePreviewEpoch;
+        void ctx.store.getStructurePreview(toolId, snapTarget, angle, 1.0, ctx.targetDocId).then(preview => {
+          if (reqEpoch !== structurePreviewEpoch) return;
+          actions.setState(prev => (prev.dragPlacement ? { ...prev, structurePreview: preview } : prev));
+          ctx.requestRepaint();
+        });
+      }
       return;
     }
 
@@ -1000,6 +1028,7 @@ export function dispatchMouseMove(
         ctx.requestRepaint();
       } else {
         const docBondLen = ctx.store.getDocument(ctx.targetDocId)?.style.bond_length || 30.0;
+        const reqEpoch = ++bondSnapEpoch;
         void docSnapBondCursor(
           startAtom.pos,
           [wx, wy],
@@ -1007,6 +1036,7 @@ export function dispatchMouseMove(
           ctx.store.fixed_length,
           docBondLen
         ).then((snapped) => {
+          if (reqEpoch !== bondSnapEpoch) return;
           actions.setState((prev) => ({ ...prev, dragCurrentPos: snapped }));
           ctx.requestRepaint();
         });

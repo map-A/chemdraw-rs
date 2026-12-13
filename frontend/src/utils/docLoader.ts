@@ -69,10 +69,6 @@ export function getAllDocs(): DocMeta[] {
   return loadedDocs;
 }
 
-export function getDocById(id: string): DocMeta | undefined {
-  return loadedDocs.find(d => d.id === id);
-}
-
 export function getDocCategories(): string[] {
   const categories = new Set<string>();
   for (const doc of loadedDocs) {

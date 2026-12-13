@@ -906,12 +906,15 @@ impl XcdxDocument {
         // 2. Bonds
         let mut best_bond: Option<(f32, usize)> = None;
         for frag in &self.topology.fragments {
+            let mut pos_by_id = HashMap::with_capacity(frag.molecule.atoms.len());
+            for a in &frag.molecule.atoms {
+                pos_by_id.insert(a.id, a.pos);
+            }
             for b in &frag.molecule.bonds {
-                if let (Some(a1), Some(a2)) = (
-                    frag.molecule.get_atom(b.source),
-                    frag.molecule.get_atom(b.target),
-                ) {
-                    let d = dist_to_segment(pt, a1.pos, a2.pos);
+                if let (Some(&p1), Some(&p2)) =
+                    (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
+                {
+                    let d = dist_to_segment(pt, p1, p2);
                     if d <= tolerance && best_bond.is_none_or(|(bd, _)| d < bd) {
                         best_bond = Some((d, b.id));
                     }
@@ -956,16 +959,17 @@ impl XcdxDocument {
         ];
         let mut out = SelectionHitSet::default();
         for frag in &self.topology.fragments {
+            let mut pos_by_id = HashMap::with_capacity(frag.molecule.atoms.len());
             for a in &frag.molecule.atoms {
+                pos_by_id.insert(a.id, a.pos);
                 if a.visible && a.hit_test_rect(rect) {
                     out.atom_ids.push(a.id);
                 }
             }
             for b in &frag.molecule.bonds {
-                if let (Some(a1), Some(a2)) = (
-                    frag.molecule.get_atom(b.source),
-                    frag.molecule.get_atom(b.target),
-                ) && line_intersects_rect(a1.pos, a2.pos, rect)
+                if let (Some(&p1), Some(&p2)) =
+                    (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
+                    && line_intersects_rect(p1, p2, rect)
                 {
                     out.bond_ids.push(b.id);
                 }
@@ -991,16 +995,17 @@ impl XcdxDocument {
             return out;
         }
         for frag in &self.topology.fragments {
+            let mut pos_by_id = HashMap::with_capacity(frag.molecule.atoms.len());
             for a in &frag.molecule.atoms {
+                pos_by_id.insert(a.id, a.pos);
                 if a.visible && is_point_in_polygon(a.pos, polygon) {
                     out.atom_ids.push(a.id);
                 }
             }
             for b in &frag.molecule.bonds {
-                if let (Some(a1), Some(a2)) = (
-                    frag.molecule.get_atom(b.source),
-                    frag.molecule.get_atom(b.target),
-                ) && line_intersects_polygon(a1.pos, a2.pos, polygon)
+                if let (Some(&p1), Some(&p2)) =
+                    (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
+                    && line_intersects_polygon(p1, p2, polygon)
                 {
                     out.bond_ids.push(b.id);
                 }

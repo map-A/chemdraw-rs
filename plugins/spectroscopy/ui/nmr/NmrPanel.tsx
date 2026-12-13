@@ -132,5 +132,3 @@ export const NmrPanel: React.FC = () => {
     </div>
   );
 };
-
-export default NmrPanel;

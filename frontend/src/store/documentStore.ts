@@ -681,6 +681,35 @@ export class DocumentManager {
     };
   }
 
+  private viewportListeners = new Set<() => void>();
+  private hoverListeners = new Set<() => void>();
+
+  public subscribeViewport(listener: () => void): () => void {
+    this.viewportListeners.add(listener);
+    return () => {
+      this.viewportListeners.delete(listener);
+    };
+  }
+
+  public subscribeHover(listener: () => void): () => void {
+    this.hoverListeners.add(listener);
+    return () => {
+      this.hoverListeners.delete(listener);
+    };
+  }
+
+  private notifyViewport() {
+    for (const listener of this.viewportListeners) {
+      listener();
+    }
+  }
+
+  private notifyHover() {
+    for (const listener of this.hoverListeners) {
+      listener();
+    }
+  }
+
   public notify() {
     this.revision++;
     if (typeof window !== 'undefined' && this.activeDoc) {
@@ -1044,9 +1073,21 @@ export class DocumentManager {
   public setPanZoom(pan: [number, number], zoom: number, docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
-    doc.pan = pan;
-    doc.zoom = zoom;
-    this.notify();
+    const clampedZoom = Number.isFinite(zoom) ? Math.min(Math.max(zoom, 0.1), 8.0) : 1.0;
+    const safePan: [number, number] = [
+      Number.isFinite(pan[0]) ? pan[0] : 0,
+      Number.isFinite(pan[1]) ? pan[1] : 0,
+    ];
+    if (
+      Math.abs(doc.pan[0] - safePan[0]) < 1e-4 &&
+      Math.abs(doc.pan[1] - safePan[1]) < 1e-4 &&
+      Math.abs(doc.zoom - clampedZoom) < 1e-5
+    ) {
+      return;
+    }
+    doc.pan = safePan;
+    doc.zoom = clampedZoom;
+    this.notifyViewport();
   }
 
   // Active canvas viewport dimensions (updated by InfiniteCanvas ResizeObserver)
@@ -1078,7 +1119,7 @@ export class DocumentManager {
     const centerY = (minY + maxY) / 2;
     doc.zoom = zoom;
     doc.pan = [vw / 2 - centerX * zoom, vh / 2 - centerY * zoom];
-    this.notify();
+    this.notifyViewport();
   }
 
   public centerBlankPage(docId?: string, topPadding = 32) {
@@ -1092,7 +1133,7 @@ export class DocumentManager {
     const centerX = (minX + maxX) / 2;
     doc.zoom = zoom;
     doc.pan = [vw / 2 - centerX * zoom, topPadding - minY * zoom];
-    this.notify();
+    this.notifyViewport();
   }
 
   public async fitToScreen(docId?: string) {
@@ -1103,8 +1144,8 @@ export class DocumentManager {
       const res = await docFitViewport(doc.id, vw, vh, 56);
       if (res) {
         doc.pan = res.pan;
-        doc.zoom = res.zoom;
-        this.notify();
+        doc.zoom = Math.max(0.1, Number.isFinite(res.zoom) ? res.zoom : 1.0);
+        this.notifyViewport();
         return;
       }
     }
@@ -1117,7 +1158,7 @@ export class DocumentManager {
     if (doc.hoveredAtomId === atomId && doc.hoveredBondId === bondId) return;
     doc.hoveredAtomId = atomId;
     doc.hoveredBondId = bondId;
-    this.notify();
+    this.notifyHover();
   }
 
   public createNewDocument(kind: 'canvas' | 'markdown' = 'canvas'): string {
@@ -1383,6 +1424,40 @@ export class DocumentManager {
 
     // Fallback web paste via custom event
     window.dispatchEvent(new CustomEvent('chemdraw-smart-paste', { detail: text }));
+  }
+
+  public deleteEntities(
+    entities: {
+      atomIds?: number[];
+      bondIds?: number[];
+      arrowIds?: number[];
+      bracketIds?: number[];
+      textIds?: number[];
+      shapeIds?: number[];
+    },
+    docId?: string
+  ) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc || !isTauri) return;
+    const atomIds = entities.atomIds ?? [];
+    const bondIds = entities.bondIds ?? [];
+    const arrowIds = entities.arrowIds ?? [];
+    const bracketIds = entities.bracketIds ?? [];
+    const textIds = entities.textIds ?? [];
+    const shapeIds = entities.shapeIds ?? [];
+    if (
+      atomIds.length === 0 &&
+      bondIds.length === 0 &&
+      arrowIds.length === 0 &&
+      bracketIds.length === 0 &&
+      textIds.length === 0 &&
+      shapeIds.length === 0
+    ) {
+      return;
+    }
+    void docDeleteSelection(doc.id, atomIds, bondIds, arrowIds, bracketIds, textIds, shapeIds).then((state) => {
+      if (state) void this.syncBackendState(doc.id, state);
+    });
   }
 
   public deleteSelected(docId?: string) {
@@ -1906,7 +1981,15 @@ export class DocumentManager {
     const doc = this.activeDoc;
     if (!doc) return;
     const nextVal = !doc.style.show_stereochemistry;
-    doc.style.show_stereochemistry = nextVal;
+    doc.style = { ...doc.style, show_stereochemistry: nextVal };
+    if (isTauri) {
+      void cmdDispatch(doc.id, {
+        cmd: 'ApplyStyle',
+        args: { style: doc.style },
+      }).then((state) => {
+        if (state) void this.syncBackendState(doc.id, state);
+      });
+    }
     this.notify();
     notificationService.info(
       nextVal
@@ -1969,7 +2052,9 @@ export class DocumentManager {
 
     const hitBoxMap = new Map<string, [number, number, number, number]>();
     for (const hb of doc.renderScene?.hit_boxes || []) {
-      hitBoxMap.set(`${hb.kind}:${hb.id}`, hb.bounds);
+      if (Array.isArray(hb.bounds) && hb.bounds.length >= 4) {
+        hitBoxMap.set(`${hb.kind}:${hb.id}`, hb.bounds);
+      }
     }
 
     const atomMap = new Map(mol.atoms.map((a) => [a.id, a]));
@@ -2416,16 +2501,51 @@ export class DocumentManager {
         }
       }
 
-      const loaded = await readChemicalFile(filePath);
-      const isMd = loaded.format === 'markdown' || loaded.file_name.endsWith('.md') || loaded.file_name.endsWith('.markdown');
-      const molecule = loaded.molecule;
+      const lowerPath = filePath.toLowerCase();
+      const isMdPath = lowerPath.endsWith('.md') || lowerPath.endsWith('.markdown');
+      const fileName = filePath.split(/[/\\]/).pop() || 'untitled.cdxml';
+
+      // Fast single-parse path via Rust CommandCenter for chemical files in Tauri
+      let isMd = isMdPath;
+      let loadedFormat = lowerPath.split('.').pop() || 'cdxml';
+      let originalFormat: string | undefined;
+      let rawContent: string | undefined;
+      let loadedStyle: ChemicalStyle | undefined;
+      let loadedPageSetup: PageSetupConfig | undefined;
+      let molecule: Molecule = { atoms: [], bonds: [] };
+      let preOpenedState: DocumentStateDto | null = null;
+
+      if (isTauri && !isMdPath) {
+        const reusedId =
+          this.activeDoc && !this.activeDoc.filePath && this.activeDoc.molecule.atoms.length === 0 && this.documents.size === 1
+            ? this.activeDoc.id
+            : `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+        const opened = await cmdOpen(reusedId, { filePath });
+        if (opened) {
+          preOpenedState = opened;
+          molecule = opened.molecule;
+          loadedFormat = opened.format || loadedFormat;
+          originalFormat = opened.format;
+          loadedStyle = opened.style;
+          loadedPageSetup = opened.page_setup;
+        }
+      } else {
+        const loaded = await readChemicalFile(filePath);
+        isMd = loaded.format === 'markdown' || loaded.file_name.endsWith('.md') || loaded.file_name.endsWith('.markdown');
+        molecule = loaded.molecule;
+        loadedFormat = loaded.format;
+        originalFormat = loaded.original_format;
+        rawContent = loaded.raw_content;
+        loadedStyle = loaded.style;
+        loadedPageSetup = loaded.page_setup;
+      }
 
       const current = this.activeDoc;
       if (current && !current.filePath && current.molecule.atoms.length === 0 && this.documents.size === 1) {
-        current.fileName = loaded.file_name;
-        current.filePath = loaded.file_path;
-        current.format = loaded.format;
-        current.originalFormat = loaded.original_format;
+        current.fileName = preOpenedState?.title || fileName;
+        current.filePath = filePath;
+        current.format = loadedFormat;
+        current.originalFormat = originalFormat;
         current.capability = 'CadFull';
         current.molecule = molecule;
         current.initialMolecule = structuredClone(molecule);
@@ -2434,29 +2554,31 @@ export class DocumentManager {
         current.isDirty = false;
         if (isMd) {
           current.surfaceKind = 'markdown';
-          current.markdownContent = loaded.raw_content || DEFAULT_MARKDOWN_TEMPLATE;
+          current.markdownContent = rawContent || DEFAULT_MARKDOWN_TEMPLATE;
           current.markdownMode = 'split';
         } else {
           current.surfaceKind = 'canvas';
           current.sceneCache = createEmptyFragmentSceneCache();
-          if (loaded.style) {
-            current.style = { ...current.style, ...loaded.style };
+          if (loadedStyle) {
+            current.style = { ...current.style, ...loadedStyle };
           }
-          if (loaded.page_setup) {
-            current.pageSetup = { ...current.pageSetup, ...loaded.page_setup, show_page_boundary: true };
+          if (loadedPageSetup) {
+            current.pageSetup = { ...current.pageSetup, ...loadedPageSetup, show_page_boundary: true };
           }
         }
         if (isTauri) {
           try {
-            const opened = await cmdOpen(current.id, {
-              filePath: loaded.file_path,
-              formatHint: loaded.format,
-              initialMol: molecule,
-            });
+            const opened =
+              preOpenedState ??
+              (await cmdOpen(current.id, {
+                filePath,
+                formatHint: loadedFormat,
+                initialMol: molecule,
+              }));
             if (opened) {
               await this.syncBackendState(current.id, opened, false);
               const pBounds = opened.page_bounds || opened.raster?.page_bounds;
-              if (!loaded.page_setup && pBounds) {
+              if (!loadedPageSetup && pBounds) {
                 const [bx0, by0, bx1, by1] = pBounds;
                 const bw = Math.abs(bx1 - bx0);
                 const bh = Math.abs(by1 - by0);
@@ -2474,10 +2596,10 @@ export class DocumentManager {
             console.warn('Failed to sync document session to backend:', e);
           }
         }
-        this.addRecentFileRecord(loaded.file_path, loaded.file_name, loaded.format, current.molecule);
+        this.addRecentFileRecord(filePath, current.fileName, loadedFormat, current.molecule);
         this.notify();
         window.dispatchEvent(new CustomEvent('chemdraw-update-tab-title', {
-          detail: { id: current.id, title: loaded.file_name }
+          detail: { id: current.id, title: current.fileName }
         }));
         if (!isMd) {
           this.fitToPage(current.id);
@@ -2486,37 +2608,40 @@ export class DocumentManager {
       }
 
       const prefix = isMd ? 'markdown' : 'canvas';
-      const newId = `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-      const newDoc = this.createDefaultDoc(newId, loaded.file_name);
-      newDoc.filePath = loaded.file_path;
-      newDoc.format = loaded.format;
-      newDoc.originalFormat = loaded.original_format;
+      const newId = preOpenedState?.doc_id || `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+      const resolvedFileName = preOpenedState?.title || fileName;
+      const newDoc = this.createDefaultDoc(newId, resolvedFileName);
+      newDoc.filePath = filePath;
+      newDoc.format = loadedFormat;
+      newDoc.originalFormat = originalFormat;
       newDoc.capability = 'CadFull';
       newDoc.molecule = molecule;
       newDoc.initialMolecule = structuredClone(molecule);
-      newDoc.metadata.title = loaded.file_name;
+      newDoc.metadata.title = resolvedFileName;
       if (isMd) {
         newDoc.surfaceKind = 'markdown';
-        newDoc.markdownContent = loaded.raw_content || DEFAULT_MARKDOWN_TEMPLATE;
+        newDoc.markdownContent = rawContent || DEFAULT_MARKDOWN_TEMPLATE;
         newDoc.markdownMode = 'split';
       } else {
         newDoc.surfaceKind = 'canvas';
         newDoc.sceneCache = createEmptyFragmentSceneCache();
-        if (loaded.style) {
-          newDoc.style = { ...newDoc.style, ...loaded.style };
+        if (loadedStyle) {
+          newDoc.style = { ...newDoc.style, ...loadedStyle };
         }
-        if (loaded.page_setup) {
-          newDoc.pageSetup = { ...newDoc.pageSetup, ...loaded.page_setup, show_page_boundary: true };
+        if (loadedPageSetup) {
+          newDoc.pageSetup = { ...newDoc.pageSetup, ...loadedPageSetup, show_page_boundary: true };
         }
       }
 
       if (isTauri) {
         try {
-          const opened = await cmdOpen(newId, {
-            filePath: loaded.file_path,
-            formatHint: loaded.format,
-            initialMol: molecule,
-          });
+          const opened =
+            preOpenedState ??
+            (await cmdOpen(newId, {
+              filePath,
+              formatHint: loadedFormat,
+              initialMol: molecule,
+            }));
           if (opened) {
             if (opened.scene_diff) {
               newDoc.sceneCache = createEmptyFragmentSceneCache();
@@ -2527,7 +2652,7 @@ export class DocumentManager {
             }
             if (opened.properties) newDoc.properties = opened.properties;
             const pBounds = opened.page_bounds || opened.raster?.page_bounds;
-            if (!loaded.page_setup && pBounds) {
+            if (!loadedPageSetup && pBounds) {
               const [bx0, by0, bx1, by1] = pBounds;
               const bw = Math.abs(bx1 - bx0);
               const bh = Math.abs(by1 - by0);
@@ -2549,7 +2674,7 @@ export class DocumentManager {
       this.documents.set(newId, newDoc);
       this.activeDocId = newId;
       this.recordDocHistory(newId);
-      this.addRecentFileRecord(loaded.file_path, loaded.file_name, loaded.format, molecule);
+      this.addRecentFileRecord(filePath, resolvedFileName, loadedFormat, molecule);
       this.notify();
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('chemdraw-open-tab', {
@@ -2888,19 +3013,16 @@ export class DocumentManager {
     const id = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const baseName = templateName ? (templateName.endsWith('.cdxml') ? templateName : `${templateName}.cdxml`) : `${t('doc.untitled_prefix', 'Untitled')}-${this.untitledCounter}.cdxml`;
     const newDoc = this.createDefaultDoc(id, baseName);
+    if (mol) {
+      newDoc.molecule = structuredClone(mol);
+    }
     this.documents.set(id, newDoc);
+    this.activeDocId = id;
+    this.applyJournalPreset(preset, id);
     if (isTauri) {
       docOpen(id, newDoc.molecule).catch((e) => {
         console.warn('Failed to initialize document session with backend:', e);
       });
-    }
-    this.activeDocId = id;
-    this.applyJournalPreset(preset, id);
-    if (mol) {
-      newDoc.molecule = structuredClone(mol);
-      if (isTauri) {
-        void docOpen(id, newDoc.molecule);
-      }
     }
     this.recordDocHistory(id);
     this.notify();
@@ -2955,7 +3077,6 @@ export class DocumentManager {
     const meta = getChemicalSampleById(sampleId);
     if (meta) {
       const candidates = [
-        `/Users/mm/Documents/chemdraw-rs/assets/samples/${meta.fileName}`,
         `assets/samples/${meta.fileName}`,
         `samples/${meta.fileName}`,
         `./samples/${meta.fileName}`,
@@ -3003,15 +3124,33 @@ export class DocumentManager {
     if (!doc) return false;
     let reverted = false;
     if (doc.filePath) {
-      try {
-        const loaded = await readChemicalFile(doc.filePath);
-        doc.molecule = loaded.molecule;
-        doc.canUndo = false;
-        doc.canRedo = false;
-        doc.isDirty = false;
-        reverted = true;
-      } catch (e) {
-        console.error('Failed to revert from file:', e);
+      if (isTauri) {
+        try {
+          const opened = await cmdOpen(doc.id, {
+            filePath: doc.filePath,
+            formatHint: doc.format,
+          });
+          if (opened) {
+            await this.syncBackendState(doc.id, opened, false);
+            doc.canUndo = false;
+            doc.canRedo = false;
+            doc.isDirty = false;
+            reverted = true;
+          }
+        } catch (e) {
+          console.error('Failed to revert from file:', e);
+        }
+      } else {
+        try {
+          const loaded = await readChemicalFile(doc.filePath);
+          doc.molecule = loaded.molecule;
+          doc.canUndo = false;
+          doc.canRedo = false;
+          doc.isDirty = false;
+          reverted = true;
+        } catch (e) {
+          console.error('Failed to revert from file:', e);
+        }
       }
     }
     if (!reverted && doc.initialMolecule) {
@@ -3020,8 +3159,6 @@ export class DocumentManager {
       doc.canRedo = false;
       doc.isDirty = false;
       reverted = true;
-    }
-    if (reverted) {
       if (isTauri) {
         try {
           const opened = await cmdOpen(doc.id, {
@@ -3036,6 +3173,8 @@ export class DocumentManager {
           console.warn('Failed to sync reverted document session to backend:', e);
         }
       }
+    }
+    if (reverted) {
       doc.selectedAtomIds.clear();
       doc.selectedBondIds.clear();
       doc.selectedArrowIds.clear();
@@ -3188,7 +3327,9 @@ export class DocumentManager {
       }
     } catch (err) {
       console.error('Failed to load stationery from disk:', err);
-      alert(t('msg.failed_load_stationery', 'Failed to load stationery: {err}', { err: String(err) }));
+      notificationService.error(t('msg.failed_load_stationery', 'Failed to load stationery: {err}', { err: String(err) }), {
+        source: 'Stationery',
+      });
       return null;
     }
   }

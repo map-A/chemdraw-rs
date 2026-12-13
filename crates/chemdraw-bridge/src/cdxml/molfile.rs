@@ -88,14 +88,18 @@ pub fn import_molfile_v2000(content: &str) -> Result<Molecule, String> {
         return Err("Molfile format error: invalid counts line".to_string());
     }
 
-    let atom_count: usize = counts_line[0..3]
-        .trim()
-        .parse()
-        .map_err(|e| format!("Failed to parse atom count: {}", e))?;
-    let bond_count: usize = counts_line[3..6]
-        .trim()
-        .parse()
-        .map_err(|e| format!("Failed to parse bond count: {}", e))?;
+    let atom_count: usize = counts_line
+        .get(0..3)
+        .map(str::trim)
+        .and_then(|s| s.parse().ok())
+        .or_else(|| counts_line.split_whitespace().next().and_then(|s| s.parse().ok()))
+        .ok_or_else(|| "Failed to parse atom count".to_string())?;
+    let bond_count: usize = counts_line
+        .get(3..6)
+        .map(str::trim)
+        .and_then(|s| s.parse().ok())
+        .or_else(|| counts_line.split_whitespace().nth(1).and_then(|s| s.parse().ok()))
+        .ok_or_else(|| "Failed to parse bond count".to_string())?;
 
     let mut mol = Molecule::new();
     let mut seq_to_id: Vec<usize> = Vec::with_capacity(atom_count + 1);
@@ -108,33 +112,56 @@ pub fn import_molfile_v2000(content: &str) -> Result<Molecule, String> {
         return Err("Molfile truncated: incomplete atom and bond lines".to_string());
     }
 
-    // Parse Atoms
+    // Parse Atoms (V2000 fixed-width columns with whitespace fallback)
     for i in 0..atom_count {
         let line = lines[atom_start + i];
-        let parts: Vec<&str> = line.split_whitespace().collect();
-        if parts.len() < 4 {
-            continue;
-        }
-        let x: f32 = parts[0].parse().unwrap_or(0.0) * 20.0 + 300.0;
-        let y: f32 = -parts[1].parse().unwrap_or(0.0) * 20.0 + 300.0;
-        let sym = parts[3];
+        let (x_raw, y_raw, sym) = if let (Some(xs), Some(ys), Some(ss)) =
+            (line.get(0..10), line.get(10..20), line.get(31..34))
+        {
+            (xs.trim(), ys.trim(), ss.trim())
+        } else {
+            let parts: Vec<&str> = line.split_whitespace().collect();
+            if parts.len() < 4 {
+                continue;
+            }
+            (parts[0], parts[1], parts[3])
+        };
+        let x: f32 = x_raw.parse().unwrap_or(0.0) * 20.0 + 300.0;
+        let y: f32 = -y_raw.parse().unwrap_or(0.0) * 20.0 + 300.0;
         let elem = Element::from_symbol(sym).unwrap_or(Element::C);
 
         let id = mol.add_atom(elem.symbol(), [x, y]);
         seq_to_id.push(id);
     }
 
-    // Parse Bonds
+    // Parse Bonds (V2000 fixed-width columns with whitespace fallback)
     for i in 0..bond_count {
         let line = lines[bond_start + i];
-        let parts: Vec<&str> = line.split_whitespace().collect();
-        if parts.len() < 3 {
-            continue;
-        }
-        let src_seq: usize = parts[0].parse().unwrap_or(0);
-        let tgt_seq: usize = parts[1].parse().unwrap_or(0);
-        let b_code: usize = parts[2].parse().unwrap_or(1);
-        let stereo: usize = parts.get(3).and_then(|s| s.parse().ok()).unwrap_or(0);
+        let (src_s, tgt_s, type_s, stereo_s) =
+            if let (Some(s1), Some(s2), Some(s3)) = (line.get(0..3), line.get(3..6), line.get(6..9))
+            {
+                (
+                    s1.trim(),
+                    s2.trim(),
+                    s3.trim(),
+                    line.get(9..12).map(str::trim).unwrap_or("0"),
+                )
+            } else {
+                let parts: Vec<&str> = line.split_whitespace().collect();
+                if parts.len() < 3 {
+                    continue;
+                }
+                (
+                    parts[0],
+                    parts[1],
+                    parts[2],
+                    parts.get(3).copied().unwrap_or("0"),
+                )
+            };
+        let src_seq: usize = src_s.parse().unwrap_or(0);
+        let tgt_seq: usize = tgt_s.parse().unwrap_or(0);
+        let b_code: usize = type_s.parse().unwrap_or(1);
+        let stereo: usize = stereo_s.parse().unwrap_or(0);
 
         if src_seq > 0 && src_seq < seq_to_id.len() && tgt_seq > 0 && tgt_seq < seq_to_id.len() {
             let b_type = match (b_code, stereo) {

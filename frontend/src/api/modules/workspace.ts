@@ -1,4 +1,3 @@
-import { t } from '../../i18n';
 import { invoke } from '@tauri-apps/api/core';
 import type { Molecule, ChemicalStyle, PageSetupConfig } from '../../types/chem';
 import { isTauri } from './common';
@@ -108,8 +107,8 @@ export async function saveFileDialog(defaultName?: string): Promise<string | nul
   if (isTauri) {
     return await invoke<string | null>('save_file_dialog', { defaultName });
   }
-  const entered = window.prompt(t('workspace.save_as_prompt', 'Save As Chemical File (Enter file name):'), defaultName || 'untitled.cdxml');
-  return entered && entered.trim().length > 0 ? entered.trim() : null;
+  const fallbackName = defaultName?.trim();
+  return fallbackName && fallbackName.length > 0 ? fallbackName : 'untitled.cdxml';
 }
 
 export async function readWorkspaceDirectory(dirPath: string, maxDepth?: number): Promise<WorkspaceNode> {

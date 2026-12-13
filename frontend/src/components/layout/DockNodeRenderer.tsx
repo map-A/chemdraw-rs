@@ -56,6 +56,7 @@ export const DockNodeRenderer: React.FC<DockNodeRendererProps> = ({ node, slot }
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
       setIsSashActive(false);
+      workbenchLayoutStore.flushSaveState();
     };
 
     window.addEventListener('mousemove', handleMouseMove);
@@ -88,7 +89,8 @@ export const DockNodeRenderer: React.FC<DockNodeRendererProps> = ({ node, slot }
         <div
           onMouseDown={handleSashMouseDown}
           onDoubleClick={handleSashDoubleClick}
-          className={`w-[${SASH_THICKNESS}px] h-full cursor-col-resize transition-colors flex items-center justify-center shrink-0 z-10 ${
+          style={{ width: SASH_THICKNESS }}
+          className={`h-full cursor-col-resize transition-colors flex items-center justify-center shrink-0 z-10 ${
             isSashActive
               ? 'bg-sky-500 ring-1 ring-sky-300'
               : 'bg-slate-200/90 hover:bg-sky-400'
@@ -126,7 +128,8 @@ export const DockNodeRenderer: React.FC<DockNodeRendererProps> = ({ node, slot }
       <div
         onMouseDown={handleSashMouseDown}
         onDoubleClick={handleSashDoubleClick}
-        className={`h-[${SASH_THICKNESS}px] w-full cursor-row-resize transition-colors flex items-center justify-center shrink-0 z-10 ${
+        style={{ height: SASH_THICKNESS }}
+        className={`w-full cursor-row-resize transition-colors flex items-center justify-center shrink-0 z-10 ${
           isSashActive
             ? 'bg-sky-500 ring-1 ring-sky-300'
             : 'bg-slate-200/90 hover:bg-sky-400'

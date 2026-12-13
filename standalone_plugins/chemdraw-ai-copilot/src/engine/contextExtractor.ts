@@ -1,4 +1,5 @@
 import type { SelectionContext } from '../types';
+import type { ChemDocumentSnapshot } from './chemSdk';
 
 const ELEMENT_WEIGHTS: Record<string, number> = {
   H: 1.008, C: 12.011, N: 14.007, O: 15.999, F: 18.998,
@@ -9,7 +10,7 @@ const ELEMENT_WEIGHTS: Record<string, number> = {
 /**
  * Extracts topological & geometric context of the currently active ChemDraw document.
  */
-export function extractSelectionContext(doc: any): SelectionContext {
+export function extractSelectionContext(doc: ChemDocumentSnapshot | null | undefined): SelectionContext {
   if (!doc || !doc.molecule) {
     return {
       hasSelection: false,
@@ -32,7 +33,7 @@ export function extractSelectionContext(doc: any): SelectionContext {
 
   const isSelectionActive = selectedIds.size > 0;
   const targetAtoms = isSelectionActive
-    ? atoms.filter((a: any) => selectedIds.has(a.id))
+    ? atoms.filter((a) => selectedIds.has(a.id))
     : atoms;
 
   if (targetAtoms.length === 0) {
@@ -51,8 +52,8 @@ export function extractSelectionContext(doc: any): SelectionContext {
   }
 
   // Calculate centroid & bounding box
-  const xs = targetAtoms.map((a: any) => a.pos[0]);
-  const ys = targetAtoms.map((a: any) => a.pos[1]);
+  const xs = targetAtoms.map((a) => a.pos[0]);
+  const ys = targetAtoms.map((a) => a.pos[1]);
   const minX = Math.min(...xs);
   const maxX = Math.max(...xs);
   const minY = Math.min(...ys);
@@ -63,7 +64,7 @@ export function extractSelectionContext(doc: any): SelectionContext {
   // Element counts & formula
   const elemCounts: Record<string, number> = {};
   let mwSum = 0;
-  targetAtoms.forEach((a: any) => {
+  targetAtoms.forEach((a) => {
     elemCounts[a.element] = (elemCounts[a.element] || 0) + 1;
     mwSum += ELEMENT_WEIGHTS[a.element] || 12;
   });
@@ -79,7 +80,7 @@ export function extractSelectionContext(doc: any): SelectionContext {
   const formulaStr = formulaParts.join('') || '未知';
 
   // Selected bonds
-  const targetBonds = bonds.filter((b: any) => {
+  const targetBonds = bonds.filter((b) => {
     if (isSelectionActive) {
       return selectedIds.has(b.source) && selectedIds.has(b.target);
     }
@@ -92,7 +93,7 @@ export function extractSelectionContext(doc: any): SelectionContext {
   const bondCount = targetBonds.length;
 
   if (cCount === 6 && bondCount === 6 && targetAtoms.length === 6) {
-    const hasDouble = targetBonds.filter((b: any) => b.bond_type === 'Double').length >= 3;
+    const hasDouble = targetBonds.filter((b) => b.bond_type === 'Double').length >= 3;
     structureLabel = hasDouble ? '苯环 (Benzene Ring / Phenyl)' : '六元环烷烃 (Cyclohexane)';
   } else if (cCount === 5 && bondCount === 5) {
     structureLabel = '五元环骨架 (Cyclopentane/Cp)';
@@ -103,7 +104,7 @@ export function extractSelectionContext(doc: any): SelectionContext {
   }
 
   const desc = isSelectionActive
-    ? `用户当前在画布上高亮选中了【${structureLabel}】。\n- 选中原子数: ${targetAtoms.length} 个 (原子 ID: ${targetAtoms.map((a: any) => a.id).join(', ')})\n- 选中化学键数: ${targetBonds.length} 根\n- 元素成分: ${formulaStr}\n- 几何质心坐标: (${cx}, ${cy})\n- 包围盒跨度: ${(maxX - minX).toFixed(1)} × ${(maxY - minY).toFixed(1)} pt`
+    ? `用户当前在画布上高亮选中了【${structureLabel}】。\n- 选中原子数: ${targetAtoms.length} 个 (原子 ID: ${targetAtoms.map((a) => a.id).join(', ')})\n- 选中化学键数: ${targetBonds.length} 根\n- 元素成分: ${formulaStr}\n- 几何质心坐标: (${cx}, ${cy})\n- 包围盒跨度: ${(maxX - minX).toFixed(1)} × ${(maxY - minY).toFixed(1)} pt`
     : `用户当前未在画布上单独框选，整张画布共有 ${atoms.length} 个原子，${bonds.length} 根化学键。`;
 
   return {

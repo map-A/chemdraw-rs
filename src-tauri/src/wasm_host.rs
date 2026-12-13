@@ -97,22 +97,36 @@ impl WasmPluginHost {
             }
         };
 
+        let fallback_id = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("unknown_wasm_plugin")
+            .to_string();
+        let fallback_name = path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("unknown.wasm")
+            .to_string();
         let manifest_info: PluginManifest = if plugin.function_exists("get_manifest") {
             match plugin.call::<(), &str>("get_manifest", ()) {
                 Ok(json_str) => serde_json::from_str(json_str).unwrap_or_else(|_| PluginManifest {
-                    id: path.file_stem().unwrap().to_string_lossy().to_string(),
-                    name: path.file_name().unwrap().to_string_lossy().to_string(),
+                    id: fallback_id.clone(),
+                    name: fallback_name.clone(),
                     ..Default::default()
                 }),
                 Err(e) => {
                     warn!("调用 get_manifest 失败: {:?}", e);
-                    PluginManifest::default()
+                    PluginManifest {
+                        id: fallback_id.clone(),
+                        name: fallback_name.clone(),
+                        ..Default::default()
+                    }
                 }
             }
         } else {
             PluginManifest {
-                id: path.file_stem().unwrap().to_string_lossy().to_string(),
-                name: path.file_name().unwrap().to_string_lossy().to_string(),
+                id: fallback_id,
+                name: fallback_name,
                 ..Default::default()
             }
         };

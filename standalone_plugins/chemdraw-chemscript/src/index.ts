@@ -3,9 +3,15 @@ export { ChemScriptPanel };
 export * from './engine/hostBridge';
 export * from './engine/pythonRunner';
 
+interface HostPluginWindow extends Window {
+  __CHEMDRAW_FEATURE_REGISTRY__?: {
+    registerPanel?: (id: string, comp: typeof ChemScriptPanel) => void;
+  };
+}
+
 // Automatic runtime hook for ChemDraw-RS Host Environment
 if (typeof window !== 'undefined') {
-  const featRegistry = (window as any).__CHEMDRAW_FEATURE_REGISTRY__;
+  const featRegistry = (window as HostPluginWindow).__CHEMDRAW_FEATURE_REGISTRY__;
   if (featRegistry && typeof featRegistry.registerPanel === 'function') {
     featRegistry.registerPanel('chemscript', ChemScriptPanel);
   }

@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { isTauri } from './common';
-import type { Molecule } from '../../types/chem';
+import type { ChemicalStyle, Molecule, PageSetupConfig } from '../../types/chem';
 
 export type DocumentCapability = 'CadFull' | 'MoleculeOnly' | 'ReactionOnly';
 
@@ -125,24 +125,25 @@ export interface AtomHitEntryDto {
   id: number;
   fragment_id: number;
   pos: [number, number];
-  bbox: [number, number, number, number];
+  bounds: [number, number, number, number];
   element: string;
 }
 
 export interface BondHitEntryDto {
   id: number;
   fragment_id: number;
-  source_atom_id: number;
-  target_atom_id: number;
+  source: number;
+  target: number;
   p1: [number, number];
   p2: [number, number];
+  order?: number;
 }
 
 export interface GraphicHitEntryDto {
   kind: 'Atom' | 'Bond' | 'Graphic' | 'TextBox';
   id: number;
   z_index: number;
-  bbox: [number, number, number, number];
+  bounds: [number, number, number, number];
 }
 
 export interface HitIndexDto {
@@ -203,6 +204,8 @@ export interface DocumentStateDto {
   scene?: RenderSceneDto;
   scene_diff?: SceneDiffDto;
   page_bounds?: [number, number, number, number];
+  page_setup?: PageSetupConfig;
+  style?: ChemicalStyle;
   properties?: XcdxPropertiesDto;
   capability?: DocumentCapability;
   format?: string;
@@ -1244,6 +1247,12 @@ export type XcdxCommandDto =
         mode: string;
         atom_ids: number[];
       };
+    }
+  | {
+      cmd: 'ApplyStyle';
+      args: {
+        style: ChemicalStyle;
+      };
     };
 
 export interface FragmentSceneCacheState {
@@ -1298,27 +1307,35 @@ export function applySceneDiffToCache(
   mergedNodes.sort((a, b) => a.z - b.z || a.prio - b.prio || a.seq - b.seq);
 
   const hitBoxes: SceneHitBoxDto[] = [];
-  for (const a of diff.hit_index.atoms) {
-    hitBoxes.push({ kind: 'Atom', id: a.id, bounds: a.bbox });
-  }
-  for (const b of diff.hit_index.bonds) {
-    hitBoxes.push({
-      kind: 'Bond',
-      id: b.id,
-      bounds: [
-        Math.min(b.p1[0], b.p2[0]),
-        Math.min(b.p1[1], b.p2[1]),
-        Math.max(b.p1[0], b.p2[0]),
-        Math.max(b.p1[1], b.p2[1]),
-      ],
-    });
-  }
-  for (const g of diff.hit_index.graphics) {
-    hitBoxes.push({
-      kind: g.kind === 'TextBox' ? 'TextBox' : 'Graphic',
-      id: g.id,
-      bounds: g.bbox,
-    });
+  if (diff.hit_index) {
+    for (const a of diff.hit_index.atoms || []) {
+      const bounds: [number, number, number, number] =
+        Array.isArray(a.bounds) && a.bounds.length >= 4
+          ? a.bounds
+          : [a.pos[0] - 5, a.pos[1] - 5, a.pos[0] + 5, a.pos[1] + 5];
+      hitBoxes.push({ kind: 'Atom', id: a.id, bounds });
+    }
+    for (const b of diff.hit_index.bonds || []) {
+      hitBoxes.push({
+        kind: 'Bond',
+        id: b.id,
+        bounds: [
+          Math.min(b.p1[0], b.p2[0]),
+          Math.min(b.p1[1], b.p2[1]),
+          Math.max(b.p1[0], b.p2[0]),
+          Math.max(b.p1[1], b.p2[1]),
+        ],
+      });
+    }
+    for (const g of diff.hit_index.graphics || []) {
+      if (Array.isArray(g.bounds) && g.bounds.length >= 4) {
+        hitBoxes.push({
+          kind: g.kind === 'TextBox' ? 'TextBox' : 'Graphic',
+          id: g.id,
+          bounds: g.bounds,
+        });
+      }
+    }
   }
 
   return {

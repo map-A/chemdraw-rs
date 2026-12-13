@@ -170,9 +170,10 @@ pub fn emit_text_nodes(scene: &mut RenderScene, doc: &XcdxDocument) {
                 }
                 let mut sc = to_scene_span(sp, doc, def_col, None);
                 sc.text = part.to_string();
-                let line = lines.last_mut().unwrap();
-                line.max_font_size = line.max_font_size.max(sp.font_size);
-                line.spans.push(sc);
+                if let Some(line) = lines.last_mut() {
+                    line.max_font_size = line.max_font_size.max(sp.font_size);
+                    line.spans.push(sc);
+                }
             }
         }
         for l in &mut lines {

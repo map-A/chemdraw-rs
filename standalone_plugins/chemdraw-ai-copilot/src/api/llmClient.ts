@@ -195,18 +195,63 @@ async function sendOpenAIMessage(
     endpoint = `${endpoint}/chat/completions`;
   }
 
-  const messagesPayload: any[] = [
+interface OpenAIMessagePayload {
+  role: string;
+  content: string;
+  tool_calls?: OpenAIToolCall[];
+  tool_call_id?: string;
+  name?: string;
+}
+
+interface OpenAIToolCall {
+  id: string;
+  function: {
+    name: string;
+    arguments?: string;
+  };
+}
+
+interface OpenAIApiResponse {
+  choices?: Array<{
+    message?: {
+      role?: string;
+      content?: string | null;
+      tool_calls?: OpenAIToolCall[];
+    };
+  }>;
+}
+
+interface ClaudeContentBlock {
+  type: 'text' | 'tool_use' | 'tool_result';
+  text?: string;
+  id?: string;
+  name?: string;
+  input?: Record<string, unknown>;
+  tool_use_id?: string;
+  content?: string;
+}
+
+interface ClaudeMessagePayload {
+  role: 'user' | 'assistant';
+  content: string | ClaudeContentBlock[];
+}
+
+interface ClaudeApiResponse {
+  content?: ClaudeContentBlock[];
+}
+
+  const messagesPayload: OpenAIMessagePayload[] = [
     { role: 'system', content: systemPrompt },
     ...history.map(m => {
-      const item: any = { role: m.role, content: m.content || '' };
-      if (m.tool_calls) item.tool_calls = m.tool_calls;
+      const item: OpenAIMessagePayload = { role: m.role, content: m.content || '' };
+      if (m.tool_calls) item.tool_calls = m.tool_calls as OpenAIToolCall[];
       if (m.tool_call_id) item.tool_call_id = m.tool_call_id;
       if (m.name) item.name = m.name;
       return item;
     }),
   ];
 
-  async function callApi(payloadMsgs: any[]): Promise<any> {
+  async function callApi(payloadMsgs: OpenAIMessagePayload[]): Promise<OpenAIApiResponse> {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
@@ -214,7 +259,7 @@ async function sendOpenAIMessage(
       headers['Authorization'] = `Bearer ${config.apiKey}`;
     }
 
-    const body: any = {
+    const body = {
       model: config.model || 'gpt-4o',
       messages: payloadMsgs,
       temperature: config.temperature ?? 0.2,
@@ -233,7 +278,7 @@ async function sendOpenAIMessage(
       throw new Error(`API 请求失败 (HTTP ${res.status}): ${errText || res.statusText}`);
     }
 
-    return await res.json();
+    return (await res.json()) as OpenAIApiResponse;
   }
 
   let responseData = await callApi(messagesPayload);
@@ -244,21 +289,25 @@ async function sendOpenAIMessage(
   let loopCount = 0;
   while (message?.tool_calls && message.tool_calls.length > 0 && loopCount < 3) {
     loopCount++;
-    messagesPayload.push(message);
+    messagesPayload.push({
+      role: message.role || 'assistant',
+      content: message.content || '',
+      tool_calls: message.tool_calls,
+    });
 
     for (const toolCall of message.tool_calls) {
       const funcName = toolCall.function.name;
-      let parsedArgs: any = {};
+      let parsedArgs: Record<string, unknown> = {};
       try {
-        parsedArgs = JSON.parse(toolCall.function.arguments || '{}');
+        parsedArgs = JSON.parse(toolCall.function.arguments || '{}') as Record<string, unknown>;
       } catch {
         parsedArgs = {};
       }
 
       const execResult = await executeCanvasTool(funcName, parsedArgs);
-      if (parsedArgs.script) {
+      if (typeof parsedArgs.script === 'string') {
         execResult.script = parsedArgs.script;
-        execResult.intent = parsedArgs.intent;
+        execResult.intent = typeof parsedArgs.intent === 'string' ? parsedArgs.intent : undefined;
       }
       toolExecutions.push(execResult);
 
@@ -299,7 +348,7 @@ async function sendClaudeNativeMessage(
 
   const claudeTools = getClaudeTools();
 
-  const claudeMessages: any[] = [];
+  const claudeMessages: ClaudeMessagePayload[] = [];
   for (const m of history) {
     if (m.role === 'user') {
       claudeMessages.push({ role: 'user', content: m.content });
@@ -312,7 +361,7 @@ async function sendClaudeNativeMessage(
     claudeMessages.push({ role: 'user', content: '你好' });
   }
 
-  async function callClaudeApi(currentMessages: any[]): Promise<any> {
+  async function callClaudeApi(currentMessages: ClaudeMessagePayload[]): Promise<ClaudeApiResponse> {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       'x-api-key': config.apiKey,
@@ -340,29 +389,29 @@ async function sendClaudeNativeMessage(
       throw new Error(`Claude API 请求失败 (HTTP ${res.status}): ${errText || res.statusText}`);
     }
 
-    return await res.json();
+    return (await res.json()) as ClaudeApiResponse;
   }
 
   let responseData = await callClaudeApi(claudeMessages);
-  let contentBlocks = responseData?.content || [];
+  let contentBlocks: ClaudeContentBlock[] = responseData?.content || [];
 
   let loopCount = 0;
   while (loopCount < 3) {
-    const toolUseBlocks = contentBlocks.filter((b: any) => b.type === 'tool_use');
+    const toolUseBlocks = contentBlocks.filter((b) => b.type === 'tool_use');
     if (toolUseBlocks.length === 0) break;
 
     loopCount++;
     claudeMessages.push({ role: 'assistant', content: contentBlocks });
 
-    const toolResults: any[] = [];
+    const toolResults: ClaudeContentBlock[] = [];
     for (const toolUse of toolUseBlocks) {
-      const funcName = toolUse.name;
+      const funcName = toolUse.name || '';
       const parsedArgs = toolUse.input || {};
 
       const execResult = await executeCanvasTool(funcName, parsedArgs);
-      if (parsedArgs.script) {
+      if (typeof parsedArgs.script === 'string') {
         execResult.script = parsedArgs.script;
-        execResult.intent = parsedArgs.intent;
+        execResult.intent = typeof parsedArgs.intent === 'string' ? parsedArgs.intent : undefined;
       }
       toolExecutions.push(execResult);
 
@@ -379,8 +428,8 @@ async function sendClaudeNativeMessage(
     contentBlocks = responseData?.content || [];
   }
 
-  const textBlocks = contentBlocks.filter((b: any) => b.type === 'text');
-  const finalReply = textBlocks.map((b: any) => b.text).join('\n').trim() ||
+  const textBlocks = contentBlocks.filter((b) => b.type === 'text');
+  const finalReply = textBlocks.map((b) => b.text || '').join('\n').trim() ||
     (toolExecutions.length > 0 ? '✓ 已成功完成化学绘图操作。' : '未收到有效文本回复。');
 
   return {

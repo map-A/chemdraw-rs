@@ -225,7 +225,7 @@ pub fn compile_cdxml_doc_to_xcdx(doc: &CdxmlDocument, source_format: Option<&str
     let graphics = XcdxSceneGraphics {
         nodes: graphic_nodes,
         text_boxes: doc.text_boxes.clone(),
-        text_box_zs: Vec::new(),
+        text_box_zs: doc.text_box_zs.clone(),
         groups: all_groups,
     };
     let properties = XcdxProperties {
@@ -426,6 +426,7 @@ pub fn compile_xcdx_to_cdxml_doc(xdoc: &XcdxDocument) -> CdxmlDocument {
         graphics,
         graphic_zs,
         text_boxes: xdoc.graphics.text_boxes.clone(),
+        text_box_zs: xdoc.graphics.text_box_zs.clone(),
         color_table: theme.color_palette.clone(),
         font_table: theme.font_map.clone(),
         settings: Some(settings),
@@ -533,13 +534,48 @@ pub fn import_bytes_to_xcdx(
             refresh_xcdx_derived_metadata(&mut doc);
             doc
         }
-        XcdxFormatKind::Smiles | XcdxFormatKind::Helm => {
+        XcdxFormatKind::Smiles => {
             let (cdxml_doc, _, _) = chemdraw_bridge::codec::decode_document(
                 bytes,
                 Some(chemdraw_bridge::codec::FormatKind::Smiles),
             )
             .map_err(|e| CodecError::Decode(e.to_string()))?;
             compile_cdxml_doc_to_xcdx(&cdxml_doc, Some(kind.as_str()))
+        }
+        XcdxFormatKind::Helm => {
+            let helm_str = std::str::from_utf8(bytes)
+                .map_err(|e| CodecError::Decode(format!("Invalid UTF-8 in HELM: {}", e)))?
+                .trim();
+            if helm_str.is_empty() {
+                return Err(CodecError::Decode("HELM notation cannot be empty".to_string()));
+            }
+            // Extract inline SMILES (`[...]` in CHEM{...}) or monomer sequence if HELM 1.0 format
+            let smiles_payload = if let (Some(lbrace), Some(rbrace)) = (helm_str.find('{'), helm_str.find('}'))
+                && lbrace < rbrace
+            {
+                let body = helm_str[lbrace + 1..rbrace].trim();
+                let mut frags = Vec::new();
+                for monomer in body.split('.') {
+                    let m = monomer.trim();
+                    if m.starts_with('[') && m.ends_with(']') && m.len() >= 2 {
+                        frags.push(m[1..m.len() - 1].to_string());
+                    } else if !m.is_empty() {
+                        frags.push(m.to_string());
+                    }
+                }
+                if frags.is_empty() {
+                    return Err(CodecError::Decode("HELM polymer block contains no monomers".to_string()));
+                }
+                frags.join(".")
+            } else {
+                helm_str.to_string()
+            };
+            let (cdxml_doc, _, _) = chemdraw_bridge::codec::decode_document(
+                smiles_payload.as_bytes(),
+                Some(chemdraw_bridge::codec::FormatKind::Smiles),
+            )
+            .map_err(|e| CodecError::Decode(format!("Invalid HELM notation '{}': {}", helm_str, e)))?;
+            compile_cdxml_doc_to_xcdx(&cdxml_doc, Some("helm"))
         }
         XcdxFormatKind::Rxn => {
             let (cdxml_doc, _, _) = chemdraw_bridge::codec::decode_document(
@@ -612,7 +648,7 @@ pub fn export_xcdx_to_bytes(
             }
             Ok(out.into_bytes())
         }
-        XcdxFormatKind::Smiles | XcdxFormatKind::Helm => {
+        XcdxFormatKind::Smiles => {
             let parts: Vec<String> = doc
                 .topology
                 .fragments
@@ -622,6 +658,23 @@ pub fn export_xcdx_to_bytes(
                 .filter(|s| !s.is_empty())
                 .collect();
             Ok(parts.join(".").into_bytes())
+        }
+        XcdxFormatKind::Helm => {
+            let parts: Vec<String> = doc
+                .topology
+                .fragments
+                .iter()
+                .filter(|f| !f.molecule.atoms.is_empty())
+                .map(|f| molecule_to_smiles(&f.molecule))
+                .filter(|s| !s.is_empty())
+                .enumerate()
+                .map(|(i, smi)| format!("CHEM{}{{[{}]}}", i + 1, smi))
+                .collect();
+            if parts.is_empty() {
+                Ok(b"CHEM1{}$$$$V2.0".to_vec())
+            } else {
+                Ok(format!("{}$$$$V2.0", parts.join("|")).into_bytes())
+            }
         }
         XcdxFormatKind::Rxn => {
             let cdxml_doc = compile_xcdx_to_cdxml_doc(doc);

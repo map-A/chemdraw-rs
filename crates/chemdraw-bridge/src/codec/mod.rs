@@ -2,12 +2,14 @@ pub mod cdxml;
 pub mod cdx;
 pub mod json;
 pub mod molfile;
+pub mod rxn;
 pub mod smiles;
 
 pub use cdx::CdxCodec;
 pub use cdxml::CdxmlCodec;
 pub use json::JsonCodec;
 pub use molfile::{MolfileV2000Codec, MolfileV3000Codec};
+pub use rxn::RxnCodec;
 pub use smiles::SmilesCodec;
 
 use crate::error::BridgeError;
@@ -145,9 +147,8 @@ pub fn get_codec_for_format(kind: FormatKind) -> Box<dyn DocumentCodec> {
         FormatKind::MolfileV3000 => Box::new(MolfileV3000Codec),
         FormatKind::Smiles => Box::new(SmilesCodec),
         FormatKind::Json => Box::new(JsonCodec),
-        FormatKind::Rxn | FormatKind::Svg | FormatKind::Pdf | FormatKind::Png => {
-            Box::new(CdxmlCodec)
-        }
+        FormatKind::Rxn => Box::new(RxnCodec),
+        FormatKind::Svg | FormatKind::Pdf | FormatKind::Png => Box::new(CdxmlCodec),
     }
 }
 

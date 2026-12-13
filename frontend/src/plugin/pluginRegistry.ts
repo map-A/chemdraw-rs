@@ -162,12 +162,15 @@ class PluginRegistry {
    * Install a plugin from manifest
    */
   public async installPlugin(manifest: ChemdrawPluginManifest) {
+    const hadLoaded = await externalPluginLoader.loadPlugin(manifest);
+    const requiresUiBundle = Boolean(manifest.entry || manifest.toolbar || manifest.slot || manifest.slotConfig);
+    if (!hadLoaded && requiresUiBundle && !manifest.contributes?.localizations?.length) {
+      throw new Error(`Unable to load plugin entry bundle for "${manifest.id}"`);
+    }
+
     this.installedUserPlugins.set(manifest.id, manifest);
     this.registerPlugin(manifest);
     this.saveInstalledPlugins();
-
-    // Dynamically load external plugin components into featureRegistry
-    await externalPluginLoader.loadPlugin(manifest);
 
     // Enable corresponding slot layout
     const slot = manifest.slot || manifest.slotConfig?.slot;

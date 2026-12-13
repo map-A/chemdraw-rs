@@ -233,12 +233,30 @@ pub fn compute_document_logical_bounds(doc: &XcdxDocument) -> [f32; 4] {
 }
 
 /// Render an `XcdxDocument` to a `tiny_skia::Pixmap` and its quantized world `[min_x, min_y, max_x, max_y]` bounds.
+const MAX_RASTER_SIDE_PX: u32 = 16_384;
+const MAX_RASTER_PIXELS: u64 = 100_000_000;
+
+fn allocate_bounded_pixmap(width_px: u32, height_px: u32) -> Result<Pixmap, RenderError> {
+    if width_px > MAX_RASTER_SIDE_PX
+        || height_px > MAX_RASTER_SIDE_PX
+        || (width_px as u64) * (height_px as u64) > MAX_RASTER_PIXELS
+    {
+        return Err(RenderError::Raster(format!(
+            "Raster dimensions {}x{} exceed safe allocation limit",
+            width_px, height_px
+        )));
+    }
+    Pixmap::new(width_px, height_px).ok_or_else(|| {
+        RenderError::Raster("Failed to allocate tiny-skia Pixmap".to_string())
+    })
+}
+
 pub fn render_xcdx_document_with_bounds(
     doc: &XcdxDocument,
     dpi: u32,
     transparent: bool,
 ) -> Result<(Pixmap, [f32; 4]), RenderError> {
-    let scale = dpi as f32 / 72.0;
+    let scale = dpi.clamp(18, 1200) as f32 / 72.0;
     let scene = build_render_scene(doc, &[]);
     let [min_x, min_y, max_x, max_y] = compute_scene_ink_bounds(&scene, doc);
 
@@ -251,9 +269,7 @@ pub fn render_xcdx_document_with_bounds(
     let width_px = (max_x_px - min_x_px).max(16) as u32;
     let height_px = (max_y_px - min_y_px).max(16) as u32;
 
-    let mut pixmap = Pixmap::new(width_px, height_px).ok_or_else(|| {
-        RenderError::Raster("Failed to allocate tiny-skia Pixmap".to_string())
-    })?;
+    let mut pixmap = allocate_bounded_pixmap(width_px, height_px)?;
 
     if !transparent {
         let bg_rgba = generic_rgb_to_rgba8(doc.document.theme.bg_rgb, 255);
@@ -290,7 +306,7 @@ pub fn render_xcdx_split_selection_layers(
     graphic_ids: &[usize],
     text_ids: &[usize],
 ) -> Result<SplitSelectionRenderOutput, RenderError> {
-    let scale = (dpi.max(36) as f32) / 72.0;
+    let scale = (dpi.clamp(36, 1200) as f32) / 72.0;
     let [min_x, min_y, max_x, max_y] = compute_document_logical_bounds(doc);
     let border = 2.0f32;
     let min_x_px = (((min_x - border) * scale) + 0.01).floor() as i32;
@@ -300,6 +316,15 @@ pub fn render_xcdx_split_selection_layers(
 
     let width_px = (max_x_px - min_x_px).max(16) as u32;
     let height_px = (max_y_px - min_y_px).max(16) as u32;
+    if width_px > MAX_RASTER_SIDE_PX
+        || height_px > MAX_RASTER_SIDE_PX
+        || (width_px as u64) * (height_px as u64) > MAX_RASTER_PIXELS
+    {
+        return Err(RenderError::Raster(format!(
+            "Selection layer dimensions {}x{} exceed safe allocation limit",
+            width_px, height_px
+        )));
+    }
     let offset_x = -(min_x_px as f32) / scale;
     let offset_y = -(min_y_px as f32) / scale;
     let rendered_bounds = [
@@ -322,16 +347,18 @@ pub fn render_xcdx_split_selection_layers(
     let graphic_set: HashSet<usize> = graphic_ids.iter().copied().collect();
     let text_set: HashSet<usize> = text_ids.iter().copied().collect();
 
-    let mut unsel_doc = doc.clone();
-    let mut sel_doc = doc.clone();
-    unsel_doc.topology.fragments.clear();
-    sel_doc.topology.fragments.clear();
-    unsel_doc.graphics.nodes.clear();
-    sel_doc.graphics.nodes.clear();
-    unsel_doc.graphics.text_boxes.clear();
-    unsel_doc.graphics.text_box_zs.clear();
-    sel_doc.graphics.text_boxes.clear();
-    sel_doc.graphics.text_box_zs.clear();
+    let mut unsel_doc = XcdxDocument {
+        manifest: doc.manifest.clone(),
+        document: doc.document.clone(),
+        image_assets: doc.image_assets.clone(),
+        ..Default::default()
+    };
+    let mut sel_doc = XcdxDocument {
+        manifest: doc.manifest.clone(),
+        document: doc.document.clone(),
+        image_assets: doc.image_assets.clone(),
+        ..Default::default()
+    };
 
     let mut sel_min_x = f32::INFINITY;
     let mut sel_min_y = f32::INFINITY;

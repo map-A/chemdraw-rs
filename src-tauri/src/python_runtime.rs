@@ -45,16 +45,12 @@ fn to_absolute_path(p: &Path) -> PathBuf {
 
 /// Find the authoritative embedded Python binary path (preserving virtualenv symlinks)
 pub fn get_embedded_python_path() -> Option<PathBuf> {
-    // 1. Check workspace repo path (development mode)
+    // 1. Check workspace / dev paths relative to repo root or CWD
     let candidate_paths = [
-        // Hardcoded development absolute path
-        PathBuf::from("/Users/mm/Documents/chemdraw-rs/ChemDraw-tauri/embedded_python/bin/python"),
-        // Relative to ChemDraw-tauri root
         PathBuf::from("embedded_python/bin/python"),
-        // Relative to ChemDraw-tauri/src-tauri
         PathBuf::from("../embedded_python/bin/python"),
-        // Relative to repo root
-        PathBuf::from("ChemDraw-tauri/embedded_python/bin/python"),
+        PathBuf::from("embedded_python/python.exe"),
+        PathBuf::from("../embedded_python/python.exe"),
     ];
 
     for p in &candidate_paths {
@@ -109,10 +105,8 @@ pub fn get_site_packages_dir(python_path: &Path) -> Option<PathBuf> {
 
     // 2. Direct hardcoded / known development fallbacks
     let candidate_sp = [
-        PathBuf::from("/Users/mm/Documents/chemdraw-rs/ChemDraw-tauri/embedded_python/lib/python3.11/site-packages"),
-        PathBuf::from("ChemDraw-tauri/embedded_python/lib/python3.11/site-packages"),
-        PathBuf::from("../embedded_python/lib/python3.11/site-packages"),
         PathBuf::from("embedded_python/lib/python3.11/site-packages"),
+        PathBuf::from("../embedded_python/lib/python3.11/site-packages"),
     ];
 
     for sp in &candidate_sp {
@@ -126,11 +120,13 @@ pub fn get_site_packages_dir(python_path: &Path) -> Option<PathBuf> {
 
 /// Locate uv binary on the host
 pub fn get_uv_path() -> Option<PathBuf> {
-    let uv_candidates = [
-        PathBuf::from("/Users/mm/.local/bin/uv"),
+    let mut uv_candidates = vec![
         PathBuf::from("/usr/local/bin/uv"),
         PathBuf::from("/opt/homebrew/bin/uv"),
     ];
+    if let Ok(home) = std::env::var("HOME") {
+        uv_candidates.insert(0, PathBuf::from(home).join(".local/bin/uv"));
+    }
     for p in &uv_candidates {
         if p.exists() {
             return Some(p.clone());
@@ -344,8 +340,10 @@ pub fn run_interactive_cell(session_id: &str, cell_code: &str) -> Result<PythonE
         .ok_or_else(|| "Embedded Python environment not found.".to_string())?;
 
     let sessions_mutex = get_sessions();
-    let mut sessions = sessions_mutex.lock().map_err(|e| e.to_string())?;
-    let history = sessions.entry(session_id.to_string()).or_default();
+    let past_history = {
+        let sessions = sessions_mutex.lock().map_err(|e| e.to_string())?;
+        sessions.get(session_id).cloned().unwrap_or_default()
+    };
 
     // Accumulate code history for state continuity in cell execution
     let mut combined_script = String::new();
@@ -360,7 +358,7 @@ pub fn run_interactive_cell(session_id: &str, cell_code: &str) -> Result<PythonE
         ));
     }
 
-    for past_code in history.iter() {
+    for past_code in &past_history {
         combined_script.push_str(past_code);
         combined_script.push('\n');
     }
@@ -385,8 +383,13 @@ pub fn run_interactive_cell(session_id: &str, cell_code: &str) -> Result<PythonE
     let stderr = String::from_utf8_lossy(&output.stderr).to_string();
     let exit_code = output.status.code().unwrap_or(-1);
 
-    if output.status.success() {
-        history.push(cell_code.to_string());
+    if output.status.success()
+        && let Ok(mut sessions) = sessions_mutex.lock()
+    {
+        sessions
+            .entry(session_id.to_string())
+            .or_default()
+            .push(cell_code.to_string());
     }
 
     Ok(PythonExecResult {

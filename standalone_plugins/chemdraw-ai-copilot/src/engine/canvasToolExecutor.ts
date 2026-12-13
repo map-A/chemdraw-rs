@@ -5,7 +5,10 @@ import { executeChemScript, dispatchHostCommand } from './scriptSandbox';
  * Universal tool router: handles `eval_chem_script`, `dispatch_host_command`,
  * and bridges any direct legacy operations.
  */
-export async function executeCanvasTool(name: string, args: any): Promise<ToolExecutionRecord> {
+export async function executeCanvasTool(
+  name: string,
+  args: Record<string, unknown>
+): Promise<ToolExecutionRecord> {
   if (name === 'eval_chem_script') {
     const script = String(args.script || '').trim();
     const intent = args.intent ? String(args.intent) : undefined;
@@ -23,7 +26,9 @@ export async function executeCanvasTool(name: string, args: any): Promise<ToolEx
 
   if (name === 'dispatch_host_command') {
     const commandId = String(args.command_id || '').trim();
-    return await dispatchHostCommand(commandId, args.args);
+    const cmdArgs =
+      args.args && typeof args.args === 'object' ? (args.args as Record<string, unknown>) : undefined;
+    return await dispatchHostCommand(commandId, cmdArgs);
   }
 
   // Graceful fallback for direct legacy commands: convert into script execution
