@@ -31,7 +31,10 @@ impl PaperSize {
             PaperSize::Letter => [215.9, 279.4],
             PaperSize::Legal => [215.9, 355.6],
             PaperSize::B5 => [182.0, 257.0],
-            PaperSize::Custom { width_mm, height_mm } => [*width_mm, *height_mm],
+            PaperSize::Custom {
+                width_mm,
+                height_mm,
+            } => [*width_mm, *height_mm],
         }
     }
 }
@@ -191,8 +194,16 @@ impl PageSetup {
 
         let full_w_pt = content_w + ml + mr;
         let full_h_pt = content_h + mt + mb;
-        let single_w_pt = if cols > 1 { content_w / cols as f32 + ml + mr } else { full_w_pt };
-        let single_h_pt = if rows > 1 { content_h / rows as f32 + mt + mb } else { full_h_pt };
+        let single_w_pt = if cols > 1 {
+            content_w / cols as f32 + ml + mr
+        } else {
+            full_w_pt
+        };
+        let single_h_pt = if rows > 1 {
+            content_h / rows as f32 + mt + mb
+        } else {
+            full_h_pt
+        };
 
         let orientation = if full_w_pt > full_h_pt {
             PageOrientation::Landscape

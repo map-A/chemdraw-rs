@@ -83,11 +83,21 @@ export const FontManagerModal: React.FC = () => {
               <span>{t('plugin.font_mgr.journal_specs', 'Publisher Journal Specifications')}</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {JOURNAL_PRESETS.map(preset => (
+              {JOURNAL_PRESETS.map(preset => {
+                const isActive =
+                  font.family === preset.font.family &&
+                  font.size === preset.font.size &&
+                  Boolean(font.bold) === Boolean(preset.font.bold) &&
+                  Boolean(font.italic) === Boolean(preset.font.italic);
+                return (
                 <button
                   key={preset.name}
                   onClick={() => setFont(prev => ({ ...prev, ...preset.font }))}
-                  className="p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-300 text-left transition-all group"
+                  className={`p-2 rounded-lg border text-left transition-all group ${
+                    isActive
+                      ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-300'
+                      : 'border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-300'
+                  }`}
                 >
                   <div className="text-xs font-semibold text-slate-800 group-hover:text-indigo-600 transition-colors">
                     {preset.label}
@@ -96,7 +106,8 @@ export const FontManagerModal: React.FC = () => {
                     {t('plugin.font_mgr.journal_compliant', 'Publication compliant')}
                   </div>
                 </button>
-              ))}
+                );
+              })}
             </div>
           </div>
 

@@ -326,7 +326,7 @@ fn emit_pdf_text_node(
         let mut curr_x = match tb.align {
             TextAlign::Center => -total_w * 0.5,
             TextAlign::Right => -total_w,
-            TextAlign::Left => 0.0,
+            TextAlign::Left | TextAlign::Justify => 0.0,
         };
         let base_y = -dy_down;
 

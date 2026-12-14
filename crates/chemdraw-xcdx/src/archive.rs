@@ -30,8 +30,7 @@ impl XcdxDocument {
         let mut buffer = Vec::new();
         {
             let mut zip = ZipWriter::new(Cursor::new(&mut buffer));
-            let opts =
-                SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+            let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
             let stored_opts =
                 SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
 

@@ -305,7 +305,12 @@ pub fn split_segment_for_crossings(
     mol: &Molecule,
     half_gap: f32,
 ) -> Vec<([f32; 2], [f32; 2])> {
-    if bond.crossing_bond_ids.is_empty() && mol.bonds.iter().all(|o| !o.crossing_bond_ids.contains(&bond.cdxml_id)) {
+    if bond.crossing_bond_ids.is_empty()
+        && mol
+            .bonds
+            .iter()
+            .all(|o| !o.crossing_bond_ids.contains(&bond.cdxml_id))
+    {
         return vec![(p1, p2)];
     }
 
@@ -366,10 +371,7 @@ pub fn split_segment_for_crossings(
         cur_t = cur_t.max(c1);
     }
     if cur_t < 1.0 - 1e-4 {
-        out.push((
-            [p1[0] + dx * cur_t, p1[1] + dy * cur_t],
-            p2,
-        ));
+        out.push(([p1[0] + dx * cur_t, p1[1] + dy * cur_t], p2));
     }
     out
 }

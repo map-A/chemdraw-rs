@@ -81,17 +81,16 @@ pub fn emit_generic_graph(
         };
 
         let stroke_width = edge.width.unwrap_or(1.8);
-        let spacing = edge.double_spacing.unwrap_or_else(|| 5.5f32.max(len * 0.18));
+        let spacing = edge
+            .double_spacing
+            .unwrap_or_else(|| 5.5f32.max(len * 0.18));
 
         match edge.style {
             GenericEdgeLineStyle::Solid => {
                 scene.push_path(
                     1,
                     0,
-                    vec![
-                        PathSegment::MoveTo([x1, y1]),
-                        PathSegment::LineTo([x2, y2]),
-                    ],
+                    vec![PathSegment::MoveTo([x1, y1]), PathSegment::LineTo([x2, y2])],
                     None,
                     Some(SceneStroke {
                         color: stroke_color,
@@ -146,10 +145,7 @@ pub fn emit_generic_graph(
                 scene.push_path(
                     1,
                     0,
-                    vec![
-                        PathSegment::MoveTo([x1, y1]),
-                        PathSegment::LineTo([x2, y2]),
-                    ],
+                    vec![PathSegment::MoveTo([x1, y1]), PathSegment::LineTo([x2, y2])],
                     None,
                     Some(SceneStroke {
                         color: stroke_color,
@@ -163,10 +159,7 @@ pub fn emit_generic_graph(
                 scene.push_path(
                     1,
                     0,
-                    vec![
-                        PathSegment::MoveTo([x1, y1]),
-                        PathSegment::LineTo([x2, y2]),
-                    ],
+                    vec![PathSegment::MoveTo([x1, y1]), PathSegment::LineTo([x2, y2])],
                     None,
                     Some(SceneStroke {
                         color: stroke_color,
@@ -195,10 +188,7 @@ pub fn emit_generic_graph(
                 scene.push_path(
                     1,
                     0,
-                    vec![
-                        PathSegment::MoveTo([x1, y1]),
-                        PathSegment::LineTo([x2, y2]),
-                    ],
+                    vec![PathSegment::MoveTo([x1, y1]), PathSegment::LineTo([x2, y2])],
                     None,
                     Some(SceneStroke {
                         color: stroke_color,
@@ -218,7 +208,9 @@ pub fn emit_generic_graph(
             let fill_color = node
                 .color
                 .map(|rgb| SceneColor::new(rgb, 255))
-                .unwrap_or_else(|| SceneColor::new([56.0 / 255.0, 189.0 / 255.0, 248.0 / 255.0], 255));
+                .unwrap_or_else(|| {
+                    SceneColor::new([56.0 / 255.0, 189.0 / 255.0, 248.0 / 255.0], 255)
+                });
 
             let stroke = if node.is_selected {
                 Some(SceneStroke {

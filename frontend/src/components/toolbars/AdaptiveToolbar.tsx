@@ -220,6 +220,7 @@ export interface ToolbarAdaptiveSelectProps<T extends string | number = string |
   icon?: React.ReactNode;
   title?: string;
   className?: string;
+  dataTypographyControl?: boolean;
 }
 
 /**
@@ -234,6 +235,7 @@ export const ToolbarAdaptiveSelect = <T extends string | number = string | numbe
   icon,
   title,
   className = '',
+  dataTypographyControl = false,
 }: ToolbarAdaptiveSelectProps<T>) => {
   const { flowMode, isSingleCol } = useToolbarOrientation();
   const [isOpen, setIsOpen] = useState(false);
@@ -257,7 +259,11 @@ export const ToolbarAdaptiveSelect = <T extends string | number = string | numbe
     const displayShort = currentOption?.label?.replace(/pt|%/g, '').trim() || String(value);
 
     return (
-      <div ref={selectRef} className="relative inline-block">
+      <div
+        ref={selectRef}
+        className="relative inline-block"
+        data-typography-control={dataTypographyControl ? 'true' : undefined}
+      >
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
@@ -268,7 +274,11 @@ export const ToolbarAdaptiveSelect = <T extends string | number = string | numbe
         </button>
 
         {isOpen && (
-          <div className="absolute left-full top-0 ml-1 z-50 bg-white border border-slate-200 rounded-lg shadow-lg py-1 min-w-[100px] max-h-56 overflow-y-auto">
+          <div
+            data-floating-select-menu="true"
+            data-typography-control={dataTypographyControl ? 'true' : undefined}
+            className="absolute left-full top-0 ml-1 z-50 bg-white border border-slate-200 rounded-lg shadow-lg py-1 min-w-[100px] max-h-56 overflow-y-auto"
+          >
             {options.map(opt => (
               <button
                 key={opt.value}
@@ -298,6 +308,7 @@ export const ToolbarAdaptiveSelect = <T extends string | number = string | numbe
       value={value}
       onChange={e => onChange(e.target.value as unknown as T)}
       title={title}
+      data-typography-control={dataTypographyControl ? 'true' : undefined}
       className={`h-6 text-[10px] bg-slate-50 border border-slate-200 rounded-md px-1 text-slate-700 hover:border-slate-300 focus:outline-hidden cursor-pointer ${spanClass} ${className}`}
     >
       {options.map(opt => (

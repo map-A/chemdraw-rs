@@ -29,8 +29,14 @@ struct ElementData {
 
 fn get_element_data(sym: &str) -> Option<ElementData> {
     match sym {
-        "D" => Some(ElementData { standard_weight: 2.014101778, monoisotopic_mass: 2.014101778 }),
-        "T" => Some(ElementData { standard_weight: 3.016049281, monoisotopic_mass: 3.016049281 }),
+        "D" => Some(ElementData {
+            standard_weight: 2.014101778,
+            monoisotopic_mass: 2.014101778,
+        }),
+        "T" => Some(ElementData {
+            standard_weight: 3.016049281,
+            monoisotopic_mass: 3.016049281,
+        }),
         _ => Element::from_symbol(sym).map(|el| ElementData {
             standard_weight: el.atomic_weight(),
             monoisotopic_mass: el.monoisotopic_mass(),
@@ -69,25 +75,93 @@ fn isotope_exact_mass(sym: &str, mass_num: u16) -> f64 {
 fn decompose_group_label(label: &str) -> Option<HashMap<String, usize>> {
     let mut map = HashMap::new();
     match label {
-        "OH" => { map.insert("O".to_string(), 1); map.insert("H".to_string(), 1); }
-        "OMe" => { map.insert("C".to_string(), 1); map.insert("H".to_string(), 3); map.insert("O".to_string(), 1); }
-        "OEt" => { map.insert("C".to_string(), 2); map.insert("H".to_string(), 5); map.insert("O".to_string(), 1); }
-        "COOH" => { map.insert("C".to_string(), 1); map.insert("H".to_string(), 1); map.insert("O".to_string(), 2); }
-        "CHO" => { map.insert("C".to_string(), 1); map.insert("H".to_string(), 1); map.insert("O".to_string(), 1); }
-        "NO2" => { map.insert("N".to_string(), 1); map.insert("O".to_string(), 2); }
-        "NH2" => { map.insert("N".to_string(), 1); map.insert("H".to_string(), 2); }
-        "SO3H" => { map.insert("S".to_string(), 1); map.insert("O".to_string(), 3); map.insert("H".to_string(), 1); }
-        "CN" => { map.insert("C".to_string(), 1); map.insert("N".to_string(), 1); }
-        "Ph" => { map.insert("C".to_string(), 6); map.insert("H".to_string(), 5); }
-        "Ac" => { map.insert("C".to_string(), 2); map.insert("H".to_string(), 3); map.insert("O".to_string(), 1); }
-        "Me" => { map.insert("C".to_string(), 1); map.insert("H".to_string(), 3); }
-        "Et" => { map.insert("C".to_string(), 2); map.insert("H".to_string(), 5); }
-        "tBu" => { map.insert("C".to_string(), 4); map.insert("H".to_string(), 9); }
-        "iPr" => { map.insert("C".to_string(), 3); map.insert("H".to_string(), 7); }
-        "Boc" => { map.insert("C".to_string(), 5); map.insert("H".to_string(), 9); map.insert("O".to_string(), 2); }
-        "Ts" => { map.insert("C".to_string(), 7); map.insert("H".to_string(), 7); map.insert("O".to_string(), 2); map.insert("S".to_string(), 1); }
-        "OTf" => { map.insert("C".to_string(), 1); map.insert("F".to_string(), 3); map.insert("O".to_string(), 3); map.insert("S".to_string(), 1); }
-        "Bn" => { map.insert("C".to_string(), 7); map.insert("H".to_string(), 7); }
+        "OH" => {
+            map.insert("O".to_string(), 1);
+            map.insert("H".to_string(), 1);
+        }
+        "OMe" => {
+            map.insert("C".to_string(), 1);
+            map.insert("H".to_string(), 3);
+            map.insert("O".to_string(), 1);
+        }
+        "OEt" => {
+            map.insert("C".to_string(), 2);
+            map.insert("H".to_string(), 5);
+            map.insert("O".to_string(), 1);
+        }
+        "COOH" => {
+            map.insert("C".to_string(), 1);
+            map.insert("H".to_string(), 1);
+            map.insert("O".to_string(), 2);
+        }
+        "CHO" => {
+            map.insert("C".to_string(), 1);
+            map.insert("H".to_string(), 1);
+            map.insert("O".to_string(), 1);
+        }
+        "NO2" => {
+            map.insert("N".to_string(), 1);
+            map.insert("O".to_string(), 2);
+        }
+        "NH2" => {
+            map.insert("N".to_string(), 1);
+            map.insert("H".to_string(), 2);
+        }
+        "SO3H" => {
+            map.insert("S".to_string(), 1);
+            map.insert("O".to_string(), 3);
+            map.insert("H".to_string(), 1);
+        }
+        "CN" => {
+            map.insert("C".to_string(), 1);
+            map.insert("N".to_string(), 1);
+        }
+        "Ph" => {
+            map.insert("C".to_string(), 6);
+            map.insert("H".to_string(), 5);
+        }
+        "Ac" => {
+            map.insert("C".to_string(), 2);
+            map.insert("H".to_string(), 3);
+            map.insert("O".to_string(), 1);
+        }
+        "Me" => {
+            map.insert("C".to_string(), 1);
+            map.insert("H".to_string(), 3);
+        }
+        "Et" => {
+            map.insert("C".to_string(), 2);
+            map.insert("H".to_string(), 5);
+        }
+        "tBu" => {
+            map.insert("C".to_string(), 4);
+            map.insert("H".to_string(), 9);
+        }
+        "iPr" => {
+            map.insert("C".to_string(), 3);
+            map.insert("H".to_string(), 7);
+        }
+        "Boc" => {
+            map.insert("C".to_string(), 5);
+            map.insert("H".to_string(), 9);
+            map.insert("O".to_string(), 2);
+        }
+        "Ts" => {
+            map.insert("C".to_string(), 7);
+            map.insert("H".to_string(), 7);
+            map.insert("O".to_string(), 2);
+            map.insert("S".to_string(), 1);
+        }
+        "OTf" => {
+            map.insert("C".to_string(), 1);
+            map.insert("F".to_string(), 3);
+            map.insert("O".to_string(), 3);
+            map.insert("S".to_string(), 1);
+        }
+        "Bn" => {
+            map.insert("C".to_string(), 7);
+            map.insert("H".to_string(), 7);
+        }
         _ => return None,
     }
     Some(map)
@@ -96,7 +170,11 @@ fn decompose_group_label(label: &str) -> Option<HashMap<String, usize>> {
 fn calculate_chemical_properties_impl(mol: &Molecule, round_values: bool) -> ChemicalProperties {
     if mol.atoms.is_empty() {
         return ChemicalProperties {
-            formula: if round_values { "Empty".to_string() } else { String::new() },
+            formula: if round_values {
+                "Empty".to_string()
+            } else {
+                String::new()
+            },
             molecular_weight: 0.0,
             exact_mass: 0.0,
             atom_count: 0,
@@ -161,13 +239,17 @@ fn calculate_chemical_properties_impl(mol: &Molecule, round_values: bool) -> Che
             };
             let canonical_elem = match raw_elem {
                 "D" | "T" => "H",
-                other => Element::from_symbol(other).map(|e| e.symbol()).unwrap_or(other),
+                other => Element::from_symbol(other)
+                    .map(|e| e.symbol())
+                    .unwrap_or(other),
             };
 
             if canonical_elem != "H" {
                 heavy_atom_count += 1;
             }
-            *element_counts.entry(canonical_elem.to_string()).or_insert(0) += 1;
+            *element_counts
+                .entry(canonical_elem.to_string())
+                .or_insert(0) += 1;
 
             if raw_elem == "D" {
                 if let (Some(d), Some(h)) = (get_element_data("D"), get_element_data("H")) {
@@ -360,4 +442,3 @@ pub fn calculate_chemical_properties(mol: &Molecule) -> ChemicalProperties {
 pub fn calculate_chemical_properties_precise(mol: &Molecule) -> ChemicalProperties {
     calculate_chemical_properties_impl(mol, false)
 }
-

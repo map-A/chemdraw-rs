@@ -18,7 +18,9 @@ export const RetrosynthesisPanel: React.FC = () => {
 
   const doc = store.activeDoc;
   const docId = doc?.id || '';
-  const atomCount = doc?.molecule.atoms.length || 0;
+  const selectedAtoms = doc ? Array.from(doc.selectedAtomIds) : [];
+  const selKey = selectedAtoms.join(',');
+  const atomCount = selectedAtoms.length > 0 ? selectedAtoms.length : doc?.molecule.atoms.length || 0;
 
   useEffect(() => {
     let active = true;
@@ -26,7 +28,7 @@ export const RetrosynthesisPanel: React.FC = () => {
       setRoute(null);
       return;
     }
-    void docAnalyzeRetrosynthesis(docId)
+    void docAnalyzeRetrosynthesis(docId, selectedAtoms)
       .then((res) => {
         if (active) setRoute(res);
       })
@@ -36,7 +38,7 @@ export const RetrosynthesisPanel: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [docId, doc?.molecule]);
+  }, [docId, doc?.molecule, selKey]);
 
   const handleStampPrecursor = async (prec: RetroPrecursorDto) => {
     if (prec.smiles) {

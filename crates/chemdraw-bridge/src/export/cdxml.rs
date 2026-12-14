@@ -127,7 +127,7 @@ pub fn compute_scene_ink_bounds(
             let mut curr_x = match tb.align {
                 TextAlign::Center => -total_w * 0.5,
                 TextAlign::Right => -total_w,
-                TextAlign::Left => 0.0,
+                TextAlign::Left | TextAlign::Justify => 0.0,
             };
             for (sp, eff_size, y_shift, sw, asc) in spans_info {
                 if sp.is_superscript {

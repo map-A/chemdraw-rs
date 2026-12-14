@@ -323,6 +323,7 @@ pub fn compose_from_declarative(
                 justification: Some("Center".to_string()),
                 rotation_deg: 0.0,
                 line_height_pt: None,
+                max_width: None,
             });
         }
 
@@ -399,6 +400,7 @@ pub fn compose_from_declarative(
                     justification: Some("Center".to_string()),
                     rotation_deg: 0.0,
                     line_height_pt: None,
+                    max_width: None,
                 });
             }
 
@@ -415,6 +417,7 @@ pub fn compose_from_declarative(
                     justification: Some("Center".to_string()),
                     rotation_deg: 0.0,
                     line_height_pt: None,
+                    max_width: None,
                 });
             }
 

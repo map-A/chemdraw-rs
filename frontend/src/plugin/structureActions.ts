@@ -1,5 +1,13 @@
 import { t } from '../i18n';
-import { docApplyStructureAction } from '@/api/modules/domainCalculations';
+import {
+  docAnalyzeStructureProps,
+  docApplyStructureAction,
+  docStructureToName,
+} from '@/api/modules/domainCalculations';
+import {
+  docExtractSelectedFragment,
+  nicknameSave,
+} from '@/api/modules/documentSession';
 import { documentStore } from '@/store/documentStore';
 import { notificationService } from '@/services/notificationService';
 
@@ -104,17 +112,131 @@ export function autoFormatFormula(): void {
 }
 
 export function autonumberReaction(): void {
-  notificationService.success(
-    t('msg.reaction_numbered', 'Reaction components numbered (1a, 1b, 2...)'),
-    { source: 'Structure' }
-  );
+  void runBackendStructureAction('autonumber_reaction', undefined, (count) => {
+    notificationService.success(
+      t('msg.reaction_numbered', 'Reaction components numbered (1..{count})', {
+        count: count || 1,
+      }),
+      { source: 'Structure' }
+    );
+  });
 }
 
 export function clearReactionNumbers(): void {
-  notificationService.info(
-    t('msg.reaction_number_cleared', 'Cleared reaction component numbers'),
-    { source: 'Structure' }
-  );
+  void runBackendStructureAction('clear_reaction_numbers', undefined, () => {
+    notificationService.info(
+      t('msg.reaction_number_cleared', 'Cleared reaction component numbers'),
+      { source: 'Structure' }
+    );
+  });
+}
+
+export function generateConformer3D(): void {
+  void runBackendStructureAction('conformer_3d', undefined, (count) => {
+    notificationService.success(
+      t('msg.generated_3d', 'Generated 3D coordinates for {count} atom(s)', {
+        count: count || 1,
+      }),
+      { source: 'Structure' }
+    );
+  });
+}
+
+export async function checkValenceAndStructure(): Promise<void> {
+  const doc = documentStore.ensureDoc();
+  const atomIds = Array.from(doc.selectedAtomIds);
+  const report = await docAnalyzeStructureProps(doc.id, atomIds);
+  if (!report || !report.formula) {
+    notificationService.info(
+      t('msg.no_structure_check', 'Draw or select a chemical structure to validate'),
+      { source: 'Structure' }
+    );
+    return;
+  }
+  if (report.valence_warnings.length === 0) {
+    notificationService.success(
+      t('msg.structure_valid', 'Structure valid ({formula}, MW {mw})', {
+        formula: report.subscript_formula,
+        mw: report.molecular_weight.toFixed(2),
+      }),
+      { source: 'Structure' }
+    );
+  } else {
+    notificationService.warn(report.valence_warnings[0][1], { source: 'Structure' });
+  }
+}
+
+export async function convertStructureToName(): Promise<void> {
+  const doc = documentStore.ensureDoc();
+  const atomIds = Array.from(doc.selectedAtomIds);
+  try {
+    const res = await docStructureToName(doc.id, atomIds);
+    if (!res) return;
+    const targetAtoms =
+      atomIds.length > 0
+        ? doc.molecule.atoms.filter((a) => doc.selectedAtomIds.has(a.id))
+        : doc.molecule.atoms;
+    if (targetAtoms.length > 0) {
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (const a of targetAtoms) {
+        minX = Math.min(minX, a.pos[0]);
+        maxX = Math.max(maxX, a.pos[0]);
+        maxY = Math.max(maxY, a.pos[1]);
+      }
+      await documentStore.upsertTextBox(
+        {
+          pos: [Math.round((minX + maxX) * 0.5), Math.round(maxY + 26)],
+          text: res.preferred_name,
+          alignment: 'center',
+          fontSize: 11,
+        },
+        doc.id
+      );
+    }
+    try {
+      await navigator.clipboard?.writeText(res.preferred_name);
+    } catch {}
+    notificationService.success(
+      `${res.preferred_name} (${res.formula})`,
+      { source: 'Structure' }
+    );
+  } catch (err) {
+    notificationService.warn(String(err), { source: 'Structure' });
+  }
+}
+
+export async function addSelectionToDictionary(): Promise<void> {
+  const doc = documentStore.ensureDoc();
+  const atomIds = Array.from(doc.selectedAtomIds);
+  if (atomIds.length === 0) {
+    window.dispatchEvent(new CustomEvent('chemdraw-open-nicknames-editor'));
+    return;
+  }
+  const frag = await docExtractSelectedFragment(doc.id, atomIds);
+  if (frag?.smiles) {
+    const now = Date.now();
+    const name = `Custom_${frag.molecule.atoms.length}A_${now.toString().slice(-4)}`;
+    await nicknameSave({
+      id: `user_${now}`,
+      name,
+      category: 'User Dictionary',
+      formula: null,
+      smiles: frag.smiles,
+      cdxml: null,
+      attachment_atom_id: frag.suggested_attachment_atom_id ?? atomIds[0],
+      is_builtin: false,
+      updated_at: now,
+    });
+    notificationService.success(
+      t('msg.added_to_dictionary', 'Saved {name} ({smiles}) to dictionary', {
+        name,
+        smiles: frag.smiles,
+      }),
+      { source: 'Structure' }
+    );
+  }
 }
 
 export async function cleanUpReaction(): Promise<void> {

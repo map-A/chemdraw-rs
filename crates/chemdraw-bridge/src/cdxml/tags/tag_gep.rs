@@ -328,6 +328,7 @@ pub fn parse_gep_plate(
                             justification: Some("Right".to_string()),
                             rotation_deg: 0.0,
                             line_height_pt: None,
+                            max_width: None,
                         },
                     ));
                     *next_id += 1;

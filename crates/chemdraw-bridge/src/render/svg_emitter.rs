@@ -130,7 +130,7 @@ fn emit_svg_text(tb: &PositionedText, body: &mut String, off_x: f32, off_y: f32)
             + match tb.align {
                 TextAlign::Center => -total_w * 0.5,
                 TextAlign::Right => -total_w,
-                TextAlign::Left => 0.0,
+                TextAlign::Left | TextAlign::Justify => 0.0,
             };
         let base_y = py + dy;
 

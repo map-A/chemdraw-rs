@@ -26,9 +26,7 @@ pub use color::{
     resolve_cdxml_color,
 };
 pub use components::arrow_geom::{build_curved_arrow, build_straight_arrow};
-pub use components::bond::{
-    compute_bond_render_primitives, compute_culled_bond_render_primitives,
-};
+pub use components::bond::{compute_bond_render_primitives, compute_culled_bond_render_primitives};
 pub use components::bond_geom::{clip_line_to_rect, split_segment_for_crossings};
 pub use depth::{DepthRange, calculate_depth_faded_rgb, compute_depth_range};
 pub use generic_graph::{Generic2DEdge, Generic2DNode, GenericEdgeLineStyle, emit_generic_graph};

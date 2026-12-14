@@ -758,124 +758,360 @@ impl Element {
             "Ts" => Some(Element::Ts),
             "Og" => Some(Element::Og),
             _ => {
-                if s.eq_ignore_ascii_case("H") { return Some(Element::H); }
-                if s.eq_ignore_ascii_case("He") { return Some(Element::He); }
-                if s.eq_ignore_ascii_case("Li") { return Some(Element::Li); }
-                if s.eq_ignore_ascii_case("Be") { return Some(Element::Be); }
-                if s.eq_ignore_ascii_case("B") { return Some(Element::B); }
-                if s.eq_ignore_ascii_case("C") { return Some(Element::C); }
-                if s.eq_ignore_ascii_case("N") { return Some(Element::N); }
-                if s.eq_ignore_ascii_case("O") { return Some(Element::O); }
-                if s.eq_ignore_ascii_case("F") { return Some(Element::F); }
-                if s.eq_ignore_ascii_case("Ne") { return Some(Element::Ne); }
-                if s.eq_ignore_ascii_case("Na") { return Some(Element::Na); }
-                if s.eq_ignore_ascii_case("Mg") { return Some(Element::Mg); }
-                if s.eq_ignore_ascii_case("Al") { return Some(Element::Al); }
-                if s.eq_ignore_ascii_case("Si") { return Some(Element::Si); }
-                if s.eq_ignore_ascii_case("P") { return Some(Element::P); }
-                if s.eq_ignore_ascii_case("S") { return Some(Element::S); }
-                if s.eq_ignore_ascii_case("Cl") { return Some(Element::Cl); }
-                if s.eq_ignore_ascii_case("Ar") { return Some(Element::Ar); }
-                if s.eq_ignore_ascii_case("K") { return Some(Element::K); }
-                if s.eq_ignore_ascii_case("Ca") { return Some(Element::Ca); }
-                if s.eq_ignore_ascii_case("Sc") { return Some(Element::Sc); }
-                if s.eq_ignore_ascii_case("Ti") { return Some(Element::Ti); }
-                if s.eq_ignore_ascii_case("V") { return Some(Element::V); }
-                if s.eq_ignore_ascii_case("Cr") { return Some(Element::Cr); }
-                if s.eq_ignore_ascii_case("Mn") { return Some(Element::Mn); }
-                if s.eq_ignore_ascii_case("Fe") { return Some(Element::Fe); }
-                if s.eq_ignore_ascii_case("Co") { return Some(Element::Co); }
-                if s.eq_ignore_ascii_case("Ni") { return Some(Element::Ni); }
-                if s.eq_ignore_ascii_case("Cu") { return Some(Element::Cu); }
-                if s.eq_ignore_ascii_case("Zn") { return Some(Element::Zn); }
-                if s.eq_ignore_ascii_case("Ga") { return Some(Element::Ga); }
-                if s.eq_ignore_ascii_case("Ge") { return Some(Element::Ge); }
-                if s.eq_ignore_ascii_case("As") { return Some(Element::As); }
-                if s.eq_ignore_ascii_case("Se") { return Some(Element::Se); }
-                if s.eq_ignore_ascii_case("Br") { return Some(Element::Br); }
-                if s.eq_ignore_ascii_case("Kr") { return Some(Element::Kr); }
-                if s.eq_ignore_ascii_case("Rb") { return Some(Element::Rb); }
-                if s.eq_ignore_ascii_case("Sr") { return Some(Element::Sr); }
-                if s.eq_ignore_ascii_case("Y") { return Some(Element::Y); }
-                if s.eq_ignore_ascii_case("Zr") { return Some(Element::Zr); }
-                if s.eq_ignore_ascii_case("Nb") { return Some(Element::Nb); }
-                if s.eq_ignore_ascii_case("Mo") { return Some(Element::Mo); }
-                if s.eq_ignore_ascii_case("Tc") { return Some(Element::Tc); }
-                if s.eq_ignore_ascii_case("Ru") { return Some(Element::Ru); }
-                if s.eq_ignore_ascii_case("Rh") { return Some(Element::Rh); }
-                if s.eq_ignore_ascii_case("Pd") { return Some(Element::Pd); }
-                if s.eq_ignore_ascii_case("Ag") { return Some(Element::Ag); }
-                if s.eq_ignore_ascii_case("Cd") { return Some(Element::Cd); }
-                if s.eq_ignore_ascii_case("In") { return Some(Element::In); }
-                if s.eq_ignore_ascii_case("Sn") { return Some(Element::Sn); }
-                if s.eq_ignore_ascii_case("Sb") { return Some(Element::Sb); }
-                if s.eq_ignore_ascii_case("Te") { return Some(Element::Te); }
-                if s.eq_ignore_ascii_case("I") { return Some(Element::I); }
-                if s.eq_ignore_ascii_case("Xe") { return Some(Element::Xe); }
-                if s.eq_ignore_ascii_case("Cs") { return Some(Element::Cs); }
-                if s.eq_ignore_ascii_case("Ba") { return Some(Element::Ba); }
-                if s.eq_ignore_ascii_case("La") { return Some(Element::La); }
-                if s.eq_ignore_ascii_case("Ce") { return Some(Element::Ce); }
-                if s.eq_ignore_ascii_case("Pr") { return Some(Element::Pr); }
-                if s.eq_ignore_ascii_case("Nd") { return Some(Element::Nd); }
-                if s.eq_ignore_ascii_case("Pm") { return Some(Element::Pm); }
-                if s.eq_ignore_ascii_case("Sm") { return Some(Element::Sm); }
-                if s.eq_ignore_ascii_case("Eu") { return Some(Element::Eu); }
-                if s.eq_ignore_ascii_case("Gd") { return Some(Element::Gd); }
-                if s.eq_ignore_ascii_case("Tb") { return Some(Element::Tb); }
-                if s.eq_ignore_ascii_case("Dy") { return Some(Element::Dy); }
-                if s.eq_ignore_ascii_case("Ho") { return Some(Element::Ho); }
-                if s.eq_ignore_ascii_case("Er") { return Some(Element::Er); }
-                if s.eq_ignore_ascii_case("Tm") { return Some(Element::Tm); }
-                if s.eq_ignore_ascii_case("Yb") { return Some(Element::Yb); }
-                if s.eq_ignore_ascii_case("Lu") { return Some(Element::Lu); }
-                if s.eq_ignore_ascii_case("Hf") { return Some(Element::Hf); }
-                if s.eq_ignore_ascii_case("Ta") { return Some(Element::Ta); }
-                if s.eq_ignore_ascii_case("W") { return Some(Element::W); }
-                if s.eq_ignore_ascii_case("Re") { return Some(Element::Re); }
-                if s.eq_ignore_ascii_case("Os") { return Some(Element::Os); }
-                if s.eq_ignore_ascii_case("Ir") { return Some(Element::Ir); }
-                if s.eq_ignore_ascii_case("Pt") { return Some(Element::Pt); }
-                if s.eq_ignore_ascii_case("Au") { return Some(Element::Au); }
-                if s.eq_ignore_ascii_case("Hg") { return Some(Element::Hg); }
-                if s.eq_ignore_ascii_case("Tl") { return Some(Element::Tl); }
-                if s.eq_ignore_ascii_case("Pb") { return Some(Element::Pb); }
-                if s.eq_ignore_ascii_case("Bi") { return Some(Element::Bi); }
-                if s.eq_ignore_ascii_case("Po") { return Some(Element::Po); }
-                if s.eq_ignore_ascii_case("At") { return Some(Element::At); }
-                if s.eq_ignore_ascii_case("Rn") { return Some(Element::Rn); }
-                if s.eq_ignore_ascii_case("Fr") { return Some(Element::Fr); }
-                if s.eq_ignore_ascii_case("Ra") { return Some(Element::Ra); }
-                if s.eq_ignore_ascii_case("Ac") { return Some(Element::Ac); }
-                if s.eq_ignore_ascii_case("Th") { return Some(Element::Th); }
-                if s.eq_ignore_ascii_case("Pa") { return Some(Element::Pa); }
-                if s.eq_ignore_ascii_case("U") { return Some(Element::U); }
-                if s.eq_ignore_ascii_case("Np") { return Some(Element::Np); }
-                if s.eq_ignore_ascii_case("Pu") { return Some(Element::Pu); }
-                if s.eq_ignore_ascii_case("Am") { return Some(Element::Am); }
-                if s.eq_ignore_ascii_case("Cm") { return Some(Element::Cm); }
-                if s.eq_ignore_ascii_case("Bk") { return Some(Element::Bk); }
-                if s.eq_ignore_ascii_case("Cf") { return Some(Element::Cf); }
-                if s.eq_ignore_ascii_case("Es") { return Some(Element::Es); }
-                if s.eq_ignore_ascii_case("Fm") { return Some(Element::Fm); }
-                if s.eq_ignore_ascii_case("Md") { return Some(Element::Md); }
-                if s.eq_ignore_ascii_case("No") { return Some(Element::No); }
-                if s.eq_ignore_ascii_case("Lr") { return Some(Element::Lr); }
-                if s.eq_ignore_ascii_case("Rf") { return Some(Element::Rf); }
-                if s.eq_ignore_ascii_case("Db") { return Some(Element::Db); }
-                if s.eq_ignore_ascii_case("Sg") { return Some(Element::Sg); }
-                if s.eq_ignore_ascii_case("Bh") { return Some(Element::Bh); }
-                if s.eq_ignore_ascii_case("Hs") { return Some(Element::Hs); }
-                if s.eq_ignore_ascii_case("Mt") { return Some(Element::Mt); }
-                if s.eq_ignore_ascii_case("Ds") { return Some(Element::Ds); }
-                if s.eq_ignore_ascii_case("Rg") { return Some(Element::Rg); }
-                if s.eq_ignore_ascii_case("Cn") { return Some(Element::Cn); }
-                if s.eq_ignore_ascii_case("Nh") { return Some(Element::Nh); }
-                if s.eq_ignore_ascii_case("Fl") { return Some(Element::Fl); }
-                if s.eq_ignore_ascii_case("Mc") { return Some(Element::Mc); }
-                if s.eq_ignore_ascii_case("Lv") { return Some(Element::Lv); }
-                if s.eq_ignore_ascii_case("Ts") { return Some(Element::Ts); }
-                if s.eq_ignore_ascii_case("Og") { return Some(Element::Og); }
+                if s.eq_ignore_ascii_case("H") {
+                    return Some(Element::H);
+                }
+                if s.eq_ignore_ascii_case("He") {
+                    return Some(Element::He);
+                }
+                if s.eq_ignore_ascii_case("Li") {
+                    return Some(Element::Li);
+                }
+                if s.eq_ignore_ascii_case("Be") {
+                    return Some(Element::Be);
+                }
+                if s.eq_ignore_ascii_case("B") {
+                    return Some(Element::B);
+                }
+                if s.eq_ignore_ascii_case("C") {
+                    return Some(Element::C);
+                }
+                if s.eq_ignore_ascii_case("N") {
+                    return Some(Element::N);
+                }
+                if s.eq_ignore_ascii_case("O") {
+                    return Some(Element::O);
+                }
+                if s.eq_ignore_ascii_case("F") {
+                    return Some(Element::F);
+                }
+                if s.eq_ignore_ascii_case("Ne") {
+                    return Some(Element::Ne);
+                }
+                if s.eq_ignore_ascii_case("Na") {
+                    return Some(Element::Na);
+                }
+                if s.eq_ignore_ascii_case("Mg") {
+                    return Some(Element::Mg);
+                }
+                if s.eq_ignore_ascii_case("Al") {
+                    return Some(Element::Al);
+                }
+                if s.eq_ignore_ascii_case("Si") {
+                    return Some(Element::Si);
+                }
+                if s.eq_ignore_ascii_case("P") {
+                    return Some(Element::P);
+                }
+                if s.eq_ignore_ascii_case("S") {
+                    return Some(Element::S);
+                }
+                if s.eq_ignore_ascii_case("Cl") {
+                    return Some(Element::Cl);
+                }
+                if s.eq_ignore_ascii_case("Ar") {
+                    return Some(Element::Ar);
+                }
+                if s.eq_ignore_ascii_case("K") {
+                    return Some(Element::K);
+                }
+                if s.eq_ignore_ascii_case("Ca") {
+                    return Some(Element::Ca);
+                }
+                if s.eq_ignore_ascii_case("Sc") {
+                    return Some(Element::Sc);
+                }
+                if s.eq_ignore_ascii_case("Ti") {
+                    return Some(Element::Ti);
+                }
+                if s.eq_ignore_ascii_case("V") {
+                    return Some(Element::V);
+                }
+                if s.eq_ignore_ascii_case("Cr") {
+                    return Some(Element::Cr);
+                }
+                if s.eq_ignore_ascii_case("Mn") {
+                    return Some(Element::Mn);
+                }
+                if s.eq_ignore_ascii_case("Fe") {
+                    return Some(Element::Fe);
+                }
+                if s.eq_ignore_ascii_case("Co") {
+                    return Some(Element::Co);
+                }
+                if s.eq_ignore_ascii_case("Ni") {
+                    return Some(Element::Ni);
+                }
+                if s.eq_ignore_ascii_case("Cu") {
+                    return Some(Element::Cu);
+                }
+                if s.eq_ignore_ascii_case("Zn") {
+                    return Some(Element::Zn);
+                }
+                if s.eq_ignore_ascii_case("Ga") {
+                    return Some(Element::Ga);
+                }
+                if s.eq_ignore_ascii_case("Ge") {
+                    return Some(Element::Ge);
+                }
+                if s.eq_ignore_ascii_case("As") {
+                    return Some(Element::As);
+                }
+                if s.eq_ignore_ascii_case("Se") {
+                    return Some(Element::Se);
+                }
+                if s.eq_ignore_ascii_case("Br") {
+                    return Some(Element::Br);
+                }
+                if s.eq_ignore_ascii_case("Kr") {
+                    return Some(Element::Kr);
+                }
+                if s.eq_ignore_ascii_case("Rb") {
+                    return Some(Element::Rb);
+                }
+                if s.eq_ignore_ascii_case("Sr") {
+                    return Some(Element::Sr);
+                }
+                if s.eq_ignore_ascii_case("Y") {
+                    return Some(Element::Y);
+                }
+                if s.eq_ignore_ascii_case("Zr") {
+                    return Some(Element::Zr);
+                }
+                if s.eq_ignore_ascii_case("Nb") {
+                    return Some(Element::Nb);
+                }
+                if s.eq_ignore_ascii_case("Mo") {
+                    return Some(Element::Mo);
+                }
+                if s.eq_ignore_ascii_case("Tc") {
+                    return Some(Element::Tc);
+                }
+                if s.eq_ignore_ascii_case("Ru") {
+                    return Some(Element::Ru);
+                }
+                if s.eq_ignore_ascii_case("Rh") {
+                    return Some(Element::Rh);
+                }
+                if s.eq_ignore_ascii_case("Pd") {
+                    return Some(Element::Pd);
+                }
+                if s.eq_ignore_ascii_case("Ag") {
+                    return Some(Element::Ag);
+                }
+                if s.eq_ignore_ascii_case("Cd") {
+                    return Some(Element::Cd);
+                }
+                if s.eq_ignore_ascii_case("In") {
+                    return Some(Element::In);
+                }
+                if s.eq_ignore_ascii_case("Sn") {
+                    return Some(Element::Sn);
+                }
+                if s.eq_ignore_ascii_case("Sb") {
+                    return Some(Element::Sb);
+                }
+                if s.eq_ignore_ascii_case("Te") {
+                    return Some(Element::Te);
+                }
+                if s.eq_ignore_ascii_case("I") {
+                    return Some(Element::I);
+                }
+                if s.eq_ignore_ascii_case("Xe") {
+                    return Some(Element::Xe);
+                }
+                if s.eq_ignore_ascii_case("Cs") {
+                    return Some(Element::Cs);
+                }
+                if s.eq_ignore_ascii_case("Ba") {
+                    return Some(Element::Ba);
+                }
+                if s.eq_ignore_ascii_case("La") {
+                    return Some(Element::La);
+                }
+                if s.eq_ignore_ascii_case("Ce") {
+                    return Some(Element::Ce);
+                }
+                if s.eq_ignore_ascii_case("Pr") {
+                    return Some(Element::Pr);
+                }
+                if s.eq_ignore_ascii_case("Nd") {
+                    return Some(Element::Nd);
+                }
+                if s.eq_ignore_ascii_case("Pm") {
+                    return Some(Element::Pm);
+                }
+                if s.eq_ignore_ascii_case("Sm") {
+                    return Some(Element::Sm);
+                }
+                if s.eq_ignore_ascii_case("Eu") {
+                    return Some(Element::Eu);
+                }
+                if s.eq_ignore_ascii_case("Gd") {
+                    return Some(Element::Gd);
+                }
+                if s.eq_ignore_ascii_case("Tb") {
+                    return Some(Element::Tb);
+                }
+                if s.eq_ignore_ascii_case("Dy") {
+                    return Some(Element::Dy);
+                }
+                if s.eq_ignore_ascii_case("Ho") {
+                    return Some(Element::Ho);
+                }
+                if s.eq_ignore_ascii_case("Er") {
+                    return Some(Element::Er);
+                }
+                if s.eq_ignore_ascii_case("Tm") {
+                    return Some(Element::Tm);
+                }
+                if s.eq_ignore_ascii_case("Yb") {
+                    return Some(Element::Yb);
+                }
+                if s.eq_ignore_ascii_case("Lu") {
+                    return Some(Element::Lu);
+                }
+                if s.eq_ignore_ascii_case("Hf") {
+                    return Some(Element::Hf);
+                }
+                if s.eq_ignore_ascii_case("Ta") {
+                    return Some(Element::Ta);
+                }
+                if s.eq_ignore_ascii_case("W") {
+                    return Some(Element::W);
+                }
+                if s.eq_ignore_ascii_case("Re") {
+                    return Some(Element::Re);
+                }
+                if s.eq_ignore_ascii_case("Os") {
+                    return Some(Element::Os);
+                }
+                if s.eq_ignore_ascii_case("Ir") {
+                    return Some(Element::Ir);
+                }
+                if s.eq_ignore_ascii_case("Pt") {
+                    return Some(Element::Pt);
+                }
+                if s.eq_ignore_ascii_case("Au") {
+                    return Some(Element::Au);
+                }
+                if s.eq_ignore_ascii_case("Hg") {
+                    return Some(Element::Hg);
+                }
+                if s.eq_ignore_ascii_case("Tl") {
+                    return Some(Element::Tl);
+                }
+                if s.eq_ignore_ascii_case("Pb") {
+                    return Some(Element::Pb);
+                }
+                if s.eq_ignore_ascii_case("Bi") {
+                    return Some(Element::Bi);
+                }
+                if s.eq_ignore_ascii_case("Po") {
+                    return Some(Element::Po);
+                }
+                if s.eq_ignore_ascii_case("At") {
+                    return Some(Element::At);
+                }
+                if s.eq_ignore_ascii_case("Rn") {
+                    return Some(Element::Rn);
+                }
+                if s.eq_ignore_ascii_case("Fr") {
+                    return Some(Element::Fr);
+                }
+                if s.eq_ignore_ascii_case("Ra") {
+                    return Some(Element::Ra);
+                }
+                if s.eq_ignore_ascii_case("Ac") {
+                    return Some(Element::Ac);
+                }
+                if s.eq_ignore_ascii_case("Th") {
+                    return Some(Element::Th);
+                }
+                if s.eq_ignore_ascii_case("Pa") {
+                    return Some(Element::Pa);
+                }
+                if s.eq_ignore_ascii_case("U") {
+                    return Some(Element::U);
+                }
+                if s.eq_ignore_ascii_case("Np") {
+                    return Some(Element::Np);
+                }
+                if s.eq_ignore_ascii_case("Pu") {
+                    return Some(Element::Pu);
+                }
+                if s.eq_ignore_ascii_case("Am") {
+                    return Some(Element::Am);
+                }
+                if s.eq_ignore_ascii_case("Cm") {
+                    return Some(Element::Cm);
+                }
+                if s.eq_ignore_ascii_case("Bk") {
+                    return Some(Element::Bk);
+                }
+                if s.eq_ignore_ascii_case("Cf") {
+                    return Some(Element::Cf);
+                }
+                if s.eq_ignore_ascii_case("Es") {
+                    return Some(Element::Es);
+                }
+                if s.eq_ignore_ascii_case("Fm") {
+                    return Some(Element::Fm);
+                }
+                if s.eq_ignore_ascii_case("Md") {
+                    return Some(Element::Md);
+                }
+                if s.eq_ignore_ascii_case("No") {
+                    return Some(Element::No);
+                }
+                if s.eq_ignore_ascii_case("Lr") {
+                    return Some(Element::Lr);
+                }
+                if s.eq_ignore_ascii_case("Rf") {
+                    return Some(Element::Rf);
+                }
+                if s.eq_ignore_ascii_case("Db") {
+                    return Some(Element::Db);
+                }
+                if s.eq_ignore_ascii_case("Sg") {
+                    return Some(Element::Sg);
+                }
+                if s.eq_ignore_ascii_case("Bh") {
+                    return Some(Element::Bh);
+                }
+                if s.eq_ignore_ascii_case("Hs") {
+                    return Some(Element::Hs);
+                }
+                if s.eq_ignore_ascii_case("Mt") {
+                    return Some(Element::Mt);
+                }
+                if s.eq_ignore_ascii_case("Ds") {
+                    return Some(Element::Ds);
+                }
+                if s.eq_ignore_ascii_case("Rg") {
+                    return Some(Element::Rg);
+                }
+                if s.eq_ignore_ascii_case("Cn") {
+                    return Some(Element::Cn);
+                }
+                if s.eq_ignore_ascii_case("Nh") {
+                    return Some(Element::Nh);
+                }
+                if s.eq_ignore_ascii_case("Fl") {
+                    return Some(Element::Fl);
+                }
+                if s.eq_ignore_ascii_case("Mc") {
+                    return Some(Element::Mc);
+                }
+                if s.eq_ignore_ascii_case("Lv") {
+                    return Some(Element::Lv);
+                }
+                if s.eq_ignore_ascii_case("Ts") {
+                    return Some(Element::Ts);
+                }
+                if s.eq_ignore_ascii_case("Og") {
+                    return Some(Element::Og);
+                }
                 None
             }
         }
@@ -2268,4 +2504,3 @@ impl From<&Element> for String {
         e.symbol().to_string()
     }
 }
-

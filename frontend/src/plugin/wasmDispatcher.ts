@@ -13,6 +13,20 @@ import {
   expandGenericToSd,
   makeSpectrumAssignment,
   clearSpectrumAssignment,
+  toggleAromaticDisplay,
+  toggleHydrogenDisplay,
+  expandSelectedLabels,
+  contractSelectedLabels,
+  mapReactionAtoms,
+  clearReactionMap,
+  colorByElement,
+  autonumberReaction,
+  clearReactionNumbers,
+  cleanUpReaction,
+  generateConformer3D,
+  checkValenceAndStructure,
+  convertStructureToName,
+  addSelectionToDictionary,
 } from './structureActions';
 import { toolboxStore } from '../store/toolboxStore';
 import type { Molecule } from '../types/chem';
@@ -272,211 +286,133 @@ export function resolvePluginId(commandId: string): string {
   return 'chemdraw.plugin.file';
 }
 
+const BUILTIN_HOST_NAMESPACES = [
+  'file.',
+  'edit.',
+  'view.',
+  'obj.',
+  'struct.',
+  'spec.',
+  'plugins.',
+  'helm.',
+  'stationery_file:',
+];
+
 export async function executeWasmAction(actionOrCommand: string): Promise<boolean> {
-  const commandId = ACTION_MAPPING[actionOrCommand] || (actionOrCommand.startsWith('sample_') ? `file.${actionOrCommand}` : actionOrCommand);
+  const commandId =
+    ACTION_MAPPING[actionOrCommand] ||
+    (actionOrCommand.startsWith('sample_') ? `file.${actionOrCommand}` : actionOrCommand);
   const pluginId = resolvePluginId(commandId);
-
-  const mol = documentStore.molecule;
-  const activeMoleculeJson = JSON.stringify(mol);
-
-  const selectedAtomIds = Array.from(documentStore.selectedAtomIds);
-  const selectedBondIds = Array.from(documentStore.selectedBondIds);
-
-  let clipboardArgs: string | undefined = undefined;
-  if (commandId.startsWith('edit.paste') || commandId === 'edit.paste') {
-    try {
-      if (navigator.clipboard?.readText) {
-        clipboardArgs = await navigator.clipboard.readText();
-      }
-    } catch {}
-  }
-
-  const context: WasmCommandContext = {
-    command_id: commandId,
-    active_molecule_json: activeMoleculeJson,
-    selected_atom_ids: selectedAtomIds,
-    selected_bond_ids: selectedBondIds,
-    args: clipboardArgs,
-  };
+  const isBuiltinCommand = BUILTIN_HOST_NAMESPACES.some((ns) => commandId.startsWith(ns));
 
   try {
-    const result: WasmCommandResult = await dispatchWasmPluginCommand(pluginId, context);
+    let result: WasmCommandResult = { success: true };
 
-    // 1. Toast notification
-    if (result.toast_message) {
-      if (result.success) {
-        notificationService.success(result.toast_message, { source: pluginId });
-      } else {
-        notificationService.warn(result.toast_message, { source: pluginId });
+    // Only invoke external Extism .wasm sandbox for genuine 3rd-party plugin commands.
+    // Built-in ChemDraw-RS commands execute directly through the native XCDX CommandCenter!
+    if (!isBuiltinCommand) {
+      const mol = documentStore.molecule;
+      const context: WasmCommandContext = {
+        command_id: commandId,
+        active_molecule_json: JSON.stringify(mol),
+        selected_atom_ids: Array.from(documentStore.selectedAtomIds),
+        selected_bond_ids: Array.from(documentStore.selectedBondIds),
+      };
+      const wasmRes = await dispatchWasmPluginCommand(pluginId, context);
+      if (wasmRes) {
+        result = wasmRes;
       }
-    }
-
-    // 2. Request file dialog
-    if (result.request_file_dialog) {
-      if (result.request_file_dialog.dialog_type === 'Open') {
-        documentStore.openFileDialog();
-      } else if (result.request_file_dialog.dialog_type === 'Save') {
-        const ext = result.request_file_dialog.filters?.[0]?.extensions?.[0];
-        if (ext && ext !== 'cdxml') {
-          documentStore.exportAndSave(ext);
+      if (result.toast_message) {
+        if (result.success) {
+          notificationService.success(result.toast_message, { source: pluginId });
         } else {
-          documentStore.saveCurrentFileAs();
+          notificationService.warn(result.toast_message, { source: pluginId });
         }
       }
-    }
-
-    // 3. Modified molecule topology
-    if (result.modified_molecule_json) {
-      try {
-        const parsed = JSON.parse(result.modified_molecule_json) as Molecule;
-        if (parsed && Array.isArray(parsed.atoms) && Array.isArray(parsed.bonds)) {
-          if (parsed.atoms.length === 0 && parsed.bonds.length === 0 && commandId === 'file.new') {
-            documentStore.createNewDocument();
-          } else {
-            documentStore.setMolecule({ ...mol, ...parsed }, true);
-          }
-        }
-      } catch (err) {
-        console.warn('Failed to parse modified molecule JSON:', err);
+      if (result.clipboard_text) {
+        navigator.clipboard?.writeText(result.clipboard_text).catch(() => {});
       }
-    }
-
-    // 4. Clipboard text
-    if (result.clipboard_text) {
-      navigator.clipboard?.writeText(result.clipboard_text).catch(() => {});
-    }
-
-    // 5. Modal window / analysis report
-    if (result.modal_window) {
-      const { title, content } = result.modal_window;
-      if (title.includes('NMR') || title.includes('\u6838\u78c1')) {
-        toolboxStore.setToolbarVisible('nmr_spectrum', true);
-        window.dispatchEvent(new CustomEvent('chemdraw-nmr-data', { detail: { title, content } }));
-      } else if (title.includes('Stoichiometry') || title.includes('\u8ba1\u91cf')) {
-        toolboxStore.setToolbarVisible('stoichiometry', true);
-        window.dispatchEvent(new CustomEvent('chemdraw-stoichiometry-data', { detail: { title, content } }));
-      } else if (title.includes('Periodic') || title.includes('\u5468\u671f\u8868')) {
-        window.dispatchEvent(new CustomEvent('chemdraw-open-periodic-table'));
-      } else if (title.includes('Page Setup') || title.includes('\u9875\u9762\u6392\u7248')) {
-        window.dispatchEvent(new CustomEvent('chemdraw-open-page-setup'));
-      } else if (title.includes('Document Settings') || title.includes('\u6587\u6863\u8bbe\u7f6e')) {
-        window.dispatchEvent(new CustomEvent('chemdraw-open-document-settings'));
-      } else if (title.includes('Document Properties') || title.includes('\u6587\u6863\u5c5e\u6027')) {
-        window.dispatchEvent(new CustomEvent('chemdraw-open-document-properties'));
-      } else if (title.includes('Clipboard') || title.includes('\u526a\u8d34\u677f')) {
-        window.dispatchEvent(new CustomEvent('chemdraw-open-clipboard-modal'));
-      } else {
+      if (result.modal_window) {
+        const { title, content } = result.modal_window;
         window.dispatchEvent(new CustomEvent('chemdraw-modal-data', { detail: { title, content } }));
       }
+      return result.success;
     }
 
-    // 6. Host actions & UI updates
-    if (result.host_action) {
-      switch (result.host_action) {
-        case 'zoom_in':
-          documentStore.setPanZoom(documentStore.pan, Math.min(documentStore.zoom * 1.2, 5.0), documentStore.activeDocId);
-          break;
-        case 'zoom_out':
-          documentStore.setPanZoom(documentStore.pan, Math.max(documentStore.zoom / 1.2, 0.2), documentStore.activeDocId);
-          break;
-        case 'actual_size':
-          documentStore.setPanZoom([0, 0], 1.0, documentStore.activeDocId);
-          break;
-        case 'fit_screen':
-          documentStore.fitToScreen();
-          break;
-        case 'toggle_grid':
-          window.dispatchEvent(new CustomEvent('chemdraw-toggle-grid'));
-          break;
-        case 'toggle_crosshair':
-          window.dispatchEvent(new CustomEvent('chemdraw-toggle-crosshair'));
-          break;
-        case 'toggle_ruler':
-          window.dispatchEvent(new CustomEvent('chemdraw-toggle-ruler'));
-          break;
-        case 'toggle_snapping':
-          window.dispatchEvent(new CustomEvent('chemdraw-toggle-snapping'));
-          break;
-        case 'toggle_3d':
-          window.dispatchEvent(new CustomEvent('chemdraw-toggle-3d'));
-          break;
-        case 'reset_layout':
-          window.dispatchEvent(new CustomEvent('chemdraw-reset-layout'));
-          break;
-        case 'open_plugin_manager':
-          window.dispatchEvent(new CustomEvent('chemdraw-open-plugin-manager'));
-          break;
-        case 'copy_png_to_clipboard':
-          documentStore.copyPngToClipboard();
-          break;
-        case 'open_clipboard_window':
-          window.dispatchEvent(new CustomEvent('chemdraw-open-clipboard-modal'));
-          break;
-        case 'custom_zoom':
-        case 'choose_zoom':
-          window.dispatchEvent(new CustomEvent('chemdraw-open-custom-zoom'));
-          break;
-        case 'analysis_window':
-        case 'toggle_toolbar_analysis_window':
-          window.dispatchEvent(new CustomEvent('chemdraw-open-analysis-window'));
-          break;
-        case 'properties_window':
-        case 'toggle_toolbar_properties_window':
-          window.dispatchEvent(new CustomEvent('chemdraw-open-chemical-properties'));
-          break;
-        case 'info_window':
-        case 'toggle_toolbar_info_window':
-          window.dispatchEvent(new CustomEvent('chemdraw-open-info-window'));
-          break;
-        case 'add_splitter':
-        case 'toggle_splitter':
-          window.dispatchEvent(new CustomEvent('chemdraw-toggle-splitter'));
-          break;
-        case 'reaction_interpretation':
-          window.dispatchEvent(new CustomEvent('chemdraw-toggle-reaction-interpretation'));
-          break;
-        case 'open_helm_sequence_builder':
-          window.dispatchEvent(new CustomEvent('chemdraw-open-helm-sequence-builder'));
-          break;
-        case 'open_color_manager':
-        case 'color_manager':
-          window.dispatchEvent(new CustomEvent('chemdraw-open-color-manager'));
-          break;
-        case 'open_font_manager':
-        case 'font_manager':
-          window.dispatchEvent(new CustomEvent('chemdraw-open-font-manager'));
-          break;
-        case 'toggle_toolbar_helm':
-          toolboxStore.toggleToolbar('helm');
-          break;
-        case 'toggle_toolbar_polymorph_monomers':
-          toolboxStore.toggleToolbar('polymorph_monomers');
-          break;
-        case 'toggle_toolbar_chromatography':
-          toolboxStore.toggleToolbar('chromatography');
-          break;
-        case 'toggle_toolbar_orbitals':
-          toolboxStore.toggleToolbar('orbitals');
-          break;
-        case 'toggle_toolbar_markush_query':
-          toolboxStore.toggleToolbar('markush_query');
-          break;
-        case 'toggle_toolbar_query_tools':
-          toolboxStore.toggleToolbar('query_tools');
-          break;
-        case 'toggle_toolbar_periodic_table_window':
-          toolboxStore.toggleToolbar('periodic_table_window');
-          break;
-        case 'toggle_panel_chemscript':
-          window.dispatchEvent(new CustomEvent('chemdraw-toggle-panel', { detail: 'panel' }));
-          break;
-        case 'toggle_sidebar_eln':
-        case 'toggle_sidebar_retrosynthesis':
-          window.dispatchEvent(new CustomEvent('chemdraw-toggle-panel', { detail: 'sidebar' }));
-          break;
-        default:
-          break;
-      }
+    // Native XCDX Host Action Routing for View / Toolbars / Panels
+    switch (actionOrCommand) {
+      case 'zoom_in':
+        documentStore.setPanZoom(documentStore.pan, Math.min(documentStore.zoom * 1.2, 5.0), documentStore.activeDocId);
+        return true;
+      case 'zoom_out':
+        documentStore.setPanZoom(documentStore.pan, Math.max(documentStore.zoom / 1.2, 0.2), documentStore.activeDocId);
+        return true;
+      case 'actual_size':
+        documentStore.setPanZoom([0, 0], 1.0, documentStore.activeDocId);
+        return true;
+      case 'fit_screen':
+        documentStore.fitToScreen();
+        return true;
+      case 'toggle_grid':
+        window.dispatchEvent(new CustomEvent('chemdraw-toggle-grid'));
+        return true;
+      case 'toggle_crosshair':
+        window.dispatchEvent(new CustomEvent('chemdraw-toggle-crosshair'));
+        return true;
+      case 'toggle_ruler':
+        window.dispatchEvent(new CustomEvent('chemdraw-toggle-ruler'));
+        return true;
+      case 'toggle_snapping':
+        window.dispatchEvent(new CustomEvent('chemdraw-toggle-snapping'));
+        return true;
+      case 'toggle_3d':
+        window.dispatchEvent(new CustomEvent('chemdraw-toggle-3d'));
+        return true;
+      default:
+        break;
+    }
+    if (commandId === 'view.zoom_in') {
+      documentStore.setPanZoom(documentStore.pan, Math.min(documentStore.zoom * 1.2, 5.0), documentStore.activeDocId);
+      return true;
+    } else if (commandId === 'view.zoom_out') {
+      documentStore.setPanZoom(documentStore.pan, Math.max(documentStore.zoom / 1.2, 0.2), documentStore.activeDocId);
+      return true;
+    } else if (commandId === 'view.actual_size') {
+      documentStore.setPanZoom([0, 0], 1.0, documentStore.activeDocId);
+      return true;
+    } else if (commandId === 'view.fit_screen') {
+      documentStore.fitToScreen();
+      return true;
+    } else if (commandId === 'view.toggle_grid') {
+      window.dispatchEvent(new CustomEvent('chemdraw-toggle-grid'));
+      return true;
+    } else if (commandId === 'view.toggle_crosshair') {
+      window.dispatchEvent(new CustomEvent('chemdraw-toggle-crosshair'));
+      return true;
+    } else if (commandId === 'view.toggle_ruler') {
+      window.dispatchEvent(new CustomEvent('chemdraw-toggle-ruler'));
+      return true;
+    } else if (commandId === 'view.toggle_snapping') {
+      window.dispatchEvent(new CustomEvent('chemdraw-toggle-snapping'));
+      return true;
+    } else if (commandId === 'view.toggle_3d') {
+      window.dispatchEvent(new CustomEvent('chemdraw-toggle-3d'));
+      return true;
+    } else if (commandId === 'spec.predict_1h' || commandId === 'spec.predict_13c') {
+      toolboxStore.setToolbarVisible('nmr_spectrum', true);
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-focus-contextual-tab', {
+          detail: { tab: 'nmr', nucleus: commandId === 'spec.predict_13c' ? '13C' : '1H' },
+        })
+      );
+      return true;
+    } else if (commandId === 'helm.open_builder') {
+      window.dispatchEvent(new CustomEvent('chemdraw-open-helm-sequence-builder'));
+      return true;
+    } else if (commandId.startsWith('plugins.toolbar_')) {
+      const tbId = commandId.replace('plugins.toolbar_', '');
+      toolboxStore.toggleToolbar(tbId);
+      return true;
     }
 
     // 7. Store action bridges for Edit commands
@@ -642,24 +578,44 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
       documentStore.createNewDocumentFromPreset(target as import('../types/chem').JournalPreset, `${target}-Doc`);
     } else if (commandId === 'struct.atom_properties') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-atom-properties'));
+    } else if (commandId === 'struct.check_structure') {
+      await checkValenceAndStructure();
     } else if (commandId === 'struct.cleanup' || commandId === 'struct.clean_up_structure') {
       await documentStore.cleanUpStructure();
+    } else if (commandId === 'struct.conformer_3d' || commandId === 'struct.cleanup_3d') {
+      generateConformer3D();
     } else if (commandId === 'struct.bond_properties') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-bond-properties'));
     } else if (commandId === 'struct.bracket_properties') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-bracket-properties'));
+    } else if (commandId === 'struct.expand_label') {
+      expandSelectedLabels();
+    } else if (commandId === 'struct.contract_label') {
+      contractSelectedLabels();
+    } else if (commandId === 'struct.toggle_aromatic') {
+      toggleAromaticDisplay();
+    } else if (commandId === 'struct.toggle_hydrogens') {
+      toggleHydrogenDisplay();
+    } else if (commandId === 'struct.color_by_element') {
+      colorByElement();
+    } else if (commandId === 'struct.cleanup_reaction') {
+      await cleanUpReaction();
+    } else if (commandId === 'struct.map_reaction_atoms') {
+      mapReactionAtoms();
+    } else if (commandId === 'struct.clear_reaction_map') {
+      clearReactionMap();
     } else if (commandId === 'struct.name_to_struct') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-name-to-structure'));
     } else if (commandId === 'struct.struct_to_name') {
-      notificationService.info(t('msg.struct_to_name_pending', 'Structure-to-Name conversion executed via Rust engine'), { source: 'Structure' });
+      await convertStructureToName();
     } else if (commandId === 'struct.clean_biopolymer') {
       await documentStore.cleanUpStructure();
     } else if (commandId === 'struct.autonumber_reaction') {
-      notificationService.info(t('msg.reaction_numbered', 'Reaction components numbered (1a, 1b, 2...)'), { source: 'Structure' });
+      autonumberReaction();
     } else if (commandId === 'struct.clear_reaction_numbers') {
-      notificationService.success(t('msg.reaction_number_cleared', 'Cleared reaction component numbers'), { source: 'Structure' });
+      clearReactionNumbers();
     } else if (commandId === 'struct.add_to_dictionary') {
-      notificationService.success(t('msg.added_to_dictionary', 'Structure added to user dictionary'), { source: 'Structure' });
+      await addSelectionToDictionary();
     } else if (commandId === 'struct.r_logic_query') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-r-logic-query'));
     } else if (commandId === 'struct.define_nickname') {
@@ -755,9 +711,15 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     } else if (commandId === 'obj.show_stereochemistry') {
       documentStore.toggleShowStereochemistry();
     } else if (commandId === 'obj.attach_data') {
-      notificationService.info(t('msg.attach_data_placeholder', 'Attach Data dialog opened'), { source: 'Object' });
+      await documentStore.setDocumentExtra('attached_object_data', {
+        updated_at: Date.now(),
+        atoms: Array.from(documentStore.selectedAtomIds),
+        bonds: Array.from(documentStore.selectedBondIds),
+      });
+      notificationService.success(t('msg.attach_data_saved', 'Attached object metadata to .xcdx document'), { source: 'Object' });
     } else if (commandId === 'obj.annotate') {
-      notificationService.info(t('msg.annotate_object_placeholder', 'Object annotation mode ready'), { source: 'Object' });
+      documentStore.setActiveTool('text');
+      notificationService.info(t('msg.annotate_object_placeholder', 'Switched to Text tool for annotation'), { source: 'Object' });
     } else if (commandId === 'obj.center_page') {
       documentStore.centerSelectedOnPage();
     } else if (commandId === 'obj.align_left') {

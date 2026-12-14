@@ -180,8 +180,8 @@ class ToolboxManager {
 
   public sidebarVisible = true;
   public sidebarWidth = 260;
-  public secondarySidebarVisible = false;
-  public secondarySidebarWidth = 280;
+  public secondarySidebarVisible = true;
+  public secondarySidebarWidth = 316;
 
   // GPUI Slot 2C Bottom Panel Drawer (holding Terminal, Console, Output)
   public bottomPanelVisible = false;
@@ -1047,8 +1047,8 @@ class ToolboxManager {
 
     this.sidebarVisible = true;
     this.sidebarWidth = 260;
-    this.secondarySidebarVisible = false;
-    this.secondarySidebarWidth = 280;
+    this.secondarySidebarVisible = true;
+    this.secondarySidebarWidth = 316;
     this.bottomPanelVisible = false;
     this.bottomPanelHeight = 220;
 
@@ -1056,8 +1056,8 @@ class ToolboxManager {
       localStorage.setItem('chemdraw_layout_preset', 'default');
       localStorage.setItem('chemdraw_sidebar_visible', 'true');
       localStorage.setItem('chemdraw_sidebar_width', '260');
-      localStorage.setItem('chemdraw_sec_sidebar_visible', 'false');
-      localStorage.setItem('chemdraw_sec_sidebar_width', '280');
+      localStorage.setItem('chemdraw_sec_sidebar_visible', 'true');
+      localStorage.setItem('chemdraw_sec_sidebar_width', '316');
       localStorage.setItem('chemdraw_bottom_panel_visible', 'false');
       localStorage.setItem('chemdraw_bottom_panel_height', '220');
       this.saveToolbarsState();

@@ -105,10 +105,7 @@ struct RingCycle {
 }
 
 /// Clean up 2D atomic coordinates of `mol` in place using pure-Rust SDG + steric minimization.
-pub fn cleanup_molecule_2d(
-    mol: &mut Molecule,
-    options: &CleanUpOptions,
-) -> Result<(), AlgoError> {
+pub fn cleanup_molecule_2d(mol: &mut Molecule, options: &CleanUpOptions) -> Result<(), AlgoError> {
     let n = mol.atoms.len();
     if n <= 1 {
         return Ok(());

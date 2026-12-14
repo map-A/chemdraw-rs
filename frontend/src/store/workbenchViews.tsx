@@ -19,6 +19,7 @@ import { InfiniteCanvas } from '../canvas/InfiniteCanvas';
 import { LiveMarkdownViewport } from '../components/markdown';
 import { featureRegistry } from '../plugin/featureRegistry';
 import { documentStore } from './documentStore';
+import { resolveContextualInspectorTitle } from './contextualInspectorTitle';
 import { t } from '../i18n';
 
 export interface ViewMeta {
@@ -79,12 +80,22 @@ export function getViewMeta(viewId: string): ViewMeta {
         title: t('panel.output', 'Output'),
         icon: FileText,
       };
-    case 'inspector':
+    case 'inspector': {
+      const contextualTitle = resolveContextualInspectorTitle({
+        atomCount: documentStore.selectedAtomIds.size,
+        bondCount: documentStore.selectedBondIds.size,
+        textCount: documentStore.selectedTextIds.size,
+        arrowCount: documentStore.selectedArrowIds.size,
+        bracketCount: documentStore.selectedBracketIds.size,
+        shapeCount: documentStore.selectedShapeIds.size,
+      });
+
       return {
         id: 'inspector',
-        title: t('sidebar.properties_inspector', 'Inspector'),
+        title: contextualTitle,
         icon: SlidersHorizontal,
       };
+    }
     default:
       return {
         id: viewId,

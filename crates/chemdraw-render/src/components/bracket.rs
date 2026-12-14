@@ -38,8 +38,14 @@ fn bracket_spine_segments(
             vec![
                 PathSegment::MoveTo(s1),
                 PathSegment::CubicTo(
-                    [p1[0] + nx * ctrl_out + ux * (len * 0.25), p1[1] + ny * ctrl_out + uy * (len * 0.25)],
-                    [mx + nx * ctrl_out - ux * (len * 0.25), my + ny * ctrl_out - uy * (len * 0.25)],
+                    [
+                        p1[0] + nx * ctrl_out + ux * (len * 0.25),
+                        p1[1] + ny * ctrl_out + uy * (len * 0.25),
+                    ],
+                    [
+                        mx + nx * ctrl_out - ux * (len * 0.25),
+                        my + ny * ctrl_out - uy * (len * 0.25),
+                    ],
                     s2,
                 ),
             ]
@@ -70,7 +76,12 @@ fn bracket_spine_segments(
     }
 }
 
-pub fn emit_bracket_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &XcdxDocument, z: usize) {
+pub fn emit_bracket_entity(
+    scene: &mut RenderScene,
+    g: &GraphicEntity,
+    doc: &XcdxDocument,
+    z: usize,
+) {
     let GraphicEntity::Bracket {
         bounds,
         bracket_type,
@@ -83,7 +94,8 @@ pub fn emit_bracket_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &Xcd
         return;
     };
 
-    let col = resolve_cdxml_color(*color_idx, &doc.document.theme.color_palette).unwrap_or(scene.default_color);
+    let col = resolve_cdxml_color(*color_idx, &doc.document.theme.color_palette)
+        .unwrap_or(scene.default_color);
     let stroke = Some(SceneStroke {
         width: doc.document.style.bond_stroke_width.max(1.0),
         color: SceneColor::new(col, 255),
@@ -111,4 +123,3 @@ pub fn emit_bracket_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &Xcd
         scene.push_path(z, 0, right, None, stroke);
     }
 }
-

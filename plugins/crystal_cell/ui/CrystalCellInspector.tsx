@@ -23,6 +23,8 @@ export const CrystalCellInspector: React.FC = () => {
   });
 
   const docId = store.activeDoc?.id;
+  const selectedAtoms = store.activeDoc ? Array.from(store.activeDoc.selectedAtomIds) : [];
+  const selKey = selectedAtoms.join(',');
 
   useEffect(() => {
     if (!docId) return;
@@ -36,7 +38,8 @@ export const CrystalCellInspector: React.FC = () => {
       parseFloat(cellAlpha) || 90,
       parseFloat(cellBeta) || 90,
       parseFloat(cellGamma) || 90,
-      parseInt(zValue, 10) || 4
+      parseInt(zValue, 10) || 4,
+      selectedAtoms
     )
       .then((res) => {
         if (active && res) {
@@ -51,7 +54,7 @@ export const CrystalCellInspector: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [docId, store.molecule, spaceGroup, cellA, cellB, cellC, cellAlpha, cellBeta, cellGamma, zValue]);
+  }, [docId, store.molecule, spaceGroup, cellA, cellB, cellC, cellAlpha, cellBeta, cellGamma, zValue, selKey]);
 
   const handleExportCIF = () => {
     if (!metrics.cifContent) return;

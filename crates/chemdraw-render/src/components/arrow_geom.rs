@@ -18,7 +18,20 @@ pub fn build_curved_arrow(
     scale: f32,
 ) -> (Option<Path>, Option<Path>) {
     let (strokes, fills) = build_curved_arrow_typed(
-        cx, cy, tx, ty, hx, hy, angular_size_deg, ArrowType::Full, head_size_pt, 1.0, None, None, None, scale,
+        cx,
+        cy,
+        tx,
+        ty,
+        hx,
+        hy,
+        angular_size_deg,
+        ArrowType::Full,
+        head_size_pt,
+        1.0,
+        None,
+        None,
+        None,
+        scale,
     );
     (strokes.into_iter().next(), fills.into_iter().next())
 }
@@ -32,7 +45,17 @@ pub fn build_straight_arrow(
     scale: f32,
 ) -> (Option<Path>, Option<Path>) {
     let (strokes, fills) = build_straight_arrow_typed(
-        tx, ty, hx, hy, ArrowType::Full, head_size_pt, 1.0, None, None, None, scale,
+        tx,
+        ty,
+        hx,
+        hy,
+        ArrowType::Full,
+        head_size_pt,
+        1.0,
+        None,
+        None,
+        None,
+        scale,
     );
     (strokes.into_iter().next(), fills.into_iter().next())
 }
@@ -57,11 +80,36 @@ pub fn build_arrow_paths(
     if let (Some(c), Some(ang)) = (center, angular_size) {
         if ang.abs() > 0.1 {
             return build_curved_arrow_typed(
-                c[0], c[1], tx, ty, hx, hy, ang, arrow_type, head_size_pt, stroke_width, shaft_spacing, head_width, head_center_size, scale,
+                c[0],
+                c[1],
+                tx,
+                ty,
+                hx,
+                hy,
+                ang,
+                arrow_type,
+                head_size_pt,
+                stroke_width,
+                shaft_spacing,
+                head_width,
+                head_center_size,
+                scale,
             );
         }
     }
-    build_straight_arrow_typed(tx, ty, hx, hy, arrow_type, head_size_pt, stroke_width, shaft_spacing, head_width, head_center_size, scale)
+    build_straight_arrow_typed(
+        tx,
+        ty,
+        hx,
+        hy,
+        arrow_type,
+        head_size_pt,
+        stroke_width,
+        shaft_spacing,
+        head_width,
+        head_center_size,
+        scale,
+    )
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -81,7 +129,9 @@ fn build_curved_arrow_typed(
     head_center_size: Option<f32>,
     scale: f32,
 ) -> (Vec<Path>, Vec<Path>) {
-    let r = ((tx - cx).powi(2) + (ty - cy).powi(2)).sqrt().max(0.24 * scale);
+    let r = ((tx - cx).powi(2) + (ty - cy).powi(2))
+        .sqrt()
+        .max(0.24 * scale);
     let theta_start = (ty - cy).atan2(tx - cx);
     let theta_head = (hy - cy).atan2(hx - cx);
 
@@ -160,12 +210,36 @@ fn build_curved_arrow_typed(
     let dir = if sweep >= 0.0 { 1.0 } else { -1.0 };
     let ux = -dir * theta_head.sin();
     let uy = dir * theta_head.cos();
-    push_head(hx, hy, ux, uy, arrow_type, head_len, half_w, notch_frac, sw, &mut strokes, &mut fills);
+    push_head(
+        hx,
+        hy,
+        ux,
+        uy,
+        arrow_type,
+        head_len,
+        half_w,
+        notch_frac,
+        sw,
+        &mut strokes,
+        &mut fills,
+    );
 
     if matches!(arrow_type, ArrowType::Resonance) {
         let sux = dir * theta_start.sin();
         let suy = -dir * theta_start.cos();
-        push_head(tx, ty, sux, suy, ArrowType::Full, head_len, half_w, notch_frac, sw, &mut strokes, &mut fills);
+        push_head(
+            tx,
+            ty,
+            sux,
+            suy,
+            ArrowType::Full,
+            head_len,
+            half_w,
+            notch_frac,
+            sw,
+            &mut strokes,
+            &mut fills,
+        );
     }
 
     (strokes, fills)
@@ -222,17 +296,51 @@ fn build_straight_arrow_typed(
 
             let (tx1, ty1) = (tx + lx * sep, ty + ly * sep);
             let (hx1, hy1) = (hx + lx * sep, hy + ly * sep);
-            if let Some(p) = line_path(tx1, ty1, hx1 - h_len * notch_frac * ux, hy1 - h_len * notch_frac * uy) {
+            if let Some(p) = line_path(
+                tx1,
+                ty1,
+                hx1 - h_len * notch_frac * ux,
+                hy1 - h_len * notch_frac * uy,
+            ) {
                 strokes.push(p);
             }
-            push_head(hx1, hy1, ux, uy, ArrowType::HalfLeft, h_len, hw, notch_frac, sw, &mut strokes, &mut fills);
+            push_head(
+                hx1,
+                hy1,
+                ux,
+                uy,
+                ArrowType::HalfLeft,
+                h_len,
+                hw,
+                notch_frac,
+                sw,
+                &mut strokes,
+                &mut fills,
+            );
 
             let (tx2, ty2) = (hx - lx * sep, hy - ly * sep);
             let (hx2, hy2) = (tx - lx * sep, ty - ly * sep);
-            if let Some(p) = line_path(tx2, ty2, hx2 + h_len * notch_frac * ux, hy2 + h_len * notch_frac * uy) {
+            if let Some(p) = line_path(
+                tx2,
+                ty2,
+                hx2 + h_len * notch_frac * ux,
+                hy2 + h_len * notch_frac * uy,
+            ) {
                 strokes.push(p);
             }
-            push_head(hx2, hy2, -ux, -uy, ArrowType::HalfLeft, h_len, hw, notch_frac, sw, &mut strokes, &mut fills);
+            push_head(
+                hx2,
+                hy2,
+                -ux,
+                -uy,
+                ArrowType::HalfLeft,
+                h_len,
+                hw,
+                notch_frac,
+                sw,
+                &mut strokes,
+                &mut fills,
+            );
         }
         ArrowType::Retrosynthetic => {
             let sep = shaft_spacing
@@ -240,10 +348,20 @@ fn build_straight_arrow_typed(
                 .unwrap_or_else(|| (stroke_width * 1.5 * scale).max(1.5 * scale));
             let base_x = hx - head_len * ux;
             let base_y = hy - head_len * uy;
-            if let Some(p) = line_path(tx + lx * sep, ty + ly * sep, base_x + lx * sep, base_y + ly * sep) {
+            if let Some(p) = line_path(
+                tx + lx * sep,
+                ty + ly * sep,
+                base_x + lx * sep,
+                base_y + ly * sep,
+            ) {
                 strokes.push(p);
             }
-            if let Some(p) = line_path(tx - lx * sep, ty - ly * sep, base_x - lx * sep, base_y - ly * sep) {
+            if let Some(p) = line_path(
+                tx - lx * sep,
+                ty - ly * sep,
+                base_x - lx * sep,
+                base_y - ly * sep,
+            ) {
                 strokes.push(p);
             }
             let w = half_w.max(sep * 1.45);
@@ -263,8 +381,32 @@ fn build_straight_arrow_typed(
             if let Some(p) = line_path(bx_start, by_start, bx_end, by_end) {
                 strokes.push(p);
             }
-            push_head(hx, hy, ux, uy, ArrowType::Full, head_len, half_w, notch_frac, sw, &mut strokes, &mut fills);
-            push_head(tx, ty, -ux, -uy, ArrowType::Full, head_len, half_w, notch_frac, sw, &mut strokes, &mut fills);
+            push_head(
+                hx,
+                hy,
+                ux,
+                uy,
+                ArrowType::Full,
+                head_len,
+                half_w,
+                notch_frac,
+                sw,
+                &mut strokes,
+                &mut fills,
+            );
+            push_head(
+                tx,
+                ty,
+                -ux,
+                -uy,
+                ArrowType::Full,
+                head_len,
+                half_w,
+                notch_frac,
+                sw,
+                &mut strokes,
+                &mut fills,
+            );
         }
         _ => {
             let base_x = hx - head_len * notch_frac * ux;
@@ -272,7 +414,19 @@ fn build_straight_arrow_typed(
             if let Some(p) = line_path(tx, ty, base_x, base_y) {
                 strokes.push(p);
             }
-            push_head(hx, hy, ux, uy, arrow_type, head_len, half_w, notch_frac, sw, &mut strokes, &mut fills);
+            push_head(
+                hx,
+                hy,
+                ux,
+                uy,
+                arrow_type,
+                head_len,
+                half_w,
+                notch_frac,
+                sw,
+                &mut strokes,
+                &mut fills,
+            );
         }
     }
 
@@ -368,12 +522,16 @@ pub fn build_hollow_arrow_path(
         if ang.abs() > 0.1 {
             let cx = c[0];
             let cy = c[1];
-            let r = ((tx - cx).powi(2) + (ty - cy).powi(2)).sqrt().max(0.24 * scale);
+            let r = ((tx - cx).powi(2) + (ty - cy).powi(2))
+                .sqrt()
+                .max(0.24 * scale);
             let theta_start = (ty - cy).atan2(tx - cx);
             let theta_head = (hy - cy).atan2(hx - cx);
             let mut sweep = theta_head - theta_start;
             if ang < 0.0 {
-                if sweep < 0.0 { sweep += 2.0 * std::f32::consts::PI; }
+                if sweep < 0.0 {
+                    sweep += 2.0 * std::f32::consts::PI;
+                }
             } else if sweep > 0.0 {
                 sweep -= 2.0 * std::f32::consts::PI;
             }
@@ -391,9 +549,16 @@ pub fn build_hollow_arrow_path(
                 let th = theta_start + (theta_base - theta_start) * (i as f32 / steps as f32);
                 let px = cx + (r + half_sw) * th.cos();
                 let py = cy + (r + half_sw) * th.sin();
-                if i == 0 { pb.move_to(px, py); } else { pb.line_to(px, py); }
+                if i == 0 {
+                    pb.move_to(px, py);
+                } else {
+                    pb.line_to(px, py);
+                }
             }
-            pb.line_to(cx + (r + half_hw) * theta_base.cos(), cy + (r + half_hw) * theta_base.sin());
+            pb.line_to(
+                cx + (r + half_hw) * theta_base.cos(),
+                cy + (r + half_hw) * theta_base.sin(),
+            );
             pb.line_to(hx, hy);
             pb.line_to(
                 cx + (r - half_hw).max(0.24 * scale) * theta_base.cos(),
@@ -414,7 +579,9 @@ pub fn build_hollow_arrow_path(
     let len = (dx * dx + dy * dy).sqrt().max(1e-4);
     let (ux, uy) = (dx / len, dy / len);
     let (lx, ly) = (uy, -ux);
-    let head_len = (head_size_pt * scale).max(2.0 * scale).min(len * (2.0 / 3.0));
+    let head_len = (head_size_pt * scale)
+        .max(2.0 * scale)
+        .min(len * (2.0 / 3.0));
     let half_hw = head_len;
     let half_sw = (shaft_spacing_pt.unwrap_or(head_size_pt * 0.4) * 0.5 * scale)
         .clamp(0.5 * scale, half_hw * 0.85);
@@ -439,9 +606,18 @@ mod tests {
 
     #[test]
     fn test_hollow_arrow_wing_clamped_proportion() {
-        let hollow =
-            build_hollow_arrow_path(100.0, 100.0, 150.0, 100.0, None, None, 60.0, Some(20.0), 1.0)
-                .expect("hollow arrow path");
+        let hollow = build_hollow_arrow_path(
+            100.0,
+            100.0,
+            150.0,
+            100.0,
+            None,
+            None,
+            60.0,
+            Some(20.0),
+            1.0,
+        )
+        .expect("hollow arrow path");
         let b = hollow.bounds();
         assert!(
             (b.height() - (100.0 / 3.0) * 2.0).abs() < 0.2,

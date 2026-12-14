@@ -126,7 +126,7 @@ export interface DrawingBracket {
   id: number;
   start_pos: [number, number];
   end_pos: [number, number];
-  bracket_type: 'square' | 'curve' | 'polymer';
+  bracket_type: 'square' | 'curve' | 'curly' | 'polymer';
   subscript?: string;
   usage?: string;
   repeat_pattern?: 'HeadToTail' | 'HeadToHead' | 'Either' | null;
@@ -157,7 +157,9 @@ export interface TextAnnotation {
   bold?: boolean;
   italic?: boolean;
   color?: string;
-  alignment?: 'left' | 'center' | 'right';
+  alignment?: 'left' | 'center' | 'right' | 'justify';
+  line_spacing?: number;
+  max_width?: number;
   boundingBox?: [number, number, number, number];
   rotation_angle?: number;
   runs?: TextRun[];

@@ -31,6 +31,4 @@ chemdraw-algorithms = { path = "../crates/chemdraw-algorithms" }
 chemdraw-render = { path = "../crates/chemdraw-render" }
 chemdraw-codecs = { path = "../crates/chemdraw-codecs" }
 chemdraw-command = { path = "../crates/chemdraw-command" }
-chemdraw-plugin-spectroscopy = { path = "../plugins/spectroscopy" }
-chemdraw-plugin-stoichiometry = { path = "../plugins/stoichiometry" }
-chemdraw-plugin-helm-monomer = { path = "../plugins/helm_monomer" }
+chemdraw-plugins = { path = "../crates/chemdraw-plugins" }

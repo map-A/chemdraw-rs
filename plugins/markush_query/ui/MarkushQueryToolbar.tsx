@@ -8,9 +8,11 @@ import {
   type MarkushEnumeratedItemDto,
 } from '@/api/modules/domainCalculations';
 import { notificationService } from '@/services/notificationService';
+import { useDocumentStore } from '@/store';
 
 export const MarkushQueryToolbar: React.FC = () => {
   const { t } = useTranslation();
+  const store = useDocumentStore();
   const [coreScaffold, setCoreScaffold] = useState<string>('c1c([R1])ccc([R2])c1');
   const [r1Variants, setR1Variants] = useState<string>('H, C, CC, OC, Cl, F');
   const [r2Variants, setR2Variants] = useState<string>('H, C(=O)O, [N+](=O)[O-], C#N');
@@ -29,7 +31,7 @@ export const MarkushQueryToolbar: React.FC = () => {
         substituents: r2Variants.split(',').map((s) => s.trim()).filter(Boolean),
       },
     ];
-    const res = await markushEnumerateLibrary(coreScaffold, rGroups);
+    const res = await markushEnumerateLibrary(coreScaffold, rGroups, store.activeDoc?.id ?? null);
     if (!res) return null;
     setEnumeratedList(res.items);
     setSdfContent(res.sdf_content);

@@ -45,7 +45,10 @@ export const TextToolbar: React.FC = () => {
       defaultWidth={224}
       minWidth={36}
     >
-      <div className="flex flex-col gap-2 w-full select-none text-xs text-slate-700">
+      <div
+        data-typography-control="true"
+        className="flex flex-col gap-2 w-full select-none text-xs text-slate-700"
+      >
         <div className="flex items-center gap-1">
           <select
             value={font.family}
@@ -237,10 +240,15 @@ export const TextToolbar: React.FC = () => {
 
         <div className="pt-1 border-t border-slate-100">
           <button
+            type="button"
+            onMouseDown={e => e.preventDefault()}
             onClick={async () => {
               const selectedTexts = Array.from(store.selectedTextIds);
               const selectedAtoms = Array.from(store.selectedAtomIds);
-              if (selectedTexts.length === 0 && selectedAtoms.length === 0) return;
+              if (selectedTexts.length === 0 && selectedAtoms.length === 0) {
+                store.setFormulaMode(!font.formula);
+                return;
+              }
 
               for (const tid of selectedTexts) {
                 await store.applyChemTool({
@@ -265,7 +273,11 @@ export const TextToolbar: React.FC = () => {
                 });
               }
             }}
-            className="w-full py-1 px-2 rounded border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 text-indigo-700 flex items-center justify-center gap-1.5 text-[10px] font-medium transition-colors"
+            className={`w-full py-1 px-2 rounded border flex items-center justify-center gap-1.5 text-[10px] font-medium transition-colors ${
+              font.formula
+                ? 'border-indigo-400 bg-indigo-100 text-indigo-800'
+                : 'border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 text-indigo-700'
+            }`}
             title={t('plugin.text.formula_format_tip', 'Format selected labels with chemical subscripts (⇧⌘F)')}
           >
             <Sparkles className="w-3 h-3 text-indigo-600" />

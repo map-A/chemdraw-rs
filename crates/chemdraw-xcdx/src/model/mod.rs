@@ -7,13 +7,13 @@ pub mod element;
 pub mod graphics;
 pub mod settings;
 pub mod style;
-use serde::{Deserialize, Serialize};
+use bytemuck::{Pod, Zeroable};
 pub use element::*;
 pub use graphics::*;
+use serde::{Deserialize, Serialize};
 pub use settings::*;
-pub use style::*;
 use std::collections::{HashMap, HashSet, VecDeque};
-use bytemuck::{Pod, Zeroable};
+pub use style::*;
 
 /// GPU-packed 16-byte representation of an atom for direct instanced rendering.
 #[repr(C)]
@@ -100,6 +100,14 @@ impl BondType {
             | BondType::DoubleOrAromatic => 2,
             BondType::Triple => 3,
             BondType::Quadruple => 4,
+        }
+    }
+
+    /// Bond order in half-valence units (`2 * order`), representing `BondType::Aromatic` as `3` (1.5).
+    pub fn half_order(&self) -> u8 {
+        match self {
+            BondType::Aromatic => 3,
+            _ => self.order() * 2,
         }
     }
 }
@@ -208,44 +216,99 @@ pub struct Atom {
     pub charge: i8,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub explicit_hydrogens: Option<u8>,
-    #[serde(default)] pub custom_label: Option<String>,
-    #[serde(default)] pub label_bbox: Option<[f32; 4]>, // [min_x, min_y, max_x, max_y]
-    #[serde(default)] pub label_pos: Option<[f32; 2]>,
-    #[serde(default)] pub formatted_spans: Vec<TextSpan>,
-    #[serde(default, with = "opt_rgb_serde")] pub color: Option<[f32; 3]>,
-    #[serde(default, with = "opt_rgb_serde")] pub highlight_color: Option<[f32; 3]>,
-    #[serde(default)] pub node_type: Option<String>,
-    #[serde(default)] pub external_connection_type: Option<String>,
-    #[serde(default)] pub label_size: Option<f32>,
-    #[serde(default)] pub label_alignment: Option<String>,
-    #[serde(default)] pub label_rotation_deg: f32,
-    #[serde(default)] pub z: usize,
-    #[serde(default = "default_true_bool")] pub visible: bool,
-    #[serde(default)] pub has_radical: bool,
-    #[serde(default)] pub has_lone_pair: bool,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub partial_charge: Option<String>,
-    #[serde(rename = "labelRuns", default, skip_serializing_if = "Option::is_none")] pub label_runs: Option<Vec<TextRun>>,
-    #[serde(rename = "externalConnectionNum", default, skip_serializing_if = "Option::is_none")] pub external_connection_num: Option<u8>,
-    #[serde(rename = "posZ", alias = "pos_z", default, skip_serializing_if = "Option::is_none")] pub pos_z: Option<f32>,
-    #[serde(rename = "showPerspective", alias = "show_perspective", default, skip_serializing_if = "Option::is_none")] pub show_perspective: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub isotope: Option<u16>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub enhanced_stereo: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub stereo_group: Option<u32>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub stereo: Option<String>,
-    #[serde(rename = "fontFamily", default, skip_serializing_if = "Option::is_none")] pub font_family: Option<String>,
-    #[serde(rename = "fontSize", default, skip_serializing_if = "Option::is_none")] pub font_size: Option<f32>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub substituents: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub free_sites: Option<u8>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub ring_bond_count: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub unsaturation: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub abnormal_valence: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub reaction_change: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub reaction_stereo: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub translation: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub isotopic_abundance: Option<String>,
+    #[serde(default)]
+    pub custom_label: Option<String>,
+    #[serde(default)]
+    pub label_bbox: Option<[f32; 4]>, // [min_x, min_y, max_x, max_y]
+    #[serde(default)]
+    pub label_pos: Option<[f32; 2]>,
+    #[serde(default)]
+    pub formatted_spans: Vec<TextSpan>,
+    #[serde(default, with = "opt_rgb_serde")]
+    pub color: Option<[f32; 3]>,
+    #[serde(default, with = "opt_rgb_serde")]
+    pub highlight_color: Option<[f32; 3]>,
+    #[serde(default)]
+    pub node_type: Option<String>,
+    #[serde(default)]
+    pub external_connection_type: Option<String>,
+    #[serde(default)]
+    pub label_size: Option<f32>,
+    #[serde(default)]
+    pub label_alignment: Option<String>,
+    #[serde(default)]
+    pub label_rotation_deg: f32,
+    #[serde(default)]
+    pub z: usize,
+    #[serde(default = "default_true_bool")]
+    pub visible: bool,
+    #[serde(default)]
+    pub has_radical: bool,
+    #[serde(default)]
+    pub has_lone_pair: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub partial_charge: Option<String>,
+    #[serde(rename = "labelRuns", default, skip_serializing_if = "Option::is_none")]
+    pub label_runs: Option<Vec<TextRun>>,
+    #[serde(
+        rename = "externalConnectionNum",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub external_connection_num: Option<u8>,
+    #[serde(
+        rename = "posZ",
+        alias = "pos_z",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub pos_z: Option<f32>,
+    #[serde(
+        rename = "showPerspective",
+        alias = "show_perspective",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub show_perspective: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub isotope: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enhanced_stereo: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stereo_group: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stereo: Option<String>,
+    #[serde(
+        rename = "fontFamily",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub font_family: Option<String>,
+    #[serde(rename = "fontSize", default, skip_serializing_if = "Option::is_none")]
+    pub font_size: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub substituents: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub free_sites: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ring_bond_count: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unsaturation: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub abnormal_valence: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reaction_change: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reaction_stereo: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub translation: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub isotopic_abundance: Option<String>,
 }
 
-fn default_true_bool() -> bool { true }
+fn default_true_bool() -> bool {
+    true
+}
 
 impl Atom {
     pub fn new(id: usize, element: impl Into<String>, pos: [f32; 2]) -> Self {
@@ -309,24 +372,47 @@ pub struct Bond {
     pub source: usize,
     pub target: usize,
     pub bond_type: BondType,
-    #[serde(default)] pub z: usize,
-    #[serde(default)] pub cdxml_id: usize,
-    #[serde(default)] pub display: Option<String>,
-    #[serde(default)] pub double_position: Option<String>,
-    #[serde(default)] pub connectivity: Option<String>,
-    #[serde(default)] pub hash_spacing: Option<f32>,
-    #[serde(default)] pub double_spacing: Option<f32>,
-    #[serde(default)] pub line_width: Option<f32>,
-    #[serde(default)] pub bold_width: Option<f32>,
-    #[serde(default)] pub order_value: f32,
-    #[serde(default, with = "opt_rgb_serde")] pub color: Option<[f32; 3]>,
-    #[serde(default, with = "opt_rgb_serde")] pub highlight_color: Option<[f32; 3]>,
-    #[serde(default)] pub crossing_bond_ids: Vec<usize>,
-    #[serde(rename = "showPerspective", alias = "show_perspective", default, skip_serializing_if = "Option::is_none")] pub show_perspective: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub stereo: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub topology: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub reaction_center: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] pub position: Option<String>,
+    #[serde(default)]
+    pub z: usize,
+    #[serde(default)]
+    pub cdxml_id: usize,
+    #[serde(default)]
+    pub display: Option<String>,
+    #[serde(default)]
+    pub double_position: Option<String>,
+    #[serde(default)]
+    pub connectivity: Option<String>,
+    #[serde(default)]
+    pub hash_spacing: Option<f32>,
+    #[serde(default)]
+    pub double_spacing: Option<f32>,
+    #[serde(default)]
+    pub line_width: Option<f32>,
+    #[serde(default)]
+    pub bold_width: Option<f32>,
+    #[serde(default)]
+    pub order_value: f32,
+    #[serde(default, with = "opt_rgb_serde")]
+    pub color: Option<[f32; 3]>,
+    #[serde(default, with = "opt_rgb_serde")]
+    pub highlight_color: Option<[f32; 3]>,
+    #[serde(default)]
+    pub crossing_bond_ids: Vec<usize>,
+    #[serde(
+        rename = "showPerspective",
+        alias = "show_perspective",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub show_perspective: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stereo: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub topology: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reaction_center: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub position: Option<String>,
 }
 
 impl Bond {
@@ -392,7 +478,11 @@ pub struct Molecule {
     pub embedded_graphics: Vec<EmbeddedGraphic>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub groups: Vec<ElementGroup>,
-    #[serde(rename = "boundingBox", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "boundingBox",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub bounding_box: Option<[f32; 4]>, // [min_x, min_y, max_x, max_y]
     #[serde(default = "default_next_id")]
     pub next_atom_id: usize,
@@ -410,7 +500,9 @@ pub struct Molecule {
     pub page: Option<CdxmlPage>,
 }
 
-fn default_next_id() -> usize { 1 }
+fn default_next_id() -> usize {
+    1
+}
 
 impl Molecule {
     pub fn new() -> Self {
@@ -435,14 +527,22 @@ impl Molecule {
     }
 
     pub fn add_atom(&mut self, element: impl Into<String>, pos: [f32; 2]) -> usize {
-        let id = if self.next_atom_id == 0 { 1 } else { self.next_atom_id };
+        let id = if self.next_atom_id == 0 {
+            1
+        } else {
+            self.next_atom_id
+        };
         self.next_atom_id = id + 1;
         self.atoms.push(Atom::new(id, element, pos));
         id
     }
 
     pub fn add_bond(&mut self, source: usize, target: usize, bond_type: BondType) -> usize {
-        let id = if self.next_bond_id == 0 { 1 } else { self.next_bond_id };
+        let id = if self.next_bond_id == 0 {
+            1
+        } else {
+            self.next_bond_id
+        };
         self.next_bond_id = id + 1;
         self.bonds.push(Bond::new(id, source, target, bond_type));
         id
@@ -496,7 +596,13 @@ impl Molecule {
         atom_ids
     }
 
-    pub fn add_table(&mut self, bounds: [f32; 4], rows: usize, cols: usize, stroke_width: f32) -> usize {
+    pub fn add_table(
+        &mut self,
+        bounds: [f32; 4],
+        rows: usize,
+        cols: usize,
+        stroke_width: f32,
+    ) -> usize {
         let id = self.shapes.iter().map(|s| s.id).max().unwrap_or(0) + 1;
         let min_x = bounds[0].min(bounds[2]);
         let max_x = bounds[0].max(bounds[2]);
@@ -585,7 +691,10 @@ impl Molecule {
                     | BondType::DoubleOrAromatic => 2,
                     BondType::Triple | BondType::Quadruple => 3,
                     BondType::Wedge => 4,
-                    BondType::Hash | BondType::HashParallel | BondType::HashedLine | BondType::Dotted => 5,
+                    BondType::Hash
+                    | BondType::HashParallel
+                    | BondType::HashedLine
+                    | BondType::Dotted => 5,
                     BondType::Aromatic => 6,
                     BondType::Bold
                     | BondType::Wavy
@@ -635,8 +744,12 @@ impl Molecule {
         self.bonds.iter_mut().find(|b| b.id == id)
     }
 
-    pub fn find_atom(&self, id: usize) -> Option<&Atom> { self.get_atom(id) }
-    pub fn find_atom_mut(&mut self, id: usize) -> Option<&mut Atom> { self.get_atom_mut(id) }
+    pub fn find_atom(&self, id: usize) -> Option<&Atom> {
+        self.get_atom(id)
+    }
+    pub fn find_atom_mut(&mut self, id: usize) -> Option<&mut Atom> {
+        self.get_atom_mut(id)
+    }
 
     /// Flip stereochemical direction of a bond (swaps source and target endpoints)
     pub fn flip_bond(&mut self, id: usize) -> bool {
@@ -657,7 +770,11 @@ impl Molecule {
         });
     }
 
-    pub fn merge_subgraph(&mut self, other: &Molecule, offset: [f32; 2]) -> (Vec<usize>, Vec<usize>) {
+    pub fn merge_subgraph(
+        &mut self,
+        other: &Molecule,
+        offset: [f32; 2],
+    ) -> (Vec<usize>, Vec<usize>) {
         let mut new_atoms = Vec::with_capacity(other.atoms.len());
         let mut new_bonds = Vec::with_capacity(other.bonds.len());
         let mut id_map = HashMap::new();
@@ -676,7 +793,9 @@ impl Molecule {
         }
 
         for bond in &other.bonds {
-            if let (Some(&new_src), Some(&new_tgt)) = (id_map.get(&bond.source), id_map.get(&bond.target)) {
+            if let (Some(&new_src), Some(&new_tgt)) =
+                (id_map.get(&bond.source), id_map.get(&bond.target))
+            {
                 let new_b_id = self.add_bond(new_src, new_tgt, bond.bond_type);
                 if let Some(new_b) = self.get_bond_mut(new_b_id) {
                     new_b.color = bond.color.clone();
@@ -822,21 +941,26 @@ impl Molecule {
     }
 
     pub fn compute_valence_map(&self) -> HashMap<usize, u8> {
-        let mut map = HashMap::new();
+        let mut half_map: HashMap<usize, u16> = HashMap::new();
         for b in &self.bonds {
-            let order = b.bond_type.order();
-            *map.entry(b.source).or_insert(0) += order;
-            *map.entry(b.target).or_insert(0) += order;
+            let ho = b.bond_type.half_order() as u16;
+            *half_map.entry(b.source).or_insert(0) += ho;
+            *half_map.entry(b.target).or_insert(0) += ho;
         }
-        map
+        half_map
+            .into_iter()
+            .map(|(k, v)| (k, (v / 2) as u8))
+            .collect()
     }
 
     pub fn atom_valence_used(&self, atom_id: usize) -> u8 {
-        self.bonds
+        let half_sum: u16 = self
+            .bonds
             .iter()
             .filter(|b| b.contains_atom(atom_id))
-            .map(|b| b.bond_type.order())
-            .sum()
+            .map(|b| b.bond_type.half_order() as u16)
+            .sum();
+        (half_sum / 2) as u8
     }
 
     pub fn implicit_hydrogens_cached(&self, atom: &Atom, used_valence: u8) -> u8 {
@@ -874,7 +998,8 @@ impl Molecule {
         }
 
         let valence_map = self.compute_valence_map();
-        let mut counts: std::collections::BTreeMap<&'static str, usize> = std::collections::BTreeMap::new();
+        let mut counts: std::collections::BTreeMap<&'static str, usize> =
+            std::collections::BTreeMap::new();
         let mut total_implicit_h = 0;
 
         for atom in &self.atoms {
@@ -959,14 +1084,19 @@ impl Molecule {
             }
         }
         for b in &self.bonds {
-            if bond_set.contains(&b.id) || (atom_set.contains(&b.source) && atom_set.contains(&b.target)) {
+            if bond_set.contains(&b.id)
+                || (atom_set.contains(&b.source) && atom_set.contains(&b.target))
+            {
                 sub.bonds.push(b.clone());
             }
         }
         sub
     }
 
-    pub fn extract_fragment_with_attachment(&self, atom_ids: &[usize]) -> (Molecule, Option<usize>) {
+    pub fn extract_fragment_with_attachment(
+        &self,
+        atom_ids: &[usize],
+    ) -> (Molecule, Option<usize>) {
         let atom_set: HashSet<usize> = atom_ids.iter().copied().collect();
         let mut sub = Molecule::new();
         for a in &self.atoms {
@@ -1056,5 +1186,3 @@ impl Molecule {
         )
     }
 }
-
-

@@ -45,14 +45,20 @@ pub fn validate_structure_detailed(mol: &Molecule) -> Vec<ChemicalWarningDetail>
         }
 
         // 1b. Halogen multi-bond check
-        if matches!(atom.element_enum(), Element::F | Element::Cl | Element::Br | Element::I) {
+        if matches!(
+            atom.element_enum(),
+            Element::F | Element::Cl | Element::Br | Element::I
+        ) {
             if val > 1 && atom.charge == 0 {
                 warnings.push(ChemicalWarningDetail {
                     atom_id: Some(atom.id),
                     bond_id: None,
                     severity: "warning".to_string(),
                     code: "HALOGEN_HYPERVALENT".to_string(),
-                    message: format!("卤素原子 #{}: {} 连接了 {} 个化学键，常规中性卤素通常仅形成单键", atom.id, sym, val),
+                    message: format!(
+                        "卤素原子 #{}: {} 连接了 {} 个化学键，常规中性卤素通常仅形成单键",
+                        atom.id, sym, val
+                    ),
                     suggestion: Some("检查是否存在误画连键或多重键".to_string()),
                     pos: Some(atom.pos),
                 });
@@ -60,7 +66,11 @@ pub fn validate_structure_detailed(mol: &Molecule) -> Vec<ChemicalWarningDetail>
         }
 
         // 1c. Subvalent carbon radical check (neutral carbon with valence < 4 and degree > 0)
-        let degree = mol.bonds.iter().filter(|b| b.contains_atom(atom.id)).count();
+        let degree = mol
+            .bonds
+            .iter()
+            .filter(|b| b.contains_atom(atom.id))
+            .count();
         if atom.element_enum() == Element::C && atom.charge == 0 && val < 4 && degree > 0 {
             let _missing_h = 4 - val;
         }
@@ -72,7 +82,10 @@ pub fn validate_structure_detailed(mol: &Molecule) -> Vec<ChemicalWarningDetail>
                 bond_id: None,
                 severity: "info".to_string(),
                 code: "ISOLATED_ATOM".to_string(),
-                message: format!("游离孤立原子 #{}: {} 未与任何其它原子形成化学键", atom.id, sym),
+                message: format!(
+                    "游离孤立原子 #{}: {} 未与任何其它原子形成化学键",
+                    atom.id, sym
+                ),
                 suggestion: Some("可连接至相邻碳链，或用作反离子/溶剂分子".to_string()),
                 pos: Some(atom.pos),
             });

@@ -56,6 +56,7 @@ export const StyleToolbarContent: React.FC = () => {
           onChange={val => store.setCurrentFont({ family: val })}
           icon={<span className="text-[11px] font-serif font-bold">F</span>}
           title={t('plugin.style.font_face', 'Font Face')}
+          dataTypographyControl
         />
 
         <ToolbarAdaptiveSelect
@@ -64,6 +65,7 @@ export const StyleToolbarContent: React.FC = () => {
           onChange={val => store.setCurrentFont({ size: Number(val) })}
           icon={<span className="text-[10px] font-mono">{font.size || 12}</span>}
           title={t('plugin.style.font_size', 'Font Size')}
+          dataTypographyControl
         />
       </ToolbarGroup>
 
@@ -71,6 +73,8 @@ export const StyleToolbarContent: React.FC = () => {
 
       <ToolbarGroup id="text_align">
         <ToolbarButton
+          data-typography-control="true"
+          onMouseDown={e => e.preventDefault()}
           active={font.alignment === 'left' || !font.alignment}
           onClick={() => store.setCurrentFont({ alignment: 'left' })}
           title={t('plugin.style.align_left', 'Align Left')}
@@ -79,6 +83,8 @@ export const StyleToolbarContent: React.FC = () => {
         </ToolbarButton>
 
         <ToolbarButton
+          data-typography-control="true"
+          onMouseDown={e => e.preventDefault()}
           active={font.alignment === 'center'}
           onClick={() => store.setCurrentFont({ alignment: 'center' })}
           title={t('plugin.style.align_center', 'Align Center')}
@@ -87,6 +93,8 @@ export const StyleToolbarContent: React.FC = () => {
         </ToolbarButton>
 
         <ToolbarButton
+          data-typography-control="true"
+          onMouseDown={e => e.preventDefault()}
           active={font.alignment === 'right'}
           onClick={() => store.setCurrentFont({ alignment: 'right' })}
           title={t('plugin.style.align_right', 'Align Right')}
@@ -95,6 +103,8 @@ export const StyleToolbarContent: React.FC = () => {
         </ToolbarButton>
 
         <ToolbarButton
+          data-typography-control="true"
+          onMouseDown={e => e.preventDefault()}
           active={font.alignment === 'justify'}
           onClick={() => store.setCurrentFont({ alignment: 'justify' })}
           title={t('plugin.style.align_justify', 'Align Justified')}
@@ -107,6 +117,8 @@ export const StyleToolbarContent: React.FC = () => {
 
       <ToolbarGroup id="font_style">
         <ToolbarButton
+          data-typography-control="true"
+          onMouseDown={e => e.preventDefault()}
           active={font.bold}
           onClick={() => store.setCurrentFont({ bold: !font.bold })}
           title={t('plugin.style.bold', 'Bold (⌘B)')}
@@ -115,6 +127,8 @@ export const StyleToolbarContent: React.FC = () => {
         </ToolbarButton>
 
         <ToolbarButton
+          data-typography-control="true"
+          onMouseDown={e => e.preventDefault()}
           active={font.italic}
           onClick={() => store.setCurrentFont({ italic: !font.italic })}
           title={t('plugin.style.italic', 'Italic (⌘I)')}
@@ -123,6 +137,8 @@ export const StyleToolbarContent: React.FC = () => {
         </ToolbarButton>
 
         <ToolbarButton
+          data-typography-control="true"
+          onMouseDown={e => e.preventDefault()}
           active={Boolean(font.underline)}
           fullSpanOnVertical
           onClick={() => store.setCurrentFont({ underline: !font.underline })}
@@ -136,32 +152,18 @@ export const StyleToolbarContent: React.FC = () => {
 
       <ToolbarGroup id="script_format">
         <ToolbarButton
-          active={false}
-          onClick={async () => {
-            const activeDoc = store.activeDoc;
-            if (!activeDoc) return;
-            if (activeDoc.selectedTextIds.size > 0) {
-              for (const tid of activeDoc.selectedTextIds) {
-                await store.applyChemTool({
-                  action: 'TextOperation',
-                  payload: { op: { type: 'FormatFormula', payload: { text_id: tid } } },
-                });
-              }
-            } else if (activeDoc.selectedAtomIds.size > 0) {
-              for (const aid of activeDoc.selectedAtomIds) {
-                await store.applyChemTool({
-                  action: 'TextOperation',
-                  payload: { op: { type: 'FormatFormula', payload: { atom_id: aid } } },
-                });
-              }
-            }
-          }}
+          data-typography-control="true"
+          onMouseDown={e => e.preventDefault()}
+          active={Boolean(font.formula)}
+          onClick={() => store.setFormulaMode(!font.formula)}
           title={t('plugin.style.formula_auto', 'Formula Auto-Format')}
         >
           <ChemIcon name="Text_StyleFormula" size={17} />
         </ToolbarButton>
 
         <ToolbarButton
+          data-typography-control="true"
+          onMouseDown={e => e.preventDefault()}
           active={font.subscript}
           onClick={() => store.setCurrentFont({ subscript: !font.subscript, superscript: false })}
           title={t('plugin.style.subscript', 'Subscript (X₂)')}
@@ -170,6 +172,8 @@ export const StyleToolbarContent: React.FC = () => {
         </ToolbarButton>
 
         <ToolbarButton
+          data-typography-control="true"
+          onMouseDown={e => e.preventDefault()}
           active={font.superscript}
           fullSpanOnVertical
           onClick={() => store.setCurrentFont({ superscript: !font.superscript, subscript: false })}
@@ -182,9 +186,10 @@ export const StyleToolbarContent: React.FC = () => {
       <ToolbarSeparator />
 
       <ToolbarGroup id="color_picker">
-        <div className="relative flex items-center justify-center w-7 h-7">
+        <div data-typography-control="true" className="relative flex items-center justify-center w-7 h-7">
           <input
             type="color"
+            data-typography-control="true"
             value={currentColor}
             onChange={e => store.setCurrentColor(e.target.value)}
             className="w-5 h-5 rounded cursor-pointer border border-slate-300 p-0 overflow-hidden"

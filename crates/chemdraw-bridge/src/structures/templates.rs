@@ -400,6 +400,7 @@ pub fn transform_graphic_entity_in_place(
             bounding_box,
             rotation_deg,
             line_height_pt,
+            max_width,
             ..
         } => {
             *pos = xform(*pos);
@@ -412,6 +413,9 @@ pub fn transform_graphic_entity_in_place(
             *rotation_deg += angle_rad.to_degrees();
             if let Some(lh) = line_height_pt {
                 *lh *= s;
+            }
+            if let Some(mw) = max_width {
+                *mw *= s;
             }
         }
         GraphicEntity::Circle {

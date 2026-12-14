@@ -209,6 +209,7 @@ impl CdxmlDocument {
                             font_size: Some(s.font_size),
                             bold: Some(s.is_bold),
                             italic: Some(s.is_italic),
+                            underline: Some(s.is_underline),
                             subscript: Some(s.is_subscript),
                             superscript: Some(s.is_superscript),
                             color: resolve_color_hex(s.color_idx, &self.color_table),
@@ -230,6 +231,8 @@ impl CdxmlDocument {
                         bounding_box: *bounding_box,
                         rotation_angle: Some(*rotation_deg),
                         runs: Some(runs),
+                        line_spacing: None,
+                        max_width: None,
                     });
                 }
                 GraphicEntity::Line {
@@ -724,6 +727,7 @@ impl CdxmlDocument {
                         font_size: Some(s.font_size),
                         bold: Some(s.is_bold),
                         italic: Some(s.is_italic),
+                        underline: Some(s.is_underline),
                         subscript: Some(s.is_subscript),
                         superscript: Some(s.is_superscript),
                         color: resolve_color_hex(s.color_idx, &self.color_table),
@@ -745,6 +749,8 @@ impl CdxmlDocument {
                     bounding_box: *bounding_box,
                     rotation_angle: Some(*rotation_deg),
                     runs: Some(runs),
+                    line_spacing: None,
+                    max_width: None,
                 });
             }
         }
@@ -1189,6 +1195,7 @@ mod tests {
             justification: Some("Right".to_string()),
             rotation_deg: 45.0,
             line_height_pt: None,
+            max_width: None,
         });
 
         let mol = doc.merged_molecule();

@@ -329,6 +329,7 @@ pub fn parse_standalone_text(
                 justification,
                 rotation_deg,
                 line_height_pt,
+                max_width: None,
             },
         ));
         *next_id += 1;

@@ -8,7 +8,9 @@ use crate::diff::{
     DocConfigMutation, FragmentMutation, GraphicMutation, TranslationDelta, XcdxDiff,
     compute_document_bounds,
 };
-use chemdraw_algorithms::{CleanUpOptions, cleanup_molecule_2d, refresh_xcdx_derived_metadata};
+use chemdraw_algorithms::{
+    CleanUpOptions, cleanup_molecule_2d, generate_3d_coordinates, refresh_xcdx_derived_metadata,
+};
 use chemdraw_bridge::chemistry::{rotate_atoms_3d_deltas, snap_bond_endpoint};
 use chemdraw_bridge::editor::tools::{ChemToolPayload, TextOperationPayload, apply_chem_tool};
 use chemdraw_bridge::history::TransactionOp;
@@ -25,8 +27,8 @@ use chemdraw_render::color::resolve_cdxml_color;
 use chemdraw_xcdx::{
     ArrowType, Atom, Bond, BondType, BracketType, ChemicalStyle, DrawingBracket, DrawingShape,
     ElementGroup, GraphicEntity, Molecule, PageSetup, ReactionArrow, Selectable, TextAnnotation,
-    TextSpan, XcdxDocument, XcdxFragment, XcdxGraphicNode, XcdxRenderTheme,
-    compute_molecule_tight_bbox,
+    TextRun, TextSpan, XcdxDocument, XcdxFragment, XcdxGraphicNode, XcdxRenderTheme,
+    compute_molecule_tight_bbox, parse_formula_to_text_spans,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -164,9 +166,25 @@ pub enum XcdxCommand {
         #[serde(default)]
         italic: bool,
         #[serde(default)]
+        underline: bool,
+        #[serde(default)]
+        subscript: bool,
+        #[serde(default)]
+        superscript: bool,
+        #[serde(default)]
+        formula_mode: bool,
+        #[serde(default)]
         justification: Option<String>,
         #[serde(default)]
         color: Option<String>,
+        #[serde(default)]
+        line_height_pt: Option<f32>,
+        #[serde(default)]
+        max_width: Option<f32>,
+        #[serde(default)]
+        rotation_deg: Option<f32>,
+        #[serde(default)]
+        runs: Option<Vec<TextRun>>,
     },
     GroupEntities {
         #[serde(default)]
@@ -308,6 +326,10 @@ pub enum XcdxCommand {
         #[serde(default)]
         line_height_pt: Option<f32>,
         #[serde(default)]
+        max_width: Option<f32>,
+        #[serde(default)]
+        rotation_deg: Option<f32>,
+        #[serde(default)]
         stroke_style: Option<String>,
         #[serde(default)]
         arrowhead_end: Option<String>,
@@ -340,6 +362,112 @@ pub enum XcdxCommand {
         bond_ids: Vec<usize>,
         #[serde(default)]
         extra: Option<String>,
+    },
+    SetAtomExtendedProps {
+        atom_id: usize,
+        #[serde(default)]
+        element: Option<String>,
+        #[serde(default)]
+        charge: Option<i8>,
+        #[serde(default)]
+        isotope: Option<Option<u16>>,
+        #[serde(default)]
+        radical: Option<bool>,
+        #[serde(default)]
+        explicit_hydrogens: Option<Option<u8>>,
+        #[serde(default)]
+        custom_label: Option<Option<String>>,
+        #[serde(default)]
+        substituents: Option<Option<String>>,
+        #[serde(default)]
+        free_sites: Option<Option<u8>>,
+        #[serde(default)]
+        ring_bond_count: Option<Option<String>>,
+        #[serde(default)]
+        unsaturation: Option<Option<String>>,
+        #[serde(default)]
+        abnormal_valence: Option<bool>,
+        #[serde(default)]
+        enhanced_stereo: Option<Option<String>>,
+        #[serde(default)]
+        stereo_group: Option<Option<u32>>,
+        #[serde(default)]
+        reaction_change: Option<Option<String>>,
+        #[serde(default)]
+        reaction_stereo: Option<Option<String>>,
+        #[serde(default)]
+        isotopic_abundance: Option<Option<String>>,
+        #[serde(default)]
+        color: Option<String>,
+    },
+    SetBondProps {
+        bond_id: usize,
+        #[serde(default)]
+        bond_type: Option<BondType>,
+        #[serde(default)]
+        swap_direction: bool,
+        #[serde(default)]
+        stereo: Option<Option<String>>,
+        #[serde(default)]
+        topology: Option<Option<String>>,
+        #[serde(default)]
+        reaction_center: Option<Option<String>>,
+        #[serde(default)]
+        double_position: Option<Option<String>>,
+        #[serde(default)]
+        line_width: Option<f32>,
+        #[serde(default)]
+        color: Option<String>,
+    },
+    UpdateBracketProps {
+        id: usize,
+        #[serde(default)]
+        bracket_type: Option<String>,
+        #[serde(default)]
+        subscript: Option<Option<String>>,
+        #[serde(default)]
+        usage: Option<String>,
+        #[serde(default)]
+        repeat_pattern: Option<String>,
+        #[serde(default)]
+        flip_type: Option<String>,
+        #[serde(default)]
+        color: Option<String>,
+    },
+    UpdateArrowProps {
+        id: usize,
+        #[serde(default)]
+        arrow_type: Option<String>,
+        #[serde(default)]
+        stroke_width: Option<f32>,
+        #[serde(default)]
+        dashed: Option<bool>,
+        #[serde(default)]
+        head_size: Option<f32>,
+        #[serde(default)]
+        head_width: Option<f32>,
+        #[serde(default)]
+        angular_size: Option<Option<f32>>,
+        #[serde(default)]
+        color: Option<String>,
+    },
+    UpdateShapeProps {
+        id: usize,
+        #[serde(default)]
+        stroke_color: Option<String>,
+        #[serde(default)]
+        fill_color: Option<String>,
+        #[serde(default)]
+        line_width: Option<f32>,
+        #[serde(default)]
+        dashed: Option<bool>,
+        #[serde(default)]
+        corner_radius: Option<Option<f32>>,
+    },
+    SetDocumentExtra {
+        key: String,
+        #[serde(default)]
+        value: Option<serde_json::Value>,
     },
 
     // --- 5. Scoped Legacy TransactionOp Bridge ---
@@ -699,6 +827,71 @@ fn shape_to_graphic_entity(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
+fn build_textbox_spans(
+    text: &str,
+    runs: Option<&[TextRun]>,
+    font_family: Option<&str>,
+    default_size: f32,
+    bold: bool,
+    italic: bool,
+    underline: bool,
+    subscript: bool,
+    superscript: bool,
+    formula_mode: bool,
+    default_color_idx: Option<usize>,
+    palette: &mut Vec<[f32; 3]>,
+) -> Vec<TextSpan> {
+    if let Some(rich) = runs
+        && !rich.is_empty()
+    {
+        return rich
+            .iter()
+            .map(|r| TextSpan {
+                text: r.text.clone(),
+                font_family: r
+                    .font_family
+                    .clone()
+                    .or_else(|| font_family.map(|s| s.to_string()))
+                    .or_else(|| Some("Arial".to_string())),
+                font_size: r.font_size.unwrap_or(default_size),
+                is_subscript: r.subscript.unwrap_or(false),
+                is_superscript: r.superscript.unwrap_or(false),
+                is_bold: r.bold.unwrap_or(bold),
+                is_italic: r.italic.unwrap_or(italic),
+                is_underline: r.underline.unwrap_or(underline),
+                color_idx: r
+                    .color
+                    .as_deref()
+                    .and_then(|c| ensure_palette_color_idx(palette, c))
+                    .or(default_color_idx),
+            })
+            .collect();
+    }
+    if formula_mode {
+        return parse_formula_to_text_spans(
+            text,
+            Some(font_family.unwrap_or("Arial").to_string()),
+            default_size,
+            bold,
+            italic,
+            underline,
+            default_color_idx,
+        );
+    }
+    vec![TextSpan {
+        text: text.to_string(),
+        font_family: Some(font_family.unwrap_or("Arial").to_string()),
+        font_size: default_size,
+        is_subscript: subscript,
+        is_superscript: superscript,
+        is_bold: bold,
+        is_italic: italic,
+        is_underline: underline,
+        color_idx: default_color_idx,
+    }]
+}
+
 fn text_annotation_to_textbox(
     id: usize,
     t: &TextAnnotation,
@@ -710,24 +903,30 @@ fn text_annotation_to_textbox(
         .as_deref()
         .and_then(|c| ensure_palette_color_idx(palette, c))
         .or(Some(0));
+    let fsz = t.font_size.unwrap_or(default_size);
+    let spans = build_textbox_spans(
+        &t.text,
+        t.runs.as_deref(),
+        t.font_family.as_deref(),
+        fsz,
+        t.bold.unwrap_or(false),
+        t.italic.unwrap_or(false),
+        false,
+        false,
+        false,
+        t.format.as_deref() == Some("formula"),
+        color_idx,
+        palette,
+    );
     GraphicEntity::TextBox {
         id,
         pos: t.pos,
-        spans: vec![TextSpan {
-            text: t.text.clone(),
-            font_family: t.font_family.clone().or_else(|| Some("Arial".to_string())),
-            font_size: t.font_size.unwrap_or(default_size),
-            is_subscript: false,
-            is_superscript: false,
-            is_bold: t.bold.unwrap_or(false),
-            is_italic: t.italic.unwrap_or(false),
-            is_underline: false,
-            color_idx,
-        }],
+        spans,
         bounding_box: t.bounding_box,
         justification: t.alignment.clone(),
         rotation_deg: t.rotation_angle.unwrap_or(0.0),
-        line_height_pt: None,
+        line_height_pt: t.line_spacing.map(|ls| (ls * fsz).max(4.0)),
+        max_width: t.max_width,
     }
 }
 
@@ -1363,8 +1562,16 @@ pub fn execute_command(
                                 font_size: fsz,
                                 bold: bold.unwrap_or(false),
                                 italic: italic.unwrap_or(false),
+                                underline: false,
+                                subscript: false,
+                                superscript: false,
+                                formula_mode: false,
                                 justification: alignment,
                                 color,
+                                line_height_pt: None,
+                                max_width: None,
+                                rotation_deg: None,
+                                runs: None,
                             },
                             diff.tx_group_id,
                         );
@@ -1374,10 +1581,10 @@ pub fn execute_command(
                         text,
                         font_family,
                         font_size: fsz,
+                        color,
                         bold,
                         italic,
                         alignment,
-                        ..
                     } => {
                         if let Some(pos_idx) = doc
                             .graphics
@@ -1385,10 +1592,14 @@ pub fn execute_command(
                             .iter()
                             .position(|t| t.entity_id() == id)
                         {
+                            let new_color_idx = color.as_deref().and_then(|c| {
+                                ensure_palette_color_idx(&mut doc.document.theme.color_palette, c)
+                            });
                             let before = doc.graphics.text_boxes[pos_idx].clone();
                             if let GraphicEntity::TextBox {
                                 spans,
                                 justification,
+                                bounding_box,
                                 ..
                             } = &mut doc.graphics.text_boxes[pos_idx]
                             {
@@ -1399,15 +1610,37 @@ pub fn execute_command(
                                     .first()
                                     .cloned()
                                     .unwrap_or_else(|| TextSpan::plain(""));
-                                let updated = TextSpan {
-                                    text: text.unwrap_or(base.text),
-                                    font_family: font_family.or(base.font_family),
-                                    font_size: fsz.unwrap_or(base.font_size),
-                                    is_bold: bold.unwrap_or(base.is_bold),
-                                    is_italic: italic.unwrap_or(base.is_italic),
-                                    ..base
-                                };
-                                *spans = vec![updated];
+                                if let Some(new_txt) = text {
+                                    *spans = vec![TextSpan {
+                                        text: new_txt,
+                                        font_family: font_family.or(base.font_family),
+                                        font_size: fsz.unwrap_or(base.font_size),
+                                        is_bold: bold.unwrap_or(base.is_bold),
+                                        is_italic: italic.unwrap_or(base.is_italic),
+                                        color_idx: new_color_idx.or(base.color_idx),
+                                        ..base
+                                    }];
+                                    *bounding_box = None;
+                                } else {
+                                    for sp in spans.iter_mut() {
+                                        if let Some(ref ff) = font_family {
+                                            sp.font_family = Some(ff.clone());
+                                        }
+                                        if let Some(sz) = fsz {
+                                            sp.font_size = sz;
+                                        }
+                                        if let Some(b) = bold {
+                                            sp.is_bold = b;
+                                        }
+                                        if let Some(it) = italic {
+                                            sp.is_italic = it;
+                                        }
+                                        if let Some(ci) = new_color_idx {
+                                            sp.color_idx = Some(ci);
+                                        }
+                                    }
+                                    *bounding_box = None;
+                                }
                             }
                             let after = doc.graphics.text_boxes[pos_idx].clone();
                             diff.graphics.push(GraphicMutation::UpdatedTextBox {
@@ -1418,21 +1651,85 @@ pub fn execute_command(
                             meta.modified_text_ids.push(id);
                         }
                     }
-                    TextOperationPayload::FormatFormula { atom_id, .. } => {
+                    TextOperationPayload::FormatFormula { text_id, atom_id } => {
+                        if let Some(tid) = text_id
+                            && let Some(pos_idx) = doc
+                                .graphics
+                                .text_boxes
+                                .iter()
+                                .position(|t| t.entity_id() == tid)
+                        {
+                            let before = doc.graphics.text_boxes[pos_idx].clone();
+                            if let GraphicEntity::TextBox {
+                                spans,
+                                bounding_box,
+                                ..
+                            } = &mut doc.graphics.text_boxes[pos_idx]
+                            {
+                                let joined: String =
+                                    spans.iter().map(|s| s.text.as_str()).collect();
+                                let first = spans
+                                    .first()
+                                    .cloned()
+                                    .unwrap_or_else(|| TextSpan::plain(""));
+                                *spans = parse_formula_to_text_spans(
+                                    &joined,
+                                    first.font_family.or_else(|| Some("Arial".to_string())),
+                                    if first.font_size > 0.5 {
+                                        first.font_size
+                                    } else {
+                                        font_size
+                                    },
+                                    first.is_bold,
+                                    first.is_italic,
+                                    first.is_underline,
+                                    first.color_idx.or(Some(0)),
+                                );
+                                *bounding_box = None;
+                            }
+                            let after = doc.graphics.text_boxes[pos_idx].clone();
+                            diff.graphics.push(GraphicMutation::UpdatedTextBox {
+                                index: pos_idx,
+                                before,
+                                after,
+                            });
+                            meta.modified_text_ids.push(tid);
+                        }
                         if let Some(aid) = atom_id
                             && let Some(fidx) = doc.topology.find_atom_fragment_index(aid)
                         {
                             let before = doc.topology.fragments[fidx].clone();
-                            let _ = apply_chem_tool(
-                                &mut doc.topology.fragments[fidx].molecule,
-                                ChemToolPayload::TextOperation {
-                                    op: TextOperationPayload::FormatFormula {
-                                        text_id: None,
-                                        atom_id: Some(aid),
-                                    },
-                                },
-                                bl,
-                            );
+                            if let Some(a) = doc.topology.fragments[fidx].molecule.get_atom_mut(aid)
+                            {
+                                let label = a.custom_label.clone().unwrap_or_else(|| {
+                                    if !a.formatted_spans.is_empty() {
+                                        a.formatted_spans.iter().map(|s| s.text.as_str()).collect()
+                                    } else {
+                                        a.element_enum().symbol().to_string()
+                                    }
+                                });
+                                let first_sp = a.formatted_spans.first().cloned();
+                                let fsz = a
+                                    .font_size
+                                    .or_else(|| first_sp.as_ref().map(|s| s.font_size))
+                                    .unwrap_or(font_size);
+                                a.formatted_spans = parse_formula_to_text_spans(
+                                    &label,
+                                    a.font_family
+                                        .clone()
+                                        .or_else(|| {
+                                            first_sp.as_ref().and_then(|s| s.font_family.clone())
+                                        })
+                                        .or_else(|| Some("Arial".to_string())),
+                                    fsz,
+                                    first_sp.as_ref().is_some_and(|s| s.is_bold),
+                                    first_sp.as_ref().is_some_and(|s| s.is_italic),
+                                    first_sp.as_ref().is_some_and(|s| s.is_underline),
+                                    first_sp.as_ref().and_then(|s| s.color_idx).or(Some(0)),
+                                );
+                                a.visible = true;
+                            }
+                            doc.topology.fragments[fidx].recompute_bbox();
                             let after = doc.topology.fragments[fidx].clone();
                             diff.fragments.push(FragmentMutation::Updated {
                                 fragment_id: after.fragment_id,
@@ -2021,8 +2318,16 @@ pub fn execute_command(
             font_size: fsz,
             bold,
             italic,
+            underline,
+            subscript,
+            superscript,
+            formula_mode,
             justification,
             color,
+            line_height_pt,
+            max_width,
+            rotation_deg,
+            runs,
         } => {
             diff.label = "UpsertTextBox".to_string();
             let before_cfg = doc.document.clone();
@@ -2031,6 +2336,20 @@ pub fn execute_command(
                 .as_deref()
                 .and_then(|c| ensure_palette_color_idx(&mut doc.document.theme.color_palette, c))
                 .or(Some(0));
+            let built_spans = build_textbox_spans(
+                &text,
+                runs.as_deref(),
+                font_family.as_deref(),
+                fsz.unwrap_or(font_size),
+                bold,
+                italic,
+                underline,
+                subscript,
+                superscript,
+                formula_mode,
+                color_idx,
+                &mut doc.document.theme.color_palette,
+            );
             if doc.document.theme.color_palette.len() != palette_len_before {
                 diff.doc_config = Some(DocConfigMutation {
                     before: Box::new(before_cfg),
@@ -2045,24 +2364,24 @@ pub fn execute_command(
                     .position(|t| t.entity_id() == existing_id)
             {
                 let before = doc.graphics.text_boxes[idx].clone();
+                let (prev_rot, prev_lh, prev_mw) = match &before {
+                    GraphicEntity::TextBox {
+                        rotation_deg: r,
+                        line_height_pt: lh,
+                        max_width: mw,
+                        ..
+                    } => (*r, *lh, *mw),
+                    _ => (0.0, None, None),
+                };
                 let after = GraphicEntity::TextBox {
                     id: existing_id,
                     pos,
-                    spans: vec![TextSpan {
-                        text,
-                        font_family: font_family.or_else(|| Some("Arial".to_string())),
-                        font_size: fsz.unwrap_or(font_size),
-                        is_subscript: false,
-                        is_superscript: false,
-                        is_bold: bold,
-                        is_italic: italic,
-                        is_underline: false,
-                        color_idx,
-                    }],
+                    spans: built_spans,
                     bounding_box: None,
                     justification,
-                    rotation_deg: 0.0,
-                    line_height_pt: None,
+                    rotation_deg: rotation_deg.unwrap_or(prev_rot),
+                    line_height_pt: line_height_pt.or(prev_lh),
+                    max_width: max_width.or(prev_mw),
                 };
                 doc.graphics.text_boxes[idx] = after.clone();
                 diff.graphics.push(GraphicMutation::UpdatedTextBox {
@@ -2077,21 +2396,12 @@ pub fn execute_command(
                 let entity = GraphicEntity::TextBox {
                     id: tid,
                     pos,
-                    spans: vec![TextSpan {
-                        text,
-                        font_family: font_family.or_else(|| Some("Arial".to_string())),
-                        font_size: fsz.unwrap_or(font_size),
-                        is_subscript: false,
-                        is_superscript: false,
-                        is_bold: bold,
-                        is_italic: italic,
-                        is_underline: false,
-                        color_idx,
-                    }],
+                    spans: built_spans,
                     bounding_box: None,
                     justification,
-                    rotation_deg: 0.0,
-                    line_height_pt: None,
+                    rotation_deg: rotation_deg.unwrap_or(0.0),
+                    line_height_pt,
+                    max_width,
                 };
                 while doc.graphics.text_box_zs.len() < doc.graphics.text_boxes.len() {
                     doc.graphics.text_box_zs.push(0);
@@ -2833,6 +3143,8 @@ pub fn execute_command(
             superscript,
             alignment,
             line_height_pt,
+            max_width,
+            rotation_deg: next_rotation_deg,
             stroke_style,
             arrowhead_end,
             fill_style,
@@ -2982,6 +3294,9 @@ pub fn execute_command(
                         spans,
                         justification,
                         line_height_pt: lhp,
+                        max_width: mw,
+                        rotation_deg: rdeg,
+                        bounding_box,
                         ..
                     } = tb
                     {
@@ -3017,6 +3332,13 @@ pub fn execute_command(
                         if let Some(lh) = line_height_pt {
                             *lhp = Some(lh);
                         }
+                        if let Some(w) = max_width {
+                            *mw = if w > 8.0 { Some(w) } else { None };
+                        }
+                        if let Some(deg) = next_rotation_deg {
+                            *rdeg = deg;
+                        }
+                        *bounding_box = None;
                     }
                     let after = tb.clone();
                     if after != before {
@@ -3097,50 +3419,821 @@ pub fn execute_command(
             let aset: HashSet<usize> = atom_ids.into_iter().collect();
             let bset: HashSet<usize> = bond_ids.into_iter().collect();
             let select_all = aset.is_empty() && bset.is_empty();
-            let mut total_changed = 0usize;
-            for frag in &mut doc.topology.fragments {
-                let frag_atoms: Vec<usize> = frag
-                    .molecule
-                    .atoms
-                    .iter()
-                    .filter(|a| select_all || aset.contains(&a.id))
-                    .map(|a| a.id)
-                    .collect();
-                let frag_bonds: Vec<usize> = frag
-                    .molecule
-                    .bonds
-                    .iter()
-                    .filter(|b| select_all || bset.contains(&b.id))
-                    .map(|b| b.id)
-                    .collect();
-                let has_target = if select_all {
-                    !frag.molecule.atoms.is_empty() || !frag.molecule.bonds.is_empty()
-                } else {
-                    !frag_atoms.is_empty() || !frag_bonds.is_empty()
-                };
-                if !has_target {
-                    continue;
+
+            match action.as_str() {
+                "clear_annotations" => {
+                    let count = doc.graphics.text_boxes.len();
+                    for idx in (0..count).rev() {
+                        let entity = doc.graphics.text_boxes.remove(idx);
+                        let z = if idx < doc.graphics.text_box_zs.len() {
+                            Some(doc.graphics.text_box_zs.remove(idx))
+                        } else {
+                            None
+                        };
+                        diff.graphics.push(GraphicMutation::RemovedTextBox {
+                            index: idx,
+                            entity,
+                            z,
+                        });
+                    }
+                    meta.changed_count = count;
                 }
-                let before = frag.clone();
-                let changed = chemdraw_bridge::chemistry::apply_structure_action(
-                    &mut frag.molecule,
-                    &action,
-                    &frag_atoms,
-                    &frag_bonds,
-                    extra.as_deref(),
-                )?;
-                if changed > 0 {
-                    total_changed += changed;
-                    frag.recompute_bbox();
-                    let after = frag.clone();
-                    diff.fragments.push(FragmentMutation::Updated {
-                        fragment_id: after.fragment_id,
-                        before,
-                        after,
-                    });
+                "autonumber_reaction" => {
+                    let before_cfg = doc.document.clone();
+                    if let Some(serde_json::Value::Array(prev_ids)) =
+                        doc.document.extra.remove("reaction_number_ids")
+                    {
+                        let remove_set: HashSet<usize> = prev_ids
+                            .iter()
+                            .filter_map(|v| v.as_u64().map(|n| n as usize))
+                            .collect();
+                        for idx in (0..doc.graphics.text_boxes.len()).rev() {
+                            if remove_set.contains(&doc.graphics.text_boxes[idx].entity_id()) {
+                                let entity = doc.graphics.text_boxes.remove(idx);
+                                let z = if idx < doc.graphics.text_box_zs.len() {
+                                    Some(doc.graphics.text_box_zs.remove(idx))
+                                } else {
+                                    None
+                                };
+                                diff.graphics.push(GraphicMutation::RemovedTextBox {
+                                    index: idx,
+                                    entity,
+                                    z,
+                                });
+                            }
+                        }
+                    }
+
+                    let labels = chemdraw_plugins::compute_reaction_number_labels(doc);
+                    let mut new_ids = Vec::with_capacity(labels.len());
+                    for item in labels {
+                        let tid = doc.alloc_id();
+                        let z = doc.alloc_z();
+                        let entity = GraphicEntity::TextBox {
+                            id: tid,
+                            pos: item.pos,
+                            spans: vec![TextSpan {
+                                text: item.label,
+                                font_family: Some("Arial".to_string()),
+                                font_size: font_size.max(11.0),
+                                is_subscript: false,
+                                is_superscript: false,
+                                is_bold: true,
+                                is_italic: false,
+                                is_underline: false,
+                                color_idx: Some(0),
+                            }],
+                            bounding_box: None,
+                            justification: Some("center".to_string()),
+                            rotation_deg: 0.0,
+                            line_height_pt: None,
+                            max_width: None,
+                        };
+                        let idx = doc.graphics.text_boxes.len();
+                        doc.graphics.text_boxes.push(entity.clone());
+                        doc.graphics.text_box_zs.push(z);
+                        diff.graphics.push(GraphicMutation::AddedTextBox {
+                            index: idx,
+                            entity,
+                            z: Some(z),
+                        });
+                        meta.added_text_ids.push(tid);
+                        new_ids.push(serde_json::Value::from(tid as u64));
+                    }
+                    doc.document.extra.insert(
+                        "reaction_number_ids".to_string(),
+                        serde_json::Value::Array(new_ids.clone()),
+                    );
+                    if doc.document != before_cfg {
+                        diff.doc_config = Some(DocConfigMutation {
+                            before: Box::new(before_cfg),
+                            after: Box::new(doc.document.clone()),
+                        });
+                    }
+                    meta.changed_count = new_ids.len();
+                }
+                "clear_reaction_numbers" => {
+                    let before_cfg = doc.document.clone();
+                    let tracked_ids: HashSet<usize> = doc
+                        .document
+                        .extra
+                        .remove("reaction_number_ids")
+                        .and_then(|v| v.as_array().cloned())
+                        .unwrap_or_default()
+                        .into_iter()
+                        .filter_map(|v| v.as_u64().map(|n| n as usize))
+                        .collect();
+                    let mut removed = 0usize;
+                    for idx in (0..doc.graphics.text_boxes.len()).rev() {
+                        let should_remove = if !tracked_ids.is_empty() {
+                            tracked_ids.contains(&doc.graphics.text_boxes[idx].entity_id())
+                        } else if let GraphicEntity::TextBox { spans, .. } =
+                            &doc.graphics.text_boxes[idx]
+                        {
+                            let txt: String = spans.iter().map(|s| s.text.as_str()).collect();
+                            let t = txt.trim();
+                            !t.is_empty()
+                                && t.len() <= 3
+                                && t.chars().next().is_some_and(|c| c.is_ascii_digit())
+                        } else {
+                            false
+                        };
+                        if should_remove {
+                            let entity = doc.graphics.text_boxes.remove(idx);
+                            let z = if idx < doc.graphics.text_box_zs.len() {
+                                Some(doc.graphics.text_box_zs.remove(idx))
+                            } else {
+                                None
+                            };
+                            diff.graphics.push(GraphicMutation::RemovedTextBox {
+                                index: idx,
+                                entity,
+                                z,
+                            });
+                            removed += 1;
+                        }
+                    }
+                    if doc.document != before_cfg {
+                        diff.doc_config = Some(DocConfigMutation {
+                            before: Box::new(before_cfg),
+                            after: Box::new(doc.document.clone()),
+                        });
+                    }
+                    meta.changed_count = removed;
+                }
+                "map_reaction" => {
+                    let pairs = chemdraw_plugins::compute_reaction_atom_mapping(doc);
+                    if !pairs.is_empty() {
+                        let map_lookup: HashMap<usize, usize> = pairs.into_iter().collect();
+                        let mut changed = 0usize;
+                        for frag in &mut doc.topology.fragments {
+                            let before = frag.clone();
+                            let mut frag_touched = false;
+                            for a in &mut frag.molecule.atoms {
+                                if let Some(&mnum) = map_lookup.get(&a.id) {
+                                    a.custom_label = Some(format!("{}:{}", a.element, mnum));
+                                    refresh_atom_label_spans(a, font_size);
+                                    frag_touched = true;
+                                    changed += 1;
+                                }
+                            }
+                            if frag_touched {
+                                frag.recompute_bbox();
+                                let after = frag.clone();
+                                diff.fragments.push(FragmentMutation::Updated {
+                                    fragment_id: after.fragment_id,
+                                    before,
+                                    after,
+                                });
+                            }
+                        }
+                        meta.changed_count = changed;
+                    } else {
+                        let mut counter = 1usize;
+                        for frag in &mut doc.topology.fragments {
+                            let before = frag.clone();
+                            let mut frag_touched = false;
+                            for a in &mut frag.molecule.atoms {
+                                if (select_all || aset.contains(&a.id)) && a.element != "H" {
+                                    a.custom_label = Some(format!("{}:{}", a.element, counter));
+                                    refresh_atom_label_spans(a, font_size);
+                                    counter += 1;
+                                    frag_touched = true;
+                                }
+                            }
+                            if frag_touched {
+                                frag.recompute_bbox();
+                                let after = frag.clone();
+                                diff.fragments.push(FragmentMutation::Updated {
+                                    fragment_id: after.fragment_id,
+                                    before,
+                                    after,
+                                });
+                            }
+                        }
+                        meta.changed_count = counter.saturating_sub(1);
+                    }
+                }
+                "conformer_3d" | "cleanup_3d" => {
+                    let mut total_changed = 0usize;
+                    for frag in &mut doc.topology.fragments {
+                        let matches_frag =
+                            select_all || frag.molecule.atoms.iter().any(|a| aset.contains(&a.id));
+                        if !matches_frag || frag.molecule.atoms.is_empty() {
+                            continue;
+                        }
+                        if let Ok(mol3d) = generate_3d_coordinates(&frag.molecule) {
+                            let before = frag.clone();
+                            let mut cx = 0.0f32;
+                            let mut cy = 0.0f32;
+                            for a in &frag.molecule.atoms {
+                                cx += a.pos[0];
+                                cy += a.pos[1];
+                            }
+                            let n = frag.molecule.atoms.len() as f32;
+                            cx /= n;
+                            cy /= n;
+
+                            let map3d: HashMap<usize, [f32; 3]> =
+                                mol3d.atoms.into_iter().map(|a| (a.id, a.pos)).collect();
+                            for a in &mut frag.molecule.atoms {
+                                if let Some(p3) = map3d.get(&a.id) {
+                                    a.pos = [cx + p3[0] * 22.0, cy - p3[1] * 22.0];
+                                    a.pos_z = Some(p3[2] * 22.0);
+                                    a.show_perspective = Some(true);
+                                    total_changed += 1;
+                                }
+                            }
+                            for b in &mut frag.molecule.bonds {
+                                b.show_perspective = Some(true);
+                            }
+                            frag.recompute_bbox();
+                            let after = frag.clone();
+                            diff.fragments.push(FragmentMutation::Updated {
+                                fragment_id: after.fragment_id,
+                                before,
+                                after,
+                            });
+                        }
+                    }
+                    meta.changed_count = total_changed;
+                }
+                _ => {
+                    let mut total_changed = 0usize;
+                    for frag in &mut doc.topology.fragments {
+                        let frag_atoms: Vec<usize> = frag
+                            .molecule
+                            .atoms
+                            .iter()
+                            .filter(|a| select_all || aset.contains(&a.id))
+                            .map(|a| a.id)
+                            .collect();
+                        let frag_bonds: Vec<usize> = frag
+                            .molecule
+                            .bonds
+                            .iter()
+                            .filter(|b| select_all || bset.contains(&b.id))
+                            .map(|b| b.id)
+                            .collect();
+                        let has_target = if select_all {
+                            !frag.molecule.atoms.is_empty() || !frag.molecule.bonds.is_empty()
+                        } else {
+                            !frag_atoms.is_empty() || !frag_bonds.is_empty()
+                        };
+                        if !has_target {
+                            continue;
+                        }
+                        let before = frag.clone();
+                        let changed = chemdraw_bridge::chemistry::apply_structure_action(
+                            &mut frag.molecule,
+                            &action,
+                            &frag_atoms,
+                            &frag_bonds,
+                            extra.as_deref(),
+                        )?;
+                        if changed > 0 {
+                            for a in &mut frag.molecule.atoms {
+                                refresh_atom_label_spans(a, font_size);
+                            }
+                            total_changed += changed;
+                            frag.recompute_bbox();
+                            let after = frag.clone();
+                            diff.fragments.push(FragmentMutation::Updated {
+                                fragment_id: after.fragment_id,
+                                before,
+                                after,
+                            });
+                        }
+                    }
+                    meta.changed_count = total_changed;
                 }
             }
-            meta.changed_count = total_changed;
+        }
+
+        XcdxCommand::SetAtomExtendedProps {
+            atom_id,
+            element,
+            charge,
+            isotope,
+            radical,
+            explicit_hydrogens,
+            custom_label,
+            substituents,
+            free_sites,
+            ring_bond_count,
+            unsaturation,
+            abnormal_valence,
+            enhanced_stereo,
+            stereo_group,
+            reaction_change,
+            reaction_stereo,
+            isotopic_abundance,
+            color,
+        } => {
+            diff.label = "SetAtomExtendedProps".to_string();
+            let fidx = doc
+                .topology
+                .find_atom_fragment_index(atom_id)
+                .ok_or_else(|| format!("Atom {} not found", atom_id))?;
+            let before = doc.topology.fragments[fidx].clone();
+            let parsed_rgb = color.as_deref().and_then(parse_color_rgb);
+            if let Some(atom) = doc.topology.fragments[fidx].molecule.get_atom_mut(atom_id) {
+                if let Some(el) = element {
+                    atom.element = el;
+                }
+                if let Some(ch) = charge {
+                    atom.charge = ch;
+                }
+                if let Some(iso) = isotope {
+                    atom.isotope = iso;
+                }
+                if let Some(rad) = radical {
+                    atom.has_radical = rad;
+                }
+                if let Some(eh) = explicit_hydrogens {
+                    atom.explicit_hydrogens = eh;
+                }
+                if let Some(lbl) = custom_label {
+                    atom.custom_label = lbl;
+                }
+                if let Some(sub) = substituents {
+                    atom.substituents = sub;
+                }
+                if let Some(fs) = free_sites {
+                    atom.free_sites = fs;
+                }
+                if let Some(rbc) = ring_bond_count {
+                    atom.ring_bond_count = rbc;
+                }
+                if let Some(unsat) = unsaturation {
+                    atom.unsaturation = unsat;
+                }
+                if let Some(abn) = abnormal_valence {
+                    atom.abnormal_valence = Some(abn);
+                }
+                if let Some(est) = enhanced_stereo {
+                    atom.enhanced_stereo = est;
+                }
+                if let Some(sg) = stereo_group {
+                    atom.stereo_group = sg;
+                }
+                if let Some(rc) = reaction_change {
+                    atom.reaction_change = rc;
+                }
+                if let Some(rs) = reaction_stereo {
+                    atom.reaction_stereo = rs;
+                }
+                if let Some(ia) = isotopic_abundance {
+                    atom.isotopic_abundance = ia;
+                }
+                if let Some(rgb) = parsed_rgb {
+                    atom.color = Some(rgb);
+                }
+                refresh_atom_label_spans(atom, font_size);
+            }
+            doc.topology.fragments[fidx].recompute_bbox();
+            let after = doc.topology.fragments[fidx].clone();
+            if after != before {
+                diff.fragments.push(FragmentMutation::Updated {
+                    fragment_id: after.fragment_id,
+                    before,
+                    after,
+                });
+                meta.modified_atom_ids.push(atom_id);
+                meta.changed_count = 1;
+            }
+        }
+
+        XcdxCommand::SetBondProps {
+            bond_id,
+            bond_type,
+            swap_direction,
+            stereo,
+            topology,
+            reaction_center,
+            double_position,
+            line_width,
+            color,
+        } => {
+            diff.label = "SetBondProps".to_string();
+            let fidx = doc
+                .topology
+                .find_bond_fragment_index(bond_id)
+                .ok_or_else(|| format!("Bond {} not found", bond_id))?;
+            let before = doc.topology.fragments[fidx].clone();
+            let parsed_rgb = color.as_deref().and_then(parse_color_rgb);
+            if let Some(b) = doc.topology.fragments[fidx].molecule.get_bond_mut(bond_id) {
+                if let Some(bt) = bond_type {
+                    b.bond_type = bt;
+                }
+                if swap_direction {
+                    std::mem::swap(&mut b.source, &mut b.target);
+                }
+                if let Some(st) = stereo {
+                    b.stereo = st;
+                }
+                if let Some(top) = topology {
+                    b.topology = top;
+                }
+                if let Some(rc) = reaction_center {
+                    b.reaction_center = rc;
+                }
+                if let Some(dp) = double_position {
+                    b.double_position = dp;
+                    b.position = b.double_position.clone();
+                }
+                if let Some(lw) = line_width {
+                    b.line_width = Some(lw);
+                }
+                if let Some(rgb) = parsed_rgb {
+                    b.color = Some(rgb);
+                }
+            }
+            let after = doc.topology.fragments[fidx].clone();
+            if after != before {
+                diff.fragments.push(FragmentMutation::Updated {
+                    fragment_id: after.fragment_id,
+                    before,
+                    after,
+                });
+                meta.modified_bond_ids.push(bond_id);
+                meta.changed_count = 1;
+            }
+        }
+
+        XcdxCommand::UpdateBracketProps {
+            id,
+            bracket_type,
+            subscript,
+            usage,
+            repeat_pattern,
+            flip_type,
+            color,
+        } => {
+            diff.label = "UpdateBracketProps".to_string();
+            let before_cfg = doc.document.clone();
+            let new_cidx = color
+                .as_deref()
+                .and_then(|c| ensure_palette_color_idx(&mut doc.document.theme.color_palette, c));
+
+            if let Some(node_idx) = doc.graphics.nodes.iter().position(|n| n.id == id) {
+                let before_node = doc.graphics.nodes[node_idx].clone();
+                if let GraphicEntity::Bracket {
+                    bracket_type: bt,
+                    charge_label,
+                    color_idx,
+                    ..
+                } = &mut doc.graphics.nodes[node_idx].entity
+                {
+                    if let Some(ref kind) = bracket_type {
+                        *bt = match kind.to_ascii_lowercase().as_str() {
+                            "round" | "curve" | "parentheses" => BracketType::Round,
+                            "curly" | "brace" | "braces" => BracketType::Curly,
+                            _ => BracketType::Square,
+                        };
+                    }
+                    if let Some(sub) = subscript {
+                        *charge_label = sub;
+                    }
+                    if let Some(ci) = new_cidx {
+                        *color_idx = Some(ci);
+                    }
+                }
+                if let Some(ref c) = color {
+                    doc.graphics.nodes[node_idx].resolved_stroke_hex = Some(c.clone());
+                }
+                doc.graphics.nodes[node_idx].bbox =
+                    doc.graphics.nodes[node_idx].entity.bounding_box();
+                let after_node = doc.graphics.nodes[node_idx].clone();
+                if after_node != before_node {
+                    diff.graphics.push(GraphicMutation::UpdatedNode {
+                        id,
+                        before: before_node,
+                        after: after_node,
+                    });
+                    meta.modified_graphic_ids.push(id);
+                }
+            }
+
+            if usage.is_some() || repeat_pattern.is_some() || flip_type.is_some() {
+                let map_val = doc
+                    .document
+                    .extra
+                    .entry("bracket_props".to_string())
+                    .or_insert_with(|| serde_json::Value::Object(serde_json::Map::new()));
+                if let serde_json::Value::Object(bmap) = map_val {
+                    let entry = bmap
+                        .entry(id.to_string())
+                        .or_insert_with(|| serde_json::Value::Object(serde_json::Map::new()));
+                    if let serde_json::Value::Object(obj) = entry {
+                        if let Some(u) = usage {
+                            obj.insert("usage".to_string(), serde_json::Value::String(u));
+                        }
+                        if let Some(rp) = repeat_pattern {
+                            obj.insert("repeat_pattern".to_string(), serde_json::Value::String(rp));
+                        }
+                        if let Some(ft) = flip_type {
+                            obj.insert("flip_type".to_string(), serde_json::Value::String(ft));
+                        }
+                    }
+                }
+            }
+
+            if doc.document != before_cfg {
+                diff.doc_config = Some(DocConfigMutation {
+                    before: Box::new(before_cfg),
+                    after: Box::new(doc.document.clone()),
+                });
+            }
+            meta.changed_count = 1;
+        }
+
+        XcdxCommand::UpdateArrowProps {
+            id,
+            arrow_type,
+            stroke_width,
+            dashed,
+            head_size,
+            head_width,
+            angular_size,
+            color,
+        } => {
+            diff.label = "UpdateArrowProps".to_string();
+            let before_cfg = doc.document.clone();
+            let new_cidx = color
+                .as_deref()
+                .and_then(|c| ensure_palette_color_idx(&mut doc.document.theme.color_palette, c));
+
+            if let Some(node_idx) = doc.graphics.nodes.iter().position(|n| n.id == id) {
+                let before_node = doc.graphics.nodes[node_idx].clone();
+                if let GraphicEntity::Arrow {
+                    arrow_type: at,
+                    head_size: hs,
+                    stroke_width: sw,
+                    dashed: is_dashed,
+                    color_idx,
+                    head_width: hw,
+                    angular_size: ang,
+                    ..
+                } = &mut doc.graphics.nodes[node_idx].entity
+                {
+                    if let Some(ref kind) = arrow_type {
+                        *at = match kind.to_ascii_lowercase().as_str() {
+                            "equilibrium" => ArrowType::Equilibrium,
+                            "resonance" => ArrowType::Resonance,
+                            "retrosynthetic" | "retro" => ArrowType::Retrosynthetic,
+                            "hollow" => ArrowType::Hollow,
+                            "no_head" | "nohead" | "line" => ArrowType::NoHead,
+                            "half_left" | "halfleft" => ArrowType::HalfLeft,
+                            "half_right" | "halfright" => ArrowType::HalfRight,
+                            _ => ArrowType::Full,
+                        };
+                    }
+                    if let Some(w) = stroke_width {
+                        *sw = w.clamp(0.4, 12.0);
+                    }
+                    if let Some(d) = dashed {
+                        *is_dashed = d;
+                    }
+                    if let Some(hsz) = head_size {
+                        *hs = hsz.clamp(3.0, 40.0);
+                    }
+                    if let Some(hw_val) = head_width {
+                        *hw = Some(hw_val.clamp(2.0, 30.0));
+                    }
+                    if let Some(ang_val) = angular_size {
+                        *ang = ang_val;
+                    }
+                    if let Some(ci) = new_cidx {
+                        *color_idx = Some(ci);
+                    }
+                }
+                if let Some(ref c) = color {
+                    doc.graphics.nodes[node_idx].resolved_stroke_hex = Some(c.clone());
+                }
+                doc.graphics.nodes[node_idx].bbox =
+                    doc.graphics.nodes[node_idx].entity.bounding_box();
+                let after_node = doc.graphics.nodes[node_idx].clone();
+                if after_node != before_node {
+                    diff.graphics.push(GraphicMutation::UpdatedNode {
+                        id,
+                        before: before_node,
+                        after: after_node,
+                    });
+                    meta.modified_graphic_ids.push(id);
+                    meta.changed_count = 1;
+                }
+            }
+            if doc.document != before_cfg {
+                diff.doc_config = Some(DocConfigMutation {
+                    before: Box::new(before_cfg),
+                    after: Box::new(doc.document.clone()),
+                });
+            }
+        }
+
+        XcdxCommand::UpdateShapeProps {
+            id,
+            stroke_color,
+            fill_color,
+            line_width,
+            dashed,
+            corner_radius,
+        } => {
+            diff.label = "UpdateShapeProps".to_string();
+            let before_cfg = doc.document.clone();
+            let stroke_cidx = stroke_color
+                .as_deref()
+                .and_then(|c| ensure_palette_color_idx(&mut doc.document.theme.color_palette, c));
+            let clear_fill = fill_color.as_deref().is_some_and(|f| {
+                f.is_empty()
+                    || f.eq_ignore_ascii_case("none")
+                    || f.eq_ignore_ascii_case("transparent")
+            });
+            let fill_cidx = if clear_fill {
+                None
+            } else {
+                fill_color.as_deref().and_then(|c| {
+                    ensure_palette_color_idx(&mut doc.document.theme.color_palette, c)
+                })
+            };
+
+            if let Some(node_idx) = doc.graphics.nodes.iter().position(|n| n.id == id) {
+                let before_node = doc.graphics.nodes[node_idx].clone();
+                match &mut doc.graphics.nodes[node_idx].entity {
+                    GraphicEntity::Rectangle {
+                        stroke_width,
+                        filled,
+                        dashed: is_dashed,
+                        color_idx,
+                        fill_color_idx,
+                        corner_radius: cr,
+                        ..
+                    } => {
+                        if let Some(w) = line_width {
+                            *stroke_width = w.clamp(0.4, 16.0);
+                        }
+                        if let Some(d) = dashed {
+                            *is_dashed = d;
+                        }
+                        if let Some(ci) = stroke_cidx {
+                            *color_idx = Some(ci);
+                        }
+                        if clear_fill {
+                            *filled = false;
+                            *fill_color_idx = None;
+                        } else if let Some(fci) = fill_cidx {
+                            *filled = true;
+                            *fill_color_idx = Some(fci);
+                        }
+                        if let Some(radius) = corner_radius {
+                            *cr = radius;
+                        }
+                    }
+                    GraphicEntity::Oval {
+                        stroke_width,
+                        filled,
+                        dashed: is_dashed,
+                        color_idx,
+                        fill_color_idx,
+                        ..
+                    }
+                    | GraphicEntity::Circle {
+                        stroke_width,
+                        filled,
+                        dashed: is_dashed,
+                        color_idx,
+                        fill_color_idx,
+                        ..
+                    } => {
+                        if let Some(w) = line_width {
+                            *stroke_width = w.clamp(0.4, 16.0);
+                        }
+                        if let Some(d) = dashed {
+                            *is_dashed = d;
+                        }
+                        if let Some(ci) = stroke_cidx {
+                            *color_idx = Some(ci);
+                        }
+                        if clear_fill {
+                            *filled = false;
+                            *fill_color_idx = None;
+                        } else if let Some(fci) = fill_cidx {
+                            *filled = true;
+                            *fill_color_idx = Some(fci);
+                        }
+                    }
+                    GraphicEntity::Line {
+                        stroke_width,
+                        dashed: is_dashed,
+                        color_idx,
+                        ..
+                    } => {
+                        if let Some(w) = line_width {
+                            *stroke_width = w.clamp(0.4, 16.0);
+                        }
+                        if let Some(d) = dashed {
+                            *is_dashed = d;
+                        }
+                        if let Some(ci) = stroke_cidx {
+                            *color_idx = Some(ci);
+                        }
+                    }
+                    GraphicEntity::Path {
+                        stroke_width,
+                        filled,
+                        color_idx,
+                        fill_color_idx,
+                        ..
+                    } => {
+                        if let Some(w) = line_width {
+                            *stroke_width = w.clamp(0.4, 16.0);
+                        }
+                        if let Some(ci) = stroke_cidx {
+                            *color_idx = Some(ci);
+                        }
+                        if clear_fill {
+                            *filled = false;
+                            *fill_color_idx = None;
+                        } else if let Some(fci) = fill_cidx {
+                            *filled = true;
+                            *fill_color_idx = Some(fci);
+                        }
+                    }
+                    GraphicEntity::Curve {
+                        stroke_width,
+                        filled,
+                        dashed: is_dashed,
+                        color_idx,
+                        fill_color_idx,
+                        ..
+                    } => {
+                        if let Some(w) = line_width {
+                            *stroke_width = w.clamp(0.4, 16.0);
+                        }
+                        if let Some(d) = dashed {
+                            *is_dashed = d;
+                        }
+                        if let Some(ci) = stroke_cidx {
+                            *color_idx = Some(ci);
+                        }
+                        if clear_fill {
+                            *filled = false;
+                            *fill_color_idx = None;
+                        } else if let Some(fci) = fill_cidx {
+                            *filled = true;
+                            *fill_color_idx = Some(fci);
+                        }
+                    }
+                    _ => {}
+                }
+                if let Some(ref sc) = stroke_color {
+                    doc.graphics.nodes[node_idx].resolved_stroke_hex = Some(sc.clone());
+                }
+                if clear_fill {
+                    doc.graphics.nodes[node_idx].resolved_fill_hex = None;
+                } else if let Some(ref fc) = fill_color {
+                    doc.graphics.nodes[node_idx].resolved_fill_hex = Some(fc.clone());
+                }
+                doc.graphics.nodes[node_idx].bbox =
+                    doc.graphics.nodes[node_idx].entity.bounding_box();
+                let after_node = doc.graphics.nodes[node_idx].clone();
+                if after_node != before_node {
+                    diff.graphics.push(GraphicMutation::UpdatedNode {
+                        id,
+                        before: before_node,
+                        after: after_node,
+                    });
+                    meta.modified_graphic_ids.push(id);
+                    meta.changed_count = 1;
+                }
+            }
+            if doc.document != before_cfg {
+                diff.doc_config = Some(DocConfigMutation {
+                    before: Box::new(before_cfg),
+                    after: Box::new(doc.document.clone()),
+                });
+            }
+        }
+
+        XcdxCommand::SetDocumentExtra { key, value } => {
+            diff.label = format!("SetDocumentExtra:{}", key);
+            let before_cfg = doc.document.clone();
+            match value {
+                Some(v) => {
+                    doc.document.extra.insert(key, v);
+                }
+                None => {
+                    doc.document.extra.remove(&key);
+                }
+            }
+            if doc.document != before_cfg {
+                diff.doc_config = Some(DocConfigMutation {
+                    before: Box::new(before_cfg),
+                    after: Box::new(doc.document.clone()),
+                });
+                meta.changed_count = 1;
+            }
         }
 
         XcdxCommand::LegacyTransactionOp { op } => {

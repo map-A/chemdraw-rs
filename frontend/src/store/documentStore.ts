@@ -11,6 +11,7 @@ import type {
   ReactionArrow,
   DrawingBracket,
   TextAnnotation,
+  TextRun,
   DrawingShape,
   FontSettings,
   CurveSettings,
@@ -97,7 +98,13 @@ import {
   docMergeMoleculeSubgraph,
   docApplyStylePatch,
   docApplyStructureAction,
+  type StylePatchParams,
 } from '../api';
+import {
+  extractFontFromTextAnnotation,
+  formatChemicalFormulaRuns,
+  toTextRunDto,
+} from '../utils/richTextRuns';
 import { STATIONERY_OFFICIAL_PRESETS } from '../types/chem';
 import { getChemicalSampleById, OFFICIAL_CHEMICAL_SAMPLES } from '../plugin/samples/chemicalSamples';
 import { DEFAULT_MARKDOWN_TEMPLATE } from '../components/markdown';
@@ -140,16 +147,6 @@ export interface DocumentItem {
   metadata: DocumentMetadata;
 }
 
-async function dispatchWasmAction(action: string): Promise<boolean> {
-  try {
-    const { executeWasmAction } = await import('../plugin/wasmDispatcher');
-    return await executeWasmAction(action);
-  } catch (err) {
-    console.warn('dispatchWasmAction failed:', err);
-    return false;
-  }
-}
-
 export interface ActiveTemplateState {
   id?: string;
   molecule: Molecule;
@@ -186,9 +183,17 @@ export class DocumentManager {
     italic: false,
     subscript: false,
     superscript: false,
+    formula: false,
     alignment: 'left',
     lineSpacing: 1.2,
   };
+  private inlineStyleInterceptor: ((patch: Partial<FontSettings>, color?: string) => boolean) | null = null;
+
+  public registerInlineStyleInterceptor(
+    fn: ((patch: Partial<FontSettings>, color?: string) => boolean) | null
+  ): void {
+    this.inlineStyleInterceptor = fn;
+  }
   public currentCurveSettings: CurveSettings = {
     strokeStyle: 'plain',
     arrowheadStart: 'none',
@@ -994,7 +999,47 @@ export class DocumentManager {
     doc.selectedBracketIds = nextBrackets;
     doc.selectedTextIds = nextTexts;
     doc.selectedShapeIds = nextShapes;
+
+    // Sync active toolbar font & color from selected TextBox (without IPC mutation)
+    if (nextTexts.size > 0 && !this.inlineStyleInterceptor) {
+      const firstId = Array.from(nextTexts)[0];
+      const ann = (doc.molecule.texts || []).find(tx => tx.id === firstId);
+      if (ann) {
+        const extracted = extractFontFromTextAnnotation(ann, this.currentFont, this.currentColor);
+        this.currentFont = { ...this.currentFont, ...extracted.font };
+        if (extracted.color) {
+          this.currentColor = extracted.color;
+        }
+      }
+    } else if (nextTexts.size === 0 && nextAtoms.size === 1 && !this.inlineStyleInterceptor) {
+      const atomId = Array.from(nextAtoms)[0];
+      const atom = doc.molecule.atoms.find(a => a.id === atomId);
+      if (atom) {
+        const atomExt = atom as Atom & { font_family?: string; font_size?: number };
+        if (typeof atom.color === 'string') {
+          this.currentColor = atom.color;
+        }
+        if (atomExt.font_family || atomExt.font_size) {
+          this.currentFont = {
+            ...this.currentFont,
+            family: atomExt.font_family || this.currentFont.family,
+            size: atomExt.font_size || this.currentFont.size,
+          };
+        }
+      }
+    }
+
     this.notify();
+    const totalSelected =
+      nextAtoms.size +
+      nextBonds.size +
+      nextArrows.size +
+      nextBrackets.size +
+      nextTexts.size +
+      nextShapes.size;
+    if (totalSelected > 0 && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('chemdraw-selection-context-changed'));
+    }
   }
 
   public clearSelection(docId?: string) {
@@ -1217,7 +1262,7 @@ export class DocumentManager {
           if (kind === 'canvas') {
             return loadStationeryFile('embedded://ACS Document 1996.cds').then((res) => {
               const target = this.documents.get(id);
-              if (!target || target.filePath) return;
+              if (!res || !target || target.filePath) return;
               target.style = { ...res.style };
               if (res.page_setup) {
                 target.pageSetup = { ...target.pageSetup, ...res.page_setup, show_page_boundary: true };
@@ -1530,16 +1575,10 @@ export class DocumentManager {
           }
         }
       } catch (e) {
-        console.warn('Native copyAs failed, falling back:', e);
+        console.warn('Native copyAs failed:', e);
       }
     }
-    try {
-      const res = await dispatchWasmAction(`edit.copy_${format}`);
-      return res;
-    } catch (e) {
-      console.warn('copyAs failed:', e);
-      return false;
-    }
+    return false;
   }
 
   public async cut(docId?: string) {
@@ -1608,14 +1647,12 @@ export class DocumentManager {
         );
         if (payload && navigator.clipboard?.writeText) {
           await navigator.clipboard.writeText(payload.cdxml || payload.smiles);
-          return;
         }
+        return;
       } catch (err) {
         console.error('Backend copy error:', err);
       }
     }
-
-    await this.copyAs('cdxml');
   }
 
   public async paste(docId?: string, targetPos?: [number, number]) {
@@ -1796,29 +1833,237 @@ export class DocumentManager {
       color: textData.color || this.currentColor,
       bold: textData.bold ?? this.currentFont.bold,
       italic: textData.italic ?? this.currentFont.italic,
-      alignment: (textData.alignment as 'left' | 'center' | 'right') || 'left',
+      alignment: textData.alignment || 'left',
+      line_spacing: textData.line_spacing,
+      max_width: textData.max_width,
+      rotation_angle: textData.rotation_angle,
+      runs: textData.runs,
     };
     if (isTauri) {
-      void cmdDispatch(doc.id, {
-        cmd: 'UpsertTextBox',
-        args: {
-          id: null,
+      void this.upsertTextBox(
+        {
           pos: newText.pos,
           text: newText.text,
-          font_family: newText.fontFamily ?? null,
-          font_size: newText.fontSize ?? null,
+          fontFamily: newText.fontFamily,
+          fontSize: newText.fontSize,
           bold: Boolean(newText.bold),
           italic: Boolean(newText.italic),
-          justification: newText.alignment ?? null,
-          color: newText.color ?? null,
+          underline: Boolean(this.currentFont.underline),
+          subscript: Boolean(this.currentFont.subscript),
+          superscript: Boolean(this.currentFont.superscript),
+          formulaMode: Boolean(this.currentFont.formula),
+          alignment: newText.alignment,
+          lineHeightPt: newText.line_spacing ?? null,
+          maxWidth: newText.max_width ?? null,
+          rotationDeg: newText.rotation_angle ?? null,
+          color: newText.color,
+          runs: newText.runs,
         },
-      }).then((state) => {
-        if (state) void this.syncBackendState(doc.id, state);
-      });
+        doc.id
+      );
       return nextId;
     }
     this.applyTransaction({ type: 'add_text', text: newText }, doc.id);
     return nextId;
+  }
+
+  public async upsertTextBox(
+    params: {
+      id?: number | null;
+      pos: [number, number];
+      text: string;
+      fontFamily?: string;
+      fontSize?: number;
+      bold?: boolean;
+      italic?: boolean;
+      underline?: boolean;
+      subscript?: boolean;
+      superscript?: boolean;
+      formulaMode?: boolean;
+      alignment?: 'left' | 'center' | 'right' | 'justify';
+      lineHeightPt?: number | null;
+      maxWidth?: number | null;
+      rotationDeg?: number | null;
+      color?: string;
+      runs?: TextRun[];
+    },
+    docId?: string
+  ): Promise<DocumentStateDto | null> {
+    const doc = this.ensureDoc(docId);
+    const fontFamily = params.fontFamily || this.currentFont.family || 'Arial';
+    const fontSize = params.fontSize ?? this.currentFont.size ?? 12;
+    const color = params.color || this.currentColor;
+    const formulaMode = params.formulaMode ?? Boolean(this.currentFont.formula);
+
+    if (isTauri) {
+      const state = await cmdDispatch(doc.id, {
+        cmd: 'UpsertTextBox',
+        args: {
+          id: params.id ?? null,
+          pos: params.pos,
+          text: params.text,
+          font_family: fontFamily,
+          font_size: fontSize,
+          bold: params.bold ?? Boolean(this.currentFont.bold),
+          italic: params.italic ?? Boolean(this.currentFont.italic),
+          underline: params.underline ?? Boolean(this.currentFont.underline),
+          subscript: params.subscript ?? Boolean(this.currentFont.subscript),
+          superscript: params.superscript ?? Boolean(this.currentFont.superscript),
+          formula_mode: formulaMode,
+          justification: params.alignment ?? (this.currentFont.alignment === 'center' || this.currentFont.alignment === 'right' || this.currentFont.alignment === 'justify' ? this.currentFont.alignment : 'left'),
+          color,
+          line_height_pt:
+            params.lineHeightPt ??
+            (typeof this.currentFont.lineSpacing === 'number' && this.currentFont.lineSpacing > 0
+              ? fontSize * this.currentFont.lineSpacing
+              : null),
+          max_width: params.maxWidth ?? null,
+          rotation_deg: params.rotationDeg ?? null,
+          runs: params.runs && params.runs.length > 0 ? params.runs.map(toTextRunDto) : null,
+        },
+      });
+      if (state) {
+        await this.syncBackendState(doc.id, state);
+      }
+      return state;
+    }
+
+    const effectiveRuns =
+      params.runs && params.runs.length > 0
+        ? params.runs
+        : formulaMode
+        ? formatChemicalFormulaRuns(
+            params.text,
+            { ...this.currentFont, family: fontFamily, size: fontSize },
+            color
+          )
+        : undefined;
+
+    if (params.id != null) {
+      const existing = (doc.molecule.texts || []).find(t => t.id === params.id);
+      if (existing) {
+        existing.text = params.text;
+        existing.pos = params.pos;
+        existing.fontFamily = fontFamily;
+        existing.fontSize = fontSize;
+        existing.bold = params.bold ?? existing.bold;
+        existing.italic = params.italic ?? existing.italic;
+        existing.color = color;
+        existing.alignment = params.alignment ?? existing.alignment;
+        if (params.lineHeightPt !== undefined) existing.line_spacing = params.lineHeightPt ?? undefined;
+        if (params.maxWidth !== undefined) existing.max_width = params.maxWidth ?? undefined;
+        if (params.rotationDeg !== undefined) existing.rotation_angle = params.rotationDeg ?? undefined;
+        if (effectiveRuns) existing.runs = effectiveRuns;
+        existing.format = formulaMode ? 'formula' : 'plain';
+        this.notify();
+      }
+      return null;
+    }
+
+    const nextId = (doc.molecule.texts || []).reduce((max, tx) => Math.max(max, tx.id), 0) + 1;
+    const newText: TextAnnotation = {
+      id: nextId,
+      pos: params.pos,
+      text: params.text,
+      format: formulaMode ? 'formula' : 'plain',
+      fontFamily,
+      fontSize,
+      bold: params.bold ?? Boolean(this.currentFont.bold),
+      italic: params.italic ?? Boolean(this.currentFont.italic),
+      color,
+      alignment: params.alignment || 'left',
+      line_spacing: params.lineHeightPt ?? undefined,
+      max_width: params.maxWidth ?? undefined,
+      rotation_angle: params.rotationDeg ?? undefined,
+      runs: effectiveRuns,
+    };
+    this.applyTransaction({ type: 'add_text', text: newText }, doc.id);
+    return null;
+  }
+
+  public async deleteTextBoxById(textId: number, docId?: string): Promise<void> {
+    const doc = this.ensureDoc(docId);
+    if (isTauri) {
+      const state = await cmdDispatch(doc.id, {
+        cmd: 'RemoveEntities',
+        args: { text_ids: [textId] },
+      });
+      if (state) {
+        await this.syncBackendState(doc.id, state);
+      }
+      return;
+    }
+    doc.molecule.texts = (doc.molecule.texts || []).filter(t => t.id !== textId);
+    doc.selectedTextIds.delete(textId);
+    this.notify();
+  }
+
+  public async updateTextBoxProperties(
+    textIds: number[],
+    patch: Partial<Omit<StylePatchParams, 'atomIds' | 'bondIds' | 'shapeIds' | 'textIds'>>,
+    docId?: string
+  ): Promise<void> {
+    if (textIds.length === 0) return;
+    const doc = this.ensureDoc(docId);
+    if (isTauri) {
+      const state = await docApplyStylePatch(doc.id, {
+        atomIds: [],
+        bondIds: [],
+        shapeIds: [],
+        textIds,
+        ...patch,
+      });
+      if (state) {
+        await this.syncBackendState(doc.id, state);
+      }
+      return;
+    }
+    for (const tid of textIds) {
+      const tx = (doc.molecule.texts || []).find(item => item.id === tid);
+      if (!tx) continue;
+      if (patch.fontFamily !== undefined && patch.fontFamily !== null) tx.fontFamily = patch.fontFamily;
+      if (patch.fontSize !== undefined && patch.fontSize !== null) tx.fontSize = patch.fontSize;
+      if (patch.bold !== undefined && patch.bold !== null) tx.bold = patch.bold;
+      if (patch.italic !== undefined && patch.italic !== null) tx.italic = patch.italic;
+      if (patch.color !== undefined && patch.color !== null) tx.color = patch.color;
+      if (patch.alignment !== undefined && patch.alignment !== null) {
+        tx.alignment = patch.alignment.toLowerCase() as TextAnnotation['alignment'];
+      }
+      if (patch.lineHeightPt !== undefined) tx.line_spacing = patch.lineHeightPt ?? undefined;
+      if (patch.maxWidth !== undefined) tx.max_width = patch.maxWidth ?? undefined;
+      if (patch.rotationDeg !== undefined) tx.rotation_angle = patch.rotationDeg ?? undefined;
+    }
+    this.notify();
+  }
+
+  public setFormulaMode(active: boolean) {
+    this.currentFont = { ...this.currentFont, formula: active };
+    if (this.inlineStyleInterceptor && this.inlineStyleInterceptor({ formula: active })) {
+      this.notify();
+      return;
+    }
+    const doc = this.activeDoc;
+    if (doc && active) {
+      const textIds = Array.from(doc.selectedTextIds);
+      const atomIds = Array.from(doc.selectedAtomIds);
+      if (textIds.length > 0 || atomIds.length > 0) {
+        void (async () => {
+          for (const tid of textIds) {
+            await this.applyChemTool(
+              { action: 'TextOperation', payload: { op: { type: 'FormatFormula', payload: { text_id: tid } } } },
+              doc.id
+            );
+          }
+          for (const aid of atomIds) {
+            await this.applyChemTool(
+              { action: 'TextOperation', payload: { op: { type: 'FormatFormula', payload: { atom_id: aid } } } },
+              doc.id
+            );
+          }
+        })();
+      }
+    }
+    this.notify();
   }
 
   public addDrawingShape(shapeData: Partial<DrawingShape>, docId?: string) {
@@ -2012,26 +2257,38 @@ export class DocumentManager {
     const prev = doc.molecule.atoms.find((a) => a.id === id);
     if (!prev) return;
     if (isTauri) {
-      const nextAtom = { ...prev, ...patch };
-      const propKeys = new Set(['element', 'charge', 'isotope', 'has_radical', 'custom_label']);
-      const allSimple = Object.keys(patch).every((k) => propKeys.has(k));
-      if (allSimple) {
-        void cmdDispatch(doc.id, {
-          cmd: 'SetAtomProps',
-          args: {
-            atom_id: id,
-            element: patch.element,
-            charge: patch.charge,
-            isotope: 'isotope' in patch ? (patch.isotope ?? null) : undefined,
-            radical: patch.has_radical,
-            custom_label: 'custom_label' in patch ? (patch.custom_label ?? null) : undefined,
-          },
-        }).then((state) => {
-          if (state) void this.syncBackendState(doc.id, state);
-        });
-        return;
-      }
-      this.applyTransaction({ type: 'update_atom', prev, next: nextAtom }, doc.id);
+      const colorStr = typeof patch.color === 'string' ? patch.color : undefined;
+      void cmdDispatch(doc.id, {
+        cmd: 'SetAtomExtendedProps',
+        args: {
+          atom_id: id,
+          element: patch.element,
+          charge: patch.charge,
+          isotope: 'isotope' in patch ? (patch.isotope ?? null) : undefined,
+          radical: patch.has_radical,
+          explicit_hydrogens:
+            'explicit_hydrogens' in patch ? (patch.explicit_hydrogens ?? null) : undefined,
+          custom_label: 'custom_label' in patch ? (patch.custom_label ?? null) : undefined,
+          substituents: 'substituents' in patch ? (patch.substituents ?? null) : undefined,
+          free_sites: 'free_sites' in patch ? (patch.free_sites ?? null) : undefined,
+          ring_bond_count:
+            'ring_bond_count' in patch ? (patch.ring_bond_count ?? null) : undefined,
+          unsaturation: 'unsaturation' in patch ? (patch.unsaturation ?? null) : undefined,
+          abnormal_valence: patch.abnormal_valence ?? undefined,
+          enhanced_stereo:
+            'enhanced_stereo' in patch ? (patch.enhanced_stereo ?? null) : undefined,
+          stereo_group: 'stereo_group' in patch ? (patch.stereo_group ?? null) : undefined,
+          reaction_change:
+            'reaction_change' in patch ? (patch.reaction_change ?? null) : undefined,
+          reaction_stereo:
+            'reaction_stereo' in patch ? (patch.reaction_stereo ?? null) : undefined,
+          isotopic_abundance:
+            'isotopic_abundance' in patch ? (patch.isotopic_abundance ?? null) : undefined,
+          color: colorStr,
+        },
+      }).then((state) => {
+        if (state) void this.syncBackendState(doc.id, state);
+      });
       return;
     }
     this.applyTransaction({ type: 'update_atom', prev, next: { ...prev, ...patch } }, doc.id);
@@ -2041,11 +2298,27 @@ export class DocumentManager {
     const doc = this.ensureDoc(docId);
     const prev = doc.molecule.bonds.find((b) => b.id === id);
     if (!prev) return;
-    const keys = Object.keys(patch);
-    if (isTauri && keys.length === 1 && patch.bond_type !== undefined) {
+    if (isTauri) {
+      const bondExt = patch as Partial<Bond> & { double_position?: string | null; line_width?: number };
+      const colorStr = typeof patch.color === 'string' ? patch.color : undefined;
       void cmdDispatch(doc.id, {
-        cmd: 'ModifyBond',
-        args: { bond_id: id, bond_type: patch.bond_type },
+        cmd: 'SetBondProps',
+        args: {
+          bond_id: id,
+          bond_type: patch.bond_type,
+          stereo: 'stereo' in patch ? (patch.stereo ?? null) : undefined,
+          topology: 'topology' in patch ? (patch.topology ?? null) : undefined,
+          reaction_center:
+            'reaction_center' in patch ? (patch.reaction_center ?? null) : undefined,
+          double_position:
+            'position' in patch
+              ? (patch.position ?? null)
+              : 'double_position' in bondExt
+              ? (bondExt.double_position ?? null)
+              : undefined,
+          line_width: bondExt.line_width,
+          color: colorStr,
+        },
       }).then((state) => {
         if (state) void this.syncBackendState(doc.id, state);
       });
@@ -2061,10 +2334,15 @@ export class DocumentManager {
     const next = { ...prev, ...patch };
     if (isTauri) {
       void cmdDispatch(doc.id, {
-        cmd: 'UpdateGraphic',
+        cmd: 'UpdateBracketProps',
         args: {
           id,
-          entity: this.buildBracketEntityPayload(next),
+          bracket_type: patch.bracket_type,
+          subscript: 'subscript' in patch ? (patch.subscript ?? null) : undefined,
+          usage: patch.usage,
+          repeat_pattern: patch.repeat_pattern ?? undefined,
+          flip_type: patch.flip_type ?? undefined,
+          color: patch.color,
         },
       }).then((state) => {
         if (state) void this.syncBackendState(doc.id, state);
@@ -2072,6 +2350,100 @@ export class DocumentManager {
       return;
     }
     this.applyTransaction({ type: 'update_bracket', prev, next }, doc.id);
+  }
+
+  public updateArrow(
+    id: number,
+    patch: {
+      arrow_type?: ReactionArrow['arrow_type'] | string;
+      line_width?: number;
+      dashed?: boolean;
+      head_size?: number;
+      head_width?: number;
+      angular_size?: number | null;
+      color?: string;
+    },
+    docId?: string
+  ) {
+    const doc = this.ensureDoc(docId);
+    const prev = (doc.molecule.arrows || []).find((a) => a.id === id);
+    if (!prev) return;
+    if (isTauri) {
+      void cmdDispatch(doc.id, {
+        cmd: 'UpdateArrowProps',
+        args: {
+          id,
+          arrow_type: patch.arrow_type,
+          stroke_width: patch.line_width,
+          dashed: patch.dashed,
+          head_size: patch.head_size,
+          head_width: patch.head_width,
+          angular_size: patch.angular_size,
+          color: patch.color,
+        },
+      }).then((state) => {
+        if (state) void this.syncBackendState(doc.id, state);
+      });
+      return;
+    }
+    Object.assign(prev, patch);
+    this.notify();
+  }
+
+  public updateShape(
+    id: number,
+    patch: {
+      stroke_color?: string;
+      fill_color?: string;
+      line_width?: number;
+      line_style?: DrawingShape['line_style'];
+      corner_radius?: number | null;
+    },
+    docId?: string
+  ) {
+    const doc = this.ensureDoc(docId);
+    const prev = (doc.molecule.shapes || []).find((s) => s.id === id);
+    if (!prev) return;
+    if (isTauri) {
+      void cmdDispatch(doc.id, {
+        cmd: 'UpdateShapeProps',
+        args: {
+          id,
+          stroke_color: patch.stroke_color,
+          fill_color: patch.fill_color,
+          line_width: patch.line_width,
+          dashed:
+            patch.line_style !== undefined
+              ? patch.line_style === 'dashed' || patch.line_style === 'dotted'
+              : undefined,
+          corner_radius: 'corner_radius' in patch ? (patch.corner_radius ?? null) : undefined,
+        },
+      }).then((state) => {
+        if (state) void this.syncBackendState(doc.id, state);
+      });
+      return;
+    }
+    Object.assign(prev, patch);
+    this.notify();
+  }
+
+  public async setDocumentExtra(
+    key: string,
+    value: unknown,
+    docId?: string
+  ): Promise<DocumentStateDto | null> {
+    const doc = this.ensureDoc(docId);
+    if (isTauri) {
+      const state = await cmdDispatch(doc.id, {
+        cmd: 'SetDocumentExtra',
+        args: { key, value: value ?? null },
+      });
+      if (state) {
+        await this.syncBackendState(doc.id, state);
+      }
+      return state;
+    }
+    return null;
   }
 
   /**
@@ -2406,10 +2778,8 @@ export class DocumentManager {
       if (state) {
         await this.syncBackendState(doc.id, state);
         notificationService.success(t('msg.frame_added', 'Added frame ({type})', { type: frameType }), { source: 'Object' });
-        return;
       }
     }
-    await dispatchWasmAction(`obj.frame_${frameType}`);
   }
 
   public async rotate180(axis: 'horizontal' | 'vertical') {
@@ -2430,10 +2800,8 @@ export class DocumentManager {
       );
       if (state) {
         await this.syncBackendState(doc.id, state);
-        return;
       }
     }
-    await dispatchWasmAction(axis === 'vertical' ? 'obj.rotate_180_v' : 'obj.rotate_180_h');
   }
 
   public async flattenObjects() {
@@ -2444,10 +2812,8 @@ export class DocumentManager {
       if (state) {
         await this.syncBackendState(doc.id, state);
         notificationService.success(t('msg.flattened_objects', 'Flattened 3D perspective and groups'), { source: 'Object' });
-        return;
       }
     }
-    await dispatchWasmAction('obj.flatten');
   }
 
   // --- Geometric Transformations ---
@@ -2646,10 +3012,8 @@ export class DocumentManager {
       if (aligned) {
         await this.syncBackendState(doc.id, aligned);
         notificationService.success(t('msg.aligned_objects', 'Objects aligned: {mode}', { mode }), { source: 'Object' });
-        return;
       }
     }
-    await dispatchWasmAction(`obj.align_${mode}`);
   }
 
   public async distributeSelected(direction: 'horizontal' | 'vertical') {
@@ -2668,10 +3032,8 @@ export class DocumentManager {
       if (state) {
         await this.syncBackendState(doc.id, state);
         notificationService.success(t('msg.distributed_objects', 'Objects distributed: {direction}', { direction }), { source: 'Object' });
-        return;
       }
     }
-    await dispatchWasmAction(direction === 'vertical' ? 'obj.distribute_v' : 'obj.distribute_h');
   }
 
   public async cleanUpStructure(docId?: string) {
@@ -2686,13 +3048,11 @@ export class DocumentManager {
         if (state) {
           await this.syncBackendState(doc.id, state);
           notificationService.success(t('msg.cleanup_success', 'Structure cleaned up by Rust engine'), { source: 'Structure' });
-          return;
         }
       } catch (err) {
         console.warn('Native clean up failed:', err);
       }
     }
-    await dispatchWasmAction('struct.cleanup');
   }
 
   public async flipSelected(horizontal: boolean) {
@@ -2713,10 +3073,8 @@ export class DocumentManager {
       );
       if (state) {
         await this.syncBackendState(doc.id, state);
-        return;
       }
     }
-    await dispatchWasmAction(horizontal ? 'obj.flip_h' : 'obj.flip_v');
   }
 
   public async centerSelectedOnPage() {
@@ -2733,10 +3091,8 @@ export class DocumentManager {
       if (state) {
         await this.syncBackendState(doc.id, state);
         notificationService.success(t('msg.centered_page', 'Centered on page'), { source: 'Object' });
-        return;
       }
     }
-    await dispatchWasmAction('obj.center_page');
   }
 
   public async scaleSelected(scaleFactor: number) {
@@ -2798,6 +3154,10 @@ export class DocumentManager {
   // --- UI Modal Controls ---
   public setCurrentColor(color: string) {
     this.currentColor = color;
+    if (this.inlineStyleInterceptor && this.inlineStyleInterceptor({}, color)) {
+      this.notify();
+      return;
+    }
     const doc = this.activeDoc;
     if (doc && isTauri) {
       const sel = this.collectSelectedIds(doc);
@@ -2850,6 +3210,10 @@ export class DocumentManager {
 
   public setCurrentFont(fontUpdate: Partial<FontSettings>) {
     this.currentFont = { ...this.currentFont, ...fontUpdate };
+    if (this.inlineStyleInterceptor && this.inlineStyleInterceptor(fontUpdate)) {
+      this.notify();
+      return;
+    }
     const doc = this.activeDoc;
     if (doc && isTauri) {
       const sel = this.collectSelectedIds(doc);

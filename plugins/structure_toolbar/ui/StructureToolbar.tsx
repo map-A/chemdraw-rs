@@ -1,7 +1,8 @@
 import React from 'react';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
 import { useToolboxStore } from '@/store/toolboxStore';
-import { executeWasmAction } from '@/plugin/wasmDispatcher';
+import { documentStore } from '@/store/documentStore';
+import { checkValenceAndStructure } from '@/plugin/structureActions';
 import { structureAnalysisStore } from '@plugins/structure_analysis/ui';
 import { Sparkles, Search, RefreshCw } from 'lucide-react';
 import { useTranslation } from '@/i18n';
@@ -15,13 +16,16 @@ export const StructureToolbar: React.FC = () => {
     {
       id: 'clean',
       title: t('plugin.structure_tb.cleanup', 'Clean Up 2D Structure (⌘K)'),
-      onClick: () => executeWasmAction('struct.cleanup'),
+      onClick: () => void documentStore.cleanUpStructure(),
       icon: <Sparkles className="w-3.5 h-3.5 text-amber-600" />,
     },
     {
       id: 'check',
       title: t('plugin.structure_tb.check_valence', 'Check Valence & Structure'),
-      onClick: () => structureAnalysisStore.refreshAnalysis(),
+      onClick: () => {
+        structureAnalysisStore.refreshAnalysis();
+        void checkValenceAndStructure();
+      },
       icon: <Search className="w-3.5 h-3.5 text-sky-600" />,
     },
     {

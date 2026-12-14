@@ -5,6 +5,7 @@ import type {
   DragBracketState,
   DragPlacementState,
   DragShapeState,
+  DragTextBoxState,
   DragTableState,
   DragChainState,
   MarqueeBox,
@@ -84,6 +85,7 @@ export interface CanvasInteractiveState {
   isErasing?: boolean;
   eraserBucket?: EraserSweepBucket | null;
   dragShape?: DragShapeState | null;
+  dragTextBox?: DragTextBoxState | null;
   selectionTransformDrag?: SelectionTransformDragState | null;
 }
 
@@ -197,6 +199,7 @@ export async function dispatchMouseDown(
   // 1. Text Annotation Tool
   if (tool === 'text') {
     if (hitAtom) {
+      store.setSelection([hitAtom.id], [], [], [], [], [], targetDocId);
       ctx.openInlineEditor({
         wx: hitAtom.pos[0],
         wy: hitAtom.pos[1],
@@ -204,20 +207,27 @@ export async function dispatchMouseDown(
         initialText: hitAtom.custom_label || hitAtom.element,
       });
     } else if (hitText) {
+      store.setSelection([], [], [], [], [hitText.id], [], targetDocId);
       ctx.openInlineEditor({
         wx: hitText.pos[0],
         wy: hitText.pos[1],
         targetAtomId: null,
         targetTextId: hitText.id,
         initialText: hitText.text,
+        initialRuns: hitText.runs,
+        maxWidth: hitText.max_width ?? null,
+        initialAlignment: hitText.alignment,
+        initialLineSpacing:
+          hitText.line_spacing && hitText.fontSize
+            ? hitText.line_spacing / hitText.fontSize
+            : undefined,
+        rotationDeg: hitText.rotation_angle ?? null,
       });
     } else {
-      ctx.openInlineEditor({
-        wx,
-        wy,
-        targetAtomId: null,
-        initialText: '',
-      });
+      actions.setState(prev => ({
+        ...prev,
+        dragTextBox: { start: [wx, wy], current: [wx, wy] },
+      }));
     }
     return;
   }
@@ -264,6 +274,25 @@ export async function dispatchMouseDown(
           store.setSelection(frag.atomIds, frag.bondIds, [], [], [], [], targetDocId);
         }
         ctx.requestRepaint();
+        return;
+      }
+      if (hitText) {
+        store.setSelection([], [], [], [], [hitText.id], [], targetDocId);
+        ctx.openInlineEditor({
+          wx: hitText.pos[0],
+          wy: hitText.pos[1],
+          targetAtomId: null,
+          targetTextId: hitText.id,
+          initialText: hitText.text,
+          initialRuns: hitText.runs,
+          maxWidth: hitText.max_width ?? null,
+          initialAlignment: hitText.alignment,
+          initialLineSpacing:
+            hitText.line_spacing && hitText.fontSize
+              ? hitText.line_spacing / hitText.fontSize
+              : undefined,
+          rotationDeg: hitText.rotation_angle ?? null,
+        });
         return;
       }
     }
@@ -801,6 +830,15 @@ export function dispatchMouseMove(
     return;
   }
 
+  if (state.dragTextBox) {
+    actions.setState(prev => ({
+      ...prev,
+      dragTextBox: prev.dragTextBox ? { ...prev.dragTextBox, current: [wx, wy] } : null,
+    }));
+    ctx.requestRepaint();
+    return;
+  }
+
   if (state.dragShape) {
     const [sx, sy] = state.dragShape.start;
     let ex = wx;
@@ -1169,6 +1207,35 @@ export async function dispatchMouseUp(
       await ctx.store.scaleSelected(tf.scale);
     } else if (tf.mode === 'rotate' && Math.abs(tf.angleRad) > 0.005) {
       await ctx.store.rotateSelected(tf.angleRad);
+    }
+    ctx.requestRepaint();
+    return;
+  }
+
+  if (state.dragTextBox) {
+    const textDrag = state.dragTextBox;
+    actions.setState(prev => ({ ...prev, dragTextBox: null }));
+    const [sx, sy] = textDrag.start;
+    const dx = Math.abs(wx - sx);
+    if (dx >= 14) {
+      const leftX = Math.min(sx, wx);
+      const topY = Math.min(sy, wy);
+      const baselineOffset = (ctx.store.currentFont.size || 12) * 0.85;
+      ctx.openInlineEditor({
+        wx: leftX,
+        wy: topY + baselineOffset,
+        targetAtomId: null,
+        initialText: '',
+        maxWidth: Math.max(36, Math.round(dx)),
+      });
+    } else {
+      ctx.openInlineEditor({
+        wx: sx,
+        wy: sy,
+        targetAtomId: null,
+        initialText: '',
+        maxWidth: null,
+      });
     }
     ctx.requestRepaint();
     return;

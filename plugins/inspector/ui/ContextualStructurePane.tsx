@@ -1,0 +1,1041 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Activity,
+  AlertTriangle,
+  Atom as AtomIcon,
+  Box,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  ExternalLink,
+  GitFork,
+  Link as BondIcon,
+  Network,
+  Sparkles,
+} from 'lucide-react';
+import { useDocumentStore } from '@/store';
+import { useTranslation } from '@/i18n';
+import { ELEMENT_CPK_HEX } from '@/constants/cadConstants';
+import { stampSmiles } from '@/plugin/pluginSdk';
+import {
+  colorByElement,
+  contractSelectedLabels,
+  convertStructureToName,
+  expandSelectedLabels,
+  generateConformer3D,
+  toggleAromaticDisplay,
+  toggleHydrogenDisplay,
+} from '@/plugin/structureActions';
+import {
+  docAnalyzeRetrosynthesis,
+  docAnalyzeStructureProps,
+  docGenerate3D,
+  docGenerateDftDeck,
+  docPredictNmr,
+  markushEnumerateLibrary,
+  type ChemicalPropertyReportDto,
+  type MarkushEnumeratedItemDto,
+  type Molecule3D,
+  type NmrSpectrumResultDto,
+  type RetroRouteNodeDto,
+} from '@/api';
+import type { Atom, Bond, BondType, ElementSymbol } from '@/types/chem';
+
+const COMMON_ELEMENTS: ElementSymbol[] = ['C', 'H', 'N', 'O', 'S', 'P', 'F', 'Cl', 'Br', 'I'];
+const BOND_TYPES: { id: BondType; label: string }[] = [
+  { id: 'Single', label: 'Single' },
+  { id: 'Double', label: 'Double' },
+  { id: 'Triple', label: 'Triple' },
+  { id: 'Aromatic', label: 'Aromatic' },
+  { id: 'Wedge', label: 'Wedge' },
+  { id: 'Hash', label: 'Hash' },
+  { id: 'Wavy', label: 'Wavy' },
+  { id: 'Bold', label: 'Bold' },
+  { id: 'Dative', label: 'Dative' },
+];
+
+type StructureSubTab = 'format' | 'nmr' | 'quantum3d' | 'retro';
+
+export interface ContextualStructurePaneProps {
+  selectedAtoms: Atom[];
+  selectedBonds: Bond[];
+}
+
+export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = ({
+  selectedAtoms,
+  selectedBonds,
+}) => {
+  const store = useDocumentStore();
+  const { t } = useTranslation();
+  const [subTab, setSubTab] = useState<StructureSubTab>('format');
+  const [nmrNucleus, setNmrNucleus] = useState<'1H' | '13C'>('1H');
+  const [propsReport, setPropsReport] = useState<ChemicalPropertyReportDto | null>(null);
+  const [nmrResult, setNmrResult] = useState<NmrSpectrumResultDto | null>(null);
+  const [mol3D, setMol3D] = useState<Molecule3D | null>(null);
+  const [rot3D, setRot3D] = useState<[number, number]>([0.38, 0.55]);
+  const [dftEngine, setDftEngine] = useState<'orca' | 'gaussian' | 'xyz'>('orca');
+  const [dftMethod, setDftMethod] = useState('B3LYP');
+  const [dftBasis, setDftBasis] = useState('def2-SVP');
+  const [dftTask, setDftTask] = useState<'Opt+Freq' | 'SP' | 'TDDFT'>('Opt+Freq');
+  const [dftDeck, setDftDeck] = useState('');
+  const [retroRoute, setRetroRoute] = useState<RetroRouteNodeDto | null>(null);
+  const [markushScaffold, setMarkushScaffold] = useState('c1c([R1])ccc([R2])c1');
+  const [r1Subs, setR1Subs] = useState('H, C, OC, Cl, F');
+  const [r2Subs, setR2Subs] = useState('H, C(=O)O, C#N');
+  const [markushItems, setMarkushItems] = useState<MarkushEnumeratedItemDto[]>([]);
+  const [markushSdf, setMarkushSdf] = useState('');
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const canvas3dRef = useRef<HTMLCanvasElement | null>(null);
+  const drag3dRef = useRef<{ active: boolean; last: [number, number] }>({
+    active: false,
+    last: [0, 0],
+  });
+
+  const docId = store.activeDoc?.id || '';
+  const atomIds = selectedAtoms.map((a) => a.id);
+  const selKey = `${atomIds.join(',')}|${selectedBonds.map((b) => b.id).join(',')}`;
+  const focusedAtom = selectedAtoms[0];
+  const focusedBond = selectedBonds[0];
+
+  useEffect(() => {
+    const onFocusTab = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ tab?: string; nucleus?: '1H' | '13C' }>).detail;
+      if (detail?.tab === 'nmr') {
+        setSubTab('nmr');
+        if (detail.nucleus) setNmrNucleus(detail.nucleus);
+      }
+    };
+    window.addEventListener('chemdraw-focus-contextual-tab', onFocusTab);
+    return () => window.removeEventListener('chemdraw-focus-contextual-tab', onFocusTab);
+  }, []);
+
+  // Fetch chemical properties & NMR when active or on selection change
+  useEffect(() => {
+    if (!docId) return;
+    let alive = true;
+    const scopeIds =
+      atomIds.length > 0
+        ? atomIds
+        : Array.from(
+            new Set(selectedBonds.flatMap((b) => [b.source, b.target]))
+          );
+    void docAnalyzeStructureProps(docId, scopeIds).then((rep) => {
+      if (alive) setPropsReport(rep);
+    });
+    if (subTab === 'nmr') {
+      void docPredictNmr(docId, nmrNucleus, scopeIds).then((res) => {
+        if (alive) setNmrResult(res);
+      });
+    } else if (subTab === 'quantum3d') {
+      void docGenerate3D(docId).then((m3) => {
+        if (alive) setMol3D(m3);
+      });
+      void docGenerateDftDeck(
+        docId,
+        dftEngine,
+        dftMethod,
+        dftBasis,
+        dftTask,
+        0,
+        1,
+        scopeIds
+      ).then((deck) => {
+        if (alive) setDftDeck(deck);
+      });
+    } else if (subTab === 'retro') {
+      void docAnalyzeRetrosynthesis(docId, scopeIds).then((rt) => {
+        if (alive) setRetroRoute(rt);
+      });
+    }
+    return () => {
+      alive = false;
+    };
+  }, [docId, store.molecule, selKey, subTab, nmrNucleus, dftEngine, dftMethod, dftBasis, dftTask]);
+
+  // Render inline 3D ball-and-stick preview
+  useEffect(() => {
+    if (subTab !== 'quantum3d') return;
+    const canvas = canvas3dRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (!mol3D || mol3D.atoms.length === 0) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('No 3D coordinates', w * 0.5, h * 0.5);
+      return;
+    }
+
+    const scopeSet = atomIds.length > 0 ? new Set(atomIds) : null;
+    const atomsSrc =
+      scopeSet && mol3D.atoms.some((a) => scopeSet.has(a.id))
+        ? mol3D.atoms.filter((a) => scopeSet.has(a.id))
+        : mol3D.atoms;
+    const allowedIds = new Set(atomsSrc.map((a) => a.id));
+
+    const [rx, ry] = rot3D;
+    const cosX = Math.cos(rx);
+    const sinX = Math.sin(rx);
+    const cosY = Math.cos(ry);
+    const sinY = Math.sin(ry);
+
+    const projected = atomsSrc.map((a) => {
+      const x1 = a.pos[0] * cosY + a.pos[2] * sinY;
+      const z1 = -a.pos[0] * sinY + a.pos[2] * cosY;
+      const y2 = a.pos[1] * cosX - z1 * sinX;
+      const z2 = a.pos[1] * sinX + z1 * cosX;
+      const pers = 320 / (320 + z2);
+      return {
+        id: a.id,
+        sx: w * 0.5 + x1 * 20 * pers,
+        sy: h * 0.5 - y2 * 20 * pers,
+        sz: z2,
+        r: (a.element === 'H' ? 4.5 : 7.5) * pers,
+        color: ELEMENT_CPK_HEX[a.element] || '#0284c7',
+      };
+    });
+    const pMap = new Map(projected.map((p) => [p.id, p]));
+
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    for (const b of mol3D.bonds) {
+      if (!allowedIds.has(b.source) || !allowedIds.has(b.target)) continue;
+      const p1 = pMap.get(b.source);
+      const p2 = pMap.get(b.target);
+      if (!p1 || !p2) continue;
+      ctx.strokeStyle = '#64748b';
+      ctx.beginPath();
+      ctx.moveTo(p1.sx, p1.sy);
+      ctx.lineTo(p2.sx, p2.sy);
+      ctx.stroke();
+    }
+
+    projected.sort((a, b) => a.sz - b.sz);
+    for (const p of projected) {
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, Math.max(2, p.r), 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(15,23,42,0.35)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+  }, [subTab, mol3D, rot3D, selKey]);
+
+  const copyText = async (key: string, val: string) => {
+    try {
+      await navigator.clipboard.writeText(val);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 1600);
+    } catch {}
+  };
+
+  const applyBatchAtoms = (patch: Partial<Atom>) => {
+    for (const a of selectedAtoms) {
+      store.updateAtom(a.id, patch);
+    }
+  };
+
+  const applyBatchBonds = (patch: Partial<Bond>) => {
+    for (const b of selectedBonds) {
+      store.updateBond(b.id, patch);
+    }
+  };
+
+  const handleRunMarkush = async () => {
+    const res = await markushEnumerateLibrary(
+      markushScaffold,
+      [
+        {
+          label: 'R1',
+          substituents: r1Subs.split(',').map((s) => s.trim()).filter(Boolean),
+        },
+        {
+          label: 'R2',
+          substituents: r2Subs.split(',').map((s) => s.trim()).filter(Boolean),
+        },
+      ],
+      docId || null
+    );
+    if (res) {
+      setMarkushItems(res.items);
+      setMarkushSdf(res.sdf_content);
+    }
+  };
+
+  return (
+    <div className="space-y-3 text-xs">
+      {/* Compact Live Formula Banner */}
+      {propsReport && propsReport.formula && (
+        <div className="px-2.5 py-1.5 rounded-lg bg-emerald-50/80 border border-emerald-200 flex items-center justify-between">
+          <div className="font-mono font-bold text-emerald-900 text-[12px]">
+            {propsReport.subscript_formula}
+          </div>
+          <div className="text-[10px] font-mono text-emerald-700">
+            MW {propsReport.molecular_weight.toFixed(2)} • Exact {propsReport.exact_mass.toFixed(3)}
+          </div>
+        </div>
+      )}
+
+      {/* PowerPoint-style Dual-Layer Contextual Sub-Tab Strip */}
+      <div className="grid grid-cols-4 gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[10px] font-semibold">
+        {(
+          [
+            { id: 'format', label: t('plugin_inspector.tab_format', 'Format') },
+            { id: 'nmr', label: t('plugin_inspector.tab_props_nmr', 'Props & NMR') },
+            { id: 'quantum3d', label: t('plugin_inspector.tab_3d_dft', '3D & DFT') },
+            { id: 'retro', label: t('plugin_inspector.tab_retro', 'Retro & R') },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setSubTab(tab.id)}
+            className={`py-1 px-1 rounded-md transition-all truncate ${
+              subTab === tab.id
+                ? 'bg-white text-emerald-700 shadow-2xs font-bold'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* TAB 1: STRUCTURE FORMAT & QUERY PROPERTIES */}
+      {subTab === 'format' && (
+        <div className="space-y-3">
+          {focusedAtom && (
+            <div className="space-y-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-slate-700 flex items-center gap-1">
+                  <AtomIcon className="w-3.5 h-3.5 text-emerald-600" />
+                  {t('plugin_inspector.atom_props', 'Atom Properties')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.dispatchEvent(
+                      new CustomEvent('chemdraw-open-atom-properties', {
+                        detail: { atomId: focusedAtom.id },
+                      })
+                    )
+                  }
+                  className="text-[10px] text-emerald-700 hover:underline flex items-center gap-0.5"
+                >
+                  <span>{t('plugin_inspector.advanced_btn', 'More')}</span>
+                  <ExternalLink className="w-2.5 h-2.5" />
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-1">
+                {COMMON_ELEMENTS.map((el) => (
+                  <button
+                    key={el}
+                    type="button"
+                    onClick={() => applyBatchAtoms({ element: el, custom_label: undefined })}
+                    className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold border transition-colors ${
+                      focusedAtom.element === el && !focusedAtom.custom_label
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {el}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] text-slate-500 block mb-0.5">
+                    {t('plugin_inspector.charge_label', 'Formal Charge')}
+                  </label>
+                  <div className="grid grid-cols-5 gap-0.5">
+                    {[-2, -1, 0, 1, 2].map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => applyBatchAtoms({ charge: c })}
+                        className={`py-0.5 rounded text-[10px] font-mono font-bold border ${
+                          focusedAtom.charge === c
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {c > 0 ? `+${c}` : c}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[10px] text-slate-500 block mb-0.5">
+                    {t('plugin_inspector.isotope_label', 'Isotope / Radical')}
+                  </label>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="number"
+                      placeholder="Mass"
+                      value={focusedAtom.isotope ?? ''}
+                      onChange={(e) => {
+                        const raw = e.target.value.trim();
+                        applyBatchAtoms({ isotope: raw ? parseInt(raw, 10) : null });
+                      }}
+                      className="w-full py-0.5 px-1.5 bg-white border border-slate-200 rounded text-[11px] font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => applyBatchAtoms({ has_radical: !focusedAtom.has_radical })}
+                      className={`px-2 py-0.5 rounded border text-[10px] font-bold shrink-0 ${
+                        focusedAtom.has_radical
+                          ? 'bg-amber-500 text-white border-amber-600'
+                          : 'bg-white text-slate-600 border-slate-200'
+                      }`}
+                      title="Toggle Radical (•)"
+                    >
+                      •
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] text-slate-500 block mb-0.5">
+                    {t('plugin_inspector.custom_label', 'Label / Group')}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder={focusedAtom.element}
+                    value={focusedAtom.custom_label || ''}
+                    onChange={(e) =>
+                      applyBatchAtoms({
+                        custom_label: e.target.value.trim() ? e.target.value : undefined,
+                      })
+                    }
+                    className="w-full py-0.5 px-1.5 bg-white border border-slate-200 rounded text-[11px] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-500 block mb-0.5">
+                    {t('plugin_inspector.stereo_group', 'Enhanced Stereo')}
+                  </label>
+                  <select
+                    value={focusedAtom.enhanced_stereo || 'None'}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      applyBatchAtoms({
+                        enhanced_stereo: val === 'None' ? null : (val as Atom['enhanced_stereo']),
+                        stereo_group: val === 'AND' || val === 'OR' ? 1 : null,
+                      });
+                    }}
+                    className="w-full py-0.5 px-1 bg-white border border-slate-200 rounded text-[11px]"
+                  >
+                    <option value="None">None</option>
+                    <option value="Absolute">Absolute (abs)</option>
+                    <option value="OR">Relative (or1)</option>
+                    <option value="AND">Racemic (&amp;1)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] text-slate-500 block mb-0.5">Query Ring Bonds</label>
+                  <select
+                    value={focusedAtom.ring_bond_count || 'Any'}
+                    onChange={(e) =>
+                      applyBatchAtoms({
+                        ring_bond_count: e.target.value === 'Any' ? null : e.target.value,
+                      })
+                    }
+                    className="w-full py-0.5 px-1 bg-white border border-slate-200 rounded text-[10px]"
+                  >
+                    <option value="Any">Any</option>
+                    <option value="NoRingBonds">Chain Only (0)</option>
+                    <option value="AsDrawn">As Drawn</option>
+                    <option value="SimpleRing">Simple Ring (2)</option>
+                    <option value="Fusion">Fusion (≥3)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-500 block mb-0.5">Substituents</label>
+                  <select
+                    value={focusedAtom.substituents || 'Unspecified'}
+                    onChange={(e) =>
+                      applyBatchAtoms({
+                        substituents: e.target.value === 'Unspecified' ? null : e.target.value,
+                      })
+                    }
+                    className="w-full py-0.5 px-1 bg-white border border-slate-200 rounded text-[10px]"
+                  >
+                    <option value="Unspecified">Unspecified</option>
+                    <option value="FreeSites">Free Sites</option>
+                    <option value="UpTo">Up To As Drawn</option>
+                    <option value="Exactly">Exactly As Drawn</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {focusedBond && (
+            <div className="space-y-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-slate-700 flex items-center gap-1">
+                  <BondIcon className="w-3.5 h-3.5 text-sky-600" />
+                  {t('plugin_inspector.bond_props', 'Bond Properties')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.dispatchEvent(
+                      new CustomEvent('chemdraw-open-bond-properties', {
+                        detail: { bondId: focusedBond.id },
+                      })
+                    )
+                  }
+                  className="text-[10px] text-sky-700 hover:underline flex items-center gap-0.5"
+                >
+                  <span>{t('plugin_inspector.advanced_btn', 'More')}</span>
+                  <ExternalLink className="w-2.5 h-2.5" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-3 gap-1">
+                {BOND_TYPES.map((bt) => (
+                  <button
+                    key={bt.id}
+                    type="button"
+                    onClick={() => applyBatchBonds({ bond_type: bt.id })}
+                    className={`py-1 px-1 rounded text-[10px] font-medium border truncate ${
+                      focusedBond.bond_type === bt.id
+                        ? 'bg-sky-600 text-white border-sky-600 font-bold'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {bt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] text-slate-500 block mb-0.5">Topology</label>
+                  <select
+                    value={focusedBond.topology || 'Unspecified'}
+                    onChange={(e) =>
+                      applyBatchBonds({
+                        topology:
+                          e.target.value === 'Unspecified'
+                            ? null
+                            : (e.target.value as Bond['topology']),
+                      })
+                    }
+                    className="w-full py-0.5 px-1 bg-white border border-slate-200 rounded text-[10px]"
+                  >
+                    <option value="Unspecified">Unspecified</option>
+                    <option value="Ring">Ring Bond</option>
+                    <option value="Chain">Chain Bond</option>
+                    <option value="Any">Ring or Chain</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-500 block mb-0.5">Double Align</label>
+                  <select
+                    value={focusedBond.position || 'auto'}
+                    onChange={(e) =>
+                      applyBatchBonds({ position: e.target.value as Bond['position'] })
+                    }
+                    className="w-full py-0.5 px-1 bg-white border border-slate-200 rounded text-[10px]"
+                  >
+                    <option value="auto">Auto</option>
+                    <option value="center">Center</option>
+                    <option value="left">Left</option>
+                    <option value="right">Right</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Quick Chemistry Action Grid */}
+          <div className="space-y-1.5">
+            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+              {t('plugin_inspector.quick_chem_ops', 'Structure Operations')}
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => void store.cleanUpStructure()}
+                className="py-1.5 px-2 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] flex items-center justify-center gap-1 shadow-2xs"
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>Clean Up 2D</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => generateConformer3D()}
+                className="py-1.5 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium text-[11px] flex items-center justify-center gap-1"
+              >
+                <Box className="w-3 h-3 text-sky-600" />
+                <span>3D Conformer</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleHydrogenDisplay()}
+                className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
+              >
+                Toggle Explicit H
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleAromaticDisplay()}
+                className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
+              >
+                Kekulé / Aromatic
+              </button>
+              <button
+                type="button"
+                onClick={() => colorByElement()}
+                className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
+              >
+                CPK Element Color
+              </button>
+              <button
+                type="button"
+                onClick={() => void convertStructureToName()}
+                className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
+              >
+                Structure → Name
+              </button>
+              <button
+                type="button"
+                onClick={() => expandSelectedLabels()}
+                className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
+              >
+                Expand Label
+              </button>
+              <button
+                type="button"
+                onClick={() => contractSelectedLabels()}
+                className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
+              >
+                Contract to R
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: CHEMICAL PROPERTIES, VALENCE & INLINE 1H / 13C NMR */}
+      {subTab === 'nmr' && (
+        <div className="space-y-3">
+          {propsReport && (
+            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+              <div className="grid grid-cols-2 gap-1.5 font-mono text-[10px]">
+                <div className="bg-white p-1.5 rounded border border-slate-200/80">
+                  <div className="text-slate-400">cLogP</div>
+                  <div className="font-bold text-slate-800">{propsReport.log_p.toFixed(2)}</div>
+                </div>
+                <div className="bg-white p-1.5 rounded border border-slate-200/80">
+                  <div className="text-slate-400">TPSA</div>
+                  <div className="font-bold text-slate-800">{propsReport.tpsa.toFixed(1)} Å²</div>
+                </div>
+                <div className="bg-white p-1.5 rounded border border-slate-200/80">
+                  <div className="text-slate-400">H-Donors / Acc</div>
+                  <div className="font-bold text-slate-800">
+                    {propsReport.hbd} / {propsReport.hba}
+                  </div>
+                </div>
+                <div className="bg-white p-1.5 rounded border border-slate-200/80">
+                  <div className="text-slate-400">Valence</div>
+                  <div className="font-bold flex items-center gap-1">
+                    {propsReport.valence_warnings.length === 0 ? (
+                      <span className="text-emerald-600 flex items-center gap-0.5">
+                        <CheckCircle2 className="w-3 h-3" /> Valid
+                      </span>
+                    ) : (
+                      <span className="text-amber-600 flex items-center gap-0.5">
+                        <AlertTriangle className="w-3 h-3" /> {propsReport.valence_warnings.length}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {propsReport.smiles && (
+                <div className="flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-200">
+                  <span className="font-mono text-[10px] text-slate-600 truncate flex-1">
+                    {propsReport.smiles}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void copyText('smiles', propsReport.smiles)}
+                    className="text-sky-600 hover:text-sky-800 shrink-0"
+                    title="Copy SMILES"
+                  >
+                    {copiedKey === 'smiles' ? (
+                      <Check className="w-3 h-3 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
+                  </button>
+                </div>
+              )}
+
+              {propsReport.elemental_analysis.length > 0 && (
+                <div className="text-[10px] font-mono text-slate-600 flex flex-wrap gap-x-2 gap-y-0.5">
+                  {propsReport.elemental_analysis.map(([sym, pct]) => (
+                    <span key={sym}>
+                      <strong>{sym}</strong> {pct.toFixed(1)}%
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Inline NMR Predictor */}
+          <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-slate-800">NMR Shift Prediction</span>
+              <div className="flex bg-white rounded border border-slate-200 p-0.5 text-[10px] font-mono">
+                {(['1H', '13C'] as const).map((nuc) => (
+                  <button
+                    key={nuc}
+                    type="button"
+                    onClick={() => setNmrNucleus(nuc)}
+                    className={`px-2 py-0.5 rounded ${
+                      nmrNucleus === nuc
+                        ? 'bg-sky-600 text-white font-bold'
+                        : 'text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    {nuc}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Visual SVG Stick Spectrum */}
+            <div className="h-20 bg-slate-900 rounded-md p-2 relative overflow-hidden border border-slate-800">
+              <svg viewBox="0 0 240 60" className="w-full h-full">
+                <line x1="8" y1="50" x2="232" y2="50" stroke="#475569" strokeWidth="1" />
+                {(nmrResult?.peaks || []).map((pk, idx) => {
+                  const maxPpm = nmrNucleus === '13C' ? 220 : 12;
+                  const x = 228 - (Math.min(maxPpm, Math.max(0, pk.shift_ppm)) / maxPpm) * 216;
+                  const h = Math.min(40, Math.max(10, pk.intensity * 0.9));
+                  return (
+                    <line
+                      key={idx}
+                      x1={x}
+                      y1={50}
+                      x2={x}
+                      y2={50 - h}
+                      stroke="#38bdf8"
+                      strokeWidth="2"
+                    />
+                  );
+                })}
+              </svg>
+              <div className="absolute bottom-0.5 left-2 right-2 flex justify-between text-[8px] font-mono text-slate-400">
+                <span>{nmrNucleus === '13C' ? '220' : '12'} ppm</span>
+                <span>0 ppm (TMS)</span>
+              </div>
+            </div>
+
+            <div className="space-y-1 max-h-44 overflow-y-auto">
+              {(nmrResult?.peaks || []).map((pk, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    if (pk.atom_ids && pk.atom_ids.length > 0) {
+                      store.setSelection(pk.atom_ids, [], [], [], [], []);
+                    }
+                  }}
+                  className="w-full text-left px-2 py-1 rounded bg-white hover:bg-sky-50 border border-slate-200 flex items-center justify-between gap-1 text-[10px]"
+                >
+                  <span className="font-mono font-bold text-sky-700 shrink-0">
+                    δ {pk.shift_ppm.toFixed(2)} ({pk.splitting})
+                  </span>
+                  <span className="text-slate-600 truncate">{pk.assignment}</span>
+                </button>
+              ))}
+              {(!nmrResult || nmrResult.peaks.length === 0) && (
+                <div className="text-center text-slate-400 py-2 text-[10px]">
+                  No observable {nmrNucleus} signals on selection
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: 3D CONFORMER & QUANTUM DFT INPUT DECK */}
+      {subTab === 'quantum3d' && (
+        <div className="space-y-2.5">
+          <div className="p-2 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+            <div className="flex items-center justify-between text-[10px] text-slate-300">
+              <span className="font-semibold flex items-center gap-1">
+                <Box className="w-3 h-3 text-sky-400" /> Interactive 3D Conformer
+              </span>
+              <button
+                type="button"
+                onClick={() => generateConformer3D()}
+                className="px-1.5 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[9px] font-semibold"
+              >
+                Apply to 2D
+              </button>
+            </div>
+            <canvas
+              ref={canvas3dRef}
+              width={260}
+              height={136}
+              onMouseDown={(e) => {
+                drag3dRef.current = { active: true, last: [e.clientX, e.clientY] };
+              }}
+              onMouseMove={(e) => {
+                if (!drag3dRef.current.active) return;
+                const dx = e.clientX - drag3dRef.current.last[0];
+                const dy = e.clientY - drag3dRef.current.last[1];
+                drag3dRef.current.last = [e.clientX, e.clientY];
+                setRot3D(([rx, ry]) => [rx + dy * 0.015, ry + dx * 0.015]);
+              }}
+              onMouseUp={() => {
+                drag3dRef.current.active = false;
+              }}
+              onMouseLeave={() => {
+                drag3dRef.current.active = false;
+              }}
+              className="w-full h-32 cursor-grab active:cursor-grabbing rounded bg-slate-950"
+            />
+          </div>
+
+          <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-slate-800 flex items-center gap-1">
+                <Activity className="w-3.5 h-3.5 text-indigo-600" /> DFT Quantum Deck
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => void copyText('dft', dftDeck)}
+                  className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px] flex items-center gap-0.5"
+                >
+                  {copiedKey === 'dft' ? (
+                    <Check className="w-3 h-3 text-emerald-600" />
+                  ) : (
+                    <Copy className="w-3 h-3" />
+                  )}
+                  <span>Copy</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ext = dftEngine === 'orca' ? 'inp' : dftEngine === 'gaussian' ? 'gjf' : 'xyz';
+                    const blob = new Blob([dftDeck], { type: 'text/plain;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `quantum_${dftEngine}.${ext}`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="px-1.5 py-0.5 bg-indigo-600 text-white rounded text-[10px] flex items-center gap-0.5"
+                >
+                  <Download className="w-3 h-3" />
+                  <span>Save</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+              <select
+                value={dftEngine}
+                onChange={(e) => setDftEngine(e.target.value as 'orca' | 'gaussian' | 'xyz')}
+                className="py-1 px-1.5 bg-white border border-slate-200 rounded"
+              >
+                <option value="orca">ORCA (*.inp)</option>
+                <option value="gaussian">Gaussian (*.gjf)</option>
+                <option value="xyz">Cartesian (*.xyz)</option>
+              </select>
+              <select
+                value={dftMethod}
+                onChange={(e) => setDftMethod(e.target.value)}
+                className="py-1 px-1.5 bg-white border border-slate-200 rounded"
+              >
+                <option value="B3LYP">B3LYP</option>
+                <option value="PBE0">PBE0</option>
+                <option value="wB97X-D3">wB97X-D3</option>
+                <option value="M06-2X">M06-2X</option>
+              </select>
+              <select
+                value={dftBasis}
+                onChange={(e) => setDftBasis(e.target.value)}
+                className="py-1 px-1.5 bg-white border border-slate-200 rounded"
+              >
+                <option value="def2-SVP">def2-SVP</option>
+                <option value="def2-TZVP">def2-TZVP</option>
+                <option value="6-31G(d)">6-31G(d)</option>
+              </select>
+              <select
+                value={dftTask}
+                onChange={(e) => setDftTask(e.target.value as 'Opt+Freq' | 'SP' | 'TDDFT')}
+                className="py-1 px-1.5 bg-white border border-slate-200 rounded"
+              >
+                <option value="Opt+Freq">Opt + Freq</option>
+                <option value="SP">Single Point</option>
+                <option value="TDDFT">TD-DFT</option>
+              </select>
+            </div>
+
+            <textarea
+              readOnly
+              rows={6}
+              value={dftDeck}
+              className="w-full p-2 rounded bg-slate-900 text-slate-100 font-mono text-[10px] resize-none focus:outline-none"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: RETROSYNTHESIS & MARKUSH / R-LOGIC */}
+      {subTab === 'retro' && (
+        <div className="space-y-3">
+          <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+            <div className="font-bold text-slate-800 flex items-center gap-1">
+              <GitFork className="w-3.5 h-3.5 text-sky-600 rotate-180" />
+              <span>Retrosynthesis Disconnections</span>
+            </div>
+            {(retroRoute?.disconnections || []).map((disc, idx) => (
+              <div
+                key={idx}
+                className="p-2 rounded bg-white border border-slate-200 space-y-1.5 text-[10px]"
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="font-bold text-slate-800 truncate">{disc.reaction_name}</span>
+                  <span className="font-mono text-emerald-700 bg-emerald-50 px-1 rounded border border-emerald-200 shrink-0">
+                    {disc.estimated_yield}
+                  </span>
+                </div>
+                <div className="text-slate-500 font-mono text-[9px]">{disc.conditions}</div>
+                <div className="space-y-1">
+                  {disc.precursors.map((p, pIdx) => (
+                    <div
+                      key={pIdx}
+                      className="flex items-center justify-between bg-slate-50 px-1.5 py-1 rounded"
+                    >
+                      <span className="truncate font-medium text-slate-700">{p.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => void stampSmiles(p.smiles, undefined, p.name)}
+                        className="px-1.5 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-semibold shrink-0"
+                      >
+                        Insert ↗
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="p-2.5 rounded-lg bg-purple-50/50 border border-purple-200 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-purple-900 flex items-center gap-1">
+                <Network className="w-3.5 h-3.5 text-purple-600" />
+                <span>Markush &amp; R-Logic</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('chemdraw-open-r-logic-query'))}
+                className="px-1.5 py-0.5 rounded bg-white border border-purple-200 text-purple-700 text-[10px] font-semibold"
+              >
+                R-Logic Rules...
+              </button>
+            </div>
+            <input
+              type="text"
+              value={markushScaffold}
+              onChange={(e) => setMarkushScaffold(e.target.value)}
+              className="w-full py-1 px-1.5 bg-white border border-purple-200 rounded font-mono text-[10px]"
+              placeholder="Scaffold SMILES ([R1], [R2])"
+            />
+            <div className="grid grid-cols-2 gap-1">
+              <input
+                type="text"
+                value={r1Subs}
+                onChange={(e) => setR1Subs(e.target.value)}
+                className="py-1 px-1.5 bg-white border border-purple-200 rounded font-mono text-[10px]"
+                placeholder="R1 list"
+              />
+              <input
+                type="text"
+                value={r2Subs}
+                onChange={(e) => setR2Subs(e.target.value)}
+                className="py-1 px-1.5 bg-white border border-purple-200 rounded font-mono text-[10px]"
+                placeholder="R2 list"
+              />
+            </div>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => void handleRunMarkush()}
+                className="flex-1 py-1 rounded bg-purple-600 hover:bg-purple-700 text-white font-semibold text-[10px]"
+              >
+                Enumerate Library
+              </button>
+              {markushSdf && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const blob = new Blob([markushSdf], { type: 'chemical/x-mdl-sdfile' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `markush_${markushItems.length}.sdf`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="px-2 py-1 rounded bg-white border border-purple-200 text-purple-800 font-semibold text-[10px]"
+                >
+                  SDF
+                </button>
+              )}
+            </div>
+            {markushItems.length > 0 && (
+              <div className="max-h-32 overflow-y-auto space-y-1">
+                {markushItems.slice(0, 12).map((item) => (
+                  <div
+                    key={item.index}
+                    className="flex items-center justify-between bg-white px-2 py-1 rounded border border-purple-100 text-[10px]"
+                  >
+                    <span className="font-mono truncate">
+                      #{item.index} {item.labels_summary} ({item.formula})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void stampSmiles(item.smiles)}
+                      className="text-purple-700 font-bold hover:underline ml-1 shrink-0"
+                    >
+                      +Canvas
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

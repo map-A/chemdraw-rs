@@ -5,8 +5,8 @@
 //! stacked/rotated typography, and embedded RGBA images—with zero ChemDrawSDK dependency.
 
 use super::scene::{
-    build_render_scene, PathSegment, PositionedText, RenderScene, SceneColor, SceneFill,
-    SceneNodeKind, SceneSpan, TextAlign,
+    PathSegment, PositionedText, RenderScene, SceneColor, SceneFill, SceneNodeKind, SceneSpan,
+    TextAlign, build_render_scene, justify_line_space_advance,
 };
 use super::typography::measure_text;
 use crate::color::generic_rgb_to_rgba8;
@@ -119,34 +119,53 @@ fn emit_svg_text(tb: &PositionedText, body: &mut String, off_x: f32, off_y: f32)
         }
         let mut total_w = 0.0f32;
         let mut widths = Vec::with_capacity(line.spans.len());
+        let mut space_cnt = 0usize;
         for sp in &line.spans {
             let (_, eff_size, _) = span_metrics(sp);
             let w = measure_span_pt(sp, eff_size);
             widths.push(w);
             total_w += w;
+            space_cnt += sp.text.matches(' ').count();
         }
+        let extra_adv = justify_line_space_advance(tb, i, total_w, space_cnt, 1.0);
+        let eff_total_w = total_w + extra_adv * (space_cnt as f32);
         let mut curr_x = px
             + match tb.align {
-                TextAlign::Center => -total_w * 0.5,
-                TextAlign::Right => -total_w,
-                TextAlign::Left => 0.0,
+                TextAlign::Center => -eff_total_w * 0.5,
+                TextAlign::Right => -eff_total_w,
+                TextAlign::Left | TextAlign::Justify => 0.0,
             };
         let base_y = py + dy;
 
         for (sp, sw) in line.spans.iter().zip(widths.into_iter()) {
+            let sp_spaces = sp.text.matches(' ').count();
+            let sp_extra = extra_adv * (sp_spaces as f32);
             if !sp.text.is_empty() {
                 let (font, eff_size, y_shift) = span_metrics(sp);
                 let col_hex = rgb_to_hex(sp.color);
-                let weight = if sp.is_bold { " font-weight=\"bold\"" } else { "" };
-                let style = if sp.is_italic { " font-style=\"italic\"" } else { "" };
+                let weight = if sp.is_bold {
+                    " font-weight=\"bold\""
+                } else {
+                    ""
+                };
+                let style = if sp.is_italic {
+                    " font-style=\"italic\""
+                } else {
+                    ""
+                };
                 let deco = if sp.is_underline {
                     " text-decoration=\"underline\""
                 } else {
                     ""
                 };
+                let word_sp = if extra_adv > 0.05 && sp_spaces > 0 {
+                    format!(" word-spacing=\"{:.2}px\"", extra_adv)
+                } else {
+                    String::new()
+                };
                 let _ = writeln!(
                     body,
-                    "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{}, Arial, Helvetica, sans-serif\" font-size=\"{:.2}\" fill=\"{}\"{}{}{} xml:space=\"preserve\">{}</text>",
+                    "<text x=\"{:.2}\" y=\"{:.2}\" font-family=\"{}, Arial, Helvetica, sans-serif\" font-size=\"{:.2}\" fill=\"{}\"{}{}{}{} xml:space=\"preserve\">{}</text>",
                     curr_x,
                     base_y + y_shift,
                     xml_escape(font),
@@ -155,10 +174,11 @@ fn emit_svg_text(tb: &PositionedText, body: &mut String, off_x: f32, off_y: f32)
                     weight,
                     style,
                     deco,
+                    word_sp,
                     xml_escape(&sp.text)
                 );
             }
-            curr_x += sw;
+            curr_x += sw + sp_extra;
         }
     }
 

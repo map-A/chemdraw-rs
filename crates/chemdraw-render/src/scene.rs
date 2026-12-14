@@ -3,13 +3,13 @@
 //! Operates 100% directly on `&XcdxDocument` with zero `CdxmlDocument` conversion,
 //! and supports O(fragment) incremental compilation via `compile_fragment_scene_nodes`.
 
+use super::VectorPrimitive;
 use super::components::bond::compute_bond_render_primitives;
 use super::components::{
     emit_arrow_entity, emit_bracket_entity, emit_curve_entity, emit_external_connection_point,
     emit_fragment_atom_labels, emit_fragment_highlight_halos, emit_highlight_halos,
     emit_lobe_entity, emit_shape_entity, emit_text_nodes,
 };
-use super::VectorPrimitive;
 use crate::model::GraphicEntity;
 use crate::selection::Selectable;
 use chemdraw_xcdx::XcdxDocument;
@@ -80,6 +80,28 @@ pub enum TextAlign {
     Left,
     Center,
     Right,
+    Justify,
+}
+
+/// Compute extra horizontal advance per `' '` character on a non-final justified line.
+pub fn justify_line_space_advance(
+    tb: &PositionedText,
+    line_idx: usize,
+    line_w: f32,
+    space_count: usize,
+    scale: f32,
+) -> f32 {
+    if tb.align != TextAlign::Justify || space_count == 0 || line_idx + 1 >= tb.lines.len() {
+        return 0.0;
+    }
+    let Some(bb) = tb.bbox else {
+        return 0.0;
+    };
+    let target_w = (bb[2] - bb[0]).abs() * scale;
+    if target_w <= line_w + 0.5 {
+        return 0.0;
+    }
+    ((target_w - line_w) / space_count as f32).clamp(0.0, 24.0 * scale)
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -392,7 +414,12 @@ pub fn compile_fragment_scene_nodes(
     );
     sub_scene.set_current_fragment(Some(fragment_id));
     emit_fragment_highlight_halos(&mut sub_scene, &frag.molecule);
-    emit_bond_primitives_for_mol(&mut sub_scene, &frag.molecule, &doc.document.style, selected_bonds);
+    emit_bond_primitives_for_mol(
+        &mut sub_scene,
+        &frag.molecule,
+        &doc.document.style,
+        selected_bonds,
+    );
     for atom in &frag.molecule.atoms {
         if atom.visible
             && (atom.external_connection_type.as_deref() == Some("PolymerBead")

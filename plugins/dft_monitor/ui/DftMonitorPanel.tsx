@@ -19,6 +19,8 @@ export const DftMonitorPanel: React.FC = () => {
 
   const activeDoc = store.activeDoc;
   const activeAtoms = activeDoc?.molecule.atoms || [];
+  const selectedAtoms = activeDoc ? Array.from(activeDoc.selectedAtomIds) : [];
+  const selKey = selectedAtoms.join(',');
 
   useEffect(() => {
     if (!activeDoc || activeAtoms.length === 0) {
@@ -27,7 +29,7 @@ export const DftMonitorPanel: React.FC = () => {
     }
     let active = true;
     const taskName = task === 'opt_freq' ? 'Opt+Freq' : task === 'tddft' ? 'TDDFT' : 'SP';
-    docGenerateDftDeck(activeDoc.id, engine, method, basisSet, taskName, charge, multiplicity)
+    docGenerateDftDeck(activeDoc.id, engine, method, basisSet, taskName, charge, multiplicity, selectedAtoms)
       .then((deck) => {
         if (active) setCartesianDeck(deck);
       })
@@ -35,7 +37,7 @@ export const DftMonitorPanel: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [activeDoc?.id, activeDoc?.molecule, engine, method, basisSet, task, charge, multiplicity, t, activeAtoms.length]);
+  }, [activeDoc?.id, activeDoc?.molecule, engine, method, basisSet, task, charge, multiplicity, t, activeAtoms.length, selKey]);
 
   const handleCopy = async () => {
     try {

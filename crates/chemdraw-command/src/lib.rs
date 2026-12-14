@@ -388,6 +388,7 @@ mod tests {
                         justification: None,
                         rotation_deg: 0.0,
                         line_height_pt: None,
+                        max_width: None,
                     },
                     z_index: None,
                     stroke_color: None,
@@ -570,8 +571,16 @@ mod tests {
                     font_size: Some(14.0),
                     bold: false,
                     italic: false,
+                    underline: false,
+                    subscript: false,
+                    superscript: false,
+                    formula_mode: false,
                     justification: None,
                     color: Some("#dc2626".to_string()),
+                    line_height_pt: None,
+                    max_width: None,
+                    rotation_deg: None,
+                    runs: None,
                 },
                 None,
             )
@@ -640,6 +649,7 @@ mod tests {
             justification: None,
             rotation_deg: 0.0,
             line_height_pt: None,
+            max_width: None,
         });
         let cdxml = chemdraw_codecs::compile_xcdx_to_cdxml_string(&src_doc);
 
@@ -765,6 +775,8 @@ mod tests {
                     superscript: None,
                     alignment: None,
                     line_height_pt: None,
+                    max_width: None,
+                    rotation_deg: None,
                     stroke_style: Some("dashed".to_string()),
                     arrowhead_end: None,
                     fill_style: None,
@@ -789,5 +801,385 @@ mod tests {
         let restored = center.get_xdoc("style-ops").unwrap();
         assert_eq!(restored.topology.fragments.len(), 2);
         assert_eq!(restored.graphics.nodes.len(), 1);
+    }
+
+    #[test]
+    fn test_rich_text_upsert_formula_justify_and_export() {
+        use chemdraw_render::{
+            SceneNodeKind, TextAlign, build_render_scene, render_xcdx_document_to_svg,
+        };
+        use chemdraw_xcdx::TextRun;
+
+        let mut center = CommandCenter::new();
+        center.open_blank("text-ops", None);
+
+        // 1. Create a wrapped Justified TextBox + verify tight wrapped bbox + SVG word-spacing output
+        let rec1 = center
+            .dispatch(
+                "text-ops",
+                XcdxCommand::UpsertTextBox {
+                    id: None,
+                    pos: [80.0, 100.0],
+                    text: "Selective Pd-catalyzed cross coupling reaction under mild conditions"
+                        .to_string(),
+                    font_family: Some("Arial".to_string()),
+                    font_size: Some(12.0),
+                    bold: false,
+                    italic: false,
+                    underline: false,
+                    subscript: false,
+                    superscript: false,
+                    formula_mode: false,
+                    justification: Some("justify".to_string()),
+                    color: Some("#0f172a".to_string()),
+                    line_height_pt: Some(16.0),
+                    max_width: Some(110.0),
+                    rotation_deg: Some(0.0),
+                    runs: None,
+                },
+                None,
+            )
+            .expect("create wrapped justified textbox");
+        let tid1 = rec1.added_text_ids[0];
+
+        let doc1 = center.get_xdoc("text-ops").expect("doc exists");
+        let merged1 = doc1.merged_molecule();
+        assert_eq!(merged1.texts.len(), 1);
+        assert_eq!(merged1.texts[0].max_width, Some(110.0));
+        assert_eq!(merged1.texts[0].alignment.as_deref(), Some("justify"));
+
+        let scene = build_render_scene(doc1, &[]);
+        let text_nodes: Vec<_> = scene
+            .nodes
+            .iter()
+            .filter_map(|n| match &n.kind {
+                SceneNodeKind::Text(tb) => Some(tb),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(text_nodes.len(), 1);
+        assert_eq!(text_nodes[0].align, TextAlign::Justify);
+        assert!(
+            text_nodes[0].lines.len() >= 2,
+            "wrapped box should break into >= 2 lines"
+        );
+
+        let svg = render_xcdx_document_to_svg(doc1, false);
+        assert!(svg.contains("<text"));
+
+        // 2. Edit TextBox with formula_mode: true -> creates subscript/superscript spans
+        center
+            .dispatch(
+                "text-ops",
+                XcdxCommand::UpsertTextBox {
+                    id: Some(tid1),
+                    pos: [80.0, 100.0],
+                    text: "H2SO4 / SO4^2-".to_string(),
+                    font_family: Some("Arial".to_string()),
+                    font_size: Some(12.0),
+                    bold: false,
+                    italic: false,
+                    underline: false,
+                    subscript: false,
+                    superscript: false,
+                    formula_mode: true,
+                    justification: Some("left".to_string()),
+                    color: Some("#0f172a".to_string()),
+                    line_height_pt: Some(14.0),
+                    max_width: None,
+                    rotation_deg: None,
+                    runs: None,
+                },
+                None,
+            )
+            .expect("upsert formula textbox");
+
+        let xdoc_formula = center.get_xdoc("text-ops").expect("doc exists");
+        let chemdraw_xcdx::GraphicEntity::TextBox { spans, .. } =
+            &xdoc_formula.graphics.text_boxes[0]
+        else {
+            panic!("expected textbox");
+        };
+        assert!(spans.iter().any(|s| s.is_subscript && s.text == "2"));
+        assert!(spans.iter().any(|s| s.is_superscript && s.text == "2-"));
+
+        // 3. Edit TextBox with explicit per-run styling (underline + bold + color) & check FormatFormula on atom
+        let mut atom_rec = center
+            .dispatch(
+                "text-ops",
+                XcdxCommand::AddAtom {
+                    element: "C".to_string(),
+                    pos: [220.0, 120.0],
+                    charge: 0,
+                    isotope: None,
+                },
+                None,
+            )
+            .expect("add atom");
+        let aid = atom_rec.added_atom_ids.pop().expect("added atom id");
+        center
+            .dispatch(
+                "text-ops",
+                XcdxCommand::SetAtomProps {
+                    atom_id: aid,
+                    element: None,
+                    charge: None,
+                    isotope: None,
+                    radical: None,
+                    custom_label: Some(Some("CH2Cl2".to_string())),
+                },
+                None,
+            )
+            .expect("set custom atom label");
+        center
+            .dispatch(
+                "text-ops",
+                XcdxCommand::ApplyChemTool {
+                    payload: serde_json::from_value(serde_json::json!({
+                        "action": "TextOperation",
+                        "payload": { "op": { "type": "FormatFormula", "payload": { "atom_id": aid } } }
+                    }))
+                    .expect("valid chem tool payload"),
+                },
+                None,
+            )
+            .expect("format atom formula");
+        let formatted_atom = &center
+            .get_xdoc("text-ops")
+            .expect("doc exists")
+            .topology
+            .fragments[0]
+            .molecule
+            .atoms[0];
+        let fspans = &formatted_atom.formatted_spans;
+        assert!(fspans.iter().any(|s| s.is_subscript && s.text == "2"));
+
+        // 4. Rich per-run UpsertTextBox with underline + color
+        center
+            .dispatch(
+                "text-ops",
+                XcdxCommand::UpsertTextBox {
+                    id: Some(tid1),
+                    pos: [80.0, 100.0],
+                    text: "BoldUnder".to_string(),
+                    font_family: Some("Times New Roman".to_string()),
+                    font_size: Some(14.0),
+                    bold: false,
+                    italic: false,
+                    underline: false,
+                    subscript: false,
+                    superscript: false,
+                    formula_mode: false,
+                    justification: Some("center".to_string()),
+                    color: Some("#0f172a".to_string()),
+                    line_height_pt: None,
+                    max_width: None,
+                    rotation_deg: Some(15.0),
+                    runs: Some(vec![
+                        TextRun {
+                            text: "Bold".to_string(),
+                            font_family: None,
+                            font_size: None,
+                            bold: Some(true),
+                            italic: Some(false),
+                            underline: Some(false),
+                            subscript: Some(false),
+                            superscript: Some(false),
+                            color: Some("#dc2626".to_string()),
+                        },
+                        TextRun {
+                            text: "Under".to_string(),
+                            font_family: None,
+                            font_size: None,
+                            bold: Some(false),
+                            italic: Some(false),
+                            underline: Some(true),
+                            subscript: Some(false),
+                            superscript: Some(false),
+                            color: None,
+                        },
+                    ]),
+                },
+                None,
+            )
+            .expect("rich runs upsert");
+        let chemdraw_xcdx::GraphicEntity::TextBox {
+            spans: r_spans,
+            rotation_deg,
+            ..
+        } = &center
+            .get_xdoc("text-ops")
+            .expect("doc exists")
+            .graphics
+            .text_boxes[0]
+        else {
+            panic!("expected textbox");
+        };
+        assert_eq!(r_spans.len(), 2);
+        assert!(r_spans[0].is_bold);
+        assert!(r_spans[1].is_underline);
+        assert_eq!(*rotation_deg, 15.0);
+    }
+
+    #[test]
+    fn test_extended_props_reaction_autonumber_and_doc_extra_undo_redo() {
+        use chemdraw_xcdx::{BracketType, GraphicEntity};
+
+        let mut center = CommandCenter::new();
+        center.open_blank("plugin-cmd", None);
+
+        let r1 = center
+            .dispatch(
+                "plugin-cmd",
+                XcdxCommand::AddOrCycleBond {
+                    start_atom_id: None,
+                    start_pos: [80.0, 140.0],
+                    end_atom_id: None,
+                    end_pos: [120.0, 140.0],
+                    bond_type: BondType::Single,
+                },
+                None,
+            )
+            .expect("reactant");
+        let _r2 = center
+            .dispatch(
+                "plugin-cmd",
+                XcdxCommand::AddOrCycleBond {
+                    start_atom_id: None,
+                    start_pos: [300.0, 140.0],
+                    end_atom_id: None,
+                    end_pos: [340.0, 140.0],
+                    bond_type: BondType::Double,
+                },
+                None,
+            )
+            .expect("product");
+
+        // 1. SetAtomExtendedProps + SetBondProps
+        let target_atom = r1.added_atom_ids[0];
+        let target_bond = r1.added_bond_ids[0];
+        center
+            .dispatch(
+                "plugin-cmd",
+                XcdxCommand::SetAtomExtendedProps {
+                    atom_id: target_atom,
+                    element: Some("N".to_string()),
+                    charge: Some(1),
+                    isotope: Some(Some(15)),
+                    radical: Some(false),
+                    explicit_hydrogens: Some(Some(2)),
+                    custom_label: None,
+                    substituents: Some(Some("FreeSites".to_string())),
+                    free_sites: Some(Some(1)),
+                    ring_bond_count: Some(Some("NoRingBonds".to_string())),
+                    unsaturation: None,
+                    abnormal_valence: Some(true),
+                    enhanced_stereo: Some(Some("OR".to_string())),
+                    stereo_group: Some(Some(1)),
+                    reaction_change: None,
+                    reaction_stereo: None,
+                    isotopic_abundance: None,
+                    color: Some("#2563eb".to_string()),
+                },
+                None,
+            )
+            .expect("set extended atom props");
+
+        center
+            .dispatch(
+                "plugin-cmd",
+                XcdxCommand::SetBondProps {
+                    bond_id: target_bond,
+                    bond_type: Some(BondType::Wedge),
+                    swap_direction: false,
+                    stereo: Some(Some("Up".to_string())),
+                    topology: Some(Some("Chain".to_string())),
+                    reaction_center: Some(Some("MakeOrBreak".to_string())),
+                    double_position: None,
+                    line_width: Some(1.6),
+                    color: None,
+                },
+                None,
+            )
+            .expect("set bond props");
+
+        // 2. Bracket polymer SRU properties projected into merged_molecule()
+        let brk_rec = center
+            .dispatch(
+                "plugin-cmd",
+                XcdxCommand::AddGraphic {
+                    entity: GraphicEntity::Bracket {
+                        id: 0,
+                        bounds: [70.0, 120.0, 130.0, 160.0],
+                        bracket_type: BracketType::Square,
+                        charge_label: Some("n".to_string()),
+                        color_idx: None,
+                        lip_size: None,
+                        single_sided: false,
+                    },
+                    z_index: None,
+                    stroke_color: None,
+                    fill_color: None,
+                },
+                None,
+            )
+            .expect("add bracket");
+        let brk_id = brk_rec.added_graphic_ids[0];
+        center
+            .dispatch(
+                "plugin-cmd",
+                XcdxCommand::UpdateBracketProps {
+                    id: brk_id,
+                    bracket_type: Some("curly".to_string()),
+                    subscript: Some(Some("m".to_string())),
+                    usage: Some("Copolymer".to_string()),
+                    repeat_pattern: Some("HeadToHead".to_string()),
+                    flip_type: Some("Flip".to_string()),
+                    color: Some("#7c3aed".to_string()),
+                },
+                None,
+            )
+            .expect("update bracket props");
+
+        // 3. Autonumber reaction + SetDocumentExtra R-Logic + Undo
+        center
+            .dispatch(
+                "plugin-cmd",
+                XcdxCommand::ApplyStructureAction {
+                    action: "autonumber_reaction".to_string(),
+                    atom_ids: Vec::new(),
+                    bond_ids: Vec::new(),
+                    extra: None,
+                },
+                None,
+            )
+            .expect("autonumber");
+
+        center
+            .dispatch(
+                "plugin-cmd",
+                XcdxCommand::SetDocumentExtra {
+                    key: "r_logic_rules".to_string(),
+                    value: Some(serde_json::json!([{"r_group": "R2", "occurrence": "0, 1", "rest_h": true, "if_then": "IF R1"}])),
+                },
+                None,
+            )
+            .expect("set r_logic_rules");
+
+        let xdoc = center.get_xdoc("plugin-cmd").expect("doc exists");
+        assert_eq!(xdoc.graphics.text_boxes.len(), 2);
+        assert!(xdoc.document.extra.contains_key("r_logic_rules"));
+        let merged = xdoc.merged_molecule();
+        assert_eq!(merged.brackets[0].usage.as_deref(), Some("Copolymer"));
+        assert_eq!(
+            merged.brackets[0].repeat_pattern.as_deref(),
+            Some("HeadToHead")
+        );
+
+        center.undo("plugin-cmd").expect("undo r_logic");
+        center.undo("plugin-cmd").expect("undo autonumber");
+        let after_undo = center.get_xdoc("plugin-cmd").expect("doc exists");
+        assert!(after_undo.graphics.text_boxes.is_empty());
+        assert!(!after_undo.document.extra.contains_key("r_logic_rules"));
     }
 }

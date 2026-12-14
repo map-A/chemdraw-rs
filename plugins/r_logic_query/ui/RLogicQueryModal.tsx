@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from '@/i18n';
+import { documentStore } from '@/store';
+import { docGetDocumentExtra, type RLogicRuleDto } from '@/api/modules/domainCalculations';
+import { notificationService } from '@/services/notificationService';
 
 interface RLogicRow {
   id: string;
@@ -18,7 +21,25 @@ export const RLogicQueryModal: React.FC = () => {
   ]);
 
   useEffect(() => {
-    const handleOpen = () => setIsOpen(true);
+    const handleOpen = () => {
+      const docId = documentStore.activeDoc?.id;
+      if (docId) {
+        void docGetDocumentExtra<RLogicRuleDto[]>(docId, 'r_logic_rules').then((saved) => {
+          if (Array.isArray(saved) && saved.length > 0) {
+            setRows(
+              saved.map((item, idx) => ({
+                id: String(idx + 1),
+                rGroup: item.r_group,
+                occurrence: item.occurrence,
+                restH: item.rest_h,
+                ifThen: item.if_then,
+              }))
+            );
+          }
+        });
+      }
+      setIsOpen(true);
+    };
     window.addEventListener('chemdraw-open-r-logic-query', handleOpen);
     return () => window.removeEventListener('chemdraw-open-r-logic-query', handleOpen);
   }, []);
@@ -43,16 +64,19 @@ export const RLogicQueryModal: React.FC = () => {
     setRows(rows.filter((r) => r.id !== id));
   };
 
-  const handleSave = () => {
-    window.dispatchEvent(
-      new CustomEvent('chemdraw-notification', {
-        detail: {
-          message: t('plugin.r_logic.saved_msg', 'Saved {count} R-Logic patent query rule(s)', {
-            count: rows.length,
-          }),
-          type: 'success',
-        },
-      })
+  const handleSave = async () => {
+    const payload: RLogicRuleDto[] = rows.map((r) => ({
+      r_group: r.rGroup,
+      occurrence: r.occurrence,
+      rest_h: r.restH,
+      if_then: r.ifThen,
+    }));
+    await documentStore.setDocumentExtra('r_logic_rules', payload);
+    notificationService.success(
+      t('plugin.r_logic.saved_msg', 'Saved {count} R-Logic patent query rule(s) to .xcdx document', {
+        count: rows.length,
+      }),
+      { source: 'Markush' }
     );
     setIsOpen(false);
   };

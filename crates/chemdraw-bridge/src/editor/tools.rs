@@ -1002,6 +1002,8 @@ pub fn apply_chem_tool(
                     bounding_box: None,
                     rotation_angle: None,
                     runs: None,
+                    line_spacing: None,
+                    max_width: None,
                 };
                 mol.texts.push(annot);
 
@@ -1227,6 +1229,7 @@ pub fn parse_formula_runs(
             font_size,
             bold: if s.is_bold { Some(true) } else { None },
             italic: if s.is_italic { Some(true) } else { None },
+            underline: if s.is_underline { Some(true) } else { None },
             subscript: if s.is_subscript { Some(true) } else { None },
             superscript: if s.is_superscript { Some(true) } else { None },
             color: color.clone(),

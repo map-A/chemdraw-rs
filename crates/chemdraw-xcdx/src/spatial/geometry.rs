@@ -20,8 +20,8 @@ pub fn is_point_in_polygon(point: [f32; 2], polygon: &[[f32; 2]]) -> bool {
             continue;
         }
 
-        let intersect = ((yi > y) != (yj > y))
-            && (x < (xj - xi) * (y - yi) / (yj - yi + 1e-9) + xi);
+        let intersect =
+            ((yi > y) != (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi + 1e-9) + xi);
         if intersect {
             inside = !inside;
         }
@@ -118,12 +118,7 @@ pub fn line_intersects_rect(p1: [f32; 2], p2: [f32; 2], rect: [f32; 4]) -> bool 
 /// Tests whether an axis-aligned bounding box intersects an arbitrary 2D polygon.
 pub fn rect_intersects_polygon(rect: [f32; 4], polygon: &[[f32; 2]]) -> bool {
     let [rx1, ry1, rx2, ry2] = rect;
-    let corners = [
-        [rx1, ry1],
-        [rx2, ry1],
-        [rx2, ry2],
-        [rx1, ry2],
-    ];
+    let corners = [[rx1, ry1], [rx2, ry1], [rx2, ry2], [rx1, ry2]];
 
     // Case 1: Any corner of the rect is inside the polygon
     for corner in &corners {
@@ -272,7 +267,10 @@ impl SpatialGrid2D {
         let atom_pos_map: HashMap<usize, [f32; 2]> = atoms.iter().map(|a| (a.id, a.pos)).collect();
 
         for bond in bonds {
-            if let (Some(&p1), Some(&p2)) = (atom_pos_map.get(&bond.source), atom_pos_map.get(&bond.target)) {
+            if let (Some(&p1), Some(&p2)) = (
+                atom_pos_map.get(&bond.source),
+                atom_pos_map.get(&bond.target),
+            ) {
                 let c1 = index.to_cell(p1);
                 let c2 = index.to_cell(p2);
                 let min_x = c1.0.min(c2.0);
@@ -352,13 +350,15 @@ impl SpatialGrid2D {
                             bonds.iter().find(|b| b.id == id)
                         };
                         if let Some(bond) = bond
-                            && let (Some(p1), Some(p2)) = (get_atom_pos(bond.source), get_atom_pos(bond.target)) {
-                                let dist = dist_to_segment(pos, p1, p2);
-                                if dist <= closest_dist {
-                                    closest_dist = dist;
-                                    closest_id = Some(id);
-                                }
+                            && let (Some(p1), Some(p2)) =
+                                (get_atom_pos(bond.source), get_atom_pos(bond.target))
+                        {
+                            let dist = dist_to_segment(pos, p1, p2);
+                            if dist <= closest_dist {
+                                closest_dist = dist;
+                                closest_id = Some(id);
                             }
+                        }
                     }
                 }
             }

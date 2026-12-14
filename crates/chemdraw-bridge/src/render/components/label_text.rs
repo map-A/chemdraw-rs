@@ -65,7 +65,7 @@ pub fn emit_text_nodes(scene: &mut RenderScene, doc: &CdxmlDocument) {
                 let bx = match align {
                     TextAlign::Right => bbox[2],
                     TextAlign::Center => (bbox[0] + bbox[2]) * 0.5,
-                    TextAlign::Left => bbox[0],
+                    TextAlign::Left | TextAlign::Justify => bbox[0],
                 };
                 [bx, atom.pos[1] + 3.5]
             } else {
@@ -151,46 +151,46 @@ pub fn emit_text_nodes(scene: &mut RenderScene, doc: &CdxmlDocument) {
         let GraphicEntity::TextBox {
             pos,
             spans,
-            bounding_box,
             justification,
             rotation_deg,
             line_height_pt,
+            max_width,
             ..
         } = tb
         else {
             continue;
         };
 
-        let align = match justification.as_deref() {
-            Some("Center") => TextAlign::Center,
-            Some("Right") => TextAlign::Right,
+        let align_lc = justification
+            .as_deref()
+            .map(|s| s.to_ascii_lowercase())
+            .unwrap_or_default();
+        let align = match align_lc.as_str() {
+            "center" | "stacked_center" => TextAlign::Center,
+            "right" | "stacked_right" => TextAlign::Right,
+            "justify" | "justified" => TextAlign::Justify,
             _ => TextAlign::Left,
         };
 
-        let mut lines: Vec<SceneTextLine> = vec![SceneTextLine {
-            spans: Vec::new(),
-            max_font_size: 0.0,
-        }];
-        for sp in spans {
-            let norm = sp.text.replace("\r\n", "\n").replace('\r', "\n");
-            for (li, part) in norm.split('\n').enumerate() {
-                if li > 0 {
-                    lines.push(SceneTextLine {
-                        spans: Vec::new(),
-                        max_font_size: 0.0,
-                    });
-                }
-                let mut sc = to_scene_span(sp, doc, def_col, None);
-                sc.text = part.to_string();
-                let line = lines.last_mut().unwrap();
-                line.max_font_size = line.max_font_size.max(sp.font_size);
-                line.spans.push(sc);
+        let wrapped = chemdraw_xcdx::wrap_text_spans(spans, *max_width);
+        let mut lines: Vec<SceneTextLine> = Vec::with_capacity(wrapped.len());
+        for line_spans in wrapped {
+            let mut sc_spans = Vec::with_capacity(line_spans.len());
+            let mut max_fs = 0.0f32;
+            for sp in &line_spans {
+                max_fs = max_fs.max(sp.font_size);
+                sc_spans.push(to_scene_span(sp, doc, def_col, None));
             }
+            lines.push(SceneTextLine {
+                spans: sc_spans,
+                max_font_size: if max_fs > 0.1 { max_fs } else { 10.0 },
+            });
         }
-        for l in &mut lines {
-            if l.max_font_size <= 0.1 {
-                l.max_font_size = 10.0;
-            }
+        if lines.is_empty() {
+            lines.push(SceneTextLine {
+                spans: Vec::new(),
+                max_font_size: 10.0,
+            });
         }
 
         let line_height_ratio = if let Some(lh) = line_height_pt {
@@ -211,7 +211,7 @@ pub fn emit_text_nodes(scene: &mut RenderScene, doc: &CdxmlDocument) {
             4,
             SceneNodeKind::Text(PositionedText {
                 anchor: *pos,
-                bbox: *bounding_box,
+                bbox: Some(tb.bounding_box()),
                 align,
                 line_height_ratio,
                 rotation_deg: *rotation_deg,

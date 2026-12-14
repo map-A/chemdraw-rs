@@ -8,13 +8,9 @@ members = [
     "crates/chemdraw-command",
     "crates/chemdraw-bridge",
     "crates/chemdraw-plugin-api",
+    "crates/chemdraw-plugins",
     "crates/chemdraw-python",
     "crates/chemdraw-storage",
-    "plugins/_template",
-    "plugins/helm_monomer",
-    "plugins/spectroscopy",
-    "plugins/stoichiometry",
-    "plugins/structure_analysis",
     "src-tauri",
 ]
 
@@ -33,6 +29,7 @@ chemdraw-codecs = { path = "crates/chemdraw-codecs" }
 chemdraw-command = { path = "crates/chemdraw-command" }
 chemdraw-storage = { path = "crates/chemdraw-storage" }
 chemdraw-plugin-api = { path = "crates/chemdraw-plugin-api" }
+chemdraw-plugins = { path = "crates/chemdraw-plugins" }
 
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"

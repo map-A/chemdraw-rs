@@ -1752,6 +1752,8 @@ pub fn stamp_tlc_plate_into_molecule(
             bounding_box: None,
             rotation_angle: None,
             runs: None,
+            line_spacing: None,
+            max_width: None,
         });
         text_ids.push(next_text_id);
         next_text_id += 1;
@@ -1779,6 +1781,8 @@ pub fn stamp_tlc_plate_into_molecule(
             bounding_box: None,
             rotation_angle: None,
             runs: None,
+            line_spacing: None,
+            max_width: None,
         });
         text_ids.push(next_text_id);
     }

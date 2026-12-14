@@ -709,12 +709,7 @@ impl ChemicalStyle {
 ///
 /// If z_range is 0 or less than 1e-4, returns base color unmodified.
 /// Fades towards background white ([255, 255, 255]) with maximum 75% fade ratio.
-pub fn calculate_depth_faded_color(
-    base_color: [u8; 4],
-    z: f32,
-    min_z: f32,
-    max_z: f32,
-) -> [u8; 4] {
+pub fn calculate_depth_faded_color(base_color: [u8; 4], z: f32, min_z: f32, max_z: f32) -> [u8; 4] {
     let z_range = max_z - min_z;
     if z_range <= 1e-4 {
         return base_color;

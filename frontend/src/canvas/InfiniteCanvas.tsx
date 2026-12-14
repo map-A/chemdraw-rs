@@ -1,7 +1,8 @@
 import { useTranslation } from '../i18n';
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { useDocumentStore } from '../store';
-import type { Atom, Bond, DrawingShape, ElementSymbol, TextAnnotation, ReactionArrow, DrawingBracket } from '../types/chem';
+import type { Atom, Bond, DrawingShape, ElementSymbol, FontSettings, TextAnnotation, TextRun, ReactionArrow, DrawingBracket } from '../types/chem';
+import { buildInitialRuns } from '../utils/richTextRuns';
 
 
 // Modular WebGPU Layer
@@ -166,7 +167,9 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     wy: number;
     targetAtomId: number | null;
     targetTextId?: number | null;
-  }>({ visible: false, wx: 0, wy: 0, targetAtomId: null, targetTextId: null });
+    maxWidth?: number | null;
+    rotationDeg?: number | null;
+  }>({ visible: false, wx: 0, wy: 0, targetAtomId: null, targetTextId: null, maxWidth: null, rotationDeg: null });
 
   const [inputPopover, setInputPopover] = useState<{
     visible: boolean;
@@ -176,7 +179,8 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     chainType?: 'chain_acyclic' | 'chain_snaking';
   }>({ visible: false, wx: 0, wy: 0, type: 'table' });
   const [editorText, setEditorText] = useState('');
-  const inlineInputRef = useRef<HTMLInputElement>(null);
+  const [editorRuns, setEditorRuns] = useState<TextRun[]>([]);
+  const inlineInputRef = useRef<HTMLTextAreaElement>(null);
 
   // CAD Guide Settings
   const [showGrid, setShowGrid] = useState(true);
@@ -652,6 +656,22 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       );
       ctx.restore();
     }
+    if (interactiveState.dragTextBox) {
+      const { start, current } = interactiveState.dragTextBox;
+      const minX = Math.min(start[0], current[0]);
+      const minY = Math.min(start[1], current[1]);
+      const w = Math.abs(current[0] - start[0]);
+      const h = Math.max(20 / activeZoom, Math.abs(current[1] - start[1]));
+      ctx.save();
+      ctx.strokeStyle = '#0284c7';
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.06)';
+      ctx.lineWidth = 1.4 / activeZoom;
+      ctx.setLineDash([4 / activeZoom, 4 / activeZoom]);
+      ctx.fillRect(minX, minY, w, h);
+      ctx.strokeRect(minX, minY, w, h);
+      ctx.restore();
+    }
+
     if (interactiveState.dragShape) {
       const { shapeType, start, current } = interactiveState.dragShape;
       const minX = Math.min(start[0], current[0]);
@@ -869,9 +889,39 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
       findArrowNear,
       findBracketNear,
       requestRepaint: requestStableRepaint,
-      openInlineEditor: ({ wx, wy, targetAtomId, targetTextId, initialText }) => {
+      openInlineEditor: ({
+        wx,
+        wy,
+        targetAtomId,
+        targetTextId,
+        initialText,
+        initialRuns,
+        maxWidth,
+        initialAlignment,
+        initialLineSpacing,
+        rotationDeg,
+      }) => {
+        const nextFont: Partial<FontSettings> = {};
+        if (initialAlignment) nextFont.alignment = initialAlignment;
+        if (typeof initialLineSpacing === 'number' && initialLineSpacing > 0) {
+          nextFont.lineSpacing = initialLineSpacing;
+        }
+        if (Object.keys(nextFont).length > 0) {
+          store.currentFont = { ...store.currentFont, ...nextFont };
+        }
         setEditorText(initialText || '');
-        setInlineEditor({ visible: true, wx, wy, targetAtomId: targetAtomId ?? null, targetTextId: targetTextId ?? null });
+        setEditorRuns(
+          buildInitialRuns(initialText || '', initialRuns, store.currentFont, store.currentColor)
+        );
+        setInlineEditor({
+          visible: true,
+          wx,
+          wy,
+          targetAtomId: targetAtomId ?? null,
+          targetTextId: targetTextId ?? null,
+          maxWidth: maxWidth ?? null,
+          rotationDeg: rotationDeg ?? null,
+        });
       },
       openInputPopover: ({ wx, wy, type, chainType }) => {
         setInputPopover({ visible: true, wx, wy, type, chainType });
@@ -1214,13 +1264,32 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         pan={pan}
         zoom={zoom}
         text={editorText}
-        onChangeText={setEditorText}
+        runs={editorRuns}
+        baseFont={store.currentFont}
+        baseColor={store.currentColor}
+        maxWidth={inlineEditor.maxWidth}
+        isAtomTarget={inlineEditor.targetAtomId !== null}
+        onChangeTextAndRuns={(nextText, nextRuns) => {
+          setEditorText(nextText);
+          setEditorRuns(nextRuns);
+        }}
         onCommit={async () => {
           if (!inlineEditor.visible) return;
           const currentText = editorText;
-          const { wx, wy, targetAtomId, targetTextId } = inlineEditor;
+          const currentRuns = editorRuns;
+          const { wx, wy, targetAtomId, targetTextId, maxWidth, rotationDeg } = inlineEditor;
           setInlineEditor(prev => ({ ...prev, visible: false }));
-          await commitInlineText(currentText, wx, wy, targetAtomId, toolContext, targetTextId);
+          await commitInlineText(
+            currentText,
+            wx,
+            wy,
+            targetAtomId,
+            toolContext,
+            targetTextId,
+            currentRuns,
+            maxWidth,
+            rotationDeg
+          );
         }}
         onCancel={() => setInlineEditor(prev => ({ ...prev, visible: false }))}
         inputRef={inlineInputRef}

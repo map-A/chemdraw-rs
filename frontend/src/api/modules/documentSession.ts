@@ -69,12 +69,24 @@ export interface SceneTextLineDto {
 export interface PositionedTextDto {
   anchor: [number, number];
   bbox: [number, number, number, number] | null;
-  align: 'Left' | 'Center' | 'Right';
+  align: 'Left' | 'Center' | 'Right' | 'Justify';
   line_height_ratio: number;
   rotation_deg: number;
   is_stacked_center: boolean;
   is_atom_label: boolean;
   lines: SceneTextLineDto[];
+}
+
+export interface TextRunDto {
+  text: string;
+  fontFamily?: string | null;
+  fontSize?: number | null;
+  bold?: boolean | null;
+  italic?: boolean | null;
+  underline?: boolean | null;
+  subscript?: boolean | null;
+  superscript?: boolean | null;
+  color?: string | null;
 }
 
 export interface SceneClipDto {
@@ -1296,8 +1308,16 @@ export type XcdxCommandDto =
         font_size?: number | null;
         bold?: boolean;
         italic?: boolean;
+        underline?: boolean;
+        subscript?: boolean;
+        superscript?: boolean;
+        formula_mode?: boolean;
         justification?: string | null;
         color?: string | null;
+        line_height_pt?: number | null;
+        max_width?: number | null;
+        rotation_deg?: number | null;
+        runs?: TextRunDto[] | null;
       };
     }
   | {
@@ -1391,6 +1411,95 @@ export type XcdxCommandDto =
       cmd: 'ApplyStyle';
       args: {
         style: ChemicalStyle;
+      };
+    }
+  | {
+      cmd: 'ApplyStructureAction';
+      args: {
+        action: string;
+        atom_ids?: number[];
+        bond_ids?: number[];
+        extra?: string | null;
+      };
+    }
+  | {
+      cmd: 'SetAtomExtendedProps';
+      args: {
+        atom_id: number;
+        element?: string;
+        charge?: number;
+        isotope?: number | null;
+        radical?: boolean;
+        explicit_hydrogens?: number | null;
+        custom_label?: string | null;
+        substituents?: string | null;
+        free_sites?: number | null;
+        ring_bond_count?: string | null;
+        unsaturation?: string | null;
+        abnormal_valence?: boolean;
+        enhanced_stereo?: string | null;
+        stereo_group?: number | null;
+        reaction_change?: string | null;
+        reaction_stereo?: string | null;
+        isotopic_abundance?: string | null;
+        color?: string;
+      };
+    }
+  | {
+      cmd: 'SetBondProps';
+      args: {
+        bond_id: number;
+        bond_type?: string;
+        swap_direction?: boolean;
+        stereo?: string | null;
+        topology?: string | null;
+        reaction_center?: string | null;
+        double_position?: string | null;
+        line_width?: number;
+        color?: string;
+      };
+    }
+  | {
+      cmd: 'UpdateBracketProps';
+      args: {
+        id: number;
+        bracket_type?: string;
+        subscript?: string | null;
+        usage?: string;
+        repeat_pattern?: string;
+        flip_type?: string;
+        color?: string;
+      };
+    }
+  | {
+      cmd: 'UpdateArrowProps';
+      args: {
+        id: number;
+        arrow_type?: string;
+        stroke_width?: number;
+        dashed?: boolean;
+        head_size?: number;
+        head_width?: number;
+        angular_size?: number | null;
+        color?: string;
+      };
+    }
+  | {
+      cmd: 'UpdateShapeProps';
+      args: {
+        id: number;
+        stroke_color?: string;
+        fill_color?: string;
+        line_width?: number;
+        dashed?: boolean;
+        corner_radius?: number | null;
+      };
+    }
+  | {
+      cmd: 'SetDocumentExtra';
+      args: {
+        key: string;
+        value?: unknown;
       };
     };
 

@@ -85,6 +85,7 @@ export interface NmrPeakDto {
   intensity: number;
   splitting: string;
   assignment: string;
+  atom_ids?: number[];
 }
 
 export interface NmrSpectrumResultDto {
@@ -163,6 +164,35 @@ export interface RGroupInputDto {
   substituents: string[];
 }
 
+export interface RLogicRuleDto {
+  r_group: string;
+  occurrence: string;
+  rest_h: boolean;
+  if_then: string;
+}
+
+export interface ChemicalPropertyReportDto {
+  formula: string;
+  subscript_formula: string;
+  molecular_weight: number;
+  exact_mass: number;
+  log_p: number;
+  tpsa: number;
+  hbd: number;
+  hba: number;
+  smiles: string;
+  elemental_analysis: [string, number][];
+  valence_warnings: [number, string][];
+}
+
+export interface StructureToNameDto {
+  preferred_name: string;
+  systematic_name: string;
+  formula: string;
+  smiles: string;
+  molecular_weight: number;
+}
+
 export interface MarkushEnumeratedItemDto {
   index: number;
   smiles: string;
@@ -218,6 +248,8 @@ export interface StylePatchParams {
   superscript?: boolean | null;
   alignment?: string | null;
   lineHeightPt?: number | null;
+  maxWidth?: number | null;
+  rotationDeg?: number | null;
   strokeStyle?: string | null;
   arrowheadEnd?: string | null;
   fillStyle?: string | null;
@@ -484,6 +516,8 @@ export async function docApplyStylePatch(
     superscript: params.superscript ?? null,
     alignment: params.alignment ?? null,
     lineHeightPt: params.lineHeightPt ?? null,
+    maxWidth: params.maxWidth ?? null,
+    rotationDeg: params.rotationDeg ?? null,
     strokeStyle: params.strokeStyle ?? null,
     arrowheadEnd: params.arrowheadEnd ?? null,
     fillStyle: params.fillStyle ?? null,
@@ -531,6 +565,36 @@ export async function docSearchEntities(
     scopeAtoms,
     scopeBonds,
   });
+}
+
+export async function docAnalyzeStructureProps(
+  docId: string,
+  selectedAtomIds?: number[]
+): Promise<ChemicalPropertyReportDto | null> {
+  if (!isTauri) return null;
+  return await invoke<ChemicalPropertyReportDto>('doc_analyze_structure_props', {
+    docId,
+    selectedAtomIds: selectedAtomIds && selectedAtomIds.length > 0 ? selectedAtomIds : null,
+  });
+}
+
+export async function docStructureToName(
+  docId: string,
+  selectedAtomIds?: number[]
+): Promise<StructureToNameDto | null> {
+  if (!isTauri) return null;
+  return await invoke<StructureToNameDto>('doc_structure_to_name', {
+    docId,
+    selectedAtomIds: selectedAtomIds && selectedAtomIds.length > 0 ? selectedAtomIds : null,
+  });
+}
+
+export async function docGetDocumentExtra<T = unknown>(
+  docId: string,
+  key: string
+): Promise<T | null> {
+  if (!isTauri) return null;
+  return await invoke<T | null>('doc_get_document_extra', { docId, key });
 }
 
 export async function docPredictNmr(
@@ -590,7 +654,8 @@ export async function crystalCalculateCell(
   alpha: number,
   beta: number,
   gamma: number,
-  z: number
+  z: number,
+  selectedAtomIds?: number[]
 ): Promise<CrystalCellMetricsDto | null> {
   if (!isTauri) return null;
   return await invoke<CrystalCellMetricsDto>('crystal_calculate_cell', {
@@ -603,6 +668,7 @@ export async function crystalCalculateCell(
     beta,
     gamma,
     z,
+    selectedAtomIds: selectedAtomIds && selectedAtomIds.length > 0 ? selectedAtomIds : null,
   });
 }
 
@@ -613,7 +679,8 @@ export async function docGenerateDftDeck(
   basisSet: string,
   task: string,
   charge: number,
-  multiplicity: number
+  multiplicity: number,
+  selectedAtomIds?: number[]
 ): Promise<string> {
   if (!isTauri) return '';
   return await invoke<string>('doc_generate_dft_deck', {
@@ -624,24 +691,33 @@ export async function docGenerateDftDeck(
     task,
     charge,
     multiplicity,
+    selectedAtomIds: selectedAtomIds && selectedAtomIds.length > 0 ? selectedAtomIds : null,
   });
 }
 
 export async function docAnalyzeRetrosynthesis(
-  docId: string
+  docId: string,
+  selectedAtomIds?: number[]
 ): Promise<RetroRouteNodeDto | null> {
   if (!isTauri) return null;
-  return await invoke<RetroRouteNodeDto>('doc_analyze_retrosynthesis', { docId });
+  return await invoke<RetroRouteNodeDto>('doc_analyze_retrosynthesis', {
+    docId,
+    selectedAtomIds: selectedAtomIds && selectedAtomIds.length > 0 ? selectedAtomIds : null,
+  });
 }
 
 export async function markushEnumerateLibrary(
   scaffoldSmiles: string,
-  rGroups: RGroupInputDto[]
+  rGroups: RGroupInputDto[],
+  docId?: string | null,
+  rLogicRules?: RLogicRuleDto[] | null
 ): Promise<MarkushLibraryDto | null> {
   if (!isTauri) return null;
   return await invoke<MarkushLibraryDto>('markush_enumerate_library', {
     scaffoldSmiles,
     rGroups,
+    docId: docId ?? null,
+    rLogicRules: rLogicRules ?? null,
   });
 }
 

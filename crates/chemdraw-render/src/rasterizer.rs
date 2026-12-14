@@ -2,14 +2,14 @@
 
 use super::scene::{
     PathSegment, PositionedText, RenderScene, SceneColor, SceneFill, SceneNodeKind, SceneSpan,
-    TextAlign,
+    TextAlign, justify_line_space_advance,
 };
 use super::typography::{draw_text, measure_text};
 use crate::color::generic_rgb_to_rgba8;
 use tiny_skia::{
     Color, FillRule, FilterQuality, GradientStop, LineCap, LinearGradient, Mask, Paint, Path,
-    PathBuilder, Pixmap, PixmapPaint, PixmapRef, Point, RadialGradient, Shader, SpreadMode,
-    Stroke, StrokeDash, Transform,
+    PathBuilder, Pixmap, PixmapPaint, PixmapRef, Point, RadialGradient, Shader, SpreadMode, Stroke,
+    StrokeDash, Transform,
 };
 
 #[inline]
@@ -60,6 +60,7 @@ fn draw_span_row(
     mut curr_x: f32,
     base_y: f32,
     scale: f32,
+    extra_space_adv: f32,
     pixmap: &mut Pixmap,
 ) {
     let w = pixmap.width() as i32;
@@ -67,6 +68,53 @@ fn draw_span_row(
     for &span in spans {
         let (font, eff_size, y_shift) = span_metrics(span, scale);
         let rgba = generic_rgb_to_rgba8(span.color, 255);
+        if extra_space_adv > 0.05 && span.text.contains(' ') {
+            let parts: Vec<&str> = span.text.split(' ').collect();
+            let (space_w, _, _) = measure_text(" ", font, eff_size, span.is_bold, span.is_italic);
+            let start_x = curr_x;
+            for (pi, part) in parts.iter().enumerate() {
+                if !part.is_empty() {
+                    draw_text(
+                        pixmap.data_mut(),
+                        w,
+                        h,
+                        part,
+                        font,
+                        eff_size,
+                        curr_x,
+                        base_y + y_shift,
+                        rgba,
+                        span.is_bold,
+                        span.is_italic,
+                    );
+                    let (pw, _, _) =
+                        measure_text(part, font, eff_size, span.is_bold, span.is_italic);
+                    curr_x += pw;
+                }
+                if pi + 1 < parts.len() {
+                    curr_x += space_w + extra_space_adv;
+                }
+            }
+            if span.is_underline && (curr_x - start_x) > 0.5 && !span.text.trim().is_empty() {
+                let uy = base_y + y_shift + 0.14 * eff_size;
+                let mut pb = PathBuilder::new();
+                pb.move_to(start_x, uy);
+                pb.line_to(curr_x, uy);
+                if let Some(path) = pb.finish() {
+                    let mut paint = Paint {
+                        anti_alias: true,
+                        ..Default::default()
+                    };
+                    paint.set_color_rgba8(rgba[0], rgba[1], rgba[2], rgba[3]);
+                    let stroke = Stroke {
+                        width: (0.07 * eff_size).max(1.0),
+                        ..Default::default()
+                    };
+                    pixmap.stroke_path(&path, &paint, &stroke, Transform::identity(), None);
+                }
+            }
+            continue;
+        }
         draw_text(
             pixmap.data_mut(),
             w,
@@ -80,13 +128,7 @@ fn draw_span_row(
             span.is_bold,
             span.is_italic,
         );
-        let (sw, _, _) = measure_text(
-            &span.text,
-            font,
-            eff_size,
-            span.is_bold,
-            span.is_italic,
-        );
+        let (sw, _, _) = measure_text(&span.text, font, eff_size, span.is_bold, span.is_italic);
         if span.is_underline && sw > 0.5 && !span.text.trim().is_empty() {
             let uy = base_y + y_shift + 0.14 * eff_size;
             let mut pb = PathBuilder::new();
@@ -125,6 +167,7 @@ fn render_positioned_text(
         w: f32,
         top: f32,
         bot: f32,
+        extra_space: f32,
     }
     let mut rows = Vec::with_capacity(tb.lines.len());
     let mut dy = 0.0f32;
@@ -135,17 +178,13 @@ fn render_positioned_text(
         let mut total_w = 0.0f32;
         let mut top_ext = 2.0f32;
         let mut bot_ext = 2.0f32;
+        let mut space_cnt = 0usize;
         let refs: Vec<&SceneSpan> = line.spans.iter().collect();
         for &sp in &refs {
             let (font, eff_size, y_shift) = span_metrics(sp, scale);
-            let (sw, asc, desc) = measure_text(
-                &sp.text,
-                font,
-                eff_size,
-                sp.is_bold,
-                sp.is_italic,
-            );
+            let (sw, asc, desc) = measure_text(&sp.text, font, eff_size, sp.is_bold, sp.is_italic);
             total_w += sw;
+            space_cnt += sp.text.matches(' ').count();
             top_ext = top_ext.max(asc - y_shift);
             let ul = if sp.is_underline {
                 0.22 * eff_size
@@ -154,24 +193,27 @@ fn render_positioned_text(
             };
             bot_ext = bot_ext.max((desc + y_shift).max(ul + y_shift));
         }
+        let extra_space = justify_line_space_advance(tb, i, total_w, space_cnt, scale);
+        let eff_w = total_w + extra_space * (space_cnt as f32);
         let lx = match tb.align {
-            TextAlign::Center => -total_w * 0.5,
-            TextAlign::Right => -total_w,
-            TextAlign::Left => 0.0,
+            TextAlign::Center => -eff_w * 0.5,
+            TextAlign::Right => -eff_w,
+            TextAlign::Left | TextAlign::Justify => 0.0,
         };
         rows.push(Row {
             spans: refs,
             lx,
             ly: dy,
-            w: total_w,
+            w: eff_w,
             top: top_ext,
             bot: bot_ext,
+            extra_space,
         });
     }
 
     if tb.rotation_deg.abs() <= 0.05 {
         for r in &rows {
-            draw_span_row(&r.spans, px + r.lx, py + r.ly, scale, pixmap);
+            draw_span_row(&r.spans, px + r.lx, py + r.ly, scale, r.extra_space, pixmap);
         }
         return;
     }
@@ -204,6 +246,7 @@ fn render_positioned_text(
             (piv_lx + r.lx) * ss,
             (piv_ly + r.ly) * ss,
             scale * ss,
+            r.extra_space * ss,
             &mut scratch,
         );
     }
@@ -243,13 +286,7 @@ pub fn rasterize_positioned_text_node(
         let refs: Vec<&SceneSpan> = line.spans.iter().collect();
         for &sp in &refs {
             let (font, eff_size, y_shift) = span_metrics(sp, scale);
-            let (sw, asc, desc) = measure_text(
-                &sp.text,
-                font,
-                eff_size,
-                sp.is_bold,
-                sp.is_italic,
-            );
+            let (sw, asc, desc) = measure_text(&sp.text, font, eff_size, sp.is_bold, sp.is_italic);
             total_w += sw;
             top_ext = top_ext.max(asc - y_shift);
             let ul = if sp.is_underline {
@@ -262,7 +299,7 @@ pub fn rasterize_positioned_text_node(
         let lx = match tb.align {
             TextAlign::Center => -total_w * 0.5,
             TextAlign::Right => -total_w,
-            TextAlign::Left => 0.0,
+            TextAlign::Left | TextAlign::Justify => 0.0,
         };
         rows.push(Row {
             spans: refs,
@@ -298,7 +335,14 @@ pub fn rasterize_positioned_text_node(
         let mut dest = Pixmap::new(dw, dh)?;
         let (piv_lx, piv_ly) = (-min_x, -min_y);
         for r in &rows {
-            draw_span_row(&r.spans, piv_lx + r.lx, piv_ly + r.ly, scale, &mut dest);
+            draw_span_row(
+                &r.spans,
+                piv_lx + r.lx,
+                piv_ly + r.ly,
+                scale,
+                0.0,
+                &mut dest,
+            );
         }
         let world_bounds = [
             tb.anchor[0] + min_x / scale,
@@ -330,6 +374,7 @@ pub fn rasterize_positioned_text_node(
             (piv_lx + r.lx) * ss,
             (piv_ly + r.ly) * ss,
             scale * ss,
+            0.0,
             &mut scratch,
         );
     }

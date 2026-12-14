@@ -124,9 +124,7 @@ dependencies = [
  "chemdraw-codecs",
  "chemdraw-command",
  "chemdraw-plugin-api",
- "chemdraw-plugin-helm-monomer",
- "chemdraw-plugin-spectroscopy",
- "chemdraw-plugin-stoichiometry",
+ "chemdraw-plugins",
  "chemdraw-render",
  "chemdraw-storage",
  "chemdraw-xcdx",
@@ -1071,6 +1069,7 @@ dependencies = [
  "chemdraw-algorithms",
  "chemdraw-bridge",
  "chemdraw-codecs",
+ "chemdraw-plugins",
  "chemdraw-render",
  "chemdraw-storage",
  "chemdraw-xcdx",
@@ -1089,55 +1088,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "chemdraw-plugin-helm-monomer"
+name = "chemdraw-plugins"
 version = "0.1.0"
 dependencies = [
- "chemdraw-bridge",
- "chemdraw-plugin-api",
- "extism-pdk",
+ "chemdraw-algorithms",
+ "chemdraw-codecs",
+ "chemdraw-render",
+ "chemdraw-xcdx",
  "serde",
  "serde_json",
-]
-
-[[package]]
-name = "chemdraw-plugin-spectroscopy"
-version = "0.1.0"
-dependencies = [
- "chemdraw-bridge",
- "chemdraw-plugin-api",
- "chemdraw-plugin-stoichiometry",
- "chemdraw-plugin-structure-analysis",
- "extism-pdk",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "chemdraw-plugin-stoichiometry"
-version = "0.1.0"
-dependencies = [
- "chemdraw-bridge",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "chemdraw-plugin-structure-analysis"
-version = "0.1.0"
-dependencies = [
- "chemdraw-bridge",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "chemdraw-plugin-template"
-version = "0.1.0"
-dependencies = [
- "chemdraw-plugin-api",
- "extism-pdk",
- "serde",
- "serde_json",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -2870,32 +2830,6 @@ dependencies = [
  "base64 0.22.1",
  "serde",
  "serde_json",
-]
-
-[[package]]
-name = "extism-pdk"
-version = "1.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "352fcb5a66eb74145a1c4a01f2bd15d59c62c85be73aac8471880c65b26b798f"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "extism-convert",
- "extism-manifest",
- "extism-pdk-derive",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "extism-pdk-derive"
-version = "1.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d086daea5fd844e3c5ac69ddfe36df4a9a43e7218cf7d1f888182b089b09806c"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]

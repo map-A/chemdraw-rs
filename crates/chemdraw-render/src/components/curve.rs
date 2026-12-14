@@ -1,7 +1,9 @@
 //! CDXML Cubic Bezier Curve / Spline Component Emitter
 
 use super::super::resolve_cdxml_color;
-use super::super::scene::{PathSegment, RenderScene, SceneClip, SceneColor, SceneFill, SceneStroke};
+use super::super::scene::{
+    PathSegment, RenderScene, SceneClip, SceneColor, SceneFill, SceneStroke,
+};
 use crate::model::GraphicEntity;
 use chemdraw_xcdx::XcdxDocument;
 
@@ -183,15 +185,20 @@ pub fn emit_curve_entity(scene: &mut RenderScene, g: &GraphicEntity, doc: &XcdxD
         base_segs.push(PathSegment::Close);
     }
 
-    let col = resolve_cdxml_color(*color_idx, &doc.document.theme.color_palette).unwrap_or(scene.default_color);
-    let fill_col = resolve_cdxml_color(*fill_color_idx, &doc.document.theme.color_palette).unwrap_or(col);
+    let col = resolve_cdxml_color(*color_idx, &doc.document.theme.color_palette)
+        .unwrap_or(scene.default_color);
+    let fill_col =
+        resolve_cdxml_color(*fill_color_idx, &doc.document.theme.color_palette).unwrap_or(col);
     let bg = scene.bg_color;
 
     if *shaded {
         let [x0, y0, x1, y1] = spline_anchor_bounds(&base_segs, points);
         let hx = x0 + 0.25 * (x1 - x0);
         let hy = y0 + 0.25 * (y1 - y0);
-        let clip = SceneClip { segments: base_segs.clone(), even_odd: false };
+        let clip = SceneClip {
+            segments: base_segs.clone(),
+            even_odd: false,
+        };
         let steps = 32usize;
         let s_max = 8.0 / 9.0;
         for i in 0..steps {

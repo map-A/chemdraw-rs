@@ -1,4 +1,4 @@
-import type { Atom, Bond, DrawingShape, ReactionArrow, DrawingBracket, TextAnnotation, Molecule } from '../../types/chem';
+import type { Atom, Bond, DrawingShape, ReactionArrow, DrawingBracket, TextAnnotation, TextRun, FontSettings, Molecule } from '../../types/chem';
 import type { DocumentManager } from '../../store/documentStore';
 import type { StructureTargetDto } from '../../api/modules/documentSession';
 
@@ -22,6 +22,11 @@ export interface ToolContext {
     targetAtomId: number | null;
     targetTextId?: number | null;
     initialText: string;
+    initialRuns?: TextRun[];
+    maxWidth?: number | null;
+    initialAlignment?: FontSettings['alignment'];
+    initialLineSpacing?: number;
+    rotationDeg?: number | null;
   }) => void;
   openInputPopover?: (params: {
     wx: number;
@@ -61,6 +66,11 @@ export interface DragShapeState {
   start: [number, number];
   current: [number, number];
   shapeType: 'rectangle' | 'oval' | 'line';
+}
+
+export interface DragTextBoxState {
+  start: [number, number];
+  current: [number, number];
 }
 
 export interface SelectionTransformDragState {

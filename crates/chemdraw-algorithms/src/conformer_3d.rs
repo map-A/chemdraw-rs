@@ -5,9 +5,9 @@ use serde::{Deserialize, Serialize};
 pub struct Atom3D {
     pub id: usize,
     pub element: String,
-    pub pos: [f32; 3], // [x, y, z] in Angstroms
+    pub pos: [f32; 3],   // [x, y, z] in Angstroms
     pub vdw_radius: f32, // Van der Waals radius in Angstroms
-    pub color: String, // Hex color string
+    pub color: String,   // Hex color string
     pub is_hydrogen: bool,
 }
 
@@ -194,7 +194,10 @@ pub fn generate_3d_coordinates(mol: &Molecule) -> Result<Molecule3D, String> {
 
     let mut bonds_3d: Vec<Bond3D> = Vec::new();
     for bond in &mol.bonds {
-        if let (Some(&u), Some(&v)) = (atom_id_to_idx.get(&bond.source), atom_id_to_idx.get(&bond.target)) {
+        if let (Some(&u), Some(&v)) = (
+            atom_id_to_idx.get(&bond.source),
+            atom_id_to_idx.get(&bond.target),
+        ) {
             adj[u].push((v, bond.bond_type));
             adj[v].push((u, bond.bond_type));
             bonds_3d.push(Bond3D {
@@ -348,7 +351,8 @@ pub fn generate_3d_coordinates(mol: &Molecule) -> Result<Molecule3D, String> {
                 }
                 let delta = vec3_sub(positions[j], positions[i]);
                 let dist = vec3_len(delta);
-                let min_dist = vdw_radius(atom_elements[i]) * 0.7 + vdw_radius(atom_elements[j]) * 0.7;
+                let min_dist =
+                    vdw_radius(atom_elements[i]) * 0.7 + vdw_radius(atom_elements[j]) * 0.7;
 
                 if dist < min_dist {
                     let overlap = min_dist - dist;
@@ -375,7 +379,11 @@ pub fn generate_3d_coordinates(mol: &Molecule) -> Result<Molecule3D, String> {
         c_y += p[1];
         c_z += p[2];
     }
-    let center = [c_x / n_atoms as f32, c_y / n_atoms as f32, c_z / n_atoms as f32];
+    let center = [
+        c_x / n_atoms as f32,
+        c_y / n_atoms as f32,
+        c_z / n_atoms as f32,
+    ];
 
     for p in &mut positions {
         *p = vec3_sub(*p, center);
@@ -417,7 +425,11 @@ pub fn generate_3d_coordinates(mol: &Molecule) -> Result<Molecule3D, String> {
 }
 
 /// Compute unit vectors for placing N implicit hydrogen atoms around a parent atom
-fn compute_hydrogen_directions(center: [f32; 3], neighbors: &[[f32; 3]], count: usize) -> Vec<[f32; 3]> {
+fn compute_hydrogen_directions(
+    center: [f32; 3],
+    neighbors: &[[f32; 3]],
+    count: usize,
+) -> Vec<[f32; 3]> {
     let mut dirs = Vec::with_capacity(count);
 
     if neighbors.is_empty() {
@@ -456,15 +468,27 @@ fn compute_hydrogen_directions(center: [f32; 3], neighbors: &[[f32; 3]], count: 
         2 => {
             // Tetrahedral split angle ~109.5° / 2 = 54.75° -> cos ~ 0.577, sin ~ 0.816
             let spread = 0.55;
-            dirs.push(vec3_norm(vec3_add(vec3_scale(opp_dir, 0.8), vec3_scale(perp, spread))));
-            dirs.push(vec3_norm(vec3_add(vec3_scale(opp_dir, 0.8), vec3_scale(perp, -spread))));
+            dirs.push(vec3_norm(vec3_add(
+                vec3_scale(opp_dir, 0.8),
+                vec3_scale(perp, spread),
+            )));
+            dirs.push(vec3_norm(vec3_add(
+                vec3_scale(opp_dir, 0.8),
+                vec3_scale(perp, -spread),
+            )));
         }
         3 => {
             // Umbrella configuration (like -CH3 methyl group)
             for i in 0..3 {
                 let angle = (i as f32) * (2.0 * std::f32::consts::PI / 3.0);
-                let radial = vec3_add(vec3_scale(perp, angle.cos()), vec3_scale(perp2, angle.sin()));
-                dirs.push(vec3_norm(vec3_add(vec3_scale(opp_dir, 0.5), vec3_scale(radial, 0.85))));
+                let radial = vec3_add(
+                    vec3_scale(perp, angle.cos()),
+                    vec3_scale(perp2, angle.sin()),
+                );
+                dirs.push(vec3_norm(vec3_add(
+                    vec3_scale(opp_dir, 0.5),
+                    vec3_scale(radial, 0.85),
+                )));
             }
         }
         _ => {
@@ -500,11 +524,22 @@ mod tests {
         let mut mol = Molecule::new();
         for i in 0..6 {
             let angle = (i as f32) * std::f32::consts::PI / 3.0;
-            mol.add_atom(Element::C, [200.0 + 40.0 * angle.cos(), 200.0 + 40.0 * angle.sin()]);
+            mol.add_atom(
+                Element::C,
+                [200.0 + 40.0 * angle.cos(), 200.0 + 40.0 * angle.sin()],
+            );
         }
         for i in 1..=6 {
             let next = if i == 6 { 1 } else { i + 1 };
-            mol.add_bond(i, next, if i % 2 == 1 { BondType::Double } else { BondType::Single });
+            mol.add_bond(
+                i,
+                next,
+                if i % 2 == 1 {
+                    BondType::Double
+                } else {
+                    BondType::Single
+                },
+            );
         }
 
         let res = generate_3d_coordinates(&mol).expect("Benzene 3D generation should succeed");

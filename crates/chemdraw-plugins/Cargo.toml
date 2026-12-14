@@ -1,0 +1,16 @@
+[package]
+name = "chemdraw-plugins"
+version = "0.1.0"
+edition = "2024"
+authors = ["ChemDraw-RS Contributors"]
+license = "MIT OR Apache-2.0"
+description = "Unified Native XCDX Scientific & Domain Algorithms Engine for ChemDraw-RS Plugins"
+
+[dependencies]
+chemdraw-xcdx = { workspace = true }
+chemdraw-algorithms = { workspace = true }
+chemdraw-render = { workspace = true }
+chemdraw-codecs = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

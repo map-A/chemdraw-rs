@@ -284,7 +284,9 @@ pub fn smiles_to_molecule(smiles: &str, start_pos: [f32; 2]) -> Result<Molecule,
                             pending_bond_type
                         } else if prev_bond_type != BondType::Single {
                             prev_bond_type
-                        } else if aromatic_atoms.contains(&first_atom_id) && aromatic_atoms.contains(&curr_id) {
+                        } else if aromatic_atoms.contains(&first_atom_id)
+                            && aromatic_atoms.contains(&curr_id)
+                        {
                             BondType::Aromatic
                         } else {
                             BondType::Single

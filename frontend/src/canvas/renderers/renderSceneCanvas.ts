@@ -260,6 +260,11 @@ function drawPositionedText(ctx: CanvasRenderingContext2D, tb: PositionedTextDto
     ctx.translate(-px, -py);
   }
 
+  const targetBoxW =
+    tb.align === 'Justify' && tb.bbox && tb.bbox.length >= 4
+      ? Math.max(0, tb.bbox[2] - tb.bbox[0])
+      : 0;
+
   let dy = 0;
   for (let i = 0; i < tb.lines.length; i++) {
     const line = tb.lines[i];
@@ -268,14 +273,28 @@ function drawPositionedText(ctx: CanvasRenderingContext2D, tb: PositionedTextDto
     }
 
     let totalW = 0;
+    let spaceCount = 0;
     const measured: Array<{ span: SceneSpanDto; fontStr: string; effSize: number; yShift: number; width: number }> = [];
     for (const sp of line.spans) {
       const m = spanMetrics(sp);
       ctx.font = m.fontStr;
       const w = ctx.measureText(sp.text).width;
       totalW += w;
+      if (tb.align === 'Justify') {
+        for (let k = 0; k < sp.text.length; k++) {
+          if (sp.text[k] === ' ') spaceCount++;
+        }
+      }
       measured.push({ span: sp, ...m, width: w });
     }
+
+    const extraPerSpace =
+      tb.align === 'Justify' &&
+      i + 1 < tb.lines.length &&
+      spaceCount > 0 &&
+      targetBoxW > totalW + 0.5
+        ? (targetBoxW - totalW) / spaceCount
+        : 0;
 
     let currX =
       tb.align === 'Center'
@@ -288,17 +307,44 @@ function drawPositionedText(ctx: CanvasRenderingContext2D, tb: PositionedTextDto
     for (const item of measured) {
       ctx.font = item.fontStr;
       ctx.fillStyle = rgbFloatToCss(item.span.color);
-      ctx.fillText(item.span.text, currX, baseY + item.yShift);
-      if (item.span.is_underline && item.width > 0.5 && item.span.text.trim().length > 0) {
-        const uy = baseY + item.yShift + 0.14 * item.effSize;
-        ctx.strokeStyle = ctx.fillStyle;
-        ctx.lineWidth = Math.max(0.6, 0.07 * item.effSize);
-        ctx.beginPath();
-        ctx.moveTo(currX, uy);
-        ctx.lineTo(currX + item.width, uy);
-        ctx.stroke();
+      if (extraPerSpace > 0 && item.span.text.includes(' ')) {
+        const parts = item.span.text.split(' ');
+        const spaceAdvance = ctx.measureText(' ').width + extraPerSpace;
+        const spanStartX = currX;
+        for (let p = 0; p < parts.length; p++) {
+          const word = parts[p];
+          if (word.length > 0) {
+            ctx.fillText(word, currX, baseY + item.yShift);
+            currX += ctx.measureText(word).width;
+          }
+          if (p + 1 < parts.length) {
+            ctx.fillText(' ', currX, baseY + item.yShift);
+            currX += spaceAdvance;
+          }
+        }
+        const drawnW = currX - spanStartX;
+        if (item.span.is_underline && drawnW > 0.5 && item.span.text.trim().length > 0) {
+          const uy = baseY + item.yShift + 0.14 * item.effSize;
+          ctx.strokeStyle = ctx.fillStyle;
+          ctx.lineWidth = Math.max(0.6, 0.07 * item.effSize);
+          ctx.beginPath();
+          ctx.moveTo(spanStartX, uy);
+          ctx.lineTo(spanStartX + drawnW, uy);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillText(item.span.text, currX, baseY + item.yShift);
+        if (item.span.is_underline && item.width > 0.5 && item.span.text.trim().length > 0) {
+          const uy = baseY + item.yShift + 0.14 * item.effSize;
+          ctx.strokeStyle = ctx.fillStyle;
+          ctx.lineWidth = Math.max(0.6, 0.07 * item.effSize);
+          ctx.beginPath();
+          ctx.moveTo(currX, uy);
+          ctx.lineTo(currX + item.width, uy);
+          ctx.stroke();
+        }
+        currX += item.width;
       }
-      currX += item.width;
     }
   }
 

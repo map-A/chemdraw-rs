@@ -103,8 +103,13 @@ pub fn compute_scene_ink_bounds(scene: &RenderScene, doc: &XcdxDocument) -> [f32
                 } else {
                     (sp.font_size, 0.0)
                 };
-                let (sw, asc, _) =
-                    measure_text(&sp.text, &sp.font_family, eff_size, sp.is_bold, sp.is_italic);
+                let (sw, asc, _) = measure_text(
+                    &sp.text,
+                    &sp.font_family,
+                    eff_size,
+                    sp.is_bold,
+                    sp.is_italic,
+                );
                 spans_info.push((sp, eff_size, y_shift, sw, asc));
                 total_w += sw;
             }
@@ -114,7 +119,7 @@ pub fn compute_scene_ink_bounds(scene: &RenderScene, doc: &XcdxDocument) -> [f32
             let mut curr_x = match tb.align {
                 TextAlign::Center => -total_w * 0.5,
                 TextAlign::Right => -total_w,
-                TextAlign::Left => 0.0,
+                TextAlign::Left | TextAlign::Justify => 0.0,
             };
             for (sp, eff_size, y_shift, sw, asc) in spans_info {
                 if sp.is_superscript {
@@ -246,9 +251,8 @@ fn allocate_bounded_pixmap(width_px: u32, height_px: u32) -> Result<Pixmap, Rend
             width_px, height_px
         )));
     }
-    Pixmap::new(width_px, height_px).ok_or_else(|| {
-        RenderError::Raster("Failed to allocate tiny-skia Pixmap".to_string())
-    })
+    Pixmap::new(width_px, height_px)
+        .ok_or_else(|| RenderError::Raster("Failed to allocate tiny-skia Pixmap".to_string()))
 }
 
 pub fn render_xcdx_document_with_bounds(
@@ -418,7 +422,12 @@ pub fn render_xcdx_split_selection_layers(
 
     for (idx, tb) in doc.graphics.text_boxes.iter().enumerate() {
         let tid = tb.entity_id();
-        let z = doc.graphics.text_box_zs.get(idx).copied().unwrap_or(100_000 + idx);
+        let z = doc
+            .graphics
+            .text_box_zs
+            .get(idx)
+            .copied()
+            .unwrap_or(100_000 + idx);
         if text_set.contains(&tid) || graphic_set.contains(&tid) {
             expand_sel(tb.bounding_box());
             sel_doc.graphics.text_boxes.push(tb.clone());

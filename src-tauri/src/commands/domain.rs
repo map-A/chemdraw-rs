@@ -7,19 +7,24 @@ use crate::commands::command_center::{
 };
 use crate::commands::document::ConvergedStampCdxmlResultDto;
 use chemdraw_bridge::chemistry::{
-    BioSequenceStatsDto, CadGeometryMetrics, ChemStatsDto, ClipboardPreviewDto,
-    CrystalCellMetricsDto, EntitySearchResultDto, HitTestDto, MarkushLibraryDto, RGroupInputDto,
-    ResolvedChemicalDto, RetroRouteNodeDto, TlcSpotInputDto, ViewportFitResult,
-    analyze_biopolymer_sequence, analyze_retrosynthesis_tree, calculate_crystal_cell,
-    compute_cad_geometry, compute_chem_stats_dto, enumerate_markush_library, fit_document_viewport,
-    generate_dft_input_deck, hit_test_molecule, preview_chain_points, preview_clipboard_content,
-    resolve_chemical_identifier, search_molecule_entities, select_connected_component,
-    snap_bond_endpoint, stamp_orbital_into_molecule, stamp_tlc_plate_into_molecule,
+    CadGeometryMetrics, ChemStatsDto, EntitySearchResultDto, HitTestDto, ViewportFitResult,
+    compute_cad_geometry, compute_chem_stats_dto, fit_document_viewport, hit_test_molecule,
+    preview_chain_points, search_molecule_entities, select_connected_component, snap_bond_endpoint,
 };
 use chemdraw_bridge::history::TransactionOp;
 use chemdraw_bridge::selection::SelectionResult;
 use chemdraw_codecs::compile_xcdx_to_cdxml_doc;
 use chemdraw_command::{XcdxCommand, global_command_center};
+use chemdraw_plugins::{
+    BioSequenceStatsDto, ChemicalPropertyReport, ClipboardPreviewDto, CrystalCellMetricsDto,
+    MarkushLibraryDto, NmrSpectrumResult, RGroupInputDto, RLogicRuleDto, ResolvedChemicalDto,
+    RetroRouteNodeDto, StoichiometryReport, StructureToNameDto, TlcSpotInputDto,
+    analyze_biopolymer_sequence, analyze_retrosynthesis_on_xcdx, analyze_stoichiometry_on_xcdx,
+    analyze_structure_on_xcdx, build_biopolymer_from_input, build_orbital_subgraph,
+    build_tlc_plate_subgraph, calculate_crystal_cell_on_xcdx, enumerate_markush_with_r_logic,
+    generate_dft_deck_on_xcdx, predict_nmr_on_xcdx, preview_clipboard_content,
+    resolve_chemical_identifier, structure_to_iupac_or_common_name,
+};
 use chemdraw_xcdx::{BondType, Molecule};
 use serde::Serialize;
 
@@ -490,6 +495,8 @@ pub fn doc_apply_style_patch(
     superscript: Option<bool>,
     alignment: Option<String>,
     line_height_pt: Option<f32>,
+    max_width: Option<f32>,
+    rotation_deg: Option<f32>,
     stroke_style: Option<String>,
     arrowhead_end: Option<String>,
     fill_style: Option<String>,
@@ -513,6 +520,8 @@ pub fn doc_apply_style_patch(
             superscript,
             alignment,
             line_height_pt,
+            max_width,
+            rotation_deg,
             stroke_style,
             arrowhead_end,
             fill_style,
@@ -607,31 +616,72 @@ pub fn doc_search_entities(
     ))
 }
 
+fn load_custom_nickname_pairs() -> Vec<(String, String)> {
+    match crate::storage::get_db() {
+        Ok(db) => db
+            .list_nicknames()
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|n| n.smiles.map(|s| (n.name, s)))
+            .collect(),
+        Err(_) => Vec::new(),
+    }
+}
+
+#[tauri::command]
+pub fn doc_analyze_structure_props(
+    doc_id: String,
+    selected_atom_ids: Option<Vec<usize>>,
+) -> Result<ChemicalPropertyReport, String> {
+    let center = global_command_center().lock().map_err(|e| e.to_string())?;
+    let Some(xdoc) = center.get_xdoc(&doc_id) else {
+        return Ok(chemdraw_plugins::analyze_structure(&Molecule::new()));
+    };
+    Ok(analyze_structure_on_xcdx(
+        xdoc,
+        selected_atom_ids.as_deref(),
+    ))
+}
+
+#[tauri::command]
+pub fn doc_structure_to_name(
+    doc_id: String,
+    selected_atom_ids: Option<Vec<usize>>,
+) -> Result<StructureToNameDto, String> {
+    let custom_pairs = load_custom_nickname_pairs();
+    let center = global_command_center().lock().map_err(|e| e.to_string())?;
+    let xdoc = center
+        .get_xdoc(&doc_id)
+        .ok_or_else(|| format!("Document session '{}' not found", doc_id))?;
+    structure_to_iupac_or_common_name(xdoc, selected_atom_ids.as_deref(), &custom_pairs)
+}
+
+#[tauri::command]
+pub fn doc_get_document_extra(
+    doc_id: String,
+    key: String,
+) -> Result<Option<serde_json::Value>, String> {
+    let center = global_command_center().lock().map_err(|e| e.to_string())?;
+    Ok(center
+        .get_xdoc(&doc_id)
+        .and_then(|xdoc| xdoc.document.extra.get(&key).cloned()))
+}
+
 #[tauri::command]
 pub fn doc_predict_nmr(
     doc_id: String,
     nucleus: String,
     selected_atom_ids: Option<Vec<usize>>,
-) -> Result<chemdraw_plugin_spectroscopy::NmrSpectrumResult, String> {
-    let base_mol = merged_or_empty(&doc_id)?;
-    let target_mol = match selected_atom_ids.as_ref() {
-        Some(sel) if !sel.is_empty() => {
-            let bond_ids: Vec<usize> = base_mol
-                .bonds
-                .iter()
-                .filter(|b| sel.contains(&b.source) && sel.contains(&b.target))
-                .map(|b| b.id)
-                .collect();
-            base_mol.extract_subgraph(sel, &bond_ids)
-        }
-        _ => base_mol,
+) -> Result<NmrSpectrumResult, String> {
+    let center = global_command_center().lock().map_err(|e| e.to_string())?;
+    let Some(xdoc) = center.get_xdoc(&doc_id) else {
+        return Ok(chemdraw_plugins::predict_1h_nmr(&Molecule::new()));
     };
-
-    if nucleus.to_uppercase().contains("13C") {
-        Ok(chemdraw_plugin_spectroscopy::predict_13c_nmr(&target_mol))
-    } else {
-        Ok(chemdraw_plugin_spectroscopy::predict_1h_nmr(&target_mol))
-    }
+    Ok(predict_nmr_on_xcdx(
+        xdoc,
+        &nucleus,
+        selected_atom_ids.as_deref(),
+    ))
 }
 
 #[tauri::command]
@@ -639,9 +689,16 @@ pub fn doc_calculate_stoichiometry(
     doc_id: String,
     limiting_scale_mg: Option<f64>,
     isolated_mg: Option<f64>,
-) -> Result<chemdraw_plugin_stoichiometry::StoichiometryReport, String> {
-    let mol = merged_or_empty(&doc_id)?;
-    chemdraw_plugin_stoichiometry::analyze_stoichiometry(&mol, limiting_scale_mg, isolated_mg)
+) -> Result<StoichiometryReport, String> {
+    let center = global_command_center().lock().map_err(|e| e.to_string())?;
+    let Some(xdoc) = center.get_xdoc(&doc_id) else {
+        return chemdraw_plugins::analyze_stoichiometry(
+            &Molecule::new(),
+            limiting_scale_mg,
+            isolated_mg,
+        );
+    };
+    analyze_stoichiometry_on_xcdx(xdoc, limiting_scale_mg, isolated_mg)
 }
 
 #[tauri::command]
@@ -656,37 +713,8 @@ pub fn doc_stamp_helm_sequence(
     seq_type: Option<String>,
     origin: Option<[f32; 2]>,
 ) -> Result<ConvergedStampCdxmlResultDto, String> {
-    let trimmed = input.trim();
-    if trimmed.is_empty() {
-        return Err("Empty biopolymer sequence".to_string());
-    }
     let pos = origin.unwrap_or([260.0, 220.0]);
-    let built_mol = if trimmed.contains('{') && trimmed.contains('}') {
-        chemdraw_plugin_helm_monomer::parse_helm_notation(trimmed, pos)?
-    } else {
-        let mode = seq_type.as_deref().unwrap_or("peptide").to_lowercase();
-        let tokens: Vec<String> = if trimmed.contains('-') || trimmed.contains('.') {
-            trimmed
-                .split(['-', '.', ' '])
-                .filter(|s| !s.is_empty())
-                .map(|s| s.to_string())
-                .collect()
-        } else {
-            trimmed
-                .chars()
-                .filter(|c| c.is_ascii_alphabetic())
-                .map(|c| c.to_string())
-                .collect()
-        };
-        if mode == "dna" {
-            chemdraw_plugin_helm_monomer::build_nucleic_molecule(&tokens, true, pos)?
-        } else if mode == "rna" {
-            chemdraw_plugin_helm_monomer::build_nucleic_molecule(&tokens, false, pos)?
-        } else {
-            chemdraw_plugin_helm_monomer::build_peptide_molecule(&tokens, pos)?
-        }
-    };
-
+    let built_mol = build_biopolymer_from_input(&input, seq_type.as_deref(), pos)?;
     doc_merge_molecule_subgraph(doc_id, built_mol, Some(pos), None, None)
 }
 
@@ -702,10 +730,25 @@ pub fn crystal_calculate_cell(
     beta: f64,
     gamma: f64,
     z: u32,
+    selected_atom_ids: Option<Vec<usize>>,
 ) -> Result<CrystalCellMetricsDto, String> {
-    let mol = merged_or_empty(&doc_id)?;
-    Ok(calculate_crystal_cell(
-        &mol,
+    let center = global_command_center().lock().map_err(|e| e.to_string())?;
+    let Some(xdoc) = center.get_xdoc(&doc_id) else {
+        return Ok(chemdraw_plugins::calculate_crystal_cell(
+            &Molecule::new(),
+            &space_group,
+            a,
+            b,
+            c,
+            alpha,
+            beta,
+            gamma,
+            z,
+        ));
+    };
+    Ok(calculate_crystal_cell_on_xcdx(
+        xdoc,
+        selected_atom_ids.as_deref(),
         &space_group,
         a,
         b,
@@ -717,6 +760,7 @@ pub fn crystal_calculate_cell(
     ))
 }
 
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub fn doc_generate_dft_deck(
     doc_id: String,
@@ -726,10 +770,23 @@ pub fn doc_generate_dft_deck(
     task: String,
     charge: i32,
     multiplicity: u32,
+    selected_atom_ids: Option<Vec<usize>>,
 ) -> Result<String, String> {
-    let mol = merged_or_empty(&doc_id)?;
-    generate_dft_input_deck(
-        &mol,
+    let center = global_command_center().lock().map_err(|e| e.to_string())?;
+    let Some(xdoc) = center.get_xdoc(&doc_id) else {
+        return chemdraw_plugins::generate_dft_input_deck(
+            &Molecule::new(),
+            &engine,
+            &method,
+            &basis_set,
+            &task,
+            charge,
+            multiplicity,
+        );
+    };
+    generate_dft_deck_on_xcdx(
+        xdoc,
+        selected_atom_ids.as_deref(),
         &engine,
         &method,
         &basis_set,
@@ -740,30 +797,46 @@ pub fn doc_generate_dft_deck(
 }
 
 #[tauri::command]
-pub fn doc_analyze_retrosynthesis(doc_id: String) -> Result<RetroRouteNodeDto, String> {
-    let mol = merged_or_empty(&doc_id)?;
-    Ok(analyze_retrosynthesis_tree(&mol))
+pub fn doc_analyze_retrosynthesis(
+    doc_id: String,
+    selected_atom_ids: Option<Vec<usize>>,
+) -> Result<RetroRouteNodeDto, String> {
+    let center = global_command_center().lock().map_err(|e| e.to_string())?;
+    let Some(xdoc) = center.get_xdoc(&doc_id) else {
+        return Ok(chemdraw_plugins::analyze_retrosynthesis_tree(
+            &Molecule::new(),
+        ));
+    };
+    Ok(analyze_retrosynthesis_on_xcdx(
+        xdoc,
+        selected_atom_ids.as_deref(),
+    ))
 }
 
 #[tauri::command]
 pub fn markush_enumerate_library(
     scaffold_smiles: String,
     r_groups: Vec<RGroupInputDto>,
+    doc_id: Option<String>,
+    r_logic_rules: Option<Vec<RLogicRuleDto>>,
 ) -> MarkushLibraryDto {
-    enumerate_markush_library(&scaffold_smiles, &r_groups)
+    let resolved_rules: Vec<RLogicRuleDto> = if let Some(explicit) = r_logic_rules {
+        explicit
+    } else if let Some(did) = doc_id
+        && let Ok(center) = global_command_center().lock()
+        && let Some(xdoc) = center.get_xdoc(&did)
+        && let Some(raw) = xdoc.document.extra.get("r_logic_rules")
+    {
+        serde_json::from_value::<Vec<RLogicRuleDto>>(raw.clone()).unwrap_or_default()
+    } else {
+        Vec::new()
+    };
+    enumerate_markush_with_r_logic(&scaffold_smiles, &r_groups, &resolved_rules)
 }
 
 #[tauri::command]
 pub fn resolve_chemical_name(query: String) -> Result<ResolvedChemicalDto, String> {
-    let custom_pairs: Vec<(String, String)> = match crate::storage::get_db() {
-        Ok(db) => db
-            .list_nicknames()
-            .unwrap_or_default()
-            .into_iter()
-            .filter_map(|n| n.smiles.map(|s| (n.name, s)))
-            .collect(),
-        Err(_) => Vec::new(),
-    };
+    let custom_pairs = load_custom_nickname_pairs();
     resolve_chemical_identifier(&query, &custom_pairs)
 }
 
@@ -781,9 +854,7 @@ pub fn doc_stamp_tlc_plate(
     show_rf_table: bool,
     origin: Option<[f32; 2]>,
 ) -> Result<AuthoritativeDocumentStateDto, String> {
-    let mut temp_mol = Molecule::new();
-    stamp_tlc_plate_into_molecule(
-        &mut temp_mol,
+    let temp_mol = build_tlc_plate_subgraph(
         lane_count,
         &spots,
         &solvent_system,
@@ -802,18 +873,12 @@ pub fn doc_stamp_orbital(
     pos: Option<[f32; 2]>,
     color: Option<String>,
 ) -> Result<AuthoritativeDocumentStateDto, String> {
-    let anchor_pos = pos.or_else(|| {
-        let aid = atom_id?;
-        let center = global_command_center().lock().ok()?;
-        let xdoc = center.get_xdoc(&doc_id)?;
-        let fidx = xdoc.topology.find_atom_fragment_index(aid)?;
-        xdoc.topology.fragments[fidx]
-            .molecule
-            .get_atom(aid)
-            .map(|a| a.pos)
-    });
-    let mut temp_mol = Molecule::new();
-    stamp_orbital_into_molecule(&mut temp_mol, &orbital_type, None, anchor_pos, color);
+    let (temp_mol, anchor_pos) = {
+        let center = global_command_center().lock().map_err(|e| e.to_string())?;
+        let blank = chemdraw_xcdx::XcdxDocument::new_blank();
+        let xdoc = center.get_xdoc(&doc_id).unwrap_or(&blank);
+        build_orbital_subgraph(xdoc, &orbital_type, atom_id, pos, color)
+    };
     let res = doc_merge_molecule_subgraph(doc_id, temp_mol, anchor_pos, None, None)?;
     Ok(res.document_state)
 }

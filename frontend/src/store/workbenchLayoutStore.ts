@@ -333,8 +333,8 @@ class WorkbenchLayoutManager {
         type: 'leaf',
         pane: { id: 3, tabs: ['inspector'], activeTabIdx: 0, tabScrollOffset: 0 },
       },
-      open: false,
-      size: 280,
+      open: true,
+      size: 316,
       minSize: 180,
     },
     bottom_panel: {
@@ -358,6 +358,11 @@ class WorkbenchLayoutManager {
         this.applyLayoutPreset(preset);
       });
     });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('chemdraw-selection-context-changed', () => {
+        this.focusContextualInspectorOnSelection();
+      });
+    }
   }
 
   public allocateId(): number {
@@ -418,6 +423,22 @@ class WorkbenchLayoutManager {
       }
       const nid = localStorage.getItem('chemdraw_bsp_next_id');
       if (nid) this.nextId = Math.max(100, parseInt(nid, 10) || 100);
+
+      // Upgrade persisted layout once to enable PPT-style always-ready contextual right panel
+      if (localStorage.getItem('chemdraw_contextual_inspector_v2') !== '1') {
+        if (!this.findSlotForView('inspector')) {
+          this.slots.secondary_sidebar.root = {
+            type: 'leaf',
+            pane: { id: 3, tabs: ['inspector'], activeTabIdx: 0, tabScrollOffset: 0 },
+          };
+        }
+        this.slots.secondary_sidebar.open = true;
+        this.slots.secondary_sidebar.size = Math.max(310, this.slots.secondary_sidebar.size || 316);
+        localStorage.setItem('chemdraw_contextual_inspector_v2', '1');
+        this.saveState();
+      }
+      toolboxStore.secondarySidebarVisible = this.slots.secondary_sidebar.open;
+      toolboxStore.secondarySidebarWidth = this.slots.secondary_sidebar.size;
     } catch {
       // ignore
     }
@@ -864,6 +885,18 @@ class WorkbenchLayoutManager {
     return this.slots.secondary_sidebar.size;
   }
 
+  public focusContextualInspectorOnSelection() {
+    const slot = this.findSlotForView('inspector');
+    if (slot === 'secondary_sidebar') {
+      // Respect user's manual hide state; when visible, switch to contextual inspector tab immediately
+      if (this.slots.secondary_sidebar.open) {
+        this.setActiveTab('secondary_sidebar', 'inspector');
+      }
+    } else if (slot && this.slots[slot].open) {
+      this.setActiveTab(slot, 'inspector');
+    }
+  }
+
   public toggleSecondarySidebar(visible?: boolean) {
     if (collectAllViews(this.slots.secondary_sidebar.root).length === 0) {
       this.slots.secondary_sidebar.open = false;
@@ -931,12 +964,15 @@ class WorkbenchLayoutManager {
           this.moveView('explorer', 'primary_sidebar');
           this.moveView('search', 'primary_sidebar');
         }
+        if (!collectAllViews(this.slots.secondary_sidebar.root).includes('inspector')) {
+          this.moveView('inspector', 'secondary_sidebar');
+        }
         this.slots.primary_sidebar.open = true;
-        this.slots.secondary_sidebar.open = false;
+        this.slots.secondary_sidebar.open = true;
         this.slots.bottom_panel.open = false;
 
         toolboxStore.sidebarVisible = true;
-        toolboxStore.secondarySidebarVisible = false;
+        toolboxStore.secondarySidebarVisible = true;
         toolboxStore.bottomPanelVisible = false;
         toolboxStore.activityBarVisible = true;
         toolboxStore.statusBarVisible = true;
@@ -947,7 +983,7 @@ class WorkbenchLayoutManager {
 
         syncMenuChecked('toggle_sidebar', true);
         syncMenuChecked('toggle_bottom_panel', false);
-        syncMenuChecked('toggle_inspector', false);
+        syncMenuChecked('toggle_inspector', true);
         syncMenuChecked('toggle_status_bar', true);
         break;
 
@@ -1064,8 +1100,8 @@ class WorkbenchLayoutManager {
           type: 'leaf',
           pane: { id: 3, tabs: ['inspector'], activeTabIdx: 0, tabScrollOffset: 0 },
         },
-        open: false,
-        size: 280,
+        open: true,
+        size: 316,
         minSize: 180,
       },
       bottom_panel: {

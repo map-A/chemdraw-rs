@@ -1042,6 +1042,8 @@ mod tests {
             italic: None,
             color: None,
             alignment: Some("left".to_string()),
+            line_spacing: None,
+            max_width: None,
             bounding_box: None,
             rotation_angle: None,
             runs: None,

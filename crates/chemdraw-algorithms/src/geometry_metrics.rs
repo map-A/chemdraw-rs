@@ -31,7 +31,10 @@ pub struct SnapResult {
 }
 
 /// Compute precision CAD geometry metrics for whole molecule or selected subset
-pub fn compute_cad_geometry(mol: &Molecule, selected_atoms: Option<&[usize]>) -> Result<CadGeometryMetrics, String> {
+pub fn compute_cad_geometry(
+    mol: &Molecule,
+    selected_atoms: Option<&[usize]>,
+) -> Result<CadGeometryMetrics, String> {
     if mol.atoms.is_empty() {
         return Ok(CadGeometryMetrics {
             bbox: [0.0, 0.0, 0.0, 0.0],
@@ -90,7 +93,10 @@ pub fn compute_cad_geometry(mol: &Molecule, selected_atoms: Option<&[usize]>) ->
     let n = target_atoms.len() as f32;
     let centroid = [sum_x / n, sum_y / n];
     let com = if total_mass > 0.0 {
-        [(weighted_x / total_mass) as f32, (weighted_y / total_mass) as f32]
+        [
+            (weighted_x / total_mass) as f32,
+            (weighted_y / total_mass) as f32,
+        ]
     } else {
         centroid
     };

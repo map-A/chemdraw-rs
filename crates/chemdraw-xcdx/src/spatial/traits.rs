@@ -83,8 +83,7 @@ impl Selectable for GraphicEntity {
 
     fn bounding_box(&self) -> [f32; 4] {
         match self {
-            GraphicEntity::Line { start, end, .. }
-            | GraphicEntity::Arrow { start, end, .. } => [
+            GraphicEntity::Line { start, end, .. } | GraphicEntity::Arrow { start, end, .. } => [
                 start[0].min(end[0]),
                 start[1].min(end[1]),
                 start[0].max(end[0]),
@@ -95,9 +94,25 @@ impl Selectable for GraphicEntity {
             | GraphicEntity::Image { bounds, .. }
             | GraphicEntity::Path { bounds, .. }
             | GraphicEntity::Table { bounds, .. } => *bounds,
-            GraphicEntity::TextBox { pos, bounding_box, .. } => {
-                bounding_box.unwrap_or([pos[0], pos[1], pos[0] + 40.0, pos[1] + 16.0])
-            }
+            GraphicEntity::TextBox {
+                pos,
+                spans,
+                bounding_box,
+                justification,
+                rotation_deg,
+                line_height_pt,
+                max_width,
+                ..
+            } => bounding_box.unwrap_or_else(|| {
+                crate::model::compute_textbox_tight_bbox(
+                    *pos,
+                    spans,
+                    justification.as_deref(),
+                    *rotation_deg,
+                    *line_height_pt,
+                    *max_width,
+                )
+            }),
             GraphicEntity::Circle { center, radius, .. }
             | GraphicEntity::Arc { center, radius, .. }
             | GraphicEntity::PlasmidMap { center, radius, .. } => [
@@ -106,7 +121,12 @@ impl Selectable for GraphicEntity {
                 center[0] + radius,
                 center[1] + radius,
             ],
-            GraphicEntity::Oval { center, radius_x, radius_y, .. } => [
+            GraphicEntity::Oval {
+                center,
+                radius_x,
+                radius_y,
+                ..
+            } => [
                 center[0] - radius_x,
                 center[1] - radius_y,
                 center[0] + radius_x,
@@ -139,18 +159,22 @@ impl Selectable for GraphicEntity {
 
     fn hit_test_point(&self, pt: [f32; 2], tolerance: f32) -> bool {
         match self {
-            GraphicEntity::Line { start, end, .. }
-            | GraphicEntity::Arrow { start, end, .. } => {
+            GraphicEntity::Line { start, end, .. } | GraphicEntity::Arrow { start, end, .. } => {
                 dist_to_segment(pt, *start, *end) <= tolerance
             }
             GraphicEntity::Bracket { bounds, .. } => {
                 dist_to_rect_boundary(pt, *bounds) <= tolerance
             }
-            GraphicEntity::TextBox { pos, bounding_box, .. } => {
-                let bb = bounding_box.unwrap_or([pos[0], pos[1], pos[0] + 40.0, pos[1] + 16.0]);
+            GraphicEntity::TextBox { .. } => {
+                let bb = self.bounding_box();
                 dist_to_rect(pt, bb) <= tolerance
             }
-            GraphicEntity::Circle { center, radius, filled, .. } => {
+            GraphicEntity::Circle {
+                center,
+                radius,
+                filled,
+                ..
+            } => {
                 let d = (pt[0] - center[0]).hypot(pt[1] - center[1]);
                 if *filled {
                     d <= *radius + tolerance
@@ -158,7 +182,13 @@ impl Selectable for GraphicEntity {
                     (d - radius).abs() <= tolerance
                 }
             }
-            GraphicEntity::Oval { center, radius_x, radius_y, filled, .. } => {
+            GraphicEntity::Oval {
+                center,
+                radius_x,
+                radius_y,
+                filled,
+                ..
+            } => {
                 let rx = radius_x.max(1e-3);
                 let ry = radius_y.max(1e-3);
                 let norm = ((pt[0] - center[0]) / rx).powi(2) + ((pt[1] - center[1]) / ry).powi(2);
@@ -175,13 +205,27 @@ impl Selectable for GraphicEntity {
                     dist_to_rect_boundary(pt, *bounds) <= tolerance
                 }
             }
-            GraphicEntity::Arc { center, radius, start_angle, end_angle, .. } => {
+            GraphicEntity::Arc {
+                center,
+                radius,
+                start_angle,
+                end_angle,
+                ..
+            } => {
                 let d = (pt[0] - center[0]).hypot(pt[1] - center[1]);
                 if (d - radius).abs() <= tolerance {
                     let angle = (pt[1] - center[1]).atan2(pt[0] - center[0]).to_degrees();
                     let norm_angle = if angle < 0.0 { angle + 360.0 } else { angle };
-                    let s = if *start_angle < 0.0 { start_angle + 360.0 } else { *start_angle };
-                    let e = if *end_angle < 0.0 { end_angle + 360.0 } else { *end_angle };
+                    let s = if *start_angle < 0.0 {
+                        start_angle + 360.0
+                    } else {
+                        *start_angle
+                    };
+                    let e = if *end_angle < 0.0 {
+                        end_angle + 360.0
+                    } else {
+                        *end_angle
+                    };
                     if s <= e {
                         norm_angle >= s && norm_angle <= e
                     } else {
@@ -220,25 +264,16 @@ impl Selectable for GraphicEntity {
                 }
                 false
             }
-            GraphicEntity::Lobe { base, tip, .. } => {
-                dist_to_segment(pt, *base, *tip) <= tolerance
-            }
-            GraphicEntity::Image { bounds, .. } => {
-                dist_to_rect(pt, *bounds) <= tolerance
-            }
-            GraphicEntity::Path { bounds, .. } => {
-                dist_to_rect(pt, *bounds) <= tolerance
-            }
-            GraphicEntity::Table { bounds, .. } => {
-                dist_to_rect(pt, *bounds) <= tolerance
-            }
+            GraphicEntity::Lobe { base, tip, .. } => dist_to_segment(pt, *base, *tip) <= tolerance,
+            GraphicEntity::Image { bounds, .. } => dist_to_rect(pt, *bounds) <= tolerance,
+            GraphicEntity::Path { bounds, .. } => dist_to_rect(pt, *bounds) <= tolerance,
+            GraphicEntity::Table { bounds, .. } => dist_to_rect(pt, *bounds) <= tolerance,
         }
     }
 
     fn hit_test_rect(&self, rect: [f32; 4]) -> bool {
         match self {
-            GraphicEntity::Line { start, end, .. }
-            | GraphicEntity::Arrow { start, end, .. } => {
+            GraphicEntity::Line { start, end, .. } | GraphicEntity::Arrow { start, end, .. } => {
                 line_intersects_rect(*start, *end, rect)
             }
             GraphicEntity::Bracket { bounds, .. }
@@ -250,8 +285,8 @@ impl Selectable for GraphicEntity {
                 let [bx1, by1, bx2, by2] = bounds;
                 !(bx2 < &rx1 || bx1 > &rx2 || by2 < &ry1 || by1 > &ry2)
             }
-            GraphicEntity::TextBox { pos, bounding_box, .. } => {
-                let bb = bounding_box.unwrap_or([pos[0], pos[1], pos[0] + 40.0, pos[1] + 16.0]);
+            GraphicEntity::TextBox { .. } => {
+                let bb = self.bounding_box();
                 let [rx1, ry1, rx2, ry2] = rect;
                 let [bx1, by1, bx2, by2] = bb;
                 !(bx2 < rx1 || bx1 > rx2 || by2 < ry1 || by1 > ry2)
@@ -267,7 +302,12 @@ impl Selectable for GraphicEntity {
                 let [rx1, ry1, rx2, ry2] = rect;
                 !(bb[2] < rx1 || bb[0] > rx2 || bb[3] < ry1 || bb[1] > ry2)
             }
-            GraphicEntity::Oval { center, radius_x, radius_y, .. } => {
+            GraphicEntity::Oval {
+                center,
+                radius_x,
+                radius_y,
+                ..
+            } => {
                 let bb = [
                     center[0] - radius_x,
                     center[1] - radius_y,
@@ -304,27 +344,22 @@ impl Selectable for GraphicEntity {
                 }
                 false
             }
-            GraphicEntity::Lobe { base, tip, .. } => {
-                line_intersects_rect(*base, *tip, rect)
-            }
+            GraphicEntity::Lobe { base, tip, .. } => line_intersects_rect(*base, *tip, rect),
         }
     }
 
     fn hit_test_polygon(&self, poly: &[[f32; 2]]) -> bool {
         match self {
-            GraphicEntity::Line { start, end, .. }
-            | GraphicEntity::Arrow { start, end, .. } => {
+            GraphicEntity::Line { start, end, .. } | GraphicEntity::Arrow { start, end, .. } => {
                 line_intersects_polygon(*start, *end, poly)
             }
             GraphicEntity::Bracket { bounds, .. }
             | GraphicEntity::Rectangle { bounds, .. }
             | GraphicEntity::Image { bounds, .. }
             | GraphicEntity::Path { bounds, .. }
-            | GraphicEntity::Table { bounds, .. } => {
-                rect_intersects_polygon(*bounds, poly)
-            }
-            GraphicEntity::TextBox { pos, bounding_box, .. } => {
-                let bb = bounding_box.unwrap_or([pos[0], pos[1], pos[0] + 40.0, pos[1] + 16.0]);
+            | GraphicEntity::Table { bounds, .. } => rect_intersects_polygon(*bounds, poly),
+            GraphicEntity::TextBox { .. } => {
+                let bb = self.bounding_box();
                 rect_intersects_polygon(bb, poly)
             }
             GraphicEntity::Circle { center, radius, .. }
@@ -337,7 +372,12 @@ impl Selectable for GraphicEntity {
                 ];
                 rect_intersects_polygon(bb, poly)
             }
-            GraphicEntity::Oval { center, radius_x, radius_y, .. } => {
+            GraphicEntity::Oval {
+                center,
+                radius_x,
+                radius_y,
+                ..
+            } => {
                 let bb = [
                     center[0] - radius_x,
                     center[1] - radius_y,
@@ -372,9 +412,7 @@ impl Selectable for GraphicEntity {
                 }
                 false
             }
-            GraphicEntity::Lobe { base, tip, .. } => {
-                line_intersects_polygon(*base, *tip, poly)
-            }
+            GraphicEntity::Lobe { base, tip, .. } => line_intersects_polygon(*base, *tip, poly),
         }
     }
 
@@ -386,7 +424,9 @@ impl Selectable for GraphicEntity {
                 end[0] += dx;
                 end[1] += dy;
             }
-            GraphicEntity::Arrow { start, end, center, .. } => {
+            GraphicEntity::Arrow {
+                start, end, center, ..
+            } => {
                 start[0] += dx;
                 start[1] += dy;
                 end[0] += dx;
@@ -413,7 +453,9 @@ impl Selectable for GraphicEntity {
                 offset[0] += dx;
                 offset[1] += dy;
             }
-            GraphicEntity::TextBox { pos, bounding_box, .. } => {
+            GraphicEntity::TextBox {
+                pos, bounding_box, ..
+            } => {
                 pos[0] += dx;
                 pos[1] += dy;
                 if let Some(bb) = bounding_box.as_mut() {

@@ -2798,6 +2798,7 @@ impl DocumentHistoryRegistry {
                             justification: alignment,
                             rotation_deg: 0.0,
                             line_height_pt: None,
+                            max_width: None,
                         });
                     next_doc.expand_root_bounds_for_points(&[[bb[0], bb[1]], [bb[2], bb[3]]], 4.0);
                     ChemToolResult {
@@ -3011,6 +3012,7 @@ impl DocumentHistoryRegistry {
                             justification: tx.alignment,
                             rotation_deg: tx.rotation_angle.unwrap_or(0.0),
                             line_height_pt: None,
+                            max_width: tx.max_width,
                         });
                         remapped_texts.push(tid);
                     }
@@ -3699,6 +3701,8 @@ mod tests {
             italic: None,
             color: None,
             alignment: Some("center".to_string()),
+            line_spacing: None,
+            max_width: None,
             bounding_box: Some([100.0, 180.0, 200.0, 200.0]),
             rotation_angle: None,
             runs: None,

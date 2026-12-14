@@ -145,7 +145,7 @@ fn render_positioned_text(
         let lx = match tb.align {
             TextAlign::Center => -total_w * 0.5,
             TextAlign::Right => -total_w,
-            TextAlign::Left => 0.0,
+            TextAlign::Left | TextAlign::Justify => 0.0,
         };
         rows.push(Row {
             spans: refs,
@@ -244,7 +244,7 @@ pub fn rasterize_positioned_text_node(
         let lx = match tb.align {
             TextAlign::Center => -total_w * 0.5,
             TextAlign::Right => -total_w,
-            TextAlign::Left => 0.0,
+            TextAlign::Left | TextAlign::Justify => 0.0,
         };
         rows.push(Row {
             spans: refs,

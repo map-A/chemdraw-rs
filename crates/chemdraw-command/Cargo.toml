@@ -11,6 +11,7 @@ chemdraw-xcdx = { workspace = true }
 chemdraw-algorithms = { workspace = true }
 chemdraw-render = { workspace = true }
 chemdraw-codecs = { workspace = true }
+chemdraw-plugins = { workspace = true }
 chemdraw-storage = { workspace = true }
 chemdraw-bridge = { workspace = true }
 serde = { workspace = true }

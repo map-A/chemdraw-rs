@@ -950,6 +950,8 @@ pub mod tests {
             italic: None,
             color: None,
             alignment: Some("center".to_string()),
+            line_spacing: None,
+            max_width: None,
             bounding_box: Some([100.0, 180.0, 200.0, 200.0]),
             rotation_angle: None,
             runs: None,

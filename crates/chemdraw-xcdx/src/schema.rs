@@ -514,6 +514,63 @@ impl XcdxDocument {
                 merged.groups.push(g.clone());
             }
         }
+        for node in &self.graphics.nodes {
+            let prev_arrows = merged.arrows.len();
+            let prev_brackets = merged.brackets.len();
+            let prev_shapes = merged.shapes.len();
+            crate::model::project_graphic_entity_into_molecule(
+                &node.entity,
+                None,
+                &self.document.theme.color_palette,
+                &mut merged,
+            );
+            if merged.arrows.len() > prev_arrows
+                && let Some(arr) = merged.arrows.last_mut()
+                && arr.color.is_none()
+            {
+                arr.color = node.resolved_stroke_hex.clone();
+            }
+            if merged.brackets.len() > prev_brackets
+                && let Some(brk) = merged.brackets.last_mut()
+                && brk.color.is_none()
+            {
+                brk.color = node.resolved_stroke_hex.clone();
+            }
+            if merged.shapes.len() > prev_shapes
+                && let Some(sh) = merged.shapes.last_mut()
+            {
+                if sh.stroke_color.is_none() {
+                    sh.stroke_color = node.resolved_stroke_hex.clone();
+                }
+                if sh.fill_color.is_none() {
+                    sh.fill_color = node.resolved_fill_hex.clone();
+                }
+            }
+        }
+        if let Some(serde_json::Value::Object(bmap)) = self.document.extra.get("bracket_props") {
+            for brk in &mut merged.brackets {
+                if let Some(serde_json::Value::Object(entry)) = bmap.get(&brk.id.to_string()) {
+                    if let Some(u) = entry.get("usage").and_then(|v| v.as_str()) {
+                        brk.usage = Some(u.to_string());
+                    }
+                    if let Some(rp) = entry.get("repeat_pattern").and_then(|v| v.as_str()) {
+                        brk.repeat_pattern = Some(rp.to_string());
+                    }
+                    if let Some(ft) = entry.get("flip_type").and_then(|v| v.as_str()) {
+                        brk.flip_type = Some(ft.to_string());
+                    }
+                }
+            }
+        }
+        for tb in &self.graphics.text_boxes {
+            crate::model::project_graphic_entity_into_molecule(
+                tb,
+                Some(tb.bounding_box()),
+                &self.document.theme.color_palette,
+                &mut merged,
+            );
+        }
+        merged.color_table = self.document.theme.color_palette.clone();
         merged.next_atom_id = self.next_entity_id.max(1);
         merged.next_bond_id = self.next_entity_id.max(1);
         merged
@@ -592,7 +649,10 @@ impl XcdxDocument {
 
         if idx_a == idx_b {
             let frag = &mut self.topology.fragments[idx_a];
-            if let Some(existing) = frag.molecule.find_bond_between_mut(src_atom_id, tgt_atom_id) {
+            if let Some(existing) = frag
+                .molecule
+                .find_bond_between_mut(src_atom_id, tgt_atom_id)
+            {
                 existing.bond_type = bond_type;
                 let bid = existing.id;
                 let fid = frag.fragment_id;
@@ -622,8 +682,14 @@ impl XcdxDocument {
         let bid = self.alloc_id();
         let bz = self.alloc_z();
         let target_frag = &mut self.topology.fragments[lo];
-        target_frag.molecule.atoms.extend(removed_frag.molecule.atoms);
-        target_frag.molecule.bonds.extend(removed_frag.molecule.bonds);
+        target_frag
+            .molecule
+            .atoms
+            .extend(removed_frag.molecule.atoms);
+        target_frag
+            .molecule
+            .bonds
+            .extend(removed_frag.molecule.bonds);
         let mut new_bond = crate::model::Bond::new(bid, src_atom_id, tgt_atom_id, bond_type);
         new_bond.z = bz;
         target_frag.molecule.bonds.push(new_bond);
@@ -831,8 +897,7 @@ impl XcdxDocument {
                 });
             }
             for b in &frag.molecule.bonds {
-                if let (Some(&p1), Some(&p2)) =
-                    (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
+                if let (Some(&p1), Some(&p2)) = (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
                 {
                     bonds.push(BondHitEntry {
                         id: b.id,
@@ -911,8 +976,7 @@ impl XcdxDocument {
                 pos_by_id.insert(a.id, a.pos);
             }
             for b in &frag.molecule.bonds {
-                if let (Some(&p1), Some(&p2)) =
-                    (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
+                if let (Some(&p1), Some(&p2)) = (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
                 {
                     let d = dist_to_segment(pt, p1, p2);
                     if d <= tolerance && best_bond.is_none_or(|(bd, _)| d < bd) {
@@ -950,7 +1014,13 @@ impl XcdxDocument {
     }
 
     /// Rectangular marquee selection directly on `XcdxDocument`.
-    pub fn select_in_rect(&self, min_x: f32, min_y: f32, max_x: f32, max_y: f32) -> SelectionHitSet {
+    pub fn select_in_rect(
+        &self,
+        min_x: f32,
+        min_y: f32,
+        max_x: f32,
+        max_y: f32,
+    ) -> SelectionHitSet {
         let rect = [
             min_x.min(max_x),
             min_y.min(max_y),
@@ -967,8 +1037,7 @@ impl XcdxDocument {
                 }
             }
             for b in &frag.molecule.bonds {
-                if let (Some(&p1), Some(&p2)) =
-                    (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
+                if let (Some(&p1), Some(&p2)) = (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
                     && line_intersects_rect(p1, p2, rect)
                 {
                     out.bond_ids.push(b.id);
@@ -1003,8 +1072,7 @@ impl XcdxDocument {
                 }
             }
             for b in &frag.molecule.bonds {
-                if let (Some(&p1), Some(&p2)) =
-                    (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
+                if let (Some(&p1), Some(&p2)) = (pos_by_id.get(&b.source), pos_by_id.get(&b.target))
                     && line_intersects_polygon(p1, p2, polygon)
                 {
                     out.bond_ids.push(b.id);

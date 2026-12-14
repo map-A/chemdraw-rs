@@ -76,10 +76,18 @@ fn stamp_regular_ring(
         let next = (i + 1) % n;
         let btype = match ring {
             RingKind::Benzene => {
-                if i % 2 == 0 { BondType::Double } else { BondType::Single }
+                if i % 2 == 0 {
+                    BondType::Double
+                } else {
+                    BondType::Single
+                }
             }
             RingKind::Cyclopentadiene => {
-                if i == 0 || i == 2 { BondType::Double } else { BondType::Single }
+                if i == 0 || i == 2 {
+                    BondType::Double
+                } else {
+                    BondType::Single
+                }
             }
             _ => BondType::Single,
         };
@@ -102,10 +110,10 @@ fn stamp_chair_ring(
     let offsets = [
         [-dx * 1.2, -dy * 0.6 * s],
         [-dx * 0.4, -dy * 1.4 * s],
-        [ dx * 0.8, -dy * 1.0 * s],
-        [ dx * 1.2,  dy * 0.6 * s],
-        [ dx * 0.4,  dy * 1.4 * s],
-        [-dx * 0.8,  dy * 1.0 * s],
+        [dx * 0.8, -dy * 1.0 * s],
+        [dx * 1.2, dy * 0.6 * s],
+        [dx * 0.4, dy * 1.4 * s],
+        [-dx * 0.8, dy * 1.0 * s],
     ];
 
     let mut atom_ids = Vec::with_capacity(6);
@@ -124,11 +132,7 @@ fn stamp_chair_ring(
     atom_ids
 }
 
-fn stamp_bicyclo_heptane(
-    mol: &mut Molecule,
-    center: [f32; 2],
-    bond_length: f32,
-) -> Vec<usize> {
+fn stamp_bicyclo_heptane(mol: &mut Molecule, center: [f32; 2], bond_length: f32) -> Vec<usize> {
     let ring_atoms = stamp_regular_ring(mol, center, RingKind::Cyclohexane, bond_length);
     let (Some(a1), Some(a4)) = (
         mol.atoms.iter().find(|a| a.id == ring_atoms[0]),
@@ -207,7 +211,10 @@ pub fn fuse_ring_to_bond(
     let normal = if neighbor_count > 0 {
         neighbor_center[0] /= neighbor_count as f32;
         neighbor_center[1] /= neighbor_count as f32;
-        let v_in = [neighbor_center[0] - bond_mid[0], neighbor_center[1] - bond_mid[1]];
+        let v_in = [
+            neighbor_center[0] - bond_mid[0],
+            neighbor_center[1] - bond_mid[1],
+        ];
         if n1[0] * v_in[0] + n1[1] * v_in[1] > 0.0 {
             n2
         } else {
@@ -224,7 +231,11 @@ pub fn fuse_ring_to_bond(
 
     let mut current_pt = p_tgt;
     let mut current_angle = dy.atan2(dx) + signed_turn;
-    let eff_len = if bond_length > 0.0 { bond_length } else { edge_len };
+    let eff_len = if bond_length > 0.0 {
+        bond_length
+    } else {
+        edge_len
+    };
 
     let mut new_atom_ids = Vec::with_capacity(num_new_atoms);
     for _ in 0..num_new_atoms {
@@ -241,10 +252,18 @@ pub fn fuse_ring_to_bond(
         for i in 0..new_atom_ids.len() - 1 {
             let btype = match ring {
                 RingKind::Benzene => {
-                    if i % 2 == 0 { BondType::Double } else { BondType::Single }
+                    if i % 2 == 0 {
+                        BondType::Double
+                    } else {
+                        BondType::Single
+                    }
                 }
                 RingKind::Cyclopentadiene => {
-                    if i == 0 { BondType::Double } else { BondType::Single }
+                    if i == 0 {
+                        BondType::Double
+                    } else {
+                        BondType::Single
+                    }
                 }
                 _ => BondType::Single,
             };
@@ -252,7 +271,11 @@ pub fn fuse_ring_to_bond(
         }
         let last_btype = match ring {
             RingKind::Benzene => {
-                if bond.bond_type == BondType::Single { BondType::Double } else { BondType::Single }
+                if bond.bond_type == BondType::Single {
+                    BondType::Double
+                } else {
+                    BondType::Single
+                }
             }
             _ => BondType::Single,
         };
@@ -414,11 +437,7 @@ pub fn modify_or_cycle_bond(
     }
 }
 
-pub fn apply_atom_charge(
-    mol: &mut Molecule,
-    atom_id: usize,
-    charge_delta: i8,
-) -> Option<i8> {
+pub fn apply_atom_charge(mol: &mut Molecule, atom_id: usize, charge_delta: i8) -> Option<i8> {
     if let Some(atom) = mol.atoms.iter_mut().find(|a| a.id == atom_id) {
         atom.charge += charge_delta;
         Some(atom.charge)
@@ -426,4 +445,3 @@ pub fn apply_atom_charge(
         None
     }
 }
-
