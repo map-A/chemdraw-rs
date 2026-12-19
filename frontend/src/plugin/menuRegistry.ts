@@ -181,6 +181,10 @@ class MenuRegistry {
     // 4. Toolbars (工具栏) -> 40
     // 5. Split View (分屏视图) -> 50
     const SUBMENU_ORDER_MAP: Record<string, number> = {
+      'File.New from Stationery': 12,
+      'File.Open Recent': 17,
+      'File.Export As': 23,
+      'Help.Open Samples': 25,
       'View.Guides & Rulers': 10,
       'View.Zoom': 20,
       'View.Windows': 30,
@@ -252,10 +256,18 @@ class MenuRegistry {
       return currentList;
     };
 
-    // 1.1 Populate converged core slot contributions (File, Edit, View, Object, Structure)
+    // 1.1 Populate converged core slot contributions (File, Edit, View, Object, Structure, Help)
     for (const item of ALL_CONVERGED_SLOT_ITEMS) {
       const branch = getOrCreateBranch([item.slot, ...(item.path || [])]);
       const itemKey = `menu.${item.id}`;
+      let dynamicDisabled = item.disabled;
+      if (item.id === 'file.close_workspace') {
+        dynamicDisabled = !documentStore.workspacePath;
+      } else if (item.id === 'file.close_editor') {
+        dynamicDisabled = documentStore.documents.size === 0;
+      } else if (item.id === 'file.revert') {
+        dynamicDisabled = !documentStore.activeDoc?.isDirty;
+      }
       branch.push({
         id: item.id,
         commandId: item.commandId || item.id,
@@ -264,7 +276,7 @@ class MenuRegistry {
         order: item.order ?? 50,
         type: item.type || (item.checked !== undefined ? 'checkbox' : 'normal'),
         checked: item.checked,
-        disabled: item.disabled,
+        disabled: dynamicDisabled,
         icon: item.icon,
       });
     }
@@ -283,18 +295,43 @@ class MenuRegistry {
       });
     }
 
-    // 3. Dynamic Open Recent Slot: ["File", "打开最近 (Open Recent)"]
+    // 3. Dynamic Open Recent Slot: ["File", "Open Recent"] (Recent Workspaces + Recent Files)
     const recentBranch = getOrCreateBranch(['File', 'Open Recent']);
-    const recentDocs = documentStore.recentDocuments;
-    if (recentDocs && recentDocs.length > 0) {
-      recentDocs.forEach((doc, idx) => {
+    const recentWorkspaces = documentStore.recentWorkspaces || [];
+    const recentDocs = documentStore.recentDocuments || [];
+
+    if (recentWorkspaces.length > 0) {
+      recentWorkspaces.slice(0, 6).forEach((wsPath, idx) => {
+        const folderName = wsPath.split(/[/\\]/).pop() || wsPath;
+        recentBranch.push({
+          id: `open_workspace:${wsPath}`,
+          commandId: `open_workspace:${wsPath}`,
+          label: `📁 ${folderName}`,
+          order: 5 + idx,
+        });
+      });
+      if (recentDocs.length > 0) {
+        recentBranch.push({
+          id: 'recent_ws_files_separator',
+          label: '',
+          type: 'separator',
+          order: 15,
+        });
+      }
+    }
+
+    if (recentDocs.length > 0) {
+      recentDocs.slice(0, 10).forEach((doc, idx) => {
         recentBranch.push({
           id: `open_file:${doc.file_path}`,
           commandId: `open_file:${doc.file_path}`,
           label: `${doc.file_name} (${doc.file_format.toUpperCase()})`,
-          order: 10 + idx,
+          order: 20 + idx,
         });
       });
+    }
+
+    if (recentWorkspaces.length > 0 || recentDocs.length > 0) {
       recentBranch.push({
         id: 'recent_separator',
         label: '',
@@ -313,6 +350,7 @@ class MenuRegistry {
       id: 'file.clear_recent',
       commandId: 'file.clear_recent',
       label: t('menu.recent.clear', 'Clear Recent'),
+      disabled: recentWorkspaces.length === 0 && recentDocs.length === 0,
       order: 39,
     });
 
@@ -384,31 +422,8 @@ class MenuRegistry {
       order: 73,
     });
 
-    // 4.4 Dynamic Apply Settings from Slot: ["File", "应用期刊样式规范 (Apply Settings from)"]
-    const applyBranch = getOrCreateBranch(['File', 'Apply Settings from']);
-    STATIONERY_OFFICIAL_PRESETS.forEach((p, idx) => {
-      applyBranch.push({
-        id: `file.apply_style_${p.id}`,
-        commandId: `file.apply_style_${p.id}`,
-        label: getStationeryDisplayName(p),
-        order: 10 + idx,
-      });
-    });
-    applyBranch.push({
-      id: 'apply_style_sep',
-      label: '',
-      type: 'separator',
-      order: 40,
-    });
-    applyBranch.push({
-      id: 'file.apply_stationery_browse',
-      commandId: 'file.apply_stationery_browse',
-      label: t('menu.apply.browse', '📂 Apply from Disk Stationery...'),
-      order: 41,
-    });
-
-    // 5. Dynamic Open Samples Slot: ["File", "打开示例图例 (Open Samples)"]
-    const samplesBranch = getOrCreateBranch(['File', 'Open Samples']);
+    // 5. Dynamic Open Samples Slot: relocated from File to ["Help", "Open Samples"]
+    const samplesBranch = getOrCreateBranch(['Help', 'Open Samples']);
     const effectiveSamples = (documentStore.samplesList && documentStore.samplesList.length > 0)
       ? documentStore.samplesList
       : OFFICIAL_CHEMICAL_SAMPLES.map(meta => ({
@@ -437,7 +452,7 @@ class MenuRegistry {
     for (const cat of CATEGORY_NAMES) {
       const itemsInCat = effectiveSamples.filter(s => s.category === cat.key);
       if (itemsInCat.length > 0) {
-        const catBranch = getOrCreateBranch(['File', 'Open Samples', cat.label]);
+        const catBranch = getOrCreateBranch(['Help', 'Open Samples', cat.label]);
         itemsInCat.forEach((s, idx) => {
           catBranch.push({
             id: s.command_id || `file.sample_${s.id}`,
@@ -489,7 +504,7 @@ class MenuRegistry {
         if ((cmdId.startsWith('file.template_') || cmdId.startsWith('file.stationery_')) && branch === stationeryBranch) {
           continue;
         }
-        if (cmdId.startsWith('file.apply_style_') && branch === applyBranch) {
+        if (cmdId.startsWith('file.apply_style_')) {
           continue;
         }
 
@@ -600,14 +615,22 @@ class MenuRegistry {
       return true;
     }
 
-    // 0. Recent files dispatch
+    // 0. Recent workspaces & files dispatch
+    if (commandId.startsWith('open_workspace:')) {
+      const wsPath = commandId.replace('open_workspace:', '');
+      await documentStore.loadWorkspace(wsPath);
+      return true;
+    }
     if (commandId.startsWith('open_file:')) {
       const filePath = commandId.replace('open_file:', '');
-      await documentStore.loadChemicalFile(filePath);
+      await documentStore.openWorkspaceFile(filePath, { preview: false });
       return true;
     }
     if (commandId === 'file.clear_recent' || commandId === 'clear_recent') {
       await documentStore.clearRecentDocuments();
+      for (const ws of [...documentStore.recentWorkspaces]) {
+        documentStore.removeRecentWorkspace(ws);
+      }
       return true;
     }
 

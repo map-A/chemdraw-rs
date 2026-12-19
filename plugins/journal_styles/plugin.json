@@ -6,14 +6,6 @@
   "description": "ACS 1996、Nature、RSC、Wiley、JACS 出版社标准化学键长、键宽、字体及线宽排版规范设置。",
   "author": "ChemDraw-RS",
   "contributes": {
-    "menus": [
-      {
-        "menu_path": ["File"],
-        "command_id": "file.document_settings",
-        "label": "绘图规范与期刊预设 (Document Settings)...",
-        "shortcut": "Shift+CmdOrCtrl+D",
-        "order": 45
-      }
-    ]
+    "menus": []
   }
 }

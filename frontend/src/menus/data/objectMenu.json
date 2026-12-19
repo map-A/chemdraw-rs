@@ -113,6 +113,13 @@
   },
   {
     "slot": "Object",
+    "id": "object.clear_annotations",
+    "commandId": "object.clear_annotations",
+    "label": "menu.object.clear_annotations",
+    "order": 42
+  },
+  {
+    "slot": "Object",
     "id": "object_sep_2",
     "label": "",
     "order": 45,

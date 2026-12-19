@@ -622,10 +622,14 @@ pub fn save_file_dialog(default_name: Option<String>) -> Result<Option<String>, 
     dialog = dialog
         .add_filter("XCDX Document (*.xcdx)", &["xcdx"])
         .add_filter("ChemDraw XML (*.cdxml)", &["cdxml"])
-        .add_filter("MDL Molfile (*.mol)", &["mol"])
+        .add_filter("ChemDraw Binary (*.cdx)", &["cdx"])
+        .add_filter("MDL Molfile / SDFile (*.mol, *.sdf)", &["mol", "sdf"])
+        .add_filter("SMILES (*.smi, *.smiles)", &["smi", "smiles"])
         .add_filter(
             "所有支持格式",
-            &["xcdx", "cdxml", "cdx", "mol", "svg", "png", "pdf"],
+            &[
+                "xcdx", "cdxml", "cdx", "mol", "sdf", "smi", "svg", "png", "pdf",
+            ],
         );
 
     let res = dialog.save_file();

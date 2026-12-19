@@ -122,12 +122,13 @@ pub fn load_bundled_menu_nodes() -> Vec<FrontendMenuItemNode> {
                     .partial_cmp(&b.order.unwrap_or(50.0))
                     .unwrap_or(std::cmp::Ordering::Equal)
             });
+            let submenu_order = sub_items.first().and_then(|i| i.order).unwrap_or(30.0);
             children.push(FrontendMenuItemNode {
                 id: format!("{}.{}", slot_id, sub_name.to_lowercase().replace(' ', "_")),
                 label: sub_name,
                 command_id: None,
                 shortcut: None,
-                order: Some(30.0),
+                order: Some(submenu_order),
                 item_type: Some("normal".to_string()),
                 checked: None,
                 disabled: None,

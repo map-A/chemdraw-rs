@@ -70,6 +70,16 @@ const FILE_ACTIONS: Record<string, () => void | Promise<void>> = {
   'file.print': () => {
     window.print();
   },
+  'file.close_editor': () => {
+    const activeId = documentStore.activeDocId;
+    if (activeId && documentStore.documents.has(activeId)) {
+      documentStore.closeDocument(activeId);
+      workbenchLayoutStore.closeDocument(activeId);
+    }
+  },
+  'file.close_workspace': () => {
+    void documentStore.closeWorkspace();
+  },
 };
 
 export const FILE_MENU_SLOT_ITEMS: MenuSlotContribution[] = (fileMenuData as MenuSlotItemDef[]).map((item) => ({

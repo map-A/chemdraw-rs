@@ -53,11 +53,17 @@ export function useNativeMenuBridge() {
         lastProcessedAction = action;
         lastProcessedTime = now;
 
-        // Open recent file directly
+        // Open recent workspace or file directly
+        if (action.startsWith('open_workspace:')) {
+          const wsPath = action.replace('open_workspace:', '');
+          const { documentStore } = await import('../store');
+          await documentStore.loadWorkspace(wsPath);
+          return;
+        }
         if (action.startsWith('open_file:')) {
           const filePath = action.replace('open_file:', '');
           const { documentStore } = await import('../store');
-          await documentStore.loadChemicalFile(filePath);
+          await documentStore.openWorkspaceFile(filePath, { preview: false });
           return;
         }
 

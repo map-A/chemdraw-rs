@@ -187,8 +187,19 @@ export const ContextualDocumentPane: React.FC = () => {
 
           {/* Document Summary */}
           <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1 text-[11px]">
-            <div className="text-[10px] font-bold text-slate-500 uppercase mb-1">
-              XCDX Document Summary
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[10px] font-bold text-slate-500 uppercase">
+                XCDX Document Summary
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  window.dispatchEvent(new CustomEvent('chemdraw-open-document-properties'))
+                }
+                className="text-[10px] text-sky-700 hover:underline font-medium cursor-pointer"
+              >
+                {t('plugin_inspector.doc_properties_btn', 'Properties...')}
+              </button>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Atoms / Bonds</span>

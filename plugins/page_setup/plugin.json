@@ -6,13 +6,6 @@
   "description": "支持 ISO A4、US Letter 等纸张幅面设定、页边距、打印安全边界及缩放拼贴排版。",
   "author": "ChemDraw-RS",
   "contributes": {
-    "menus": [
-      {
-        "menu_path": ["File"],
-        "command_id": "file.page_setup",
-        "label": "页面排版与打印设置 (Page Setup)...",
-        "order": 40
-      }
-    ]
+    "menus": []
   }
 }

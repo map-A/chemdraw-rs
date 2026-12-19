@@ -44,6 +44,10 @@ const OBJECT_WASM_MAP: Record<string, string> = {
 };
 
 const OBJECT_ACTIONS: Record<string, () => void | Promise<void>> = {
+  'object.clear_annotations': async () => {
+    const { documentStore } = await import('../store/documentStore');
+    documentStore.clearAnnotations();
+  },
   'object.flatten': async () => {
     const { documentStore } = await import('../store/documentStore');
     const { docApplyStructureAction } = await import('../api/modules/domainCalculations');
