@@ -114,8 +114,9 @@ const ACTION_MAPPING: Record<string, string> = {
   paste_smiles: 'edit.paste_smiles',
   paste_name: 'edit.paste_name',
   paste_inchi: 'edit.paste_inchi',
-  paste_mol: 'edit.paste_mol',
-  paste_cdxml: 'edit.paste_cdxml',
+  paste_mol_cdxml: 'edit.paste_mol_cdxml',
+  paste_mol: 'edit.paste_mol_cdxml',
+  paste_cdxml: 'edit.paste_mol_cdxml',
   paste_sequence: 'edit.paste_sequence',
   show_clipboard: 'edit.show_clipboard',
   clear_canvas: 'edit.clear_canvas',
@@ -435,17 +436,39 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     } else if (commandId === 'edit.clear') {
       documentStore.deleteSelected();
     } else if (commandId === 'edit.copy_png') {
-      documentStore.copyPngToClipboard();
+      void documentStore.copyPngToClipboard();
     } else if (commandId === 'edit.copy_smiles') {
       void documentStore.copyAs('smiles');
     } else if (commandId === 'edit.copy_cdxml') {
       void documentStore.copyAs('cdxml');
     } else if (commandId === 'edit.copy_mol') {
       void documentStore.copyAs('mol');
+    } else if (commandId === 'edit.copy_mol_v3000') {
+      void documentStore.copyAs('mol_v3000');
+    } else if (commandId === 'edit.copy_svg') {
+      void documentStore.copyAs('svg');
+    } else if (commandId === 'edit.copy_inchi') {
+      void documentStore.copyAs('inchi');
+    } else if (commandId === 'edit.copy_inchikey') {
+      void documentStore.copyAs('inchikey');
+    } else if (commandId === 'edit.paste_smiles') {
+      void documentStore.pasteSpecial('smiles');
+    } else if (commandId === 'edit.paste_name') {
+      void documentStore.pasteSpecial('name');
+    } else if (commandId === 'edit.paste_inchi') {
+      void documentStore.pasteSpecial('inchi');
+    } else if (
+      commandId === 'edit.paste_mol_cdxml' ||
+      commandId === 'edit.paste_mol' ||
+      commandId === 'edit.paste_cdxml'
+    ) {
+      void documentStore.pasteSpecial('mol_cdxml');
+    } else if (commandId === 'edit.paste_sequence') {
+      void documentStore.pasteSpecial('sequence');
     } else if (commandId === 'edit.show_clipboard') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-clipboard-modal'));
     } else if (commandId === 'edit.clear_canvas') {
-      documentStore.clearCurrentCanvas();
+      void documentStore.clearCurrentCanvas();
     } else if (commandId === 'file.new') {
       documentStore.createNewDocument();
     } else if (commandId === 'file.open') {

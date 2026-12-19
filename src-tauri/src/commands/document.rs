@@ -46,6 +46,28 @@ pub struct PasteResultDto {
 }
 
 #[derive(Serialize)]
+pub struct PasteSpecialResultDto {
+    pub status: String,
+    pub prefill_text: String,
+    pub suggested_seq_type: Option<String>,
+    pub matched_label: Option<String>,
+    pub paste_result: Option<PasteResultDto>,
+}
+
+#[derive(Serialize)]
+pub struct FullClipboardInspectionDto {
+    pub change_count: i64,
+    pub flavors: Vec<String>,
+    pub primary_format: String,
+    pub raw_text: String,
+    pub has_image: bool,
+    pub png_base64: Option<String>,
+    pub image_width: Option<u32>,
+    pub image_height: Option<u32>,
+    pub chem_preview: Option<chemdraw_plugins::ClipboardPreviewDto>,
+}
+
+#[derive(Serialize)]
 pub struct ApplyRingResultDto {
     pub document_state: AuthoritativeDocumentStateDto,
     pub new_atom_ids: Vec<usize>,
@@ -514,30 +536,20 @@ pub fn doc_extract_selected_fragment(
     })
 }
 
-#[tauri::command]
-pub fn doc_export_selection_clipboard(
-    doc_id: String,
-    atom_ids: Vec<usize>,
-    bond_ids: Vec<usize>,
-    graphic_ids: Option<Vec<usize>>,
-    text_ids: Option<Vec<usize>>,
-) -> Result<ClipboardExportPayload, String> {
-    let g_ids = graphic_ids.unwrap_or_default();
-    let t_ids = text_ids.unwrap_or_default();
-    if atom_ids.is_empty() && bond_ids.is_empty() && g_ids.is_empty() && t_ids.is_empty() {
-        return Err("No selection to copy".to_string());
-    }
-    let center = global_command_center().lock().map_err(|e| e.to_string())?;
-    let xdoc = center
-        .get_xdoc(&doc_id)
-        .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+fn build_selection_sub_xdoc(
+    xdoc: &chemdraw_xcdx::XcdxDocument,
+    atom_ids: &[usize],
+    bond_ids: &[usize],
+    g_ids: &[usize],
+    t_ids: &[usize],
+) -> (chemdraw_xcdx::XcdxDocument, Molecule) {
     let mut sub_xdoc = chemdraw_xcdx::XcdxDocument::new_blank();
     sub_xdoc.document.style = xdoc.document.style.clone();
     sub_xdoc.document.theme = xdoc.document.theme.clone();
 
     let sub_mol = if !atom_ids.is_empty() || !bond_ids.is_empty() {
         let merged = xdoc.merged_molecule();
-        let m = merged.extract_subgraph(&atom_ids, &bond_ids);
+        let m = merged.extract_subgraph(atom_ids, bond_ids);
         if !m.atoms.is_empty() {
             sub_xdoc.insert_isolated_fragment(m.clone());
         }
@@ -567,6 +579,7 @@ pub fn doc_export_selection_clipboard(
         }
     }
     let aset: std::collections::HashSet<usize> = atom_ids.iter().copied().collect();
+    let bset: std::collections::HashSet<usize> = bond_ids.iter().copied().collect();
     let gset: std::collections::HashSet<usize> = g_ids.iter().copied().collect();
     let tset: std::collections::HashSet<usize> = t_ids.iter().copied().collect();
     for grp in &xdoc.graphics.groups {
@@ -587,7 +600,7 @@ pub fn doc_export_selection_clipboard(
                 bond_ids: grp
                     .bond_ids
                     .iter()
-                    .filter(|id| bond_ids.contains(id))
+                    .filter(|id| bset.contains(id))
                     .copied()
                     .collect(),
                 arrow_ids: grp
@@ -617,6 +630,160 @@ pub fn doc_export_selection_clipboard(
             });
         }
     }
+    (sub_xdoc, sub_mol)
+}
+
+fn avoid_paste_overlap(xdoc: &chemdraw_xcdx::XcdxDocument, base: [f32; 2]) -> [f32; 2] {
+    let mut existing_centers: Vec<[f32; 2]> = Vec::new();
+    for frag in &xdoc.topology.fragments {
+        if !frag.molecule.atoms.is_empty() {
+            let mut min_x = f32::INFINITY;
+            let mut min_y = f32::INFINITY;
+            let mut max_x = f32::NEG_INFINITY;
+            let mut max_y = f32::NEG_INFINITY;
+            for a in &frag.molecule.atoms {
+                min_x = min_x.min(a.pos[0]);
+                min_y = min_y.min(a.pos[1]);
+                max_x = max_x.max(a.pos[0]);
+                max_y = max_y.max(a.pos[1]);
+            }
+            existing_centers.push([(min_x + max_x) * 0.5, (min_y + max_y) * 0.5]);
+        }
+    }
+    for node in &xdoc.graphics.nodes {
+        existing_centers.push([
+            (node.bbox[0] + node.bbox[2]) * 0.5,
+            (node.bbox[1] + node.bbox[3]) * 0.5,
+        ]);
+    }
+    let mut candidate = base;
+    for _ in 0..12 {
+        let collides = existing_centers
+            .iter()
+            .any(|c| (c[0] - candidate[0]).hypot(c[1] - candidate[1]) < 8.0);
+        if !collides {
+            break;
+        }
+        candidate[0] += 22.0;
+        candidate[1] += 22.0;
+    }
+    candidate
+}
+
+fn dispatch_paste_content_internal(
+    doc_id: &str,
+    content: String,
+    target_pos: Option<[f32; 2]>,
+) -> Result<PasteResultDto, String> {
+    let mut cc = global_command_center().lock().map_err(|e| e.to_string())?;
+    let base_pos = target_pos.unwrap_or([360.0, 280.0]);
+    let adjusted_pos = cc
+        .get_xdoc(doc_id)
+        .map(|xdoc| avoid_paste_overlap(xdoc, base_pos))
+        .unwrap_or(base_pos);
+    let receipt = cc.dispatch(
+        doc_id,
+        XcdxCommand::PasteContent {
+            content,
+            target_pos: Some(adjusted_pos),
+        },
+        None,
+    )?;
+    maybe_persist_draft(&cc, doc_id, false);
+    let sess = cc
+        .get_session(doc_id)
+        .ok_or_else(|| "Session missing".to_string())?;
+    let state = build_state_dto_from_session(sess, &receipt);
+    Ok(PasteResultDto {
+        document_state: state,
+        added_atom_ids: receipt.added_atom_ids,
+        added_bond_ids: receipt.added_bond_ids,
+        added_graphic_ids: receipt.added_graphic_ids,
+        added_text_ids: receipt.added_text_ids,
+    })
+}
+
+fn dispatch_paste_png_internal(
+    doc_id: &str,
+    png_bytes: &[u8],
+    target_pos: Option<[f32; 2]>,
+) -> Result<PasteResultDto, String> {
+    let decoded = image::load_from_memory(png_bytes)
+        .map_err(|e| format!("Failed to decode clipboard bitmap: {}", e))?;
+    let rgba_img = decoded.to_rgba8();
+    let width = rgba_img.width();
+    let height = rgba_img.height();
+    if width == 0 || height == 0 {
+        return Err("Clipboard image has zero dimensions".to_string());
+    }
+    let rgba = rgba_img.into_raw();
+    let max_dim = width.max(height) as f32;
+    let display_scale = (320.0_f32 / max_dim).min(1.0);
+    let half_w = (width as f32) * display_scale * 0.5;
+    let half_h = (height as f32) * display_scale * 0.5;
+
+    let mut cc = global_command_center().lock().map_err(|e| e.to_string())?;
+    let base_pos = target_pos.unwrap_or([360.0, 260.0]);
+    let center = cc
+        .get_xdoc(doc_id)
+        .map(|xdoc| avoid_paste_overlap(xdoc, base_pos))
+        .unwrap_or(base_pos);
+    let bounds = [
+        center[0] - half_w,
+        center[1] - half_h,
+        center[0] + half_w,
+        center[1] + half_h,
+    ];
+    let receipt = cc.dispatch(
+        doc_id,
+        XcdxCommand::AddGraphic {
+            entity: chemdraw_xcdx::GraphicEntity::Image {
+                id: 0,
+                bounds,
+                width,
+                height,
+                rgba,
+            },
+            z_index: None,
+            stroke_color: None,
+            fill_color: None,
+        },
+        None,
+    )?;
+    maybe_persist_draft(&cc, doc_id, false);
+    let sess = cc
+        .get_session(doc_id)
+        .ok_or_else(|| "Session missing".to_string())?;
+    let state = build_state_dto_from_session(sess, &receipt);
+    Ok(PasteResultDto {
+        document_state: state,
+        added_atom_ids: receipt.added_atom_ids,
+        added_bond_ids: receipt.added_bond_ids,
+        added_graphic_ids: receipt.added_graphic_ids,
+        added_text_ids: receipt.added_text_ids,
+    })
+}
+
+#[tauri::command]
+pub fn doc_export_selection_clipboard(
+    doc_id: String,
+    atom_ids: Vec<usize>,
+    bond_ids: Vec<usize>,
+    graphic_ids: Option<Vec<usize>>,
+    text_ids: Option<Vec<usize>>,
+) -> Result<ClipboardExportPayload, String> {
+    let g_ids = graphic_ids.unwrap_or_default();
+    let t_ids = text_ids.unwrap_or_default();
+    if atom_ids.is_empty() && bond_ids.is_empty() && g_ids.is_empty() && t_ids.is_empty() {
+        return Err("No selection to copy".to_string());
+    }
+    let (sub_xdoc, sub_mol) = {
+        let center = global_command_center().lock().map_err(|e| e.to_string())?;
+        let xdoc = center
+            .get_xdoc(&doc_id)
+            .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+        build_selection_sub_xdoc(xdoc, &atom_ids, &bond_ids, &g_ids, &t_ids)
+    };
 
     let cdxml = chemdraw_codecs::compile_xcdx_to_cdxml_string(&sub_xdoc);
     let (smiles, molfile) = if !sub_mol.atoms.is_empty() {
@@ -639,6 +806,170 @@ pub fn doc_export_selection_clipboard(
     })
 }
 
+/// Authoritative multi-flavor `Copy (⌘C)`: writes `chemical/x-cdxml`, `com.adobe.pdf`,
+/// `public.png` (300 DPI), `public.svg-image`, `chemical/x-mdl-molfile`, and `SMILES` plain text
+/// directly to the native OS pasteboard in one atomic transaction.
+#[tauri::command]
+pub fn doc_copy_selected(
+    doc_id: String,
+    atom_ids: Vec<usize>,
+    bond_ids: Vec<usize>,
+    graphic_ids: Option<Vec<usize>>,
+    text_ids: Option<Vec<usize>>,
+) -> Result<ClipboardExportPayload, String> {
+    let g_ids = graphic_ids.unwrap_or_default();
+    let t_ids = text_ids.unwrap_or_default();
+    if atom_ids.is_empty() && bond_ids.is_empty() && g_ids.is_empty() && t_ids.is_empty() {
+        return Err("No selection to copy".to_string());
+    }
+    let (sub_xdoc, sub_mol) = {
+        let center = global_command_center().lock().map_err(|e| e.to_string())?;
+        let xdoc = center
+            .get_xdoc(&doc_id)
+            .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+        build_selection_sub_xdoc(xdoc, &atom_ids, &bond_ids, &g_ids, &t_ids)
+    };
+
+    let cdxml = chemdraw_codecs::compile_xcdx_to_cdxml_string(&sub_xdoc);
+    let (smiles, molfile) = if !sub_mol.atoms.is_empty() {
+        (
+            algo_molecule_to_smiles(&sub_mol),
+            chemdraw_bridge::export_molfile_v2000(&sub_mol, "ChemDrawSelection"),
+        )
+    } else {
+        (String::new(), String::new())
+    };
+    let svg = chemdraw_render::export_xcdx_to_svg(&sub_xdoc, true);
+    let pdf_bytes = chemdraw_render::export_xcdx_to_pdf(&sub_xdoc, true);
+    let png_bytes = chemdraw_render::export_xcdx_to_png(&sub_xdoc, 300, true).ok();
+    let png_base64 = png_bytes.as_ref().map(|b| encode_base64(b));
+
+    let plain_text = if !smiles.is_empty() {
+        smiles.clone()
+    } else {
+        cdxml.clone()
+    };
+
+    crate::clipboard::write_multi_flavor_clipboard(&crate::clipboard::MultiFlavorClipboardWrite {
+        cdxml: Some(cdxml.clone()),
+        molfile: if molfile.is_empty() {
+            None
+        } else {
+            Some(molfile.clone())
+        },
+        plain_text: Some(plain_text),
+        svg: Some(svg),
+        pdf_bytes: if pdf_bytes.is_empty() {
+            None
+        } else {
+            Some(pdf_bytes)
+        },
+        png_bytes,
+    })?;
+
+    Ok(ClipboardExportPayload {
+        cdxml,
+        smiles,
+        molfile,
+        png_base64,
+    })
+}
+
+/// Authoritative `Copy As ▸` for all 8 formats (`smiles`, `cdxml`, `mol`, `mol_v3000`, `svg`, `inchi`, `inchikey`, `png`).
+#[tauri::command]
+pub fn doc_copy_as_format(
+    doc_id: String,
+    format: String,
+    atom_ids: Vec<usize>,
+    bond_ids: Vec<usize>,
+    graphic_ids: Option<Vec<usize>>,
+    text_ids: Option<Vec<usize>>,
+) -> Result<String, String> {
+    let g_ids = graphic_ids.unwrap_or_default();
+    let t_ids = text_ids.unwrap_or_default();
+    let fmt = format.trim().to_ascii_lowercase();
+
+    if fmt == "png" {
+        let png_bytes = {
+            let center = global_command_center().lock().map_err(|e| e.to_string())?;
+            let xdoc = center
+                .get_xdoc(&doc_id)
+                .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+            let any_sel = !atom_ids.is_empty()
+                || !bond_ids.is_empty()
+                || !g_ids.is_empty()
+                || !t_ids.is_empty();
+            if any_sel {
+                let (sub_xdoc, _) =
+                    build_selection_sub_xdoc(xdoc, &atom_ids, &bond_ids, &g_ids, &t_ids);
+                chemdraw_render::export_xcdx_to_png(&sub_xdoc, 300, true)
+                    .map_err(|e| e.to_string())?
+            } else {
+                if xdoc.topology.fragments.is_empty()
+                    && xdoc.graphics.nodes.is_empty()
+                    && xdoc.graphics.text_boxes.is_empty()
+                {
+                    return Err("EMPTY_CANVAS".to_string());
+                }
+                chemdraw_render::export_xcdx_to_png(xdoc, 300, true).map_err(|e| e.to_string())?
+            }
+        };
+        crate::clipboard::write_png_image_clipboard(png_bytes)?;
+        return Ok("PNG (300 DPI)".to_string());
+    }
+
+    if atom_ids.is_empty() && bond_ids.is_empty() && g_ids.is_empty() && t_ids.is_empty() {
+        return Err("NO_SELECTION".to_string());
+    }
+
+    let (sub_xdoc, sub_mol) = {
+        let center = global_command_center().lock().map_err(|e| e.to_string())?;
+        let xdoc = center
+            .get_xdoc(&doc_id)
+            .ok_or_else(|| format!("Document not found: {}", doc_id))?;
+        build_selection_sub_xdoc(xdoc, &atom_ids, &bond_ids, &g_ids, &t_ids)
+    };
+
+    let text_out = match fmt.as_str() {
+        "smiles" => {
+            if sub_mol.atoms.is_empty() {
+                return Err("NO_CHEMICAL_ATOMS".to_string());
+            }
+            algo_molecule_to_smiles(&sub_mol)
+        }
+        "cdxml" => chemdraw_codecs::compile_xcdx_to_cdxml_string(&sub_xdoc),
+        "mol" | "molfile" | "mol_v2000" => {
+            if sub_mol.atoms.is_empty() {
+                return Err("NO_CHEMICAL_ATOMS".to_string());
+            }
+            chemdraw_bridge::export_molfile_v2000(&sub_mol, "ChemDrawSelection")
+        }
+        "mol_v3000" => {
+            if sub_mol.atoms.is_empty() {
+                return Err("NO_CHEMICAL_ATOMS".to_string());
+            }
+            chemdraw_bridge::export_molfile_v3000(&sub_mol, "ChemDrawSelection")
+        }
+        "svg" => chemdraw_render::export_xcdx_to_svg(&sub_xdoc, true),
+        "inchi" | "inchikey" => {
+            if sub_mol.atoms.is_empty() {
+                return Err("NO_CHEMICAL_ATOMS".to_string());
+            }
+            let mol_v2000 = chemdraw_bridge::export_molfile_v2000(&sub_mol, "ChemDrawSelection");
+            let smi = algo_molecule_to_smiles(&sub_mol);
+            let (inchi, inchikey) = crate::rdkit_bridge::compute_inchi_and_key(&mol_v2000, &smi)?;
+            if fmt == "inchikey" { inchikey } else { inchi }
+        }
+        other => return Err(format!("Unsupported Copy As format: {}", other)),
+    };
+
+    if text_out.trim().is_empty() {
+        return Err("EMPTY_EXPORT".to_string());
+    }
+    crate::clipboard::write_plain_text_clipboard(&text_out)?;
+    Ok(text_out)
+}
+
 #[tauri::command]
 pub fn doc_cut_selected(
     doc_id: String,
@@ -649,7 +980,7 @@ pub fn doc_cut_selected(
 ) -> Result<ClipboardExportPayload, String> {
     let g_ids = graphic_ids.unwrap_or_default();
     let t_ids = text_ids.unwrap_or_default();
-    let payload = doc_export_selection_clipboard(
+    let payload = doc_copy_selected(
         doc_id.clone(),
         atom_ids.clone(),
         bond_ids.clone(),
@@ -675,27 +1006,360 @@ pub fn doc_paste_text(
     text: String,
     target_pos: Option<[f32; 2]>,
 ) -> Result<PasteResultDto, String> {
-    let mut cc = global_command_center().lock().map_err(|e| e.to_string())?;
-    let receipt = cc.dispatch(
-        &doc_id,
-        XcdxCommand::PasteContent {
-            content: text,
-            target_pos,
-        },
-        None,
-    )?;
-    maybe_persist_draft(&cc, &doc_id, false);
-    let sess = cc
-        .get_session(&doc_id)
-        .ok_or_else(|| "Session missing".to_string())?;
-    let state = build_state_dto_from_session(sess, &receipt);
-    Ok(PasteResultDto {
-        document_state: state,
-        added_atom_ids: receipt.added_atom_ids,
-        added_bond_ids: receipt.added_bond_ids,
-        added_graphic_ids: receipt.added_graphic_ids,
-        added_text_ids: receipt.added_text_ids,
-    })
+    let trimmed = text.trim();
+    if trimmed.starts_with("InChI=") {
+        let (molblock, _) = crate::rdkit_bridge::inchi_to_2d_molblock(trimmed)?;
+        return dispatch_paste_content_internal(&doc_id, molblock, target_pos);
+    }
+    dispatch_paste_content_internal(&doc_id, text, target_pos)
+}
+
+fn extract_inchi_line(text: &str) -> Option<&str> {
+    text.lines()
+        .map(str::trim)
+        .find(|line| line.starts_with("InChI="))
+}
+
+/// Authoritative multi-flavor `Paste (⌘V)`: sniffs native OS pasteboard in strict ChemDraw receptor priority:
+/// `chemical/x-cdxml` -> `chemical/x-mdl-molfile` -> `PlainText (CDXML / Molfile / InChI / SMILES / HELM)` -> `Bitmap PNG/TIFF`.
+#[tauri::command]
+pub fn doc_paste_clipboard(
+    doc_id: String,
+    target_pos: Option<[f32; 2]>,
+) -> Result<PasteResultDto, String> {
+    let snap = crate::clipboard::read_native_clipboard();
+    let has_any = snap.cdxml.is_some()
+        || snap.molfile.is_some()
+        || snap.plain_text.is_some()
+        || snap.png_bytes.is_some();
+    if !has_any {
+        return Err("EMPTY_CLIPBOARD".to_string());
+    }
+
+    if let Some(ref cdxml) = snap.cdxml
+        && let Ok(res) = dispatch_paste_content_internal(&doc_id, cdxml.clone(), target_pos)
+    {
+        return Ok(res);
+    }
+
+    if let Some(ref mol) = snap.molfile
+        && let Ok(res) = dispatch_paste_content_internal(&doc_id, mol.clone(), target_pos)
+    {
+        return Ok(res);
+    }
+
+    if let Some(ref txt) = snap.plain_text {
+        let trimmed = txt.trim();
+        if let Some(inchi_line) = extract_inchi_line(trimmed)
+            && let Ok((molblock, _)) = crate::rdkit_bridge::inchi_to_2d_molblock(inchi_line)
+            && let Ok(res) = dispatch_paste_content_internal(&doc_id, molblock, target_pos)
+        {
+            return Ok(res);
+        }
+        if let Ok(res) = dispatch_paste_content_internal(&doc_id, trimmed.to_string(), target_pos) {
+            return Ok(res);
+        }
+    }
+
+    if let Some(ref png) = snap.png_bytes
+        && let Ok(res) = dispatch_paste_png_internal(&doc_id, png, target_pos)
+    {
+        return Ok(res);
+    }
+
+    Err("UNRECOGNIZED_CLIPBOARD".to_string())
+}
+
+/// Authoritative `Paste Special ▸` dispatcher (`smiles`, `name`, `inchi`, `mol_cdxml`, `sequence`).
+#[tauri::command]
+pub fn doc_paste_special(
+    doc_id: String,
+    format: String,
+    target_pos: Option<[f32; 2]>,
+) -> Result<PasteSpecialResultDto, String> {
+    let snap = crate::clipboard::read_native_clipboard();
+    let fmt = format.trim().to_ascii_lowercase();
+    let raw_plain = snap.plain_text.clone().unwrap_or_default();
+    let trimmed_plain = raw_plain.trim();
+
+    match fmt.as_str() {
+        "smiles" => {
+            if trimmed_plain.is_empty() {
+                return Err("EMPTY_CLIPBOARD".to_string());
+            }
+            if trimmed_plain.starts_with("InChI=")
+                || trimmed_plain.contains("<CDXML")
+                || trimmed_plain.contains("M  END")
+                || trimmed_plain.contains(char::is_whitespace)
+            {
+                return Err("INVALID_SMILES".to_string());
+            }
+            let mol = algo_smiles_to_molecule(trimmed_plain, [0.0, 0.0])
+                .map_err(|_| "INVALID_SMILES".to_string())?;
+            if mol.atoms.is_empty() {
+                return Err("INVALID_SMILES".to_string());
+            }
+            let molblock = chemdraw_bridge::export_molfile_v2000(&mol, "PastedSMILES");
+            let res = dispatch_paste_content_internal(&doc_id, molblock, target_pos)?;
+            Ok(PasteSpecialResultDto {
+                status: "pasted".to_string(),
+                prefill_text: trimmed_plain.to_string(),
+                suggested_seq_type: None,
+                matched_label: Some("SMILES".to_string()),
+                paste_result: Some(res),
+            })
+        }
+        "inchi" => {
+            if trimmed_plain.is_empty() {
+                return Err("EMPTY_CLIPBOARD".to_string());
+            }
+            let Some(inchi_line) = extract_inchi_line(trimmed_plain) else {
+                return Err("INVALID_INCHI".to_string());
+            };
+            let (molblock, _) = crate::rdkit_bridge::inchi_to_2d_molblock(inchi_line)
+                .map_err(|_| "INVALID_INCHI".to_string())?;
+            let res = dispatch_paste_content_internal(&doc_id, molblock, target_pos)?;
+            Ok(PasteSpecialResultDto {
+                status: "pasted".to_string(),
+                prefill_text: inchi_line.to_string(),
+                suggested_seq_type: None,
+                matched_label: Some("InChI".to_string()),
+                paste_result: Some(res),
+            })
+        }
+        "mol_cdxml" | "mol" | "cdxml" => {
+            if let Some(ref xml) = snap.cdxml
+                && let Ok(res) = dispatch_paste_content_internal(&doc_id, xml.clone(), target_pos)
+            {
+                return Ok(PasteSpecialResultDto {
+                    status: "pasted".to_string(),
+                    prefill_text: String::new(),
+                    suggested_seq_type: None,
+                    matched_label: Some("CDXML".to_string()),
+                    paste_result: Some(res),
+                });
+            }
+            if let Some(ref mol) = snap.molfile
+                && let Ok(res) = dispatch_paste_content_internal(&doc_id, mol.clone(), target_pos)
+            {
+                return Ok(PasteSpecialResultDto {
+                    status: "pasted".to_string(),
+                    prefill_text: String::new(),
+                    suggested_seq_type: None,
+                    matched_label: Some("Molfile".to_string()),
+                    paste_result: Some(res),
+                });
+            }
+            if trimmed_plain.is_empty() {
+                return Err("EMPTY_CLIPBOARD".to_string());
+            }
+            let is_mol_or_cdxml = trimmed_plain.contains("<CDXML")
+                || trimmed_plain.contains("V2000")
+                || trimmed_plain.contains("V3000")
+                || trimmed_plain.contains("M  END")
+                || trimmed_plain.contains("$$$$");
+            if !is_mol_or_cdxml {
+                return Err("INVALID_MOL_CDXML".to_string());
+            }
+            let res =
+                dispatch_paste_content_internal(&doc_id, trimmed_plain.to_string(), target_pos)
+                    .map_err(|_| "INVALID_MOL_CDXML".to_string())?;
+            Ok(PasteSpecialResultDto {
+                status: "pasted".to_string(),
+                prefill_text: String::new(),
+                suggested_seq_type: None,
+                matched_label: Some(if trimmed_plain.contains("<CDXML") {
+                    "CDXML".to_string()
+                } else {
+                    "Molfile".to_string()
+                }),
+                paste_result: Some(res),
+            })
+        }
+        "name" => {
+            if trimmed_plain.is_empty()
+                || trimmed_plain.contains("<CDXML")
+                || trimmed_plain.contains("M  END")
+            {
+                return Ok(PasteSpecialResultDto {
+                    status: "open_name_modal".to_string(),
+                    prefill_text: String::new(),
+                    suggested_seq_type: None,
+                    matched_label: None,
+                    paste_result: None,
+                });
+            }
+            let single_line = trimmed_plain.lines().next().unwrap_or("").trim();
+            if single_line.len() <= 160 {
+                let custom_pairs = crate::commands::domain::load_custom_nickname_pairs();
+                let resolved_smi =
+                    chemdraw_plugins::resolve_chemical_name_strict(single_line, &custom_pairs)
+                        .ok()
+                        .map(|r| (r.matched_name, r.smiles))
+                        .or_else(|| {
+                            crate::rdkit_bridge::try_lookup_iupac_smiles(single_line)
+                                .map(|s| (single_line.to_string(), s))
+                        });
+                if let Some((matched_name, smi)) = resolved_smi
+                    && let Ok(mol) = algo_smiles_to_molecule(&smi, [0.0, 0.0])
+                    && !mol.atoms.is_empty()
+                {
+                    let molblock = chemdraw_bridge::export_molfile_v2000(&mol, &matched_name);
+                    let res = dispatch_paste_content_internal(&doc_id, molblock, target_pos)?;
+                    return Ok(PasteSpecialResultDto {
+                        status: "pasted".to_string(),
+                        prefill_text: single_line.to_string(),
+                        suggested_seq_type: None,
+                        matched_label: Some(matched_name),
+                        paste_result: Some(res),
+                    });
+                }
+            }
+            Ok(PasteSpecialResultDto {
+                status: "open_name_modal".to_string(),
+                prefill_text: single_line.chars().take(120).collect(),
+                suggested_seq_type: None,
+                matched_label: None,
+                paste_result: None,
+            })
+        }
+        "sequence" => {
+            if trimmed_plain.is_empty()
+                || trimmed_plain.contains("<CDXML")
+                || trimmed_plain.contains("M  END")
+            {
+                return Ok(PasteSpecialResultDto {
+                    status: "open_sequence_modal".to_string(),
+                    prefill_text: String::new(),
+                    suggested_seq_type: None,
+                    matched_label: None,
+                    paste_result: None,
+                });
+            }
+            let dest = target_pos.unwrap_or([300.0, 240.0]);
+            match chemdraw_plugins::resolve_biopolymer_clipboard(trimmed_plain, dest) {
+                Ok(chemdraw_plugins::BiopolymerClipboardResolution::Resolved {
+                    molecule,
+                    detected_kind,
+                }) => {
+                    let molblock = if molecule.atoms.len() > 999 || molecule.bonds.len() > 999 {
+                        chemdraw_bridge::export_molfile_v3000(&molecule, "Biopolymer")
+                    } else {
+                        chemdraw_bridge::export_molfile_v2000(&molecule, "Biopolymer")
+                    };
+                    let res = dispatch_paste_content_internal(&doc_id, molblock, target_pos)?;
+                    Ok(PasteSpecialResultDto {
+                        status: "pasted".to_string(),
+                        prefill_text: trimmed_plain.to_string(),
+                        suggested_seq_type: Some(detected_kind.clone()),
+                        matched_label: Some(detected_kind),
+                        paste_result: Some(res),
+                    })
+                }
+                Ok(chemdraw_plugins::BiopolymerClipboardResolution::Ambiguous {
+                    clean_sequence,
+                    suggested_type,
+                }) => Ok(PasteSpecialResultDto {
+                    status: "open_sequence_modal".to_string(),
+                    prefill_text: clean_sequence,
+                    suggested_seq_type: Some(suggested_type),
+                    matched_label: None,
+                    paste_result: None,
+                }),
+                Err(_) => Ok(PasteSpecialResultDto {
+                    status: "open_sequence_modal".to_string(),
+                    prefill_text: trimmed_plain.chars().take(240).collect(),
+                    suggested_seq_type: None,
+                    matched_label: None,
+                    paste_result: None,
+                }),
+            }
+        }
+        other => Err(format!("Unsupported Paste Special format: {}", other)),
+    }
+}
+
+/// Inspects the live native OS pasteboard for `Show Clipboard Viewer...` (`ClipboardModal.tsx`).
+#[tauri::command]
+pub fn inspect_system_clipboard() -> FullClipboardInspectionDto {
+    let snap = crate::clipboard::read_native_clipboard();
+    let mut image_width = None;
+    let mut image_height = None;
+    let png_base64 = snap.png_bytes.as_ref().map(|bytes| {
+        if let Ok(img) = image::load_from_memory(bytes) {
+            image_width = Some(img.width());
+            image_height = Some(img.height());
+        }
+        encode_base64(bytes)
+    });
+    let has_image = png_base64.is_some();
+
+    let source_text = snap
+        .cdxml
+        .clone()
+        .or_else(|| snap.molfile.clone())
+        .or_else(|| snap.plain_text.clone())
+        .unwrap_or_default();
+
+    let chem_preview = if !source_text.trim().is_empty() {
+        let trimmed = source_text.trim();
+        if let Some(inchi_line) = extract_inchi_line(trimmed)
+            && let Ok((molblock, _)) = crate::rdkit_bridge::inchi_to_2d_molblock(inchi_line)
+        {
+            let mut p = chemdraw_plugins::preview_clipboard_content(&molblock);
+            p.detected_format = "IUPAC InChI".to_string();
+            Some(p)
+        } else {
+            let p = chemdraw_plugins::preview_clipboard_content(trimmed);
+            Some(p)
+        }
+    } else {
+        None
+    };
+
+    let primary_format = if snap.cdxml.is_some() {
+        "chemical/x-cdxml".to_string()
+    } else if snap.molfile.is_some() {
+        "chemical/x-mdl-molfile".to_string()
+    } else if let Some(ref cp) = chem_preview
+        && cp.valid
+    {
+        cp.detected_format.clone()
+    } else if has_image {
+        "image/png".to_string()
+    } else if !source_text.trim().is_empty() {
+        "text/plain".to_string()
+    } else {
+        "clipboard/empty".to_string()
+    };
+
+    let display_raw_text = snap
+        .plain_text
+        .or(snap.molfile)
+        .or(snap.cdxml)
+        .unwrap_or_default();
+
+    FullClipboardInspectionDto {
+        change_count: snap.change_count,
+        flavors: snap.flavors,
+        primary_format,
+        raw_text: display_raw_text,
+        has_image,
+        png_base64,
+        image_width,
+        image_height,
+        chem_preview,
+    }
+}
+
+#[tauri::command]
+pub fn clear_system_clipboard() {
+    crate::clipboard::clear_native_clipboard();
+}
+
+#[tauri::command]
+pub fn write_system_clipboard_text(text: String) -> Result<(), String> {
+    crate::clipboard::write_plain_text_clipboard(&text)
 }
 
 #[tauri::command]

@@ -616,7 +616,7 @@ pub fn doc_search_entities(
     ))
 }
 
-fn load_custom_nickname_pairs() -> Vec<(String, String)> {
+pub(crate) fn load_custom_nickname_pairs() -> Vec<(String, String)> {
     match crate::storage::get_db() {
         Ok(db) => db
             .list_nicknames()
@@ -837,6 +837,21 @@ pub fn markush_enumerate_library(
 #[tauri::command]
 pub fn resolve_chemical_name(query: String) -> Result<ResolvedChemicalDto, String> {
     let custom_pairs = load_custom_nickname_pairs();
+    if let Ok(found) = chemdraw_plugins::resolve_chemical_name_strict(&query, &custom_pairs) {
+        return Ok(found);
+    }
+    if let Some(pubchem_smi) = crate::rdkit_bridge::try_lookup_iupac_smiles(&query)
+        && let Ok(mol) = chemdraw_algorithms::smiles_to_molecule(pubchem_smi.trim(), [320.0, 240.0])
+    {
+        return Ok(ResolvedChemicalDto {
+            query: query.trim().to_string(),
+            matched_name: query.trim().to_string(),
+            smiles: pubchem_smi.trim().to_string(),
+            formula: mol.compute_formula(),
+            molecular_weight: mol.compute_molecular_weight(),
+            molecule: mol,
+        });
+    }
     resolve_chemical_identifier(&query, &custom_pairs)
 }
 

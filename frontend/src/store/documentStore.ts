@@ -64,6 +64,7 @@ import {
   cmdPreview,
   cmdUndo,
   cmdRedo,
+  cmdRepeat,
   cmdCheckSaveFidelity,
   cmdSave,
   cmdRecoverDrafts,
@@ -78,8 +79,12 @@ import {
   docStampCdxmlTemplate,
   type SelectionResultDto,
   docExportSelectionClipboard,
+  docCopySelected,
+  docCopyAsFormat,
   docCutSelected,
   docPasteText,
+  docPasteClipboard,
+  docPasteSpecial,
   docApplyChemTool,
   docCenterOnPage,
   docClearDocument,
@@ -137,6 +142,10 @@ export interface DocumentItem {
   initialMolecule?: Molecule;
   canUndo: boolean;
   canRedo: boolean;
+  undoLabel?: string;
+  redoLabel?: string;
+  canRepeat?: boolean;
+  repeatLabel?: string;
   selectedAtomIds: Set<number>;
   selectedBondIds: Set<number>;
   selectedArrowIds: Set<number>;
@@ -310,6 +319,10 @@ export class DocumentManager {
       initialMolecule: { atoms: [], bonds: [] },
       canUndo: false,
       canRedo: false,
+      undoLabel: undefined,
+      redoLabel: undefined,
+      canRepeat: false,
+      repeatLabel: undefined,
       selectedAtomIds: new Set<number>(),
       selectedBondIds: new Set<number>(),
       selectedArrowIds: new Set<number>(),
@@ -795,6 +808,10 @@ export class DocumentManager {
     doc.molecule = this.preserveMoleculeMetadata(state.molecule, doc.molecule);
     doc.canUndo = state.can_undo;
     doc.canRedo = state.can_redo;
+    doc.undoLabel = state.undo_label ?? undefined;
+    doc.redoLabel = state.redo_label ?? undefined;
+    doc.canRepeat = state.can_repeat ?? state.can_redo;
+    doc.repeatLabel = state.repeat_label ?? state.redo_label ?? undefined;
     if (state.format) doc.format = state.format;
     if (state.properties) doc.properties = state.properties;
     doc.capability = 'CadFull';
@@ -1129,63 +1146,74 @@ export class DocumentManager {
     this.lastAction = action;
   }
 
-  public repeatLastAction(docId?: string) {
+  public async repeatLastAction(docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
-    if (!this.lastAction) {
-      notificationService.info(t('msg.no_prior_action', 'No prior action to repeat'), { source: 'Edit' });
-      return;
-    }
-    notificationService.success(
-      t('msg.repeated_action', 'Repeated last action: {type}', { type: this.lastAction.type }),
-      { source: 'Edit' }
-    );
-  }
-
-  public async copyPngToClipboard(docId?: string) {
-    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
-    const hasEntities =
-      doc &&
-      (doc.molecule.atoms.length > 0 ||
-        (doc.molecule.shapes?.length ?? 0) > 0 ||
-        (doc.molecule.arrows?.length ?? 0) > 0 ||
-        (doc.molecule.brackets?.length ?? 0) > 0 ||
-        (doc.molecule.texts?.length ?? 0) > 0);
-    if (!doc || !hasEntities) {
-      notificationService.warn(t('msg.canvas_empty_copy', 'Canvas is empty, cannot copy image'), { source: 'Clipboard' });
-      return;
-    }
-    try {
-      const sel = this.collectSelectedIds(doc);
-      const anySelected =
-        sel.atomIds.length > 0 ||
-        sel.bondIds.length > 0 ||
-        sel.graphicIds.length > 0 ||
-        sel.textIds.length > 0;
-      if (isTauri && anySelected) {
-        const clip = await docExportSelectionClipboard(
+    if (isTauri) {
+      try {
+        const sel = this.collectSelectedIds(doc);
+        const state = await cmdRepeat(
           doc.id,
           sel.atomIds,
           sel.bondIds,
           sel.graphicIds,
           sel.textIds
         );
-        if (clip?.png_base64 && navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
-          const bin = atob(clip.png_base64);
-          const u8 = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i += 1) u8[i] = bin.charCodeAt(i);
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Blob([u8], { type: 'image/png' }) })]);
-          notificationService.success(t('msg.copied_png_300dpi', 'Copied 300 DPI PNG image to clipboard'), { source: 'Clipboard' });
+        if (state) {
+          await this.syncBackendState(doc.id, state, state.is_dirty ?? true);
           return;
         }
+      } catch (err) {
+        console.warn('Backend cmdRepeat failed:', err);
       }
+    }
+    notificationService.info(t('msg.no_prior_action', 'No prior action to repeat'), {
+      source: 'Edit',
+    });
+  }
+
+  public async copyPngToClipboard(docId?: string) {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc || !this.hasCanvasEntities(doc)) {
+      notificationService.warn(t('msg.canvas_empty_copy', 'Canvas is empty, cannot copy image'), {
+        source: 'Clipboard',
+      });
+      return;
+    }
+    if (isTauri) {
+      try {
+        const sel = this.collectSelectedIds(doc);
+        await docCopyAsFormat(
+          doc.id,
+          'png',
+          sel.atomIds,
+          sel.bondIds,
+          sel.graphicIds,
+          sel.textIds
+        );
+        notificationService.success(
+          t('msg.copied_png_300dpi', 'Copied 300 DPI PNG image to clipboard'),
+          { source: 'Clipboard' }
+        );
+        return;
+      } catch (err) {
+        console.warn('Native docCopyAsFormat(png) failed:', err);
+      }
+    }
+    try {
       const bytes = await exportBinaryFormat(doc.molecule, 'png');
       const blob = new Blob([new Uint8Array(bytes)], { type: 'image/png' });
       if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        notificationService.success(t('msg.copied_png_300dpi', 'Copied 300 DPI PNG image to clipboard'), { source: 'Clipboard' });
+        notificationService.success(
+          t('msg.copied_png_300dpi', 'Copied 300 DPI PNG image to clipboard'),
+          { source: 'Clipboard' }
+        );
       } else {
-        notificationService.warn(t('msg.clipboard_restricted', 'Binary clipboard access restricted by browser'), { source: 'Clipboard' });
+        notificationService.warn(
+          t('msg.clipboard_restricted', 'Binary clipboard access restricted by browser'),
+          { source: 'Clipboard' }
+        );
       }
     } catch (err) {
       console.warn('Failed to copy PNG to clipboard:', err);
@@ -1570,8 +1598,8 @@ export class DocumentManager {
     window.dispatchEvent(new CustomEvent('chemdraw-clear-recent-files'));
   }
 
-  public hasSelection(): boolean {
-    const doc = this.activeDoc;
+  public hasSelection(targetDoc?: DocumentItem | null): boolean {
+    const doc = targetDoc ?? this.activeDoc;
     if (!doc) return false;
     return (
       doc.selectedAtomIds.size > 0 ||
@@ -1583,9 +1611,73 @@ export class DocumentManager {
     );
   }
 
+  public hasChemicalSelection(targetDoc?: DocumentItem | null): boolean {
+    const doc = targetDoc ?? this.activeDoc;
+    if (!doc) return false;
+    return doc.selectedAtomIds.size > 0 || doc.selectedBondIds.size > 0;
+  }
+
+  public hasCanvasEntities(targetDoc?: DocumentItem | null): boolean {
+    const doc = targetDoc ?? this.activeDoc;
+    if (!doc) return false;
+    return (
+      doc.molecule.atoms.length > 0 ||
+      doc.molecule.bonds.length > 0 ||
+      (doc.molecule.shapes?.length ?? 0) > 0 ||
+      (doc.molecule.arrows?.length ?? 0) > 0 ||
+      (doc.molecule.brackets?.length ?? 0) > 0 ||
+      (doc.molecule.texts?.length ?? 0) > 0 ||
+      (doc.renderScene?.nodes.length ?? 0) > 0
+    );
+  }
+
+  public isActiveCanvasEditable(): boolean {
+    const doc = this.activeDoc;
+    if (!doc) return false;
+    return !doc.surfaceKind || doc.surfaceKind === 'canvas';
+  }
+
+  private applyPastedSelection(
+    doc: DocumentItem,
+    res: {
+      added_atom_ids: number[];
+      added_bond_ids: number[];
+      added_graphic_ids?: number[];
+      added_text_ids?: number[];
+    }
+  ) {
+    doc.selectedAtomIds.clear();
+    doc.selectedBondIds.clear();
+    doc.selectedArrowIds.clear();
+    doc.selectedBracketIds.clear();
+    doc.selectedShapeIds.clear();
+    doc.selectedTextIds.clear();
+    res.added_atom_ids.forEach((id) => doc.selectedAtomIds.add(id));
+    res.added_bond_ids.forEach((id) => doc.selectedBondIds.add(id));
+    const arrowIds = new Set((doc.molecule.arrows || []).map((a) => a.id));
+    const bracketIds = new Set((doc.molecule.brackets || []).map((b) => b.id));
+    for (const gid of res.added_graphic_ids ?? []) {
+      if (arrowIds.has(gid)) {
+        doc.selectedArrowIds.add(gid);
+      } else if (bracketIds.has(gid)) {
+        doc.selectedBracketIds.add(gid);
+      } else {
+        doc.selectedShapeIds.add(gid);
+      }
+    }
+    for (const tid of res.added_text_ids ?? []) {
+      doc.selectedTextIds.add(tid);
+    }
+  }
+
   public async copyAs(format: string) {
     const doc = this.activeDoc;
-    if (!doc || !this.hasSelection()) {
+    const fmt = format.toLowerCase();
+    if (fmt === 'png') {
+      await this.copyPngToClipboard(doc?.id);
+      return true;
+    }
+    if (!doc || !this.hasSelection(doc)) {
       notificationService.warn(t('msg.no_selection_to_copy', 'No elements selected to copy'), {
         source: 'Clipboard',
       });
@@ -1594,38 +1686,48 @@ export class DocumentManager {
     if (isTauri) {
       try {
         const sel = this.collectSelectedIds(doc);
-        const payload = await docExportSelectionClipboard(
+        const copied = await docCopyAsFormat(
           doc.id,
+          fmt,
           sel.atomIds,
           sel.bondIds,
           sel.graphicIds,
           sel.textIds
         );
-        if (payload) {
-          const fmt = format.toLowerCase();
-          if (fmt === 'png') {
-            await this.copyPngToClipboard(doc.id);
-            return true;
-          }
-          const outText =
-            fmt === 'smiles'
-              ? payload.smiles
-              : fmt === 'mol' || fmt === 'molfile'
-                ? payload.molfile
-                : fmt === 'cdxml'
-                  ? payload.cdxml
-                  : '';
-          if (outText && navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(outText);
-            notificationService.success(
-              t('msg.copied_as_format', 'Copied selection as {format}', { format: fmt.toUpperCase() }),
-              { source: 'Clipboard' }
-            );
-            return true;
-          }
+        if (copied) {
+          const displayFmt =
+            fmt === 'mol_v3000'
+              ? 'MOL (V3000)'
+              : fmt === 'mol'
+                ? 'MOL (V2000)'
+                : fmt === 'inchikey'
+                  ? 'InChIKey'
+                  : fmt === 'inchi'
+                    ? 'InChI'
+                    : fmt.toUpperCase();
+          notificationService.success(
+            t('msg.copied_as_format', 'Copied selection as {format}', { format: displayFmt }),
+            { source: 'Clipboard' }
+          );
+          return true;
         }
       } catch (e) {
-        console.warn('Native copyAs failed:', e);
+        const errMsg = String(e);
+        if (errMsg.includes('NO_CHEMICAL_ATOMS')) {
+          notificationService.warn(
+            t('msg.no_chemical_atoms_copy', 'Selection contains no chemical atoms for {format}', {
+              format: fmt.toUpperCase(),
+            }),
+            { source: 'Clipboard' }
+          );
+        } else {
+          notificationService.warn(
+            t('msg.copy_format_failed', 'Unable to export selection as {format}', {
+              format: fmt.toUpperCase(),
+            }),
+            { source: 'Clipboard' }
+          );
+        }
       }
     }
     return false;
@@ -1633,7 +1735,7 @@ export class DocumentManager {
 
   public async cut(docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
-    if (!doc || !this.hasSelection()) {
+    if (!doc || !this.hasSelection(doc)) {
       notificationService.warn(t('msg.no_selection_to_cut', 'No elements selected to cut'), {
         source: 'Clipboard',
       });
@@ -1651,20 +1753,11 @@ export class DocumentManager {
           sel.textIds
         );
         if (payload) {
-          if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(payload.cdxml || payload.smiles);
-          }
           const syncState = await docGet(doc.id);
           if (syncState) {
             await this.syncBackendState(doc.id, syncState, true);
           }
-          doc.selectedAtomIds.clear();
-          doc.selectedBondIds.clear();
-          doc.selectedArrowIds.clear();
-          doc.selectedBracketIds.clear();
-          doc.selectedTextIds.clear();
-          doc.selectedShapeIds.clear();
-          this.notify();
+          this.clearSelection(doc.id);
           return;
         }
       } catch (err) {
@@ -1678,7 +1771,7 @@ export class DocumentManager {
 
   public async copy(docId?: string) {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
-    if (!doc || !this.hasSelection()) {
+    if (!doc || !this.hasSelection(doc)) {
       notificationService.warn(t('msg.no_selection_to_copy', 'No elements selected to copy'), {
         source: 'Clipboard',
       });
@@ -1688,16 +1781,13 @@ export class DocumentManager {
     if (isTauri) {
       try {
         const sel = this.collectSelectedIds(doc);
-        const payload = await docExportSelectionClipboard(
+        await docCopySelected(
           doc.id,
           sel.atomIds,
           sel.bondIds,
           sel.graphicIds,
           sel.textIds
         );
-        if (payload && navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(payload.cdxml || payload.smiles);
-        }
         return;
       } catch (err) {
         console.error('Backend copy error:', err);
@@ -1709,6 +1799,42 @@ export class DocumentManager {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return;
 
+    const pos: [number, number] = targetPos ?? [
+      (500 - doc.pan[0]) / doc.zoom,
+      (350 - doc.pan[1]) / doc.zoom,
+    ];
+
+    if (isTauri) {
+      try {
+        const res = await docPasteClipboard(doc.id, pos);
+        if (res && res.document_state) {
+          await this.syncBackendState(doc.id, res.document_state, true);
+          this.applyPastedSelection(doc, res);
+          this.notify();
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('chemdraw-canvas-refresh'));
+          }
+          return;
+        }
+      } catch (err: unknown) {
+        const errText = String(err);
+        if (errText.includes('EMPTY_CLIPBOARD')) {
+          notificationService.warn(t('msg.clipboard_empty', 'Clipboard is empty, cannot paste'), {
+            source: 'Clipboard',
+          });
+        } else {
+          notificationService.warn(
+            t(
+              'msg.invalid_clipboard_chem',
+              'Clipboard content cannot be recognized as a valid chemical structure'
+            ),
+            { source: 'Clipboard' }
+          );
+        }
+        return;
+      }
+    }
+
     let text = '';
     try {
       if (navigator.clipboard?.readText) {
@@ -1717,54 +1843,109 @@ export class DocumentManager {
     } catch (e) {
       console.warn('Failed to read clipboard text:', e);
     }
-
     if (!text || !text.trim()) {
       notificationService.warn(t('msg.clipboard_empty', 'Clipboard is empty, cannot paste'), {
         source: 'Clipboard',
       });
       return;
     }
+    window.dispatchEvent(new CustomEvent('chemdraw-smart-paste', { detail: text }));
+  }
 
-    if (isTauri) {
-      try {
-        const res = await docPasteText(doc.id, text.trim(), targetPos);
-        if (res && res.document_state) {
-          await this.syncBackendState(doc.id, res.document_state, true);
-          doc.selectedAtomIds.clear();
-          doc.selectedBondIds.clear();
-          doc.selectedArrowIds.clear();
-          doc.selectedBracketIds.clear();
-          doc.selectedShapeIds.clear();
-          doc.selectedTextIds.clear();
-          res.added_atom_ids.forEach((id) => doc.selectedAtomIds.add(id));
-          res.added_bond_ids.forEach((id) => doc.selectedBondIds.add(id));
-          const arrowIds = new Set((doc.molecule.arrows || []).map((a) => a.id));
-          const bracketIds = new Set((doc.molecule.brackets || []).map((b) => b.id));
-          for (const gid of res.added_graphic_ids ?? []) {
-            if (arrowIds.has(gid)) {
-              doc.selectedArrowIds.add(gid);
-            } else if (bracketIds.has(gid)) {
-              doc.selectedBracketIds.add(gid);
-            } else {
-              doc.selectedShapeIds.add(gid);
-            }
-          }
-          for (const tid of res.added_text_ids ?? []) {
-            doc.selectedTextIds.add(tid);
-          }
-          this.notify();
-          return;
+  public async pasteSpecial(
+    format: 'smiles' | 'name' | 'inchi' | 'mol_cdxml' | 'sequence',
+    targetPos?: [number, number],
+    docId?: string
+  ): Promise<void> {
+    const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
+    if (!doc) return;
+    if (doc.surfaceKind && doc.surfaceKind !== 'canvas') return;
+
+    const pos: [number, number] = targetPos ?? [
+      (500 - doc.pan[0]) / doc.zoom,
+      (350 - doc.pan[1]) / doc.zoom,
+    ];
+
+    if (!isTauri) {
+      if (format === 'name') {
+        window.dispatchEvent(new CustomEvent('chemdraw-open-name-to-structure'));
+      } else if (format === 'sequence') {
+        window.dispatchEvent(new CustomEvent('chemdraw-open-helm-sequence-builder'));
+      } else if (navigator.clipboard?.readText) {
+        const txt = await navigator.clipboard.readText().catch(() => '');
+        if (txt.trim()) {
+          await this.pasteSmiles(txt.trim(), pos, doc.id);
+        } else {
+          notificationService.warn(t('msg.clipboard_empty', 'Clipboard is empty, cannot paste'), {
+            source: 'Clipboard',
+          });
         }
-      } catch (err: unknown) {
-        notificationService.warn(
-          t('msg.invalid_clipboard_chem', 'Clipboard content cannot be recognized as a valid chemical structure'),
-          { source: 'Clipboard' }
+      }
+      return;
+    }
+
+    try {
+      const res = await docPasteSpecial(doc.id, format, pos);
+      if (!res) return;
+      if (res.status === 'pasted' && res.paste_result?.document_state) {
+        await this.syncBackendState(doc.id, res.paste_result.document_state, true);
+        this.applyPastedSelection(doc, res.paste_result);
+        this.notify();
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('chemdraw-canvas-refresh'));
+        }
+        return;
+      }
+      if (res.status === 'open_name_modal') {
+        window.dispatchEvent(
+          new CustomEvent('chemdraw-open-name-to-structure', {
+            detail: { prefillText: res.prefill_text },
+          })
         );
         return;
       }
+      if (res.status === 'open_sequence_modal') {
+        window.dispatchEvent(
+          new CustomEvent('chemdraw-open-helm-sequence-builder', {
+            detail: {
+              prefillText: res.prefill_text,
+              suggestedType: res.suggested_seq_type ?? undefined,
+            },
+          })
+        );
+        return;
+      }
+    } catch (err: unknown) {
+      const msg = String(err);
+      if (msg.includes('EMPTY_CLIPBOARD')) {
+        notificationService.warn(t('msg.clipboard_empty', 'Clipboard is empty, cannot paste'), {
+          source: 'Clipboard',
+        });
+      } else if (msg.includes('INVALID_INCHI')) {
+        notificationService.warn(
+          t('msg.invalid_clipboard_inchi', 'Clipboard does not contain a valid IUPAC InChI string (InChI=...)'),
+          { source: 'Clipboard' }
+        );
+      } else if (msg.includes('INVALID_MOL_CDXML')) {
+        notificationService.warn(
+          t('msg.invalid_clipboard_mol_cdxml', 'Clipboard does not contain valid MDL Molfile or CDXML data'),
+          { source: 'Clipboard' }
+        );
+      } else if (msg.includes('INVALID_SMILES')) {
+        notificationService.warn(
+          t('msg.invalid_clipboard_smiles', 'Clipboard text cannot be parsed as a valid SMILES structure'),
+          { source: 'Clipboard' }
+        );
+      } else {
+        notificationService.warn(
+          t(
+            'msg.invalid_clipboard_chem',
+            'Clipboard content cannot be recognized as a valid chemical structure'
+          ),
+          { source: 'Clipboard' }
+        );
+      }
     }
-
-    window.dispatchEvent(new CustomEvent('chemdraw-smart-paste', { detail: text }));
   }
 
   public deleteEntities(

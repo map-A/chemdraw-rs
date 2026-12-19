@@ -286,6 +286,197 @@ pub fn parse_helm_notation(helm_str: &str, origin: [f32; 2]) -> Result<Molecule,
     ))
 }
 
+#[derive(Debug, Clone)]
+pub enum BiopolymerClipboardResolution {
+    Resolved {
+        molecule: Molecule,
+        detected_kind: String,
+    },
+    Ambiguous {
+        clean_sequence: String,
+        suggested_type: String,
+    },
+}
+
+fn extract_fasta_header_and_body(input: &str) -> (Option<String>, String) {
+    let mut header: Option<String> = None;
+    let mut body_lines: Vec<&str> = Vec::new();
+    for line in input.lines() {
+        let t = line.trim();
+        if t.is_empty() || t.starts_with(';') {
+            continue;
+        }
+        if let Some(h) = t.strip_prefix('>') {
+            if header.is_none() {
+                header = Some(h.trim().to_string());
+            } else {
+                break;
+            }
+        } else {
+            body_lines.push(t);
+        }
+    }
+    let joined = if body_lines.is_empty() {
+        input.trim().to_string()
+    } else {
+        body_lines.join("")
+    };
+    let stripped = joined
+        .trim_start_matches("5'-")
+        .trim_start_matches("5′-")
+        .trim_end_matches("-3'")
+        .trim_end_matches("-3′")
+        .trim()
+        .to_string();
+    (header, stripped)
+}
+
+/// Resolves clipboard text as a biopolymer sequence (HELM 1.0, FASTA, 3-letter or 1-letter Peptide/DNA/RNA),
+/// detecting `{A,C,G,T}` ambiguity when no header or monomer delimiter disambiguates DNA vs Peptide.
+pub fn resolve_biopolymer_clipboard(
+    input: &str,
+    origin: [f32; 2],
+) -> Result<BiopolymerClipboardResolution, String> {
+    let trimmed = input.trim();
+    if trimmed.is_empty() {
+        return Err("Clipboard sequence is empty".to_string());
+    }
+    if trimmed.contains('{') && trimmed.contains('}') {
+        let mol = parse_helm_notation(trimmed, origin)?;
+        return Ok(BiopolymerClipboardResolution::Resolved {
+            molecule: mol,
+            detected_kind: "helm".to_string(),
+        });
+    }
+
+    let had_prime_dir = trimmed.contains("5'-")
+        || trimmed.contains("-3'")
+        || trimmed.contains("5′-")
+        || trimmed.contains("-3′");
+    let (header, body) = extract_fasta_header_and_body(trimmed);
+    if body.is_empty() {
+        return Err("FASTA body contains no sequence monomers".to_string());
+    }
+
+    let header_lower = header.as_deref().unwrap_or("").to_ascii_lowercase();
+    let explicit_hint = if header_lower.contains("rna") || header_lower.contains("mrna") {
+        Some("rna")
+    } else if had_prime_dir
+        || header_lower.contains("dna")
+        || header_lower.contains("oligo")
+        || header_lower.contains("primer")
+    {
+        if body.chars().any(|c| c == 'U' || c == 'u') {
+            Some("rna")
+        } else {
+            Some("dna")
+        }
+    } else if header_lower.contains("peptide")
+        || header_lower.contains("protein")
+        || header_lower.contains("chain")
+    {
+        Some("peptide")
+    } else {
+        None
+    };
+
+    if body.contains('-') || body.contains('.') {
+        let tokens: Vec<String> = body
+            .split(['-', '.', ' '])
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string())
+            .collect();
+        if explicit_hint == Some("dna") {
+            let mol = build_nucleic_molecule(&tokens, true, origin)?;
+            return Ok(BiopolymerClipboardResolution::Resolved {
+                molecule: mol,
+                detected_kind: "dna".to_string(),
+            });
+        }
+        if explicit_hint == Some("rna") {
+            let mol = build_nucleic_molecule(&tokens, false, origin)?;
+            return Ok(BiopolymerClipboardResolution::Resolved {
+                molecule: mol,
+                detected_kind: "rna".to_string(),
+            });
+        }
+        let all_nucleic_3 = tokens.iter().all(|tk| {
+            matches!(
+                tk.to_ascii_uppercase().as_str(),
+                "ADE" | "CYT" | "GUA" | "THY" | "URA"
+            )
+        });
+        if all_nucleic_3 {
+            let has_u = tokens
+                .iter()
+                .any(|tk| tk.eq_ignore_ascii_case("URA") || tk.eq_ignore_ascii_case("U"));
+            let mol = build_nucleic_molecule(&tokens, !has_u, origin)?;
+            return Ok(BiopolymerClipboardResolution::Resolved {
+                molecule: mol,
+                detected_kind: if has_u { "rna" } else { "dna" }.to_string(),
+            });
+        }
+        let mol = build_peptide_molecule(&tokens, origin)?;
+        return Ok(BiopolymerClipboardResolution::Resolved {
+            molecule: mol,
+            detected_kind: "peptide".to_string(),
+        });
+    }
+
+    if body
+        .chars()
+        .any(|c| !c.is_ascii_alphabetic() && !c.is_ascii_digit() && !c.is_ascii_whitespace())
+    {
+        return Err("Clipboard text contains non-sequence punctuation".to_string());
+    }
+    let letters: String = body
+        .chars()
+        .filter(|c| c.is_ascii_alphabetic())
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    if letters.len() < 2 {
+        return Err("Sequence must contain at least 2 monomer residues".to_string());
+    }
+    if letters.len() > 200 {
+        return Err(
+            "Sequence exceeds maximum 2D canvas condensation length (200 residues)".to_string(),
+        );
+    }
+
+    if let Some(kind) = explicit_hint {
+        let mol = build_biopolymer_from_input(&letters, Some(kind), origin)?;
+        return Ok(BiopolymerClipboardResolution::Resolved {
+            molecule: mol,
+            detected_kind: kind.to_string(),
+        });
+    }
+
+    let all_acgu = letters.chars().all(|c| matches!(c, 'A' | 'C' | 'G' | 'U'));
+    if all_acgu && letters.contains('U') {
+        let tokens: Vec<String> = letters.chars().map(|c| c.to_string()).collect();
+        let mol = build_nucleic_molecule(&tokens, false, origin)?;
+        return Ok(BiopolymerClipboardResolution::Resolved {
+            molecule: mol,
+            detected_kind: "rna".to_string(),
+        });
+    }
+
+    let all_acgt = letters.chars().all(|c| matches!(c, 'A' | 'C' | 'G' | 'T'));
+    if all_acgt && letters.len() >= 3 {
+        return Ok(BiopolymerClipboardResolution::Ambiguous {
+            clean_sequence: letters,
+            suggested_type: "dna".to_string(),
+        });
+    }
+
+    let tokens: Vec<String> = letters.chars().map(|c| c.to_string()).collect();
+    let mol = build_peptide_molecule(&tokens, origin)?;
+    Ok(BiopolymerClipboardResolution::Resolved {
+        molecule: mol,
+        detected_kind: "peptide".to_string(),
+    })
+}
+
 /// High-level sequence builder handling FASTA, 3-letter peptide, DNA, RNA, or HELM 1.0 strings.
 pub fn build_biopolymer_from_input(
     input: &str,
@@ -299,16 +490,21 @@ pub fn build_biopolymer_from_input(
     if trimmed.contains('{') && trimmed.contains('}') {
         return parse_helm_notation(trimmed, origin);
     }
-    let mode = seq_type.unwrap_or("peptide").to_ascii_lowercase();
-    let tokens: Vec<String> = if trimmed.contains('-') || trimmed.contains('.') {
-        trimmed
-            .split(['-', '.', ' '])
+    let (header, body) = extract_fasta_header_and_body(trimmed);
+    let header_lower = header.as_deref().unwrap_or("").to_ascii_lowercase();
+    let mode = match seq_type {
+        Some(s) if !s.trim().is_empty() => s.to_ascii_lowercase(),
+        _ if header_lower.contains("rna") => "rna".to_string(),
+        _ if header_lower.contains("dna") => "dna".to_string(),
+        _ => "peptide".to_string(),
+    };
+    let tokens: Vec<String> = if body.contains('-') || body.contains('.') {
+        body.split(['-', '.', ' '])
             .filter(|s| !s.is_empty())
             .map(|s| s.to_string())
             .collect()
     } else {
-        trimmed
-            .chars()
+        body.chars()
             .filter(|c| c.is_ascii_alphabetic())
             .map(|c| c.to_string())
             .collect()

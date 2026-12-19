@@ -1182,4 +1182,88 @@ mod tests {
         assert!(after_undo.graphics.text_boxes.is_empty());
         assert!(!after_undo.document.extra.contains_key("r_logic_rules"));
     }
+
+    #[test]
+    fn test_undo_labels_and_dual_mode_repeat_last_action() {
+        let mut center = CommandCenter::new();
+        center.open_blank("repeat-doc", None);
+
+        let r1 = center
+            .dispatch(
+                "repeat-doc",
+                XcdxCommand::AddAtom {
+                    element: "C".to_string(),
+                    pos: [120.0, 120.0],
+                    charge: 0,
+                    isotope: None,
+                },
+                None,
+            )
+            .expect("atom 1");
+        assert_eq!(r1.undo_label.as_deref(), Some("AddAtom"));
+        assert!(r1.can_repeat);
+
+        let r2 = center
+            .dispatch(
+                "repeat-doc",
+                XcdxCommand::AddAtom {
+                    element: "C".to_string(),
+                    pos: [160.0, 120.0],
+                    charge: 0,
+                    isotope: None,
+                },
+                None,
+            )
+            .expect("atom 2");
+        let aid1 = r1.added_atom_ids[0];
+        let aid2 = r2.added_atom_ids[0];
+
+        // SetAtomProps on atom 1 -> Nitrogen, then Repeat on atom 2 -> Nitrogen!
+        center
+            .dispatch(
+                "repeat-doc",
+                XcdxCommand::SetAtomProps {
+                    atom_id: aid1,
+                    element: Some("N".to_string()),
+                    charge: None,
+                    isotope: None,
+                    radical: None,
+                    custom_label: None,
+                },
+                None,
+            )
+            .expect("set N on atom 1");
+
+        let rep = center
+            .repeat_last_action("repeat-doc", &[aid2], &[], &[], &[])
+            .expect("repeat ok")
+            .expect("repeat receipt");
+        assert_eq!(rep.undo_label.as_deref(), Some("SetAtomProps"));
+        let merged = center
+            .get_xdoc("repeat-doc")
+            .expect("doc")
+            .merged_molecule();
+        assert_eq!(merged.atoms.iter().filter(|a| a.element == "N").count(), 2);
+
+        // After Undo, Repeat Last Action acts as Redo!
+        let undone = center.undo("repeat-doc").expect("undo");
+        assert_eq!(undone.redo_label.as_deref(), Some("SetAtomProps"));
+        let redone = center
+            .repeat_last_action("repeat-doc", &[], &[], &[], &[])
+            .expect("repeat redo ok")
+            .expect("redo receipt");
+        assert!(!redone.can_redo);
+        let merged_after = center
+            .get_xdoc("repeat-doc")
+            .expect("doc")
+            .merged_molecule();
+        assert_eq!(
+            merged_after
+                .atoms
+                .iter()
+                .filter(|a| a.element == "N")
+                .count(),
+            2
+        );
+    }
 }

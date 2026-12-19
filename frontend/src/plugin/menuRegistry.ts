@@ -4,6 +4,11 @@ import { pluginRegistry } from './pluginRegistry';
 import { executeWasmAction } from './wasmDispatcher';
 import { syncMenuChecked, syncNativeMenu, isTauri } from '../api';
 import { ALL_CONVERGED_SLOT_ITEMS, executeMenuSlotAction } from '../menus';
+import {
+  formatLocalizedCommandActionLabel,
+  getCurrentEditFocusScope,
+  subscribeEditFocusScope,
+} from '../menus/editFocusRouter';
 import type { MenuContribution } from './pluginTypes';
 import { STATIONERY_OFFICIAL_PRESETS, getStationeryDisplayName } from '../types/chem';
 import { OFFICIAL_CHEMICAL_SAMPLES } from './samples/chemicalSamples';
@@ -52,6 +57,7 @@ class MenuRegistry {
     toolboxStore.subscribe(() => this.notify());
     documentStore.subscribe(() => this.notify());
     i18nManager.subscribe(() => this.notify());
+    subscribeEditFocusScope(() => this.notify());
   }
 
   public async loadWasmContributions(): Promise<void> {
@@ -184,6 +190,8 @@ class MenuRegistry {
       'File.New from Stationery': 12,
       'File.Open Recent': 17,
       'File.Export As': 23,
+      'Edit.Copy As': 30,
+      'Edit.Paste Special': 40,
       'Help.Open Samples': 25,
       'View.Guides & Rulers': 10,
       'View.Zoom': 20,
@@ -257,21 +265,123 @@ class MenuRegistry {
     };
 
     // 1.1 Populate converged core slot contributions (File, Edit, View, Object, Structure, Help)
+    const editScope = getCurrentEditFocusScope();
+    const activeDoc = documentStore.activeDoc;
+    const isCanvasDoc = documentStore.isActiveCanvasEditable();
+    const hasSel = documentStore.hasSelection(activeDoc);
+    const hasChemSel = documentStore.hasChemicalSelection(activeDoc);
+    const hasEntities = documentStore.hasCanvasEntities(activeDoc);
+
     for (const item of ALL_CONVERGED_SLOT_ITEMS) {
       const branch = getOrCreateBranch([item.slot, ...(item.path || [])]);
       const itemKey = `menu.${item.id}`;
+      let dynamicLabel = t(itemKey, item.label);
       let dynamicDisabled = item.disabled;
+
       if (item.id === 'file.close_workspace') {
         dynamicDisabled = !documentStore.workspacePath;
       } else if (item.id === 'file.close_editor') {
         dynamicDisabled = documentStore.documents.size === 0;
       } else if (item.id === 'file.revert') {
-        dynamicDisabled = !documentStore.activeDoc?.isDirty;
+        dynamicDisabled = !activeDoc?.isDirty;
+      } else if (item.slot === 'Edit' && item.type !== 'separator') {
+        if (item.id === 'edit.show_clipboard') {
+          dynamicDisabled = false;
+        } else if (editScope === 'text_input') {
+          const textAllowed = new Set([
+            'edit.undo',
+            'edit.redo',
+            'edit.cut',
+            'edit.copy',
+            'edit.paste',
+            'edit.clear',
+            'edit.select_all',
+          ]);
+          dynamicDisabled = !textAllowed.has(item.id);
+        } else if (editScope === 'explorer_tree') {
+          const explorerAllowed = new Set([
+            'edit.cut',
+            'edit.copy',
+            'edit.paste',
+            'edit.clear',
+            'edit.select_all',
+            'edit.copy_cdxml',
+          ]);
+          dynamicDisabled = !explorerAllowed.has(item.id);
+        } else if (!isCanvasDoc) {
+          dynamicDisabled = item.id !== 'edit.copy';
+        } else {
+          switch (item.id) {
+            case 'edit.undo': {
+              dynamicDisabled = !activeDoc?.canUndo;
+              const act = activeDoc?.canUndo
+                ? formatLocalizedCommandActionLabel(activeDoc.undoLabel)
+                : null;
+              if (act) {
+                dynamicLabel = t('menu.edit.undo_with_action', 'Undo {action}', { action: act });
+              }
+              break;
+            }
+            case 'edit.redo': {
+              dynamicDisabled = !activeDoc?.canRedo;
+              const act = activeDoc?.canRedo
+                ? formatLocalizedCommandActionLabel(activeDoc.redoLabel)
+                : null;
+              if (act) {
+                dynamicLabel = t('menu.edit.redo_with_action', 'Redo {action}', { action: act });
+              }
+              break;
+            }
+            case 'edit.repeat': {
+              const canRep = Boolean(activeDoc?.canRedo || activeDoc?.canRepeat);
+              dynamicDisabled = !canRep;
+              const act = canRep
+                ? formatLocalizedCommandActionLabel(activeDoc?.repeatLabel)
+                : null;
+              if (act) {
+                dynamicLabel = t('menu.edit.repeat_with_action', 'Repeat {action}', {
+                  action: act,
+                });
+              }
+              break;
+            }
+            case 'edit.cut':
+            case 'edit.copy':
+            case 'edit.clear':
+            case 'edit.copy_cdxml':
+            case 'edit.copy_svg':
+              dynamicDisabled = !hasSel;
+              break;
+            case 'edit.copy_smiles':
+            case 'edit.copy_mol':
+            case 'edit.copy_mol_v3000':
+            case 'edit.copy_inchi':
+            case 'edit.copy_inchikey':
+              dynamicDisabled = !hasChemSel;
+              break;
+            case 'edit.copy_png':
+            case 'edit.select_all':
+            case 'edit.invert_selection':
+              dynamicDisabled = !hasEntities;
+              break;
+            case 'edit.paste':
+            case 'edit.paste_smiles':
+            case 'edit.paste_name':
+            case 'edit.paste_inchi':
+            case 'edit.paste_mol_cdxml':
+            case 'edit.paste_sequence':
+              dynamicDisabled = false;
+              break;
+            default:
+              break;
+          }
+        }
       }
+
       branch.push({
         id: item.id,
         commandId: item.commandId || item.id,
-        label: t(itemKey, item.label),
+        label: dynamicLabel,
         shortcut: item.shortcut,
         order: item.order ?? 50,
         type: item.type || (item.checked !== undefined ? 'checkbox' : 'normal'),
@@ -504,7 +614,13 @@ class MenuRegistry {
         if ((cmdId.startsWith('file.template_') || cmdId.startsWith('file.stationery_')) && branch === stationeryBranch) {
           continue;
         }
-        if (cmdId.startsWith('file.apply_style_')) {
+        if (
+          cmdId.startsWith('file.apply_style_') ||
+          cmdId === 'edit.clear_canvas' ||
+          cmdId === 'edit.paste_mol' ||
+          cmdId === 'edit.paste_cdxml' ||
+          cmdId === 'edit.show_clipboard'
+        ) {
           continue;
         }
 
@@ -538,6 +654,14 @@ class MenuRegistry {
           order: wm.order ?? 50,
         });
       } else if (cmdId) {
+        if (
+          cmdId === 'edit.clear_canvas' ||
+          cmdId === 'edit.paste_mol' ||
+          cmdId === 'edit.paste_cdxml' ||
+          cmdId === 'edit.show_clipboard'
+        ) {
+          continue;
+        }
         if (!branch.some((it) => it.id === cmdId)) {
           branch.push({
             id: cmdId,

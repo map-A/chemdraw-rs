@@ -20,14 +20,15 @@ pub mod stoichiometry;
 pub mod structure_analysis;
 
 pub use biopolymers::{
-    BioSequenceStatsDto, analyze_biopolymer_sequence, build_biopolymer_from_input,
-    build_nucleic_molecule, build_peptide_molecule, parse_helm_notation,
+    BioSequenceStatsDto, BiopolymerClipboardResolution, analyze_biopolymer_sequence,
+    build_biopolymer_from_input, build_nucleic_molecule, build_peptide_molecule,
+    parse_helm_notation, resolve_biopolymer_clipboard,
 };
 pub use graphics_stamps::{TlcSpotInputDto, build_orbital_subgraph, build_tlc_plate_subgraph};
 pub use markush_naming::{
     ClipboardPreviewDto, MarkushEnumeratedItemDto, MarkushLibraryDto, RGroupInputDto,
     RLogicRuleDto, ResolvedChemicalDto, enumerate_markush_library, enumerate_markush_with_r_logic,
-    preview_clipboard_content, resolve_chemical_identifier,
+    preview_clipboard_content, resolve_chemical_identifier, resolve_chemical_name_strict,
 };
 pub use quantum_crystal::{
     CrystalCellMetricsDto, calculate_crystal_cell, calculate_crystal_cell_on_xcdx,
@@ -253,5 +254,33 @@ mod tests {
         assert!(clip.valid);
         assert_eq!(clip.formula, "C6H6");
         assert!(clip.preview_svg.as_deref().unwrap_or("").contains("<svg"));
+    }
+
+    #[test]
+    fn test_strict_chemical_name_and_biopolymer_clipboard_resolution() {
+        let iupac = resolve_chemical_name_strict("4-chlorobenzoic acid", &[])
+            .expect("4-chlorobenzoic acid");
+        assert_eq!(iupac.formula, "C7H5ClO2");
+
+        let reagent = resolve_chemical_name_strict("dmap", &[]).expect("DMAP");
+        assert_eq!(reagent.formula, "C7H10N2");
+
+        assert!(resolve_chemical_name_strict("meeting at 3pm tomorrow", &[]).is_err());
+
+        // FASTA peptide with header strips header and builds polypeptide directly
+        let fasta_res = resolve_biopolymer_clipboard(">sp|P01308|Peptide\nACDEF", [100.0, 100.0])
+            .expect("fasta");
+        assert!(matches!(
+            fasta_res,
+            BiopolymerClipboardResolution::Resolved { detected_kind, .. } if detected_kind == "peptide"
+        ));
+
+        // Raw A/C/G/T without header triggers Ambiguous resolution for modal disambiguation
+        let ambig = resolve_biopolymer_clipboard("ATCGGA", [100.0, 100.0]).expect("ambiguous");
+        assert!(matches!(
+            ambig,
+            BiopolymerClipboardResolution::Ambiguous { clean_sequence, suggested_type }
+            if clean_sequence == "ATCGGA" && suggested_type == "dna"
+        ));
     }
 }

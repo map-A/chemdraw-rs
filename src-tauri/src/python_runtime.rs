@@ -147,7 +147,7 @@ pub fn get_uv_path() -> Option<PathBuf> {
 }
 
 /// Configure Command environment for embedded virtualenv execution
-fn configure_python_command(cmd: &mut Command, python_path: &Path) {
+pub(crate) fn configure_python_command(cmd: &mut Command, python_path: &Path) {
     cmd.env("PYTHONUNBUFFERED", "1");
     cmd.env_remove("PYTHONHOME");
 

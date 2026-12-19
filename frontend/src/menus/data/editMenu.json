@@ -183,7 +183,7 @@
     ],
     "id": "edit.paste_smiles",
     "commandId": "edit.paste_smiles",
-    "label": "Paste SMILES Structure...",
+    "label": "Paste SMILES Structure",
     "shortcut": "Alt+CmdOrCtrl+P",
     "order": 40
   },
@@ -194,7 +194,7 @@
     ],
     "id": "edit.paste_name",
     "commandId": "edit.paste_name",
-    "label": "Paste Name as Structure...",
+    "label": "Paste Name as Structure",
     "order": 41
   },
   {
@@ -204,7 +204,7 @@
     ],
     "id": "edit.paste_inchi",
     "commandId": "edit.paste_inchi",
-    "label": "Paste InChI Structure...",
+    "label": "Paste InChI Structure",
     "order": 42
   },
   {
@@ -212,9 +212,9 @@
     "path": [
       "Paste Special"
     ],
-    "id": "edit.paste_mol",
-    "commandId": "edit.paste_mol",
-    "label": "Paste MDL Molfile (V2000/V3000)...",
+    "id": "edit.paste_mol_cdxml",
+    "commandId": "edit.paste_mol_cdxml",
+    "label": "Paste MDL Molfile / CDXML",
     "shortcut": "Alt+Shift+CmdOrCtrl+P",
     "order": 43
   },
@@ -223,19 +223,9 @@
     "path": [
       "Paste Special"
     ],
-    "id": "edit.paste_cdxml",
-    "commandId": "edit.paste_cdxml",
-    "label": "Paste CDXML Text...",
-    "order": 44
-  },
-  {
-    "slot": "Edit",
-    "path": [
-      "Paste Special"
-    ],
     "id": "edit.paste_sequence",
     "commandId": "edit.paste_sequence",
-    "label": "Paste Biopolymer Sequence...",
+    "label": "Paste Biopolymer Sequence",
     "order": 45
   },
   {
@@ -251,12 +241,5 @@
     "commandId": "edit.show_clipboard",
     "label": "Show Clipboard Viewer...",
     "order": 50
-  },
-  {
-    "slot": "Edit",
-    "id": "edit.clear_canvas",
-    "commandId": "edit.clear_canvas",
-    "label": "Clear Entire Canvas",
-    "order": 60
   }
 ]

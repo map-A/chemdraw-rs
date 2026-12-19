@@ -20,8 +20,9 @@ export const NameToStructureModal: React.FC = () => {
   const [matched, setMatched] = useState<ResolvedChemicalDto | null>(null);
 
   useEffect(() => {
-    const handleOpen = () => {
-      setInputText('');
+    const handleOpen = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ prefillText?: string } | undefined>).detail;
+      setInputText(detail?.prefillText ?? '');
       setMatched(null);
       setIsOpen(true);
     };

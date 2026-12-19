@@ -297,16 +297,241 @@ pub(crate) const BUILTIN_CHEMICAL_NAMES: &[(&str, &str, &str)] = &[
         "青霉素 G",
         "CC1(C)S[C@@H]2[C@H](NC(=O)Cc3ccccc3)C(=O)N2[C@H]1C(=O)O",
     ),
+    ("dichloromethane", "二氯甲烷", "ClCCl"),
+    ("dcm", "二氯甲烷", "ClCCl"),
+    ("chloroform", "氯仿", "ClC(Cl)Cl"),
+    ("carbon tetrachloride", "四氯化碳", "ClC(Cl)(Cl)Cl"),
+    ("ethyl acetate", "乙酸乙酯", "CCOC(=O)C"),
+    ("etoac", "乙酸乙酯", "CCOC(=O)C"),
+    ("etac", "乙酸乙酯", "CCOC(=O)C"),
+    ("acetonitrile", "乙腈", "CC#N"),
+    ("mecn", "乙腈", "CC#N"),
+    ("acn", "乙腈", "CC#N"),
+    ("diethyl ether", "乙醚", "CCOCC"),
+    ("ether", "乙醚", "CCOCC"),
+    ("1,4-dioxane", "1,4-二氧六环", "C1COCCO1"),
+    ("dioxane", "二氧六环", "C1COCCO1"),
+    ("isopropanol", "异丙醇", "CC(C)O"),
+    ("2-propanol", "2-丙醇", "CC(C)O"),
+    ("tert-butanol", "叔丁醇", "CC(C)(C)O"),
+    ("1-butanol", "正丁醇", "CCCCO"),
+    ("butanol", "丁醇", "CCCCO"),
+    ("pentane", "戊烷", "CCCCC"),
+    ("hexane", "己烷", "CCCCCC"),
+    ("n-hexane", "正己烷", "CCCCCC"),
+    ("heptane", "庚烷", "CCCCCCC"),
+    ("octane", "辛烷", "CCCCCCCC"),
+    ("cyclohexane", "环己烷", "C1CCCCC1"),
+    ("cyclopentane", "环戊烷", "C1CCCC1"),
+    ("cyclohexanone", "环己酮", "O=C1CCCCC1"),
+    ("triethylamine", "三乙胺", "CCN(CC)CC"),
+    ("tea", "三乙胺", "CCN(CC)CC"),
+    ("et3n", "三乙胺", "CCN(CC)CC"),
+    ("dipea", "N,N-二异丙基乙胺", "CCN(C(C)C)C(C)C"),
+    ("dmap", "4-二甲氨基吡啶", "CN(C)c1ccncc1"),
+    ("dabco", "三乙烯二胺", "C1CN2CCN1CC2"),
+    ("dbu", "1,8-二氮杂二环十一碳-7-烯", "C1CCC2=NCCCN2CC1"),
+    ("trifluoroacetic acid", "三氟乙酸", "OC(=O)C(F)(F)F"),
+    ("tfa", "三氟乙酸", "OC(=O)C(F)(F)F"),
+    ("formic acid", "甲酸", "OC=O"),
+    ("propionic acid", "丙酸", "CCC(=O)O"),
+    ("butyric acid", "丁酸", "CCCC(=O)O"),
+    ("oxalic acid", "草酸", "OC(=O)C(=O)O"),
+    ("lactic acid", "乳酸", "CC(O)C(=O)O"),
+    ("citric acid", "柠檬酸", "OC(=O)CC(O)(C(=O)O)CC(=O)O"),
+    ("salicylic acid", "水杨酸", "OC(=O)c1ccccc1O"),
+    ("cinnamic acid", "肉桂酸", "OC(=O)/C=C/c1ccccc1"),
+    (
+        "p-toluenesulfonic acid",
+        "对甲苯磺酸",
+        "Cc1ccc(S(=O)(=O)O)cc1",
+    ),
+    ("methanesulfonic acid", "甲磺酸", "CS(=O)(=O)O"),
+    ("acetic anhydride", "乙酸酐", "CC(=O)OC(=O)C"),
+    ("maleic anhydride", "马来酸酐", "O=C1C=CC(=O)O1"),
+    ("succinic anhydride", "丁二酸酐", "O=C1CCC(=O)O1"),
+    ("phthalic anhydride", "邻苯二甲酸酐", "O=C1OC(=O)c2ccccc12"),
+    (
+        "boc anhydride",
+        "二碳酸二叔丁酯",
+        "CC(C)(C)OC(=O)OC(=O)OC(C)(C)C",
+    ),
+    ("n-bromosuccinimide", "N-溴代丁二酰亚胺", "O=C1CCC(=O)N1Br"),
+    ("nbs", "N-溴代丁二酰亚胺", "O=C1CCC(=O)N1Br"),
+    ("m-cpba", "间氯过氧苯甲酸", "OOc1cccc(Cl)c1"),
+    ("mcpba", "间氯过氧苯甲酸", "OOc1cccc(Cl)c1"),
+    ("tempo", "四甲基哌啶氧化物", "CC1(C)CCCC(C)(C)N1[O]"),
+    ("aibn", "偶氮二异丁腈", "CC(C)(C#N)N=NC(C)(C)C#N"),
+    ("urea", "尿素", "NC(=O)N"),
+    ("thiourea", "硫脲", "NC(=S)N"),
+    ("formaldehyde", "甲醛", "C=O"),
+    ("acetaldehyde", "乙醛", "CC=O"),
+    ("styrene", "苯乙烯", "C=Cc1ccccc1"),
+    ("biphenyl", "联苯", "c1ccc(-c2ccccc2)cc1"),
+    ("acetophenone", "苯乙酮", "CC(=O)c1ccccc1"),
+    ("benzophenone", "二苯甲酮", "O=C(c1ccccc1)c2ccccc2"),
+    ("chlorobenzene", "氯苯", "Clc1ccccc1"),
+    ("bromobenzene", "溴苯", "Brc1ccccc1"),
+    ("iodobenzene", "碘苯", "Ic1ccccc1"),
+    ("fluorobenzene", "氟苯", "Fc1ccccc1"),
+    ("nitrobenzene", "硝基苯", "[O-][N+](=O)c1ccccc1"),
+    ("anisole", "苯甲醚", "COc1ccccc1"),
+    ("o-xylene", "邻二甲苯", "Cc1ccccc1C"),
+    ("m-xylene", "间二甲苯", "Cc1cccc(C)c1"),
+    ("p-xylene", "对二甲苯", "Cc1ccc(C)cc1"),
+    ("imidazole", "咪唑", "c1c[nH]cn1"),
+    ("pyrazole", "吡唑", "c1cn[nH]c1"),
+    ("oxazole", "噁唑", "c1cocn1"),
+    ("thiazole", "噻唑", "c1cscn1"),
+    ("pyrimidine", "嘧啶", "c1cncnc1"),
+    ("pyrazine", "吡嗪", "c1cnccn1"),
+    ("piperidine", "哌啶", "C1CCNCC1"),
+    ("piperazine", "哌嗪", "C1CNCCN1"),
+    ("morpholine", "吗啉", "C1COCCN1"),
+    ("pyrrolidine", "吡咯烷", "C1CCNC1"),
+    ("pyrrole", "吡咯", "c1cc[nH]c1"),
+    ("glycine", "甘氨酸", "NCC(=O)O"),
+    ("alanine", "丙氨酸", "C[C@H](N)C(=O)O"),
+    ("valine", "缬氨酸", "CC(C)[C@H](N)C(=O)O"),
+    ("leucine", "亮氨酸", "CC(C)C[C@H](N)C(=O)O"),
+    ("isoleucine", "异亮氨酸", "CC[C@H](C)[C@H](N)C(=O)O"),
+    ("proline", "脯氨酸", "O=C(O)[C@@H]1CCCN1"),
+    ("phenylalanine", "苯丙氨酸", "N[C@@H](Cc1ccccc1)C(=O)O"),
+    ("tyrosine", "酪氨酸", "N[C@@H](Cc1ccc(O)cc1)C(=O)O"),
+    ("tryptophan", "色氨酸", "N[C@@H](Cc1c[nH]c2ccccc12)C(=O)O"),
+    ("serine", "丝氨酸", "N[C@@H](CO)C(=O)O"),
+    ("threonine", "苏氨酸", "C[C@@H](O)[C@H](N)C(=O)O"),
+    ("cysteine", "半胱氨酸", "N[C@@H](CS)C(=O)O"),
+    ("methionine", "甲硫氨酸", "CSCC[C@H](N)C(=O)O"),
+    ("aspartic acid", "天冬氨酸", "N[C@@H](CC(=O)O)C(=O)O"),
+    ("glutamic acid", "谷氨酸", "N[C@@H](CCC(=O)O)C(=O)O"),
+    ("asparagine", "天冬酰胺", "NC(=O)C[C@H](N)C(=O)O"),
+    ("glutamine", "谷氨酰胺", "NC(=O)CC[C@H](N)C(=O)O"),
+    ("lysine", "赖氨酸", "NCCCC[C@H](N)C(=O)O"),
+    ("arginine", "精氨酸", "NC(=N)NCCC[C@H](N)C(=O)O"),
+    ("histidine", "组氨酸", "N[C@@H](Cc1c[nH]cn1)C(=O)O"),
+    ("adenine", "腺嘌呤", "Nc1ncnc2[nH]cnc12"),
+    ("guanine", "鸟嘌呤", "Nc1nc2[nH]cnc2c(=O)[nH]1"),
+    ("cytosine", "胞嘧啶", "Nc1cc[nH]c(=O)n1"),
+    ("thymine", "胸腺嘧啶", "Cc1c[nH]c(=O)[nH]c1=O"),
+    ("uracil", "尿嘧啶", "O=c1cc[nH]c(=O)[nH]1"),
+    ("nicotine", "尼古丁", "CN1CCC[C@H]1c2cccnc2"),
+    ("melatonin", "褪黑素", "COc1ccc2[nH]cc(CCNC(=O)C)c2c1"),
+    ("resveratrol", "白藜芦醇", "Oc1ccc(/C=C/c2cc(O)cc(O)c2)cc1"),
+    ("lidocaine", "利多卡因", "CCN(CC)CC(=O)Nc1c(C)cccc1C"),
+    ("metformin", "二甲双胍", "CN(C)C(=N)NC(=N)N"),
+    (
+        "warfarin",
+        "华法林",
+        "CC(=O)CC(c1ccccc1)c2c(O)c3ccccc3oc2=O",
+    ),
 ];
 
-/// Resolves an English/Chinese chemical name, user nickname, or SMILES string into a `Molecule`.
-pub fn resolve_chemical_identifier(
+fn try_parse_systematic_iupac_smiles(lower: &str) -> Option<String> {
+    let alkane_roots = [
+        ("meth", 1usize),
+        ("eth", 2),
+        ("prop", 3),
+        ("but", 4),
+        ("pent", 5),
+        ("hex", 6),
+        ("hept", 7),
+        ("oct", 8),
+        ("non", 9),
+        ("dec", 10),
+        ("undec", 11),
+        ("dodec", 12),
+    ];
+    for (root, n) in alkane_roots {
+        if lower == format!("{}ane", root) {
+            return Some("C".repeat(n));
+        }
+        if lower == format!("{}anol", root) || lower == format!("1-{}anol", root) {
+            return Some(format!("{}O", "C".repeat(n)));
+        }
+        if n >= 2 && lower == format!("{}anoic acid", root) {
+            return Some(format!("{}C(=O)O", "C".repeat(n - 1)));
+        }
+        if n >= 3 && lower == format!("cyclo{}ane", root) {
+            return Some(format!("C1{}1", "C".repeat(n - 1)));
+        }
+    }
+
+    // Disubstituted / monosubstituted benzene & benzoic acid / phenol / aniline / benzaldehyde / toluene
+    let (pos_kind, rest) = if let Some(r) = lower
+        .strip_prefix("2-")
+        .or_else(|| lower.strip_prefix("o-"))
+        .or_else(|| lower.strip_prefix("ortho-"))
+    {
+        ("ortho", r)
+    } else if let Some(r) = lower
+        .strip_prefix("3-")
+        .or_else(|| lower.strip_prefix("m-"))
+        .or_else(|| lower.strip_prefix("meta-"))
+    {
+        ("meta", r)
+    } else if let Some(r) = lower
+        .strip_prefix("4-")
+        .or_else(|| lower.strip_prefix("p-"))
+        .or_else(|| lower.strip_prefix("para-"))
+    {
+        ("para", r)
+    } else {
+        ("", "")
+    };
+
+    if !pos_kind.is_empty() {
+        let substituents = [
+            ("chloro", "Cl"),
+            ("bromo", "Br"),
+            ("iodo", "I"),
+            ("fluoro", "F"),
+            ("nitro", "[N+](=O)[O-]"),
+            ("amino", "N"),
+            ("hydroxy", "O"),
+            ("methyl", "C"),
+            ("ethyl", "CC"),
+            ("methoxy", "OC"),
+            ("cyano", "C#N"),
+            ("trifluoromethyl", "C(F)(F)F"),
+        ];
+        let cores = [
+            ("benzoic acid", "C(=O)O"),
+            ("benzaldehyde", "C=O"),
+            ("phenol", "O"),
+            ("aniline", "N"),
+            ("toluene", "C"),
+            ("anisole", "OC"),
+            ("benzonitrile", "C#N"),
+            ("acetophenone", "C(=O)C"),
+        ];
+        for (sub_name, sub_smi) in substituents {
+            if let Some(core_name) = rest.strip_prefix(sub_name) {
+                let core_trimmed = core_name.trim();
+                for (cname, csmi) in cores {
+                    if core_trimmed == cname {
+                        let smi = match pos_kind {
+                            "ortho" => format!("{}c1ccccc1{}", csmi, sub_smi),
+                            "meta" => format!("{}c1cccc({})c1", csmi, sub_smi),
+                            _ => format!("{}c1ccc({})cc1", csmi, sub_smi),
+                        };
+                        return Some(smi);
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Resolves strictly by chemical name, Chinese name, custom nickname, or systematic IUPAC name (does NOT accept raw SMILES).
+pub fn resolve_chemical_name_strict(
     query: &str,
     custom_nicknames: &[(String, String)],
 ) -> Result<ResolvedChemicalDto, String> {
     let trimmed = query.trim();
     if trimmed.is_empty() {
-        return Err("Empty chemical identifier".to_string());
+        return Err("Empty chemical name".to_string());
     }
     let lower = trimmed.to_lowercase();
 
@@ -336,6 +561,35 @@ pub fn resolve_chemical_identifier(
                 molecule: mol,
             });
         }
+    }
+
+    if let Some(smi) = try_parse_systematic_iupac_smiles(&lower) {
+        let mol = smiles_to_molecule(&smi, [320.0, 240.0]).map_err(|e| e.to_string())?;
+        return Ok(ResolvedChemicalDto {
+            query: trimmed.to_string(),
+            matched_name: trimmed.to_string(),
+            smiles: smi,
+            formula: mol.compute_formula(),
+            molecular_weight: mol.compute_molecular_weight(),
+            molecule: mol,
+        });
+    }
+
+    Err(format!("Unrecognized chemical name: '{}'", trimmed))
+}
+
+/// Resolves an English/Chinese chemical name, user nickname, or SMILES string into a `Molecule`.
+pub fn resolve_chemical_identifier(
+    query: &str,
+    custom_nicknames: &[(String, String)],
+) -> Result<ResolvedChemicalDto, String> {
+    let trimmed = query.trim();
+    if trimmed.is_empty() {
+        return Err("Empty chemical identifier".to_string());
+    }
+
+    if let Ok(resolved) = resolve_chemical_name_strict(trimmed, custom_nicknames) {
+        return Ok(resolved);
     }
 
     let mol = smiles_to_molecule(trimmed, [320.0, 240.0])

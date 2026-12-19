@@ -1,6 +1,8 @@
+pub mod clipboard;
 pub mod commands;
 pub mod menu;
 pub mod python_runtime;
+pub mod rdkit_bridge;
 pub mod storage;
 pub mod wasm_host;
 
@@ -142,6 +144,7 @@ pub fn run() {
             cmd_preview,
             cmd_undo,
             cmd_redo,
+            cmd_repeat,
             cmd_check_save_fidelity,
             cmd_save,
             cmd_export,
@@ -193,8 +196,15 @@ pub fn run() {
             nickname_delete,
             nickname_get_preview,
             doc_export_selection_clipboard,
+            doc_copy_selected,
+            doc_copy_as_format,
             doc_cut_selected,
             doc_paste_text,
+            doc_paste_clipboard,
+            doc_paste_special,
+            inspect_system_clipboard,
+            clear_system_clipboard,
+            write_system_clipboard_text,
             smiles_to_molecule,
             molecule_to_smiles,
             doc_commit_snapshot,

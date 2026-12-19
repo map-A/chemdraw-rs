@@ -28,7 +28,23 @@ export const HelmSequenceModal: React.FC<HelmSequenceModalProps> = ({
   const [statusMessage, setStatusMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
   useEffect(() => {
-    const handleOpen = () => setInternalOpen(true);
+    const handleOpen = (ev: Event) => {
+      const detail = (
+        ev as CustomEvent<{ prefillText?: string; suggestedType?: string } | undefined>
+      ).detail;
+      if (detail?.prefillText !== undefined && detail.prefillText.trim().length > 0) {
+        setSequenceInput(detail.prefillText.trim());
+      }
+      if (
+        detail?.suggestedType === 'dna' ||
+        detail?.suggestedType === 'rna' ||
+        detail?.suggestedType === 'peptide'
+      ) {
+        setSeqType(detail.suggestedType);
+      }
+      setStatusMessage(null);
+      setInternalOpen(true);
+    };
     window.addEventListener('open_helm_sequence_builder', handleOpen);
     window.addEventListener('chemdraw-open-helm-sequence-builder', handleOpen);
     return () => {

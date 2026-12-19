@@ -16,7 +16,7 @@ use chemdraw_codecs::{
 use chemdraw_render::{export_xcdx_to_pdf, export_xcdx_to_png, export_xcdx_to_svg};
 use chemdraw_storage::{Database, SessionDraftRecord};
 use chemdraw_xcdx::{
-    ChemicalStyle, Molecule, PageSetup, SelectionHitSet, XcdxDocument, XcdxProperties,
+    ChemicalStyle, Molecule, PageSetup, Selectable, SelectionHitSet, XcdxDocument, XcdxProperties,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -37,6 +37,7 @@ pub struct ActiveDocumentSession {
     pub clean_undo_depth: Option<usize>,
     pub undo_stack: Vec<XcdxDiff>,
     pub redo_stack: Vec<XcdxDiff>,
+    pub last_repeatable_cmd: Option<XcdxCommand>,
     /// Incrementally maintained per-fragment `SceneNode` cache (`O(|dirty_fragment|)` updates)
     pub cached_fragment_nodes: HashMap<usize, Vec<chemdraw_render::SceneNode>>,
     /// Incrementally maintained CAD graphics + standalone text `SceneNode` cache
@@ -55,6 +56,14 @@ pub struct CommandDispatchReceipt {
     pub can_redo: bool,
     pub undo_count: usize,
     pub redo_count: usize,
+    #[serde(default)]
+    pub undo_label: Option<String>,
+    #[serde(default)]
+    pub redo_label: Option<String>,
+    #[serde(default)]
+    pub can_repeat: bool,
+    #[serde(default)]
+    pub repeat_label: Option<String>,
     #[serde(default)]
     pub added_atom_ids: Vec<usize>,
     #[serde(default)]
@@ -171,6 +180,24 @@ impl ActiveDocumentSession {
         scene_diff: SceneDiff,
         meta: CommandEffectMeta,
     ) -> CommandDispatchReceipt {
+        let undo_label = self
+            .undo_stack
+            .last()
+            .map(|d| d.label.clone())
+            .filter(|s| !s.is_empty());
+        let redo_label = self
+            .redo_stack
+            .last()
+            .map(|d| d.label.clone())
+            .filter(|s| !s.is_empty());
+        let can_repeat = !self.redo_stack.is_empty() || self.last_repeatable_cmd.is_some();
+        let repeat_label = if !self.redo_stack.is_empty() {
+            redo_label.clone()
+        } else {
+            self.last_repeatable_cmd
+                .as_ref()
+                .and_then(repeatable_command_label)
+        };
         CommandDispatchReceipt {
             doc_id: self.doc_id.clone(),
             title: self.xdoc.document.title.clone(),
@@ -181,6 +208,10 @@ impl ActiveDocumentSession {
             can_redo: !self.redo_stack.is_empty(),
             undo_count: self.undo_stack.len(),
             redo_count: self.redo_stack.len(),
+            undo_label,
+            redo_label,
+            can_repeat,
+            repeat_label,
             added_atom_ids: meta.added_atom_ids,
             added_bond_ids: meta.added_bond_ids,
             modified_atom_ids: meta.modified_atom_ids,
@@ -244,6 +275,7 @@ impl CommandCenter {
             clean_undo_depth: Some(0),
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
+            last_repeatable_cmd: None,
             cached_fragment_nodes: HashMap::new(),
             cached_graphics_nodes: Vec::new(),
         };
@@ -284,6 +316,7 @@ impl CommandCenter {
             clean_undo_depth: Some(0),
             undo_stack: Vec::new(),
             redo_stack: Vec::new(),
+            last_repeatable_cmd: None,
             cached_fragment_nodes: HashMap::new(),
             cached_graphics_nodes: Vec::new(),
         };
@@ -369,11 +402,15 @@ impl CommandCenter {
             .get_mut(doc_id)
             .ok_or_else(|| format!("Session {} missing", doc_id))?;
 
+        let repeatable_snapshot = normalize_repeatable_command(&cmd);
         let (diff, meta) = execute_command(&mut session.xdoc, cmd, tx_group_id)?;
         let scene_diff = build_incremental_scene_diff(&session.xdoc, &diff);
         session.sync_cache_from_diff(&scene_diff);
 
         if !diff.is_noop() {
+            if let Some(rep_cmd) = repeatable_snapshot {
+                session.last_repeatable_cmd = Some(rep_cmd);
+            }
             if session
                 .clean_undo_depth
                 .is_some_and(|d| d > session.undo_stack.len())
@@ -446,6 +483,61 @@ impl CommandCenter {
             .get(doc_id)
             .map(|s| (!s.undo_stack.is_empty(), !s.redo_stack.is_empty()))
             .unwrap_or((false, false))
+    }
+
+    /// Dual-mode `Repeat Last Action (⌘Y)`:
+    /// 1. If `redo_stack` is non-empty (immediately after `Undo`), performs `Redo`.
+    /// 2. Otherwise replays `last_repeatable_cmd` adapted to the current selection (or with a `+24pt` spatial offset).
+    pub fn repeat_last_action(
+        &mut self,
+        doc_id: &str,
+        atom_ids: &[usize],
+        bond_ids: &[usize],
+        graphic_ids: &[usize],
+        text_ids: &[usize],
+    ) -> Result<Option<CommandDispatchReceipt>, String> {
+        let has_redo = self
+            .sessions
+            .get(doc_id)
+            .is_some_and(|s| !s.redo_stack.is_empty());
+        if has_redo {
+            return Ok(self.redo(doc_id));
+        }
+
+        let Some(last_cmd) = self
+            .sessions
+            .get(doc_id)
+            .and_then(|s| s.last_repeatable_cmd.clone())
+        else {
+            return Ok(None);
+        };
+
+        let commands = {
+            let xdoc = self
+                .get_xdoc(doc_id)
+                .ok_or_else(|| format!("Session {} missing", doc_id))?;
+            adapt_repeatable_command(xdoc, &last_cmd, atom_ids, bond_ids, graphic_ids, text_ids)
+        };
+        if commands.is_empty() {
+            return Ok(None);
+        }
+
+        let group_id = if commands.len() > 1 {
+            let seq = self
+                .sessions
+                .get(doc_id)
+                .map(|s| s.undo_stack.len())
+                .unwrap_or(0);
+            Some(format!("repeat_batch_{}_{}", doc_id, seq))
+        } else {
+            None
+        };
+
+        let mut final_receipt = None;
+        for cmd in commands {
+            final_receipt = Some(self.dispatch(doc_id, cmd, group_id.clone())?);
+        }
+        Ok(final_receipt)
     }
 
     // --- Spatial Selection Queries (Direct over XcdxDocument) ---
@@ -643,6 +735,7 @@ impl CommandCenter {
             },
             undo_stack,
             redo_stack: Vec::new(),
+            last_repeatable_cmd: None,
             cached_fragment_nodes: HashMap::new(),
             cached_graphics_nodes: Vec::new(),
         };
@@ -651,5 +744,505 @@ impl CommandCenter {
         let receipt = session.build_receipt(scene_diff, CommandEffectMeta::default());
         self.sessions.insert(draft.doc_id.clone(), session);
         Ok(receipt)
+    }
+}
+
+fn repeatable_command_label(cmd: &XcdxCommand) -> Option<String> {
+    let label = match cmd {
+        XcdxCommand::TransformEntities {
+            flip_x,
+            flip_y,
+            angle_rad,
+            scale,
+            ..
+        } => {
+            if *flip_x || *flip_y {
+                "Flip"
+            } else if (*angle_rad).abs() > 1e-4 {
+                "Rotate"
+            } else if (*scale - 1.0).abs() > 1e-4 {
+                "Scale"
+            } else {
+                "Transform"
+            }
+        }
+        XcdxCommand::RotateAtoms3D { .. } => "Rotate3D",
+        XcdxCommand::TranslateEntities { .. } => "Move",
+        XcdxCommand::AlignEntities { .. } => "Align",
+        XcdxCommand::DistributeEntities { .. } => "Distribute",
+        XcdxCommand::CenterOnPage { .. } => "CenterOnPage",
+        XcdxCommand::FlattenEntities { .. } => "Flatten",
+        XcdxCommand::PatchSelectionStyle { .. } => "Style",
+        XcdxCommand::AddFrame { .. } => "AddFrame",
+        XcdxCommand::CleanUp2D { .. } => "CleanUp2D",
+        XcdxCommand::SetAtomProps { .. } | XcdxCommand::ApplyAtomSymbol { .. } => "SetAtom",
+        XcdxCommand::ModifyBond { .. } => "ModifyBond",
+        XcdxCommand::SproutBond { .. } => "SproutBond",
+        XcdxCommand::PlaceStructure { .. } => "PlaceStructure",
+        XcdxCommand::StampCdxmlTemplate { .. } => "StampTemplate",
+        XcdxCommand::PasteContent { .. } => "PasteContent",
+        XcdxCommand::AddAtom { .. } => "AddAtom",
+        XcdxCommand::AddGraphic { .. } => "AddGraphic",
+        _ => return None,
+    };
+    Some(label.to_string())
+}
+
+fn normalize_repeatable_command(cmd: &XcdxCommand) -> Option<XcdxCommand> {
+    repeatable_command_label(cmd)?;
+    Some(cmd.clone())
+}
+
+fn adapt_repeatable_command(
+    xdoc: &XcdxDocument,
+    last: &XcdxCommand,
+    atom_ids: &[usize],
+    bond_ids: &[usize],
+    graphic_ids: &[usize],
+    text_ids: &[usize],
+) -> Vec<XcdxCommand> {
+    use chemdraw_bridge::structures::{StructureTarget, set_graphic_id};
+    let has_sel = !atom_ids.is_empty()
+        || !bond_ids.is_empty()
+        || !graphic_ids.is_empty()
+        || !text_ids.is_empty();
+
+    match last {
+        XcdxCommand::TransformEntities {
+            atom_ids: prev_a,
+            bond_ids: prev_b,
+            graphic_ids: prev_g,
+            text_ids: prev_t,
+            angle_rad,
+            scale,
+            flip_x,
+            flip_y,
+        } => vec![XcdxCommand::TransformEntities {
+            atom_ids: if has_sel {
+                atom_ids.to_vec()
+            } else {
+                prev_a.clone()
+            },
+            bond_ids: if has_sel {
+                bond_ids.to_vec()
+            } else {
+                prev_b.clone()
+            },
+            graphic_ids: if has_sel {
+                graphic_ids.to_vec()
+            } else {
+                prev_g.clone()
+            },
+            text_ids: if has_sel {
+                text_ids.to_vec()
+            } else {
+                prev_t.clone()
+            },
+            angle_rad: *angle_rad,
+            scale: *scale,
+            flip_x: *flip_x,
+            flip_y: *flip_y,
+        }],
+        XcdxCommand::RotateAtoms3D {
+            selected_atom_ids: prev_a,
+            yaw_rad,
+            pitch_rad,
+        } => vec![XcdxCommand::RotateAtoms3D {
+            selected_atom_ids: if !atom_ids.is_empty() {
+                atom_ids.to_vec()
+            } else {
+                prev_a.clone()
+            },
+            yaw_rad: *yaw_rad,
+            pitch_rad: *pitch_rad,
+        }],
+        XcdxCommand::TranslateEntities {
+            atom_ids: prev_a,
+            bond_ids: prev_b,
+            graphic_ids: prev_g,
+            text_ids: prev_t,
+            dx,
+            dy,
+        } => vec![XcdxCommand::TranslateEntities {
+            atom_ids: if has_sel {
+                atom_ids.to_vec()
+            } else {
+                prev_a.clone()
+            },
+            bond_ids: if has_sel {
+                bond_ids.to_vec()
+            } else {
+                prev_b.clone()
+            },
+            graphic_ids: if has_sel {
+                graphic_ids.to_vec()
+            } else {
+                prev_g.clone()
+            },
+            text_ids: if has_sel {
+                text_ids.to_vec()
+            } else {
+                prev_t.clone()
+            },
+            dx: *dx,
+            dy: *dy,
+        }],
+        XcdxCommand::AlignEntities {
+            mode,
+            atom_ids: prev_a,
+            graphic_ids: prev_g,
+            text_ids: prev_t,
+        } => vec![XcdxCommand::AlignEntities {
+            mode: mode.clone(),
+            atom_ids: if has_sel {
+                atom_ids.to_vec()
+            } else {
+                prev_a.clone()
+            },
+            graphic_ids: if has_sel {
+                graphic_ids.to_vec()
+            } else {
+                prev_g.clone()
+            },
+            text_ids: if has_sel {
+                text_ids.to_vec()
+            } else {
+                prev_t.clone()
+            },
+        }],
+        XcdxCommand::DistributeEntities {
+            mode,
+            atom_ids: prev_a,
+            graphic_ids: prev_g,
+            text_ids: prev_t,
+        } => vec![XcdxCommand::DistributeEntities {
+            mode: mode.clone(),
+            atom_ids: if has_sel {
+                atom_ids.to_vec()
+            } else {
+                prev_a.clone()
+            },
+            graphic_ids: if has_sel {
+                graphic_ids.to_vec()
+            } else {
+                prev_g.clone()
+            },
+            text_ids: if has_sel {
+                text_ids.to_vec()
+            } else {
+                prev_t.clone()
+            },
+        }],
+        XcdxCommand::CenterOnPage {
+            atom_ids: prev_a,
+            bond_ids: prev_b,
+            graphic_ids: prev_g,
+            text_ids: prev_t,
+        } => vec![XcdxCommand::CenterOnPage {
+            atom_ids: if has_sel {
+                atom_ids.to_vec()
+            } else {
+                prev_a.clone()
+            },
+            bond_ids: if has_sel {
+                bond_ids.to_vec()
+            } else {
+                prev_b.clone()
+            },
+            graphic_ids: if has_sel {
+                graphic_ids.to_vec()
+            } else {
+                prev_g.clone()
+            },
+            text_ids: if has_sel {
+                text_ids.to_vec()
+            } else {
+                prev_t.clone()
+            },
+        }],
+        XcdxCommand::FlattenEntities {
+            atom_ids: prev_a,
+            graphic_ids: prev_g,
+            text_ids: prev_t,
+        } => vec![XcdxCommand::FlattenEntities {
+            atom_ids: if has_sel {
+                atom_ids.to_vec()
+            } else {
+                prev_a.clone()
+            },
+            graphic_ids: if has_sel {
+                graphic_ids.to_vec()
+            } else {
+                prev_g.clone()
+            },
+            text_ids: if has_sel {
+                text_ids.to_vec()
+            } else {
+                prev_t.clone()
+            },
+        }],
+        XcdxCommand::PatchSelectionStyle {
+            atom_ids: prev_a,
+            bond_ids: prev_b,
+            graphic_ids: prev_g,
+            text_ids: prev_t,
+            color,
+            fill_color,
+            font_family,
+            font_size,
+            bold,
+            italic,
+            underline,
+            subscript,
+            superscript,
+            alignment,
+            line_height_pt,
+            max_width,
+            rotation_deg,
+            stroke_style,
+            arrowhead_end,
+            fill_style,
+            line_width,
+        } => vec![XcdxCommand::PatchSelectionStyle {
+            atom_ids: if has_sel {
+                atom_ids.to_vec()
+            } else {
+                prev_a.clone()
+            },
+            bond_ids: if has_sel {
+                bond_ids.to_vec()
+            } else {
+                prev_b.clone()
+            },
+            graphic_ids: if has_sel {
+                graphic_ids.to_vec()
+            } else {
+                prev_g.clone()
+            },
+            text_ids: if has_sel {
+                text_ids.to_vec()
+            } else {
+                prev_t.clone()
+            },
+            color: color.clone(),
+            fill_color: fill_color.clone(),
+            font_family: font_family.clone(),
+            font_size: *font_size,
+            bold: *bold,
+            italic: *italic,
+            underline: *underline,
+            subscript: *subscript,
+            superscript: *superscript,
+            alignment: alignment.clone(),
+            line_height_pt: *line_height_pt,
+            max_width: *max_width,
+            rotation_deg: *rotation_deg,
+            stroke_style: stroke_style.clone(),
+            arrowhead_end: arrowhead_end.clone(),
+            fill_style: fill_style.clone(),
+            line_width: *line_width,
+        }],
+        XcdxCommand::AddFrame {
+            frame_type,
+            atom_ids: prev_a,
+            bond_ids: prev_b,
+            graphic_ids: prev_g,
+            text_ids: prev_t,
+            color,
+        } => vec![XcdxCommand::AddFrame {
+            frame_type: frame_type.clone(),
+            atom_ids: if has_sel {
+                atom_ids.to_vec()
+            } else {
+                prev_a.clone()
+            },
+            bond_ids: if has_sel {
+                bond_ids.to_vec()
+            } else {
+                prev_b.clone()
+            },
+            graphic_ids: if has_sel {
+                graphic_ids.to_vec()
+            } else {
+                prev_g.clone()
+            },
+            text_ids: if has_sel {
+                text_ids.to_vec()
+            } else {
+                prev_t.clone()
+            },
+            color: color.clone(),
+        }],
+        XcdxCommand::CleanUp2D {
+            target_bond_length, ..
+        } => {
+            let fragment_ids = if !atom_ids.is_empty() {
+                let aset: std::collections::HashSet<usize> = atom_ids.iter().copied().collect();
+                let fids: Vec<usize> = xdoc
+                    .topology
+                    .fragments
+                    .iter()
+                    .filter(|f| f.molecule.atoms.iter().any(|a| aset.contains(&a.id)))
+                    .map(|f| f.fragment_id)
+                    .collect();
+                if fids.is_empty() { None } else { Some(fids) }
+            } else {
+                None
+            };
+            vec![XcdxCommand::CleanUp2D {
+                fragment_ids,
+                target_bond_length: *target_bond_length,
+            }]
+        }
+        XcdxCommand::SetAtomProps {
+            atom_id,
+            element,
+            charge,
+            isotope,
+            radical,
+            custom_label,
+        } => {
+            let targets = if !atom_ids.is_empty() {
+                atom_ids.to_vec()
+            } else {
+                vec![*atom_id]
+            };
+            targets
+                .into_iter()
+                .map(|aid| XcdxCommand::SetAtomProps {
+                    atom_id: aid,
+                    element: element.clone(),
+                    charge: *charge,
+                    isotope: *isotope,
+                    radical: *radical,
+                    custom_label: custom_label.clone(),
+                })
+                .collect()
+        }
+        XcdxCommand::ApplyAtomSymbol { atom_id, symbol } => {
+            let targets = if !atom_ids.is_empty() {
+                atom_ids.to_vec()
+            } else {
+                vec![*atom_id]
+            };
+            targets
+                .into_iter()
+                .map(|aid| XcdxCommand::ApplyAtomSymbol {
+                    atom_id: aid,
+                    symbol: symbol.clone(),
+                })
+                .collect()
+        }
+        XcdxCommand::ModifyBond {
+            bond_id,
+            bond_type,
+            swap_direction,
+        } => {
+            let targets = if !bond_ids.is_empty() {
+                bond_ids.to_vec()
+            } else {
+                vec![*bond_id]
+            };
+            targets
+                .into_iter()
+                .map(|bid| XcdxCommand::ModifyBond {
+                    bond_id: bid,
+                    bond_type: *bond_type,
+                    swap_direction: *swap_direction,
+                })
+                .collect()
+        }
+        XcdxCommand::SproutBond {
+            atom_id,
+            bond_type,
+            element,
+            angle_rad,
+        } => {
+            let target_aid = atom_ids.first().copied().unwrap_or(*atom_id);
+            vec![XcdxCommand::SproutBond {
+                atom_id: target_aid,
+                bond_type: *bond_type,
+                element: element.clone(),
+                angle_rad: *angle_rad,
+            }]
+        }
+        XcdxCommand::PlaceStructure {
+            tool_id,
+            target,
+            rotation_rad,
+            scale,
+        } => {
+            let next_target = if bond_ids.len() == 1 {
+                StructureTarget::Bond(bond_ids[0])
+            } else if atom_ids.len() == 1 && bond_ids.is_empty() {
+                StructureTarget::Atom(atom_ids[0])
+            } else {
+                match target {
+                    StructureTarget::BlankSpace(pos) => {
+                        StructureTarget::BlankSpace([pos[0] + 24.0, pos[1] + 24.0])
+                    }
+                    _ => StructureTarget::BlankSpace([360.0, 260.0]),
+                }
+            };
+            vec![XcdxCommand::PlaceStructure {
+                tool_id: tool_id.clone(),
+                target: next_target,
+                rotation_rad: *rotation_rad,
+                scale: *scale,
+            }]
+        }
+        XcdxCommand::StampCdxmlTemplate {
+            cdxml,
+            center,
+            angle_rad,
+            scale,
+            normalize_bond_length,
+            create_group,
+        } => vec![XcdxCommand::StampCdxmlTemplate {
+            cdxml: cdxml.clone(),
+            center: [center[0] + 24.0, center[1] + 24.0],
+            angle_rad: *angle_rad,
+            scale: *scale,
+            normalize_bond_length: *normalize_bond_length,
+            create_group: *create_group,
+        }],
+        XcdxCommand::PasteContent {
+            content,
+            target_pos,
+        } => {
+            let base = target_pos.unwrap_or([360.0, 280.0]);
+            vec![XcdxCommand::PasteContent {
+                content: content.clone(),
+                target_pos: Some([base[0] + 24.0, base[1] + 24.0]),
+            }]
+        }
+        XcdxCommand::AddAtom {
+            element,
+            pos,
+            charge,
+            isotope,
+        } => vec![XcdxCommand::AddAtom {
+            element: element.clone(),
+            pos: [pos[0] + 24.0, pos[1] + 24.0],
+            charge: *charge,
+            isotope: *isotope,
+        }],
+        XcdxCommand::AddGraphic {
+            entity,
+            stroke_color,
+            fill_color,
+            ..
+        } => {
+            let mut cloned = entity.clone();
+            set_graphic_id(&mut cloned, 0);
+            cloned.translate(24.0, 24.0);
+            vec![XcdxCommand::AddGraphic {
+                entity: cloned,
+                z_index: None,
+                stroke_color: stroke_color.clone(),
+                fill_color: fill_color.clone(),
+            }]
+        }
+        _ => Vec::new(),
     }
 }

@@ -211,6 +211,10 @@ export interface DocumentStateDto {
   can_redo: boolean;
   undo_count: number;
   redo_count: number;
+  undo_label?: string | null;
+  redo_label?: string | null;
+  can_repeat?: boolean;
+  repeat_label?: string | null;
   is_dirty?: boolean;
   raster?: DocumentRasterDto;
   scene?: RenderSceneDto;
@@ -649,6 +653,109 @@ export async function docPasteText(
     text,
     targetPos: targetPos ?? null,
   });
+}
+
+export interface PasteSpecialResultDto {
+  status: 'pasted' | 'open_name_modal' | 'open_sequence_modal';
+  prefill_text: string;
+  suggested_seq_type?: string | null;
+  matched_label?: string | null;
+  paste_result?: PasteResultDto | null;
+}
+
+export interface FullClipboardInspectionDto {
+  change_count: number;
+  flavors: string[];
+  primary_format: string;
+  raw_text: string;
+  has_image: boolean;
+  png_base64?: string | null;
+  image_width?: number | null;
+  image_height?: number | null;
+  chem_preview?: {
+    detected_format: string;
+    valid: boolean;
+    atom_count: number;
+    bond_count: number;
+    formula: string;
+    molecular_weight: number;
+    preview_svg?: string | null;
+  } | null;
+}
+
+export async function docCopySelected(
+  docId: string,
+  atomIds: number[],
+  bondIds: number[],
+  graphicIds: number[] = [],
+  textIds: number[] = []
+): Promise<ClipboardExportPayload | null> {
+  if (!isTauri) return null;
+  return await invoke<ClipboardExportPayload>('doc_copy_selected', {
+    docId,
+    atomIds,
+    bondIds,
+    graphicIds,
+    textIds,
+  });
+}
+
+export async function docCopyAsFormat(
+  docId: string,
+  format: string,
+  atomIds: number[],
+  bondIds: number[],
+  graphicIds: number[] = [],
+  textIds: number[] = []
+): Promise<string | null> {
+  if (!isTauri) return null;
+  return await invoke<string>('doc_copy_as_format', {
+    docId,
+    format,
+    atomIds,
+    bondIds,
+    graphicIds,
+    textIds,
+  });
+}
+
+export async function docPasteClipboard(
+  docId: string,
+  targetPos?: [number, number]
+): Promise<PasteResultDto | null> {
+  if (!isTauri) return null;
+  return await invoke<PasteResultDto>('doc_paste_clipboard', {
+    docId,
+    targetPos: targetPos ?? null,
+  });
+}
+
+export async function docPasteSpecial(
+  docId: string,
+  format: string,
+  targetPos?: [number, number]
+): Promise<PasteSpecialResultDto | null> {
+  if (!isTauri) return null;
+  return await invoke<PasteSpecialResultDto>('doc_paste_special', {
+    docId,
+    format,
+    targetPos: targetPos ?? null,
+  });
+}
+
+export async function inspectSystemClipboard(): Promise<FullClipboardInspectionDto | null> {
+  if (!isTauri) return null;
+  return await invoke<FullClipboardInspectionDto>('inspect_system_clipboard');
+}
+
+export async function clearSystemClipboard(): Promise<void> {
+  if (!isTauri) return;
+  await invoke<void>('clear_system_clipboard');
+}
+
+export async function writeSystemClipboardText(text: string): Promise<void> {
+  if (!isTauri) return;
+  await invoke<void>('write_system_clipboard_text', { text });
 }
 
 export async function docOpen(
@@ -1646,6 +1753,23 @@ export async function cmdUndo(docId: string): Promise<DocumentStateDto | null> {
 export async function cmdRedo(docId: string): Promise<DocumentStateDto | null> {
   if (!isTauri) return null;
   return await invoke<DocumentStateDto | null>('cmd_redo', { docId });
+}
+
+export async function cmdRepeat(
+  docId: string,
+  atomIds: number[] = [],
+  bondIds: number[] = [],
+  graphicIds: number[] = [],
+  textIds: number[] = []
+): Promise<DocumentStateDto | null> {
+  if (!isTauri) return null;
+  return await invoke<DocumentStateDto | null>('cmd_repeat', {
+    docId,
+    atomIds,
+    bondIds,
+    graphicIds,
+    textIds,
+  });
 }
 
 export async function cmdCheckSaveFidelity(

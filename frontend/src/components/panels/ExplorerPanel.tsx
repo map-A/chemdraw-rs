@@ -1119,6 +1119,47 @@ export const ExplorerPanel: React.FC = () => {
     [creatingItem, expandFolderPath, performMoveOrCopy, rawTree, renamingNode, selectedPaths, store]
   );
 
+  // Bridge native Edit menu commands when Explorer tree holds focus
+  useEffect(() => {
+    const onExplorerEditCmd = (ev: Event) => {
+      if (renamingNode || creatingItem) return;
+      const action = (ev as CustomEvent<string>).detail;
+      switch (action) {
+        case 'copy':
+          handleCopy();
+          break;
+        case 'cut':
+          handleCut();
+          break;
+        case 'paste':
+          void handlePaste();
+          break;
+        case 'duplicate':
+          void handleDuplicate();
+          break;
+        case 'select_all':
+          setSelectedPaths(new Set(visibleNodePaths));
+          break;
+        case 'delete':
+          handleRequestDelete(false);
+          break;
+        default:
+          break;
+      }
+    };
+    window.addEventListener('chemdraw-explorer-edit-command', onExplorerEditCmd);
+    return () => window.removeEventListener('chemdraw-explorer-edit-command', onExplorerEditCmd);
+  }, [
+    creatingItem,
+    handleCopy,
+    handleCut,
+    handleDuplicate,
+    handlePaste,
+    handleRequestDelete,
+    renamingNode,
+    visibleNodePaths,
+  ]);
+
   // Keyboard navigation & shortcuts inside Explorer tree (macOS native / VS Code semantics)
   const handleTreeKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {

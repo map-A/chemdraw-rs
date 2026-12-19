@@ -26,6 +26,14 @@ pub struct AuthoritativeDocumentStateDto {
     pub can_redo: bool,
     pub undo_count: usize,
     pub redo_count: usize,
+    #[serde(default)]
+    pub undo_label: Option<String>,
+    #[serde(default)]
+    pub redo_label: Option<String>,
+    #[serde(default)]
+    pub can_repeat: bool,
+    #[serde(default)]
+    pub repeat_label: Option<String>,
     pub is_dirty: bool,
     pub scene: Option<RenderScene>,
     pub scene_diff: Option<SceneDiff>,
@@ -59,6 +67,10 @@ pub fn build_state_dto_from_session(
         can_redo: receipt.can_redo,
         undo_count: receipt.undo_count,
         redo_count: receipt.redo_count,
+        undo_label: receipt.undo_label.clone(),
+        redo_label: receipt.redo_label.clone(),
+        can_repeat: receipt.can_repeat,
+        repeat_label: receipt.repeat_label.clone(),
         is_dirty: receipt.is_dirty,
         scene: None,
         scene_diff,
@@ -159,6 +171,29 @@ pub fn cmd_undo(doc_id: String) -> Result<Option<AuthoritativeDocumentStateDto>,
 pub fn cmd_redo(doc_id: String) -> Result<Option<AuthoritativeDocumentStateDto>, String> {
     let mut center = global_command_center().lock().map_err(|e| e.to_string())?;
     let Some(receipt) = center.redo(&doc_id) else {
+        return Ok(None);
+    };
+    maybe_persist_draft(&center, &doc_id, false);
+    let session = center
+        .get_session(&doc_id)
+        .ok_or_else(|| format!("Session {} missing", doc_id))?;
+    Ok(Some(build_state_dto_from_session(session, &receipt)))
+}
+
+#[tauri::command]
+pub fn cmd_repeat(
+    doc_id: String,
+    atom_ids: Option<Vec<usize>>,
+    bond_ids: Option<Vec<usize>>,
+    graphic_ids: Option<Vec<usize>>,
+    text_ids: Option<Vec<usize>>,
+) -> Result<Option<AuthoritativeDocumentStateDto>, String> {
+    let mut center = global_command_center().lock().map_err(|e| e.to_string())?;
+    let a = atom_ids.unwrap_or_default();
+    let b = bond_ids.unwrap_or_default();
+    let g = graphic_ids.unwrap_or_default();
+    let t = text_ids.unwrap_or_default();
+    let Some(receipt) = center.repeat_last_action(&doc_id, &a, &b, &g, &t)? else {
         return Ok(None);
     };
     maybe_persist_draft(&center, &doc_id, false);

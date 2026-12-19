@@ -1,6 +1,11 @@
 import { useTranslation } from '../i18n';
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { useDocumentStore } from '../store';
+import {
+  getEditableTextElement,
+  isExplorerTreeFocused,
+  wasEditActionRecentlyHandled,
+} from '../menus/editFocusRouter';
 import type { Atom, Bond, DrawingShape, ElementSymbol, FontSettings, TextAnnotation, TextRun, ReactionArrow, DrawingBracket } from '../types/chem';
 import { buildInitialRuns } from '../utils/richTextRuns';
 
@@ -1017,23 +1022,56 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (store.activeDocId !== targetDocId) return;
 
+      // Yield all keyboard shortcuts when focus is inside an editable text field or Explorer file tree
+      if (getEditableTextElement(e.target) || isExplorerTreeFocused(e.target)) {
+        return;
+      }
+
       const key = e.key.toLowerCase();
       if ((e.metaKey || e.ctrlKey) && key === 'z') {
         e.preventDefault();
         if (e.shiftKey) {
-          store.redo(targetDocId);
-        } else {
-          store.undo(targetDocId);
+          if (!wasEditActionRecentlyHandled('edit.redo')) {
+            void store.redo(targetDocId);
+          }
+        } else if (!wasEditActionRecentlyHandled('edit.undo')) {
+          void store.undo(targetDocId);
         }
       } else if ((e.metaKey || e.ctrlKey) && key === 'y') {
         e.preventDefault();
-        store.redo(targetDocId);
+        if (!wasEditActionRecentlyHandled('edit.repeat')) {
+          void store.repeatLastAction(targetDocId);
+        }
+      } else if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && key === 'c') {
+        e.preventDefault();
+        if (!wasEditActionRecentlyHandled('edit.copy')) {
+          void store.copy(targetDocId);
+        }
+      } else if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && key === 'x') {
+        e.preventDefault();
+        if (!wasEditActionRecentlyHandled('edit.cut')) {
+          void store.cut(targetDocId);
+        }
+      } else if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && key === 'v') {
+        e.preventDefault();
+        if (!wasEditActionRecentlyHandled('edit.paste')) {
+          void store.paste(targetDocId);
+        }
+      } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && key === 'i') {
+        e.preventDefault();
+        if (!wasEditActionRecentlyHandled('edit.invert_selection')) {
+          store.invertSelection(targetDocId);
+        }
       } else if (e.key === 'Backspace' || e.key === 'Delete') {
         e.preventDefault();
-        store.deleteSelected(targetDocId);
+        if (!wasEditActionRecentlyHandled('edit.clear')) {
+          store.deleteSelected(targetDocId);
+        }
       } else if ((e.metaKey || e.ctrlKey) && (e.key === 'a' || e.key === 'A')) {
         e.preventDefault();
-        store.selectAll(targetDocId);
+        if (!wasEditActionRecentlyHandled('edit.select_all')) {
+          store.selectAll(targetDocId);
+        }
       } else if ((e.metaKey || e.ctrlKey) && (e.key === 's' || e.key === 'S')) {
         e.preventDefault();
         if (e.shiftKey) {

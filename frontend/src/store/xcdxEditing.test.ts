@@ -147,12 +147,42 @@ describe('XCDX editing command dispatch in documentStore', () => {
 
     invokeMock.mockClear();
     await documentStore.copy(docId);
-    expect(invokeMock).toHaveBeenCalledWith('doc_export_selection_clipboard', {
+    expect(invokeMock).toHaveBeenCalledWith('doc_copy_selected', {
       docId,
       atomIds: [1, 2],
       bondIds: [10],
       graphicIds: [40, 20, 30],
       textIds: [50],
+    });
+
+    invokeMock.mockClear();
+    documentStore.setActiveDocument(docId);
+    await documentStore.copyAs('inchi');
+    expect(invokeMock).toHaveBeenCalledWith('doc_copy_as_format', {
+      docId,
+      format: 'inchi',
+      atomIds: [1, 2],
+      bondIds: [10],
+      graphicIds: [40, 20, 30],
+      textIds: [50],
+    });
+
+    invokeMock.mockClear();
+    await documentStore.repeatLastAction(docId);
+    expect(invokeMock).toHaveBeenCalledWith('cmd_repeat', {
+      docId,
+      atomIds: [1, 2],
+      bondIds: [10],
+      graphicIds: [40, 20, 30],
+      textIds: [50],
+    });
+
+    invokeMock.mockClear();
+    await documentStore.pasteSpecial('mol_cdxml', [320, 240], docId);
+    expect(invokeMock).toHaveBeenCalledWith('doc_paste_special', {
+      docId,
+      format: 'mol_cdxml',
+      targetPos: [320, 240],
     });
 
     invokeMock.mockClear();
