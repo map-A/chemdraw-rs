@@ -5,7 +5,10 @@ pub mod storage;
 pub mod wasm_host;
 
 pub use commands::document::ApplyStructureResultDto;
-pub use commands::workspace::{LoadedChemicalFile, SampleSummary, WorkspaceNode};
+pub use commands::workspace::{
+    LoadedChemicalFile, SampleSummary, WorkspaceFilePreview, WorkspaceFsChangedPayload,
+    WorkspaceNode, WorkspaceSearchMatch,
+};
 pub use menu::FrontendMenuItemNode;
 
 use commands::*;
@@ -88,12 +91,22 @@ pub fn run() {
             open_samples_folder,
             save_file_dialog,
             read_workspace_directory,
+            read_workspace_children,
             read_chemical_file,
             save_chemical_file,
             save_text_file,
             create_workspace_item,
             delete_workspace_item,
+            delete_workspace_items,
             rename_workspace_item,
+            copy_or_move_workspace_items,
+            duplicate_workspace_items,
+            search_workspace_files,
+            preview_workspace_file,
+            reveal_in_file_manager,
+            open_with_system_app,
+            watch_workspace_directory,
+            unwatch_workspace_directory,
             sync_menu_item_checked,
             // Storage Subsystem (SQLite & LanceDB Vector Store)
             db_search_documents,

@@ -32,3 +32,7 @@ chemdraw-render = { path = "../crates/chemdraw-render" }
 chemdraw-codecs = { path = "../crates/chemdraw-codecs" }
 chemdraw-command = { path = "../crates/chemdraw-command" }
 chemdraw-plugins = { path = "../crates/chemdraw-plugins" }
+notify = "8.2.1"
+trash = "5.2.9"
+walkdir = "2.5"
+base64 = "0.22"

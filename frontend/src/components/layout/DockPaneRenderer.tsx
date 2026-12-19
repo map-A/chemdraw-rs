@@ -195,6 +195,12 @@ export const DockPaneRenderer: React.FC<DockPaneRendererProps> = ({ pane, slot }
                       documentStore.setActiveDocument(docId);
                     }
                   }}
+                  onDoubleClick={() => {
+                    if (viewId.startsWith('doc_')) {
+                      const docId = viewId.replace('doc_', '');
+                      documentStore.pinDocument(docId);
+                    }
+                  }}
                   onMouseDown={(e) => handleTabMouseDown(viewId, e)}
                   className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-medium transition-colors cursor-grab active:cursor-grabbing shrink-0 select-none group/tab border ${
                     isActive
@@ -204,7 +210,21 @@ export const DockPaneRenderer: React.FC<DockPaneRendererProps> = ({ pane, slot }
                   title={`${meta.title} (${t('dock.drag_tab_hint', 'Drag to split or dock')})`}
                 >
                   <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-sky-600' : 'text-slate-400'}`} />
-                  <span className="truncate max-w-[140px]">{meta.title}</span>
+                  <span
+                    className={`truncate max-w-36 ${meta.isPreview ? 'italic' : ''} ${
+                      meta.isMissingOnDisk ? 'line-through text-amber-700' : ''
+                    }`}
+                  >
+                    {meta.title}
+                  </span>
+                  {meta.isMissingOnDisk && (
+                    <span
+                      className="text-[9px] px-1 rounded bg-amber-100 text-amber-800 font-semibold shrink-0"
+                      title={t('explorer.deleted_on_disk', 'Deleted on disk')}
+                    >
+                      !
+                    </span>
+                  )}
                   <button
                     onMouseDown={(e) => e.stopPropagation()}
                     onClick={(e) => handleCloseTab(viewId, e)}

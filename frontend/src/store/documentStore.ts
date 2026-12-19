@@ -30,7 +30,11 @@ import {
   readChemicalFile,
   saveChemicalFile,
   saveTextFile,
+  previewWorkspaceFile,
+  watchWorkspaceDirectory,
+  unwatchWorkspaceDirectory,
   type WorkspaceNode,
+  type WorkspaceFilePreview,
   exportBinaryFormat,
   importBinaryFormat,
   isTauri,
@@ -118,7 +122,10 @@ export interface DocumentItem {
   format: string;
   originalFormat?: string;
   capability?: DocumentCapability;
-  surfaceKind?: 'canvas' | 'markdown';
+  surfaceKind?: 'canvas' | 'markdown' | 'readonly_preview';
+  isPreview?: boolean;
+  isMissingOnDisk?: boolean;
+  readonlyPreview?: WorkspaceFilePreview;
   tabLifecycleState?: TabLifecycleState;
   renderScene?: RenderSceneDto;
   sceneCache?: FragmentSceneCacheState;
@@ -226,16 +233,45 @@ export class DocumentManager {
 
   // Workspace filesystem state
   public workspaceNode: WorkspaceNode | null = null;
+  public workspacePath: string = '';
   public workspaceName: string = '';
+  public recentWorkspaces: string[] = [];
 
   constructor() {
     this.documents.clear();
     this.activeDocId = '';
     this.createNewDocument();
+    this.loadStoredRecentWorkspaces();
     this.refreshRecentDocuments();
     this.refreshStationery();
     this.refreshSamples();
     this.loadSystemFonts();
+    if (typeof window !== 'undefined' && isTauri) {
+      try {
+        const lastWs = localStorage.getItem('chemdraw_last_workspace');
+        if (lastWs) {
+          let storedExpanded: string[] | undefined;
+          try {
+            const rawExp = localStorage.getItem(`chemdraw_ws_expanded:${lastWs}`);
+            if (rawExp) {
+              const parsed = JSON.parse(rawExp) as unknown;
+              if (Array.isArray(parsed)) {
+                storedExpanded = parsed.filter((x): x is string => typeof x === 'string');
+              }
+            }
+          } catch {
+            // ignore
+          }
+          const showHidden = localStorage.getItem('chemdraw_explorer_show_hidden') === 'true';
+          void this.loadWorkspace(lastWs, {
+            includeHidden: showHidden,
+            expandedPaths: storedExpanded,
+          });
+        }
+      } catch {
+        // ignore
+      }
+    }
     if (typeof window !== 'undefined') {
       window.addEventListener('beforeunload', () => {
         if (this.activeDoc && this.activeDoc.isDirty) {
@@ -778,9 +814,15 @@ export class DocumentManager {
 
     if (markDirty) {
       doc.isDirty = state.is_dirty ?? true;
+      if (doc.isDirty) {
+        doc.isPreview = false;
+      }
       this.queueSessionDraftSave(doc);
     } else if (typeof state.is_dirty === 'boolean') {
       doc.isDirty = state.is_dirty;
+      if (doc.isDirty) {
+        doc.isPreview = false;
+      }
     }
     this.notify();
   }
@@ -1330,6 +1372,14 @@ export class DocumentManager {
     if (!doc) return;
     doc.markdownContent = content;
     doc.isDirty = true;
+    doc.isPreview = false;
+    this.notify();
+  }
+
+  public pinDocument(docId: string) {
+    const doc = this.documents.get(docId);
+    if (!doc || !doc.isPreview) return;
+    doc.isPreview = false;
     this.notify();
   }
 
@@ -3360,16 +3410,412 @@ export class DocumentManager {
     }
   }
 
-  public async loadWorkspace(dirPath: string): Promise<void> {
+  private loadStoredRecentWorkspaces(): void {
+    if (typeof window === 'undefined') return;
     try {
-      const rootNode = await readWorkspaceDirectory(dirPath);
+      const raw = localStorage.getItem('chemdraw_recent_workspaces');
+      if (raw) {
+        const parsed = JSON.parse(raw) as unknown;
+        if (Array.isArray(parsed)) {
+          this.recentWorkspaces = parsed.filter((x): x is string => typeof x === 'string' && x.length > 0);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  private recordRecentWorkspace(dirPath: string): void {
+    const normalized = dirPath.replace(/[\\/]+$/, '') || dirPath;
+    this.recentWorkspaces = [
+      normalized,
+      ...this.recentWorkspaces.filter((p) => p !== normalized),
+    ].slice(0, 10);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('chemdraw_recent_workspaces', JSON.stringify(this.recentWorkspaces));
+        localStorage.setItem('chemdraw_last_workspace', normalized);
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  public removeRecentWorkspace(dirPath: string): void {
+    this.recentWorkspaces = this.recentWorkspaces.filter((p) => p !== dirPath);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('chemdraw_recent_workspaces', JSON.stringify(this.recentWorkspaces));
+        if (localStorage.getItem('chemdraw_last_workspace') === dirPath) {
+          localStorage.removeItem('chemdraw_last_workspace');
+        }
+      } catch {
+        // ignore
+      }
+    }
+    this.notify();
+  }
+
+  public async closeWorkspace(): Promise<void> {
+    this.workspaceNode = null;
+    this.workspacePath = '';
+    this.workspaceName = '';
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem('chemdraw_last_workspace');
+      } catch {
+        // ignore
+      }
+      window.dispatchEvent(new CustomEvent('chemdraw-workspace-loaded', { detail: null }));
+    }
+    await unwatchWorkspaceDirectory();
+    this.notify();
+  }
+
+  public async loadWorkspace(
+    dirPath: string,
+    options?: { includeHidden?: boolean; expandedPaths?: string[]; silent?: boolean }
+  ): Promise<WorkspaceNode | null> {
+    try {
+      const normalized = dirPath.replace(/[\\/]+$/, '') || dirPath;
+      const rootNode = await readWorkspaceDirectory(
+        normalized,
+        undefined,
+        options?.includeHidden,
+        options?.expandedPaths
+      );
       this.workspaceNode = rootNode;
-      const parts = dirPath.split(/[/\\]/);
-      this.workspaceName = parts[parts.length - 1] || dirPath;
-      window.dispatchEvent(new CustomEvent('chemdraw-workspace-loaded', { detail: rootNode }));
+      this.workspacePath = normalized;
+      const parts = normalized.split(/[/\\]/);
+      this.workspaceName = parts[parts.length - 1] || normalized;
+      this.recordRecentWorkspace(normalized);
+      void watchWorkspaceDirectory(normalized);
+      if (!options?.silent && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('chemdraw-workspace-loaded', { detail: rootNode }));
+      }
       this.notify();
+      return rootNode;
     } catch (err) {
       console.error('Failed to load workspace directory:', err);
+      this.removeRecentWorkspace(dirPath);
+      return null;
+    }
+  }
+
+  public handleWorkspacePathRenamed(oldPath: string, newPath: string): void {
+    const normOld = oldPath.replace(/[\\/]+$/, '');
+    const normNew = newPath.replace(/[\\/]+$/, '');
+    let changed = false;
+
+    for (const doc of this.documents.values()) {
+      if (!doc.filePath) continue;
+      if (doc.filePath === normOld) {
+        doc.filePath = normNew;
+        const newName = normNew.split(/[/\\]/).pop() || doc.fileName;
+        doc.fileName = newName;
+        doc.metadata.title = newName;
+        doc.isMissingOnDisk = false;
+        changed = true;
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new CustomEvent('chemdraw-update-tab-title', {
+              detail: { id: doc.id, title: doc.fileName },
+            })
+          );
+        }
+      } else if (
+        doc.filePath.startsWith(`${normOld}/`) ||
+        doc.filePath.startsWith(`${normOld}\\`)
+      ) {
+        const suffix = doc.filePath.slice(normOld.length);
+        doc.filePath = `${normNew}${suffix}`;
+        doc.isMissingOnDisk = false;
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      this.notify();
+    }
+  }
+
+  public handleWorkspacePathsDeleted(deletedPaths: string[]): string[] {
+    const closedIds: string[] = [];
+    let dirtyMarked = false;
+
+    for (const rawDeleted of deletedPaths) {
+      const normDel = rawDeleted.replace(/[\\/]+$/, '');
+      for (const doc of Array.from(this.documents.values())) {
+        if (!doc.filePath) continue;
+        const isMatch =
+          doc.filePath === normDel ||
+          doc.filePath.startsWith(`${normDel}/`) ||
+          doc.filePath.startsWith(`${normDel}\\`);
+        if (!isMatch) continue;
+
+        if (!doc.isDirty) {
+          closedIds.push(doc.id);
+        } else {
+          doc.isMissingOnDisk = true;
+          doc.isPreview = false;
+          dirtyMarked = true;
+        }
+      }
+    }
+
+    for (const cid of closedIds) {
+      this.closeDocument(cid);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('chemdraw-close-tab', { detail: cid }));
+      }
+    }
+
+    if (dirtyMarked || closedIds.length > 0) {
+      this.notify();
+    }
+    return closedIds;
+  }
+
+  private findReplaceablePreviewOrInitialTabId(previewMode: boolean): string | null {
+    if (previewMode) {
+      const active = this.activeDoc;
+      if (active && active.isPreview && !active.isDirty) {
+        return active.id;
+      }
+      for (const doc of this.documents.values()) {
+        if (doc.isPreview && !doc.isDirty) {
+          return doc.id;
+        }
+      }
+    }
+    if (this.documents.size === 1) {
+      const only = this.activeDoc;
+      if (
+        only &&
+        !only.filePath &&
+        !only.isDirty &&
+        only.surfaceKind === 'canvas' &&
+        only.molecule.atoms.length === 0 &&
+        (only.molecule.texts?.length ?? 0) === 0 &&
+        (only.molecule.shapes?.length ?? 0) === 0
+      ) {
+        return only.id;
+      }
+    }
+    return null;
+  }
+
+  public async openWorkspaceFile(
+    filePath: string,
+    options?: { preview?: boolean; forceReadonlyText?: boolean }
+  ): Promise<DocumentItem | null> {
+    const isPreview = Boolean(options?.preview);
+    const forceReadonly = Boolean(options?.forceReadonlyText);
+
+    for (const doc of this.documents.values()) {
+      if (doc.filePath === filePath) {
+        if (forceReadonly && doc.surfaceKind !== 'readonly_preview') {
+          continue;
+        }
+        if (!forceReadonly && doc.surfaceKind === 'readonly_preview') {
+          const extCheck = (filePath.split('.').pop() || '').toLowerCase();
+          const isNative = [
+            'xcdx',
+            'cdxml',
+            'cdx',
+            'mol',
+            'sdf',
+            'smi',
+            'smiles',
+            'md',
+            'markdown',
+          ].includes(extCheck);
+          if (isNative) continue;
+        }
+        if (!isPreview && doc.isPreview) {
+          doc.isPreview = false;
+        }
+        this.setActiveDocument(doc.id);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('chemdraw-focus-tab', { detail: doc.id }));
+        }
+        this.notify();
+        return doc;
+      }
+    }
+
+    const fileName = filePath.split(/[/\\]/).pop() || 'untitled';
+    const hasDot = fileName.includes('.') && !fileName.startsWith('.');
+    const ext = hasDot ? (fileName.split('.').pop() || '').toLowerCase() : '';
+
+    const isChem =
+      !forceReadonly &&
+      ['xcdx', 'cdxml', 'cdx', 'mol', 'sdf', 'smi', 'smiles'].includes(ext);
+    const isMd = !forceReadonly && ['md', 'markdown'].includes(ext);
+
+    if (ext === 'cds' && !forceReadonly) {
+      try {
+        const res = await loadStationeryFile(filePath);
+        const active = this.activeDoc;
+        if (res && active && active.surfaceKind === 'canvas') {
+          active.style = { ...active.style, ...res.style };
+          if (res.page_setup) {
+            active.pageSetup = { ...active.pageSetup, ...res.page_setup, show_page_boundary: true };
+            if (isTauri) {
+              void docSetPageSetup(active.id, active.pageSetup);
+            }
+          }
+          this.notify();
+          return active;
+        }
+      } catch {
+        // Fallback to readonly preview below
+      }
+    }
+
+    const replaceDocId = this.findReplaceablePreviewOrInitialTabId(isPreview);
+
+    const finalizeAndMountDoc = (newDoc: DocumentItem): DocumentItem => {
+      newDoc.isPreview = isPreview;
+      this.documents.set(newDoc.id, newDoc);
+      this.activeDocId = newDoc.id;
+      for (const [dId, d] of this.documents) {
+        d.tabLifecycleState = dId === newDoc.id ? 'Resumed' : 'Paused';
+      }
+      this.recordDocHistory(newDoc.id);
+
+      if (replaceDocId && replaceDocId !== newDoc.id && this.documents.has(replaceDocId)) {
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new CustomEvent('chemdraw-replace-tab', {
+              detail: { oldId: replaceDocId, newId: newDoc.id },
+            })
+          );
+        }
+        if (isTauri) {
+          docClose(replaceDocId).catch(() => {});
+          dbRemoveSessionDraft(replaceDocId).catch(() => {});
+        }
+        this.documents.delete(replaceDocId);
+        this.docHistory = this.docHistory.filter((hId) => hId !== replaceDocId);
+      } else if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('chemdraw-open-tab', {
+            detail: { id: newDoc.id, title: newDoc.fileName },
+          })
+        );
+        window.dispatchEvent(
+          new CustomEvent('chemdraw-focus-tab', {
+            detail: newDoc.id,
+          })
+        );
+      }
+
+      this.notify();
+      return newDoc;
+    };
+
+    if (isMd) {
+      try {
+        const loaded = await readChemicalFile(filePath);
+        const newId = `markdown_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+        const newDoc = this.createDefaultDoc(newId, fileName);
+        newDoc.filePath = filePath;
+        newDoc.format = 'markdown';
+        newDoc.surfaceKind = 'markdown';
+        newDoc.markdownContent = loaded.raw_content ?? '';
+        newDoc.markdownMode = 'split';
+        newDoc.metadata.title = fileName;
+        return finalizeAndMountDoc(newDoc);
+      } catch (err) {
+        console.warn('Failed to open markdown file:', err);
+        return null;
+      }
+    }
+
+    if (isChem) {
+      try {
+        const candidateId = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+        if (isTauri) {
+          const opened = await cmdOpen(candidateId, { filePath });
+          const newId = opened?.doc_id || candidateId;
+          const resolvedName = opened?.title || fileName;
+          const newDoc = this.createDefaultDoc(newId, resolvedName);
+          newDoc.filePath = filePath;
+          newDoc.format = opened?.format || ext;
+          newDoc.originalFormat = opened?.format || ext;
+          newDoc.capability = 'CadFull';
+          newDoc.surfaceKind = 'canvas';
+          newDoc.molecule = opened?.molecule ?? { atoms: [], bonds: [] };
+          newDoc.initialMolecule = structuredClone(newDoc.molecule);
+          newDoc.metadata.title = resolvedName;
+          newDoc.sceneCache = createEmptyFragmentSceneCache();
+          if (opened?.style) {
+            newDoc.style = { ...newDoc.style, ...opened.style };
+          }
+          if (opened?.page_setup) {
+            newDoc.pageSetup = {
+              ...newDoc.pageSetup,
+              ...opened.page_setup,
+              show_page_boundary: true,
+            };
+          }
+          if (opened) {
+            if (opened.scene_diff) {
+              newDoc.renderScene = applySceneDiffToCache(newDoc.sceneCache, opened.scene_diff);
+              newDoc.hitIndex = opened.scene_diff.hit_index;
+            } else {
+              newDoc.renderScene = opened.scene;
+            }
+            if (opened.properties) newDoc.properties = opened.properties;
+            const pBounds = opened.page_bounds || opened.raster?.page_bounds;
+            if (!opened.page_setup && pBounds) {
+              const [bx0, by0, bx1, by1] = pBounds;
+              const bw = Math.abs(bx1 - bx0);
+              const bh = Math.abs(by1 - by0);
+              if (bw >= 100 && bh >= 100) {
+                newDoc.pageSetup = {
+                  ...newDoc.pageSetup,
+                  content_width_pt: bw,
+                  content_height_pt: bh,
+                  show_page_boundary: true,
+                };
+              }
+            }
+          }
+          const mounted = finalizeAndMountDoc(newDoc);
+          this.addRecentFileRecord(filePath, resolvedName, mounted.format, mounted.molecule);
+          this.fitToPage(mounted.id);
+          return mounted;
+        } else {
+          const loaded = await readChemicalFile(filePath);
+          const newDoc = this.createDefaultDoc(candidateId, fileName);
+          newDoc.filePath = filePath;
+          newDoc.format = loaded.format;
+          newDoc.originalFormat = loaded.original_format;
+          newDoc.surfaceKind = 'canvas';
+          newDoc.molecule = loaded.molecule;
+          newDoc.initialMolecule = structuredClone(loaded.molecule);
+          return finalizeAndMountDoc(newDoc);
+        }
+      } catch (err) {
+        console.warn('Chemical parse failed, falling back to readonly preview:', err);
+      }
+    }
+
+    try {
+      const preview = await previewWorkspaceFile(filePath);
+      const newId = `preview_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+      const newDoc = this.createDefaultDoc(newId, fileName);
+      newDoc.filePath = filePath;
+      newDoc.format = ext || 'plain';
+      newDoc.surfaceKind = 'readonly_preview';
+      newDoc.readonlyPreview = preview;
+      newDoc.metadata.title = fileName;
+      return finalizeAndMountDoc(newDoc);
+    } catch (err) {
+      console.error('Failed to preview workspace file:', err);
+      return null;
     }
   }
 
@@ -3657,6 +4103,8 @@ export class DocumentManager {
         await saveChemicalFile(doc.filePath, doc.molecule, ext, doc.id);
       }
       doc.isDirty = false;
+      doc.isPreview = false;
+      doc.isMissingOnDisk = false;
       this.flushSessionDraft(doc);
       this.addRecentFileRecord(doc.filePath, doc.fileName, ext, doc.molecule);
       this.notify();
@@ -3716,6 +4164,8 @@ export class DocumentManager {
         doc.fileName = fileName;
         doc.format = chosenExt;
         doc.isDirty = false;
+        doc.isPreview = false;
+        doc.isMissingOnDisk = false;
         this.flushSessionDraft(doc);
         this.addRecentFileRecord(chosenPath, fileName, chosenExt, doc.molecule);
         this.notify();

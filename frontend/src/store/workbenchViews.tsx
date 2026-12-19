@@ -9,6 +9,9 @@ import {
   Puzzle,
   Atom,
   BookOpen,
+  Image as ImageIcon,
+  FileCode,
+  FileArchive,
 } from 'lucide-react';
 import { ExplorerPanel } from '../components/panels/ExplorerPanel';
 import { SearchPanel } from '../components/panels/SearchPanel';
@@ -17,6 +20,7 @@ import { ProblemsPanel } from '../components/panels/ProblemsPanel';
 import { OutputPanel } from '../components/panels/OutputPanel';
 import { InfiniteCanvas } from '../canvas/InfiniteCanvas';
 import { LiveMarkdownViewport } from '../components/markdown';
+import { ReadonlyFileViewport } from '../components/common/ReadonlyFileViewport';
 import { featureRegistry } from '../plugin/featureRegistry';
 import { documentStore } from './documentStore';
 import { resolveContextualInspectorTitle } from './contextualInspectorTitle';
@@ -27,6 +31,8 @@ export interface ViewMeta {
   title: string;
   icon: React.ComponentType<{ className?: string }>;
   isDocument?: boolean;
+  isPreview?: boolean;
+  isMissingOnDisk?: boolean;
 }
 
 export function getViewMeta(viewId: string): ViewMeta {
@@ -35,11 +41,21 @@ export function getViewMeta(viewId: string): ViewMeta {
     const doc = documentStore.getDocument(docId);
     const title = doc ? `${doc.fileName}${doc.isDirty ? '*' : ''}` : `Document ${docId}`;
     const isMd = doc?.surfaceKind === 'markdown' || doc?.fileName?.endsWith('.md') || doc?.fileName?.endsWith('.markdown');
+    const isReadonly = doc?.surfaceKind === 'readonly_preview';
+    let docIcon: React.ComponentType<{ className?: string }> = Atom;
+    if (isReadonly) {
+      const kind = doc?.readonlyPreview?.kind;
+      docIcon = kind === 'image' ? ImageIcon : kind === 'text' ? FileCode : FileArchive;
+    } else if (isMd) {
+      docIcon = FileText;
+    }
     return {
       id: viewId,
       title,
-      icon: isMd ? FileText : Atom,
+      icon: docIcon,
       isDocument: true,
+      isPreview: Boolean(doc?.isPreview),
+      isMissingOnDisk: Boolean(doc?.isMissingOnDisk),
     };
   }
 
@@ -109,6 +125,13 @@ export function renderViewContent(viewId: string): React.ReactNode {
   if (viewId.startsWith('doc_')) {
     const docId = viewId.replace('doc_', '');
     const doc = documentStore.getDocument(docId);
+    if (doc?.surfaceKind === 'readonly_preview') {
+      return (
+        <div key={viewId} className="size-full overflow-hidden bg-slate-50">
+          <ReadonlyFileViewport docId={docId} />
+        </div>
+      );
+    }
     const isMd = doc?.surfaceKind === 'markdown' || doc?.fileName?.endsWith('.md') || doc?.fileName?.endsWith('.markdown');
     if (isMd) {
       return (

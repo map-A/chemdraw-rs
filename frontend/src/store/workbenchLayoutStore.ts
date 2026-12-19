@@ -775,6 +775,120 @@ class WorkbenchLayoutManager {
     this.notify();
   }
 
+  public replaceDocumentTab(oldDocId: string, newDocId: string): boolean {
+    const oldViewId = `doc_${oldDocId}`;
+    const newViewId = `doc_${newDocId}`;
+    let replaced = false;
+
+    for (const s of ['central_area', 'primary_sidebar', 'secondary_sidebar', 'bottom_panel'] as DockSlot[]) {
+      const root = this.slots[s].root;
+      if (!root) continue;
+      forEachPane(root, (pane) => {
+        const idx = pane.tabs.indexOf(oldViewId);
+        if (idx !== -1) {
+          if (pane.tabs.includes(newViewId)) {
+            pane.tabs.splice(idx, 1);
+            pane.activeTabIdx = pane.tabs.indexOf(newViewId);
+          } else {
+            pane.tabs[idx] = newViewId;
+            pane.activeTabIdx = idx;
+          }
+          this.activePaneId = pane.id;
+          replaced = true;
+        }
+      });
+    }
+
+    if (replaced) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('chemdraw-doc-tab-selected', { detail: newDocId }));
+      }
+      this.saveState();
+      this.notify();
+    }
+    return replaced;
+  }
+
+  public openDocumentToSide(docId: string) {
+    const viewId = `doc_${docId}`;
+    const centerSlot = this.slots.central_area;
+    centerSlot.open = true;
+
+    let targetPane: DockPane | null = null;
+    if (this.activePaneId) {
+      targetPane = findPane(centerSlot.root, this.activePaneId);
+    }
+    if (!targetPane && centerSlot.root) {
+      forEachPane(centerSlot.root, (p) => {
+        if (!targetPane) targetPane = p;
+      });
+    }
+
+    if (!targetPane) {
+      this.openDocument(docId);
+      return;
+    }
+
+    const otherTabsCount = targetPane.tabs.filter((t) => t !== viewId).length;
+    if (otherTabsCount === 0) {
+      this.openDocument(docId);
+      return;
+    }
+
+    this.dropView(viewId, {
+      slot: 'central_area',
+      paneId: targetPane.id,
+      zone: 'right',
+      rect: { x: 0, y: 0, width: 0, height: 0 },
+    });
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('chemdraw-doc-tab-selected', { detail: docId }));
+    }
+  }
+
+  public hitTestCentralDropTarget(mouseX: number, mouseY: number): DropTargetInfo | null {
+    if (typeof document === 'undefined') return null;
+    const paneElements = document.querySelectorAll<HTMLElement>(
+      '[data-dock-pane-id][data-dock-slot="central_area"]'
+    );
+    for (let i = 0; i < paneElements.length; i++) {
+      const el = paneElements[i];
+      const r = el.getBoundingClientRect();
+      if (mouseX >= r.left && mouseX <= r.right && mouseY >= r.top && mouseY <= r.bottom) {
+        const paneId = parseInt(el.getAttribute('data-dock-pane-id') || '0', 10);
+        const zone =
+          detectDropZone({ x: r.left, y: r.top, width: r.width, height: r.height }, [
+            mouseX,
+            mouseY,
+          ]) || 'center';
+        const previewRect = calculateDropPreviewRect(
+          { x: r.left, y: r.top, width: r.width, height: r.height },
+          zone
+        );
+        return {
+          slot: 'central_area',
+          paneId,
+          zone,
+          rect: previewRect,
+        };
+      }
+    }
+
+    const centralContainer = document.getElementById('layout-slot-central');
+    if (centralContainer) {
+      const r = centralContainer.getBoundingClientRect();
+      if (mouseX >= r.left && mouseX <= r.right && mouseY >= r.top && mouseY <= r.bottom) {
+        return {
+          slot: 'central_area',
+          paneId: 0,
+          zone: 'center',
+          rect: { x: r.left, y: r.top, width: r.width, height: r.height },
+        };
+      }
+    }
+    return null;
+  }
+
   public closeDocument(docId: string) {
     const viewId = `doc_${docId}`;
     this.removeViewEverywhere(viewId);

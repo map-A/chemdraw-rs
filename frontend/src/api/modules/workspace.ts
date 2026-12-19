@@ -10,7 +10,40 @@ export interface WorkspaceNode {
   parent_id: string | null;
   format?: string;
   size?: number;
+  modified_ms?: number;
+  is_hidden?: boolean;
+  has_children?: boolean;
   children?: WorkspaceNode[];
+}
+
+export interface WorkspaceSearchMatch {
+  id: string;
+  name: string;
+  path: string;
+  relative_path: string;
+  type: 'file' | 'folder';
+  format?: string;
+  size?: number;
+  modified_ms?: number;
+}
+
+export interface WorkspaceFilePreview {
+  file_path: string;
+  file_name: string;
+  kind: 'image' | 'text' | 'binary';
+  mime_type: string;
+  language?: string;
+  size: number;
+  modified_ms?: number;
+  text_content?: string;
+  data_base64?: string;
+  line_count?: number;
+  truncated: boolean;
+}
+
+export interface WorkspaceFsChangedPayload {
+  root_path: string;
+  changed_dirs: string[];
 }
 
 export interface LoadedChemicalFile {
@@ -111,11 +144,34 @@ export async function saveFileDialog(defaultName?: string): Promise<string | nul
   return fallbackName && fallbackName.length > 0 ? fallbackName : 'untitled.cdxml';
 }
 
-export async function readWorkspaceDirectory(dirPath: string, maxDepth?: number): Promise<WorkspaceNode> {
+export async function readWorkspaceDirectory(
+  dirPath: string,
+  maxDepth?: number,
+  includeHidden?: boolean,
+  expandedPaths?: string[]
+): Promise<WorkspaceNode> {
   if (isTauri) {
-    return await invoke<WorkspaceNode>('read_workspace_directory', { dirPath, maxDepth });
+    return await invoke<WorkspaceNode>('read_workspace_directory', {
+      dirPath,
+      maxDepth,
+      includeHidden,
+      expandedPaths,
+    });
   }
   throw new Error('Reading directory requires Tauri backend');
+}
+
+export async function readWorkspaceChildren(
+  dirPath: string,
+  includeHidden?: boolean
+): Promise<WorkspaceNode[]> {
+  if (isTauri) {
+    return await invoke<WorkspaceNode[]>('read_workspace_children', {
+      dirPath,
+      includeHidden,
+    });
+  }
+  return [];
 }
 
 export async function readChemicalFile(filePath: string): Promise<LoadedChemicalFile> {
@@ -232,11 +288,102 @@ export async function deleteWorkspaceItem(path: string): Promise<void> {
   }
 }
 
+export async function deleteWorkspaceItems(paths: string[], permanent = false): Promise<string[]> {
+  if (isTauri) {
+    return await invoke<string[]>('delete_workspace_items', { paths, permanent });
+  }
+  return paths;
+}
+
 export async function renameWorkspaceItem(oldPath: string, newPath: string): Promise<string> {
   if (isTauri) {
     return await invoke<string>('rename_workspace_item', { oldPath, newPath });
   }
   return newPath;
+}
+
+export async function copyOrMoveWorkspaceItems(
+  sources: string[],
+  targetDir: string,
+  isMove: boolean
+): Promise<string[]> {
+  if (isTauri) {
+    return await invoke<string[]>('copy_or_move_workspace_items', {
+      sources,
+      targetDir,
+      isMove,
+    });
+  }
+  return sources;
+}
+
+export async function duplicateWorkspaceItems(paths: string[]): Promise<string[]> {
+  if (isTauri) {
+    return await invoke<string[]>('duplicate_workspace_items', { paths });
+  }
+  return [];
+}
+
+export async function searchWorkspaceFiles(
+  rootPath: string,
+  query: string,
+  includeHidden = false,
+  limit = 200
+): Promise<WorkspaceSearchMatch[]> {
+  if (isTauri) {
+    return await invoke<WorkspaceSearchMatch[]>('search_workspace_files', {
+      rootPath,
+      query,
+      includeHidden,
+      limit,
+    });
+  }
+  return [];
+}
+
+export async function previewWorkspaceFile(
+  filePath: string,
+  maxBytes?: number
+): Promise<WorkspaceFilePreview> {
+  if (isTauri) {
+    return await invoke<WorkspaceFilePreview>('preview_workspace_file', {
+      filePath,
+      maxBytes,
+    });
+  }
+  throw new Error('Previewing workspace file requires Tauri backend');
+}
+
+export async function revealInFileManager(path: string): Promise<void> {
+  if (isTauri) {
+    await invoke<void>('reveal_in_file_manager', { path });
+  }
+}
+
+export async function openWithSystemApp(path: string): Promise<void> {
+  if (isTauri) {
+    await invoke<void>('open_with_system_app', { path });
+  }
+}
+
+export async function watchWorkspaceDirectory(dirPath: string): Promise<void> {
+  if (isTauri) {
+    try {
+      await invoke<void>('watch_workspace_directory', { dirPath });
+    } catch (e) {
+      console.warn('Failed to start workspace watcher:', e);
+    }
+  }
+}
+
+export async function unwatchWorkspaceDirectory(): Promise<void> {
+  if (isTauri) {
+    try {
+      await invoke<void>('unwatch_workspace_directory');
+    } catch {
+      // Ignore cleanup errors
+    }
+  }
 }
 
 export async function syncMenuChecked(id: string, checked: boolean): Promise<void> {

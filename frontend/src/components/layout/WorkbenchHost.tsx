@@ -72,7 +72,19 @@ export const WorkbenchHost: React.FC = () => {
     const handleCloseTab = (e: Event) => {
       const docId = (e as CustomEvent<string>).detail;
       if (docId) {
+        if (store.documents.has(docId)) {
+          store.closeDocument(docId);
+        }
         workbenchLayoutStore.closeDocument(docId);
+      }
+    };
+    const handleReplaceTab = (e: Event) => {
+      const detail = (e as CustomEvent<{ oldId?: string; newId?: string }>).detail;
+      if (detail?.oldId && detail?.newId) {
+        const didReplace = workbenchLayoutStore.replaceDocumentTab(detail.oldId, detail.newId);
+        if (!didReplace) {
+          workbenchLayoutStore.openDocument(detail.newId);
+        }
       }
     };
     const handleActiveDocChanged = (e: Event) => {
@@ -85,12 +97,14 @@ export const WorkbenchHost: React.FC = () => {
     window.addEventListener('chemdraw-open-tab', handleOpenTab);
     window.addEventListener('chemdraw-focus-tab', handleFocusTab);
     window.addEventListener('chemdraw-close-tab', handleCloseTab);
+    window.addEventListener('chemdraw-replace-tab', handleReplaceTab);
     window.addEventListener('chemdraw-active-doc-changed', handleActiveDocChanged);
 
     return () => {
       window.removeEventListener('chemdraw-open-tab', handleOpenTab);
       window.removeEventListener('chemdraw-focus-tab', handleFocusTab);
       window.removeEventListener('chemdraw-close-tab', handleCloseTab);
+      window.removeEventListener('chemdraw-replace-tab', handleReplaceTab);
       window.removeEventListener('chemdraw-active-doc-changed', handleActiveDocChanged);
     };
   }, []);

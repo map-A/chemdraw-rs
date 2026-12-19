@@ -1,61 +1,82 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { useDocumentStore } from '../../store';
-import { createWorkspaceItem } from '../../api';
-import { loadPreset, loadBenchmark } from '@plugins/template_library/ui';
-import { useToolboxStore } from '../../store/toolboxStore';
-import { useTranslation } from '../../i18n';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { listen } from '@tauri-apps/api/event';
+import { getCurrentWebview } from '@tauri-apps/api/webview';
 import {
-  FileCode,
   Folder,
   FolderOpen,
   ChevronDown,
   ChevronRight,
   FolderPlus,
   FilePlus,
-  Check,
   ChevronsDownUp,
-  Trash2,
-  Edit3,
   X,
-  RotateCcw,
   Save,
+  Search,
+  RefreshCw,
+  MoreHorizontal,
+  History,
+  FolderX,
+  Layers,
+  ArrowLeftToLine,
+  ArrowRightToLine,
+  ArrowUpToLine,
+  ArrowDownToLine,
+  Check,
 } from 'lucide-react';
+import { useDocumentStore } from '../../store';
+import { useToolboxStore } from '../../store/toolboxStore';
+import { workbenchLayoutStore, type DropTargetInfo } from '../../store/workbenchLayoutStore';
+import { useTranslation } from '../../i18n';
+import { notificationService } from '../../services/notificationService';
+import {
+  isTauri,
+  readWorkspaceChildren,
+  createWorkspaceItem,
+  deleteWorkspaceItems,
+  renameWorkspaceItem,
+  copyOrMoveWorkspaceItems,
+  duplicateWorkspaceItems,
+  searchWorkspaceFiles,
+  revealInFileManager,
+  type WorkspaceNode,
+  type WorkspaceSearchMatch,
+  type WorkspaceFsChangedPayload,
+} from '../../api';
+import {
+  buildVisibleTreeRows,
+  convertWorkspaceNodeToFileNode,
+  deduplicateTopLevelPaths,
+  findNodeByPath,
+  getParentDirPath,
+  getRelativePath,
+  joinFsPath,
+  normalizeNewItemName,
+  replaceFolderChildrenInTree,
+  sortFileNodes,
+  type ExplorerSortMode,
+  type FileNode,
+} from './explorer/explorerUtils';
+import {
+  ExplorerNodeContextMenu,
+  ExplorerViewOptionsPopover,
+  FileSemanticIcon,
+  PermanentDeleteModal,
+  type ContextMenuTarget,
+} from './explorer/ExplorerOverlays';
 
+export type { FileNode };
 
-export interface FileNode {
-  id: string;
-  name: string;
-  type: 'file' | 'folder';
-  parentId: string | null;
-  path?: string;
-  format?: 'cdxml' | 'mol' | 'cdx' | 'xcdx' | 'json' | 'svg' | 'png' | string;
-  presetKey?: string;
-  size?: number;
-  children?: FileNode[];
+interface ClipboardState {
+  paths: string[];
+  isCut: boolean;
 }
 
-interface WorkspaceRawNode {
-  id: string;
-  name: string;
-  type: 'file' | 'folder';
-  parent_id?: string | null;
-  path?: string;
-  format?: string;
-  size?: number;
-  children?: WorkspaceRawNode[];
-}
-
-function convertWorkspaceNodeToFileNode(node: WorkspaceRawNode): FileNode {
-  return {
-    id: node.id,
-    name: node.name,
-    type: node.type,
-    parentId: node.parent_id ?? null,
-    path: node.path,
-    format: node.format,
-    size: node.size,
-    children: node.children ? node.children.map(convertWorkspaceNodeToFileNode) : undefined,
-  };
+interface InternalDragPreviewState {
+  paths: string[];
+  primaryName: string;
+  mouseX: number;
+  mouseY: number;
+  centralTarget: DropTargetInfo | null;
 }
 
 export const ExplorerPanel: React.FC = () => {
@@ -64,886 +85,2250 @@ export const ExplorerPanel: React.FC = () => {
   const { t } = useTranslation();
   const sections = toolbox.explorerSections;
 
-  // Root folder path name (like VS Code workspace root, empty by default)
-  const [workspaceName, setWorkspaceName] = useState<string>(() => store.workspaceName || '');
+  const workspacePath = store.workspacePath;
+  const workspaceName = store.workspaceName;
 
-  // File tree state (empty by default, loaded only when folder is opened)
-  const [fileTree, setFileTree] = useState<FileNode[]>(() => {
+  // Explorer persistent view preferences
+  const [sortMode, setSortMode] = useState<ExplorerSortMode>(() => {
+    const raw = localStorage.getItem('chemdraw_explorer_sort_mode');
+    return raw === 'modified' || raw === 'type' || raw === 'size' ? raw : 'name';
+  });
+  const [sortAsc, setSortAsc] = useState<boolean>(() => {
+    return localStorage.getItem('chemdraw_explorer_sort_asc') !== 'false';
+  });
+  const [compactFolders, setCompactFolders] = useState<boolean>(() => {
+    return localStorage.getItem('chemdraw_explorer_compact_folders') !== 'false';
+  });
+  const [showHidden, setShowHidden] = useState<boolean>(() => {
+    return localStorage.getItem('chemdraw_explorer_show_hidden') === 'true';
+  });
+
+  // Raw tree children under workspace root
+  const [rawTree, setRawTree] = useState<FileNode[]>(() => {
     if (store.workspaceNode?.children) {
       return store.workspaceNode.children.map(convertWorkspaceNodeToFileNode);
     }
     return [];
   });
 
-  // Collapsible section states
+  // Collapsible top-level sections
   const [collapsed, setCollapsed] = useState({
     openEditors: false,
     projectFiles: false,
   });
 
-  // Folder expanded states
-  const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
+  // Expanded directory paths persisted per workspace
+  const [expandedPaths, setExpandedPaths] = useState<Set<string>>(() => {
+    if (!store.workspacePath) return new Set();
+    try {
+      const saved = localStorage.getItem(`chemdraw_ws_expanded:${store.workspacePath}`);
+      if (saved) {
+        const parsed = JSON.parse(saved) as unknown;
+        if (Array.isArray(parsed)) {
+          return new Set(parsed.filter((x): x is string => typeof x === 'string'));
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return new Set();
+  });
 
-  const [activeFileId, setActiveFileId] = useState<string | null>(null);
+  // Selection, focus & clipboard
+  const [selectedPaths, setSelectedPaths] = useState<Set<string>>(new Set());
+  const [anchorPath, setAnchorPath] = useState<string | null>(null);
+  const [focusedPath, setFocusedPath] = useState<string | null>(null);
+  const [clipboard, setClipboard] = useState<ClipboardState | null>(null);
+  const treeContainerRef = useRef<HTMLDivElement>(null);
 
-  // Inline rename & creation state
-  const [renamingId, setRenamingId] = useState<string | null>(null);
+  // Inline create & rename states
+  const [renamingNode, setRenamingNode] = useState<FileNode | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const renameInputRef = useRef<HTMLInputElement>(null);
+  const renameSubmittingRef = useRef(false);
+
   const [creatingItem, setCreatingItem] = useState<{
     type: 'file' | 'folder';
-    parentId: string | null;
-    parentPath?: string;
+    parentPath: string;
     value: string;
   } | null>(null);
   const createInputRef = useRef<HTMLInputElement>(null);
+  const createSubmittingRef = useRef(false);
 
-  // Drag and Drop file moving state
-  const [draggedNodeId, setDraggedNodeId] = useState<string | null>(null);
-  const [dragOverFolderId, setDragOverFolderId] = useState<string | null>(null);
+  // Inline Filter / Full-Workspace Filename Search
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [filterQuery, setFilterQuery] = useState('');
+  const [searchMatches, setSearchMatches] = useState<WorkspaceSearchMatch[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const filterInputRef = useRef<HTMLInputElement>(null);
 
-  // File/Folder Context Menu state
-  const [contextMenu, setContextMenu] = useState<{
-    x: number;
-    y: number;
-    node: FileNode;
-  } | null>(null);
-  const contextMenuRef = useRef<HTMLDivElement>(null);
+  // Menus & Modals
+  const [contextMenu, setContextMenu] = useState<ContextMenuTarget | null>(null);
+  const [viewOptionsAnchor, setViewOptionsAnchor] = useState<{ x: number; y: number } | null>(null);
+  const [recentMenuOpen, setRecentMenuOpen] = useState(false);
+  const recentMenuRef = useRef<HTMLDivElement>(null);
+  const [pendingPermanentDelete, setPendingPermanentDelete] = useState<string[] | null>(null);
 
-  // Primary Side Bar Section Visibility Context Menu state (VS Code right-click sidebar header/background)
-  const [sidebarContextMenu, setSidebarContextMenu] = useState<{
-    x: number;
-    y: number;
-  } | null>(null);
-  const sidebarContextMenuRef = useRef<HTMLDivElement>(null);
+  // Drag & Drop states (internal pointer drag + external OS Finder drop)
+  const [dragOverFolderPath, setDragOverFolderPath] = useState<string | null>(null);
+  const [isExternalDragOver, setIsExternalDragOver] = useState(false);
+  const [dragPreview, setDragPreview] = useState<InternalDragPreviewState | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Save tree to localStorage
-  const saveTree = (newTree: FileNode[]) => {
-    setFileTree(newTree);
-    localStorage.setItem('chemdraw_explorer_tree', JSON.stringify(newTree));
-  };
+  const expandedPathsRef = useRef(expandedPaths);
+  expandedPathsRef.current = expandedPaths;
+  const showHiddenRef = useRef(showHidden);
+  showHiddenRef.current = showHidden;
+  const workspacePathRef = useRef(workspacePath);
+  workspacePathRef.current = workspacePath;
 
-  // Close context menus on outside click
+  // Persist expanded folders per workspace
+  const updateExpandedPaths = useCallback(
+    (updater: (prev: Set<string>) => Set<string>) => {
+      setExpandedPaths((prev) => {
+        const next = updater(prev);
+        const ws = workspacePathRef.current;
+        if (ws) {
+          try {
+            localStorage.setItem(`chemdraw_ws_expanded:${ws}`, JSON.stringify(Array.from(next)));
+          } catch {
+            // ignore
+          }
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  // Sorted tree memo
+  const sortedTree = useMemo(
+    () => sortFileNodes(rawTree, sortMode, sortAsc),
+    [rawTree, sortMode, sortAsc]
+  );
+
+  // Flattened visible tree rows (supporting Compact Folders a/b/c & inline creation placement)
+  const visibleRows = useMemo(
+    () =>
+      buildVisibleTreeRows({
+        nodes: sortedTree,
+        rootPath: workspacePath,
+        expandedPaths,
+        compactFolders,
+        creatingParentPath: creatingItem?.parentPath ?? null,
+        renamingPath: renamingNode?.path ?? null,
+      }),
+    [sortedTree, workspacePath, expandedPaths, compactFolders, creatingItem?.parentPath, renamingNode?.path]
+  );
+
+  const visibleNodePaths = useMemo(
+    () =>
+      visibleRows
+        .filter((r) => r.kind === 'node' && r.node)
+        .map((r) => (r.node ? r.node.path : '')),
+    [visibleRows]
+  );
+
+  // Open document lookup map by path for dirty dot & active highlighting
+  const openDocByPath = useMemo(() => {
+    const map = new Map<string, { id: string; isDirty: boolean; isActive: boolean }>();
+    for (const doc of store.getAllDocuments()) {
+      if (doc.filePath) {
+        map.set(doc.filePath, {
+          id: doc.id,
+          isDirty: doc.isDirty,
+          isActive: doc.id === store.activeDocId,
+        });
+      }
+    }
+    return map;
+  }, [store, store.activeDocId, store.revision]);
+
+  // Refresh workspace snapshot keeping expanded directories
+  const refreshWorkspaceTree = useCallback(
+    async (overrideHidden?: boolean, overrideExpanded?: Set<string>) => {
+      const ws = workspacePathRef.current;
+      if (!ws) return;
+      setIsRefreshing(true);
+      try {
+        const expArr = Array.from(overrideExpanded ?? expandedPathsRef.current);
+        const hiddenFlag = overrideHidden ?? showHiddenRef.current;
+        const root = await store.loadWorkspace(ws, {
+          includeHidden: hiddenFlag,
+          expandedPaths: expArr,
+          silent: true,
+        });
+        if (root?.children) {
+          setRawTree(root.children.map(convertWorkspaceNodeToFileNode));
+        }
+      } finally {
+        setIsRefreshing(false);
+      }
+    },
+    [store]
+  );
+
+  // Sync when workspace changes via dialog or startup restore
   useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
-      if (contextMenuRef.current && !contextMenuRef.current.contains(e.target as Node)) {
-        setContextMenu(null);
+    const handleWorkspaceLoaded = (e: Event) => {
+      const root = (e as CustomEvent<WorkspaceNode | null>).detail;
+      if (!root) {
+        setRawTree([]);
+        setSelectedPaths(new Set());
+        setFocusedPath(null);
+        return;
       }
-      if (sidebarContextMenuRef.current && !sidebarContextMenuRef.current.contains(e.target as Node)) {
-        setSidebarContextMenu(null);
+      const converted = root.children ? root.children.map(convertWorkspaceNodeToFileNode) : [];
+      setRawTree(converted);
+
+      try {
+        const saved = localStorage.getItem(`chemdraw_ws_expanded:${root.path}`);
+        if (saved) {
+          const parsed = JSON.parse(saved) as unknown;
+          if (Array.isArray(parsed)) {
+            const restored = new Set(parsed.filter((x): x is string => typeof x === 'string'));
+            setExpandedPaths(restored);
+            return;
+          }
+        }
+      } catch {
+        // ignore
       }
+      setExpandedPaths(new Set());
     };
-    document.addEventListener('mousedown', handleOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-    };
+
+    window.addEventListener('chemdraw-workspace-loaded', handleWorkspaceLoaded);
+    return () => window.removeEventListener('chemdraw-workspace-loaded', handleWorkspaceLoaded);
   }, []);
 
-  // Listen for global expand all / collapse all events
+  // Also sync initial store.workspaceNode if loaded before mount
+  useEffect(() => {
+    if (store.workspaceNode?.children && rawTree.length === 0) {
+      setRawTree(store.workspaceNode.children.map(convertWorkspaceNodeToFileNode));
+    }
+  }, [store.workspaceNode, rawTree.length]);
+
+  // Listen to Rust notify real-time file system events
+  useEffect(() => {
+    if (!isTauri || !workspacePath) return;
+    let disposed = false;
+    let unlistenFn: (() => void) | null = null;
+
+    void listen<WorkspaceFsChangedPayload>('workspace-fs-changed', (event) => {
+      if (disposed) return;
+      if (event.payload.root_path === workspacePathRef.current) {
+        void refreshWorkspaceTree();
+      }
+    }).then((unlisten) => {
+      if (disposed) {
+        unlisten();
+      } else {
+        unlistenFn = unlisten;
+      }
+    });
+
+    return () => {
+      disposed = true;
+      if (unlistenFn) unlistenFn();
+    };
+  }, [workspacePath, refreshWorkspaceTree]);
+
+  // Listen for global expand/collapse events
   useEffect(() => {
     const handleExpandAll = () => {
-      setCollapsed({
-        openEditors: false,
-        projectFiles: false,
-      });
+      setCollapsed({ openEditors: false, projectFiles: false });
     };
-
     const handleCollapseAll = () => {
-      setCollapsed({
-        openEditors: true,
-        projectFiles: true,
-      });
+      setCollapsed({ openEditors: true, projectFiles: true });
+      updateExpandedPaths(() => new Set());
     };
-
     window.addEventListener('chemdraw-explorer-expand-all', handleExpandAll);
     window.addEventListener('chemdraw-explorer-collapse-all', handleCollapseAll);
     return () => {
       window.removeEventListener('chemdraw-explorer-expand-all', handleExpandAll);
       window.removeEventListener('chemdraw-explorer-collapse-all', handleCollapseAll);
     };
-  }, []);
+  }, [updateExpandedPaths]);
 
-  // Listen for workspace loaded events from Rust
+  // Close recent workspaces dropdown on outside click
   useEffect(() => {
-    const handleWorkspaceLoaded = (e: Event) => {
-      const root = (e as CustomEvent<WorkspaceRawNode | null>).detail;
-      if (root) {
-        setWorkspaceName(store.workspaceName);
-        const converted = root.children ? root.children.map(convertWorkspaceNodeToFileNode) : [];
-        saveTree(converted);
-        if (root.children && root.children.length > 0) {
-          const exp: Record<string, boolean> = {};
-          for (const c of root.children) {
-            if (c.type === 'folder') exp[c.id] = true;
-          }
-          setExpandedFolders(prev => ({ ...prev, ...exp }));
-        }
+    if (!recentMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (recentMenuRef.current && !recentMenuRef.current.contains(e.target as Node)) {
+        setRecentMenuOpen(false);
       }
     };
-    window.addEventListener('chemdraw-workspace-loaded', handleWorkspaceLoaded);
-    return () => {
-      window.removeEventListener('chemdraw-workspace-loaded', handleWorkspaceLoaded);
-    };
-  }, []);
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [recentMenuOpen]);
 
-  // Focus rename input when editing starts
+  // Smart stem selection when inline rename starts
   useEffect(() => {
-    if (renamingId && renameInputRef.current) {
-      renameInputRef.current.focus();
-      renameInputRef.current.select();
+    if (renamingNode && renameInputRef.current) {
+      const input = renameInputRef.current;
+      input.focus();
+      const val = renamingNode.name;
+      if (renamingNode.type === 'file' && !val.startsWith('.')) {
+        const dotIdx = val.lastIndexOf('.');
+        if (dotIdx > 0) {
+          input.setSelectionRange(0, dotIdx);
+          return;
+        }
+      }
+      input.select();
     }
-  }, [renamingId]);
+  }, [renamingNode]);
 
   useEffect(() => {
     if (creatingItem && createInputRef.current) {
       createInputRef.current.focus();
-      createInputRef.current.select();
     }
   }, [creatingItem]);
 
-  // Recursive helpers for tree operations
-  const findNode = (nodes: FileNode[], id: string): FileNode | null => {
-    for (const n of nodes) {
-      if (n.id === id) return n;
-      if (n.children) {
-        const found = findNode(n.children, id);
-        if (found) return found;
-      }
+  useEffect(() => {
+    if (filterOpen && filterInputRef.current) {
+      filterInputRef.current.focus();
     }
-    return null;
-  };
+  }, [filterOpen]);
 
-  const removeNodeFromTree = (nodes: FileNode[], id: string): [FileNode[], FileNode | null] => {
-    let removed: FileNode | null = null;
-    const filtered: FileNode[] = [];
-
-    for (const n of nodes) {
-      if (n.id === id) {
-        removed = n;
-        continue;
-      }
-      if (n.children) {
-        const [updatedChildren, childRemoved] = removeNodeFromTree(n.children, id);
-        if (childRemoved) removed = childRemoved;
-        filtered.push({ ...n, children: updatedChildren });
-      } else {
-        filtered.push(n);
-      }
+  // Debounced full-workspace filename search when filterQuery is active
+  useEffect(() => {
+    const q = filterQuery.trim();
+    if (!filterOpen || !q || !workspacePath) {
+      setSearchMatches([]);
+      setIsSearching(false);
+      return;
     }
 
-    return [filtered, removed];
-  };
+    let cancelled = false;
+    setIsSearching(true);
+    const timer = setTimeout(() => {
+      void searchWorkspaceFiles(workspacePath, q, showHidden, 200)
+        .then((res) => {
+          if (!cancelled) {
+            setSearchMatches(res);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setSearchMatches([]);
+        })
+        .finally(() => {
+          if (!cancelled) setIsSearching(false);
+        });
+    }, 120);
 
-  const insertNodeIntoFolder = (
-    nodes: FileNode[],
-    targetFolderId: string | null,
-    nodeToInsert: FileNode
-  ): FileNode[] => {
-    if (targetFolderId === null) {
-      return [...nodes, { ...nodeToInsert, parentId: null }];
-    }
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [filterOpen, filterQuery, workspacePath, showHidden]);
 
-    return nodes.map(n => {
-      if (n.id === targetFolderId && n.type === 'folder') {
-        const children = n.children ? [...n.children] : [];
-        return {
-          ...n,
-          children: [...children, { ...nodeToInsert, parentId: targetFolderId }],
-        };
-      }
-      if (n.children) {
-        return {
-          ...n,
-          children: insertNodeIntoFolder(n.children, targetFolderId, nodeToInsert),
-        };
-      }
-      return n;
-    });
-  };
+  // Lazy-load directory children on demand
+  const expandFolderPath = useCallback(
+    async (folderPath: string, chainPaths?: string[]) => {
+      const pathsToMark = chainPaths && chainPaths.length > 0 ? chainPaths : [folderPath];
+      updateExpandedPaths((prev) => {
+        const next = new Set(prev);
+        for (const p of pathsToMark) next.add(p);
+        return next;
+      });
 
-  const updateNodeInTree = (
-    nodes: FileNode[],
-    id: string,
-    updater: (n: FileNode) => FileNode
-  ): FileNode[] => {
-    return nodes.map(n => {
-      if (n.id === id) {
-        return updater(n);
-      }
-      if (n.children) {
-        return {
-          ...n,
-          children: updateNodeInTree(n.children, id, updater),
-        };
-      }
-      return n;
-    });
-  };
-
-  // 1. Open Folder / Change Workspace
-  const handleOpenFolder = async () => {
-    await store.openFolderDialog();
-  };
-
-  // 2. New File (inline input + disk creation when workspace path is available)
-  const handleNewFile = (parentFolderId?: string) => {
-    const parentNode = parentFolderId ? findNode(fileTree, parentFolderId) : null;
-    const parentPath = parentNode?.path || store.workspaceNode?.path;
-    if (parentFolderId) {
-      setExpandedFolders(prev => ({ ...prev, [parentFolderId]: true }));
-    }
-    setCreatingItem({
-      type: 'file',
-      parentId: parentFolderId ?? null,
-      parentPath,
-      value: 'new_molecule.cdxml',
-    });
-  };
-
-  // 3. New Folder (inline input + disk creation when workspace path is available)
-  const handleNewFolder = (parentFolderId?: string) => {
-    const parentNode = parentFolderId ? findNode(fileTree, parentFolderId) : null;
-    const parentPath = parentNode?.path || store.workspaceNode?.path;
-    if (parentFolderId) {
-      setExpandedFolders(prev => ({ ...prev, [parentFolderId]: true }));
-    }
-    setCreatingItem({
-      type: 'folder',
-      parentId: parentFolderId ?? null,
-      parentPath,
-      value: 'new_folder',
-    });
-  };
-
-  const handleCommitCreate = async () => {
-    const pending = creatingItem;
-    setCreatingItem(null);
-    if (!pending) return;
-    const trimmed = pending.value.trim();
-    if (!trimmed) return;
-
-    if (pending.parentPath) {
-      try {
-        const created = await createWorkspaceItem(
-          pending.parentPath,
-          trimmed,
-          pending.type === 'folder'
-        );
-        if (store.workspaceNode?.path) {
-          await store.loadWorkspace(store.workspaceNode.path);
-        } else {
-          const newNode = convertWorkspaceNodeToFileNode(created);
-          const updated = insertNodeIntoFolder(fileTree, pending.parentId, newNode);
-          saveTree(updated);
+      const targetNode = findNodeByPath(rawTree, folderPath);
+      if (!targetNode || targetNode.children === undefined) {
+        try {
+          const children = await readWorkspaceChildren(folderPath, showHiddenRef.current);
+          const converted = children.map(convertWorkspaceNodeToFileNode);
+          setRawTree((prev) => replaceFolderChildrenInTree(prev, folderPath, converted));
+        } catch (err) {
+          notificationService.error(String(err), { source: 'Explorer' });
         }
-        if (pending.type === 'file') {
-          setActiveFileId(created.id);
+      }
+    },
+    [rawTree, updateExpandedPaths]
+  );
+
+  const toggleFolderRow = useCallback(
+    (tailFolder: FileNode, chainPaths?: string[]) => {
+      if (expandedPaths.has(tailFolder.path)) {
+        updateExpandedPaths((prev) => {
+          const next = new Set(prev);
+          next.delete(tailFolder.path);
+          return next;
+        });
+      } else {
+        void expandFolderPath(tailFolder.path, chainPaths);
+      }
+    },
+    [expandedPaths, expandFolderPath, updateExpandedPaths]
+  );
+
+  // Move or Copy helper (used by Paste, Drag-Move, and Finder External Drop)
+  const performMoveOrCopy = useCallback(
+    async (sources: string[], targetDir: string, isMove: boolean) => {
+      const cleanSources = deduplicateTopLevelPaths(sources);
+      if (cleanSources.length === 0) return;
+
+      try {
+        const resultPaths = await copyOrMoveWorkspaceItems(cleanSources, targetDir, isMove);
+        if (isMove) {
+          for (let i = 0; i < cleanSources.length; i++) {
+            const oldP = cleanSources[i];
+            const newP = resultPaths[i];
+            if (oldP && newP && oldP !== newP) {
+              store.handleWorkspacePathRenamed(oldP, newP);
+            }
+          }
+          updateExpandedPaths((prev) => {
+            const next = new Set(prev);
+            for (let i = 0; i < cleanSources.length; i++) {
+              const oldP = cleanSources[i];
+              const newP = resultPaths[i];
+              if (oldP && newP && oldP !== newP && next.has(oldP)) {
+                next.delete(oldP);
+                next.add(newP);
+              }
+            }
+            if (targetDir !== workspacePathRef.current) {
+              next.add(targetDir);
+            }
+            return next;
+          });
+        } else if (targetDir !== workspacePathRef.current) {
+          updateExpandedPaths((prev) => {
+            const next = new Set(prev);
+            next.add(targetDir);
+            return next;
+          });
+        }
+
+        await refreshWorkspaceTree();
+        setSelectedPaths(new Set(resultPaths));
+        if (resultPaths[0]) {
+          setFocusedPath(resultPaths[0]);
+          setAnchorPath(resultPaths[0]);
+        }
+      } catch (err) {
+        notificationService.error(String(err), { source: 'Explorer' });
+      }
+    },
+    [refreshWorkspaceTree, store, updateExpandedPaths]
+  );
+
+  // Native OS Finder Drag-and-Drop listener via Tauri Webview
+  useEffect(() => {
+    if (!isTauri) return;
+    let disposed = false;
+    let unlistenDrop: (() => void) | null = null;
+
+    const resolveHoveredExplorerFolder = (physX: number, physY: number): { insideExplorer: boolean; folderPath: string | null } => {
+      const dpr = window.devicePixelRatio || 1;
+      const candidates: Array<[number, number]> = [
+        [physX / dpr, physY / dpr],
+        [physX, physY],
+      ];
+
+      for (const [cx, cy] of candidates) {
+        const el = document.elementFromPoint(cx, cy);
+        if (!el) continue;
+        const explorerRoot = el.closest('#explorer-panel-root');
+        if (explorerRoot) {
+          const folderEl = el.closest<HTMLElement>('[data-explorer-folder-path]');
+          const fPath = folderEl?.getAttribute('data-explorer-folder-path') || null;
+          return { insideExplorer: true, folderPath: fPath };
+        }
+      }
+      return { insideExplorer: false, folderPath: null };
+    };
+
+    try {
+      void getCurrentWebview()
+        .onDragDropEvent((event) => {
+          if (disposed) return;
+          const payload = event.payload;
+          if (payload.type === 'enter' || payload.type === 'over') {
+            const { insideExplorer, folderPath } = resolveHoveredExplorerFolder(
+              payload.position.x,
+              payload.position.y
+            );
+            setIsExternalDragOver(insideExplorer);
+            setDragOverFolderPath(insideExplorer ? folderPath || workspacePathRef.current || null : null);
+          } else if (payload.type === 'leave') {
+            setIsExternalDragOver(false);
+            setDragOverFolderPath(null);
+          } else if (payload.type === 'drop') {
+            const { insideExplorer, folderPath } = resolveHoveredExplorerFolder(
+              payload.position.x,
+              payload.position.y
+            );
+            setIsExternalDragOver(false);
+            setDragOverFolderPath(null);
+            if (!insideExplorer || payload.paths.length === 0) return;
+
+            const currentWs = workspacePathRef.current;
+            if (!currentWs) {
+              const firstPath = payload.paths[0];
+              if (firstPath) {
+                void store.loadWorkspace(firstPath).then((loaded) => {
+                  if (!loaded) {
+                    void store.openWorkspaceFile(firstPath, { preview: false });
+                  }
+                });
+              }
+              return;
+            }
+
+            const targetDir = folderPath || currentWs;
+            void performMoveOrCopy(payload.paths, targetDir, false);
+          }
+        })
+        .then((fn) => {
+          if (disposed) {
+            fn();
+          } else {
+            unlistenDrop = fn;
+          }
+        });
+    } catch {
+      // Non-Tauri test/browser fallback
+    }
+
+    return () => {
+      disposed = true;
+      if (unlistenDrop) unlistenDrop();
+    };
+  }, [performMoveOrCopy, store]);
+
+  // Determine default creation directory from current selection/focus
+  const resolveTargetCreationFolder = useCallback(
+    (explicitFolderPath?: string): string => {
+      if (explicitFolderPath) return explicitFolderPath;
+      const candidatePath = focusedPath || Array.from(selectedPaths)[0] || '';
+      if (candidatePath) {
+        const node = findNodeByPath(rawTree, candidatePath);
+        if (node?.type === 'folder') return node.path;
+        if (node?.type === 'file') return getParentDirPath(node.path);
+      }
+      return workspacePath;
+    },
+    [focusedPath, rawTree, selectedPaths, workspacePath]
+  );
+
+  // Start inline creation (pure VS Code blank input)
+  const handleStartNewItem = useCallback(
+    (type: 'file' | 'folder', explicitFolderPath?: string) => {
+      if (!workspacePath) return;
+      setCollapsed((prev) => ({ ...prev, projectFiles: false }));
+      const targetParent = resolveTargetCreationFolder(explicitFolderPath);
+      if (targetParent !== workspacePath) {
+        void expandFolderPath(targetParent);
+      }
+      createSubmittingRef.current = false;
+      setCreatingItem({
+        type,
+        parentPath: targetParent,
+        value: '',
+      });
+    },
+    [expandFolderPath, resolveTargetCreationFolder, workspacePath]
+  );
+
+  const handleCommitCreate = useCallback(async () => {
+    if (createSubmittingRef.current) return;
+    const pending = creatingItem;
+    if (!pending) return;
+
+    const normalizedName = normalizeNewItemName(pending.value, pending.type === 'folder');
+    if (!normalizedName) {
+      setCreatingItem(null);
+      return;
+    }
+
+    createSubmittingRef.current = true;
+    setCreatingItem(null);
+
+    try {
+      const created = await createWorkspaceItem(
+        pending.parentPath,
+        normalizedName,
+        pending.type === 'folder'
+      );
+
+      // Expand any intermediate subfolders created (e.g. "synthesis/step1/mol.xcdx")
+      const createdParent = getParentDirPath(created.path);
+      updateExpandedPaths((prev) => {
+        const next = new Set(prev);
+        if (pending.parentPath !== workspacePath) next.add(pending.parentPath);
+        if (createdParent && createdParent !== workspacePath) next.add(createdParent);
+        if (created.type === 'folder') next.add(created.path);
+        return next;
+      });
+
+      await refreshWorkspaceTree();
+      setSelectedPaths(new Set([created.path]));
+      setFocusedPath(created.path);
+      setAnchorPath(created.path);
+
+      if (created.type === 'file') {
+        await store.openWorkspaceFile(created.path, { preview: false });
+      }
+    } catch (err) {
+      notificationService.error(String(err), { source: 'Explorer' });
+    } finally {
+      createSubmittingRef.current = false;
+    }
+  }, [creatingItem, refreshWorkspaceTree, store, updateExpandedPaths, workspacePath]);
+
+  // Start & commit inline Rename
+  const handleStartRename = useCallback((node: FileNode) => {
+    renameSubmittingRef.current = false;
+    setRenamingNode(node);
+    setRenameValue(node.name);
+  }, []);
+
+  const handleCommitRename = useCallback(async () => {
+    if (renameSubmittingRef.current) return;
+    const target = renamingNode;
+    if (!target) return;
+
+    const trimmed = renameValue.trim();
+    setRenamingNode(null);
+    if (!trimmed || trimmed === target.name) return;
+
+    if (trimmed.includes('/') || trimmed.includes('\\') || trimmed === '.' || trimmed === '..') {
+      notificationService.error(
+        t('explorer.invalid_name', 'Invalid file or folder name'),
+        { source: 'Explorer' }
+      );
+      return;
+    }
+
+    renameSubmittingRef.current = true;
+    const parentDir = getParentDirPath(target.path);
+    const newPath = joinFsPath(parentDir, trimmed);
+
+    try {
+      await renameWorkspaceItem(target.path, newPath);
+      store.handleWorkspacePathRenamed(target.path, newPath);
+
+      updateExpandedPaths((prev) => {
+        const next = new Set<string>();
+        for (const p of prev) {
+          if (p === target.path) {
+            next.add(newPath);
+          } else if (p.startsWith(`${target.path}/`) || p.startsWith(`${target.path}\\`)) {
+            next.add(`${newPath}${p.slice(target.path.length)}`);
+          } else {
+            next.add(p);
+          }
+        }
+        return next;
+      });
+
+      await refreshWorkspaceTree();
+      setSelectedPaths(new Set([newPath]));
+      setFocusedPath(newPath);
+      setAnchorPath(newPath);
+    } catch (err) {
+      notificationService.error(String(err), { source: 'Explorer' });
+    } finally {
+      renameSubmittingRef.current = false;
+    }
+  }, [refreshWorkspaceTree, renameValue, renamingNode, store, t, updateExpandedPaths]);
+
+  // Delete (Trash by default; Modal confirmation for Permanent Delete)
+  const executeDeletePaths = useCallback(
+    async (pathsToDelete: string[], permanent: boolean) => {
+      const clean = deduplicateTopLevelPaths(pathsToDelete);
+      if (clean.length === 0) return;
+
+      try {
+        const deleted = await deleteWorkspaceItems(clean, permanent);
+        store.handleWorkspacePathsDeleted(deleted);
+
+        updateExpandedPaths((prev) => {
+          const next = new Set(prev);
+          for (const dp of deleted) {
+            for (const p of Array.from(next)) {
+              if (p === dp || p.startsWith(`${dp}/`) || p.startsWith(`${dp}\\`)) {
+                next.delete(p);
+              }
+            }
+          }
+          return next;
+        });
+
+        setSelectedPaths((prev) => {
+          const next = new Set(prev);
+          for (const dp of deleted) next.delete(dp);
+          return next;
+        });
+        if (focusedPath && deleted.includes(focusedPath)) {
+          setFocusedPath(null);
+        }
+
+        await refreshWorkspaceTree();
+      } catch (err) {
+        notificationService.error(String(err), { source: 'Explorer' });
+      }
+    },
+    [focusedPath, refreshWorkspaceTree, store, updateExpandedPaths]
+  );
+
+  const handleRequestDelete = useCallback(
+    (permanent: boolean, explicitPaths?: string[]) => {
+      const targets =
+        explicitPaths && explicitPaths.length > 0
+          ? explicitPaths
+          : selectedPaths.size > 0
+            ? Array.from(selectedPaths)
+            : focusedPath
+              ? [focusedPath]
+              : [];
+      const clean = deduplicateTopLevelPaths(targets);
+      if (clean.length === 0) return;
+
+      if (permanent) {
+        setPendingPermanentDelete(clean);
+      } else {
+        void executeDeletePaths(clean, false);
+      }
+    },
+    [executeDeletePaths, focusedPath, selectedPaths]
+  );
+
+  // Clipboard actions: Cut, Copy, Paste, Duplicate, Copy Path
+  const getActiveTargetPaths = useCallback((): string[] => {
+    if (selectedPaths.size > 0) return Array.from(selectedPaths);
+    if (focusedPath) return [focusedPath];
+    return [];
+  }, [focusedPath, selectedPaths]);
+
+  const handleCut = useCallback(() => {
+    const targets = deduplicateTopLevelPaths(getActiveTargetPaths());
+    if (targets.length === 0) return;
+    setClipboard({ paths: targets, isCut: true });
+  }, [getActiveTargetPaths]);
+
+  const handleCopy = useCallback(() => {
+    const targets = deduplicateTopLevelPaths(getActiveTargetPaths());
+    if (targets.length === 0) return;
+    setClipboard({ paths: targets, isCut: false });
+  }, [getActiveTargetPaths]);
+
+  const handlePaste = useCallback(
+    async (explicitFolderPath?: string) => {
+      if (!clipboard || clipboard.paths.length === 0 || !workspacePath) return;
+      const destFolder = resolveTargetCreationFolder(explicitFolderPath);
+      const wasCut = clipboard.isCut;
+      const sources = clipboard.paths;
+      if (wasCut) {
+        setClipboard(null);
+      }
+      await performMoveOrCopy(sources, destFolder, wasCut);
+    },
+    [clipboard, performMoveOrCopy, resolveTargetCreationFolder, workspacePath]
+  );
+
+  const handleDuplicate = useCallback(async () => {
+    const targets = deduplicateTopLevelPaths(getActiveTargetPaths());
+    if (targets.length === 0) return;
+    try {
+      const created = await duplicateWorkspaceItems(targets);
+      await refreshWorkspaceTree();
+      setSelectedPaths(new Set(created));
+      if (created[0]) {
+        setFocusedPath(created[0]);
+        setAnchorPath(created[0]);
+      }
+    } catch (err) {
+      notificationService.error(String(err), { source: 'Explorer' });
+    }
+  }, [getActiveTargetPaths, refreshWorkspaceTree]);
+
+  const handleCopyPath = useCallback(
+    (relative: boolean, explicitPath?: string) => {
+      const target = explicitPath || focusedPath || Array.from(selectedPaths)[0] || workspacePath;
+      if (!target) return;
+      const value = relative && workspacePath ? getRelativePath(workspacePath, target) : target;
+      void navigator.clipboard.writeText(value);
+    },
+    [focusedPath, selectedPaths, workspacePath]
+  );
+
+  // Open file helpers (Preview Tab vs Pinned Tab vs Split Right vs Raw Text)
+  const handleOpenFilePreview = useCallback(
+    (filePath: string) => {
+      void store.openWorkspaceFile(filePath, { preview: true });
+    },
+    [store]
+  );
+
+  const handleOpenFilePinned = useCallback(
+    (filePath: string) => {
+      void store.openWorkspaceFile(filePath, { preview: false });
+    },
+    [store]
+  );
+
+  const handleOpenFileToSide = useCallback(
+    async (filePath: string) => {
+      const doc = await store.openWorkspaceFile(filePath, { preview: false });
+      if (doc) {
+        workbenchLayoutStore.openDocumentToSide(doc.id);
+      }
+    },
+    [store]
+  );
+
+  const handleOpenFileRawText = useCallback(
+    (filePath: string) => {
+      void store.openWorkspaceFile(filePath, { preview: false, forceReadonlyText: true });
+    },
+    [store]
+  );
+
+  // Reveal a search match inside the folder tree by auto-expanding its ancestor directories
+  const revealPathInTree = useCallback(
+    async (targetPath: string) => {
+      if (!workspacePath) return;
+      const rel = getRelativePath(workspacePath, targetPath);
+      const parts = rel.split('/').filter(Boolean);
+      const ancestors: string[] = [];
+      let accum = workspacePath;
+      for (let i = 0; i < parts.length - 1; i++) {
+        const part = parts[i];
+        if (part) {
+          accum = joinFsPath(accum, part);
+          ancestors.push(accum);
+        }
+      }
+
+      const nextExpanded = new Set(expandedPathsRef.current);
+      for (const anc of ancestors) nextExpanded.add(anc);
+      updateExpandedPaths(() => nextExpanded);
+      await refreshWorkspaceTree(undefined, nextExpanded);
+
+      setFilterOpen(false);
+      setFilterQuery('');
+      setSelectedPaths(new Set([targetPath]));
+      setFocusedPath(targetPath);
+      setAnchorPath(targetPath);
+      treeContainerRef.current?.focus();
+    },
+    [refreshWorkspaceTree, updateExpandedPaths, workspacePath]
+  );
+
+  // Row selection click handler (supports Cmd/Ctrl toggle & Shift range select)
+  const handleSelectRow = useCallback(
+    (
+      e: React.MouseEvent,
+      targetNode: FileNode,
+      options?: { isFolderToggle?: boolean; chainPaths?: string[] }
+    ) => {
+      e.stopPropagation();
+      treeContainerRef.current?.focus();
+
+      const isToggle = e.metaKey || e.ctrlKey;
+      const isRange = e.shiftKey;
+
+      if (isRange && anchorPath) {
+        const startIdx = visibleNodePaths.indexOf(anchorPath);
+        const endIdx = visibleNodePaths.indexOf(targetNode.path);
+        if (startIdx !== -1 && endIdx !== -1) {
+          const [lo, hi] = startIdx <= endIdx ? [startIdx, endIdx] : [endIdx, startIdx];
+          const rangePaths = visibleNodePaths.slice(lo, hi + 1);
+          setSelectedPaths(new Set(rangePaths));
+          setFocusedPath(targetNode.path);
+          return;
+        }
+      }
+
+      if (isToggle) {
+        setSelectedPaths((prev) => {
+          const next = new Set(prev);
+          if (next.has(targetNode.path)) {
+            next.delete(targetNode.path);
+          } else {
+            next.add(targetNode.path);
+          }
+          return next;
+        });
+        setAnchorPath(targetNode.path);
+        setFocusedPath(targetNode.path);
+        return;
+      }
+
+      setSelectedPaths(new Set([targetNode.path]));
+      setAnchorPath(targetNode.path);
+      setFocusedPath(targetNode.path);
+
+      if (targetNode.type === 'folder') {
+        if (options?.isFolderToggle !== false) {
+          toggleFolderRow(targetNode, options?.chainPaths);
+        }
+      } else {
+        handleOpenFilePreview(targetNode.path);
+      }
+    },
+    [anchorPath, handleOpenFilePreview, toggleFolderRow, visibleNodePaths]
+  );
+
+  // Unified pointer-based drag & drop (Tree internal move + hover auto-expand + drag-to-editor 5-way split!)
+  const handleNodePointerDown = useCallback(
+    (e: React.MouseEvent, node: FileNode) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (renamingNode || creatingItem) return;
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const dragSources = selectedPaths.has(node.path)
+        ? deduplicateTopLevelPaths(Array.from(selectedPaths))
+        : [node.path];
+      const hasFileInDrag =
+        node.type === 'file' ||
+        dragSources.some((p) => findNodeByPath(rawTree, p)?.type === 'file');
+
+      let started = false;
+      let currentHoverFolder: string | null = null;
+      let currentCentralTarget: DropTargetInfo | null = null;
+      let hoverExpandTimer: ReturnType<typeof setTimeout> | null = null;
+      let pendingExpandFolder: string | null = null;
+
+      const clearExpandTimer = () => {
+        if (hoverExpandTimer) {
+          clearTimeout(hoverExpandTimer);
+          hoverExpandTimer = null;
+        }
+        pendingExpandFolder = null;
+      };
+
+      const onMouseMove = (ev: MouseEvent) => {
+        if (!started) {
+          if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) {
+            return;
+          }
+          started = true;
+          document.body.style.cursor = 'grabbing';
+        }
+
+        const hitEl = document.elementFromPoint(ev.clientX, ev.clientY);
+        const insideExplorer = Boolean(hitEl?.closest('#explorer-panel-root'));
+
+        if (insideExplorer) {
+          currentCentralTarget = null;
+          const folderRow = hitEl?.closest<HTMLElement>('[data-explorer-folder-path]');
+          const folderPath = folderRow?.getAttribute('data-explorer-folder-path') || null;
+          const treeArea = Boolean(hitEl?.closest('[data-explorer-tree-area]'));
+
+          const candidateTarget = folderPath || (treeArea ? workspacePathRef.current : null);
+          const isInvalidSelfOrChild =
+            candidateTarget !== null &&
+            dragSources.some(
+              (src) =>
+                candidateTarget === src ||
+                candidateTarget.startsWith(`${src}/`) ||
+                candidateTarget.startsWith(`${src}\\`)
+            );
+
+          const validFolder = isInvalidSelfOrChild ? null : candidateTarget;
+          if (validFolder !== currentHoverFolder) {
+            currentHoverFolder = validFolder;
+            setDragOverFolderPath(validFolder);
+            clearExpandTimer();
+
+            if (
+              validFolder &&
+              validFolder !== workspacePathRef.current &&
+              !expandedPathsRef.current.has(validFolder)
+            ) {
+              pendingExpandFolder = validFolder;
+              hoverExpandTimer = setTimeout(() => {
+                if (pendingExpandFolder) {
+                  void expandFolderPath(pendingExpandFolder);
+                }
+              }, 450);
+            }
+          }
+
+          setDragPreview({
+            paths: dragSources,
+            primaryName: node.name,
+            mouseX: ev.clientX,
+            mouseY: ev.clientY,
+            centralTarget: null,
+          });
+        } else {
+          clearExpandTimer();
+          if (currentHoverFolder !== null) {
+            currentHoverFolder = null;
+            setDragOverFolderPath(null);
+          }
+
+          if (hasFileInDrag) {
+            currentCentralTarget = workbenchLayoutStore.hitTestCentralDropTarget(
+              ev.clientX,
+              ev.clientY
+            );
+          } else {
+            currentCentralTarget = null;
+          }
+
+          setDragPreview({
+            paths: dragSources,
+            primaryName: node.name,
+            mouseX: ev.clientX,
+            mouseY: ev.clientY,
+            centralTarget: currentCentralTarget,
+          });
+        }
+      };
+
+      const onMouseUp = () => {
+        clearExpandTimer();
+        window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('mouseup', onMouseUp);
+        if (!started) return;
+
+        document.body.style.cursor = '';
+        setDragOverFolderPath(null);
+        setDragPreview(null);
+
+        if (currentHoverFolder) {
+          void performMoveOrCopy(dragSources, currentHoverFolder, true);
+        } else if (currentCentralTarget && hasFileInDrag) {
+          const dropTarget = currentCentralTarget;
+          const fileSources = dragSources.filter(
+            (p) => findNodeByPath(rawTree, p)?.type !== 'folder'
+          );
+          void (async () => {
+            for (let i = 0; i < fileSources.length; i++) {
+              const fp = fileSources[i];
+              if (!fp) continue;
+              const openedDoc = await store.openWorkspaceFile(fp, { preview: false });
+              if (openedDoc && i === 0) {
+                workbenchLayoutStore.dropView(`doc_${openedDoc.id}`, dropTarget);
+              }
+            }
+          })();
+        }
+      };
+
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
+    },
+    [creatingItem, expandFolderPath, performMoveOrCopy, rawTree, renamingNode, selectedPaths, store]
+  );
+
+  // Keyboard navigation & shortcuts inside Explorer tree (macOS native / VS Code semantics)
+  const handleTreeKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (renamingNode || creatingItem) return;
+      const targetTag = (e.target as HTMLElement)?.tagName;
+      if (targetTag === 'INPUT' || targetTag === 'TEXTAREA') return;
+
+      const isMod = e.metaKey || e.ctrlKey;
+
+      // ⌘F -> Open inline filter bar
+      if (isMod && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        e.stopPropagation();
+        setFilterOpen(true);
+        return;
+      }
+
+      // ⌘A -> Select all visible rows
+      if (isMod && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setSelectedPaths(new Set(visibleNodePaths));
+        return;
+      }
+
+      // ⌘C / ⌘X / ⌘V / ⌘D
+      if (isMod && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        handleCopy();
+        return;
+      }
+      if (isMod && e.key.toLowerCase() === 'x') {
+        e.preventDefault();
+        handleCut();
+        return;
+      }
+      if (isMod && e.key.toLowerCase() === 'v') {
+        e.preventDefault();
+        void handlePaste();
+        return;
+      }
+      if (isMod && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        void handleDuplicate();
+        return;
+      }
+
+      // ⌘Backspace or Delete -> Move to Trash (Shift -> Permanent Delete)
+      if ((isMod && e.key === 'Backspace') || e.key === 'Delete') {
+        e.preventDefault();
+        handleRequestDelete(e.shiftKey);
+        return;
+      }
+
+      // ⌘ArrowDown -> Open file pinned / expand folder
+      if (isMod && e.key === 'ArrowDown') {
+        e.preventDefault();
+        const activeP = focusedPath || Array.from(selectedPaths)[0];
+        if (!activeP) return;
+        const node = findNodeByPath(rawTree, activeP);
+        if (!node) return;
+        if (node.type === 'folder') {
+          void expandFolderPath(node.path);
+        } else {
+          handleOpenFilePinned(node.path);
         }
         return;
-      } catch (err) {
-        console.warn('Failed to create workspace item on disk:', err);
       }
-    }
 
-    const newId = `${pending.type}_${Date.now()}`;
-    const newNode: FileNode =
-      pending.type === 'file'
-        ? {
-            id: newId,
-            name: trimmed,
-            type: 'file',
-            parentId: pending.parentId,
-            format: trimmed.endsWith('.mol') ? 'mol' : 'cdxml',
+      // Space -> Preview file or toggle folder
+      if (!isMod && e.key === ' ') {
+        e.preventDefault();
+        const activeP = focusedPath || Array.from(selectedPaths)[0];
+        if (!activeP) return;
+        const node = findNodeByPath(rawTree, activeP);
+        if (!node) return;
+        if (node.type === 'folder') {
+          toggleFolderRow(node);
+        } else {
+          handleOpenFilePreview(node.path);
+        }
+        return;
+      }
+
+      // Enter or F2 -> Rename (macOS native / VS Code convention)
+      if ((!isMod && e.key === 'Enter') || e.key === 'F2') {
+        e.preventDefault();
+        const activeP = focusedPath || Array.from(selectedPaths)[0];
+        if (!activeP) return;
+        const node = findNodeByPath(rawTree, activeP);
+        if (node) {
+          handleStartRename(node);
+        }
+        return;
+      }
+
+      // Escape -> Clear filter or cut state
+      if (e.key === 'Escape') {
+        if (filterOpen) {
+          e.preventDefault();
+          setFilterOpen(false);
+          setFilterQuery('');
+        } else if (clipboard?.isCut) {
+          e.preventDefault();
+          setClipboard(null);
+        }
+        return;
+      }
+
+      // ArrowUp / ArrowDown
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (visibleNodePaths.length === 0) return;
+        const curIdx = focusedPath ? visibleNodePaths.indexOf(focusedPath) : -1;
+        const nextIdx =
+          e.key === 'ArrowDown'
+            ? Math.min(visibleNodePaths.length - 1, curIdx + 1)
+            : Math.max(0, curIdx <= 0 ? 0 : curIdx - 1);
+        const nextPath = visibleNodePaths[nextIdx];
+        if (!nextPath) return;
+
+        setFocusedPath(nextPath);
+        if (e.shiftKey) {
+          const base = anchorPath || focusedPath || nextPath;
+          const bIdx = visibleNodePaths.indexOf(base);
+          if (bIdx !== -1) {
+            const [lo, hi] = bIdx <= nextIdx ? [bIdx, nextIdx] : [nextIdx, bIdx];
+            setSelectedPaths(new Set(visibleNodePaths.slice(lo, hi + 1)));
           }
-        : {
-            id: newId,
-            name: trimmed,
-            type: 'folder',
-            parentId: pending.parentId,
-            children: [],
-          };
-    const updated = insertNodeIntoFolder(fileTree, pending.parentId, newNode);
-    saveTree(updated);
-    if (pending.type === 'file') {
-      setActiveFileId(newId);
-    }
-  };
-
-  // 4. Rename Node
-  const handleStartRename = (node: FileNode) => {
-    setRenamingId(node.id);
-    setRenameValue(node.name);
-    setContextMenu(null);
-  };
-
-  const handleCommitRename = () => {
-    if (!renamingId || !renameValue.trim()) {
-      setRenamingId(null);
-      return;
-    }
-
-    const updated = updateNodeInTree(fileTree, renamingId, n => ({
-      ...n,
-      name: renameValue.trim(),
-    }));
-    saveTree(updated);
-    setRenamingId(null);
-  };
-
-  // 5. Delete Node
-  const handleDeleteNode = (node: FileNode) => {
-    setContextMenu(null);
-    const confirmed = window.confirm(t('explorer.confirm_delete', 'Permanently delete "{name}"? This action cannot be undone.', { name: node.name }));
-    if (!confirmed) return;
-
-    const [updated] = removeNodeFromTree(fileTree, node.id);
-    saveTree(updated);
-    if (activeFileId === node.id) {
-      setActiveFileId('file_active_untitled');
-    }
-  };
-
-  // 6. Move Node (Drag and Drop)
-  const handleDragStart = (e: React.DragEvent, node: FileNode) => {
-    e.stopPropagation();
-    setDraggedNodeId(node.id);
-    e.dataTransfer.setData('text/plain', node.id);
-    e.dataTransfer.effectAllowed = 'move';
-  };
-
-  const handleDragOverFolder = (e: React.DragEvent, folderId: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (draggedNodeId !== folderId) {
-      setDragOverFolderId(folderId);
-      e.dataTransfer.dropEffect = 'move';
-    }
-  };
-
-  const handleDropOnFolder = (e: React.DragEvent, targetFolderId: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragOverFolderId(null);
-
-    const sourceId = draggedNodeId || e.dataTransfer.getData('text/plain');
-    if (!sourceId || sourceId === targetFolderId) return;
-
-    // Check circular drop
-    const sourceNode = findNode(fileTree, sourceId);
-    if (!sourceNode) return;
-
-    const [treeWithoutSource, removed] = removeNodeFromTree(fileTree, sourceId);
-    if (!removed) return;
-
-    const updated = insertNodeIntoFolder(treeWithoutSource, targetFolderId, removed);
-    saveTree(updated);
-    setExpandedFolders(prev => ({ ...prev, [targetFolderId]: true }));
-    setDraggedNodeId(null);
-  };
-
-  // 7. Click File -> Load on Canvas
-  const handleFileClick = async (item: FileNode) => {
-    setActiveFileId(item.id);
-    if (item.path) {
-      await store.loadChemicalFile(item.path);
-      return;
-    }
-    if (item.presetKey) {
-      if (item.presetKey === 'graphene' || item.presetKey === 'nanolattice') {
-        await loadBenchmark(item.presetKey);
-      } else {
-        await loadPreset(item.presetKey);
-      }
-    }
-  };
-
-  const toggleFolder = (folderId: string) => {
-    setExpandedFolders(prev => ({ ...prev, [folderId]: !prev[folderId] }));
-  };
-
-  const toggleSection = (section: keyof typeof collapsed) => {
-    setCollapsed(prev => ({ ...prev, [section]: !prev[section] }));
-  };
-
-  // Render hierarchical tree
-  const renderTreeNodes = (items: FileNode[], depth = 0) => {
-    return items.map(item => {
-      const isRenaming = renamingId === item.id;
-
-      if (item.type === 'folder') {
-        const isExpanded = !!expandedFolders[item.id];
-        const isDragTarget = dragOverFolderId === item.id;
-
-        return (
-          <div
-            key={item.id}
-            className="w-full"
-            onDragOver={e => handleDragOverFolder(e, item.id)}
-            onDragLeave={() => setDragOverFolderId(null)}
-            onDrop={e => handleDropOnFolder(e, item.id)}
-          >
-            <div
-              draggable={!isRenaming}
-              onDragStart={e => handleDragStart(e, item)}
-              onContextMenu={e => {
-                e.preventDefault();
-                setContextMenu({ x: e.clientX, y: e.clientY, node: item });
-              }}
-              className={`group flex items-center justify-between py-1 px-1.5 rounded cursor-pointer transition-colors text-xs font-semibold ${
-                isDragTarget
-                  ? 'bg-sky-100 ring-2 ring-sky-500 text-sky-900'
-                  : 'hover:bg-slate-100 text-slate-700'
-              }`}
-              style={{ paddingLeft: `${depth * 12 + 6}px` }}
-              onClick={() => toggleFolder(item.id)}
-            >
-              <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                {isExpanded ? (
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                ) : (
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                )}
-                {isExpanded ? (
-                  <FolderOpen className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                ) : (
-                  <Folder className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                )}
-
-                {isRenaming ? (
-                  <input
-                    ref={renameInputRef}
-                    type="text"
-                    value={renameValue}
-                    onClick={e => e.stopPropagation()}
-                    onChange={e => setRenameValue(e.target.value)}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') handleCommitRename();
-                      if (e.key === 'Escape') setRenamingId(null);
-                    }}
-                    onBlur={handleCommitRename}
-                    className="px-1 py-0.5 text-xs bg-white border border-sky-500 rounded focus:outline-none w-32 font-normal"
-                  />
-                ) : (
-                  <span className="truncate">{item.name}</span>
-                )}
-              </div>
-
-              {/* Action shortcuts on hover */}
-              <div className="opacity-0 group-hover:opacity-100 flex items-center gap-0.5 shrink-0">
-                <button
-                  onClick={e => {
-                    e.stopPropagation();
-                    handleNewFile(item.id);
-                  }}
-                  className="p-0.5 hover:bg-slate-200 rounded text-slate-400 hover:text-slate-800"
-          title={t('explorer.new_file_here', 'New File Here')}
-                >
-                  <FilePlus className="w-3 h-3" />
-                </button>
-                <button
-                  onClick={e => {
-                    e.stopPropagation();
-                    handleNewFolder(item.id);
-                  }}
-                  className="p-0.5 hover:bg-slate-200 rounded text-slate-400 hover:text-slate-800"
-          title={t('explorer.new_folder_here', 'New Folder Here')}
-                >
-                  <FolderPlus className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
-
-            {isExpanded && item.children && (
-              <div className="w-full">
-                {renderTreeNodes(item.children, depth + 1)}
-              </div>
-            )}
-          </div>
-        );
+        } else {
+          setSelectedPaths(new Set([nextPath]));
+          setAnchorPath(nextPath);
+        }
+        return;
       }
 
-      // File item
-      const isActive = activeFileId === item.id;
+      // ArrowRight -> Expand folder or step into first child
+      if (e.key === 'ArrowRight' && focusedPath) {
+        e.preventDefault();
+        const node = findNodeByPath(rawTree, focusedPath);
+        if (node?.type === 'folder') {
+          if (!expandedPaths.has(node.path)) {
+            void expandFolderPath(node.path);
+          } else if (node.children && node.children.length > 0 && node.children[0]) {
+            const firstChild = node.children[0].path;
+            setFocusedPath(firstChild);
+            setSelectedPaths(new Set([firstChild]));
+            setAnchorPath(firstChild);
+          }
+        }
+        return;
+      }
 
-      return (
-        <div
-          key={item.id}
-          draggable={!isRenaming}
-          onDragStart={e => handleDragStart(e, item)}
-          onContextMenu={e => {
-            e.preventDefault();
-            setContextMenu({ x: e.clientX, y: e.clientY, node: item });
-          }}
-          onClick={() => handleFileClick(item)}
-          className={`group flex items-center justify-between py-1 px-1.5 rounded text-xs cursor-pointer transition-colors ${
-            isActive
-              ? 'bg-sky-50 text-sky-800 font-semibold border-l-2 border-sky-600'
-              : 'hover:bg-slate-100/80 text-slate-600'
-          }`}
-          style={{ paddingLeft: `${depth * 12 + 18}px` }}
-                title={t('explorer.item_hint', 'Click to load {name} / right-click for menu', { name: item.name })}
-        >
-          <div className="flex items-center gap-1.5 min-w-0 flex-1">
-            <FileCode className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-sky-600' : 'text-slate-400'}`} />
+      // ArrowLeft -> Collapse folder or jump to parent folder
+      if (e.key === 'ArrowLeft' && focusedPath) {
+        e.preventDefault();
+        const node = findNodeByPath(rawTree, focusedPath);
+        if (node?.type === 'folder' && expandedPaths.has(node.path)) {
+          updateExpandedPaths((prev) => {
+            const next = new Set(prev);
+            next.delete(node.path);
+            return next;
+          });
+        } else {
+          const parentDir = getParentDirPath(focusedPath);
+          if (parentDir && parentDir !== workspacePath && visibleNodePaths.includes(parentDir)) {
+            setFocusedPath(parentDir);
+            setSelectedPaths(new Set([parentDir]));
+            setAnchorPath(parentDir);
+          }
+        }
+        return;
+      }
 
-            {isRenaming ? (
-              <input
-                ref={renameInputRef}
-                type="text"
-                value={renameValue}
-                onClick={e => e.stopPropagation()}
-                onChange={e => setRenameValue(e.target.value)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter') handleCommitRename();
-                  if (e.key === 'Escape') setRenamingId(null);
-                }}
-                onBlur={handleCommitRename}
-                className="px-1 py-0.5 text-xs bg-white border border-sky-500 rounded focus:outline-none w-36 font-normal"
-              />
-            ) : (
-              <span className="truncate">{item.name}</span>
-            )}
-          </div>
+      // Type-to-Filter: direct printable character typing opens filter bar automatically!
+      if (
+        !isMod &&
+        !e.altKey &&
+        e.key.length === 1 &&
+        /[a-zA-Z0-9._-]/.test(e.key) &&
+        workspacePath
+      ) {
+        e.preventDefault();
+        setFilterOpen(true);
+        setFilterQuery((prev) => `${prev}${e.key}`);
+      }
+    },
+    [
+      anchorPath,
+      clipboard?.isCut,
+      creatingItem,
+      expandFolderPath,
+      expandedPaths,
+      filterOpen,
+      focusedPath,
+      handleCopy,
+      handleCut,
+      handleDuplicate,
+      handleOpenFilePinned,
+      handleOpenFilePreview,
+      handlePaste,
+      handleRequestDelete,
+      handleStartRename,
+      rawTree,
+      renamingNode,
+      selectedPaths,
+      toggleFolderRow,
+      updateExpandedPaths,
+      visibleNodePaths,
+      workspacePath,
+    ]
+  );
 
-          <div className="flex items-center gap-1 shrink-0">
-            {isActive && <Check className="w-3 h-3 text-sky-600 shrink-0" />}
-            <button
-              onClick={e => {
-                e.stopPropagation();
-                handleStartRename(item);
-              }}
-              className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-slate-200 rounded text-slate-400 hover:text-slate-800"
-          title={t('explorer.rename_f2', 'Rename (F2)')}
-            >
-              <Edit3 className="w-3 h-3" />
-            </button>
-            <button
-              onClick={e => {
-                e.stopPropagation();
-                handleDeleteNode(item);
-              }}
-              className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-red-100 rounded text-slate-400 hover:text-red-600"
-          title={t('action.delete', 'Delete')}
-            >
-              <Trash2 className="w-3 h-3" />
-            </button>
-          </div>
-        </div>
-      );
+  // Preference mutators
+  const handleChangeSortMode = (mode: ExplorerSortMode) => {
+    setSortMode(mode);
+    localStorage.setItem('chemdraw_explorer_sort_mode', mode);
+  };
+
+  const handleToggleSortAsc = () => {
+    setSortAsc((prev) => {
+      const next = !prev;
+      localStorage.setItem('chemdraw_explorer_sort_asc', String(next));
+      return next;
     });
+  };
+
+  const handleToggleCompactFolders = () => {
+    setCompactFolders((prev) => {
+      const next = !prev;
+      localStorage.setItem('chemdraw_explorer_compact_folders', String(next));
+      return next;
+    });
+  };
+
+  const handleToggleShowHidden = () => {
+    const next = !showHidden;
+    setShowHidden(next);
+    localStorage.setItem('chemdraw_explorer_show_hidden', String(next));
+    void refreshWorkspaceTree(next);
+  };
+
+  const openDocs = store.getAllDocuments();
+  const hasDirtyDocs = openDocs.some((d) => d.isDirty);
+
+  const handleSaveAllOpenDocs = async () => {
+    for (const d of openDocs) {
+      if (d.isDirty) {
+        await store.saveCurrentFile(d.id);
+      }
+    }
+  };
+
+  const handleCloseSavedDocs = () => {
+    for (const d of [...openDocs]) {
+      if (!d.isDirty) {
+        store.closeDocument(d.id);
+        workbenchLayoutStore.closeDocument(d.id);
+      }
+    }
+  };
+
+  const getCentralZoneBadge = (zone: DropTargetInfo['zone']) => {
+    switch (zone) {
+      case 'left':
+        return { label: t('dock.drop_left', 'Split Left'), Icon: ArrowLeftToLine };
+      case 'right':
+        return { label: t('dock.drop_right', 'Split Right'), Icon: ArrowRightToLine };
+      case 'top':
+        return { label: t('dock.drop_top', 'Split Top'), Icon: ArrowUpToLine };
+      case 'bottom':
+        return { label: t('dock.drop_bottom', 'Split Bottom'), Icon: ArrowDownToLine };
+      case 'center':
+      default:
+        return { label: t('dock.drop_tab', 'Add Tab'), Icon: Layers };
+    }
   };
 
   return (
     <div
+      id="explorer-panel-root"
       onContextMenu={(e) => {
-        if (!(e.target as HTMLElement).closest('.file-tree-node')) {
+        if (!(e.target as HTMLElement).closest('[data-explorer-row]')) {
           e.preventDefault();
-          setSidebarContextMenu({ x: e.clientX, y: e.clientY });
+          if (workspacePath) {
+            setContextMenu({
+              x: e.clientX,
+              y: e.clientY,
+              node: null,
+              selectedCount: selectedPaths.size,
+            });
+          } else {
+            setViewOptionsAnchor({ x: e.clientX, y: e.clientY });
+          }
         }
       }}
-      className="h-full w-full bg-white flex flex-col select-none text-xs text-slate-700 overflow-hidden relative"
+      className={`h-full w-full bg-white flex flex-col select-none text-xs text-slate-700 overflow-hidden relative ${
+        isExternalDragOver ? 'ring-2 ring-inset ring-sky-500 bg-sky-50/20' : ''
+      }`}
     >
-      {/* Scrollable Sections */}
-      <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
-        {/* Section 1: OPEN EDITORS (打开的文档) */}
+      <div className="flex-1 flex flex-col min-h-0 overflow-hidden divide-y divide-slate-100">
+        {/* Section 1: OPEN EDITORS */}
         {sections.openEditors && (
-          <div className="py-1">
-          <button
-            onClick={() => toggleSection('openEditors')}
-            className="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider hover:bg-slate-50 transition-colors text-left"
-          >
-            <span className="flex items-center gap-1">
-              {collapsed.openEditors ? (
-                <ChevronRight className="w-3.5 h-3.5" />
-              ) : (
-                <ChevronDown className="w-3.5 h-3.5" />
-              )}
-                  {t('explorer.open_editors', 'Open Editors')}
-            </span>
-            <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-mono font-semibold">
-              {store.getAllDocuments().length}
-            </span>
-          </button>
+          <div className="shrink-0 max-h-48 flex flex-col">
+            <div
+              onClick={() => setCollapsed((p) => ({ ...p, openEditors: !p.openEditors }))}
+              className="group w-full flex items-center justify-between px-2 py-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider hover:bg-slate-50 transition-colors cursor-pointer shrink-0"
+            >
+              <span className="flex items-center gap-1 min-w-0">
+                {collapsed.openEditors ? (
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span className="truncate">{t('explorer.open_editors', 'Open Editors')}</span>
+              </span>
 
-          {!collapsed.openEditors && (
-            <div className="px-2 py-1 space-y-0.5">
-              {store.getAllDocuments().map((doc) => {
-                const isActive = doc.id === store.activeDocId;
-                return (
-                  <div
-                    key={doc.id}
-                    onClick={() => {
-                      store.setActiveDocument(doc.id);
-                      window.dispatchEvent(new CustomEvent('chemdraw-focus-tab', { detail: doc.id }));
-                    }}
-                    className={`group flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer transition-colors ${
-                      isActive
-                        ? 'bg-sky-50 text-sky-800 border border-sky-200 font-semibold shadow-2xs'
-                        : 'hover:bg-slate-100 text-slate-700 border border-transparent'
-                    }`}
+              <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                {hasDirtyDocs && (
+                  <button
+                    type="button"
+                    onClick={() => void handleSaveAllOpenDocs()}
+                    className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-slate-200/80 text-sky-600 hover:text-sky-800 transition-opacity cursor-pointer"
+                    title={t('explorer.save_all', 'Save All')}
                   >
-                    <FileCode className={`w-4 h-4 shrink-0 ${isActive ? 'text-sky-600' : 'text-slate-400'}`} />
-                    <div className="flex-1 min-w-0">
-                      <div className="truncate text-xs flex items-center gap-1">
-                        {doc.fileName}
-                        {doc.isDirty && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 inline-block" title="Unsaved changes" />
-                        )}
-                      </div>
-                      <div className="text-[10px] text-slate-400 font-normal truncate">
-                  {doc.filePath || t('explorer.unsaved', 'Unsaved Document')}
-                      </div>
-                    </div>
-                    {/* Save dirty document button */}
-                    {doc.isDirty && (
+                    <Save className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                {openDocs.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={handleCloseSavedDocs}
+                    className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-opacity cursor-pointer"
+                    title={t('explorer.close_saved', 'Close Saved Editors')}
+                  >
+                    <FolderX className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-mono font-semibold">
+                  {openDocs.length}
+                </span>
+              </div>
+            </div>
+
+            {!collapsed.openEditors && (
+              <div className="overflow-y-auto px-1.5 pb-1 space-y-0.5">
+                {openDocs.map((doc) => {
+                  const isActive = doc.id === store.activeDocId;
+                  return (
+                    <div
+                      key={doc.id}
+                      data-explorer-row="open-editor"
+                      onClick={() => {
+                        store.setActiveDocument(doc.id);
+                        workbenchLayoutStore.focusView(`doc_${doc.id}`);
+                      }}
+                      onDoubleClick={() => {
+                        store.pinDocument(doc.id);
+                      }}
+                      className={`group flex items-center gap-1.5 px-2 py-1 rounded cursor-pointer transition-colors ${
+                        isActive
+                          ? 'bg-sky-50 text-sky-900 font-medium'
+                          : 'hover:bg-slate-100/80 text-slate-700'
+                      }`}
+                    >
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          store.setActiveDocument(doc.id);
-                          store.saveCurrentFile(doc.id);
+                          store.closeDocument(doc.id);
+                          workbenchLayoutStore.closeDocument(doc.id);
                         }}
-                        className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-slate-200 text-sky-600 hover:text-sky-800 transition-opacity"
-                      title={t('menu.file.save', 'Save (⌘S)')}
+                        className={`p-0.5 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-700 shrink-0 cursor-pointer ${
+                          doc.isDirty ? 'hidden group-hover:inline-flex' : 'opacity-0 group-hover:opacity-100'
+                        }`}
+                        title={t('action.close', 'Close')}
                       >
-                        <Save className="w-3.5 h-3.5" />
+                        <X className="w-3 h-3" />
                       </button>
-                    )}
-                    {/* Close document button */}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        window.dispatchEvent(new CustomEvent('chemdraw-close-tab', { detail: doc.id }));
-                      }}
-                      className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition-opacity"
-                      title={t('action.close', 'Close')}
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                    {!doc.isDirty ? (
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 group-hover:hidden" title="Synchronized" />
-                    ) : (
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 group-hover:hidden" title="Unsaved" />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+                      {doc.isDirty && (
+                        <span
+                          className="w-4 h-4 flex items-center justify-center group-hover:hidden shrink-0"
+                          title={t('explorer.unsaved', 'Unsaved Document')}
+                        >
+                          <span className="w-2 h-2 rounded-full bg-amber-500" />
+                        </span>
+                      )}
+
+                      <FileSemanticIcon name={doc.fileName} format={doc.format} />
+
+                      <span
+                        className={`truncate flex-1 ${doc.isPreview ? 'italic' : ''} ${
+                          doc.isMissingOnDisk ? 'line-through text-amber-700' : ''
+                        }`}
+                      >
+                        {doc.fileName}
+                      </span>
+
+                      {doc.filePath && workspacePath && (
+                        <span className="text-[10px] text-slate-400 truncate max-w-24">
+                          {getParentDirPath(getRelativePath(workspacePath, doc.filePath)) ===
+                          getRelativePath(workspacePath, doc.filePath)
+                            ? ''
+                            : getParentDirPath(getRelativePath(workspacePath, doc.filePath))}
+                        </span>
+                      )}
+
+                      {doc.isDirty && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void store.saveCurrentFile(doc.id);
+                          }}
+                          className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-slate-200 text-sky-600 hover:text-sky-800 shrink-0 cursor-pointer"
+                          title={t('menu.file.save', 'Save (⌘S)')}
+                        >
+                          <Save className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         )}
 
-        {/* Section 2: PROJECT & MOLECULE LIBRARIES (工程目录与分子库) */}
+        {/* Section 2: WORKSPACE PROJECT FILES */}
         {sections.projectFiles && (
-        <div className="py-1">
-          <button
-            onClick={() => toggleSection('projectFiles')}
-            className="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider hover:bg-slate-50 transition-colors text-left"
-          >
-            <span className="flex items-center gap-1">
-              {collapsed.projectFiles ? (
-                <ChevronRight className="w-3.5 h-3.5" />
-              ) : (
-                <ChevronDown className="w-3.5 h-3.5" />
-              )}
-                  {workspaceName ? workspaceName : t('explorer.no_folder', 'NO FOLDER OPENED')}
-            </span>
-            {workspaceName ? (
-              <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
-                <button
-                  onClick={() => handleNewFile()}
-                  className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors"
-                title={t('explorer.new_file', 'New File')}
-                >
-                  <FilePlus className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => handleNewFolder()}
-                  className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors"
-                title={t('explorer.new_folder', 'New Folder')}
-                >
-                  <FolderPlus className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={handleOpenFolder}
-                  className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors"
-                title={t('menu.file.open_folder', 'Open Folder...')}
-                >
-                  <Folder className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => {
-                    setCollapsed({
-                      openEditors: true,
-                      projectFiles: true,
-                    });
-                    setExpandedFolders({});
-                  }}
-                  className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors"
-                title={t('explorer.collapse_all', 'Collapse All')}
-                >
-                  <ChevronsDownUp className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ) : (
-                    <span className="text-[10px] text-amber-600 bg-amber-50 px-1 rounded font-normal">{t('explorer.none_selected', 'None')}</span>
-            )}
-          </button>
-
-          {!collapsed.projectFiles && (
-            <div>
-              {workspaceName && (fileTree.length > 0 || creatingItem) ? (
-                <div className="px-1 py-1 space-y-0.5">
-                  {creatingItem && (
-                    <div className="flex items-center gap-1.5 py-1 px-2 rounded bg-sky-50 border border-sky-200">
-                      {creatingItem.type === 'folder' ? (
-                        <Folder className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                      ) : (
-                        <FileCode className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                      )}
-                      <input
-                        ref={createInputRef}
-                        type="text"
-                        value={creatingItem.value}
-                        onChange={(e) =>
-                          setCreatingItem((prev) => (prev ? { ...prev, value: e.target.value } : null))
-                        }
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') void handleCommitCreate();
-                          if (e.key === 'Escape') setCreatingItem(null);
-                        }}
-                        onBlur={() => void handleCommitCreate()}
-                        className="flex-1 min-w-0 px-1 py-0.5 text-xs bg-white border border-sky-400 rounded focus:outline-none"
-                      />
-                    </div>
+          <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+            {/* Workspace Header Bar with Quick Switcher & Toolbar Actions */}
+            <div className="relative shrink-0">
+              <div
+                onClick={() => setCollapsed((p) => ({ ...p, projectFiles: !p.projectFiles }))}
+                className="group w-full flex items-center justify-between px-2 py-1 text-[11px] font-bold text-slate-600 uppercase tracking-wider hover:bg-slate-50 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-1 min-w-0 flex-1">
+                  {collapsed.projectFiles ? (
+                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0 text-slate-400" />
                   )}
-                  {renderTreeNodes(fileTree)}
+                  <span className="truncate" title={workspacePath || undefined}>
+                    {workspaceName || t('explorer.no_folder', 'NO FOLDER OPENED')}
+                  </span>
+
+                  {/* Recent Workspaces Quick Switcher Trigger */}
+                  {(workspacePath || store.recentWorkspaces.length > 0) && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setRecentMenuOpen((v) => !v);
+                      }}
+                      className="p-0.5 rounded hover:bg-slate-200/80 text-slate-400 hover:text-slate-700 shrink-0 cursor-pointer"
+                      title={t('explorer.switch_workspace', 'Switch Recent Workspace')}
+                    >
+                      <History className="w-3 h-3" />
+                    </button>
+                  )}
                 </div>
-              ) : (
-                <div className="p-3 mx-2 my-1.5 flex flex-col items-start gap-2 bg-slate-50 rounded border border-dashed border-slate-200">
-                  <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-                    {t('explorer.empty_desc', 'No folder opened yet. Open a local folder to browse and manage chemical structures, reactions and libraries.')}
-                  </p>
+
+                {/* Action Toolbar */}
+                <div
+                  className="flex items-center gap-0.5 shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {workspacePath && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleStartNewItem('file')}
+                        className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                        title={t('explorer.new_file', 'New File')}
+                      >
+                        <FilePlus className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStartNewItem('folder')}
+                        className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                        title={t('explorer.new_folder', 'New Folder')}
+                      >
+                        <FolderPlus className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFilterOpen((prev) => {
+                            if (prev) setFilterQuery('');
+                            return !prev;
+                          });
+                        }}
+                        className={`p-1 rounded transition-colors cursor-pointer ${
+                          filterOpen
+                            ? 'bg-sky-100 text-sky-700'
+                            : 'hover:bg-slate-200/80 text-slate-500 hover:text-slate-800'
+                        }`}
+                        title={t('explorer.filter_files', 'Filter Files (⌘F)')}
+                      >
+                        <Search className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void refreshWorkspaceTree()}
+                        className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                        title={t('explorer.refresh', 'Refresh Explorer')}
+                      >
+                        <RefreshCw
+                          className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-sky-600' : ''}`}
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateExpandedPaths(() => new Set())}
+                        className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                        title={t('explorer.collapse_all', 'Collapse All')}
+                      >
+                        <ChevronsDownUp className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  )}
                   <button
-                    onClick={handleOpenFolder}
-                    className="w-full py-1.5 px-3 bg-sky-600 hover:bg-sky-700 text-white font-medium rounded shadow-xs text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    type="button"
+                    onClick={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setViewOptionsAnchor({ x: rect.left, y: rect.bottom + 4 });
+                    }}
+                    className="p-1 rounded hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                    title={t('explorer.more_options', 'Sort & View Options')}
+                  >
+                    <MoreHorizontal className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Recent Workspaces Dropdown */}
+              {recentMenuOpen && (
+                <div
+                  ref={recentMenuRef}
+                  className="absolute left-2 right-2 top-7 z-40 bg-white border border-slate-200 rounded-lg shadow-xl py-1 text-xs font-normal normal-case"
+                >
+                  <div className="px-2.5 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    {t('explorer.recent_workspaces', 'Recent Workspaces')}
+                  </div>
+                  {store.recentWorkspaces.map((wsPath) => {
+                    const folderLabel = wsPath.split(/[/\\]/).pop() || wsPath;
+                    const isCurrent = wsPath === workspacePath;
+                    return (
+                      <div
+                        key={wsPath}
+                        onClick={() => {
+                          setRecentMenuOpen(false);
+                          if (!isCurrent) {
+                            void store.loadWorkspace(wsPath, { includeHidden: showHidden });
+                          }
+                        }}
+                        className={`group/ws flex items-center justify-between px-2.5 py-1.5 cursor-pointer ${
+                          isCurrent ? 'bg-sky-50 text-sky-800 font-medium' : 'hover:bg-slate-100'
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1 pr-2">
+                          <div className="flex items-center gap-1.5 truncate">
+                            <Folder className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                            <span className="truncate">{folderLabel}</span>
+                            {isCurrent && <Check className="w-3 h-3 text-sky-600 shrink-0" />}
+                          </div>
+                          <div className="text-[10px] text-slate-400 truncate">{wsPath}</div>
+                        </div>
+                        {!isCurrent && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              store.removeRecentWorkspace(wsPath);
+                            }}
+                            className="opacity-0 group-hover/ws:opacity-100 p-0.5 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-700 cursor-pointer"
+                            title={t('explorer.remove_recent', 'Remove from Recent')}
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                  <div className="my-1 border-t border-slate-100" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRecentMenuOpen(false);
+                      void store.openFolderDialog();
+                    }}
+                    className="w-full flex items-center gap-2 px-2.5 py-1.5 hover:bg-slate-100 text-left text-sky-700 font-medium cursor-pointer"
                   >
                     <FolderOpen className="w-3.5 h-3.5" />
-              <span>{t('menu.file.open_folder', 'Open Folder')}</span>
+                    <span>{t('menu.file.open_folder', 'Open Folder...')}</span>
                   </button>
+                  {workspacePath && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRecentMenuOpen(false);
+                        void store.closeWorkspace();
+                      }}
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 hover:bg-slate-100 text-left text-slate-600 cursor-pointer"
+                    >
+                      <FolderX className="w-3.5 h-3.5 text-slate-400" />
+                      <span>{t('explorer.close_workspace', 'Close Workspace')}</span>
+                    </button>
+                  )}
                 </div>
               )}
             </div>
-          )}
-        </div>
+
+            {/* On-Demand Inline Filter Bar (Penetrates Unexpanded Directories) */}
+            {filterOpen && workspacePath && !collapsed.projectFiles && (
+              <div className="px-2 py-1.5 bg-slate-50 border-b border-slate-200/80 flex items-center gap-1.5 shrink-0">
+                <Search className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                <input
+                  ref={filterInputRef}
+                  type="text"
+                  value={filterQuery}
+                  onChange={(e) => setFilterQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      e.preventDefault();
+                      setFilterOpen(false);
+                      setFilterQuery('');
+                      treeContainerRef.current?.focus();
+                    } else if (e.key === 'Enter' && searchMatches[0]) {
+                      e.preventDefault();
+                      const first = searchMatches[0];
+                      if (first.type === 'file') {
+                        handleOpenFilePinned(first.path);
+                      } else {
+                        void revealPathInTree(first.path);
+                      }
+                    }
+                  }}
+                  placeholder={t('explorer.filter_placeholder', 'Filter files across workspace...')}
+                  className="flex-1 min-w-0 bg-white border border-sky-300 rounded px-2 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-sky-500"
+                />
+                {filterQuery.trim() && (
+                  <span className="text-[10px] font-mono text-slate-500 shrink-0">
+                    {isSearching ? '...' : searchMatches.length}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterOpen(false);
+                    setFilterQuery('');
+                    treeContainerRef.current?.focus();
+                  }}
+                  className="p-0.5 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-700 shrink-0 cursor-pointer"
+                  title={t('action.close', 'Close')}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            {/* Tree Body / Search Results / Empty Workspace Prompt */}
+            {!collapsed.projectFiles && (
+              <div
+                ref={treeContainerRef}
+                tabIndex={0}
+                data-explorer-tree-area="true"
+                onKeyDown={handleTreeKeyDown}
+                onClick={() => {
+                  setSelectedPaths(new Set());
+                }}
+                className={`flex-1 overflow-y-auto focus:outline-none ${
+                  dragOverFolderPath === workspacePath && workspacePath
+                    ? 'bg-sky-50/70 ring-1 ring-inset ring-sky-400'
+                    : ''
+                }`}
+              >
+                {!workspacePath ? (
+                  /* Empty Workspace State + Quick Recent Workspaces */
+                  <div className="p-3 m-2 flex flex-col gap-3 bg-slate-50/80 rounded-lg border border-dashed border-slate-200">
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      {t(
+                        'explorer.empty_desc',
+                        'No folder opened yet. Open a local folder to browse and manage chemical structures, reactions and libraries.'
+                      )}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void store.openFolderDialog()}
+                      className="w-full py-1.5 px-3 bg-sky-600 hover:bg-sky-700 text-white font-medium rounded-md shadow-2xs text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <FolderOpen className="w-3.5 h-3.5" />
+                      <span>{t('menu.file.open_folder', 'Open Folder')}</span>
+                    </button>
+
+                    {store.recentWorkspaces.length > 0 && (
+                      <div className="pt-2 border-t border-slate-200/80 space-y-1">
+                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                          {t('explorer.recent_workspaces', 'Recent Workspaces')}
+                        </div>
+                        {store.recentWorkspaces.slice(0, 5).map((ws) => {
+                          const label = ws.split(/[/\\]/).pop() || ws;
+                          return (
+                            <button
+                              key={ws}
+                              type="button"
+                              onClick={() => void store.loadWorkspace(ws, { includeHidden: showHidden })}
+                              className="w-full flex items-center gap-1.5 px-2 py-1 rounded hover:bg-white hover:shadow-2xs text-left text-sky-700 transition-all cursor-pointer"
+                              title={ws}
+                            >
+                              <Folder className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                              <span className="font-medium truncate">{label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ) : filterOpen && filterQuery.trim() ? (
+                  /* Full-Workspace Penetrating Filter Matches */
+                  <div className="py-1 px-1 space-y-0.5">
+                    {searchMatches.length === 0 && !isSearching ? (
+                      <div className="py-8 text-center text-slate-400 text-xs">
+                        {t('explorer.no_filter_matches', 'No matching files found')}
+                      </div>
+                    ) : (
+                      searchMatches.map((match) => {
+                        const isSelected = selectedPaths.has(match.path);
+                        const parentRel = match.relative_path.includes('/')
+                          ? match.relative_path.slice(0, match.relative_path.lastIndexOf('/'))
+                          : '';
+                        const syntheticNode: FileNode = {
+                          id: match.id,
+                          name: match.name,
+                          path: match.path,
+                          type: match.type,
+                          parentId: null,
+                          format: match.format,
+                          size: match.size,
+                          modifiedMs: match.modified_ms,
+                        };
+
+                        return (
+                          <div
+                            key={match.path}
+                            data-explorer-row="search-match"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedPaths(new Set([match.path]));
+                              setFocusedPath(match.path);
+                              if (match.type === 'file') {
+                                handleOpenFilePreview(match.path);
+                              } else {
+                                void revealPathInTree(match.path);
+                              }
+                            }}
+                            onDoubleClick={(e) => {
+                              e.stopPropagation();
+                              if (match.type === 'file') {
+                                handleOpenFilePinned(match.path);
+                              } else {
+                                void revealPathInTree(match.path);
+                              }
+                            }}
+                            onContextMenu={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setSelectedPaths(new Set([match.path]));
+                              setFocusedPath(match.path);
+                              setContextMenu({
+                                x: e.clientX,
+                                y: e.clientY,
+                                node: syntheticNode,
+                                selectedCount: 1,
+                              });
+                            }}
+                            className={`flex items-center justify-between gap-2 px-2 py-1 rounded cursor-pointer transition-colors ${
+                              isSelected ? 'bg-sky-100/90 text-sky-900' : 'hover:bg-slate-100'
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                              {match.type === 'folder' ? (
+                                <Folder className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                              ) : (
+                                <FileSemanticIcon name={match.name} format={match.format} />
+                              )}
+                              <span className="truncate font-medium">{match.name}</span>
+                              {parentRel && (
+                                <span className="text-[10px] text-slate-400 truncate">
+                                  {parentRel}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                ) : (
+                  /* Standard Virtual/Flattened Hierarchical File Tree with Indent Guides & Compact Folders */
+                  <div className="py-1">
+                    {visibleRows.length === 0 && !creatingItem ? (
+                      <div className="px-3 py-6 text-center text-slate-400 text-xs">
+                        {t('explorer.empty_folder', 'Folder is empty')}
+                      </div>
+                    ) : (
+                      visibleRows.map((row) => {
+                        const indentPx = row.depth * 12 + 8;
+
+                        if (row.kind === 'create_input' && creatingItem) {
+                          return (
+                            <div
+                              key={row.key}
+                              onClick={(e) => e.stopPropagation()}
+                              style={{ paddingLeft: `${indentPx + 14}px` }}
+                              className="relative flex items-center gap-1.5 pr-2 py-0.5 bg-sky-50/70"
+                            >
+                              {Array.from({ length: row.depth }).map((_, lvl) => (
+                                <span
+                                  key={lvl}
+                                  style={{ left: `${lvl * 12 + 13}px` }}
+                                  className="absolute top-0 bottom-0 w-px bg-slate-200/80 pointer-events-none"
+                                />
+                              ))}
+                              {creatingItem.type === 'folder' ? (
+                                <Folder className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                              ) : (
+                                <FileSemanticIcon
+                                  name={creatingItem.value || 'untitled.xcdx'}
+                                />
+                              )}
+                              <input
+                                ref={createInputRef}
+                                type="text"
+                                value={creatingItem.value}
+                                onChange={(e) =>
+                                  setCreatingItem((prev) =>
+                                    prev ? { ...prev, value: e.target.value } : null
+                                  )
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    void handleCommitCreate();
+                                  } else if (e.key === 'Escape') {
+                                    e.preventDefault();
+                                    setCreatingItem(null);
+                                  }
+                                }}
+                                onBlur={() => void handleCommitCreate()}
+                                placeholder={
+                                  creatingItem.type === 'folder'
+                                    ? t('explorer.new_folder_placeholder', 'folder name')
+                                    : t('explorer.new_file_placeholder', 'name (default .xcdx) or .md')
+                                }
+                                className="flex-1 min-w-0 px-1.5 py-0.5 text-xs bg-white border border-sky-500 rounded focus:outline-none shadow-2xs"
+                              />
+                            </div>
+                          );
+                        }
+
+                        const node = row.node;
+                        if (!node) return null;
+
+                        const isRenaming = renamingNode?.path === node.path;
+                        const isSelected =
+                          selectedPaths.has(node.path) ||
+                          Boolean(row.segments?.some((s) => selectedPaths.has(s.path)));
+                        const isFocused = focusedPath === node.path;
+                        const isCut = Boolean(
+                          clipboard?.isCut && clipboard.paths.includes(node.path)
+                        );
+                        const openState = openDocByPath.get(node.path);
+
+                        if (node.type === 'folder') {
+                          const isExpanded = Boolean(row.isExpanded);
+                          const isDropTarget = dragOverFolderPath === node.path;
+                          const segments = row.segments ?? [
+                            { name: node.name, path: node.path, node },
+                          ];
+                          const chainPaths = segments.map((s) => s.path);
+
+                          return (
+                            <div
+                              key={row.key}
+                              data-explorer-row="folder"
+                              data-explorer-folder-path={node.path}
+                              onMouseDown={(e) => handleNodePointerDown(e, node)}
+                              onClick={(e) =>
+                                handleSelectRow(e, node, {
+                                  isFolderToggle: true,
+                                  chainPaths,
+                                })
+                              }
+                              onContextMenu={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                if (!selectedPaths.has(node.path)) {
+                                  setSelectedPaths(new Set([node.path]));
+                                  setFocusedPath(node.path);
+                                  setAnchorPath(node.path);
+                                }
+                                setContextMenu({
+                                  x: e.clientX,
+                                  y: e.clientY,
+                                  node,
+                                  selectedCount: selectedPaths.has(node.path)
+                                    ? selectedPaths.size
+                                    : 1,
+                                });
+                              }}
+                              style={{ paddingLeft: `${indentPx}px` }}
+                              className={`relative flex items-center gap-1.5 pr-2 py-1 cursor-pointer transition-colors ${
+                                isDropTarget
+                                  ? 'bg-sky-100 ring-1 ring-inset ring-sky-500 text-sky-950'
+                                  : isSelected
+                                    ? 'bg-sky-100/80 text-sky-950'
+                                    : 'hover:bg-slate-100/80 text-slate-700'
+                              } ${isFocused ? 'ring-1 ring-inset ring-sky-400/80' : ''} ${
+                                isCut ? 'opacity-45' : ''
+                              } ${node.isHidden ? 'opacity-75' : ''}`}
+                            >
+                              {/* Tree Vertical Indent Guide Lines */}
+                              {Array.from({ length: row.depth }).map((_, lvl) => (
+                                <span
+                                  key={lvl}
+                                  style={{ left: `${lvl * 12 + 13}px` }}
+                                  className="absolute top-0 bottom-0 w-px bg-slate-200/80 pointer-events-none"
+                                />
+                              ))}
+
+                              {isExpanded ? (
+                                <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              ) : (
+                                <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              )}
+                              {isExpanded ? (
+                                <FolderOpen className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                              ) : (
+                                <Folder className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                              )}
+
+                              {isRenaming ? (
+                                <input
+                                  ref={renameInputRef}
+                                  type="text"
+                                  value={renameValue}
+                                  onClick={(e) => e.stopPropagation()}
+                                  onChange={(e) => setRenameValue(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      e.preventDefault();
+                                      void handleCommitRename();
+                                    } else if (e.key === 'Escape') {
+                                      e.preventDefault();
+                                      setRenamingNode(null);
+                                    }
+                                  }}
+                                  onBlur={() => void handleCommitRename()}
+                                  className="flex-1 min-w-0 px-1.5 py-0.2 text-xs bg-white border border-sky-500 rounded focus:outline-none font-normal"
+                                />
+                              ) : segments.length > 1 ? (
+                                /* Compact Folders Chain (a / b / c) with individual segment targeting */
+                                <div className="flex items-center min-w-0 flex-1 truncate font-medium">
+                                  {segments.map((seg, sIdx) => (
+                                    <React.Fragment key={seg.path}>
+                                      {sIdx > 0 && (
+                                        <span className="mx-0.5 text-slate-400 font-normal">/</span>
+                                      )}
+                                      <span
+                                        onClick={(e) => {
+                                          if (sIdx < segments.length - 1) {
+                                            e.stopPropagation();
+                                            setSelectedPaths(new Set([seg.path]));
+                                            setFocusedPath(seg.path);
+                                            setAnchorPath(seg.path);
+                                          }
+                                        }}
+                                        onContextMenu={(e) => {
+                                          e.preventDefault();
+                                          e.stopPropagation();
+                                          setSelectedPaths(new Set([seg.path]));
+                                          setFocusedPath(seg.path);
+                                          setAnchorPath(seg.path);
+                                          setContextMenu({
+                                            x: e.clientX,
+                                            y: e.clientY,
+                                            node: seg.node,
+                                            selectedCount: 1,
+                                          });
+                                        }}
+                                        className={`truncate hover:underline ${
+                                          selectedPaths.has(seg.path) ? 'text-sky-700 font-semibold' : ''
+                                        }`}
+                                      >
+                                        {seg.name}
+                                      </span>
+                                    </React.Fragment>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="truncate font-medium flex-1">{node.name}</span>
+                              )}
+                            </div>
+                          );
+                        }
+
+                        /* File Row (Pure VS Code row — no accidental inline hover delete/rename buttons) */
+                        return (
+                          <div
+                            key={row.key}
+                            data-explorer-row="file"
+                            onMouseDown={(e) => handleNodePointerDown(e, node)}
+                            onClick={(e) => handleSelectRow(e, node)}
+                            onDoubleClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenFilePinned(node.path);
+                            }}
+                            onContextMenu={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              if (!selectedPaths.has(node.path)) {
+                                setSelectedPaths(new Set([node.path]));
+                                setFocusedPath(node.path);
+                                setAnchorPath(node.path);
+                              }
+                              setContextMenu({
+                                x: e.clientX,
+                                y: e.clientY,
+                                node,
+                                selectedCount: selectedPaths.has(node.path)
+                                  ? selectedPaths.size
+                                  : 1,
+                              });
+                            }}
+                            style={{ paddingLeft: `${indentPx + 18}px` }}
+                            className={`relative flex items-center justify-between gap-1.5 pr-2.5 py-1 cursor-pointer transition-colors ${
+                              isSelected
+                                ? 'bg-sky-100/85 text-sky-950 font-medium'
+                                : openState?.isActive
+                                  ? 'bg-sky-50/70 text-sky-900 font-medium'
+                                  : 'hover:bg-slate-100/80 text-slate-700'
+                            } ${isFocused ? 'ring-1 ring-inset ring-sky-400/80' : ''} ${
+                              isCut ? 'opacity-45' : ''
+                            } ${node.isHidden ? 'opacity-70' : ''}`}
+                          >
+                            {/* Tree Vertical Indent Guide Lines */}
+                            {Array.from({ length: row.depth }).map((_, lvl) => (
+                              <span
+                                key={lvl}
+                                style={{ left: `${lvl * 12 + 13}px` }}
+                                className="absolute top-0 bottom-0 w-px bg-slate-200/80 pointer-events-none"
+                              />
+                            ))}
+
+                            <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                              <FileSemanticIcon name={node.name} format={node.format} />
+
+                              {isRenaming ? (
+                                <input
+                                  ref={renameInputRef}
+                                  type="text"
+                                  value={renameValue}
+                                  onClick={(e) => e.stopPropagation()}
+                                  onChange={(e) => setRenameValue(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      e.preventDefault();
+                                      void handleCommitRename();
+                                    } else if (e.key === 'Escape') {
+                                      e.preventDefault();
+                                      setRenamingNode(null);
+                                    }
+                                  }}
+                                  onBlur={() => void handleCommitRename()}
+                                  className="flex-1 min-w-0 px-1.5 py-0.2 text-xs bg-white border border-sky-500 rounded focus:outline-none font-normal"
+                                />
+                              ) : (
+                                <span className="truncate">{node.name}</span>
+                              )}
+                            </div>
+
+                            {openState?.isDirty && !isRenaming && (
+                              <span
+                                className="w-2 h-2 rounded-full bg-amber-500 shrink-0"
+                                title={t('explorer.unsaved', 'Unsaved Document')}
+                              />
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         )}
       </div>
 
-      {/* Explorer Side Bar Sections Context Menu */}
-      {sidebarContextMenu && (
-        <div
-          ref={sidebarContextMenuRef}
-          style={{ top: `${sidebarContextMenu.y}px`, left: `${sidebarContextMenu.x}px` }}
-          className="fixed z-50 bg-white border border-slate-200 rounded-lg shadow-xl py-1.5 w-56 text-xs text-slate-700 font-normal animate-in fade-in zoom-in-95 duration-100"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="px-3 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1">{t('explorer.sections_title', 'Explorer Sections')}</div>
+      {/* Pointer Drag Overlay: Floating Ghost Pill & 5-Way Central Editor Split Drop Zone */}
+      {dragPreview && (
+        <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden select-none">
+          {dragPreview.centralTarget && (() => {
+            const { rect, zone } = dragPreview.centralTarget;
+            const { label, Icon: ZoneIcon } = getCentralZoneBadge(zone);
+            return (
+              <div
+                style={{
+                  left: `${rect.x}px`,
+                  top: `${rect.y}px`,
+                  width: `${rect.width}px`,
+                  height: `${rect.height}px`,
+                }}
+                className="fixed z-40 p-1 pointer-events-none transition-all duration-75"
+              >
+                <div className="size-full rounded-lg border-2 border-dashed border-sky-500 bg-sky-500/20 backdrop-blur-2xs flex items-center justify-center shadow-lg">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-600/95 text-white font-medium text-xs shadow-md">
+                    <ZoneIcon className="w-3.5 h-3.5" />
+                    <span>{label}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          <div
+            style={{
+              left: `${dragPreview.mouseX + 12}px`,
+              top: `${dragPreview.mouseY + 12}px`,
+            }}
+            className="fixed z-50 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900/90 text-white shadow-lg border border-sky-400/80 text-xs font-medium"
+          >
+            <FileSemanticIcon name={dragPreview.primaryName} />
+            <span className="truncate max-w-44">{dragPreview.primaryName}</span>
+            {dragPreview.paths.length > 1 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-sky-600 text-[10px] font-bold">
+                +{dragPreview.paths.length - 1}
+              </span>
+            )}
           </div>
-          <button
-            onClick={() => {
-              toolbox.toggleExplorerSection('openEditors');
-              setSidebarContextMenu(null);
-            }}
-            className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
-          >
-              <span>{t('explorer.open_editors', 'Open Editors')}</span>
-            {sections.openEditors && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
-          </button>
-          <button
-            onClick={() => {
-              toolbox.toggleExplorerSection('projectFiles');
-              setSidebarContextMenu(null);
-            }}
-            className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 text-left"
-          >
-              <span>{t('explorer.project_files', 'Project Files')}</span>
-            {sections.projectFiles && <Check className="w-3.5 h-3.5 text-sky-600 font-bold" />}
-          </button>
-          <div className="my-1 border-t border-slate-100" />
-          <button
-            onClick={() => {
-              toolbox.resetExplorerSections();
-              setSidebarContextMenu(null);
-            }}
-            className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left text-slate-600"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-              {t('explorer.reset_sections', 'Reset All Sections')}
-          </button>
         </div>
       )}
 
-      {/* Right-click Context Menu */}
+      {/* Sort & Tree View Options Popover */}
+      {viewOptionsAnchor && (
+        <ExplorerViewOptionsPopover
+          x={viewOptionsAnchor.x}
+          y={viewOptionsAnchor.y}
+          sortMode={sortMode}
+          sortAsc={sortAsc}
+          compactFolders={compactFolders}
+          showHidden={showHidden}
+          openEditorsVisible={sections.openEditors}
+          projectFilesVisible={sections.projectFiles}
+          onChangeSort={handleChangeSortMode}
+          onToggleSortDirection={handleToggleSortAsc}
+          onToggleCompactFolders={handleToggleCompactFolders}
+          onToggleShowHidden={handleToggleShowHidden}
+          onToggleSection={(sec) => toolbox.toggleExplorerSection(sec)}
+          onClose={() => setViewOptionsAnchor(null)}
+        />
+      )}
+
+      {/* Right-click Node / Root Context Menu */}
       {contextMenu && (
-        <div
-          ref={contextMenuRef}
-          style={{ top: `${contextMenu.y}px`, left: `${contextMenu.x}px` }}
-          className="fixed z-50 bg-white border border-slate-200 rounded-lg shadow-xl py-1 w-44 text-xs text-slate-700 font-medium animate-in fade-in zoom-in-95 duration-100"
-        >
-          {contextMenu.node.type === 'file' ? (
-            <button
-              onClick={() => {
-                handleFileClick(contextMenu.node);
-                setContextMenu(null);
-              }}
-              className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left"
-            >
-              <FileCode className="w-3.5 h-3.5 text-sky-600" />
-            {t('action.open', 'Open')}
-            </button>
-          ) : (
-            <>
-              <button
-                onClick={() => {
-                  handleNewFile(contextMenu.node.id);
-                  setContextMenu(null);
-                }}
-                className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left"
-              >
-                <FilePlus className="w-3.5 h-3.5 text-slate-500" />
-            {t('explorer.new_file', 'New File')}
-              </button>
-              <button
-                onClick={() => {
-                  handleNewFolder(contextMenu.node.id);
-                  setContextMenu(null);
-                }}
-                className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left"
-              >
-                <FolderPlus className="w-3.5 h-3.5 text-slate-500" />
-            {t('explorer.new_folder', 'New Folder')}
-              </button>
-            </>
-          )}
+        <ExplorerNodeContextMenu
+          menu={contextMenu}
+          hasClipboard={Boolean(clipboard && clipboard.paths.length > 0)}
+          onClose={() => setContextMenu(null)}
+          onOpen={(n) => handleOpenFilePinned(n.path)}
+          onOpenToSide={(n) => void handleOpenFileToSide(n.path)}
+          onOpenRawText={(n) => handleOpenFileRawText(n.path)}
+          onNewFile={(folderPath) => handleStartNewItem('file', folderPath)}
+          onNewFolder={(folderPath) => handleStartNewItem('folder', folderPath)}
+          onFindInFolder={(folderNode) => {
+            setFilterOpen(true);
+            setFilterQuery(`${getRelativePath(workspacePath, folderNode.path)}/`);
+          }}
+          onRevealInFinder={(p) => void revealInFileManager(p || workspacePath)}
+          onCut={handleCut}
+          onCopy={handleCopy}
+          onPaste={(targetFolder) => void handlePaste(targetFolder)}
+          onDuplicate={() => void handleDuplicate()}
+          onCopyPath={handleCopyPath}
+          onStartRename={handleStartRename}
+          onDelete={(permanent) =>
+            handleRequestDelete(
+              permanent,
+              contextMenu.node && !selectedPaths.has(contextMenu.node.path)
+                ? [contextMenu.node.path]
+                : undefined
+            )
+          }
+          onRefresh={() => void refreshWorkspaceTree()}
+        />
+      )}
 
-          <div className="my-1 border-t border-slate-100" />
-
-          <button
-            onClick={() => handleStartRename(contextMenu.node)}
-            className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 text-left"
-          >
-            <Edit3 className="w-3.5 h-3.5 text-slate-500" />
-            {t('explorer.rename_f2', 'Rename (F2)')}
-          </button>
-
-          <button
-            onClick={() => handleDeleteNode(contextMenu.node)}
-            className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-red-50 text-red-600 text-left"
-          >
-            <Trash2 className="w-3.5 h-3.5 text-red-500" />
-            {t('action.delete', 'Delete')}
-          </button>
-        </div>
+      {/* Permanent Delete Confirmation Modal */}
+      {pendingPermanentDelete && (
+        <PermanentDeleteModal
+          paths={pendingPermanentDelete}
+          onCancel={() => setPendingPermanentDelete(null)}
+          onConfirm={() => {
+            const paths = pendingPermanentDelete;
+            setPendingPermanentDelete(null);
+            void executeDeletePaths(paths, true);
+          }}
+        />
       )}
     </div>
   );
