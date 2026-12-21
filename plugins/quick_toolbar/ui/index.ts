@@ -1,10 +1,11 @@
-import { GeneralToolbar } from './GeneralToolbar';
+import { QuickCadHud, GeneralToolbar } from './GeneralToolbar';
 import { StyleToolbar } from './StyleToolbar';
 import { TextToolbar } from './TextToolbar';
 import { ColorsToolbar } from './ColorsToolbar';
 import { HighlightColorToolbar } from './HighlightColorToolbar';
 
 export {
+  QuickCadHud,
   GeneralToolbar,
   StyleToolbar,
   TextToolbar,
@@ -13,8 +14,8 @@ export {
 };
 
 export const toolbars = {
-  quick: GeneralToolbar,
-  general: GeneralToolbar,
+  quick: QuickCadHud,
+  general: QuickCadHud,
   style: StyleToolbar,
   text: TextToolbar,
   colors: ColorsToolbar,

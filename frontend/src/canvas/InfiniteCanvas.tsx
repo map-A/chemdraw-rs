@@ -1,6 +1,6 @@
 import { useTranslation } from '../i18n';
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
-import { useDocumentStore } from '../store';
+import { useDocumentStore, useToolboxStore } from '../store';
 import {
   getEditableTextElement,
   isExplorerTreeFocused,
@@ -56,6 +56,7 @@ export interface InfiniteCanvasProps {
 export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   const { t } = useTranslation();
   const store = useDocumentStore();
+  const toolbox = useToolboxStore();
   const currentDoc = (docId ? store.getDocument(docId) : null) || store.activeDoc;
   const targetDocId = docId || store.activeDocId;
 
@@ -187,10 +188,11 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   const [editorRuns, setEditorRuns] = useState<TextRun[]>([]);
   const inlineInputRef = useRef<HTMLTextAreaElement>(null);
 
-  // CAD Guide Settings
-  const [showGrid, setShowGrid] = useState(true);
-  const [showCrosshair, setShowCrosshair] = useState(false);
-  const [showRuler, setShowRuler] = useState(false);
+  // CAD Guide Settings (Reactive with ToolboxStore, Quick CAD HUD, and View Menu)
+  const showGrid = toolbox.showGrid;
+  const snapToGrid = toolbox.snapToGrid;
+  const showCrosshair = toolbox.showCrosshair;
+  const showRuler = toolbox.showRuler;
   const [isSplitView, setIsSplitView] = useState(false);
 
   const cachedHitRef = useRef<{
@@ -202,22 +204,11 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     hit: ReturnType<typeof hitTestSceneLocal>;
   } | null>(null);
 
-  // Listen to Global Menu CAD Commands
+  // Listen to Global Menu Split View Command (Grid/Crosshair/Ruler/Snap managed reactively by toolboxStore)
   useEffect(() => {
-    const handleToggleGrid = () => setShowGrid(prev => !prev);
-    const handleToggleCrosshair = () => setShowCrosshair(prev => !prev);
-    const handleToggleRuler = () => setShowRuler(prev => !prev);
     const handleToggleSplitter = () => setIsSplitView(prev => !prev);
-
-    window.addEventListener('chemdraw-toggle-grid', handleToggleGrid);
-    window.addEventListener('chemdraw-toggle-crosshair', handleToggleCrosshair);
-    window.addEventListener('chemdraw-toggle-ruler', handleToggleRuler);
     window.addEventListener('chemdraw-toggle-splitter', handleToggleSplitter);
-
     return () => {
-      window.removeEventListener('chemdraw-toggle-grid', handleToggleGrid);
-      window.removeEventListener('chemdraw-toggle-crosshair', handleToggleCrosshair);
-      window.removeEventListener('chemdraw-toggle-ruler', handleToggleRuler);
       window.removeEventListener('chemdraw-toggle-splitter', handleToggleSplitter);
     };
   }, []);
@@ -950,6 +941,41 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     []
   );
 
+  // Snap world coordinates to 12.5pt (half of 25pt CAD dot grid) when Snap to Grid is enabled,
+  // preserving exact hit-testing on existing atoms/bonds/graphics and allowing Alt/Option bypass.
+  const resolvePointerWorld = (
+    rawWx: number,
+    rawWy: number,
+    altBypass: boolean
+  ): [number, number] => {
+    if (!snapToGrid || altBypass) {
+      return [rawWx, rawWy];
+    }
+    const isMarqueeOrLassoSelecting =
+      (interactiveState.isMarquee || interactiveState.isLasso) &&
+      !interactiveState.draggingSelection;
+    if (
+      isMarqueeOrLassoSelecting ||
+      interactiveState.isPanning ||
+      store.activeTool === 'eraser'
+    ) {
+      return [rawWx, rawWy];
+    }
+    const isActivelyTransforming =
+      interactiveState.draggingSelection ||
+      Boolean(interactiveState.dragShape) ||
+      Boolean(interactiveState.dragArrow) ||
+      Boolean(interactiveState.dragBracket);
+    if (!isActivelyTransforming && getLocalHit(rawWx, rawWy)) {
+      return [rawWx, rawWy];
+    }
+    const GRID_SNAP_STEP = 12.5;
+    return [
+      Math.round(rawWx / GRID_SNAP_STEP) * GRID_SNAP_STEP,
+      Math.round(rawWy / GRID_SNAP_STEP) * GRID_SNAP_STEP,
+    ];
+  };
+
   // Mouse Handlers (0ms local hit-testing — zero IPC on mousemove/mousedown/mouseup)
   const handleMouseDown = async (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (targetDocId && store.activeDocId !== targetDocId) {
@@ -957,21 +983,24 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     }
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const [rawWx, rawWy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const [wx, wy] = resolvePointerWorld(rawWx, rawWy, e.altKey);
     await dispatchMouseDown(e, wx, wy, interactiveState, dispatcherActions, toolContext);
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const [rawWx, rawWy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const [wx, wy] = resolvePointerWorld(rawWx, rawWy, e.altKey);
     dispatchMouseMove(e, wx, wy, interactiveState, dispatcherActions, toolContext);
   };
 
   const handleMouseUp = async (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const [rawWx, rawWy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const [wx, wy] = resolvePointerWorld(rawWx, rawWy, false);
     await dispatchMouseUp(wx, wy, interactiveState, dispatcherActions, toolContext);
   };
 

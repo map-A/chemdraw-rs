@@ -3,6 +3,7 @@ import { useWorkbenchLayout, workbenchLayoutStore } from '../../store/workbenchL
 import { useDocumentStore } from '../../store';
 import { DockNodeRenderer } from './DockNodeRenderer';
 import { EmptyCanvasWatermark } from './DockPaneRenderer';
+import { QuickCadHudHost } from '../toolbars/ToolbarHost';
 import { useTranslation } from '../../i18n';
 
 /**
@@ -151,7 +152,10 @@ export const WorkbenchHost: React.FC = () => {
         className="flex-1 size-full rounded-lg border border-slate-200/90 shadow-xs bg-white overflow-hidden relative min-h-0"
       >
         {centerRoot ? (
-          <DockNodeRenderer node={centerRoot} slot="central_area" />
+          <>
+            <DockNodeRenderer node={centerRoot} slot="central_area" />
+            <QuickCadHudHost />
+          </>
         ) : (
           <EmptyCanvasWatermark />
         )}

@@ -277,6 +277,17 @@ class MenuRegistry {
       const itemKey = `menu.${item.id}`;
       let dynamicLabel = t(itemKey, item.label);
       let dynamicDisabled = item.disabled;
+      let dynamicChecked = item.checked;
+
+      if (item.id === 'view.toggle_grid') {
+        dynamicChecked = toolboxStore.showGrid;
+      } else if (item.id === 'view.snap_to_grid') {
+        dynamicChecked = toolboxStore.snapToGrid;
+      } else if (item.id === 'view.toggle_rulers') {
+        dynamicChecked = toolboxStore.showRuler;
+      } else if (item.id === 'view.toggle_crosshair') {
+        dynamicChecked = toolboxStore.showCrosshair;
+      }
 
       if (item.id === 'file.close_workspace') {
         dynamicDisabled = !documentStore.workspacePath;
@@ -384,8 +395,8 @@ class MenuRegistry {
         label: dynamicLabel,
         shortcut: item.shortcut,
         order: item.order ?? 50,
-        type: item.type || (item.checked !== undefined ? 'checkbox' : 'normal'),
-        checked: item.checked,
+        type: item.type || (dynamicChecked !== undefined ? 'checkbox' : 'normal'),
+        checked: dynamicChecked,
         disabled: dynamicDisabled,
         icon: item.icon,
       });

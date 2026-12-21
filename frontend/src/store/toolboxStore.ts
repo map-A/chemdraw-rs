@@ -4,6 +4,7 @@ import { syncMenuChecked } from '../api';
 import { featureRegistry } from '../plugin/featureRegistry';
 
 export type DockPosition = 'top' | 'bottom' | 'left' | 'right' | 'floating';
+export type QuickHudAnchor = 'top-center' | 'bottom-center' | 'top-right' | 'free';
 export type ActivityBarLocation = 'left' | 'right';
 export type ActivityBarPosition = 'left' | 'right' | 'top' | 'bottom';
 export type ActivityBarAlign = 'top' | 'bottom' | 'center';
@@ -195,6 +196,14 @@ class ToolboxManager {
 
   public statusBarVisible = true;
 
+  // CAD Canvas Guides, Snapping & Floating Quick HUD Capsule Placement
+  public showGrid = true;
+  public snapToGrid = false;
+  public showRuler = false;
+  public showCrosshair = false;
+  public quickHudAnchor: QuickHudAnchor = 'top-center';
+  public quickHudFreeOffset: { x: number; y: number } = { x: 24, y: 12 };
+
   public explorerSections: ExplorerSectionVisibility = {
     openEditors: true,
     projectFiles: true,
@@ -205,6 +214,12 @@ class ToolboxManager {
   constructor() {
     this.loadState();
     this.syncFeatureRegistryToolbars();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('chemdraw-toggle-grid', () => this.toggleGrid());
+      window.addEventListener('chemdraw-toggle-snapping', () => this.toggleSnapToGrid());
+      window.addEventListener('chemdraw-toggle-ruler', () => this.toggleRuler());
+      window.addEventListener('chemdraw-toggle-crosshair', () => this.toggleCrosshair());
+    }
   }
 
   public syncFeatureRegistryToolbars() {
@@ -249,6 +264,39 @@ class ToolboxManager {
 
       const qVis = localStorage.getItem('chemdraw_quick_visible');
       if (qVis !== null) this.quickToolbarVisible = qVis === 'true';
+
+      const cadGuidesRaw = localStorage.getItem('chemdraw_cad_guides');
+      if (cadGuidesRaw) {
+        const parsedGuides = JSON.parse(cadGuidesRaw) as Partial<{
+          showGrid: boolean;
+          snapToGrid: boolean;
+          showRuler: boolean;
+          showCrosshair: boolean;
+        }>;
+        if (typeof parsedGuides.showGrid === 'boolean') this.showGrid = parsedGuides.showGrid;
+        if (typeof parsedGuides.snapToGrid === 'boolean') this.snapToGrid = parsedGuides.snapToGrid;
+        if (typeof parsedGuides.showRuler === 'boolean') this.showRuler = parsedGuides.showRuler;
+        if (typeof parsedGuides.showCrosshair === 'boolean') {
+          this.showCrosshair = parsedGuides.showCrosshair;
+        }
+      }
+
+      const hudAnchor = localStorage.getItem('chemdraw_quick_hud_anchor') as QuickHudAnchor | null;
+      if (
+        hudAnchor === 'top-center' ||
+        hudAnchor === 'bottom-center' ||
+        hudAnchor === 'top-right' ||
+        hudAnchor === 'free'
+      ) {
+        this.quickHudAnchor = hudAnchor;
+      }
+      const hudOffsetRaw = localStorage.getItem('chemdraw_quick_hud_offset');
+      if (hudOffsetRaw) {
+        const parsedOffset = JSON.parse(hudOffsetRaw) as { x?: number; y?: number };
+        if (typeof parsedOffset.x === 'number' && typeof parsedOffset.y === 'number') {
+          this.quickHudFreeOffset = { x: parsedOffset.x, y: parsedOffset.y };
+        }
+      }
 
       const cDock = localStorage.getItem('chemdraw_chem_dock') as DockPosition;
       if (cDock) this.chemToolsDock = cDock;
@@ -733,6 +781,71 @@ class ToolboxManager {
     this.toggleToolbar('quick');
   }
 
+  private persistCadGuides() {
+    try {
+      localStorage.setItem(
+        'chemdraw_cad_guides',
+        JSON.stringify({
+          showGrid: this.showGrid,
+          snapToGrid: this.snapToGrid,
+          showRuler: this.showRuler,
+          showCrosshair: this.showCrosshair,
+        })
+      );
+    } catch {
+      // ignore
+    }
+  }
+
+  public toggleGrid() {
+    this.showGrid = !this.showGrid;
+    this.persistCadGuides();
+    syncMenuChecked('view.toggle_grid', this.showGrid);
+    this.notify();
+  }
+
+  public toggleSnapToGrid() {
+    this.snapToGrid = !this.snapToGrid;
+    this.persistCadGuides();
+    syncMenuChecked('view.snap_to_grid', this.snapToGrid);
+    this.notify();
+  }
+
+  public toggleRuler() {
+    this.showRuler = !this.showRuler;
+    this.persistCadGuides();
+    syncMenuChecked('view.toggle_rulers', this.showRuler);
+    this.notify();
+  }
+
+  public toggleCrosshair() {
+    this.showCrosshair = !this.showCrosshair;
+    this.persistCadGuides();
+    syncMenuChecked('view.toggle_crosshair', this.showCrosshair);
+    this.notify();
+  }
+
+  public setQuickHudPlacement(anchor: QuickHudAnchor, freeOffset?: { x: number; y: number }) {
+    this.quickHudAnchor = anchor;
+    if (freeOffset) {
+      this.quickHudFreeOffset = {
+        x: Math.round(freeOffset.x),
+        y: Math.round(freeOffset.y),
+      };
+    }
+    try {
+      localStorage.setItem('chemdraw_quick_hud_anchor', this.quickHudAnchor);
+      localStorage.setItem('chemdraw_quick_hud_offset', JSON.stringify(this.quickHudFreeOffset));
+    } catch {
+      // ignore
+    }
+    this.notify();
+  }
+
+  public resetQuickHudPlacement() {
+    this.setQuickHudPlacement('top-center', { x: 24, y: 12 });
+  }
+
   public setChemToolsDock(dock: DockPosition) {
     this.setToolbarDock('main', dock);
   }
@@ -1072,6 +1185,7 @@ class ToolboxManager {
     this.resetActivityBar();
     this.setStatusBarVisible(true);
     this.setQuickToolbarVisible(true);
+    this.resetQuickHudPlacement();
     this.setChemToolsVisible(true);
     this.resetExplorerSections();
     syncMenuChecked('toggle_sidebar', true);
