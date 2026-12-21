@@ -1,4 +1,4 @@
-import type { Molecule, Atom, ReactionArrow } from '../../types/chem';
+import type { Molecule, Atom, ReactionArrow, DrawingBracket } from '../../types/chem';
 import type {
   ToolContext,
   DragArrowState,
@@ -584,14 +584,37 @@ export async function dispatchMouseDown(
     return;
   }
 
-  // Drawing Elements (Rectangles, Ovals, Circles)
+  // Atomic & Hybrid Orbitals (Direct 1-click stamp onto hovered atom or blank canvas)
+  if (tool === 'orbital') {
+    await store.stampOrbitalAt(
+      store.activeOrbitalPreset,
+      hitAtom ? hitAtom.id : null,
+      [wx, wy],
+      targetDocId
+    );
+    ctx.requestRepaint();
+    return;
+  }
+
+  // Drawing Elements (Rectangles, Rounded Rects, Ovals, Circles, Lines)
   if (tool === 'shape_rect' || tool === 'shape_oval') {
-    actions.setState(prev => ({
+    const preset = store.activeShapePreset;
+    const resolvedShapeType =
+      tool === 'shape_oval'
+        ? preset.shapeType === 'circle'
+          ? 'circle'
+          : 'oval'
+        : preset.shapeType === 'oval' || preset.shapeType === 'circle'
+          ? 'rectangle'
+          : preset.shapeType;
+    actions.setState((prev) => ({
       ...prev,
       dragShape: {
         start: [wx, wy],
         current: [wx, wy],
-        shapeType: tool === 'shape_oval' ? 'oval' : 'rectangle',
+        shapeType: resolvedShapeType,
+        filled: preset.filled,
+        dashed: preset.dashed,
       },
     }));
     return;
@@ -644,15 +667,20 @@ export async function dispatchMouseDown(
 
   // 6. Bracket Tools
   if (tool.startsWith('bracket')) {
-    const bType =
+    const preset = store.activeBracketPreset;
+    const bType: DrawingBracket['bracket_type'] =
       tool === 'bracket_polymer'
         ? 'polymer'
-        : tool === 'bracket_curve'
-        ? 'curve'
-        : 'square';
-    actions.setState(prev => ({
+        : tool === 'bracket_square'
+          ? 'square'
+          : preset.bracketType === 'curly'
+            ? 'curly'
+            : 'curve';
+    const subscript =
+      bType === 'polymer' ? preset.subscript || 'n' : preset.subscript || undefined;
+    actions.setState((prev) => ({
       ...prev,
-      dragBracket: { start: [wx, wy], current: [wx, wy], type: bType },
+      dragBracket: { start: [wx, wy], current: [wx, wy], type: bType, subscript },
     }));
     return;
   }
@@ -843,12 +871,21 @@ export function dispatchMouseMove(
     const [sx, sy] = state.dragShape.start;
     let ex = wx;
     let ey = wy;
-    if (e.shiftKey) {
-      const side = Math.max(Math.abs(wx - sx), Math.abs(wy - sy));
-      ex = sx + Math.sign(wx - sx || 1) * side;
-      ey = sy + Math.sign(wy - sy || 1) * side;
+    if (e.shiftKey || state.dragShape.shapeType === 'circle') {
+      if (state.dragShape.shapeType === 'line') {
+        const dx = wx - sx;
+        const dy = wy - sy;
+        const len = Math.hypot(dx, dy);
+        const snapRad = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+        ex = sx + Math.cos(snapRad) * len;
+        ey = sy + Math.sin(snapRad) * len;
+      } else {
+        const side = Math.max(Math.abs(wx - sx), Math.abs(wy - sy));
+        ex = sx + Math.sign(wx - sx || 1) * side;
+        ey = sy + Math.sign(wy - sy || 1) * side;
+      }
     }
-    actions.setState(prev => ({
+    actions.setState((prev) => ({
       ...prev,
       dragShape: prev.dragShape ? { ...prev.dragShape, current: [ex, ey] } : null,
     }));
@@ -1243,18 +1280,29 @@ export async function dispatchMouseUp(
 
   if (state.dragShape) {
     const shapeDrag = state.dragShape;
-    actions.setState(prev => ({ ...prev, dragShape: null }));
+    actions.setState((prev) => ({ ...prev, dragShape: null }));
     const [sx, sy] = shapeDrag.start;
     const [ex, ey] = shapeDrag.current;
     if (Math.hypot(ex - sx, ey - sy) > 4) {
-      ctx.store.addShape(
-        [Math.min(sx, ex), Math.min(sy, ey)],
-        [Math.max(sx, ex), Math.max(sy, ey)],
-        shapeDrag.shapeType,
-        false,
-        false,
-        ctx.targetDocId
-      );
+      if (shapeDrag.shapeType === 'line') {
+        ctx.store.addShape(
+          [sx, sy],
+          [ex, ey],
+          'line',
+          false,
+          Boolean(shapeDrag.dashed),
+          ctx.targetDocId
+        );
+      } else {
+        ctx.store.addShape(
+          [Math.min(sx, ex), Math.min(sy, ey)],
+          [Math.max(sx, ex), Math.max(sy, ey)],
+          shapeDrag.shapeType,
+          Boolean(shapeDrag.filled),
+          Boolean(shapeDrag.dashed),
+          ctx.targetDocId
+        );
+      }
     }
     ctx.requestRepaint();
     return;

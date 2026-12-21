@@ -29,6 +29,35 @@ export interface MenuItemNode {
 
 export type RootMenuSlot = 'File' | 'Edit' | 'View' | 'Object' | 'Structure' | 'Analysis' | 'Help';
 
+const RETIRED_TOOLBAR_MENU_CMDS = new Set([
+  'toggle_toolbar_chem_tools',
+  'toggle_toolbar_general',
+  'toggle_toolbar_arrows',
+  'toggle_toolbar_brackets',
+  'toggle_toolbar_chains',
+  'toggle_toolbar_chemical_symbols',
+  'toggle_toolbar_curves',
+  'toggle_toolbar_dotted_bonds',
+  'toggle_toolbar_drawing_elements',
+  'toggle_toolbar_fragments',
+  'toggle_toolbar_multiple_bonds',
+  'toggle_toolbar_pen_tools',
+  'toggle_toolbar_ring_fill',
+  'plugins.toolbar_chem_tools',
+  'plugins.toolbar_general',
+  'plugins.toolbar_arrows',
+  'plugins.toolbar_brackets',
+  'plugins.toolbar_chains',
+  'plugins.toolbar_chemical_symbols',
+  'plugins.toolbar_curves',
+  'plugins.toolbar_dotted_bonds',
+  'plugins.toolbar_drawing_elements',
+  'plugins.toolbar_fragments',
+  'plugins.toolbar_multiple_bonds',
+  'plugins.toolbar_pen_tools',
+  'plugins.toolbar_ring_fill',
+]);
+
 export const ROOT_MENU_SLOTS: { id: RootMenuSlot; label: string; order: number }[] = [
   { id: 'File', label: 'File', order: 10 },
   { id: 'Edit', label: 'Edit', order: 20 },
@@ -626,6 +655,7 @@ class MenuRegistry {
           continue;
         }
         if (
+          RETIRED_TOOLBAR_MENU_CMDS.has(cmdId) ||
           cmdId.startsWith('file.apply_style_') ||
           cmdId === 'edit.clear_canvas' ||
           cmdId === 'edit.paste_mol' ||
@@ -666,6 +696,7 @@ class MenuRegistry {
         });
       } else if (cmdId) {
         if (
+          RETIRED_TOOLBAR_MENU_CMDS.has(cmdId) ||
           cmdId === 'edit.clear_canvas' ||
           cmdId === 'edit.paste_mol' ||
           cmdId === 'edit.paste_cdxml' ||

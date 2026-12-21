@@ -60,12 +60,15 @@ export interface DragBracketState {
   start: [number, number];
   current: [number, number];
   type: DrawingBracket['bracket_type'];
+  subscript?: string;
 }
 
 export interface DragShapeState {
   start: [number, number];
   current: [number, number];
-  shapeType: 'rectangle' | 'oval' | 'line';
+  shapeType: 'rectangle' | 'round_rectangle' | 'oval' | 'circle' | 'line';
+  filled?: boolean;
+  dashed?: boolean;
 }
 
 export interface DragTextBoxState {

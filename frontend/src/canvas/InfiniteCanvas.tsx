@@ -6,6 +6,7 @@ import {
   isExplorerTreeFocused,
   wasEditActionRecentlyHandled,
 } from '../menus/editFocusRouter';
+import { activateOrCycleToolByHotkey } from '@plugins/chem_tools/ui';
 import type { Atom, Bond, DrawingShape, ElementSymbol, FontSettings, TextAnnotation, TextRun, ReactionArrow, DrawingBracket } from '../types/chem';
 import { buildInitialRuns } from '../utils/richTextRuns';
 
@@ -669,19 +670,33 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     }
 
     if (interactiveState.dragShape) {
-      const { shapeType, start, current } = interactiveState.dragShape;
+      const { shapeType, start, current, filled, dashed } = interactiveState.dragShape;
       const minX = Math.min(start[0], current[0]);
       const minY = Math.min(start[1], current[1]);
       const w = Math.abs(current[0] - start[0]);
       const h = Math.abs(current[1] - start[1]);
       ctx.save();
       ctx.strokeStyle = '#0284c7';
-      ctx.fillStyle = 'rgba(2, 132, 199, 0.06)';
+      ctx.fillStyle = filled ? 'rgba(2, 132, 199, 0.22)' : 'rgba(2, 132, 199, 0.06)';
       ctx.lineWidth = 1.4 / activeZoom;
-      ctx.setLineDash([4 / activeZoom, 4 / activeZoom]);
-      if (shapeType === 'oval') {
+      if (dashed !== false) {
+        ctx.setLineDash([4 / activeZoom, 4 / activeZoom]);
+      }
+      if (shapeType === 'line') {
         ctx.beginPath();
-        ctx.ellipse(minX + w * 0.5, minY + h * 0.5, w * 0.5, h * 0.5, 0, 0, Math.PI * 2);
+        ctx.moveTo(start[0], start[1]);
+        ctx.lineTo(current[0], current[1]);
+        ctx.stroke();
+      } else if (shapeType === 'oval' || shapeType === 'circle') {
+        ctx.beginPath();
+        const rx = shapeType === 'circle' ? Math.max(w, h) * 0.5 : w * 0.5;
+        const ry = shapeType === 'circle' ? rx : h * 0.5;
+        ctx.ellipse(minX + rx, minY + ry, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (shapeType === 'round_rectangle' && typeof ctx.roundRect === 'function') {
+        ctx.beginPath();
+        ctx.roundRect(minX, minY, w, h, 6);
         ctx.fill();
         ctx.stroke();
       } else {
@@ -1252,6 +1267,15 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
               },
               targetDocId
             );
+            render();
+            return;
+          }
+        }
+
+        // Blank-Space Single-Key CAD Tool Activation & Sub-Tool Cycling (V, E, T, 1, 2, W, R, A, G)
+        if (!hoveredAtom && !hoveredBond && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+          if (activateOrCycleToolByHotkey(key, store)) {
+            e.preventDefault();
             render();
             return;
           }

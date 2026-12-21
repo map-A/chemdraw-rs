@@ -7,15 +7,17 @@ interface ToolbarHostProps {
   onDragSnapChange?: (edge: DockPosition | null) => void;
 }
 
+const IN_CANVAS_HOSTED_IDS = new Set(['main', 'chem_tools', 'quick', 'general']);
+
 /**
- * Renders free-floating window-level toolbars, excluding `quick` which is mounted
- * as an in-canvas magnetic HUD capsule inside the central workbench viewport.
+ * Renders free-floating window-level toolbars, excluding `main` and `quick` which are mounted
+ * as in-canvas magnetic CAD docks/capsules inside `#layout-slot-central`.
  */
 export const ToolbarHost: React.FC<ToolbarHostProps> = ({ dock, onDragSnapChange }) => {
   const toolbox = useToolboxStore();
   const matchingToolbarIds = toolbox
     .getDockOrder(dock)
-    .filter((id) => id !== 'quick' && id !== 'general');
+    .filter((id) => !IN_CANVAS_HOSTED_IDS.has(id));
 
   if (matchingToolbarIds.length === 0) return null;
 
@@ -34,12 +36,20 @@ export const ToolbarHost: React.FC<ToolbarHostProps> = ({ dock, onDragSnapChange
 
 /**
  * Canvas-scoped HUD Capsule Host for `Quick CAD Bar` (`toolbarId="quick"`).
- * Mounted inside `#layout-slot-central` so it automatically centers within the active canvas
- * regardless of left/right sidebar width changes.
  */
 export const QuickCadHudHost: React.FC = () => {
   useToolboxStore();
   const QuickHudComp = featureRegistry.getToolbar('quick');
   if (!QuickHudComp) return null;
   return <QuickHudComp />;
+};
+
+/**
+ * Canvas-scoped Magnetic Drawing Tool Dock Host for `Main Drawing Toolbox` (`toolbarId="main"`).
+ */
+export const MainChemToolsHost: React.FC = () => {
+  useToolboxStore();
+  const MainToolsComp = featureRegistry.getToolbar('main');
+  if (!MainToolsComp) return null;
+  return <MainToolsComp />;
 };

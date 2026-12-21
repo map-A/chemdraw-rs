@@ -3,7 +3,7 @@ import { useWorkbenchLayout, workbenchLayoutStore } from '../../store/workbenchL
 import { useDocumentStore } from '../../store';
 import { DockNodeRenderer } from './DockNodeRenderer';
 import { EmptyCanvasWatermark } from './DockPaneRenderer';
-import { QuickCadHudHost } from '../toolbars/ToolbarHost';
+import { MainChemToolsHost, QuickCadHudHost } from '../toolbars/ToolbarHost';
 import { useTranslation } from '../../i18n';
 
 /**
@@ -155,6 +155,7 @@ export const WorkbenchHost: React.FC = () => {
           <>
             <DockNodeRenderer node={centerRoot} slot="central_area" />
             <QuickCadHudHost />
+            <MainChemToolsHost />
           </>
         ) : (
           <EmptyCanvasWatermark />

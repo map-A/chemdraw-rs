@@ -107,6 +107,7 @@ import {
   docMergeMoleculeSubgraph,
   docApplyStylePatch,
   docApplyStructureAction,
+  docStampOrbital,
   type StylePatchParams,
 } from '../api';
 import {
@@ -114,7 +115,12 @@ import {
   formatChemicalFormulaRuns,
   toTextRunDto,
 } from '../utils/richTextRuns';
-import { STATIONERY_OFFICIAL_PRESETS } from '../types/chem';
+import {
+  STATIONERY_OFFICIAL_PRESETS,
+  type ActiveBracketPreset,
+  type ActiveShapePreset,
+  type OrbitalPresetId,
+} from '../types/chem';
 import { getChemicalSampleById, OFFICIAL_CHEMICAL_SAMPLES } from '../plugin/samples/chemicalSamples';
 import { DEFAULT_MARKDOWN_TEMPLATE } from '../components/markdown';
 
@@ -936,6 +942,64 @@ export class DocumentManager {
     this.notify();
   }
 
+  public activeShapePreset: ActiveShapePreset = {
+    shapeType: 'rectangle',
+    filled: false,
+    dashed: false,
+  };
+
+  public activeBracketPreset: ActiveBracketPreset = {
+    bracketType: 'polymer',
+    subscript: 'n',
+  };
+
+  public activeOrbitalPreset: OrbitalPresetId = 'p_orbital_v';
+
+  public setActiveToolWithPreset(
+    tool: ChemTool,
+    preset?: {
+      shape?: ActiveShapePreset;
+      bracket?: ActiveBracketPreset;
+      orbital?: OrbitalPresetId;
+      arrowStroke?: 'plain' | 'dashed' | 'bold';
+    }
+  ) {
+    if (preset?.shape) {
+      this.activeShapePreset = { ...preset.shape };
+    }
+    if (preset?.bracket) {
+      this.activeBracketPreset = { ...preset.bracket };
+    }
+    if (preset?.orbital) {
+      this.activeOrbitalPreset = preset.orbital;
+    }
+    if (preset?.arrowStroke) {
+      this.currentCurveSettings = {
+        ...this.currentCurveSettings,
+        strokeStyle: preset.arrowStroke,
+      };
+    }
+    this.setActiveTool(tool);
+  }
+
+  public async stampOrbitalAt(
+    orbitalType: OrbitalPresetId,
+    atomId: number | null,
+    pos: [number, number],
+    docId?: string
+  ) {
+    const doc = this.ensureDoc(docId);
+    if (!isTauri) return;
+    try {
+      const state = await docStampOrbital(doc.id, orbitalType, atomId, pos, this.currentColor);
+      if (state) {
+        await this.syncBackendState(doc.id, state);
+      }
+    } catch (err) {
+      console.warn('docStampOrbital failed:', err);
+    }
+  }
+
   public async promoteActiveDocToCad(docId?: string): Promise<boolean> {
     const doc = docId && this.documents.has(docId) ? this.documents.get(docId)! : this.activeDoc;
     if (!doc) return false;
@@ -1494,11 +1558,17 @@ export class DocumentManager {
   private buildBracketEntityPayload(bracket: DrawingBracket): Record<string, unknown> {
     const bType = bracket.bracket_type.toLowerCase();
     const bracketType =
-      bType === 'round' || bType === 'parenthesis' || bType === 'parentheses'
+      bType === 'round' || bType === 'curve' || bType === 'parenthesis' || bType === 'parentheses'
         ? 'Round'
         : bType === 'curly' || bType === 'brace' || bType === 'braces'
           ? 'Curly'
           : 'Square';
+    const resolvedLabel =
+      bracket.subscript !== undefined
+        ? bracket.subscript || null
+        : bType === 'polymer'
+          ? 'n'
+          : null;
     return {
       Bracket: {
         id: bracket.id,
@@ -1509,7 +1579,7 @@ export class DocumentManager {
           Math.max(bracket.start_pos[1], bracket.end_pos[1]),
         ],
         bracket_type: bracketType,
-        charge_label: bracket.subscript ?? null,
+        charge_label: resolvedLabel,
         color_idx: 0,
         lip_size: null,
         single_sided: false,

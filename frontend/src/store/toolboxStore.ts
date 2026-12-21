@@ -5,6 +5,29 @@ import { featureRegistry } from '../plugin/featureRegistry';
 
 export type DockPosition = 'top' | 'bottom' | 'left' | 'right' | 'floating';
 export type QuickHudAnchor = 'top-center' | 'bottom-center' | 'top-right' | 'free';
+export type MainToolsDockAnchor = 'left-center' | 'right-center' | 'bottom-center' | 'free';
+
+export interface PinnedSubToolPod {
+  groupId: string;
+  x: number;
+  y: number;
+}
+
+const RETIRED_SUBTOOLBAR_IDS = new Set([
+  'chem_tools',
+  'general',
+  'arrows',
+  'brackets',
+  'chains',
+  'chemical_symbols',
+  'curves',
+  'dotted_bonds',
+  'drawing_elements',
+  'fragments',
+  'multiple_bonds',
+  'pen_tools',
+  'ring_fill',
+]);
 export type ActivityBarLocation = 'left' | 'right';
 export type ActivityBarPosition = 'left' | 'right' | 'top' | 'bottom';
 export type ActivityBarAlign = 'top' | 'bottom' | 'center';
@@ -203,6 +226,9 @@ class ToolboxManager {
   public showCrosshair = false;
   public quickHudAnchor: QuickHudAnchor = 'top-center';
   public quickHudFreeOffset: { x: number; y: number } = { x: 24, y: 12 };
+  public mainToolsAnchor: MainToolsDockAnchor = 'left-center';
+  public mainToolsFreeOffset: { x: number; y: number } = { x: 12, y: 56 };
+  public pinnedSubToolPods: PinnedSubToolPod[] = [];
 
   public explorerSections: ExplorerSectionVisibility = {
     openEditors: true,
@@ -226,7 +252,11 @@ class ToolboxManager {
     try {
       const all = featureRegistry.getAllToolbars();
       for (const id of Object.keys(all)) {
+        if (RETIRED_SUBTOOLBAR_IDS.has(id)) continue;
         this.ensureToolbar(id);
+      }
+      for (const retired of RETIRED_SUBTOOLBAR_IDS) {
+        delete this.toolbars[retired];
       }
     } catch {
       // ignore
@@ -295,6 +325,36 @@ class ToolboxManager {
         const parsedOffset = JSON.parse(hudOffsetRaw) as { x?: number; y?: number };
         if (typeof parsedOffset.x === 'number' && typeof parsedOffset.y === 'number') {
           this.quickHudFreeOffset = { x: parsedOffset.x, y: parsedOffset.y };
+        }
+      }
+
+      const mainAnchor = localStorage.getItem('chemdraw_main_tools_anchor') as MainToolsDockAnchor | null;
+      if (
+        mainAnchor === 'left-center' ||
+        mainAnchor === 'right-center' ||
+        mainAnchor === 'bottom-center' ||
+        mainAnchor === 'free'
+      ) {
+        this.mainToolsAnchor = mainAnchor;
+      }
+      const mainOffsetRaw = localStorage.getItem('chemdraw_main_tools_offset');
+      if (mainOffsetRaw) {
+        const parsedMain = JSON.parse(mainOffsetRaw) as { x?: number; y?: number };
+        if (typeof parsedMain.x === 'number' && typeof parsedMain.y === 'number') {
+          this.mainToolsFreeOffset = { x: parsedMain.x, y: parsedMain.y };
+        }
+      }
+      const pinnedPodsRaw = localStorage.getItem('chemdraw_pinned_subtool_pods');
+      if (pinnedPodsRaw) {
+        const parsedPods = JSON.parse(pinnedPodsRaw) as unknown;
+        if (Array.isArray(parsedPods)) {
+          this.pinnedSubToolPods = parsedPods.filter(
+            (p): p is PinnedSubToolPod =>
+              Boolean(p) &&
+              typeof (p as PinnedSubToolPod).groupId === 'string' &&
+              typeof (p as PinnedSubToolPod).x === 'number' &&
+              typeof (p as PinnedSubToolPod).y === 'number'
+          );
         }
       }
 
@@ -846,6 +906,69 @@ class ToolboxManager {
     this.setQuickHudPlacement('top-center', { x: 24, y: 12 });
   }
 
+  public setMainToolsPlacement(anchor: MainToolsDockAnchor, freeOffset?: { x: number; y: number }) {
+    this.mainToolsAnchor = anchor;
+    if (freeOffset) {
+      this.mainToolsFreeOffset = {
+        x: Math.round(freeOffset.x),
+        y: Math.round(freeOffset.y),
+      };
+    }
+    try {
+      localStorage.setItem('chemdraw_main_tools_anchor', this.mainToolsAnchor);
+      localStorage.setItem('chemdraw_main_tools_offset', JSON.stringify(this.mainToolsFreeOffset));
+    } catch {
+      // ignore
+    }
+    this.notify();
+  }
+
+  public resetMainToolsPlacement() {
+    this.setMainToolsPlacement('left-center', { x: 12, y: 56 });
+  }
+
+  private persistPinnedSubToolPods() {
+    try {
+      localStorage.setItem('chemdraw_pinned_subtool_pods', JSON.stringify(this.pinnedSubToolPods));
+    } catch {
+      // ignore
+    }
+  }
+
+  public isSubToolGroupPinned(groupId: string): boolean {
+    return this.pinnedSubToolPods.some((p) => p.groupId === groupId);
+  }
+
+  public togglePinSubToolGroup(groupId: string, initialPos?: { x: number; y: number }) {
+    if (this.isSubToolGroupPinned(groupId)) {
+      this.pinnedSubToolPods = this.pinnedSubToolPods.filter((p) => p.groupId !== groupId);
+    } else {
+      const idx = this.pinnedSubToolPods.length;
+      const defaultPos = initialPos ?? { x: 96, y: 64 + idx * 46 };
+      this.pinnedSubToolPods = [
+        ...this.pinnedSubToolPods,
+        { groupId, x: Math.round(defaultPos.x), y: Math.round(defaultPos.y) },
+      ];
+    }
+    this.persistPinnedSubToolPods();
+    this.notify();
+  }
+
+  public unpinSubToolGroup(groupId: string) {
+    if (!this.isSubToolGroupPinned(groupId)) return;
+    this.pinnedSubToolPods = this.pinnedSubToolPods.filter((p) => p.groupId !== groupId);
+    this.persistPinnedSubToolPods();
+    this.notify();
+  }
+
+  public movePinnedSubToolPod(groupId: string, pos: { x: number; y: number }) {
+    this.pinnedSubToolPods = this.pinnedSubToolPods.map((p) =>
+      p.groupId === groupId ? { ...p, x: Math.round(pos.x), y: Math.round(pos.y) } : p
+    );
+    this.persistPinnedSubToolPods();
+    this.notify();
+  }
+
   public setChemToolsDock(dock: DockPosition) {
     this.setToolbarDock('main', dock);
   }
@@ -1187,6 +1310,7 @@ class ToolboxManager {
     this.setQuickToolbarVisible(true);
     this.resetQuickHudPlacement();
     this.setChemToolsVisible(true);
+    this.resetMainToolsPlacement();
     this.resetExplorerSections();
     syncMenuChecked('toggle_sidebar', true);
     syncMenuChecked('toggle_inspector', false);

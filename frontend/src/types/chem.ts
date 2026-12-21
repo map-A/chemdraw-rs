@@ -167,7 +167,7 @@ export interface TextAnnotation {
 
 export interface DrawingShape {
   id: number;
-  shape_type: 'rectangle' | 'oval' | 'line' | 'path' | 'table';
+  shape_type: 'rectangle' | 'round_rectangle' | 'oval' | 'circle' | 'line' | 'path' | 'table';
   start_pos: [number, number];
   end_pos: [number, number];
   stroke_color?: string;
@@ -292,11 +292,12 @@ export type ChemTool =
   | 'lone_pair'
   | 'delta_plus'
   | 'delta_minus'
-  // Curves / Shapes
+  // Curves / Shapes / Orbitals
   | 'curve_freehand'
   | 'curve_spline'
   | 'shape_rect'
   | 'shape_oval'
+  | 'orbital'
   // Elements
   | 'atom_c'
   | 'atom_h'
@@ -308,6 +309,25 @@ export type ChemTool =
   | 'atom_cl'
   | 'atom_br'
   | 'atom_i';
+
+export type OrbitalPresetId =
+  | 'p_orbital_v'
+  | 'p_orbital_h'
+  | 's_orbital'
+  | 'single_lobe'
+  | 'd_orbital_clover'
+  | 'd_z2';
+
+export interface ActiveShapePreset {
+  shapeType: 'rectangle' | 'round_rectangle' | 'oval' | 'circle' | 'line';
+  filled: boolean;
+  dashed: boolean;
+}
+
+export interface ActiveBracketPreset {
+  bracketType: DrawingBracket['bracket_type'];
+  subscript?: string;
+}
 
 // ==========================================
 // 3D, Analysis & CAD Domain Types

@@ -25,7 +25,13 @@ export function finalizeDragBracket(
   const dx = wx - dragBracket.start[0];
   const dy = wy - dragBracket.start[1];
   if (Math.sqrt(dx * dx + dy * dy) > 10) {
-    ctx.store.addBracket(dragBracket.start, [wx, wy], dragBracket.type, undefined, ctx.targetDocId);
+    const label =
+      dragBracket.subscript !== undefined
+        ? dragBracket.subscript || undefined
+        : dragBracket.type === 'polymer'
+          ? 'n'
+          : undefined;
+    ctx.store.addBracket(dragBracket.start, [wx, wy], dragBracket.type, label, ctx.targetDocId);
   }
   ctx.requestRepaint();
 }
