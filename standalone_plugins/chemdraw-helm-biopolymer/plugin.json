@@ -1,0 +1,51 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.helm_monomer",
+  "name": "HELM & Peptide Biopolymer Monomers",
+  "version": "1.2.0",
+  "description": "Unified biopolymer monomer palette combining 20 natural L-amino acids, D-enantiomer polymorphs, unnatural amino acids, RNA/DNA nucleotides, linkers, L/D chirality toggle, and HELM sequence builder.",
+  "author": "ChemDraw-RS Official",
+  "category": "Chemical Drawing & Tools",
+  "type": "toolbar",
+  "entry": {
+    "ui": "./src/index.ts"
+  },
+  "toolbar": {
+    "id": "helm",
+    "title": "HELM Monomers",
+    "category": "standard",
+    "dock": "floating",
+    "pos": { "x": 160, "y": 110 }
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "Toolbars"],
+        "command_id": "toggle_toolbar_helm",
+        "label": "HELM Monomers",
+        "shortcut": "Alt+Shift+H",
+        "type": "checkbox",
+        "order": 25
+      },
+      {
+        "menu_path": ["Structure", "Biopolymers"],
+        "command_id": "helm.open_sequence_builder",
+        "label": "HELM Sequence & Biopolymer Builder...",
+        "shortcut": "Alt+Shift+B",
+        "order": 20
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_helm",
+        "title": "Toggle HELM & Peptide Monomers Toolbar",
+        "shortcut": "Alt+Shift+H"
+      },
+      {
+        "id": "helm.open_sequence_builder",
+        "title": "Open HELM Sequence & Biopolymer Builder",
+        "shortcut": "Alt+Shift+B"
+      }
+    ]
+  }
+}

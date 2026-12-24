@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { ChemToolsBox, activateOrCycleToolByHotkey } from '@plugins/chem_tools/ui';
+import { ChemToolsBox, activateOrCycleToolByHotkey } from '@/components/toolbars/chem_tools';
 import { documentStore } from '@/store/documentStore';
 import { toolboxStore } from '@/store/toolboxStore';
 import { menuRegistry } from '@/plugin/menuRegistry';

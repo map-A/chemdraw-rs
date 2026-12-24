@@ -211,7 +211,7 @@ export interface Molecule {
 // Feature-specific types decoupled to respective plugins
 export type {
   ChemicalPropertyReport,
-} from '@plugins/structure_analysis/ui';
+} from '@/store/structureAnalysis';
 export type {
   NmrPeak,
   NmrSpectrumResult,
@@ -316,7 +316,8 @@ export type OrbitalPresetId =
   | 's_orbital'
   | 'single_lobe'
   | 'd_orbital_clover'
-  | 'd_z2';
+  | 'd_z2'
+  | 'pi_cloud';
 
 export interface ActiveShapePreset {
   shapeType: 'rectangle' | 'round_rectangle' | 'oval' | 'circle' | 'line';

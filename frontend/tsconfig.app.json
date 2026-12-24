@@ -31,5 +31,15 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "../plugins/*/ui"]
+  "include": [
+    "src",
+    "../plugins/*/ui",
+    "../standalone_plugins/chemdraw-periodic-table/src",
+    "../standalone_plugins/chemdraw-helm-biopolymer/src",
+    "../standalone_plugins/chemdraw-markush-query/src",
+    "../standalone_plugins/chemdraw-orbitals/src",
+    "../standalone_plugins/chemdraw-chromatography/src",
+    "../standalone_plugins/chemdraw-chem3d/src",
+    "../standalone_plugins/chemdraw-stoichiometry/src"
+  ]
 }

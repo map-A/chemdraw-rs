@@ -1,0 +1,49 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.orbitals",
+  "name": "Atomic & Molecular Orbitals",
+  "version": "1.2.0",
+  "description": "Interactive s, p, d, sp3, and pi electron orbital palette supporting both 1-click atom attachment and interactive canvas orbital brush placement, lobe phase inversion (+/-), and custom lobe colors.",
+  "author": "ChemDraw-RS Official",
+  "category": "Chemical Drawing & Tools",
+  "type": "toolbar",
+  "entry": {
+    "ui": "./src/index.ts"
+  },
+  "toolbar": {
+    "id": "orbitals",
+    "title": "Orbitals",
+    "category": "other",
+    "dock": "floating",
+    "pos": { "x": 380, "y": 240 }
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "Toolbars"],
+        "command_id": "toggle_toolbar_orbitals",
+        "label": "Orbitals",
+        "shortcut": "Alt+Shift+O",
+        "type": "checkbox",
+        "order": 35
+      },
+      {
+        "menu_path": ["Structure"],
+        "command_id": "orbitals.open_palette",
+        "label": "Atomic & Molecular Orbitals...",
+        "order": 88
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_orbitals",
+        "title": "Toggle Orbitals Toolbar",
+        "shortcut": "Alt+Shift+O"
+      },
+      {
+        "id": "orbitals.open_palette",
+        "title": "Open Atomic & Molecular Orbitals Palette"
+      }
+    ]
+  }
+}

@@ -5,12 +5,14 @@ import type {
   PluginSlotType,
   CommandContribution,
   ToolContribution,
+  ToolbarContribution,
   ViewContribution,
   OverlayContribution,
 } from './pluginTypes';
 import { documentStore } from '../store/documentStore';
 import { toolboxStore } from '../store/toolboxStore';
 import { externalPluginLoader } from './externalPluginLoader';
+import { getEditableTextElement } from '../menus/editFocusRouter';
 
 export interface MarketplacePluginItem {
   id: string;
@@ -51,11 +53,14 @@ function buildMarketplacePlugins(): MarketplacePluginItem[] {
     registerModule(mod);
   }
 
+  const hasToolbarContrib = (manifest: ChemdrawPluginManifest) =>
+    Boolean(manifest.toolbar || (manifest.contributes?.toolbars && manifest.contributes.toolbars.length > 0));
+
   return Object.values(mergedManifests).map((manifest) => {
     const slotType: PluginSlotType =
       manifest.slot ||
       (manifest.slotConfig?.slot as PluginSlotType) ||
-      (manifest.toolbar ? 'floating-toolbar' : manifest.type === 'language-pack' ? 'editor' : 'toolbar');
+      (hasToolbarContrib(manifest) ? 'floating-toolbar' : manifest.type === 'language-pack' ? 'editor' : 'floating-toolbar');
 
     let category = manifest.category || 'General';
     if (!manifest.category) {
@@ -94,6 +99,73 @@ function buildMarketplacePlugins(): MarketplacePluginItem[] {
 
 export const MARKETPLACE_PLUGINS: MarketplacePluginItem[] = buildMarketplacePlugins();
 
+function collectManifestToolbars(manifest: ChemdrawPluginManifest): ToolbarContribution[] {
+  const list: ToolbarContribution[] = [];
+  const seen = new Set<string>();
+  if (manifest.toolbar && manifest.toolbar.id) {
+    list.push(manifest.toolbar);
+    seen.add(manifest.toolbar.id);
+  }
+  if (manifest.contributes?.toolbars) {
+    for (const tb of manifest.contributes.toolbars) {
+      if (tb.id && !seen.has(tb.id)) {
+        list.push(tb);
+        seen.add(tb.id);
+      }
+    }
+  }
+  return list;
+}
+
+function matchesKeyboardShortcut(e: KeyboardEvent, rawShortcut: string): boolean {
+  const parts = rawShortcut
+    .split('+')
+    .map((p) => p.trim().toLowerCase())
+    .filter(Boolean);
+  if (parts.length === 0) return false;
+
+  let wantCmdOrCtrl = false;
+  let wantAlt = false;
+  let wantShift = false;
+  let wantKey = '';
+
+  for (const part of parts) {
+    if (
+      part === 'cmdorctrl' ||
+      part === 'commandorcontrol' ||
+      part === 'cmd' ||
+      part === 'command' ||
+      part === 'ctrl' ||
+      part === 'control'
+    ) {
+      wantCmdOrCtrl = true;
+    } else if (part === 'alt' || part === 'option' || part === 'opt') {
+      wantAlt = true;
+    } else if (part === 'shift') {
+      wantShift = true;
+    } else {
+      wantKey = part;
+    }
+  }
+
+  if (!wantKey) return false;
+  const hasCmdOrCtrl = Boolean(e.metaKey || e.ctrlKey);
+  if (hasCmdOrCtrl !== wantCmdOrCtrl) return false;
+  if (Boolean(e.altKey) !== wantAlt) return false;
+  if (Boolean(e.shiftKey) !== wantShift) return false;
+
+  // Use physical e.code for Alt+Letter on macOS (where Alt+E produces dead-key '´' in e.key!)
+  const eventKey = e.key.toLowerCase();
+  const code = e.code.toLowerCase();
+  if (wantKey.length === 1 && wantKey >= 'a' && wantKey <= 'z') {
+    return eventKey === wantKey || code === `key${wantKey}`;
+  }
+  if (wantKey.length === 1 && wantKey >= '0' && wantKey <= '9') {
+    return eventKey === wantKey || code === `digit${wantKey}`;
+  }
+  return eventKey === wantKey;
+}
+
 /**
  * Singleton Plugin Registry managing declarative extensions and lifecycle.
  */
@@ -101,6 +173,7 @@ class PluginRegistry {
   private plugins = new Map<string, PluginInstance>();
   private installedUserPlugins = new Map<string, ChemdrawPluginManifest>();
   private commandHandlers = new Map<string, () => void | Promise<void>>();
+  private pluginCommandOwners = new Map<string, Set<string>>();
   private listeners = new Set<() => void>();
 
   constructor() {
@@ -126,21 +199,54 @@ class PluginRegistry {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
+          let pruned = false;
           for (const item of parsed) {
             let manifest: ChemdrawPluginManifest | undefined;
             if (typeof item === 'string') {
-              const market = MARKETPLACE_PLUGINS.find(m => m.id === item);
+              const market = MARKETPLACE_PLUGINS.find((m) => m.id === item);
               if (market) manifest = market.manifest;
-            } else if (item && item.id) {
-              manifest = item;
+            } else if (item && typeof item.id === 'string') {
+              const market = MARKETPLACE_PLUGINS.find((m) => m.id === item.id);
+              if (market) {
+                // Always upgrade stored manifest to latest local package manifest
+                manifest = market.manifest;
+              } else if (item.entry && typeof item.entry === 'string' && (item.entry.startsWith('blob:') || item.entry.startsWith('data:'))) {
+                manifest = item as ChemdrawPluginManifest;
+              } else {
+                pruned = true;
+              }
             }
             if (manifest) {
-              this.installedUserPlugins.set(manifest.id, manifest);
-              this.registerPlugin(manifest);
-              externalPluginLoader.loadPlugin(manifest).then(() => {
-                this.notify();
-              }).catch(() => {});
+              const resolvedManifest = manifest;
+              this.installedUserPlugins.set(resolvedManifest.id, resolvedManifest);
+              for (const tb of collectManifestToolbars(resolvedManifest)) {
+                toolboxStore.registerDynamicToolbar(
+                  {
+                    id: tb.id,
+                    title: tb.title || resolvedManifest.name,
+                    category: tb.category || 'plugin',
+                    visible: false,
+                    dock: tb.dock || 'floating',
+                    pos: tb.pos || { x: 300, y: 150 },
+                  },
+                  { restoreVisibility: true }
+                );
+              }
+              externalPluginLoader
+                .loadPlugin(resolvedManifest)
+                .then((loaded) => {
+                  if (!loaded) return;
+                  const mod = externalPluginLoader.getLoadedModule(resolvedManifest.id);
+                  const act = mod?.activate || mod?.default?.activate;
+                  const deact = mod?.deactivate || mod?.default?.deactivate;
+                  this.registerPlugin(resolvedManifest, act, deact);
+                  this.notify();
+                })
+                .catch(() => {});
             }
+          }
+          if (pruned) {
+            this.saveInstalledPlugins();
           }
         }
       }
@@ -163,31 +269,42 @@ class PluginRegistry {
    */
   public async installPlugin(manifest: ChemdrawPluginManifest) {
     const hadLoaded = await externalPluginLoader.loadPlugin(manifest);
-    const requiresUiBundle = Boolean(manifest.entry || manifest.toolbar || manifest.slot || manifest.slotConfig);
+    const toolbars = collectManifestToolbars(manifest);
+    const requiresUiBundle = Boolean(
+      manifest.entry || toolbars.length > 0 || manifest.slot || manifest.slotConfig
+    );
     if (!hadLoaded && requiresUiBundle && !manifest.contributes?.localizations?.length) {
       throw new Error(`Unable to load plugin entry bundle for "${manifest.id}"`);
     }
 
+    const mod = externalPluginLoader.getLoadedModule(manifest.id);
+    const act = mod?.activate || mod?.default?.activate;
+    const deact = mod?.deactivate || mod?.default?.deactivate;
+
     this.installedUserPlugins.set(manifest.id, manifest);
-    this.registerPlugin(manifest);
+    this.registerPlugin(manifest, act, deact);
+    await this.activatePlugin(manifest.id);
     this.saveInstalledPlugins();
 
-    // Enable corresponding slot layout
+    // Enable corresponding slot layout; toolbars register hidden by default (no auto-popup)
     const slot = manifest.slot || manifest.slotConfig?.slot;
     const slotId = manifest.slotConfig?.id;
 
     if (slot === 'sidebar' && slotId) {
       toolboxStore.installPluginSidebarTab(slotId);
     }
-    if (manifest.toolbar) {
-      toolboxStore.registerDynamicToolbar({
-        id: manifest.toolbar.id,
-        title: manifest.toolbar.title || manifest.name,
-        category: manifest.toolbar.category || 'plugin',
-        visible: false,
-        dock: manifest.toolbar.dock || 'floating',
-        pos: manifest.toolbar.pos || { x: 300, y: 150 },
-      });
+    for (const tb of toolbars) {
+      toolboxStore.registerDynamicToolbar(
+        {
+          id: tb.id,
+          title: tb.title || manifest.name,
+          category: tb.category || 'plugin',
+          visible: false,
+          dock: tb.dock || 'floating',
+          pos: tb.pos || { x: 300, y: 150 },
+        },
+        { restoreVisibility: false }
+      );
     }
 
     this.notify();
@@ -200,21 +317,38 @@ class PluginRegistry {
     const manifest = this.installedUserPlugins.get(pluginId);
     if (!manifest) return;
 
+    const instance = this.plugins.get(pluginId);
+    if (instance?.deactivate) {
+      try {
+        void instance.deactivate();
+      } catch {
+        // ignore plugin cleanup error
+      }
+    }
+
+    const ownedCmds = this.pluginCommandOwners.get(pluginId);
+    if (ownedCmds) {
+      for (const cmdId of ownedCmds) {
+        this.commandHandlers.delete(cmdId);
+      }
+      this.pluginCommandOwners.delete(pluginId);
+    }
+
     externalPluginLoader.unloadPlugin(pluginId);
 
     this.installedUserPlugins.delete(pluginId);
     this.plugins.delete(pluginId);
     this.saveInstalledPlugins();
 
-    // Disable corresponding slot layout
+    // Disable corresponding slot layout and immediately close/unregister any toolbars
     const slot = manifest.slot || manifest.slotConfig?.slot;
     const slotId = manifest.slotConfig?.id;
 
     if (slot === 'sidebar' && slotId) {
       toolboxStore.uninstallPluginSidebarTab(slotId);
     }
-    if (manifest.toolbar) {
-      toolboxStore.unregisterDynamicToolbar(manifest.toolbar.id);
+    for (const tb of collectManifestToolbars(manifest)) {
+      toolboxStore.unregisterDynamicToolbar(tb.id);
     }
 
     this.notify();
@@ -308,6 +442,10 @@ class PluginRegistry {
           },
           registerCommand: (commandId, handler) => {
             this.commandHandlers.set(commandId, handler);
+            if (!this.pluginCommandOwners.has(pluginId)) {
+              this.pluginCommandOwners.set(pluginId, new Set());
+            }
+            this.pluginCommandOwners.get(pluginId)!.add(commandId);
           },
           activeTool: documentStore.activeTool,
           setActiveTool: (tool) => {
@@ -321,6 +459,53 @@ class PluginRegistry {
     } catch {
       return false;
     }
+  }
+
+  public async executeCommand(commandId: string): Promise<boolean> {
+    const handler = this.commandHandlers.get(commandId);
+    if (!handler) return false;
+    await handler();
+    return true;
+  }
+
+  public getToolbarShortcut(toolbarId: string): string | undefined {
+    const toggleCmd = `toggle_toolbar_${toolbarId}`;
+    for (const manifest of this.installedUserPlugins.values()) {
+      for (const m of manifest.contributes?.menus || []) {
+        const cmd = m.command_id || m.command;
+        if (cmd === toggleCmd && m.shortcut) {
+          return m.shortcut;
+        }
+      }
+      for (const c of manifest.contributes?.commands || []) {
+        if (c.id === toggleCmd && c.shortcut) {
+          return c.shortcut;
+        }
+      }
+    }
+    return undefined;
+  }
+
+  public matchShortcutCommand(e: KeyboardEvent): string | null {
+    if (e.repeat) return null;
+    if (typeof document !== 'undefined' && getEditableTextElement(document.activeElement)) {
+      return null;
+    }
+
+    for (const manifest of this.installedUserPlugins.values()) {
+      for (const m of manifest.contributes?.menus || []) {
+        const cmd = m.command_id || m.command;
+        if (cmd && m.shortcut && matchesKeyboardShortcut(e, m.shortcut)) {
+          return cmd;
+        }
+      }
+      for (const c of manifest.contributes?.commands || []) {
+        if (c.id && c.shortcut && matchesKeyboardShortcut(e, c.shortcut)) {
+          return c.id;
+        }
+      }
+    }
+    return null;
   }
 
   public getAllPlugins(): ChemdrawPluginManifest[] {

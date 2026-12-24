@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDocumentStore, documentStore } from '../../store';
-import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
+import { useStructureAnalysisStore } from '@/store/structureAnalysis';
 import { useTranslation } from '../../i18n';
 import { useNotificationStore } from '../../store/notificationStore';
 import { AlertCircle, Check, Bell } from 'lucide-react';

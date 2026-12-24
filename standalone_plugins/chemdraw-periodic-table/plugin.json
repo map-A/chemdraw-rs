@@ -1,0 +1,53 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.periodic_table",
+  "name": "IUPAC Periodic Table & Elements Toolbar",
+  "version": "1.3.0",
+  "description": "Full 1-118 IUPAC periodic table workbench modal and floating Elements quick-brush toolbar with instant search, isotope/mass inspector, favorites, and batch atom replacement.",
+  "author": "ChemDraw-RS Official",
+  "category": "Chemical Drawing & Tools",
+  "type": "toolbar",
+  "entry": {
+    "ui": "./src/index.ts"
+  },
+  "toolbar": {
+    "id": "periodic_table_window",
+    "title": "Elements",
+    "category": "standard",
+    "dock": "floating",
+    "pos": { "x": 180, "y": 140 },
+    "defaultWidth": 252,
+    "minWidth": 160
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "Toolbars"],
+        "command_id": "toggle_toolbar_periodic_table_window",
+        "label": "Elements Toolbar",
+        "shortcut": "Alt+Shift+E",
+        "type": "checkbox",
+        "order": 20
+      },
+      {
+        "menu_path": ["View", "Windows"],
+        "command_id": "open_periodic_table",
+        "label": "Periodic Table of Elements...",
+        "shortcut": "Alt+Shift+P",
+        "order": 4
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_periodic_table_window",
+        "title": "Toggle Elements Toolbar",
+        "shortcut": "Alt+Shift+E"
+      },
+      {
+        "id": "open_periodic_table",
+        "title": "Open Periodic Table of Elements",
+        "shortcut": "Alt+Shift+P"
+      }
+    ]
+  }
+}

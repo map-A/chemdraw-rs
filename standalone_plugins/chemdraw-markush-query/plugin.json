@@ -1,0 +1,51 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.markush_query",
+  "name": "Markush Patent & Query Tools",
+  "version": "1.2.0",
+  "description": "Unified Markush combinatorial library enumeration, V2000 SDF batch export, canvas scaffold extraction, dynamic R1-R4 substituent definitions, and generic query atom brushes (A, Q, X, M, R1-R4).",
+  "author": "ChemDraw-RS Official",
+  "category": "Chemical Drawing & Tools",
+  "type": "toolbar",
+  "entry": {
+    "ui": "./src/index.ts"
+  },
+  "toolbar": {
+    "id": "markush_query",
+    "title": "Markush & Query Tools",
+    "category": "other",
+    "dock": "floating",
+    "pos": { "x": 340, "y": 180 }
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "Toolbars"],
+        "command_id": "toggle_toolbar_markush_query",
+        "label": "Markush & Query Tools",
+        "shortcut": "Alt+Shift+M",
+        "type": "checkbox",
+        "order": 30
+      },
+      {
+        "menu_path": ["Structure"],
+        "command_id": "markush.open_toolbar",
+        "label": "Markush & Query Enumeration...",
+        "shortcut": "Alt+Shift+Q",
+        "order": 85
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_markush_query",
+        "title": "Toggle Markush & Query Tools",
+        "shortcut": "Alt+Shift+M"
+      },
+      {
+        "id": "markush.open_toolbar",
+        "title": "Open Markush & Query Enumeration Toolbar",
+        "shortcut": "Alt+Shift+Q"
+      }
+    ]
+  }
+}

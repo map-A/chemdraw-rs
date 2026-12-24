@@ -201,16 +201,6 @@
     "path": [
       "Windows"
     ],
-    "id": "view.periodic_table",
-    "commandId": "view.periodic_table",
-    "label": "⚛️ Periodic Table of Elements...",
-    "order": 4
-  },
-  {
-    "slot": "View",
-    "path": [
-      "Windows"
-    ],
     "id": "view.open_font_manager",
     "commandId": "view.open_font_manager",
     "label": "🔤 Font Manager...",

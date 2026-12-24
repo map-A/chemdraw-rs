@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { QuickCadHud } from '@plugins/quick_toolbar/ui';
+import { QuickCadHud } from '@/components/toolbars/quick_toolbar';
 import { documentStore } from '@/store/documentStore';
 import { toolboxStore } from '@/store/toolboxStore';
 import { menuRegistry } from '@/plugin/menuRegistry';

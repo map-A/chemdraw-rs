@@ -1,0 +1,49 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.chromatography",
+  "name": "TLC Chromatography Plate Designer",
+  "version": "1.2.0",
+  "description": "Interactive TLC silica plate builder with inline lane rename/delete, precision Rf spot editor, 7 laboratory stain presets (UV254, UV365, KMnO4, PMA, Ninhydrin, I2, Anisaldehyde), vector canvas stamp, and ELN report copy.",
+  "author": "ChemDraw-RS Official",
+  "category": "Chemical Drawing & Tools",
+  "type": "toolbar",
+  "entry": {
+    "ui": "./src/index.ts"
+  },
+  "toolbar": {
+    "id": "chromatography",
+    "title": "TLC Chromatography",
+    "category": "other",
+    "dock": "floating",
+    "pos": { "x": 260, "y": 220 }
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "Toolbars"],
+        "command_id": "toggle_toolbar_chromatography",
+        "label": "TLC Chromatography",
+        "shortcut": "Alt+Shift+T",
+        "type": "checkbox",
+        "order": 40
+      },
+      {
+        "menu_path": ["Analysis"],
+        "command_id": "chromatography.open_tlc",
+        "label": "TLC Chromatography Designer...",
+        "order": 60
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_chromatography",
+        "title": "Toggle TLC Chromatography Toolbar",
+        "shortcut": "Alt+Shift+T"
+      },
+      {
+        "id": "chromatography.open_tlc",
+        "title": "Open TLC Chromatography Plate Designer"
+      }
+    ]
+  }
+}

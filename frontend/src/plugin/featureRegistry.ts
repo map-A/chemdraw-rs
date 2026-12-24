@@ -1,32 +1,39 @@
-import type { ComponentType } from 'react';
-import { ObjectToolbar } from '../components/toolbars/ObjectToolbar';
+import { useEffect, useState, type ComponentType } from 'react';
+import { ChemToolsBox } from '../components/toolbars/chem_tools';
+import { QuickCadHud } from '../components/toolbars/quick_toolbar';
 import {
   CustomZoomModal,
   AnalysisWindowModal,
   ChemicalPropertiesModal,
   InfoWindowModal,
 } from '../components/modals';
+import type { PluginContext } from './pluginTypes';
 
 export interface FeatureModule {
-  views?: Record<string, ComponentType<any>>;
-  toolbars?: Record<string, ComponentType<any>>;
-  modals?: Record<string, ComponentType<any>>;
+  views?: Record<string, ComponentType<Record<string, unknown>>>;
+  toolbars?: Record<string, ComponentType<Record<string, unknown>>>;
+  modals?: Record<string, ComponentType<Record<string, unknown>>>;
+  activate?: (ctx: PluginContext) => Promise<void> | void;
+  deactivate?: () => Promise<void> | void;
   default?: {
-    views?: Record<string, ComponentType<any>>;
-    toolbars?: Record<string, ComponentType<any>>;
-    modals?: Record<string, ComponentType<any>>;
+    views?: Record<string, ComponentType<Record<string, unknown>>>;
+    toolbars?: Record<string, ComponentType<Record<string, unknown>>>;
+    modals?: Record<string, ComponentType<Record<string, unknown>>>;
+    activate?: (ctx: PluginContext) => Promise<void> | void;
+    deactivate?: () => Promise<void> | void;
   };
 }
 
-// Vite dynamic glob: scans all internal plugins under @plugins/*/ui/index.ts at build time
+// Vite dynamic glob: scans built-in internal view/modal slices under @plugins/*/ui/index.ts.
+// Note: Optional toolbars live in standalone_plugins/ and are mounted strictly on install via ExternalPluginLoader.
 const pluginUiModules = import.meta.glob<FeatureModule>('@plugins/*/ui/index.ts', {
   eager: true,
 });
 
 class FeatureRegistry {
-  private panelComponents: Map<string, ComponentType<any>> = new Map();
-  private toolbarComponents: Map<string, ComponentType<any>> = new Map();
-  private modalComponents: Map<string, ComponentType<any>> = new Map();
+  private panelComponents: Map<string, ComponentType<Record<string, unknown>>> = new Map();
+  private toolbarComponents: Map<string, ComponentType<Record<string, unknown>>> = new Map();
+  private modalComponents: Map<string, ComponentType<Record<string, unknown>>> = new Map();
   private listeners = new Set<() => void>();
 
   constructor() {
@@ -45,28 +52,34 @@ class FeatureRegistry {
   }
 
   private scanAndRegister() {
-    this.toolbarComponents.set('object', ObjectToolbar);
-    this.modalComponents.set('custom_zoom', CustomZoomModal);
-    this.modalComponents.set('analysis_window', AnalysisWindowModal);
-    this.modalComponents.set('chemical_properties_window', ChemicalPropertiesModal);
-    this.modalComponents.set('info_window', InfoWindowModal);
+    this.toolbarComponents.set('main', ChemToolsBox as unknown as ComponentType<Record<string, unknown>>);
+    this.toolbarComponents.set('quick', QuickCadHud as unknown as ComponentType<Record<string, unknown>>);
+    this.modalComponents.set('custom_zoom', CustomZoomModal as unknown as ComponentType<Record<string, unknown>>);
+    this.modalComponents.set('analysis_window', AnalysisWindowModal as unknown as ComponentType<Record<string, unknown>>);
+    this.modalComponents.set('chemical_properties_window', ChemicalPropertiesModal as unknown as ComponentType<Record<string, unknown>>);
+    this.modalComponents.set('info_window', InfoWindowModal as unknown as ComponentType<Record<string, unknown>>);
 
     for (const [, mod] of Object.entries(pluginUiModules)) {
-      this.registerPluginModuleInternal(mod);
+      this.registerPluginModuleInternal(mod, { includeToolbars: false });
     }
   }
 
-  private registerPluginModuleInternal(mod: FeatureModule) {
+  private registerPluginModuleInternal(
+    mod: FeatureModule,
+    options: { includeToolbars: boolean } = { includeToolbars: true }
+  ) {
     const views = mod.views || mod.default?.views;
     if (views) {
       for (const [id, comp] of Object.entries(views)) {
         this.panelComponents.set(id, comp);
       }
     }
-    const toolbars = mod.toolbars || mod.default?.toolbars;
-    if (toolbars) {
-      for (const [id, comp] of Object.entries(toolbars)) {
-        this.toolbarComponents.set(id, comp);
+    if (options.includeToolbars) {
+      const toolbars = mod.toolbars || mod.default?.toolbars;
+      if (toolbars) {
+        for (const [id, comp] of Object.entries(toolbars)) {
+          this.toolbarComponents.set(id, comp);
+        }
       }
     }
     const modals = mod.modals || mod.default?.modals;
@@ -78,7 +91,7 @@ class FeatureRegistry {
   }
 
   public registerPluginModule(mod: FeatureModule) {
-    this.registerPluginModuleInternal(mod);
+    this.registerPluginModuleInternal(mod, { includeToolbars: true });
     this.notify();
   }
 
@@ -150,6 +163,16 @@ class FeatureRegistry {
 }
 
 export const featureRegistry = new FeatureRegistry();
+
+export function useFeatureRegistryVersion(): number {
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    return featureRegistry.subscribe(() => {
+      setVersion((v) => v + 1);
+    });
+  }, []);
+  return version;
+}
 
 if (typeof window !== 'undefined') {
   (window as unknown as Record<string, unknown>).__CHEMDRAW_FEATURE_REGISTRY__ = featureRegistry;

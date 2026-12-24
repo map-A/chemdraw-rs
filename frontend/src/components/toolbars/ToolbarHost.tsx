@@ -1,6 +1,8 @@
 import React from 'react';
-import { featureRegistry } from '../../plugin/featureRegistry';
+import { featureRegistry, useFeatureRegistryVersion } from '../../plugin/featureRegistry';
 import { useToolboxStore, type DockPosition } from '../../store/toolboxStore';
+import { QuickCadHud } from './quick_toolbar';
+import { ChemToolsBox } from './chem_tools';
 
 interface ToolbarHostProps {
   dock: DockPosition;
@@ -14,6 +16,7 @@ const IN_CANVAS_HOSTED_IDS = new Set(['main', 'chem_tools', 'quick', 'general'])
  * as in-canvas magnetic CAD docks/capsules inside `#layout-slot-central`.
  */
 export const ToolbarHost: React.FC<ToolbarHostProps> = ({ dock, onDragSnapChange }) => {
+  useFeatureRegistryVersion();
   const toolbox = useToolboxStore();
   const matchingToolbarIds = toolbox
     .getDockOrder(dock)
@@ -39,9 +42,7 @@ export const ToolbarHost: React.FC<ToolbarHostProps> = ({ dock, onDragSnapChange
  */
 export const QuickCadHudHost: React.FC = () => {
   useToolboxStore();
-  const QuickHudComp = featureRegistry.getToolbar('quick');
-  if (!QuickHudComp) return null;
-  return <QuickHudComp />;
+  return <QuickCadHud />;
 };
 
 /**
@@ -49,7 +50,5 @@ export const QuickCadHudHost: React.FC = () => {
  */
 export const MainChemToolsHost: React.FC = () => {
   useToolboxStore();
-  const MainToolsComp = featureRegistry.getToolbar('main');
-  if (!MainToolsComp) return null;
-  return <MainToolsComp />;
+  return <ChemToolsBox />;
 };

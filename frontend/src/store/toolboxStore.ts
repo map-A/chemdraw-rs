@@ -156,19 +156,12 @@ interface ToolboxState {
  */
 class ToolboxManager {
   private listeners = new Set<() => void>();
+  private savedPluginToolbarPrefs: Record<string, Partial<DockableToolbarConfig>> = {};
 
-  // Core CAD host toolbars (plugin toolbars are discovered dynamically via featureRegistry)
+  // Core built-in CAD host toolbars ONLY (optional plugin toolbars mount strictly on install)
   public toolbars: Record<string, DockableToolbarConfig> = {
     main: { id: 'main', title: 'Tools', category: 'main', visible: true, dock: 'floating', pos: { x: 310, y: 80 }, size: { width: 68 } },
     quick: { id: 'quick', title: 'Quick CAD Bar', category: 'main', visible: true, dock: 'floating', pos: { x: 420, y: 48 } },
-    periodic_table_window: {
-      id: 'periodic_table_window',
-      title: 'Elements',
-      category: 'standard',
-      visible: false,
-      dock: 'floating',
-      pos: { x: 500, y: 150 },
-    },
   };
 
   public quickToolbarDock: DockPosition = 'floating';
@@ -250,14 +243,11 @@ class ToolboxManager {
 
   public syncFeatureRegistryToolbars() {
     try {
-      const all = featureRegistry.getAllToolbars();
-      for (const id of Object.keys(all)) {
-        if (RETIRED_SUBTOOLBAR_IDS.has(id)) continue;
-        this.ensureToolbar(id);
-      }
       for (const retired of RETIRED_SUBTOOLBAR_IDS) {
         delete this.toolbars[retired];
       }
+      this.ensureToolbar('main', 'Tools', 'main');
+      this.ensureToolbar('quick', 'Quick CAD Bar', 'main');
     } catch {
       // ignore
     }
@@ -370,19 +360,17 @@ class ToolboxManager {
       const tbRaw = localStorage.getItem('chemdraw_toolbars');
       if (tbRaw) {
         try {
-          const parsed = JSON.parse(tbRaw);
+          const parsed = JSON.parse(tbRaw) as Record<string, Partial<DockableToolbarConfig>>;
           for (const k in parsed) {
-            this.toolbars[k] = {
-              ...(this.toolbars[k] || {
+            if (k === 'main' || k === 'quick') {
+              this.toolbars[k] = {
+                ...this.toolbars[k],
+                ...parsed[k],
                 id: k,
-                title: k,
-                category: 'plugin',
-                visible: false,
-                dock: 'floating',
-                pos: { x: 200, y: 150 },
-              }),
-              ...parsed[k],
-            };
+              };
+            } else if (!RETIRED_SUBTOOLBAR_IDS.has(k)) {
+              this.savedPluginToolbarPrefs[k] = parsed[k];
+            }
           }
         } catch {
           // ignore
@@ -641,7 +629,8 @@ class ToolboxManager {
   }
 
   public setToolbarVisible(id: string, visible: boolean) {
-    const tb = this.ensureToolbar(id);
+    const tb = this.toolbars[id];
+    if (!tb) return;
     tb.visible = visible;
     if (visible && (!tb.pos || !tb.hasCustomPos)) {
       tb.pos = this.findBestEmptyPosition(id, tb.size?.width, tb.size?.height);
@@ -654,7 +643,8 @@ class ToolboxManager {
   }
 
   public toggleToolbar(id: string) {
-    const tb = this.ensureToolbar(id);
+    const tb = this.toolbars[id];
+    if (!tb) return;
     this.setToolbarVisible(id, !tb.visible);
   }
 
@@ -716,14 +706,23 @@ class ToolboxManager {
     return result;
   }
 
-  public registerDynamicToolbar(config: DockableToolbarConfig) {
-    if (!this.toolbars[config.id]) {
-      this.toolbars[config.id] = config;
-    } else {
-      this.toolbars[config.id] = {
-        ...config,
-        ...this.toolbars[config.id],
-      };
+  public registerDynamicToolbar(
+    config: DockableToolbarConfig,
+    options?: { restoreVisibility?: boolean }
+  ) {
+    const saved = this.savedPluginToolbarPrefs[config.id];
+    const resolvedVisible = options?.restoreVisibility ? Boolean(saved?.visible) : false;
+    this.toolbars[config.id] = {
+      ...config,
+      pos: saved?.pos || config.pos,
+      hasCustomPos: saved?.hasCustomPos ?? config.hasCustomPos,
+      size: saved?.size || config.size,
+      collapsed: saved?.collapsed ?? config.collapsed,
+      dock: 'floating',
+      visible: resolvedVisible,
+    };
+    if (!this.dockOrder['floating'].includes(config.id)) {
+      this.dockOrder['floating'].push(config.id);
     }
     this.saveToolbarsState();
     syncMenuChecked(`toggle_toolbar_${config.id}`, this.toolbars[config.id].visible);
@@ -731,7 +730,18 @@ class ToolboxManager {
   }
 
   public unregisterDynamicToolbar(id: string) {
+    const existing = this.toolbars[id];
+    if (existing) {
+      this.savedPluginToolbarPrefs[id] = {
+        ...existing,
+        visible: false,
+      };
+    }
     delete this.toolbars[id];
+    for (const d of ['top', 'bottom', 'left', 'right', 'floating'] as DockPosition[]) {
+      this.dockOrder[d] = this.dockOrder[d].filter((item) => item !== id);
+    }
+    syncMenuChecked(`toggle_toolbar_${id}`, false);
     this.saveToolbarsState();
     this.notify();
   }
@@ -818,7 +828,16 @@ class ToolboxManager {
 
   public saveToolbarsState() {
     try {
-      localStorage.setItem('chemdraw_toolbars', JSON.stringify(this.toolbars));
+      const mergedToSave: Record<string, Partial<DockableToolbarConfig>> = {
+        ...this.savedPluginToolbarPrefs,
+      };
+      for (const [k, v] of Object.entries(this.toolbars)) {
+        mergedToSave[k] = v;
+        if (k !== 'main' && k !== 'quick') {
+          this.savedPluginToolbarPrefs[k] = v;
+        }
+      }
+      localStorage.setItem('chemdraw_toolbars', JSON.stringify(mergedToSave));
       localStorage.setItem('chemdraw_dock_order', JSON.stringify(this.dockOrder));
     } catch {
       // ignore

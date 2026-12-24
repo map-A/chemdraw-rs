@@ -16,7 +16,7 @@ import { useTranslation } from '@/i18n';
 import { pluginRegistry } from '@/plugin/pluginRegistry';
 import { stampSmiles } from '@/plugin/pluginSdk';
 import { resolveChemicalName } from '@/api';
-import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
+import { useStructureAnalysisStore } from '@/store/structureAnalysis';
 import { CrystalCellInspector } from '@plugins/crystal_cell/ui/CrystalCellInspector';
 import { BiomacromoleculesInspector } from '@plugins/biomacromolecules/ui/BiomacromoleculesInspector';
 import type { JournalPreset } from '@/types/chem';
@@ -47,6 +47,12 @@ export const ContextualDocumentPane: React.FC = () => {
 
   const isCrystalInstalled = pluginRegistry.isPluginInstalled('chemdraw.plugin.crystal_cell');
   const isBioInstalled = pluginRegistry.isPluginInstalled('chemdraw.plugin.biomacromolecules');
+  const isTlcInstalled = pluginRegistry.isPluginInstalled('chemdraw.plugin.chromatography');
+  const isOrbitalsInstalled = pluginRegistry.isPluginInstalled('chemdraw.plugin.orbitals');
+  const isStoichInstalled = pluginRegistry.isPluginInstalled('chemdraw.plugin.stoichiometry');
+  const isPeriodicInstalled = pluginRegistry.isPluginInstalled('chemdraw.plugin.periodic_table');
+  const hasAnyDomainToolInstalled =
+    isTlcInstalled || isOrbitalsInstalled || isStoichInstalled || isPeriodicInstalled;
 
   const handleQuickNameInsert = async () => {
     const q = nameQuery.trim();
@@ -240,7 +246,7 @@ export const ContextualDocumentPane: React.FC = () => {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') void handleQuickNameInsert();
                 }}
-                placeholder="aspirin, caffeine, 咖啡因, CCO..."
+                placeholder="aspirin, caffeine, benzene, CCO..."
                 className="flex-1 py-1 px-2 bg-white border border-sky-200 rounded text-[11px] focus:outline-none"
               />
               <button
@@ -254,41 +260,51 @@ export const ContextualDocumentPane: React.FC = () => {
             {nameHint && <div className="text-[10px] font-mono text-sky-700">Stamped: {nameHint}</div>}
           </div>
 
-          {/* Domain Tool Launchers */}
-          <div className="grid grid-cols-2 gap-1.5 text-[10px]">
-            <button
-              type="button"
-              onClick={() => toolbox.toggleToolbar('chromatography')}
-              className="py-1.5 px-2 rounded bg-white hover:bg-slate-50 border border-slate-200 font-medium flex items-center gap-1.5"
-            >
-              <FlaskConical className="w-3.5 h-3.5 text-emerald-600" />
-              <span>TLC Plate Tool</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => toolbox.toggleToolbar('orbitals')}
-              className="py-1.5 px-2 rounded bg-white hover:bg-slate-50 border border-slate-200 font-medium flex items-center gap-1.5"
-            >
-              <Compass className="w-3.5 h-3.5 text-blue-600" />
-              <span>Orbital Stamper</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => toolbox.toggleToolbar('stoichiometry_window')}
-              className="py-1.5 px-2 rounded bg-white hover:bg-slate-50 border border-slate-200 font-medium flex items-center gap-1.5"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-amber-600" />
-              <span>Stoichiometry Win</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('chemdraw-open-periodic-table'))}
-              className="py-1.5 px-2 rounded bg-white hover:bg-slate-50 border border-slate-200 font-medium flex items-center gap-1.5"
-            >
-              <Grid className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Periodic Table</span>
-            </button>
-          </div>
+          {/* Domain Tool Launchers (visible only for installed optional plugins) */}
+          {hasAnyDomainToolInstalled && (
+            <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+              {isTlcInstalled && (
+                <button
+                  type="button"
+                  onClick={() => toolbox.toggleToolbar('chromatography')}
+                  className="py-1.5 px-2 rounded bg-white hover:bg-slate-50 border border-slate-200 font-medium flex items-center gap-1.5"
+                >
+                  <FlaskConical className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>TLC Plate Tool</span>
+                </button>
+              )}
+              {isOrbitalsInstalled && (
+                <button
+                  type="button"
+                  onClick={() => toolbox.toggleToolbar('orbitals')}
+                  className="py-1.5 px-2 rounded bg-white hover:bg-slate-50 border border-slate-200 font-medium flex items-center gap-1.5"
+                >
+                  <Compass className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Orbital Stamper</span>
+                </button>
+              )}
+              {isStoichInstalled && (
+                <button
+                  type="button"
+                  onClick={() => toolbox.toggleToolbar('stoichiometry_window')}
+                  className="py-1.5 px-2 rounded bg-white hover:bg-slate-50 border border-slate-200 font-medium flex items-center gap-1.5"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Stoichiometry Win</span>
+                </button>
+              )}
+              {isPeriodicInstalled && (
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('chemdraw-open-periodic-table'))}
+                  className="py-1.5 px-2 rounded bg-white hover:bg-slate-50 border border-slate-200 font-medium flex items-center gap-1.5"
+                >
+                  <Grid className="w-3.5 h-3.5 text-indigo-600" />
+                  <span>Periodic Table</span>
+                </button>
+              )}
+            </div>
+          )}
 
           {isBioInstalled && <BiomacromoleculesInspector />}
           {isCrystalInstalled && <CrystalCellInspector />}

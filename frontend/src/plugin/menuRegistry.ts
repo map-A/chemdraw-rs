@@ -431,7 +431,7 @@ class MenuRegistry {
       });
     }
 
-    // 2. Dynamic Toolbars Slot: ["View", "Toolbars"] & ["View", "工具栏 (Toolbars)"]
+    // 2. Dynamic Toolbars Slot: ["View", "Toolbars"]
     const toolbarsBranch = getOrCreateBranch(['View', 'Toolbars']);
     const allToolbars = toolboxStore.toolbars;
     for (const [tbId, tbConfig] of Object.entries(allToolbars)) {
@@ -439,6 +439,7 @@ class MenuRegistry {
         id: `toggle_toolbar_${tbId}`,
         commandId: `toggle_toolbar_${tbId}`,
         label: toolboxStore.getToolbarTitle(tbId),
+        shortcut: pluginRegistry.getToolbarShortcut(tbId),
         type: 'checkbox',
         checked: Boolean(tbConfig.visible),
         order: tbId === 'main' ? 1 : tbId === 'quick' ? 2 : 10,
@@ -927,6 +928,11 @@ class MenuRegistry {
         const isVis = toolboxStore.toolbars[tbId]?.visible ?? false;
         syncMenuChecked(commandId, isVis);
       }
+      return true;
+    }
+
+    // 1.1 Dynamic commands registered by installed plugins (standalone_plugins & active extensions)
+    if (await pluginRegistry.executeCommand(commandId)) {
       return true;
     }
 

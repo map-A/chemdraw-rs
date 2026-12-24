@@ -11,6 +11,12 @@ const standalonePluginManifests = import.meta.glob<Record<string, unknown>>(
 );
 const standalonePluginModules = import.meta.glob<FeatureModule>('@standalone_plugins/*/src/index.ts');
 
+const internalPluginManifests = import.meta.glob<Record<string, unknown>>(
+  '@plugins/*/plugin.json',
+  { eager: true, import: 'default' }
+);
+const internalPluginModules = import.meta.glob<FeatureModule>('@plugins/*/ui/index.ts');
+
 /**
  * Dynamic External Plugin Loader & Host Runtime.
  * 
@@ -32,6 +38,19 @@ class ExternalPluginLoader {
         this.registerLoader(pluginId, loader);
       }
     }
+    for (const [manifestPath, manifest] of Object.entries(internalPluginManifests)) {
+      const pluginId = typeof manifest?.id === 'string' ? manifest.id : '';
+      if (!pluginId) continue;
+      const entryPath = manifestPath.replace(/\/plugin\.json$/, '/ui/index.ts');
+      const loader = internalPluginModules[entryPath];
+      if (loader && !this.customLoaders.has(this.normalizeId(pluginId))) {
+        this.registerLoader(pluginId, loader);
+      }
+    }
+  }
+
+  public getLoadedModule(pluginId: string): FeatureModule | undefined {
+    return this.loadedPlugins.get(this.normalizeId(pluginId));
   }
 
   /**
@@ -179,6 +198,9 @@ class ExternalPluginLoader {
     }
 
     this.loadedPlugins.delete(normId);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('chemdraw-plugin-unloaded', { detail: { pluginId } }));
+    }
   }
 
   private mountModule(module: FeatureModule) {

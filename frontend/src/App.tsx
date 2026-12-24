@@ -1,5 +1,7 @@
 import { t } from './i18n';
-import { featureRegistry } from './plugin/featureRegistry';
+import { featureRegistry, useFeatureRegistryVersion } from './plugin/featureRegistry';
+import { pluginRegistry } from './plugin/pluginRegistry';
+import { menuRegistry } from './plugin/menuRegistry';
 import { useEffect } from 'react';
 import { TitleBar } from './components/layout/TitleBar';
 import { ActivityBar } from './components/layout/ActivityBar';
@@ -27,6 +29,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 function App() {
   useNativeMenuBridge();
+  useFeatureRegistryVersion();
   const toolbox = useToolboxStore();
 
   // Global Save shortcuts (⌘S / Ctrl+S and ⇧⌘S / Ctrl+Shift+S) & Cheat Sheet (⌘/)
@@ -152,6 +155,13 @@ function App() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
         e.preventDefault();
         workbenchLayoutStore.toggleBottomPanel();
+        return;
+      }
+      const pluginCmd = pluginRegistry.matchShortcutCommand(e);
+      if (pluginCmd) {
+        e.preventDefault();
+        e.stopPropagation();
+        void menuRegistry.dispatchCommand(pluginCmd);
       }
     };
 

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.stoichiometry",
+  "name": "Reaction Stoichiometry & Yield Table",
+  "version": "1.2.0",
+  "description": "Live reaction mass-balance calculator with molar equivalents (eq.), mmol, theoretical/isolated yield percentage, canvas table stamp, and CSV export.",
+  "author": "ChemDraw-RS Official",
+  "category": "Chemical Drawing & Tools",
+  "type": "toolbar",
+  "entry": {
+    "ui": "./src/index.ts"
+  },
+  "toolbar": {
+    "id": "stoichiometry_window",
+    "title": "Stoichiometry & Yield",
+    "category": "standard",
+    "dock": "floating",
+    "pos": { "x": 320, "y": 190 },
+    "defaultWidth": 340,
+    "minWidth": 260
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "Toolbars"],
+        "command_id": "toggle_toolbar_stoichiometry_window",
+        "label": "Stoichiometry & Yield",
+        "shortcut": "Alt+Shift+Y",
+        "type": "checkbox",
+        "order": 50
+      },
+      {
+        "menu_path": ["Analysis"],
+        "command_id": "stoichiometry.open_window",
+        "label": "Reaction Stoichiometry & Yield...",
+        "order": 70
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_stoichiometry_window",
+        "title": "Toggle Stoichiometry & Yield Window",
+        "shortcut": "Alt+Shift+Y"
+      },
+      {
+        "id": "stoichiometry.open_window",
+        "title": "Open Reaction Stoichiometry & Yield Table"
+      }
+    ]
+  }
+}

@@ -22,6 +22,16 @@ export interface LocalizationContribution {
   path?: string;
 }
 
+export interface ToolbarContribution {
+  id: string;
+  title?: string;
+  category?: 'main' | 'standard' | 'other' | 'window' | 'plugin';
+  dock?: 'floating' | 'top' | 'left' | 'right' | 'bottom';
+  pos?: { x: number; y: number };
+  defaultWidth?: number;
+  minWidth?: number;
+}
+
 export interface ChemdrawPluginManifest {
   id: string;
   name: string;
@@ -39,15 +49,10 @@ export interface ChemdrawPluginManifest {
   } | string;
   slot?: PluginSlotType;
   slotConfig?: PluginSlotContribution;
-  toolbar?: {
-    id: string;
-    title?: string;
-    category?: 'main' | 'standard' | 'other' | 'window' | 'plugin';
-    dock?: 'floating' | 'top' | 'left' | 'right' | 'bottom';
-    pos?: { x: number; y: number };
-  };
+  toolbar?: ToolbarContribution;
   contributes?: {
     slots?: PluginSlotContribution[];
+    toolbars?: ToolbarContribution[];
     commands?: CommandContribution[];
     tools?: ToolContribution[];
     views?: ViewContribution[];

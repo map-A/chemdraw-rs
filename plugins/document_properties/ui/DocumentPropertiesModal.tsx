@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, FileText, Check, Plus, Trash2, Atom } from 'lucide-react';
 import { useDocumentStore } from '@/store';
 import type { DocumentMetadata } from '@/types/chem';
-import { structureAnalysisStore, useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
+import { structureAnalysisStore, useStructureAnalysisStore } from '@/store/structureAnalysis';
 import { useTranslation } from '@/i18n';
 
 export const DocumentPropertiesModal: React.FC = () => {

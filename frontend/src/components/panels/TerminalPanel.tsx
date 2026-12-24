@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from '../../i18n';
 import { useDocumentStore } from '../../store';
-import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
+import { useStructureAnalysisStore } from '@/store/structureAnalysis';
 import { loadPreset } from '@plugins/template_library/ui';
 import { executeWasmAction } from '../../plugin/wasmDispatcher';
 import {

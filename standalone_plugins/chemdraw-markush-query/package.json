@@ -1,0 +1,9 @@
+{
+  "name": "chemdraw-markush-query",
+  "version": "1.2.0",
+  "description": "ChemDraw-RS Standalone Markush Patent Enumeration & Chemical Query Tools Plugin",
+  "type": "module",
+  "main": "src/index.ts",
+  "author": "ChemDraw-RS Official",
+  "license": "MIT"
+}

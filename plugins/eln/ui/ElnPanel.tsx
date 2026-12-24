@@ -11,7 +11,7 @@ import { useDocumentStore } from '@/store';
 import { useTranslation } from '@/i18n';
 import { notificationService } from '@/services/notificationService';
 import { docCalculateStoichiometry } from '@/api';
-import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
+import { useStructureAnalysisStore } from '@/store/structureAnalysis';
 
 interface TlcLogEntry {
   id: string;

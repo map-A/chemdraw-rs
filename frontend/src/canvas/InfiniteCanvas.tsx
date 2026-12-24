@@ -6,7 +6,7 @@ import {
   isExplorerTreeFocused,
   wasEditActionRecentlyHandled,
 } from '../menus/editFocusRouter';
-import { activateOrCycleToolByHotkey } from '@plugins/chem_tools/ui';
+import { activateOrCycleToolByHotkey } from '@/components/toolbars/chem_tools';
 import type { Atom, Bond, DrawingShape, ElementSymbol, FontSettings, TextAnnotation, TextRun, ReactionArrow, DrawingBracket } from '../types/chem';
 import { buildInitialRuns } from '../utils/richTextRuns';
 

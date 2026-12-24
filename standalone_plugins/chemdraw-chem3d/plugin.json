@@ -1,0 +1,49 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.chem3d",
+  "name": "Chem3D Live Conformation HotLink",
+  "version": "1.2.0",
+  "description": "Real-time 3D molecular conformation preview supporting Ball-and-Stick, Wireframe, and CPK Spacefill modes, hydrogen toggle, turntable auto-spin, and .xyz coordinate export.",
+  "author": "ChemDraw-RS Official",
+  "category": "Chemical Drawing & Tools",
+  "type": "toolbar",
+  "entry": {
+    "ui": "./src/index.ts"
+  },
+  "toolbar": {
+    "id": "chem3d_window",
+    "title": "Chem3D HotLink",
+    "category": "window",
+    "dock": "floating",
+    "pos": { "x": 300, "y": 170 }
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "Toolbars"],
+        "command_id": "toggle_toolbar_chem3d_window",
+        "label": "Chem3D HotLink",
+        "shortcut": "Alt+Shift+3",
+        "type": "checkbox",
+        "order": 45
+      },
+      {
+        "menu_path": ["Analysis"],
+        "command_id": "chem3d.open_window",
+        "label": "Chem3D Conformation HotLink...",
+        "order": 65
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_chem3d_window",
+        "title": "Toggle Chem3D HotLink Window",
+        "shortcut": "Alt+Shift+3"
+      },
+      {
+        "id": "chem3d.open_window",
+        "title": "Open Chem3D Conformation HotLink"
+      }
+    ]
+  }
+}

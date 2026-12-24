@@ -1,7 +1,7 @@
 import React from 'react';
 import { useDocumentStore } from '../../store';
 import { useTranslation } from '../../i18n';
-import { useStructureAnalysisStore } from '@plugins/structure_analysis/ui';
+import { useStructureAnalysisStore } from '@/store/structureAnalysis';
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
 
 export const ProblemsPanel: React.FC = () => {

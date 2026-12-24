@@ -111,8 +111,6 @@ export const PluginManagerModal: React.FC = () => {
       if (slot === 'sidebar' && targetTab) {
         toolbox.setSidebarVisible(true);
         toolbox.setActiveActivityTab(targetTab);
-      } else if (manifest.toolbar) {
-        toolbox.toggleToolbar(manifest.toolbar.id);
       }
       setStatusMessage({
         text: t('plugin.imported_success', 'Plugin package [{name}] imported and installed!', {
