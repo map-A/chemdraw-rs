@@ -30,11 +30,11 @@
         "order": 20
       },
       {
-        "menu_path": ["View", "Windows"],
+        "menu_path": ["View"],
         "command_id": "open_periodic_table",
         "label": "Periodic Table of Elements...",
         "shortcut": "Alt+Shift+P",
-        "order": 4
+        "order": 58
       }
     ],
     "commands": [

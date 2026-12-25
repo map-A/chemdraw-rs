@@ -1,0 +1,9 @@
+{
+  "name": "chemdraw-publication-frames",
+  "version": "1.0.0",
+  "description": "ChemDraw-RS Standalone Publication Frames & Callouts Plugin",
+  "type": "module",
+  "main": "src/index.ts",
+  "author": "ChemDraw-RS Official",
+  "license": "MIT"
+}

@@ -1,8 +1,8 @@
 export * from './types';
 import { FILE_MENU_SLOT_ITEMS } from './fileMenu';
 import { EDIT_MENU_SLOT_ITEMS } from './editMenu';
-import { VIEW_MENU_SLOT_ITEMS } from './viewMenu';
-import { OBJECT_MENU_SLOT_ITEMS } from './objectMenu';
+import { VIEW_ACTIONS, VIEW_MENU_SLOT_ITEMS } from './viewMenu';
+import { OBJECT_COMPAT_ACTIONS } from './objectMenu';
 import { STRUCTURE_MENU_SLOT_ITEMS } from './structureMenu';
 import { HELP_MENU_SLOT_ITEMS } from './helpMenu';
 import type { MenuSlotContribution } from './types';
@@ -11,12 +11,19 @@ export const ALL_CONVERGED_SLOT_ITEMS: MenuSlotContribution[] = [
   ...FILE_MENU_SLOT_ITEMS,
   ...EDIT_MENU_SLOT_ITEMS,
   ...VIEW_MENU_SLOT_ITEMS,
-  ...OBJECT_MENU_SLOT_ITEMS,
   ...STRUCTURE_MENU_SLOT_ITEMS,
   ...HELP_MENU_SLOT_ITEMS,
 ];
 
 const ACTION_MAP = new Map<string, () => void | Promise<void>>();
+
+for (const [cmdId, fn] of Object.entries(VIEW_ACTIONS)) {
+  ACTION_MAP.set(cmdId, fn);
+}
+
+for (const [cmdId, fn] of Object.entries(OBJECT_COMPAT_ACTIONS)) {
+  ACTION_MAP.set(cmdId, fn);
+}
 
 for (const item of ALL_CONVERGED_SLOT_ITEMS) {
   if (item.action) {
@@ -26,7 +33,7 @@ for (const item of ALL_CONVERGED_SLOT_ITEMS) {
 }
 
 /**
- * Executes a converged frontend menu slot action directly.
+ * Executes a converged frontend menu slot or shortcut action directly.
  * Returns true if the command was recognized and handled locally.
  */
 export async function executeMenuSlotAction(commandId: string): Promise<boolean> {
@@ -35,8 +42,7 @@ export async function executeMenuSlotAction(commandId: string): Promise<boolean>
     try {
       await action();
       return true;
-    } catch (err) {
-      console.error(`Menu slot action error for [${commandId}]:`, err);
+    } catch {
       return false;
     }
   }

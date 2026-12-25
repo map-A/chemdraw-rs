@@ -23,6 +23,7 @@ import { useTranslation } from '@/i18n';
 export type ActiveHudPopover =
   | 'angle'
   | 'length'
+  | 'snap'
   | 'rotate'
   | 'align'
   | 'color'
@@ -52,7 +53,7 @@ const QUICK_SWATCHES = [
   '#64748b',
 ];
 const FONT_SIZE_PRESETS = [8, 9, 10, 11, 12, 14, 16, 18, 24];
-const ZOOM_PRESETS = [50, 75, 100, 125, 150, 200, 300];
+const ZOOM_PRESETS = [25, 50, 75, 100, 125, 150, 200, 300];
 
 function popoverPosClass(openUpward: boolean, alignRight = false): string {
   const vert = openUpward ? 'bottom-full mb-2' : 'top-full mt-2';
@@ -402,15 +403,65 @@ export const FontSizePopover: React.FC<{
   );
 };
 
+export const SnapOptionsPopover: React.FC<{
+  openUpward: boolean;
+  snapToGrid: boolean;
+  snapToGuide: boolean;
+  onToggleSnapGrid: () => void;
+  onToggleSnapGuide: () => void;
+}> = ({
+  openUpward,
+  snapToGrid,
+  snapToGuide,
+  onToggleSnapGrid,
+  onToggleSnapGuide,
+}) => {
+  const { t } = useTranslation();
+  return (
+    <div className={`${popoverPosClass(openUpward)} min-w-44`}>
+      <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+        {t('hud.snap_options_title', 'Magnetic Snapping')}
+      </div>
+      <button
+        type="button"
+        onClick={onToggleSnapGrid}
+        className="w-full flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] hover:bg-slate-100 transition-colors cursor-pointer"
+      >
+        <span className="text-slate-700 font-medium">
+          {t('hud.snap_to_grid_short', 'Snap to Grid')}
+        </span>
+        {snapToGrid && <Check className="w-3.5 h-3.5 text-indigo-600 font-bold" />}
+      </button>
+      <button
+        type="button"
+        onClick={onToggleSnapGuide}
+        className="w-full flex items-center justify-between px-2 py-1.5 rounded-md text-[11px] hover:bg-slate-100 transition-colors cursor-pointer"
+      >
+        <span className="text-slate-700 font-medium">
+          {t('hud.snap_to_guide_short', 'Snap to Guides')}
+        </span>
+        {snapToGuide && <Check className="w-3.5 h-3.5 text-indigo-600 font-bold" />}
+      </button>
+    </div>
+  );
+};
+
 export const ZoomPresetPopover: React.FC<{
   openUpward: boolean;
   currentZoomPercent: number;
   onSelectZoomPercent: (pct: number) => void;
   onFitContent: () => void;
-}> = ({ openUpward, currentZoomPercent, onSelectZoomPercent, onFitContent }) => {
+  onOpenCustomZoom: () => void;
+}> = ({
+  openUpward,
+  currentZoomPercent,
+  onSelectZoomPercent,
+  onFitContent,
+  onOpenCustomZoom,
+}) => {
   const { t } = useTranslation();
   return (
-    <div className={`${popoverPosClass(openUpward, true)} min-w-36`}>
+    <div className={`${popoverPosClass(openUpward, true)} min-w-40`}>
       <div className="grid grid-cols-2 gap-1 p-0.5">
         {ZOOM_PRESETS.map((pct) => {
           const active = Math.abs(currentZoomPercent - pct) <= 2;
@@ -429,17 +480,16 @@ export const ZoomPresetPopover: React.FC<{
             </button>
           );
         })}
-        <button
-          type="button"
-          onClick={() => onSelectZoomPercent(100)}
-          className="px-2 py-1 rounded-md text-[11px] flex items-center justify-center gap-1 hover:bg-slate-100 text-slate-600 cursor-pointer"
-          title={t('hud.reset_100', 'Reset 100%')}
-        >
-          <RotateCcw className="w-3 h-3" />
-          <span>1:1</span>
-        </button>
       </div>
       <div className="my-1 border-t border-slate-100" />
+      <button
+        type="button"
+        onClick={() => onSelectZoomPercent(100)}
+        className="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+      >
+        <RotateCcw className="w-3 h-3 text-slate-400" />
+        <span>{t('hud.actual_size_100', 'Actual Size 1:1 (⌘0)')}</span>
+      </button>
       <button
         type="button"
         onClick={onFitContent}
@@ -447,6 +497,14 @@ export const ZoomPresetPopover: React.FC<{
       >
         <Maximize className="w-3 h-3 text-slate-400" />
         <span>{t('hud.fit_content', 'Fit to Window (⌘9)')}</span>
+      </button>
+      <button
+        type="button"
+        onClick={onOpenCustomZoom}
+        className="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+      >
+        <Sliders className="w-3 h-3 text-slate-400" />
+        <span>{t('hud.custom_zoom_btn', 'Custom Zoom...')}</span>
       </button>
     </div>
   );

@@ -2,6 +2,7 @@ import { t } from '../i18n';
 import { dispatchWasmPluginCommand, type WasmCommandContext, type WasmCommandResult } from '../api';
 export { dispatchWasmPluginCommand, type WasmCommandContext, type WasmCommandResult };
 import { documentStore } from '../store/documentStore';
+import { focusInspectorSection } from '../components/inspector';
 import {
   applyEnhancedStereo,
   add3DPropertyAnnotation,
@@ -708,11 +709,15 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     } else if (commandId === 'view.custom_zoom') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-custom-zoom'));
     } else if (commandId === 'view.analysis_window') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-analysis-window'));
+      focusInspectorSection('analysis');
     } else if (commandId === 'view.properties_window') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-chemical-properties'));
+      focusInspectorSection('properties');
     } else if (commandId === 'view.info_window') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-info-window'));
+      focusInspectorSection('geometry');
+    } else if (commandId === 'view.open_font_manager') {
+      focusInspectorSection('font');
+    } else if (commandId === 'view.open_color_manager') {
+      focusInspectorSection('color');
     } else if (commandId === 'view.toggle_chemical_warnings') {
       window.dispatchEvent(new CustomEvent('chemdraw-toggle-warnings'));
     } else if (commandId === 'view.reaction_interpretation') {

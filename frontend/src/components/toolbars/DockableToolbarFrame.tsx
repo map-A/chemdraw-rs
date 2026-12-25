@@ -55,6 +55,8 @@ export const TOOLBAR_MIN_WIDTHS: Record<string, number> = {
   character_map_window: 160,
   chem3d_window: 230,
   stoichiometry_window: 260,
+  object_metadata: 260,
+  publication_frames: 260,
   object: 200,
 };
 

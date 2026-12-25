@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useDocumentStore, documentStore } from '../../store';
 import { useStructureAnalysisStore } from '@/store/structureAnalysis';
 import { useTranslation } from '../../i18n';
 import { useNotificationStore } from '../../store/notificationStore';
-import { AlertCircle, Check, Bell } from 'lucide-react';
+import { AlertCircle, Check, Bell, Maximize, RotateCcw, Sliders } from 'lucide-react';
 
 interface StatusBarProps {
   onToggleDrawer: () => void;
@@ -20,12 +20,32 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
 
   const notifStore = useNotificationStore();
   const [, setViewportRev] = useState(0);
+  const [zoomMenuOpen, setZoomMenuOpen] = useState(false);
+  const zoomMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     return documentStore.subscribeViewport(() => {
       setViewportRev((r) => r + 1);
     });
   }, []);
+
+  useEffect(() => {
+    if (!zoomMenuOpen) return;
+    const onOutside = (ev: MouseEvent) => {
+      if (zoomMenuRef.current && !zoomMenuRef.current.contains(ev.target as Node)) {
+        setZoomMenuOpen(false);
+      }
+    };
+    const onEsc = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setZoomMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onEsc);
+    };
+  }, [zoomMenuOpen]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -124,8 +144,79 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onToggleDrawer }) => {
             ? t('tool.lasso', 'Lasso')
             : `${store.activeTool.replace('_', ' ')}`}
         </div>
-        <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
-          {t('status.zoom_prefix', 'Zoom')}: {(store.zoom * 100).toFixed(0)}%
+        <div className="relative" ref={zoomMenuRef}>
+          <button
+            type="button"
+            onClick={() => setZoomMenuOpen((v) => !v)}
+            className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer transition-colors"
+            title={t('hud.zoom_preset_hint', 'Zoom Presets • Double-click for 100%')}
+            onDoubleClick={() => {
+              store.setPanZoom(store.activeDoc?.pan || [0, 0], 1.0, store.activeDocId);
+              setZoomMenuOpen(false);
+            }}
+          >
+            {t('status.zoom_prefix', 'Zoom')}: {(store.zoom * 100).toFixed(0)}%
+          </button>
+          {zoomMenuOpen && (
+            <div className="absolute right-0 bottom-full mb-1.5 min-w-40 bg-white text-slate-700 border border-slate-200 rounded-xl shadow-xl p-1.5 z-50 font-sans text-xs">
+              <div className="grid grid-cols-2 gap-1 p-0.5 font-mono">
+                {[25, 50, 75, 100, 150, 200].map((pct) => {
+                  const isCur = Math.abs(Math.round(store.zoom * 100) - pct) <= 2;
+                  return (
+                    <button
+                      key={pct}
+                      type="button"
+                      onClick={() => {
+                        store.setPanZoom(store.activeDoc?.pan || [0, 0], pct / 100, store.activeDocId);
+                        setZoomMenuOpen(false);
+                      }}
+                      className={`px-2 py-1 rounded-md text-[11px] cursor-pointer ${
+                        isCur
+                          ? 'bg-sky-600 text-white font-semibold'
+                          : 'hover:bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      {pct}%
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="my-1 border-t border-slate-100" />
+              <button
+                type="button"
+                onClick={() => {
+                  store.setPanZoom([0, 0], 1.0, store.activeDocId);
+                  setZoomMenuOpen(false);
+                }}
+                className="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] hover:bg-slate-100 text-left cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3 text-slate-400" />
+                <span>{t('hud.actual_size_100', 'Actual Size 1:1 (⌘0)')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  void store.fitToScreen(store.activeDocId);
+                  setZoomMenuOpen(false);
+                }}
+                className="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] hover:bg-slate-100 text-left cursor-pointer"
+              >
+                <Maximize className="w-3 h-3 text-slate-400" />
+                <span>{t('hud.fit_content', 'Fit to Window (⌘9)')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setZoomMenuOpen(false);
+                  window.dispatchEvent(new CustomEvent('chemdraw-open-custom-zoom'));
+                }}
+                className="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] hover:bg-slate-100 text-left cursor-pointer"
+              >
+                <Sliders className="w-3 h-3 text-slate-400" />
+                <span>{t('hud.custom_zoom_btn', 'Custom Zoom...')}</span>
+              </button>
+            </div>
+          )}
         </div>
         <div className="hover:bg-sky-800/80 px-1.5 py-0.5 rounded cursor-pointer">
           UTF-8

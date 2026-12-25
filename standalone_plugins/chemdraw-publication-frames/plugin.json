@@ -1,0 +1,43 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.publication_frames",
+  "name": "Publication Frames & Callouts",
+  "version": "1.0.0",
+  "description": "Wrap selected chemical structures or schemes in all 7 ChemDraw publication frame styles (brackets, parentheses, braces, sharp/rounded boxes, and drop-shadow frames) with optional scheme callout captions.",
+  "author": "ChemDraw-RS Official",
+  "category": "Chemical Drawing & Tools",
+  "type": "toolbar",
+  "entry": {
+    "ui": "./src/index.ts"
+  },
+  "toolbar": {
+    "id": "publication_frames",
+    "title": "Publication Frames",
+    "category": "other",
+    "dock": "floating",
+    "pos": { "x": 450, "y": 230 }
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "Toolbars"],
+        "command_id": "toggle_toolbar_publication_frames",
+        "label": "Publication Frames & Callouts",
+        "shortcut": "Alt+Shift+F",
+        "type": "checkbox",
+        "order": 44
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_publication_frames",
+        "title": "Toggle Publication Frames & Callouts Toolbar",
+        "shortcut": "Alt+Shift+F"
+      },
+      {
+        "id": "publication_frames.open_toolbar",
+        "title": "Open Publication Frames & Callouts"
+      }
+    ]
+  }
+}

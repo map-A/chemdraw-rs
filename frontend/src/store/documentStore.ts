@@ -222,8 +222,6 @@ export class DocumentManager {
     arrowheadEnd: 'full',
     fillStyle: 'plain',
   };
-  public isColorManagerOpen = false;
-  public isFontManagerOpen = false;
   public systemFonts: string[] = [];
   public isSettingsOpen = false;
   public isShortcutsOpen = false;
@@ -3541,16 +3539,6 @@ export class DocumentManager {
         });
       }
     }
-    this.notify();
-  }
-
-  public setColorManagerOpen(open: boolean) {
-    this.isColorManagerOpen = open;
-    this.notify();
-  }
-
-  public setFontManagerOpen(open: boolean) {
-    this.isFontManagerOpen = open;
     this.notify();
   }
 

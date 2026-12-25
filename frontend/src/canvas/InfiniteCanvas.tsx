@@ -189,12 +189,11 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
   const [editorRuns, setEditorRuns] = useState<TextRun[]>([]);
   const inlineInputRef = useRef<HTMLTextAreaElement>(null);
 
-  // CAD Guide Settings (Reactive with ToolboxStore, Quick CAD HUD, and View Menu)
+  // CAD Guide Settings (Reactive with ToolboxStore and Quick CAD HUD)
   const showGrid = toolbox.showGrid;
   const snapToGrid = toolbox.snapToGrid;
   const showCrosshair = toolbox.showCrosshair;
   const showRuler = toolbox.showRuler;
-  const [isSplitView, setIsSplitView] = useState(false);
 
   const cachedHitRef = useRef<{
     mol: unknown;
@@ -204,15 +203,6 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
     zoom: number;
     hit: ReturnType<typeof hitTestSceneLocal>;
   } | null>(null);
-
-  // Listen to Global Menu Split View Command (Grid/Crosshair/Ruler/Snap managed reactively by toolboxStore)
-  useEffect(() => {
-    const handleToggleSplitter = () => setIsSplitView(prev => !prev);
-    window.addEventListener('chemdraw-toggle-splitter', handleToggleSplitter);
-    return () => {
-      window.removeEventListener('chemdraw-toggle-splitter', handleToggleSplitter);
-    };
-  }, []);
 
   // Coordinate Conversion: Screen -> World
   const safeCanvasZoom = Math.max(0.05, Number.isFinite(zoom) ? zoom : 1.0);
@@ -1428,22 +1418,6 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         }}
         onCancel={() => setInputPopover(prev => ({ ...prev, visible: false }))}
       />
-
-      {/* Viewport Splitter Indicator & Controls */}
-      {isSplitView && (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-lg border border-slate-300 flex items-center gap-2.5 text-xs text-slate-700 z-30 select-none animate-in fade-in slide-in-from-top-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-semibold">◫ {t('canvas.split_view_active', 'Split View Active')}</span>
-          <span className="text-[10px] text-slate-400">{t('canvas.split_view_desc', 'Independent roaming viewport enabled')}</span>
-          <button
-            onClick={() => setIsSplitView(false)}
-            className="text-slate-400 hover:text-slate-700 p-0.5 rounded transition font-bold ml-1"
-            title={t('canvas.close_split_view', 'Close split view')}
-          >
-            ✕
-          </button>
-        </div>
-      )}
 
       {/* WGPU Graphics Engine Status Badge */}
       <WgpuStatusBadge isWebGpuActive={isWebGpuActive} />

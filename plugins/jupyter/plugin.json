@@ -16,10 +16,10 @@
   "contributes": {
     "menus": [
       {
-        "menu_path": ["View", "Windows"],
+        "menu_path": ["View"],
         "command_id": "jupyter.open_notebook",
         "label": "🪐 Jupyter 笔记本 (Chemical Notebook)...",
-        "order": 18
+        "order": 57
       }
     ],
     "commands": [

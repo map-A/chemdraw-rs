@@ -215,6 +215,7 @@ class ToolboxManager {
   // CAD Canvas Guides, Snapping & Floating Quick HUD Capsule Placement
   public showGrid = true;
   public snapToGrid = false;
+  public snapToGuide = true;
   public showRuler = false;
   public showCrosshair = false;
   public quickHudAnchor: QuickHudAnchor = 'top-center';
@@ -236,6 +237,7 @@ class ToolboxManager {
     if (typeof window !== 'undefined') {
       window.addEventListener('chemdraw-toggle-grid', () => this.toggleGrid());
       window.addEventListener('chemdraw-toggle-snapping', () => this.toggleSnapToGrid());
+      window.addEventListener('chemdraw-toggle-guide-snapping', () => this.toggleSnapToGuide());
       window.addEventListener('chemdraw-toggle-ruler', () => this.toggleRuler());
       window.addEventListener('chemdraw-toggle-crosshair', () => this.toggleCrosshair());
     }
@@ -290,11 +292,15 @@ class ToolboxManager {
         const parsedGuides = JSON.parse(cadGuidesRaw) as Partial<{
           showGrid: boolean;
           snapToGrid: boolean;
+          snapToGuide: boolean;
           showRuler: boolean;
           showCrosshair: boolean;
         }>;
         if (typeof parsedGuides.showGrid === 'boolean') this.showGrid = parsedGuides.showGrid;
         if (typeof parsedGuides.snapToGrid === 'boolean') this.snapToGrid = parsedGuides.snapToGrid;
+        if (typeof parsedGuides.snapToGuide === 'boolean') {
+          this.snapToGuide = parsedGuides.snapToGuide;
+        }
         if (typeof parsedGuides.showRuler === 'boolean') this.showRuler = parsedGuides.showRuler;
         if (typeof parsedGuides.showCrosshair === 'boolean') {
           this.showCrosshair = parsedGuides.showCrosshair;
@@ -867,6 +873,7 @@ class ToolboxManager {
         JSON.stringify({
           showGrid: this.showGrid,
           snapToGrid: this.snapToGrid,
+          snapToGuide: this.snapToGuide,
           showRuler: this.showRuler,
           showCrosshair: this.showCrosshair,
         })
@@ -887,6 +894,13 @@ class ToolboxManager {
     this.snapToGrid = !this.snapToGrid;
     this.persistCadGuides();
     syncMenuChecked('view.snap_to_grid', this.snapToGrid);
+    this.notify();
+  }
+
+  public toggleSnapToGuide() {
+    this.snapToGuide = !this.snapToGuide;
+    this.persistCadGuides();
+    syncMenuChecked('view.snap_to_guide', this.snapToGuide);
     this.notify();
   }
 

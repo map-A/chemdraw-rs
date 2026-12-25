@@ -1,0 +1,9 @@
+{
+  "name": "chemdraw-object-metadata",
+  "version": "1.0.0",
+  "description": "ChemDraw-RS Standalone Object Metadata & Annotations Plugin",
+  "type": "module",
+  "main": "src/index.ts",
+  "author": "ChemDraw-RS Official",
+  "license": "MIT"
+}

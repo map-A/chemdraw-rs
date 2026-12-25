@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { menuRegistry } from './menuRegistry';
+import { executeMenuSlotAction } from '../menus';
 import { documentStore } from '../store/documentStore';
+import { workbenchLayoutStore } from '../store/workbenchLayoutStore';
 import { i18nManager } from '../i18n';
 
 describe('menuRegistry streamlined File and Edit menus', () => {
@@ -45,8 +47,16 @@ describe('menuRegistry streamlined File and Edit menus', () => {
       'file.export_pdf',
     ]);
 
-    // Relocated items preserved in Object and Help menus
-    expect(objectSlot?.children?.some((c) => c.id === 'object.clear_annotations')).toBe(true);
+    // Top-level Object menu is retired (6 clean top-level slots), while programmatic actions & Help Samples stay preserved
+    expect(tree.map((n) => n.id)).toEqual([
+      'File',
+      'Edit',
+      'View',
+      'Structure',
+      'Analysis',
+      'Help',
+    ]);
+    expect(objectSlot).toBeUndefined();
     expect(helpSlot?.children?.some((c) => c.id === 'Help.Open Samples')).toBe(true);
   });
 
@@ -132,5 +142,52 @@ describe('menuRegistry streamlined File and Edit menus', () => {
     expect(repeatNode?.disabled).toBe(false);
     expect(repeatNode?.label).toBe('Repeat Rotate');
     expect(copyNode?.disabled).toBe(false);
+  });
+
+  it('streamlines View menu to Editor Layout, Toolbars, and reactive Inspector toggle while keeping compat actions', async () => {
+    i18nManager.setLocale('en-US');
+    workbenchLayoutStore.toggleSecondarySidebar(true);
+
+    const treeOpen = menuRegistry.getMenuTree();
+    const viewChildren = treeOpen.find((n) => n.id === 'View')?.children ?? [];
+    const nonSepIds = viewChildren.filter((c) => c.type !== 'separator').map((c) => c.id);
+
+    expect(nonSepIds).toEqual([
+      'View.Editor Layout',
+      'View.Toolbars',
+      'view.toggle_inspector',
+    ]);
+
+    const editorLayoutSub = viewChildren.find((c) => c.id === 'View.Editor Layout');
+    expect(
+      editorLayoutSub?.children?.filter((c) => c.type !== 'separator').map((c) => c.id)
+    ).toEqual([
+      'view.split_right',
+      'view.split_down',
+      'view.split_left',
+      'view.split_up',
+      'view.layout_single',
+      'view.layout_two_columns',
+      'view.layout_two_rows',
+      'view.layout_grid_2x2',
+      'view.reset_split_ratios',
+    ]);
+
+    const inspectorItem = viewChildren.find((c) => c.id === 'view.toggle_inspector');
+    expect(inspectorItem?.checked).toBe(true);
+    expect(inspectorItem?.shortcut).toBe('Alt+CmdOrCtrl+B');
+
+    await menuRegistry.dispatchCommand('view.toggle_inspector');
+    const treeClosed = menuRegistry.getMenuTree();
+    const closedItem = treeClosed
+      .find((n) => n.id === 'View')
+      ?.children?.find((c) => c.id === 'view.toggle_inspector');
+    expect(closedItem?.checked).toBe(false);
+
+    // Programmatic & shortcut action map still executes relocated View/Object commands
+    expect(await executeMenuSlotAction('object.clear_annotations')).toBe(true);
+    expect(await executeMenuSlotAction('view.actual_size')).toBe(true);
+
+    workbenchLayoutStore.toggleSecondarySidebar(true);
   });
 });

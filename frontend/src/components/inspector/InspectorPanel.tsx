@@ -8,9 +8,9 @@ import {
   Square,
   Type,
 } from 'lucide-react';
-import { useDocumentStore } from '@/store';
-import { useTranslation } from '@/i18n';
-import { ContextualStructurePane } from './ContextualStructurePane';
+import { useDocumentStore } from '../../store';
+import { useTranslation } from '../../i18n';
+import { ContextualStructurePane, type StructureSubTab } from './ContextualStructurePane';
 import {
   ArrangeMultiSelectSection,
   BracketContextSection,
@@ -18,7 +18,9 @@ import {
   ReactionArrowContextSection,
   TextContextSection,
 } from './ContextualObjectsPane';
-import { ContextualDocumentPane } from './ContextualDocumentPane';
+import { ContextualDocumentPane, type DocumentSubTab } from './ContextualDocumentPane';
+import { LiveGeometryStrip } from './LiveGeometryStrip';
+import { INSPECTOR_FOCUS_EVENT, type InspectorFocusRequest } from './inspectorEvents';
 
 type ContextCategory =
   | 'document'
@@ -123,16 +125,55 @@ export const InspectorPanel: React.FC = () => {
       : availableCategories[0];
 
   const [manualCategory, setManualCategory] = useState<ContextCategory | null>(null);
+  const [requestedDocTab, setRequestedDocTab] = useState<DocumentSubTab | null>(null);
+  const [requestedStructureTab, setRequestedStructureTab] = useState<StructureSubTab | null>(null);
 
   // Reset manual override whenever the selection composition changes
   const selectionSignature = `${selectedAtoms.length}:${selectedBonds.length}:${selectedTexts.length}:${selectedArrows.length}:${selectedBrackets.length}:${selectedShapes.length}`;
   useEffect(() => {
     setManualCategory(null);
+    setRequestedDocTab(null);
+    setRequestedStructureTab(null);
   }, [selectionSignature]);
+
+  useEffect(() => {
+    const onFocusSection = (ev: Event) => {
+      const detail = (ev as CustomEvent<InspectorFocusRequest>).detail;
+      if (!detail) return;
+      if (detail.target === 'analysis' || detail.target === 'properties' || detail.target === 'nmr') {
+        if (hasStructure) {
+          setManualCategory('structure');
+          setRequestedStructureTab('nmr');
+        } else {
+          setManualCategory('document');
+          setRequestedDocTab('analysis');
+        }
+      } else if (detail.target === 'font') {
+        if (hasText) {
+          setManualCategory('text');
+        } else {
+          setManualCategory('document');
+          setRequestedDocTab('style');
+        }
+      } else if (detail.target === 'color') {
+        if (availableCategories.length === 0) {
+          setManualCategory('document');
+          setRequestedDocTab('style');
+        } else if (hasStructure && availableCategories.length === 1) {
+          setManualCategory('structure');
+          setRequestedStructureTab('format');
+        }
+      }
+    };
+    window.addEventListener(INSPECTOR_FOCUS_EVENT, onFocusSection);
+    return () => window.removeEventListener(INSPECTOR_FOCUS_EVENT, onFocusSection);
+  }, [hasStructure, hasText, availableCategories.length]);
 
   const activeCategory: ContextCategory =
     manualCategory &&
-    (manualCategory === 'arrange' || availableCategories.includes(manualCategory))
+    (manualCategory === 'document' ||
+      manualCategory === 'arrange' ||
+      availableCategories.includes(manualCategory))
       ? manualCategory
       : autoPrimaryCategory;
 
@@ -162,7 +203,7 @@ export const InspectorPanel: React.FC = () => {
       data-typography-control="true"
       className="h-full bg-white flex flex-col overflow-hidden select-none text-xs text-slate-700"
     >
-      {/* PowerPoint-style Contextual Ribbon Header Banner */}
+      {/* Contextual Ribbon Header Banner */}
       <div
         className={`px-3 py-2 border-b border-l-4 ${accent.border} ${accent.badgeBg} flex items-center justify-between shrink-0`}
       >
@@ -171,53 +212,74 @@ export const InspectorPanel: React.FC = () => {
           <span>{t(`plugin_inspector.banner_${activeCategory}`, accent.title)}</span>
         </div>
         {totalEntityCount > 0 && (
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/90 border border-slate-200/80 text-slate-600">
-            {totalEntityCount} sel
-          </span>
+          <div className="flex items-center gap-1">
+            {activeCategory !== 'document' && (
+              <button
+                type="button"
+                onClick={() => setManualCategory('document')}
+                className="text-[10px] px-1.5 py-0.5 rounded bg-white/90 hover:bg-white border border-slate-200/80 text-slate-600"
+                title={t('inspector.switch_to_doc_Hint', 'View Document Style & Analysis')}
+              >
+                {t('inspector.doc_pill', 'Doc')}
+              </button>
+            )}
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/90 border border-slate-200/80 text-slate-600">
+              {totalEntityCount} sel
+            </span>
+          </div>
         )}
       </div>
 
-      {/* Category Switcher Pills when multiple entity types (or ≥2 objects) are selected */}
-      {(availableCategories.length > 1 || totalEntityCount >= 2) && (
-        <div className="px-2.5 py-1.5 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={() => setManualCategory('arrange')}
-            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1 border transition-colors ${
-              activeCategory === 'arrange'
-                ? 'bg-rose-600 text-white border-rose-600'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
-            }`}
-          >
-            <Layers className="w-3 h-3" />
-            <span>Arrange</span>
-          </button>
-          {availableCategories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setManualCategory(cat)}
-              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize flex items-center gap-1 border transition-colors ${
-                activeCategory === cat
-                  ? 'bg-slate-800 text-white border-slate-800'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              {renderCategoryIcon(cat)}
-              <span>{cat}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      {/* Always-Ready Collapsible CAD Geometry & Measurement Strip */}
+      <LiveGeometryStrip />
+
+      {/* Category Switcher Pills when multiple entity types (or >= 2 objects) are selected */}
+      {(availableCategories.length > 1 || totalEntityCount >= 2 || manualCategory === 'document') &&
+        totalEntityCount > 0 && (
+          <div className="px-2.5 py-1.5 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-1 shrink-0">
+            {totalEntityCount >= 2 && (
+              <button
+                type="button"
+                onClick={() => setManualCategory('arrange')}
+                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1 border transition-colors ${
+                  activeCategory === 'arrange'
+                    ? 'bg-rose-600 text-white border-rose-600'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                <Layers className="w-3 h-3" />
+                <span>{t('inspector.cat_arrange', 'Arrange')}</span>
+              </button>
+            )}
+            {availableCategories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setManualCategory(cat)}
+                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize flex items-center gap-1 border transition-colors ${
+                  activeCategory === cat
+                    ? 'bg-slate-800 text-white border-slate-800'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                {renderCategoryIcon(cat)}
+                <span>{t(`inspector.cat_${cat}`, cat)}</span>
+              </button>
+            ))}
+          </div>
+        )}
 
       {/* Active Contextual Tool Body */}
       <div className="flex-1 p-2.5 overflow-y-auto space-y-3">
-        {activeCategory === 'document' && <ContextualDocumentPane />}
+        {activeCategory === 'document' && (
+          <ContextualDocumentPane requestedTab={requestedDocTab} />
+        )}
         {activeCategory === 'arrange' && <ArrangeMultiSelectSection />}
         {activeCategory === 'structure' && (
           <ContextualStructurePane
             selectedAtoms={selectedAtoms}
             selectedBonds={selectedBonds}
+            requestedSubTab={requestedStructureTab}
           />
         )}
         {activeCategory === 'text' && <TextContextSection selectedTexts={selectedTexts} />}

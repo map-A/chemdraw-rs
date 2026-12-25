@@ -18,6 +18,7 @@ import { SearchPanel } from '../components/panels/SearchPanel';
 import { TerminalPanel } from '../components/panels/TerminalPanel';
 import { ProblemsPanel } from '../components/panels/ProblemsPanel';
 import { OutputPanel } from '../components/panels/OutputPanel';
+import { InspectorPanel } from '../components/inspector/InspectorPanel';
 import { InfiniteCanvas } from '../canvas/InfiniteCanvas';
 import { LiveMarkdownViewport } from '../components/markdown';
 import { ReadonlyFileViewport } from '../components/common/ReadonlyFileViewport';
@@ -159,15 +160,11 @@ export function renderViewContent(viewId: string): React.ReactNode {
     case 'output':
       return <OutputPanel />;
     case 'inspector': {
-      const PluginInspector = featureRegistry.getPanel('inspector');
-      if (PluginInspector) {
-        return <PluginInspector />;
+      const OverrideInspector = featureRegistry.getPanel('inspector');
+      if (OverrideInspector) {
+        return <OverrideInspector />;
       }
-      return (
-        <div className="p-4 text-xs text-slate-500 italic">
-          {t('sidebar.no_selection', 'Select an object to inspect properties')}
-        </div>
-      );
+      return <InspectorPanel />;
     }
     default: {
       const PluginComp = featureRegistry.getPanel(viewId);

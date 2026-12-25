@@ -1,6 +1,4 @@
-import type { MenuSlotContribution, MenuSlotItemDef } from './types';
 import { executeWasmAction } from '../plugin/wasmDispatcher';
-import objectMenuData from './data/objectMenu.json';
 
 const OBJECT_WASM_MAP: Record<string, string> = {
   'object.settings': 'obj.settings',
@@ -43,7 +41,7 @@ const OBJECT_WASM_MAP: Record<string, string> = {
   'object.scale_dialog': 'obj.scale_dialog',
 };
 
-const OBJECT_ACTIONS: Record<string, () => void | Promise<void>> = {
+export const OBJECT_COMPAT_ACTIONS: Record<string, () => void | Promise<void>> = {
   'object.clear_annotations': async () => {
     const { documentStore } = await import('../store/documentStore');
     documentStore.clearAnnotations();
@@ -66,24 +64,23 @@ const OBJECT_ACTIONS: Record<string, () => void | Promise<void>> = {
     if (!doc) return;
     const atomIds = Array.from(doc.selectedAtomIds);
     const bondIds = Array.from(doc.selectedBondIds);
-    const res = await docApplyStructureAction(doc.id, 'toggle_perspective', atomIds, bondIds, null);
+    const res = await docApplyStructureAction(
+      doc.id,
+      'toggle_perspective',
+      atomIds,
+      bondIds,
+      null
+    );
     if (res?.document_state) {
       await documentStore.syncBackendState(doc.id, res.document_state);
     }
   },
 };
 
-export const OBJECT_MENU_SLOT_ITEMS: MenuSlotContribution[] = (objectMenuData as MenuSlotItemDef[]).map((item) => {
-  const cid = item.commandId || item.id;
-  let action: (() => void | Promise<void>) | undefined = OBJECT_ACTIONS[cid];
-  if (!action && OBJECT_WASM_MAP[cid]) {
-    const wasmCmd = OBJECT_WASM_MAP[cid];
-    action = async () => {
+for (const [cmdId, wasmCmd] of Object.entries(OBJECT_WASM_MAP)) {
+  if (!OBJECT_COMPAT_ACTIONS[cmdId]) {
+    OBJECT_COMPAT_ACTIONS[cmdId] = async () => {
       await executeWasmAction(wasmCmd);
     };
   }
-  return {
-    ...item,
-    action,
-  };
-});
+}

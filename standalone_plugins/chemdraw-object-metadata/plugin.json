@@ -1,0 +1,43 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.object_metadata",
+  "name": "Object Data & Annotations",
+  "version": "1.0.0",
+  "description": "Attach structured compound metadata (Sample ID, CAS, Purity, Yield, Batch, and custom key-value fields) to .xcdx molecules, stamp formatted callout tags below structures, and batch-clear annotations.",
+  "author": "ChemDraw-RS Official",
+  "category": "Chemical Drawing & Tools",
+  "type": "toolbar",
+  "entry": {
+    "ui": "./src/index.ts"
+  },
+  "toolbar": {
+    "id": "object_metadata",
+    "title": "Object Metadata",
+    "category": "other",
+    "dock": "floating",
+    "pos": { "x": 420, "y": 210 }
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "Toolbars"],
+        "command_id": "toggle_toolbar_object_metadata",
+        "label": "Object Data & Annotations",
+        "shortcut": "Alt+Shift+D",
+        "type": "checkbox",
+        "order": 42
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_object_metadata",
+        "title": "Toggle Object Data & Annotations Toolbar",
+        "shortcut": "Alt+Shift+D"
+      },
+      {
+        "id": "object_metadata.open_toolbar",
+        "title": "Open Object Data & Annotations"
+      }
+    ]
+  }
+}

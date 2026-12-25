@@ -1,12 +1,8 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { ChemToolsBox } from '../components/toolbars/chem_tools';
 import { QuickCadHud } from '../components/toolbars/quick_toolbar';
-import {
-  CustomZoomModal,
-  AnalysisWindowModal,
-  ChemicalPropertiesModal,
-  InfoWindowModal,
-} from '../components/modals';
+import { InspectorPanel } from '../components/inspector/InspectorPanel';
+import { CustomZoomModal } from '../components/modals';
 import type { PluginContext } from './pluginTypes';
 
 export interface FeatureModule {
@@ -52,12 +48,10 @@ class FeatureRegistry {
   }
 
   private scanAndRegister() {
+    this.panelComponents.set('inspector', InspectorPanel as unknown as ComponentType<Record<string, unknown>>);
     this.toolbarComponents.set('main', ChemToolsBox as unknown as ComponentType<Record<string, unknown>>);
     this.toolbarComponents.set('quick', QuickCadHud as unknown as ComponentType<Record<string, unknown>>);
     this.modalComponents.set('custom_zoom', CustomZoomModal as unknown as ComponentType<Record<string, unknown>>);
-    this.modalComponents.set('analysis_window', AnalysisWindowModal as unknown as ComponentType<Record<string, unknown>>);
-    this.modalComponents.set('chemical_properties_window', ChemicalPropertiesModal as unknown as ComponentType<Record<string, unknown>>);
-    this.modalComponents.set('info_window', InfoWindowModal as unknown as ComponentType<Record<string, unknown>>);
 
     for (const [, mod] of Object.entries(pluginUiModules)) {
       this.registerPluginModuleInternal(mod, { includeToolbars: false });
@@ -96,7 +90,16 @@ class FeatureRegistry {
   }
 
   public getPanel(id: string): ComponentType<any> | undefined {
-    return this.panelComponents.get(id);
+    const found = this.panelComponents.get(id);
+    if (found) return found;
+    if (id === 'inspector' && InspectorPanel) {
+      this.panelComponents.set(
+        'inspector',
+        InspectorPanel as unknown as ComponentType<Record<string, unknown>>
+      );
+      return InspectorPanel;
+    }
+    return undefined;
   }
 
   public getAllPanels(): Record<string, ComponentType<any>> {

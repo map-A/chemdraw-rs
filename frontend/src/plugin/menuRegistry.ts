@@ -1,5 +1,7 @@
 import { toolboxStore } from '../store/toolboxStore';
 import { documentStore } from '../store/documentStore';
+import { workbenchLayoutStore } from '../store/workbenchLayoutStore';
+import { focusInspectorSection } from '../components/inspector';
 import { pluginRegistry } from './pluginRegistry';
 import { executeWasmAction } from './wasmDispatcher';
 import { syncMenuChecked, syncNativeMenu, isTauri } from '../api';
@@ -27,7 +29,7 @@ export interface MenuItemNode {
   children?: MenuItemNode[];
 }
 
-export type RootMenuSlot = 'File' | 'Edit' | 'View' | 'Object' | 'Structure' | 'Analysis' | 'Help';
+export type RootMenuSlot = 'File' | 'Edit' | 'View' | 'Structure' | 'Analysis' | 'Help';
 
 const RETIRED_TOOLBAR_MENU_CMDS = new Set([
   'toggle_toolbar_chem_tools',
@@ -56,13 +58,25 @@ const RETIRED_TOOLBAR_MENU_CMDS = new Set([
   'plugins.toolbar_multiple_bonds',
   'plugins.toolbar_pen_tools',
   'plugins.toolbar_ring_fill',
+  'open_font_manager',
+  'open_color_manager',
+  'view.open_font_manager',
+  'view.open_color_manager',
+  'analysis_window',
+  'properties_window',
+  'info_window',
+  'view.analysis_window',
+  'view.properties_window',
+  'view.info_window',
+  'toggle_toolbar_analysis_window',
+  'toggle_toolbar_properties_window',
+  'toggle_toolbar_info_window',
 ]);
 
 export const ROOT_MENU_SLOTS: { id: RootMenuSlot; label: string; order: number }[] = [
   { id: 'File', label: 'File', order: 10 },
   { id: 'Edit', label: 'Edit', order: 20 },
   { id: 'View', label: 'View', order: 30 },
-  { id: 'Object', label: 'Object', order: 40 },
   { id: 'Structure', label: 'Structure', order: 50 },
   { id: 'Analysis', label: 'Analysis', order: 60 },
   { id: 'Help', label: 'Help', order: 70 },
@@ -81,9 +95,10 @@ class MenuRegistry {
   private listeners = new Set<() => void>();
 
   constructor() {
-    // Re-render menu tree whenever plugins or toolbars change
+    // Re-render menu tree whenever plugins, layout, or toolbars change
     pluginRegistry.subscribe(() => this.notify());
     toolboxStore.subscribe(() => this.notify());
+    workbenchLayoutStore.subscribe(() => this.notify());
     documentStore.subscribe(() => this.notify());
     i18nManager.subscribe(() => this.notify());
     subscribeEditFocusScope(() => this.notify());
@@ -186,7 +201,6 @@ class MenuRegistry {
       if (slot.id === 'File') localizedLabel = t('menu.file', 'File');
       else if (slot.id === 'Edit') localizedLabel = t('menu.edit', 'Edit');
       else if (slot.id === 'View') localizedLabel = t('menu.view', 'View');
-      else if (slot.id === 'Object') localizedLabel = t('menu.object', 'Object');
       else if (slot.id === 'Structure') localizedLabel = t('menu.structure', 'Structure');
       else if (slot.id === 'Analysis') localizedLabel = t('menu.spectroscopy', 'Analysis');
       else if (slot.id === 'Help') localizedLabel = t('menu.help', 'Help');
@@ -222,32 +236,22 @@ class MenuRegistry {
       'Edit.Copy As': 30,
       'Edit.Paste Special': 40,
       'Help.Open Samples': 25,
-      'View.Guides & Rulers': 10,
-      'View.Zoom': 20,
-      'View.Windows': 30,
-      'View.Colors & Styles': 35,
+      'View.Editor Layout': 10,
       'View.Toolbars': 40,
-      'View.Split View': 50,
     };
 
     const normalizeMenuPath = (path: string[]): string[] => {
       if (!path || path.length === 0) return path;
       if (path[0] === 'View' && path.length > 1) {
         const seg = path[1];
-        if (seg.includes('Windows')) {
-          return ['View', 'Windows', ...path.slice(2)];
+        if (seg.includes('Windows') || seg.includes('Colors')) {
+          return ['View'];
         }
-        if (seg.includes('Colors')) {
-          return ['View', 'Colors & Styles', ...path.slice(2)];
+        if (seg.includes('Split') || seg.includes('Editor Layout') || seg.includes('Layout')) {
+          return ['View', 'Editor Layout', ...path.slice(2)];
         }
         if (seg.includes('Toolbar')) {
           return ['View', 'Toolbars', ...path.slice(2)];
-        }
-        if (seg.includes('Zoom')) {
-          return ['View', 'Zoom', ...path.slice(2)];
-        }
-        if (seg.includes('Guides') || seg.includes('Rulers')) {
-          return ['View', 'Guides & Rulers', ...path.slice(2)];
         }
       }
       return path;
@@ -257,7 +261,7 @@ class MenuRegistry {
       const path = normalizeMenuPath(rawPath);
       if (path.length === 0) return [];
       const rootKey = path[0];
-      if (rootKey === 'Plugins') return [];
+      if (rootKey === 'Plugins' || rootKey === 'Object') return [];
       let currentRoot = rootNodes[rootKey];
       if (!currentRoot) {
         currentRoot = {
@@ -316,6 +320,8 @@ class MenuRegistry {
         dynamicChecked = toolboxStore.showRuler;
       } else if (item.id === 'view.toggle_crosshair') {
         dynamicChecked = toolboxStore.showCrosshair;
+      } else if (item.id === 'view.toggle_inspector') {
+        dynamicChecked = workbenchLayoutStore.secondarySidebarVisible;
       }
 
       if (item.id === 'file.close_workspace') {
@@ -958,36 +964,88 @@ class MenuRegistry {
         return true;
       }
     }
+    if (commandId === 'toggle_inspector' || commandId === 'view.toggle_inspector') {
+      workbenchLayoutStore.toggleSecondarySidebar();
+      if (isTauri) {
+        syncMenuChecked(commandId, workbenchLayoutStore.secondarySidebarVisible);
+      }
+      return true;
+    }
     if (commandId === 'analysis_window' || commandId === 'view.analysis_window') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-analysis-window'));
+      focusInspectorSection('analysis');
       return true;
     }
     if (commandId === 'properties_window' || commandId === 'view.properties_window') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-chemical-properties'));
+      focusInspectorSection('properties');
       return true;
     }
     if (commandId === 'info_window' || commandId === 'view.info_window') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-info-window'));
+      focusInspectorSection('geometry');
       return true;
     }
     if (commandId === 'custom_zoom' || commandId === 'view.custom_zoom') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-custom-zoom'));
       return true;
     }
-    if (commandId === 'open_color_manager' || commandId === 'color_manager') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-color-manager'));
+    if (
+      commandId === 'open_color_manager' ||
+      commandId === 'view.open_color_manager' ||
+      commandId === 'color_manager'
+    ) {
+      focusInspectorSection('color');
       return true;
     }
-    if (commandId === 'open_font_manager' || commandId === 'font_manager') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-font-manager'));
+    if (
+      commandId === 'open_font_manager' ||
+      commandId === 'view.open_font_manager' ||
+      commandId === 'font_manager'
+    ) {
+      focusInspectorSection('font');
       return true;
     }
     if (commandId === 'helm.open_sequence_builder' || commandId === 'open_helm_sequence_builder') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-helm-sequence-builder'));
       return true;
     }
-    if (commandId === 'toggle_splitter' || commandId === 'view.toggle_splitter' || commandId === 'add_splitter') {
-      window.dispatchEvent(new CustomEvent('chemdraw-toggle-splitter'));
+    if (
+      commandId === 'toggle_splitter' ||
+      commandId === 'view.toggle_splitter' ||
+      commandId === 'add_splitter' ||
+      commandId === 'view.split_right'
+    ) {
+      workbenchLayoutStore.splitEditor('right');
+      return true;
+    }
+    if (commandId === 'view.split_down') {
+      workbenchLayoutStore.splitEditor('down');
+      return true;
+    }
+    if (commandId === 'view.split_left') {
+      workbenchLayoutStore.splitEditor('left');
+      return true;
+    }
+    if (commandId === 'view.split_up') {
+      workbenchLayoutStore.splitEditor('up');
+      return true;
+    }
+    if (commandId === 'view.layout_single') {
+      workbenchLayoutStore.applyEditorGridLayout('single');
+      return true;
+    }
+    if (commandId === 'view.layout_two_columns') {
+      workbenchLayoutStore.applyEditorGridLayout('two_columns');
+      return true;
+    }
+    if (commandId === 'view.layout_two_rows') {
+      workbenchLayoutStore.applyEditorGridLayout('two_rows');
+      return true;
+    }
+    if (commandId === 'view.layout_grid_2x2') {
+      workbenchLayoutStore.applyEditorGridLayout('grid_2x2');
+      return true;
+    }
+    if (commandId === 'view.reset_split_ratios') {
+      workbenchLayoutStore.resetEditorSplitRatios();
       return true;
     }
     if (commandId === 'reset_layout' || commandId === 'view.reset_layout') {

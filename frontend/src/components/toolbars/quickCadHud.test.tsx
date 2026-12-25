@@ -4,7 +4,6 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { QuickCadHud } from '@/components/toolbars/quick_toolbar';
 import { documentStore } from '@/store/documentStore';
 import { toolboxStore } from '@/store/toolboxStore';
-import { menuRegistry } from '@/plugin/menuRegistry';
 import { i18nManager } from '@/i18n';
 
 describe('QuickCadHud modern floating CAD capsule', () => {
@@ -30,16 +29,19 @@ describe('QuickCadHud modern floating CAD capsule', () => {
     expect(screen.getByTitle('Toggle Fixed Angle Snap')).toBeDefined();
     expect(screen.getByTitle('Toggle Fixed Bond Length')).toBeDefined();
 
-    // 3. Toggling Snap to Grid updates View -> Guides & Rulers checkbox in menuRegistry
+    // 3. Toggling Snap to Grid + opening Magnetic Snapping popover for Snap to Guides + Zoom presets (25% / Custom Zoom)
     const initialSnap = toolboxStore.snapToGrid;
     fireEvent.click(screen.getByTitle('Snap to Grid (Hold ⌥ to bypass)'));
     expect(toolboxStore.snapToGrid).toBe(!initialSnap);
 
-    const viewSlot = menuRegistry.getMenuTree().find((n) => n.id === 'View');
-    const guidesSub = viewSlot?.children?.find((c) => c.id === 'View.Guides & Rulers');
-    const snapNode = guidesSub?.children?.find((c) => c.id === 'view.snap_to_grid');
-    expect(snapNode?.type).toBe('checkbox');
-    expect(snapNode?.checked).toBe(!initialSnap);
+    const initialGuideSnap = toolboxStore.snapToGuide;
+    fireEvent.click(screen.getByTitle('Magnetic Snapping'));
+    fireEvent.click(screen.getByText('Snap to Guides'));
+    expect(toolboxStore.snapToGuide).toBe(!initialGuideSnap);
+
+    fireEvent.click(screen.getByTitle('Zoom Presets • Double-click for 100%'));
+    expect(screen.getByText('25%')).toBeDefined();
+    expect(screen.getByText('Custom Zoom...')).toBeDefined();
 
     // 4. Selecting >= 2 atoms reveals spatial CAD transforms + Join Selected Atoms
     doc.selectedAtomIds.add(1);

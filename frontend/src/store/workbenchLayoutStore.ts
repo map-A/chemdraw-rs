@@ -5,6 +5,8 @@ import { toolboxStore, type LayoutPreset } from './toolboxStore';
 export type DockSlot = 'primary_sidebar' | 'central_area' | 'secondary_sidebar' | 'bottom_panel';
 export type SplitDirection = 'horizontal' | 'vertical';
 export type DropZone = 'center' | 'left' | 'right' | 'top' | 'bottom';
+export type EditorSplitDirection = 'right' | 'down' | 'left' | 'up';
+export type EditorGridLayout = 'single' | 'two_columns' | 'two_rows' | 'grid_2x2';
 
 export interface Rect {
   x: number;
@@ -720,6 +722,263 @@ class WorkbenchLayoutManager {
         return;
       }
     }
+  }
+
+  public updateSplitRatioAll(node: DockNode | null, ratio = 0.5): void {
+    if (!node || node.type === 'leaf') return;
+    node.ratio = ratio;
+    this.updateSplitRatioAll(node.first, ratio);
+    this.updateSplitRatioAll(node.second, ratio);
+  }
+
+  public getCentralPanes(): DockPane[] {
+    const panes: DockPane[] = [];
+    forEachPane(this.slots.central_area.root, (p) => panes.push(p));
+    return panes;
+  }
+
+  public getCentralPaneCount(): number {
+    return this.getCentralPanes().length;
+  }
+
+  public focusCentralPane(paneId: number) {
+    const pane = findPane(this.slots.central_area.root, paneId);
+    if (!pane) return;
+    const changed = this.activePaneId !== paneId;
+    this.activePaneId = paneId;
+    const activeViewId = pane.tabs[pane.activeTabIdx] || pane.tabs[0];
+    if (activeViewId && activeViewId.startsWith('doc_') && typeof window !== 'undefined') {
+      const docId = activeViewId.replace('doc_', '');
+      window.dispatchEvent(new CustomEvent('chemdraw-doc-tab-selected', { detail: docId }));
+    }
+    if (changed) {
+      this.notify();
+    }
+  }
+
+  /**
+   * VS Code-style Editor Group Split:
+   * - If the target pane has >= 2 tabs, moves the active tab into the new split pane.
+   * - If the target pane has <= 1 tab, creates an empty focused split pane showing quick open/new watermark,
+   *   so opening any file from Explorer opens directly into the new split group.
+   */
+  public splitEditor(direction: EditorSplitDirection = 'right', sourcePaneId?: number) {
+    const centerSlot = this.slots.central_area;
+    centerSlot.open = true;
+
+    const panes = this.getCentralPanes();
+    if (panes.length === 0 || !centerSlot.root) {
+      const p1 = this.allocateId();
+      const p2 = this.allocateId();
+      const sId = this.allocateId();
+      const splitDir: SplitDirection =
+        direction === 'left' || direction === 'right' ? 'vertical' : 'horizontal';
+      const placeSecond = direction === 'right' || direction === 'down';
+      const firstPane: DockPane = { id: p1, tabs: [], activeTabIdx: 0, tabScrollOffset: 0 };
+      const secondPane: DockPane = { id: p2, tabs: [], activeTabIdx: 0, tabScrollOffset: 0 };
+      centerSlot.root = {
+        type: 'split',
+        id: sId,
+        direction: splitDir,
+        ratio: 0.5,
+        first: { type: 'leaf', pane: placeSecond ? firstPane : secondPane },
+        second: { type: 'leaf', pane: placeSecond ? secondPane : firstPane },
+      };
+      this.activePaneId = p2;
+      this.saveState();
+      this.notify();
+      return;
+    }
+
+    let targetPane: DockPane | null = null;
+    if (sourcePaneId !== undefined) {
+      targetPane = findPane(centerSlot.root, sourcePaneId);
+    }
+    if (!targetPane && this.activePaneId !== null) {
+      targetPane = findPane(centerSlot.root, this.activePaneId);
+    }
+    if (!targetPane) {
+      targetPane = panes[0];
+    }
+
+    let newPaneTabs: string[] = [];
+    if (targetPane.tabs.length >= 2) {
+      const idx = Math.max(0, Math.min(targetPane.activeTabIdx, targetPane.tabs.length - 1));
+      const [movedTab] = targetPane.tabs.splice(idx, 1);
+      if (movedTab) {
+        newPaneTabs = [movedTab];
+      }
+      targetPane.activeTabIdx = Math.max(0, Math.min(idx, targetPane.tabs.length - 1));
+    }
+
+    const newPaneId = this.allocateId();
+    const newSplitId = this.allocateId();
+    const newPane: DockPane = {
+      id: newPaneId,
+      tabs: newPaneTabs,
+      activeTabIdx: 0,
+      tabScrollOffset: 0,
+    };
+
+    const splitDir: SplitDirection =
+      direction === 'left' || direction === 'right' ? 'vertical' : 'horizontal';
+    const placeSecond = direction === 'right' || direction === 'down';
+
+    splitPane(centerSlot.root, targetPane.id, splitDir, placeSecond, newPane, newSplitId);
+    this.activePaneId = newPaneId;
+
+    if (newPaneTabs[0]?.startsWith('doc_') && typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-doc-tab-selected', {
+          detail: newPaneTabs[0].replace('doc_', ''),
+        })
+      );
+    }
+
+    this.saveState();
+    this.notify();
+  }
+
+  /**
+   * Closes a central split pane without losing any open tabs (merges remaining tabs into sibling pane).
+   */
+  public closeCentralPane(paneId: number) {
+    const panes = this.getCentralPanes();
+    if (panes.length <= 1) return;
+
+    const closingPane = panes.find((p) => p.id === paneId);
+    const survivorPane = panes.find((p) => p.id !== paneId);
+    if (!closingPane || !survivorPane) return;
+
+    for (const tab of closingPane.tabs) {
+      if (!survivorPane.tabs.includes(tab)) {
+        survivorPane.tabs.push(tab);
+      }
+    }
+    closingPane.tabs = [];
+
+    const removePaneById = (node: DockNode | null): DockNode | null => {
+      if (!node) return null;
+      if (node.type === 'leaf') {
+        return node.pane.id === paneId ? null : node;
+      }
+      const f = removePaneById(node.first);
+      const s = removePaneById(node.second);
+      if (f && s) return { ...node, first: f, second: s };
+      return f || s;
+    };
+
+    this.slots.central_area.root = removePaneById(this.slots.central_area.root);
+    this.activePaneId = survivorPane.id;
+    const activeView =
+      survivorPane.tabs[survivorPane.activeTabIdx] || survivorPane.tabs[0];
+    if (activeView?.startsWith('doc_') && typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('chemdraw-doc-tab-selected', {
+          detail: activeView.replace('doc_', ''),
+        })
+      );
+    }
+
+    this.saveState();
+    this.notify();
+  }
+
+  /**
+   * Applies VS Code-style preset editor grid layouts (Single, Two Columns, Two Rows, 2x2 Grid),
+   * preserving all open document tabs across panes.
+   */
+  public applyEditorGridLayout(layout: EditorGridLayout) {
+    const centerSlot = this.slots.central_area;
+    centerSlot.open = true;
+
+    const allTabs: string[] = [];
+    for (const tab of collectAllViews(centerSlot.root)) {
+      if (!allTabs.includes(tab)) {
+        allTabs.push(tab);
+      }
+    }
+
+    const bucketTabs = (bucketCount: number): string[][] => {
+      const buckets: string[][] = Array.from({ length: bucketCount }, () => []);
+      allTabs.forEach((tab, idx) => {
+        buckets[Math.min(idx, bucketCount - 1)].push(tab);
+      });
+      return buckets;
+    };
+
+    const makeLeaf = (tabs: string[]): { node: DockNode; id: number } => {
+      const id = this.allocateId();
+      return {
+        id,
+        node: {
+          type: 'leaf',
+          pane: {
+            id,
+            tabs,
+            activeTabIdx: Math.max(0, tabs.length - 1),
+            tabScrollOffset: 0,
+          },
+        },
+      };
+    };
+
+    if (layout === 'single') {
+      const leaf = makeLeaf(allTabs);
+      centerSlot.root = leaf.node;
+      this.activePaneId = leaf.id;
+    } else if (layout === 'two_columns' || layout === 'two_rows') {
+      const [b0, b1] = bucketTabs(2);
+      const l0 = makeLeaf(b0);
+      const l1 = makeLeaf(b1);
+      centerSlot.root = {
+        type: 'split',
+        id: this.allocateId(),
+        direction: layout === 'two_columns' ? 'vertical' : 'horizontal',
+        ratio: 0.5,
+        first: l0.node,
+        second: l1.node,
+      };
+      this.activePaneId = b1.length === 0 ? l1.id : l0.id;
+    } else {
+      const [b0, b1, b2, b3] = bucketTabs(4);
+      const l0 = makeLeaf(b0);
+      const l1 = makeLeaf(b1);
+      const l2 = makeLeaf(b2);
+      const l3 = makeLeaf(b3);
+      centerSlot.root = {
+        type: 'split',
+        id: this.allocateId(),
+        direction: 'horizontal',
+        ratio: 0.5,
+        first: {
+          type: 'split',
+          id: this.allocateId(),
+          direction: 'vertical',
+          ratio: 0.5,
+          first: l0.node,
+          second: l1.node,
+        },
+        second: {
+          type: 'split',
+          id: this.allocateId(),
+          direction: 'vertical',
+          ratio: 0.5,
+          first: l2.node,
+          second: l3.node,
+        },
+      };
+      this.activePaneId = b1.length === 0 ? l1.id : l0.id;
+    }
+
+    this.saveState();
+    this.notify();
+  }
+
+  public resetEditorSplitRatios() {
+    this.updateSplitRatioAll(this.slots.central_area.root, 0.5);
+    this.saveState();
+    this.notify();
   }
 
   // Document Integration

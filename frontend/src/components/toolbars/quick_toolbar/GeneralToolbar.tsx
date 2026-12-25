@@ -28,6 +28,7 @@ import {
 import { useDocumentStore, useToolboxStore, type QuickHudAnchor } from '@/store';
 import { useTranslation } from '@/i18n';
 import { formatLocalizedCommandActionLabel } from '@/menus/editFocusRouter';
+import { focusInspectorSection } from '@/components/inspector';
 import {
   AlignDistributePopover,
   AnglePresetPopover,
@@ -35,6 +36,7 @@ import {
   LengthPresetPopover,
   QuickColorPopover,
   RotateScalePopover,
+  SnapOptionsPopover,
   ZoomPresetPopover,
   type ActiveHudPopover,
 } from './QuickCadPopovers';
@@ -435,7 +437,7 @@ export const QuickCadHud: React.FC = () => {
 
         <HudDivider />
 
-        {/* 3. CAD Guides & Grid Snapping Toggles (Synced 1:1 with View Menu) */}
+        {/* 3. CAD Guides & Magnetic Snapping Pod */}
         <div className="flex items-center gap-0.5">
           <HudIconBtn
             active={toolbox.showGrid}
@@ -444,14 +446,43 @@ export const QuickCadHud: React.FC = () => {
           >
             <Grid3x3 className="w-3.5 h-3.5" />
           </HudIconBtn>
-          <HudIconBtn
-            active={toolbox.snapToGrid}
-            accent="indigo"
-            onClick={() => toolbox.toggleSnapToGrid()}
-            title={t('hud.snap_to_grid', 'Snap to Grid (Hold ⌥ to bypass)')}
-          >
-            <Magnet className="w-3.5 h-3.5" />
-          </HudIconBtn>
+
+          <div className="relative flex items-center">
+            <div
+              className={`flex items-center h-7 rounded-lg border transition-colors ${
+                toolbox.snapToGrid || toolbox.snapToGuide
+                  ? 'bg-indigo-50/90 border-indigo-200 text-indigo-700'
+                  : 'border-transparent text-slate-500 hover:bg-slate-100/90'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => toolbox.toggleSnapToGrid()}
+                title={t('hud.snap_to_grid', 'Snap to Grid (Hold ⌥ to bypass)')}
+                className="h-full pl-1.5 pr-1 flex items-center cursor-pointer"
+              >
+                <Magnet className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => togglePopover('snap')}
+                title={t('hud.snap_options_title', 'Magnetic Snapping')}
+                className="h-full px-0.5 border-l border-slate-200/70 hover:bg-indigo-100/60 rounded-r-lg flex items-center cursor-pointer"
+              >
+                <ChevronDown className="w-2.5 h-2.5" />
+              </button>
+            </div>
+            {openPopover === 'snap' && (
+              <SnapOptionsPopover
+                openUpward={openUpward}
+                snapToGrid={toolbox.snapToGrid}
+                snapToGuide={toolbox.snapToGuide}
+                onToggleSnapGrid={() => toolbox.toggleSnapToGrid()}
+                onToggleSnapGuide={() => toolbox.toggleSnapToGuide()}
+              />
+            )}
+          </div>
+
           <HudIconBtn
             active={toolbox.showRuler}
             onClick={() => toolbox.toggleRuler()}
@@ -580,7 +611,7 @@ export const QuickCadHud: React.FC = () => {
                   }}
                   onOpenPaletteModal={() => {
                     setOpenPopover(null);
-                    window.dispatchEvent(new CustomEvent('chemdraw-open-color-manager'));
+                    focusInspectorSection('color');
                   }}
                 />
               )}
@@ -725,7 +756,7 @@ export const QuickCadHud: React.FC = () => {
                   }}
                   onOpenPaletteModal={() => {
                     setOpenPopover(null);
-                    window.dispatchEvent(new CustomEvent('chemdraw-open-color-manager'));
+                    focusInspectorSection('color');
                   }}
                 />
               )}
@@ -784,6 +815,10 @@ export const QuickCadHud: React.FC = () => {
                 onFitContent={() => {
                   void store.fitToScreen(activeDoc.id);
                   setOpenPopover(null);
+                }}
+                onOpenCustomZoom={() => {
+                  setOpenPopover(null);
+                  window.dispatchEvent(new CustomEvent('chemdraw-open-custom-zoom'));
                 }}
               />
             )}

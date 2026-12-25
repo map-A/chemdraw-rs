@@ -2,11 +2,12 @@ import React from 'react';
 import {
   type DockPane,
   type DockSlot,
+  useWorkbenchLayout,
   workbenchLayoutStore,
 } from '../../store/workbenchLayoutStore';
 import { getViewMeta, renderViewContent } from '../../store/workbenchViews';
 import { documentStore, useDocumentStore } from '../../store';
-import { X, GripVertical, Plus } from 'lucide-react';
+import { X, GripVertical, Plus, Columns2 } from 'lucide-react';
 import { useTranslation } from '../../i18n';
 
 interface DockPaneRendererProps {
@@ -88,12 +89,17 @@ export const EmptyCanvasWatermark: React.FC = () => {
 export const DockPaneRenderer: React.FC<DockPaneRendererProps> = ({ pane, slot }) => {
   const { t } = useTranslation();
   useDocumentStore();
+  const layout = useWorkbenchLayout();
   const tabs = pane.tabs;
   const activeTabIdx = Math.max(0, Math.min(pane.activeTabIdx, tabs.length - 1));
   const activeViewId = tabs[activeTabIdx] || '';
 
   const isPrimary = slot === 'primary_sidebar';
   const isSecondary = slot === 'secondary_sidebar';
+  const isCentral = slot === 'central_area';
+  const centralPaneCount = isCentral ? workbenchLayoutStore.getCentralPaneCount() : 1;
+  const isFocusedCentralGroup =
+    isCentral && centralPaneCount > 1 && layout.activePaneId === pane.id;
   // In primary sidebar, ActivityBar acts as the top-level parallel tab switcher; show single-title header for active view
   const showSingleTitleHeader = isPrimary || (isSecondary && tabs.length === 1);
 
@@ -121,9 +127,29 @@ export const DockPaneRenderer: React.FC<DockPaneRendererProps> = ({ pane, slot }
         <div
           data-dock-pane-id={pane.id}
           data-dock-slot={slot}
-          className="size-full overflow-hidden flex flex-col bg-slate-50 relative"
+          onMouseDownCapture={() => workbenchLayoutStore.focusCentralPane(pane.id)}
+          className={`size-full overflow-hidden flex flex-col bg-slate-50 relative ${
+            isFocusedCentralGroup ? 'ring-1 ring-inset ring-sky-400/70' : ''
+          }`}
         >
-          <EmptyCanvasWatermark />
+          {centralPaneCount > 1 && (
+            <div className="h-7 px-2 bg-slate-100/90 border-b border-slate-200/80 flex items-center justify-between text-[11px] shrink-0">
+              <span className="text-slate-500 font-medium">
+                {t('layout.empty_editor_group', 'Editor Group (Select or Create File)')}
+              </span>
+              <button
+                type="button"
+                onClick={() => workbenchLayoutStore.closeCentralPane(pane.id)}
+                className="p-0.5 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-700 cursor-pointer"
+                title={t('layout.close_editor_group', 'Close Split Group')}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+          <div className="flex-1 min-h-0">
+            <EmptyCanvasWatermark />
+          </div>
         </div>
       );
     }
@@ -145,7 +171,12 @@ export const DockPaneRenderer: React.FC<DockPaneRendererProps> = ({ pane, slot }
     <div
       data-dock-pane-id={pane.id}
       data-dock-slot={slot}
-      className="size-full overflow-hidden flex flex-col bg-white relative"
+      onMouseDownCapture={() => {
+        if (isCentral) workbenchLayoutStore.focusCentralPane(pane.id);
+      }}
+      className={`size-full overflow-hidden flex flex-col bg-white relative ${
+        isFocusedCentralGroup ? 'ring-1 ring-inset ring-sky-400/60' : ''
+      }`}
     >
       {/* 1. Pane Header */}
       {showSingleTitleHeader ? (
@@ -238,18 +269,42 @@ export const DockPaneRenderer: React.FC<DockPaneRendererProps> = ({ pane, slot }
             })}
           </div>
 
-          {/* Plus button in central editor area to open new tab */}
+          {/* Editor Group Actions in central editor area: New Tab + Split Editor + Merge Group */}
           {slot === 'central_area' && (
-            <button
-              onClick={() => {
-                const id = documentStore.createNewDocument();
-                workbenchLayoutStore.openDocument(id);
-              }}
-              className="p-1 rounded hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-colors ml-1 shrink-0 cursor-pointer"
-              title={t('menu.file.new', 'New Document (⌘N)')}
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
+            <div className="flex items-center gap-0.5 ml-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  workbenchLayoutStore.focusCentralPane(pane.id);
+                  const id = documentStore.createNewDocument();
+                  workbenchLayoutStore.openDocument(id);
+                }}
+                className="p-1 rounded hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                title={t('menu.file.new', 'New Document (⌘N)')}
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  workbenchLayoutStore.splitEditor(e.altKey ? 'down' : 'right', pane.id);
+                }}
+                className="p-1 rounded hover:bg-slate-200 text-slate-500 hover:text-sky-700 transition-colors cursor-pointer"
+                title={t('layout.split_btn_hint', 'Split Editor Right (⌘\\) • Alt+Click to Split Down')}
+              >
+                <Columns2 className="w-3.5 h-3.5" />
+              </button>
+              {centralPaneCount > 1 && (
+                <button
+                  type="button"
+                  onClick={() => workbenchLayoutStore.closeCentralPane(pane.id)}
+                  className="p-1 rounded hover:bg-slate-200 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                  title={t('layout.close_editor_group', 'Close Split Group')}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}

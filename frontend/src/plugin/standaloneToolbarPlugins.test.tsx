@@ -33,13 +33,14 @@ describe('Built-in dual-core toolbars & standalone optional toolbar plugins life
       'toggle_toolbar_quick',
     ]);
 
-    // Periodic Table should not appear in View -> Windows until installed
-    const viewWindows = findMenuBranch(tree, 'View', 'Windows');
-    expect(viewWindows?.children?.some((c) => c.commandId === 'open_periodic_table')).toBe(false);
-    expect(viewWindows?.children?.some((c) => c.commandId === 'view.periodic_table')).toBe(false);
+    // View -> Windows submenu is retired; Periodic Table should not appear in View until installed
+    const viewRoot = findMenuBranch(tree, 'View');
+    expect(findMenuBranch(tree, 'View', 'Windows')).toBeUndefined();
+    expect(findMenuBranch(tree, 'View', 'Colors & Styles')).toBeUndefined();
+    expect(viewRoot?.children?.some((c) => c.commandId === 'open_periodic_table')).toBe(false);
   });
 
-  it('discovers all 7 standalone toolbar plugins in MARKETPLACE_PLUGINS and installs/uninstalls cleanly without auto-popup', async () => {
+  it('discovers all 9 standalone toolbar plugins in MARKETPLACE_PLUGINS and installs/uninstalls cleanly without auto-popup', async () => {
     const expectedIds = [
       'chemdraw.plugin.periodic_table',
       'chemdraw.plugin.helm_monomer',
@@ -48,6 +49,8 @@ describe('Built-in dual-core toolbars & standalone optional toolbar plugins life
       'chemdraw.plugin.chromatography',
       'chemdraw.plugin.chem3d',
       'chemdraw.plugin.stoichiometry',
+      'chemdraw.plugin.object_metadata',
+      'chemdraw.plugin.publication_frames',
     ];
 
     for (const pid of expectedIds) {
@@ -63,15 +66,15 @@ describe('Built-in dual-core toolbars & standalone optional toolbar plugins life
     expect(toolboxStore.isToolbarVisible('periodic_table_window')).toBe(false);
     expect(featureRegistry.getModal('periodic_table')).toBeDefined();
 
-    // Dynamically injected into View -> Toolbars AND View -> Windows with shortcuts
+    // Dynamically injected into View -> Toolbars AND top-level View panel/window section with shortcuts
     const treeAfterInstall = menuRegistry.getMenuTree();
     const tbItems = findMenuBranch(treeAfterInstall, 'View', 'Toolbars')?.children || [];
     const elemTbNode = tbItems.find((n) => n.commandId === 'toggle_toolbar_periodic_table_window');
     expect(elemTbNode).toBeDefined();
     expect(elemTbNode?.shortcut).toBe('Alt+Shift+E');
 
-    const winItems = findMenuBranch(treeAfterInstall, 'View', 'Windows')?.children || [];
-    const ptableWinNode = winItems.find((n) => n.commandId === 'open_periodic_table');
+    const viewItems = findMenuBranch(treeAfterInstall, 'View')?.children || [];
+    const ptableWinNode = viewItems.find((n) => n.commandId === 'open_periodic_table');
     expect(ptableWinNode).toBeDefined();
     expect(ptableWinNode?.shortcut).toBe('Alt+Shift+P');
 
@@ -100,18 +103,28 @@ describe('Built-in dual-core toolbars & standalone optional toolbar plugins life
     expect(pluginRegistry.matchShortcutCommand(synthEvent)).toBeNull();
   });
 
-  it('renders Chem3D and Stoichiometry floating windows when toggled visible (no ghost toolbarId mismatch)', async () => {
+  it('renders Chem3D, Stoichiometry, Object Metadata, and Publication Frames floating windows when toggled visible', async () => {
     const chem3dItem = MARKETPLACE_PLUGINS.find((m) => m.id === 'chemdraw.plugin.chem3d')!;
     const stoichItem = MARKETPLACE_PLUGINS.find((m) => m.id === 'chemdraw.plugin.stoichiometry')!;
+    const metaItem = MARKETPLACE_PLUGINS.find((m) => m.id === 'chemdraw.plugin.object_metadata')!;
+    const framesItem = MARKETPLACE_PLUGINS.find(
+      (m) => m.id === 'chemdraw.plugin.publication_frames'
+    )!;
 
     await pluginRegistry.installPlugin(chem3dItem.manifest);
     await pluginRegistry.installPlugin(stoichItem.manifest);
+    await pluginRegistry.installPlugin(metaItem.manifest);
+    await pluginRegistry.installPlugin(framesItem.manifest);
 
     toolboxStore.setToolbarVisible('chem3d_window', true);
     toolboxStore.setToolbarVisible('stoichiometry_window', true);
+    toolboxStore.setToolbarVisible('object_metadata', true);
+    toolboxStore.setToolbarVisible('publication_frames', true);
 
     render(<ToolbarHost dock="floating" />);
     expect(screen.getByText('Chem3D HotLink')).toBeDefined();
     expect(screen.getByText('Reaction Molar Stoichiometry')).toBeDefined();
+    expect(screen.getByText('XCDX Object Metadata')).toBeDefined();
+    expect(screen.getByText('7 ChemDraw Frame Styles')).toBeDefined();
   });
 });

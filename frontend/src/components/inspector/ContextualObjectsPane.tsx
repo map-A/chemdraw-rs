@@ -6,28 +6,23 @@ import {
   AlignRight,
   ArrowDownToLine,
   ArrowUpToLine,
-  Bold as BoldIcon,
   Brackets,
+  Crosshair,
   FlipHorizontal2,
   FlipVertical2,
   Group,
-  Italic as ItalicIcon,
   Layers,
-  Minus,
+  Link2,
   MoveRight,
-  Plus,
+  RotateCw,
   Scale,
   Sparkles,
   Square,
-  Subscript as SubscriptIcon,
-  Superscript as SuperscriptIcon,
   Type,
-  Underline as UnderlineIcon,
   Ungroup,
 } from 'lucide-react';
-import { useDocumentStore } from '@/store';
-import { useTranslation } from '@/i18n';
-import { CHEMDRAW_STANDARD_FONTS, getFontPresetLabel } from '@/types/fontPresets';
+import { useDocumentStore } from '../../store';
+import { useTranslation } from '../../i18n';
 import {
   autoFormatFormula,
   autonumberReaction,
@@ -35,17 +30,19 @@ import {
   clearReactionMap,
   clearReactionNumbers,
   mapReactionAtoms,
-} from '@/plugin/structureActions';
-import { docCalculateStoichiometry, type StoichiometryReportDto } from '@/api';
+} from '../../plugin/structureActions';
+import { docCalculateStoichiometry, type StoichiometryReportDto } from '../../api';
 import type {
   DrawingBracket,
   DrawingShape,
   ReactionArrow,
   TextAnnotation,
-} from '@/types/chem';
+} from '../../types/chem';
+import { InlineFontTypographyCard } from './InlineFontTypographyCard';
+import { InlineColorPaletteCard } from './InlineColorPaletteCard';
 
 /* ============================================================================
- * 1. TEXT FORMAT CONTEXTUAL PANE
+ * 1. TEXT FORMAT CONTEXTUAL PANE (Fused with Typography & Color Palette)
  * ========================================================================== */
 export const TextContextSection: React.FC<{ selectedTexts: TextAnnotation[] }> = ({
   selectedTexts,
@@ -114,117 +111,11 @@ export const TextContextSection: React.FC<{ selectedTexts: TextAnnotation[] }> =
         />
       </div>
 
-      <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5">
-        <div className="flex items-center gap-1.5">
-          <select
-            value={font.family}
-            onChange={(e) => store.setCurrentFont({ family: e.target.value })}
-            className="flex-1 py-1 px-1.5 bg-white border border-slate-200 rounded text-[11px]"
-          >
-            {CHEMDRAW_STANDARD_FONTS.map((f) => (
-              <option key={f.family} value={f.family}>
-                {getFontPresetLabel(f)}
-              </option>
-            ))}
-          </select>
-          <input
-            type="color"
-            value={store.currentColor}
-            onChange={(e) => store.setCurrentColor(e.target.value)}
-            className="w-7 h-7 rounded border border-slate-200 p-0.5 bg-white cursor-pointer"
-            title="Text Color"
-          />
-        </div>
+      {/* Fused Typography & System Font Browser Card */}
+      <InlineFontTypographyCard showPreview={false} />
 
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => store.adjustFontSize(-1)}
-            className="p-1 rounded border border-slate-200 bg-white hover:bg-slate-100"
-          >
-            <Minus className="w-3 h-3" />
-          </button>
-          <input
-            type="number"
-            min={6}
-            max={96}
-            value={font.size}
-            onChange={(e) => store.setCurrentFont({ size: parseInt(e.target.value, 10) || 12 })}
-            className="w-14 py-0.5 px-1 bg-white border border-slate-200 rounded text-center font-mono text-[11px]"
-          />
-          <button
-            type="button"
-            onClick={() => store.adjustFontSize(1)}
-            className="p-1 rounded border border-slate-200 bg-white hover:bg-slate-100"
-          >
-            <Plus className="w-3 h-3" />
-          </button>
-          <div className="flex gap-0.5 ml-auto">
-            {[9, 10, 12, 14, 18].map((sz) => (
-              <button
-                key={sz}
-                type="button"
-                onClick={() => store.setCurrentFont({ size: sz })}
-                className={`px-1.5 py-0.5 rounded border text-[10px] font-mono ${
-                  font.size === sz
-                    ? 'bg-sky-600 text-white border-sky-600 font-bold'
-                    : 'bg-white text-slate-600 border-slate-200'
-                }`}
-              >
-                {sz}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-5 gap-1">
-          <button
-            type="button"
-            onClick={() => store.setCurrentFont({ bold: !font.bold })}
-            className={`py-1 rounded border flex items-center justify-center ${
-              font.bold ? 'bg-sky-600 text-white border-sky-600' : 'bg-white border-slate-200'
-            }`}
-          >
-            <BoldIcon className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => store.setCurrentFont({ italic: !font.italic })}
-            className={`py-1 rounded border flex items-center justify-center ${
-              font.italic ? 'bg-sky-600 text-white border-sky-600' : 'bg-white border-slate-200'
-            }`}
-          >
-            <ItalicIcon className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => store.setCurrentFont({ underline: !font.underline })}
-            className={`py-1 rounded border flex items-center justify-center ${
-              font.underline ? 'bg-sky-600 text-white border-sky-600' : 'bg-white border-slate-200'
-            }`}
-          >
-            <UnderlineIcon className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => store.setCurrentFont({ subscript: !font.subscript, superscript: false })}
-            className={`py-1 rounded border flex items-center justify-center ${
-              font.subscript ? 'bg-sky-600 text-white border-sky-600' : 'bg-white border-slate-200'
-            }`}
-          >
-            <SubscriptIcon className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => store.setCurrentFont({ superscript: !font.superscript, subscript: false })}
-            className={`py-1 rounded border flex items-center justify-center ${
-              font.superscript ? 'bg-sky-600 text-white border-sky-600' : 'bg-white border-slate-200'
-            }`}
-          >
-            <SuperscriptIcon className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
+      {/* Paragraph Alignment, Line Spacing, Box Wrap & Rotation */}
+      <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
         <div className="grid grid-cols-4 gap-1">
           {(
             [
@@ -251,7 +142,9 @@ export const TextContextSection: React.FC<{ selectedTexts: TextAnnotation[] }> =
 
         <div className="grid grid-cols-3 gap-1.5 text-[10px]">
           <div>
-            <label className="text-slate-500 block mb-0.5">Spacing</label>
+            <label className="text-slate-500 block mb-0.5">
+              {t('inspector.text_spacing', 'Spacing')}
+            </label>
             <select
               value={font.lineSpacing || 1.2}
               onChange={(e) => store.setLineSpacing(parseFloat(e.target.value))}
@@ -264,7 +157,9 @@ export const TextContextSection: React.FC<{ selectedTexts: TextAnnotation[] }> =
             </select>
           </div>
           <div>
-            <label className="text-slate-500 block mb-0.5">Wrap (pt)</label>
+            <label className="text-slate-500 block mb-0.5">
+              {t('inspector.text_wrap_pt', 'Wrap (pt)')}
+            </label>
             <input
               type="number"
               min={0}
@@ -283,7 +178,9 @@ export const TextContextSection: React.FC<{ selectedTexts: TextAnnotation[] }> =
             />
           </div>
           <div>
-            <label className="text-slate-500 block mb-0.5">Rotate (°)</label>
+            <label className="text-slate-500 block mb-0.5">
+              {t('inspector.text_rotate_deg', 'Rotate (°)')}
+            </label>
             <input
               type="number"
               step={15}
@@ -308,6 +205,9 @@ export const TextContextSection: React.FC<{ selectedTexts: TextAnnotation[] }> =
           <span>{t('plugin_inspector.auto_formula', 'Smart Chemical Formula Format (fx)')}</span>
         </button>
       </div>
+
+      {/* Fused Color Palette Card */}
+      <InlineColorPaletteCard compact />
     </div>
   );
 };
@@ -319,6 +219,7 @@ export const ReactionArrowContextSection: React.FC<{ selectedArrows: ReactionArr
   selectedArrows,
 }) => {
   const store = useDocumentStore();
+  const { t } = useTranslation();
   const [tab, setTab] = useState<'style' | 'stoich'>('style');
   const [scaleMg, setScaleMg] = useState(100);
   const [isolatedMg, setIsolatedMg] = useState(85);
@@ -355,7 +256,7 @@ export const ReactionArrowContextSection: React.FC<{ selectedArrows: ReactionArr
             tab === 'style' ? 'bg-white text-amber-700 shadow-2xs font-bold' : 'text-slate-600'
           }`}
         >
-          Arrow &amp; Reaction
+          {t('inspector.arrow_tab_style', 'Arrow & Reaction')}
         </button>
         <button
           type="button"
@@ -364,7 +265,7 @@ export const ReactionArrowContextSection: React.FC<{ selectedArrows: ReactionArr
             tab === 'stoich' ? 'bg-white text-amber-700 shadow-2xs font-bold' : 'text-slate-600'
           }`}
         >
-          Stoichiometry
+          {t('inspector.arrow_tab_stoich', 'Stoichiometry')}
         </button>
       </div>
 
@@ -373,7 +274,7 @@ export const ReactionArrowContextSection: React.FC<{ selectedArrows: ReactionArr
           <div className="p-2.5 rounded-lg bg-amber-50/50 border border-amber-200 space-y-2">
             <div className="font-bold text-amber-900 flex items-center gap-1">
               <MoveRight className="w-3.5 h-3.5 text-amber-600" />
-              <span>Arrow Head &amp; Shaft</span>
+              <span>{t('inspector.arrow_head_shaft', 'Arrow Head & Shaft')}</span>
             </div>
             <div className="grid grid-cols-2 gap-1 text-[10px]">
               {[
@@ -399,7 +300,9 @@ export const ReactionArrowContextSection: React.FC<{ selectedArrows: ReactionArr
 
             <div className="grid grid-cols-3 gap-1.5 items-end pt-1">
               <div>
-                <label className="text-[10px] text-slate-500 block mb-0.5">Color</label>
+                <label className="text-[10px] text-slate-500 block mb-0.5">
+                  {t('inspector.color_label', 'Color')}
+                </label>
                 <input
                   type="color"
                   value={focused.color || store.currentColor}
@@ -408,7 +311,9 @@ export const ReactionArrowContextSection: React.FC<{ selectedArrows: ReactionArr
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-500 block mb-0.5">Width (pt)</label>
+                <label className="text-[10px] text-slate-500 block mb-0.5">
+                  {t('inspector.width_pt', 'Width (pt)')}
+                </label>
                 <input
                   type="number"
                   step={0.2}
@@ -425,56 +330,58 @@ export const ReactionArrowContextSection: React.FC<{ selectedArrows: ReactionArr
                   onClick={() => patchArrows({ dashed: false })}
                   className="flex-1 py-1 rounded border bg-white border-slate-200 text-[10px]"
                 >
-                  Solid
+                  {t('inspector.line_solid', 'Solid')}
                 </button>
                 <button
                   type="button"
                   onClick={() => patchArrows({ dashed: true })}
                   className="flex-1 py-1 rounded border bg-white border-slate-200 text-[10px]"
                 >
-                  Dash
+                  {t('inspector.line_dash', 'Dash')}
                 </button>
               </div>
             </div>
           </div>
 
           <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
-            <div className="text-[10px] font-bold text-slate-500 uppercase">Reaction Automation</div>
+            <div className="text-[10px] font-bold text-slate-500 uppercase">
+              {t('inspector.reaction_automation', 'Reaction Automation')}
+            </div>
             <div className="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
                 onClick={() => autonumberReaction()}
                 className="py-1.5 px-2 rounded bg-amber-600 hover:bg-amber-700 text-white font-semibold text-[10px]"
               >
-                Auto-Number (1, 2…)
+                {t('inspector.rxn_autonumber', 'Auto-Number (1, 2…)')}
               </button>
               <button
                 type="button"
                 onClick={() => clearReactionNumbers()}
                 className="py-1.5 px-2 rounded bg-white border border-slate-200 text-slate-700 text-[10px]"
               >
-                Clear Numbers
+                {t('inspector.rxn_clear_num', 'Clear Numbers')}
               </button>
               <button
                 type="button"
                 onClick={() => mapReactionAtoms()}
                 className="py-1 px-2 rounded bg-white border border-slate-200 text-slate-700 text-[10px]"
               >
-                Map Reaction Atoms
+                {t('inspector.rxn_map_atoms', 'Map Reaction Atoms')}
               </button>
               <button
                 type="button"
                 onClick={() => clearReactionMap()}
                 className="py-1 px-2 rounded bg-white border border-slate-200 text-slate-700 text-[10px]"
               >
-                Clear Atom Map
+                {t('inspector.rxn_clear_map', 'Clear Atom Map')}
               </button>
               <button
                 type="button"
                 onClick={() => void cleanUpReaction()}
                 className="col-span-2 py-1 px-2 rounded bg-white border border-slate-200 text-slate-700 font-medium text-[10px]"
               >
-                Align &amp; Clean Up Reaction Scheme
+                {t('inspector.rxn_align_cleanup', 'Align & Clean Up Reaction Scheme')}
               </button>
             </div>
           </div>
@@ -482,11 +389,14 @@ export const ReactionArrowContextSection: React.FC<{ selectedArrows: ReactionArr
       ) : (
         <div className="space-y-2.5">
           <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 font-mono text-[10px] text-amber-950">
-            {report?.reaction_equation_str || 'Draw reactants & products around arrow'}
+            {report?.reaction_equation_str ||
+              t('inspector.rxn_empty_hint', 'Draw reactants & products around arrow')}
           </div>
           <div className="grid grid-cols-2 gap-2 text-[10px]">
             <div>
-              <label className="text-slate-500 block mb-0.5">Limiting Scale (mg)</label>
+              <label className="text-slate-500 block mb-0.5">
+                {t('inspector.limiting_scale_mg', 'Limiting Scale (mg)')}
+              </label>
               <input
                 type="number"
                 value={scaleMg}
@@ -495,7 +405,9 @@ export const ReactionArrowContextSection: React.FC<{ selectedArrows: ReactionArr
               />
             </div>
             <div>
-              <label className="text-slate-500 block mb-0.5">Isolated Yield (mg)</label>
+              <label className="text-slate-500 block mb-0.5">
+                {t('inspector.isolated_yield_mg', 'Isolated Yield (mg)')}
+              </label>
               <input
                 type="number"
                 value={isolatedMg}
@@ -508,17 +420,17 @@ export const ReactionArrowContextSection: React.FC<{ selectedArrows: ReactionArr
             <>
               <div className="grid grid-cols-3 gap-1 text-[10px] font-mono">
                 <div className="p-1.5 bg-slate-50 rounded border border-slate-200">
-                  <div className="text-slate-400">Theor.</div>
+                  <div className="text-slate-400">{t('inspector.stoich_theor', 'Theor.')}</div>
                   <div className="font-bold">{report.theoretical_yield_mg.toFixed(1)} mg</div>
                 </div>
                 <div className="p-1.5 bg-slate-50 rounded border border-slate-200">
-                  <div className="text-slate-400">Yield</div>
+                  <div className="text-slate-400">{t('inspector.stoich_yield', 'Yield')}</div>
                   <div className="font-bold text-emerald-700">
                     {report.isolated_yield_percent.toFixed(1)}%
                   </div>
                 </div>
                 <div className="p-1.5 bg-slate-50 rounded border border-slate-200">
-                  <div className="text-slate-400">Atom Econ</div>
+                  <div className="text-slate-400">{t('inspector.stoich_econ', 'Atom Econ')}</div>
                   <div className="font-bold text-sky-700">
                     {report.atom_economy_percent.toFixed(1)}%
                   </div>
@@ -558,6 +470,7 @@ export const BracketContextSection: React.FC<{ selectedBrackets: DrawingBracket[
   selectedBrackets,
 }) => {
   const store = useDocumentStore();
+  const { t } = useTranslation();
   const focused = selectedBrackets[0];
   if (!focused) return null;
 
@@ -573,7 +486,7 @@ export const BracketContextSection: React.FC<{ selectedBrackets: DrawingBracket[
         <div className="font-bold text-purple-900 flex items-center justify-between">
           <span className="flex items-center gap-1">
             <Brackets className="w-3.5 h-3.5 text-purple-600" />
-            <span>Bracket &amp; Polymer SRU</span>
+            <span>{t('inspector.bracket_sru_title', 'Bracket & Polymer SRU')}</span>
           </span>
           <span className="text-[10px] font-mono text-purple-700">#{focused.id}</span>
         </div>
@@ -603,7 +516,9 @@ export const BracketContextSection: React.FC<{ selectedBrackets: DrawingBracket[
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-[10px] text-slate-500 block mb-0.5">Subscript / Count</label>
+            <label className="text-[10px] text-slate-500 block mb-0.5">
+              {t('inspector.subscript_count', 'Subscript / Count')}
+            </label>
             <input
               type="text"
               placeholder="n"
@@ -613,7 +528,9 @@ export const BracketContextSection: React.FC<{ selectedBrackets: DrawingBracket[
             />
           </div>
           <div>
-            <label className="text-[10px] text-slate-500 block mb-0.5">Color</label>
+            <label className="text-[10px] text-slate-500 block mb-0.5">
+              {t('inspector.color_label', 'Color')}
+            </label>
             <input
               type="color"
               value={focused.color || store.currentColor}
@@ -625,7 +542,9 @@ export const BracketContextSection: React.FC<{ selectedBrackets: DrawingBracket[
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-[10px] text-slate-500 block mb-0.5">Polymer Usage</label>
+            <label className="text-[10px] text-slate-500 block mb-0.5">
+              {t('inspector.polymer_usage', 'Polymer Usage')}
+            </label>
             <select
               value={focused.usage || 'SRU'}
               onChange={(e) => patchAll({ usage: e.target.value })}
@@ -639,7 +558,9 @@ export const BracketContextSection: React.FC<{ selectedBrackets: DrawingBracket[
             </select>
           </div>
           <div>
-            <label className="text-[10px] text-slate-500 block mb-0.5">Connectivity</label>
+            <label className="text-[10px] text-slate-500 block mb-0.5">
+              {t('inspector.connectivity_label', 'Connectivity')}
+            </label>
             <select
               value={focused.repeat_pattern || 'HeadToTail'}
               onChange={(e) =>
@@ -665,6 +586,7 @@ export const GraphicShapeContextSection: React.FC<{ selectedShapes: DrawingShape
   selectedShapes,
 }) => {
   const store = useDocumentStore();
+  const { t } = useTranslation();
   const focused = selectedShapes[0];
   if (!focused) return null;
 
@@ -680,14 +602,18 @@ export const GraphicShapeContextSection: React.FC<{ selectedShapes: DrawingShape
         <div className="flex items-center justify-between">
           <span className="font-bold text-indigo-900 flex items-center gap-1">
             <Square className="w-3.5 h-3.5 text-indigo-600" />
-            <span className="capitalize">{focused.shape_type} Format</span>
+            <span className="capitalize">
+              {focused.shape_type} {t('plugin_inspector.tab_format', 'Format')}
+            </span>
           </span>
           <span className="text-[10px] font-mono text-indigo-700">#{focused.id}</span>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-[10px] text-slate-500 block mb-0.5">Stroke Color</label>
+            <label className="text-[10px] text-slate-500 block mb-0.5">
+              {t('inspector.stroke_color', 'Stroke Color')}
+            </label>
             <input
               type="color"
               value={focused.stroke_color || store.currentColor}
@@ -696,7 +622,9 @@ export const GraphicShapeContextSection: React.FC<{ selectedShapes: DrawingShape
             />
           </div>
           <div>
-            <label className="text-[10px] text-slate-500 block mb-0.5">Fill Color</label>
+            <label className="text-[10px] text-slate-500 block mb-0.5">
+              {t('inspector.fill_color', 'Fill Color')}
+            </label>
             <div className="flex gap-1">
               <input
                 type="color"
@@ -712,9 +640,9 @@ export const GraphicShapeContextSection: React.FC<{ selectedShapes: DrawingShape
                 type="button"
                 onClick={() => patchShapes({ fill_color: 'none' })}
                 className="px-1.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-[10px]"
-                title="No Fill"
+                title={t('inspector.no_fill', 'No Fill')}
               >
-                None
+                {t('analysis.none', 'None')}
               </button>
             </div>
           </div>
@@ -722,7 +650,9 @@ export const GraphicShapeContextSection: React.FC<{ selectedShapes: DrawingShape
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-[10px] text-slate-500 block mb-0.5">Line Width (pt)</label>
+            <label className="text-[10px] text-slate-500 block mb-0.5">
+              {t('inspector.line_width_pt', 'Line Width (pt)')}
+            </label>
             <input
               type="number"
               min={0.5}
@@ -734,7 +664,9 @@ export const GraphicShapeContextSection: React.FC<{ selectedShapes: DrawingShape
             />
           </div>
           <div>
-            <label className="text-[10px] text-slate-500 block mb-0.5">Stroke Style</label>
+            <label className="text-[10px] text-slate-500 block mb-0.5">
+              {t('inspector.stroke_style', 'Stroke Style')}
+            </label>
             <select
               value={focused.line_style || 'solid'}
               onChange={(e) =>
@@ -742,8 +674,8 @@ export const GraphicShapeContextSection: React.FC<{ selectedShapes: DrawingShape
               }
               className="w-full py-1 px-1 bg-white border border-slate-200 rounded text-[11px]"
             >
-              <option value="solid">Solid</option>
-              <option value="dashed">Dashed</option>
+              <option value="solid">{t('inspector.line_solid', 'Solid')}</option>
+              <option value="dashed">{t('inspector.line_dash', 'Dashed')}</option>
             </select>
           </div>
         </div>
@@ -754,17 +686,22 @@ export const GraphicShapeContextSection: React.FC<{ selectedShapes: DrawingShape
             onClick={() => store.bringToFront()}
             className="py-1 px-2 rounded bg-white border border-slate-200 flex items-center justify-center gap-1 text-[10px]"
           >
-            <ArrowUpToLine className="w-3 h-3" /> Bring Front
+            <ArrowUpToLine className="w-3 h-3" />
+            <span>{t('inspector.bring_front', 'Bring Front')}</span>
           </button>
           <button
             type="button"
             onClick={() => store.sendToBack()}
             className="py-1 px-2 rounded bg-white border border-slate-200 flex items-center justify-center gap-1 text-[10px]"
           >
-            <ArrowDownToLine className="w-3 h-3" /> Send Back
+            <ArrowDownToLine className="w-3 h-3" />
+            <span>{t('inspector.send_back', 'Send Back')}</span>
           </button>
         </div>
       </div>
+
+      {/* Scoped Color & Fill Palette */}
+      <InlineColorPaletteCard compact />
     </div>
   );
 };
@@ -774,128 +711,175 @@ export const GraphicShapeContextSection: React.FC<{ selectedShapes: DrawingShape
  * ========================================================================== */
 export const ArrangeMultiSelectSection: React.FC = () => {
   const store = useDocumentStore();
+  const { t } = useTranslation();
 
   return (
-    <div className="p-2.5 rounded-lg bg-rose-50/50 border border-rose-200 space-y-2.5 text-xs">
-      <div className="font-bold text-rose-900 flex items-center justify-between">
-        <span className="flex items-center gap-1">
-          <Layers className="w-3.5 h-3.5 text-rose-600" />
-          <span>Arrange, Align &amp; Group</span>
-        </span>
-        <input
-          type="color"
-          value={store.currentColor}
-          onChange={(e) => store.setCurrentColor(e.target.value)}
-          className="w-6 h-6 rounded border border-rose-200 p-0.5 bg-white cursor-pointer"
-          title="Batch Color Selection"
-        />
+    <div className="space-y-3 text-xs">
+      <div className="p-2.5 rounded-lg bg-rose-50/50 border border-rose-200 space-y-2.5">
+        <div className="font-bold text-rose-900 flex items-center justify-between">
+          <span className="flex items-center gap-1">
+            <Layers className="w-3.5 h-3.5 text-rose-600" />
+            <span>{t('inspector.arrange_group_title', 'Arrange, Align & Group')}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => store.centerSelectedOnPage()}
+            className="px-1.5 py-0.5 rounded bg-white hover:bg-rose-100 border border-rose-200 text-rose-800 text-[10px] font-semibold flex items-center gap-1"
+            title={t('inspector.center_page_btn', 'Center on Page')}
+          >
+            <Crosshair className="w-3 h-3" />
+            <span>{t('inspector.center_page_short', 'Center Page')}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-3 gap-1 text-[10px]">
+          <button
+            type="button"
+            onClick={() => void store.alignSelected('left')}
+            className="py-1 px-1.5 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
+          >
+            {t('inspector.align_left', 'Align Left')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void store.alignSelected('center_x')}
+            className="py-1 px-1.5 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
+          >
+            {t('inspector.align_center_x', 'Center X')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void store.alignSelected('right')}
+            className="py-1 px-1.5 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
+          >
+            {t('inspector.align_right', 'Align Right')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void store.alignSelected('top')}
+            className="py-1 px-1.5 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
+          >
+            {t('inspector.align_top', 'Align Top')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void store.alignSelected('center_y')}
+            className="py-1 px-1.5 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
+          >
+            {t('inspector.align_middle_y', 'Middle Y')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void store.alignSelected('bottom')}
+            className="py-1 px-1.5 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
+          >
+            {t('inspector.align_bottom', 'Align Bottom')}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-1 text-[10px]">
+          <button
+            type="button"
+            onClick={() => void store.distributeSelected('horizontal')}
+            className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
+          >
+            {t('inspector.dist_horiz', 'Distribute Horiz')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void store.distributeSelected('vertical')}
+            className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
+          >
+            {t('inspector.dist_vert', 'Distribute Vert')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void store.groupSelected()}
+            className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1 font-semibold"
+          >
+            <Group className="w-3 h-3" />
+            <span>{t('inspector.group_btn', 'Group (⌘G)')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void store.ungroupSelected()}
+            className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1"
+          >
+            <Ungroup className="w-3 h-3" />
+            <span>{t('inspector.ungroup_btn', 'Ungroup')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void store.joinSelected()}
+            className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1 font-medium"
+          >
+            <Link2 className="w-3 h-3" />
+            <span>{t('inspector.join_btn', 'Join Endpoints')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void store.addFrame('round_rect')}
+            className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
+          >
+            {t('inspector.add_box_frame', 'Add Box Frame')}
+          </button>
+          <button
+            type="button"
+            onClick={() => store.bringToFront()}
+            className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1"
+          >
+            <ArrowUpToLine className="w-3 h-3" />
+            <span>{t('inspector.bring_front', 'Bring Front')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => store.sendToBack()}
+            className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1"
+          >
+            <ArrowDownToLine className="w-3 h-3" />
+            <span>{t('inspector.send_back', 'Send Back')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void store.flipSelected(true)}
+            className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1"
+          >
+            <FlipHorizontal2 className="w-3 h-3" />
+            <span>{t('inspector.flip_h', 'Flip H')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void store.flipSelected(false)}
+            className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1"
+          >
+            <FlipVertical2 className="w-3 h-3" />
+            <span>{t('inspector.flip_v', 'Flip V')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent('chemdraw-open-rotate-dialog'))
+            }
+            className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1"
+          >
+            <RotateCw className="w-3 h-3" />
+            <span>{t('inspector.rotate_dialog_btn', 'Rotate... (⌘R)')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent('chemdraw-open-scale-dialog'))
+            }
+            className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1"
+          >
+            <Scale className="w-3 h-3" />
+            <span>{t('inspector.scale_dialog_btn', 'Scale...')}</span>
+          </button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-1 text-[10px]">
-        <button
-          type="button"
-          onClick={() => void store.alignSelected('left')}
-          className="py-1 px-1.5 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
-        >
-          Align Left
-        </button>
-        <button
-          type="button"
-          onClick={() => void store.alignSelected('center_x')}
-          className="py-1 px-1.5 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
-        >
-          Center X
-        </button>
-        <button
-          type="button"
-          onClick={() => void store.alignSelected('right')}
-          className="py-1 px-1.5 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
-        >
-          Align Right
-        </button>
-        <button
-          type="button"
-          onClick={() => void store.alignSelected('top')}
-          className="py-1 px-1.5 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
-        >
-          Align Top
-        </button>
-        <button
-          type="button"
-          onClick={() => void store.alignSelected('center_y')}
-          className="py-1 px-1.5 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
-        >
-          Middle Y
-        </button>
-        <button
-          type="button"
-          onClick={() => void store.alignSelected('bottom')}
-          className="py-1 px-1.5 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
-        >
-          Align Bottom
-        </button>
-      </div>
-
-      <div className="grid grid-cols-2 gap-1 text-[10px]">
-        <button
-          type="button"
-          onClick={() => void store.distributeSelected('horizontal')}
-          className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
-        >
-          Distribute Horiz
-        </button>
-        <button
-          type="button"
-          onClick={() => void store.distributeSelected('vertical')}
-          className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 font-medium"
-        >
-          Distribute Vert
-        </button>
-        <button
-          type="button"
-          onClick={() => void store.groupSelected()}
-          className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1 font-semibold"
-        >
-          <Group className="w-3 h-3" /> Group (⌘G)
-        </button>
-        <button
-          type="button"
-          onClick={() => void store.ungroupSelected()}
-          className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1"
-        >
-          <Ungroup className="w-3 h-3" /> Ungroup
-        </button>
-        <button
-          type="button"
-          onClick={() => void store.flipSelected(true)}
-          className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1"
-        >
-          <FlipHorizontal2 className="w-3 h-3" /> Flip H
-        </button>
-        <button
-          type="button"
-          onClick={() => void store.flipSelected(false)}
-          className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1"
-        >
-          <FlipVertical2 className="w-3 h-3" /> Flip V
-        </button>
-        <button
-          type="button"
-          onClick={() => void store.addFrame('round_rect')}
-          className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200"
-        >
-          Add Box Frame
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            window.dispatchEvent(new CustomEvent('chemdraw-open-scale-dialog'))
-          }
-          className="py-1 px-2 rounded bg-white hover:bg-rose-50 border border-slate-200 flex items-center justify-center gap-1"
-        >
-          <Scale className="w-3 h-3" /> Scale / Rotate
-        </button>
-      </div>
+      {/* Fused Batch Scoped Color Palette */}
+      <InlineColorPaletteCard compact />
     </div>
   );
 };

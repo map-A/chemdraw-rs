@@ -1,11 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
-  AlertTriangle,
   Atom as AtomIcon,
   Box,
   Check,
-  CheckCircle2,
   Copy,
   Download,
   ExternalLink,
@@ -14,10 +12,10 @@ import {
   Network,
   Sparkles,
 } from 'lucide-react';
-import { useDocumentStore } from '@/store';
-import { useTranslation } from '@/i18n';
-import { ELEMENT_CPK_HEX } from '@/constants/cadConstants';
-import { stampSmiles } from '@/plugin/pluginSdk';
+import { useDocumentStore } from '../../store';
+import { useTranslation } from '../../i18n';
+import { ELEMENT_CPK_HEX } from '../../constants/cadConstants';
+import { stampSmiles } from '../../plugin/pluginSdk';
 import {
   colorByElement,
   contractSelectedLabels,
@@ -26,10 +24,12 @@ import {
   generateConformer3D,
   toggleAromaticDisplay,
   toggleHydrogenDisplay,
-} from '@/plugin/structureActions';
+  toggleStructurePerspective,
+} from '../../plugin/structureActions';
 import {
   docAnalyzeRetrosynthesis,
   docAnalyzeStructureProps,
+  docApplyStructureAction,
   docGenerate3D,
   docGenerateDftDeck,
   docPredictNmr,
@@ -39,8 +39,11 @@ import {
   type Molecule3D,
   type NmrSpectrumResultDto,
   type RetroRouteNodeDto,
-} from '@/api';
-import type { Atom, Bond, BondType, ElementSymbol } from '@/types/chem';
+} from '../../api';
+import type { Atom, Bond, BondType, ElementSymbol } from '../../types/chem';
+import { AnalysisAndPropertiesSection } from './AnalysisAndPropertiesSection';
+import { InlineColorPaletteCard } from './InlineColorPaletteCard';
+import { INSPECTOR_FOCUS_EVENT, type InspectorFocusRequest } from './inspectorEvents';
 
 const COMMON_ELEMENTS: ElementSymbol[] = ['C', 'H', 'N', 'O', 'S', 'P', 'F', 'Cl', 'Br', 'I'];
 const BOND_TYPES: { id: BondType; label: string }[] = [
@@ -55,20 +58,23 @@ const BOND_TYPES: { id: BondType; label: string }[] = [
   { id: 'Dative', label: 'Dative' },
 ];
 
-type StructureSubTab = 'format' | 'nmr' | 'quantum3d' | 'retro';
+export type StructureSubTab = 'format' | 'nmr' | 'quantum3d' | 'retro';
 
 export interface ContextualStructurePaneProps {
   selectedAtoms: Atom[];
   selectedBonds: Bond[];
+  requestedSubTab?: StructureSubTab | null;
 }
 
 export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = ({
   selectedAtoms,
   selectedBonds,
+  requestedSubTab = null,
 }) => {
   const store = useDocumentStore();
   const { t } = useTranslation();
-  const [subTab, setSubTab] = useState<StructureSubTab>('format');
+  const [subTab, setSubTab] = useState<StructureSubTab>(requestedSubTab ?? 'format');
+  const [expandThermoByDefault, setExpandThermoByDefault] = useState(false);
   const [nmrNucleus, setNmrNucleus] = useState<'1H' | '13C'>('1H');
   const [propsReport, setPropsReport] = useState<ChemicalPropertyReportDto | null>(null);
   const [nmrResult, setNmrResult] = useState<NmrSpectrumResultDto | null>(null);
@@ -95,9 +101,19 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
 
   const docId = store.activeDoc?.id || '';
   const atomIds = selectedAtoms.map((a) => a.id);
+  const scopeIds =
+    atomIds.length > 0
+      ? atomIds
+      : Array.from(new Set(selectedBonds.flatMap((b) => [b.source, b.target])));
   const selKey = `${atomIds.join(',')}|${selectedBonds.map((b) => b.id).join(',')}`;
   const focusedAtom = selectedAtoms[0];
   const focusedBond = selectedBonds[0];
+
+  useEffect(() => {
+    if (requestedSubTab) {
+      setSubTab(requestedSubTab);
+    }
+  }, [requestedSubTab]);
 
   useEffect(() => {
     const onFocusTab = (ev: Event) => {
@@ -107,20 +123,33 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
         if (detail.nucleus) setNmrNucleus(detail.nucleus);
       }
     };
+    const onFocusInspector = (ev: Event) => {
+      const detail = (ev as CustomEvent<InspectorFocusRequest>).detail;
+      if (!detail) return;
+      if (detail.target === 'analysis') {
+        setSubTab('nmr');
+      } else if (detail.target === 'properties') {
+        setExpandThermoByDefault(true);
+        setSubTab('nmr');
+      } else if (detail.target === 'nmr') {
+        setSubTab('nmr');
+        if (detail.nucleus) setNmrNucleus(detail.nucleus);
+      } else if (detail.target === 'color') {
+        setSubTab('format');
+      }
+    };
     window.addEventListener('chemdraw-focus-contextual-tab', onFocusTab);
-    return () => window.removeEventListener('chemdraw-focus-contextual-tab', onFocusTab);
+    window.addEventListener(INSPECTOR_FOCUS_EVENT, onFocusInspector);
+    return () => {
+      window.removeEventListener('chemdraw-focus-contextual-tab', onFocusTab);
+      window.removeEventListener(INSPECTOR_FOCUS_EVENT, onFocusInspector);
+    };
   }, []);
 
   // Fetch chemical properties & NMR when active or on selection change
   useEffect(() => {
     if (!docId) return;
     let alive = true;
-    const scopeIds =
-      atomIds.length > 0
-        ? atomIds
-        : Array.from(
-            new Set(selectedBonds.flatMap((b) => [b.source, b.target]))
-          );
     void docAnalyzeStructureProps(docId, scopeIds).then((rep) => {
       if (alive) setPropsReport(rep);
     });
@@ -152,7 +181,17 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
     return () => {
       alive = false;
     };
-  }, [docId, store.molecule, selKey, subTab, nmrNucleus, dftEngine, dftMethod, dftBasis, dftTask]);
+  }, [
+    docId,
+    store.molecule,
+    selKey,
+    subTab,
+    nmrNucleus,
+    dftEngine,
+    dftMethod,
+    dftBasis,
+    dftTask,
+  ]);
 
   // Render inline 3D ball-and-stick preview
   useEffect(() => {
@@ -169,7 +208,7 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
       ctx.fillStyle = '#94a3b8';
       ctx.font = '11px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('No 3D coordinates', w * 0.5, h * 0.5);
+      ctx.fillText(t('inspector.no_3d_coords', 'No 3D coordinates'), w * 0.5, h * 0.5);
       return;
     }
 
@@ -227,14 +266,16 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
       ctx.lineWidth = 0.8;
       ctx.stroke();
     }
-  }, [subTab, mol3D, rot3D, selKey]);
+  }, [subTab, mol3D, rot3D, selKey, t]);
 
   const copyText = async (key: string, val: string) => {
     try {
       await navigator.clipboard.writeText(val);
       setCopiedKey(key);
       setTimeout(() => setCopiedKey(null), 1600);
-    } catch {}
+    } catch {
+      // ignore clipboard write error
+    }
   };
 
   const applyBatchAtoms = (patch: Partial<Atom>) => {
@@ -255,11 +296,17 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
       [
         {
           label: 'R1',
-          substituents: r1Subs.split(',').map((s) => s.trim()).filter(Boolean),
+          substituents: r1Subs
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean),
         },
         {
           label: 'R2',
-          substituents: r2Subs.split(',').map((s) => s.trim()).filter(Boolean),
+          substituents: r2Subs
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean),
         },
       ],
       docId || null
@@ -279,17 +326,18 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
             {propsReport.subscript_formula}
           </div>
           <div className="text-[10px] font-mono text-emerald-700">
-            MW {propsReport.molecular_weight.toFixed(2)} • Exact {propsReport.exact_mass.toFixed(3)}
+            MW {propsReport.molecular_weight.toFixed(2)} • Exact{' '}
+            {propsReport.exact_mass.toFixed(3)}
           </div>
         </div>
       )}
 
-      {/* PowerPoint-style Dual-Layer Contextual Sub-Tab Strip */}
+      {/* Dual-Layer Contextual Sub-Tab Strip */}
       <div className="grid grid-cols-4 gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[10px] font-semibold">
         {(
           [
             { id: 'format', label: t('plugin_inspector.tab_format', 'Format') },
-            { id: 'nmr', label: t('plugin_inspector.tab_props_nmr', 'Props & NMR') },
+            { id: 'nmr', label: t('inspector.tab_analysis_nmr', 'Analysis & NMR') },
             { id: 'quantum3d', label: t('plugin_inspector.tab_3d_dft', '3D & DFT') },
             { id: 'retro', label: t('plugin_inspector.tab_retro', 'Retro & R') },
           ] as const
@@ -309,7 +357,7 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
         ))}
       </div>
 
-      {/* TAB 1: STRUCTURE FORMAT & QUERY PROPERTIES */}
+      {/* TAB 1: STRUCTURE FORMAT, QUERY PROPERTIES & SCOPED COLOR PALETTE */}
       {subTab === 'format' && (
         <div className="space-y-3">
           {focusedAtom && (
@@ -398,7 +446,7 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                           ? 'bg-amber-500 text-white border-amber-600'
                           : 'bg-white text-slate-600 border-slate-200'
                       }`}
-                      title="Toggle Radical (•)"
+                      title={t('inspector.toggle_radical', 'Toggle Radical (•)')}
                     >
                       •
                     </button>
@@ -432,7 +480,8 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                     onChange={(e) => {
                       const val = e.target.value;
                       applyBatchAtoms({
-                        enhanced_stereo: val === 'None' ? null : (val as Atom['enhanced_stereo']),
+                        enhanced_stereo:
+                          val === 'None' ? null : (val as Atom['enhanced_stereo']),
                         stereo_group: val === 'AND' || val === 'OR' ? 1 : null,
                       });
                     }}
@@ -448,7 +497,9 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] text-slate-500 block mb-0.5">Query Ring Bonds</label>
+                  <label className="text-[10px] text-slate-500 block mb-0.5">
+                    {t('inspector.query_ring_bonds', 'Query Ring Bonds')}
+                  </label>
                   <select
                     value={focusedAtom.ring_bond_count || 'Any'}
                     onChange={(e) =>
@@ -466,7 +517,9 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-500 block mb-0.5">Substituents</label>
+                  <label className="text-[10px] text-slate-500 block mb-0.5">
+                    {t('inspector.substituents_label', 'Substituents')}
+                  </label>
                   <select
                     value={focusedAtom.substituents || 'Unspecified'}
                     onChange={(e) =>
@@ -528,7 +581,9 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] text-slate-500 block mb-0.5">Topology</label>
+                  <label className="text-[10px] text-slate-500 block mb-0.5">
+                    {t('inspector.bond_topology', 'Topology')}
+                  </label>
                   <select
                     value={focusedBond.topology || 'Unspecified'}
                     onChange={(e) =>
@@ -548,7 +603,9 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-500 block mb-0.5">Double Align</label>
+                  <label className="text-[10px] text-slate-500 block mb-0.5">
+                    {t('inspector.double_align', 'Double Align')}
+                  </label>
                   <select
                     value={focusedBond.position || 'auto'}
                     onChange={(e) =>
@@ -566,6 +623,9 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
             </div>
           )}
 
+          {/* Inline Scoped Color Palette & Themes */}
+          <InlineColorPaletteCard compact />
+
           {/* Quick Chemistry Action Grid */}
           <div className="space-y-1.5">
             <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
@@ -578,7 +638,7 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                 className="py-1.5 px-2 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] flex items-center justify-center gap-1 shadow-2xs"
               >
                 <Sparkles className="w-3 h-3" />
-                <span>Clean Up 2D</span>
+                <span>{t('inspector.op_cleanup_2d', 'Clean Up 2D')}</span>
               </button>
               <button
                 type="button"
@@ -586,127 +646,97 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                 className="py-1.5 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium text-[11px] flex items-center justify-center gap-1"
               >
                 <Box className="w-3 h-3 text-sky-600" />
-                <span>3D Conformer</span>
+                <span>{t('inspector.op_conformer_3d', '3D Conformer')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => toggleHydrogenDisplay()}
                 className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
               >
-                Toggle Explicit H
+                {t('inspector.op_toggle_h', 'Toggle Explicit H')}
               </button>
               <button
                 type="button"
                 onClick={() => toggleAromaticDisplay()}
                 className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
               >
-                Kekulé / Aromatic
+                {t('inspector.op_kekule_arom', 'Kekulé / Aromatic')}
               </button>
               <button
                 type="button"
                 onClick={() => colorByElement()}
                 className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
               >
-                CPK Element Color
+                {t('inspector.op_cpk_color', 'CPK Element Color')}
               </button>
               <button
                 type="button"
                 onClick={() => void convertStructureToName()}
                 className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
               >
-                Structure → Name
+                {t('inspector.op_struct_to_name', 'Structure → Name')}
               </button>
               <button
                 type="button"
                 onClick={() => expandSelectedLabels()}
                 className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
               >
-                Expand Label
+                {t('inspector.op_expand_label', 'Expand Label')}
               </button>
               <button
                 type="button"
                 onClick={() => contractSelectedLabels()}
                 className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
               >
-                Contract to R
+                {t('inspector.op_contract_label', 'Contract to R')}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!docId) return;
+                  const res = await docApplyStructureAction(
+                    docId,
+                    'flatten_3d',
+                    scopeIds,
+                    [],
+                    null
+                  );
+                  if (res?.document_state) {
+                    await store.syncBackendState(docId, res.document_state);
+                  } else {
+                    store.flattenObjects();
+                  }
+                }}
+                className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
+              >
+                {t('inspector.op_flatten_3d', 'Flatten 3D → 2D')}
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleStructurePerspective()}
+                className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
+              >
+                {t('inspector.op_perspective', '3D Perspective')}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* TAB 2: CHEMICAL PROPERTIES, VALENCE & INLINE 1H / 13C NMR */}
+      {/* TAB 2: FUSED ELEMENTAL ANALYSIS, PHYSICOCHEMICAL PROPERTIES & INLINE 1H / 13C NMR */}
       {subTab === 'nmr' && (
         <div className="space-y-3">
-          {propsReport && (
-            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
-              <div className="grid grid-cols-2 gap-1.5 font-mono text-[10px]">
-                <div className="bg-white p-1.5 rounded border border-slate-200/80">
-                  <div className="text-slate-400">cLogP</div>
-                  <div className="font-bold text-slate-800">{propsReport.log_p.toFixed(2)}</div>
-                </div>
-                <div className="bg-white p-1.5 rounded border border-slate-200/80">
-                  <div className="text-slate-400">TPSA</div>
-                  <div className="font-bold text-slate-800">{propsReport.tpsa.toFixed(1)} Å²</div>
-                </div>
-                <div className="bg-white p-1.5 rounded border border-slate-200/80">
-                  <div className="text-slate-400">H-Donors / Acc</div>
-                  <div className="font-bold text-slate-800">
-                    {propsReport.hbd} / {propsReport.hba}
-                  </div>
-                </div>
-                <div className="bg-white p-1.5 rounded border border-slate-200/80">
-                  <div className="text-slate-400">Valence</div>
-                  <div className="font-bold flex items-center gap-1">
-                    {propsReport.valence_warnings.length === 0 ? (
-                      <span className="text-emerald-600 flex items-center gap-0.5">
-                        <CheckCircle2 className="w-3 h-3" /> Valid
-                      </span>
-                    ) : (
-                      <span className="text-amber-600 flex items-center gap-0.5">
-                        <AlertTriangle className="w-3 h-3" /> {propsReport.valence_warnings.length}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {propsReport.smiles && (
-                <div className="flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-200">
-                  <span className="font-mono text-[10px] text-slate-600 truncate flex-1">
-                    {propsReport.smiles}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void copyText('smiles', propsReport.smiles)}
-                    className="text-sky-600 hover:text-sky-800 shrink-0"
-                    title="Copy SMILES"
-                  >
-                    {copiedKey === 'smiles' ? (
-                      <Check className="w-3 h-3 text-emerald-600" />
-                    ) : (
-                      <Copy className="w-3 h-3" />
-                    )}
-                  </button>
-                </div>
-              )}
-
-              {propsReport.elemental_analysis.length > 0 && (
-                <div className="text-[10px] font-mono text-slate-600 flex flex-wrap gap-x-2 gap-y-0.5">
-                  {propsReport.elemental_analysis.map(([sym, pct]) => (
-                    <span key={sym}>
-                      <strong>{sym}</strong> {pct.toFixed(1)}%
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+          <AnalysisAndPropertiesSection
+            scopeAtomIds={scopeIds}
+            defaultExpandThermo={expandThermoByDefault}
+          />
 
           {/* Inline NMR Predictor */}
           <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-800">NMR Shift Prediction</span>
+              <span className="font-bold text-slate-800">
+                {t('inspector.nmr_shift_title', 'NMR Shift Prediction')}
+              </span>
               <div className="flex bg-white rounded border border-slate-200 p-0.5 text-[10px] font-mono">
                 {(['1H', '13C'] as const).map((nuc) => (
                   <button
@@ -731,7 +761,8 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                 <line x1="8" y1="50" x2="232" y2="50" stroke="#475569" strokeWidth="1" />
                 {(nmrResult?.peaks || []).map((pk, idx) => {
                   const maxPpm = nmrNucleus === '13C' ? 220 : 12;
-                  const x = 228 - (Math.min(maxPpm, Math.max(0, pk.shift_ppm)) / maxPpm) * 216;
+                  const x =
+                    228 - (Math.min(maxPpm, Math.max(0, pk.shift_ppm)) / maxPpm) * 216;
                   const h = Math.min(40, Math.max(10, pk.intensity * 0.9));
                   return (
                     <line
@@ -772,7 +803,9 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
               ))}
               {(!nmrResult || nmrResult.peaks.length === 0) && (
                 <div className="text-center text-slate-400 py-2 text-[10px]">
-                  No observable {nmrNucleus} signals on selection
+                  {t('inspector.nmr_empty', 'No observable {nucleus} signals on selection', {
+                    nucleus: nmrNucleus,
+                  })}
                 </div>
               )}
             </div>
@@ -786,14 +819,15 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
           <div className="p-2 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
             <div className="flex items-center justify-between text-[10px] text-slate-300">
               <span className="font-semibold flex items-center gap-1">
-                <Box className="w-3 h-3 text-sky-400" /> Interactive 3D Conformer
+                <Box className="w-3 h-3 text-sky-400" />
+                <span>{t('inspector.interactive_3d', 'Interactive 3D Conformer')}</span>
               </span>
               <button
                 type="button"
                 onClick={() => generateConformer3D()}
                 className="px-1.5 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[9px] font-semibold"
               >
-                Apply to 2D
+                {t('inspector.apply_to_2d', 'Apply to 2D')}
               </button>
             </div>
             <canvas
@@ -823,7 +857,8 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
           <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-bold text-slate-800 flex items-center gap-1">
-                <Activity className="w-3.5 h-3.5 text-indigo-600" /> DFT Quantum Deck
+                <Activity className="w-3.5 h-3.5 text-indigo-600" />
+                <span>{t('inspector.dft_deck_title', 'DFT Quantum Deck')}</span>
               </span>
               <div className="flex items-center gap-1">
                 <button
@@ -836,12 +871,13 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                   ) : (
                     <Copy className="w-3 h-3" />
                   )}
-                  <span>Copy</span>
+                  <span>{t('action.copy', 'Copy')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    const ext = dftEngine === 'orca' ? 'inp' : dftEngine === 'gaussian' ? 'gjf' : 'xyz';
+                    const ext =
+                      dftEngine === 'orca' ? 'inp' : dftEngine === 'gaussian' ? 'gjf' : 'xyz';
                     const blob = new Blob([dftDeck], { type: 'text/plain;charset=utf-8' });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
@@ -853,7 +889,7 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                   className="px-1.5 py-0.5 bg-indigo-600 text-white rounded text-[10px] flex items-center gap-0.5"
                 >
                   <Download className="w-3 h-3" />
-                  <span>Save</span>
+                  <span>{t('inspector.save_btn', 'Save')}</span>
                 </button>
               </div>
             </div>
@@ -914,7 +950,7 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
           <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
             <div className="font-bold text-slate-800 flex items-center gap-1">
               <GitFork className="w-3.5 h-3.5 text-sky-600 rotate-180" />
-              <span>Retrosynthesis Disconnections</span>
+              <span>{t('inspector.retro_title', 'Retrosynthesis Disconnections')}</span>
             </div>
             {(retroRoute?.disconnections || []).map((disc, idx) => (
               <div
@@ -940,7 +976,7 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                         onClick={() => void stampSmiles(p.smiles, undefined, p.name)}
                         className="px-1.5 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-semibold shrink-0"
                       >
-                        Insert ↗
+                        {t('inspector.insert_arrow_btn', 'Insert ↗')}
                       </button>
                     </div>
                   ))}
@@ -953,14 +989,16 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
             <div className="flex items-center justify-between">
               <span className="font-bold text-purple-900 flex items-center gap-1">
                 <Network className="w-3.5 h-3.5 text-purple-600" />
-                <span>Markush &amp; R-Logic</span>
+                <span>{t('inspector.markush_title', 'Markush & R-Logic')}</span>
               </span>
               <button
                 type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent('chemdraw-open-r-logic-query'))}
+                onClick={() =>
+                  window.dispatchEvent(new CustomEvent('chemdraw-open-r-logic-query'))
+                }
                 className="px-1.5 py-0.5 rounded bg-white border border-purple-200 text-purple-700 text-[10px] font-semibold"
               >
-                R-Logic Rules...
+                {t('inspector.r_logic_rules_btn', 'R-Logic Rules...')}
               </button>
             </div>
             <input
@@ -992,7 +1030,7 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                 onClick={() => void handleRunMarkush()}
                 className="flex-1 py-1 rounded bg-purple-600 hover:bg-purple-700 text-white font-semibold text-[10px]"
               >
-                Enumerate Library
+                {t('inspector.enumerate_lib_btn', 'Enumerate Library')}
               </button>
               {markushSdf && (
                 <button

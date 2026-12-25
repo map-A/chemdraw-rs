@@ -5,6 +5,7 @@ import { i18nManager } from '../i18n';
 
 export type PluginModuleLoader = () => Promise<FeatureModule>;
 
+// Eagerly index standalone & internal plugin manifests alongside lazy UI module loaders
 const standalonePluginManifests = import.meta.glob<Record<string, unknown>>(
   '@standalone_plugins/*/plugin.json',
   { eager: true, import: 'default' }
