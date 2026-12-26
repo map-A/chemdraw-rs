@@ -26,12 +26,6 @@
         "shortcut": "Alt+Shift+O",
         "type": "checkbox",
         "order": 35
-      },
-      {
-        "menu_path": ["Structure"],
-        "command_id": "orbitals.open_palette",
-        "label": "Atomic & Molecular Orbitals...",
-        "order": 88
       }
     ],
     "commands": [

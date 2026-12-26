@@ -1,13 +1,28 @@
 import React, { useState } from 'react';
 import { useTranslation } from '@/i18n';
 import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame';
-import { Network, FileSpreadsheet, Plus, Trash2, Download } from 'lucide-react';
+import {
+  Network,
+  FileSpreadsheet,
+  Plus,
+  Trash2,
+  Download,
+  SlidersHorizontal,
+  GitBranch,
+  LayoutGrid,
+} from 'lucide-react';
 import { stampSmiles } from '@/plugin/pluginSdk';
 import { docApplyStructureAction, moleculeToSmiles } from '@/api';
 import {
   markushEnumerateLibrary,
   type MarkushEnumeratedItemDto,
+  type RLogicRuleDto,
 } from '@/api/modules/domainCalculations';
+import {
+  addMultiCenterAttachment,
+  addVariableAttachment,
+  expandGenericStructure,
+} from '@/plugin/structureActions';
 import { notificationService } from '@/services/notificationService';
 import { useDocumentStore } from '@/store';
 import type { ChemTool } from '@/types/chem';
@@ -52,6 +67,13 @@ export const MarkushQueryToolbar: React.FC = () => {
   const [enumeratedList, setEnumeratedList] = useState<MarkushEnumeratedItemDto[]>([]);
   const [sdfContent, setSdfContent] = useState<string>('');
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [showRLogic, setShowRLogic] = useState<boolean>(false);
+  const [rLogicRules, setRLogicRules] = useState<RLogicRuleDto[]>([
+    { r_group: 'R1', occurrence: '0, 1', rest_h: true, if_then: '' },
+    { r_group: 'R2', occurrence: '0, 1', rest_h: true, if_then: '' },
+  ]);
+  const [metalCenter, setMetalCenter] = useState<string>('Fe');
+  const [varLabel, setVarLabel] = useState<string>('R');
 
   const selectedAtomIds = Array.from(store.selectedAtomIds);
 
@@ -158,7 +180,15 @@ export const MarkushQueryToolbar: React.FC = () => {
         .map((s) => s.trim())
         .filter(Boolean),
     }));
-    const res = await markushEnumerateLibrary(coreScaffold, rGroups, store.activeDoc?.id ?? null);
+    const activeRules = rLogicRules.filter(
+      (rl) => rl.if_then.trim() !== '' || rl.occurrence.trim() !== '0, 1' || !rl.rest_h
+    );
+    const res = await markushEnumerateLibrary(
+      coreScaffold,
+      rGroups,
+      store.activeDoc?.id ?? null,
+      activeRules.length > 0 ? activeRules : null
+    );
     if (!res) return null;
     setEnumeratedList(res.items);
     setSdfContent(res.sdf_content);
@@ -257,6 +287,59 @@ export const MarkushQueryToolbar: React.FC = () => {
           </div>
         </div>
 
+        {/* 1b. Organometallic Multi-Center & Variable Positional Attachment */}
+        <div className="border border-slate-200 rounded-lg p-1.5 bg-slate-50/70 space-y-1">
+          <div className="text-[10px] font-semibold text-slate-600 flex items-center gap-1">
+            <GitBranch className="w-3 h-3 text-purple-600" />
+            <span>{t('plugin.markush.coord_var_header', 'Multi-Center & Variable Bonds')}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-1">
+            <div className="flex gap-0.5">
+              <select
+                value={metalCenter}
+                onChange={(e) => setMetalCenter(e.target.value)}
+                className="py-0.5 px-1 bg-white border border-slate-200 rounded text-[10px] font-mono"
+              >
+                {['Fe', 'Ru', 'Cr', 'Pd', 'Pt', 'Co', 'Ni'].map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => addMultiCenterAttachment(metalCenter)}
+                className="flex-1 py-0.5 px-1 rounded bg-white hover:bg-purple-50 border border-slate-200 text-slate-700 font-semibold text-[9.5px] truncate cursor-pointer"
+                title={t(
+                  'plugin.markush.multicenter_tip',
+                  'Attach organometallic eta-centroid coordination node to selected ring'
+                )}
+              >
+                {t('plugin.markush.multicenter_btn', 'Multi-Center')}
+              </button>
+            </div>
+            <div className="flex gap-0.5">
+              <input
+                type="text"
+                value={varLabel}
+                onChange={(e) => setVarLabel(e.target.value)}
+                className="w-8 py-0.5 px-1 bg-white border border-slate-200 rounded text-[10px] font-mono text-center"
+              />
+              <button
+                type="button"
+                onClick={() => addVariableAttachment(varLabel)}
+                className="flex-1 py-0.5 px-1 rounded bg-white hover:bg-purple-50 border border-slate-200 text-slate-700 font-semibold text-[9.5px] truncate cursor-pointer"
+                title={t(
+                  'plugin.markush.variable_tip',
+                  'Add positional variation bond across selected ring atoms'
+                )}
+              >
+                {t('plugin.markush.variable_btn', 'Variable Pos')}
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* 2. Core Scaffold SMILES + Extract from Canvas */}
         <div className="space-y-0.5">
           <div className="flex items-center justify-between">
@@ -323,11 +406,74 @@ export const MarkushQueryToolbar: React.FC = () => {
             </div>
           ))}
 
-          <div className="grid grid-cols-2 gap-1 pt-0.5">
+          <div className="flex items-center justify-between pt-0.5">
+            <button
+              type="button"
+              onClick={() => setShowRLogic((v) => !v)}
+              className="text-[10px] text-purple-700 hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3 h-3" />
+              <span>{t('plugin.markush.r_logic_toggle', 'R-Logic Conditions')}</span>
+            </button>
+          </div>
+
+          {showRLogic && (
+            <div className="space-y-1 p-1.5 rounded bg-white/90 border border-purple-200 text-[9.5px]">
+              {rGroupRows.map((row) => {
+                const existing = rLogicRules.find((rl) => rl.r_group === row.label) || {
+                  r_group: row.label,
+                  occurrence: '0, 1',
+                  rest_h: true,
+                  if_then: '',
+                };
+                const updateRule = (patch: Partial<RLogicRuleDto>) => {
+                  setRLogicRules((prev) => {
+                    const others = prev.filter((x) => x.r_group !== row.label);
+                    return [...others, { ...existing, ...patch }];
+                  });
+                };
+                return (
+                  <div key={`rl_${row.label}`} className="grid grid-cols-12 gap-1 items-center">
+                    <span className="col-span-2 font-mono font-bold text-purple-800">
+                      {row.label}
+                    </span>
+                    <select
+                      value={existing.occurrence}
+                      onChange={(e) => updateRule({ occurrence: e.target.value })}
+                      className="col-span-3 py-0.5 px-0.5 border border-slate-200 rounded bg-white font-mono"
+                      title="Occurrence"
+                    >
+                      <option value="0, 1">0, 1</option>
+                      <option value="1">1</option>
+                      <option value=">0">&gt;0</option>
+                      <option value="0">0</option>
+                    </select>
+                    <label className="col-span-3 flex items-center gap-0.5 truncate">
+                      <input
+                        type="checkbox"
+                        checked={existing.rest_h}
+                        onChange={(e) => updateRule({ rest_h: e.target.checked })}
+                      />
+                      <span>RestH</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={existing.if_then}
+                      onChange={(e) => updateRule({ if_then: e.target.value })}
+                      placeholder="IF R1"
+                      className="col-span-4 py-0.5 px-1 border border-slate-200 rounded font-mono"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="grid grid-cols-3 gap-1 pt-0.5">
             <button
               type="button"
               onClick={() => void handleEnumerate()}
-              className="py-1 px-1.5 rounded bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white font-semibold text-[10px] flex items-center justify-center gap-1 transition-colors shadow-2xs cursor-pointer"
+              className="py-1 px-1 rounded bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white font-semibold text-[10px] flex items-center justify-center gap-1 transition-colors shadow-2xs cursor-pointer"
               title={t('plugin.markush.enumerate_tooltip', 'Combinatorially enumerate Markush library')}
             >
               <Network className="w-3 h-3" />
@@ -335,12 +481,35 @@ export const MarkushQueryToolbar: React.FC = () => {
             </button>
             <button
               type="button"
+              onClick={() =>
+                expandGenericStructure(
+                  JSON.stringify({
+                    scaffold_smiles: coreScaffold,
+                    r_groups: rGroupRows.map((row) => ({
+                      label: row.label,
+                      substituents: row.variants
+                        .split(',')
+                        .map((s) => s.trim())
+                        .filter(Boolean),
+                    })),
+                    r_logic_rules: rLogicRules,
+                  })
+                )
+              }
+              className="py-1 px-1 rounded bg-white hover:bg-purple-50 border border-purple-200 text-purple-800 font-semibold text-[10px] flex items-center justify-center gap-1 transition-colors cursor-pointer"
+              title={t('plugin.markush.expand_grid_tip', 'Stamp enumerated Markush grid onto canvas')}
+            >
+              <LayoutGrid className="w-3 h-3" />
+              <span>{t('plugin.markush.expand_grid_btn', '+Canvas')}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => void handleExportSDF()}
-              className="py-1 px-1.5 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[10px] flex items-center justify-center gap-1 transition-colors cursor-pointer"
+              className="py-1 px-1 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[10px] flex items-center justify-center gap-1 transition-colors cursor-pointer"
               title={t('plugin.markush.export_sdf_tooltip', 'Export enumerated library as V2000 SDF')}
             >
               <FileSpreadsheet className="w-3 h-3 text-purple-600" />
-              <span>{t('plugin.markush.export_sdf_btn', 'Export SDF')}</span>
+              <span>SDF</span>
             </button>
           </div>
         </div>

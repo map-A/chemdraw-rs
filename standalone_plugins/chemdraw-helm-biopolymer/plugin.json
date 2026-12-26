@@ -26,13 +26,6 @@
         "shortcut": "Alt+Shift+H",
         "type": "checkbox",
         "order": 25
-      },
-      {
-        "menu_path": ["Structure", "Biopolymers"],
-        "command_id": "helm.open_sequence_builder",
-        "label": "HELM Sequence & Biopolymer Builder...",
-        "shortcut": "Alt+Shift+B",
-        "order": 20
       }
     ],
     "commands": [

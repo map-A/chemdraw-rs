@@ -1,10 +1,11 @@
 //! Canonical chemical structure primitives, targets, and two-primitive generators.
 
-use pyo3::prelude::*;
 use chemdraw_bridge::structures::{
+    StructureFragment, StructureTarget,
     generate_bond_with_options as bridge_generate_bond_with_options,
-    generate_structure as bridge_generate_structure, StructureFragment, StructureTarget,
+    generate_structure as bridge_generate_structure,
 };
+use pyo3::prelude::*;
 
 /// Target on which the chemical structure tool is applied.
 pub fn resolve_py_target(
@@ -85,7 +86,10 @@ impl PyStructureFragment {
 /// Primitive 1: Generates an isolated StructureFragment by tool/template ID without modifying canvas.
 #[pyfunction]
 #[pyo3(signature = (tool_id, bond_length = None))]
-pub fn generate_structure(tool_id: &str, bond_length: Option<f32>) -> PyResult<PyStructureFragment> {
+pub fn generate_structure(
+    tool_id: &str,
+    bond_length: Option<f32>,
+) -> PyResult<PyStructureFragment> {
     let b_len = bond_length.unwrap_or(42.0);
     let frag = bridge_generate_structure(tool_id, b_len)
         .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(e))?;
@@ -95,7 +99,11 @@ pub fn generate_structure(tool_id: &str, bond_length: Option<f32>) -> PyResult<P
 /// Primitive 1: Generates an isolated single, double, wedge, or hashed bond StructureFragment.
 #[pyfunction]
 #[pyo3(signature = (bond_type = None, length = None, reverse = None))]
-pub fn generate_bond(bond_type: Option<&str>, length: Option<f32>, reverse: Option<bool>) -> PyStructureFragment {
+pub fn generate_bond(
+    bond_type: Option<&str>,
+    length: Option<f32>,
+    reverse: Option<bool>,
+) -> PyStructureFragment {
     let b_type = bond_type.unwrap_or("single");
     let l = length.unwrap_or(42.0);
     let rev = reverse.unwrap_or(false);

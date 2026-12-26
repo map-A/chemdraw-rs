@@ -4,24 +4,31 @@ import {
   Atom as AtomIcon,
   Box,
   Check,
+  ChevronDown,
+  ChevronRight,
   Copy,
   Download,
-  ExternalLink,
   GitFork,
   Link as BondIcon,
   Network,
   Sparkles,
 } from 'lucide-react';
 import { useDocumentStore } from '../../store';
+import { useToolboxStore } from '../../store/toolboxStore';
 import { useTranslation } from '../../i18n';
 import { ELEMENT_CPK_HEX } from '../../constants/cadConstants';
 import { stampSmiles } from '../../plugin/pluginSdk';
 import {
+  augmentedCleanUpReaction,
+  autonumberReaction,
+  cleanUpReaction,
   colorByElement,
   contractSelectedLabels,
   convertStructureToName,
+  expandGenericStructure,
   expandSelectedLabels,
   generateConformer3D,
+  mapReactionAtoms,
   toggleAromaticDisplay,
   toggleHydrogenDisplay,
   toggleStructurePerspective,
@@ -43,6 +50,7 @@ import {
 import type { Atom, Bond, BondType, ElementSymbol } from '../../types/chem';
 import { AnalysisAndPropertiesSection } from './AnalysisAndPropertiesSection';
 import { InlineColorPaletteCard } from './InlineColorPaletteCard';
+import { StructureDiagnosticsCard } from './StructureDiagnosticsCard';
 import { INSPECTOR_FOCUS_EVENT, type InspectorFocusRequest } from './inspectorEvents';
 
 const COMMON_ELEMENTS: ElementSymbol[] = ['C', 'H', 'N', 'O', 'S', 'P', 'F', 'Cl', 'Br', 'I'];
@@ -72,9 +80,14 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
   requestedSubTab = null,
 }) => {
   const store = useDocumentStore();
+  const toolbox = useToolboxStore();
   const { t } = useTranslation();
   const [subTab, setSubTab] = useState<StructureSubTab>(requestedSubTab ?? 'format');
   const [expandThermoByDefault, setExpandThermoByDefault] = useState(false);
+  const [expandDiagnostics, setExpandDiagnostics] = useState(false);
+  const [showAdvancedAtomQuery, setShowAdvancedAtomQuery] = useState(false);
+  const [showAdvancedBondQuery, setShowAdvancedBondQuery] = useState(false);
+  const [contractAbbrInput, setContractAbbrInput] = useState('');
   const [nmrNucleus, setNmrNucleus] = useState<'1H' | '13C'>('1H');
   const [propsReport, setPropsReport] = useState<ChemicalPropertyReportDto | null>(null);
   const [nmrResult, setNmrResult] = useState<NmrSpectrumResultDto | null>(null);
@@ -134,8 +147,14 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
       } else if (detail.target === 'nmr') {
         setSubTab('nmr');
         if (detail.nucleus) setNmrNucleus(detail.nucleus);
-      } else if (detail.target === 'color') {
+      } else if (detail.target === 'color' || detail.target === 'structure_props') {
         setSubTab('format');
+        if (detail.target === 'structure_props') {
+          setShowAdvancedAtomQuery(true);
+        }
+      } else if (detail.target === 'diagnostics') {
+        setSubTab('format');
+        setExpandDiagnostics(true);
       }
     };
     window.addEventListener('chemdraw-focus-contextual-tab', onFocusTab);
@@ -360,6 +379,9 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
       {/* TAB 1: STRUCTURE FORMAT, QUERY PROPERTIES & SCOPED COLOR PALETTE */}
       {subTab === 'format' && (
         <div className="space-y-3">
+          {/* Authoritative RDKit Structure Health & Valence Diagnostics */}
+          <StructureDiagnosticsCard scopeAtomIds={scopeIds} autoExpand={expandDiagnostics} />
+
           {focusedAtom && (
             <div className="space-y-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
               <div className="flex items-center justify-between">
@@ -369,17 +391,15 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                 </span>
                 <button
                   type="button"
-                  onClick={() =>
-                    window.dispatchEvent(
-                      new CustomEvent('chemdraw-open-atom-properties', {
-                        detail: { atomId: focusedAtom.id },
-                      })
-                    )
-                  }
-                  className="text-[10px] text-emerald-700 hover:underline flex items-center gap-0.5"
+                  onClick={() => setShowAdvancedAtomQuery((v) => !v)}
+                  className="text-[10px] text-emerald-700 hover:underline flex items-center gap-0.5 font-medium"
                 >
-                  <span>{t('plugin_inspector.advanced_btn', 'More')}</span>
-                  <ExternalLink className="w-2.5 h-2.5" />
+                  {showAdvancedAtomQuery ? (
+                    <ChevronDown className="w-3 h-3" />
+                  ) : (
+                    <ChevronRight className="w-3 h-3" />
+                  )}
+                  <span>{t('inspector.adv_query_rxn', 'Query & Reaction')}</span>
                 </button>
               </div>
 
@@ -475,23 +495,44 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                   <label className="text-[10px] text-slate-500 block mb-0.5">
                     {t('plugin_inspector.stereo_group', 'Enhanced Stereo')}
                   </label>
-                  <select
-                    value={focusedAtom.enhanced_stereo || 'None'}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      applyBatchAtoms({
-                        enhanced_stereo:
-                          val === 'None' ? null : (val as Atom['enhanced_stereo']),
-                        stereo_group: val === 'AND' || val === 'OR' ? 1 : null,
-                      });
-                    }}
-                    className="w-full py-0.5 px-1 bg-white border border-slate-200 rounded text-[11px]"
-                  >
-                    <option value="None">None</option>
-                    <option value="Absolute">Absolute (abs)</option>
-                    <option value="OR">Relative (or1)</option>
-                    <option value="AND">Racemic (&amp;1)</option>
-                  </select>
+                  <div className="flex gap-1">
+                    <select
+                      value={focusedAtom.enhanced_stereo || 'None'}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        applyBatchAtoms({
+                          enhanced_stereo:
+                            val === 'None' ? null : (val as Atom['enhanced_stereo']),
+                          stereo_group:
+                            val === 'AND' || val === 'OR'
+                              ? (focusedAtom.stereo_group ?? 1)
+                              : null,
+                        });
+                      }}
+                      className="flex-1 py-0.5 px-1 bg-white border border-slate-200 rounded text-[11px]"
+                    >
+                      <option value="None">None</option>
+                      <option value="Absolute">Absolute (abs)</option>
+                      <option value="OR">Relative (or)</option>
+                      <option value="AND">Racemic (&amp;)</option>
+                    </select>
+                    {(focusedAtom.enhanced_stereo === 'OR' ||
+                      focusedAtom.enhanced_stereo === 'AND') && (
+                      <input
+                        type="number"
+                        min={1}
+                        max={16}
+                        value={focusedAtom.stereo_group ?? 1}
+                        onChange={(e) =>
+                          applyBatchAtoms({
+                            stereo_group: Math.max(1, parseInt(e.target.value, 10) || 1),
+                          })
+                        }
+                        className="w-11 py-0.5 px-1 bg-white border border-slate-200 rounded text-[11px] font-mono text-center"
+                        title={t('inspector.stereo_group_num', 'Stereo Group Number')}
+                      />
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -513,7 +554,7 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                     <option value="NoRingBonds">Chain Only (0)</option>
                     <option value="AsDrawn">As Drawn</option>
                     <option value="SimpleRing">Simple Ring (2)</option>
-                    <option value="Fusion">Fusion (≥3)</option>
+                    <option value="Fusion">Fusion (&gt;=3)</option>
                   </select>
                 </div>
                 <div>
@@ -536,6 +577,120 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                   </select>
                 </div>
               </div>
+
+              {showAdvancedAtomQuery && (
+                <div className="pt-2 border-t border-slate-200 space-y-2">
+                  <div className="grid grid-cols-3 gap-1.5 text-[10px]">
+                    <div>
+                      <label className="text-slate-500 block mb-0.5">
+                        {t('inspector.explicit_h_count', 'Explicit H')}
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={6}
+                        placeholder="Auto"
+                        value={focusedAtom.explicit_hydrogens ?? ''}
+                        onChange={(e) => {
+                          const raw = e.target.value.trim();
+                          applyBatchAtoms({
+                            explicit_hydrogens: raw === '' ? null : Math.max(0, parseInt(raw, 10) || 0),
+                          });
+                        }}
+                        className="w-full py-0.5 px-1.5 bg-white border border-slate-200 rounded font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-slate-500 block mb-0.5">
+                        {t('inspector.free_sites_count', 'Free Sites')}
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={6}
+                        value={focusedAtom.free_sites ?? 0}
+                        onChange={(e) =>
+                          applyBatchAtoms({
+                            free_sites: Math.max(0, parseInt(e.target.value, 10) || 0),
+                          })
+                        }
+                        className="w-full py-0.5 px-1.5 bg-white border border-slate-200 rounded font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-slate-500 block mb-0.5">
+                        {t('inspector.unsaturation_label', 'Unsaturation')}
+                      </label>
+                      <select
+                        value={focusedAtom.unsaturation || 'Unspecified'}
+                        onChange={(e) =>
+                          applyBatchAtoms({
+                            unsaturation: e.target.value === 'Unspecified' ? null : e.target.value,
+                          })
+                        }
+                        className="w-full py-0.5 px-1 bg-white border border-slate-200 rounded"
+                      >
+                        <option value="Unspecified">Any</option>
+                        <option value="MustBeAbsent">Saturated</option>
+                        <option value="MustBePresent">Unsaturated</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+                    <div>
+                      <label className="text-slate-500 block mb-0.5">
+                        {t('inspector.rxn_stereo_label', 'Reaction Stereo')}
+                      </label>
+                      <select
+                        value={focusedAtom.reaction_stereo || 'Any'}
+                        onChange={(e) =>
+                          applyBatchAtoms({
+                            reaction_stereo: e.target.value === 'Any' ? null : e.target.value,
+                          })
+                        }
+                        className="w-full py-0.5 px-1 bg-white border border-slate-200 rounded"
+                      >
+                        <option value="Any">Any</option>
+                        <option value="Inversion">Inversion</option>
+                        <option value="Retention">Retention</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-slate-500 block mb-0.5">
+                        {t('inspector.rxn_change_label', 'Reaction Change')}
+                      </label>
+                      <select
+                        value={focusedAtom.reaction_change || 'MayBeAnything'}
+                        onChange={(e) =>
+                          applyBatchAtoms({
+                            reaction_change:
+                              e.target.value === 'MayBeAnything' ? null : e.target.value,
+                          })
+                        }
+                        className="w-full py-0.5 px-1 bg-white border border-slate-200 rounded"
+                      >
+                        <option value="MayBeAnything">Any</option>
+                        <option value="MustBeAsSpecified">As Specified</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <label className="flex items-center gap-1.5 text-[10px] text-slate-700 cursor-pointer pt-0.5">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(focusedAtom.abnormal_valence)}
+                      onChange={(e) =>
+                        applyBatchAtoms({ abnormal_valence: e.target.checked })
+                      }
+                      className="rounded border-slate-300"
+                    />
+                    <span>
+                      {t('inspector.allow_abnormal_valence', 'Permit hypervalent / abnormal valence')}
+                    </span>
+                  </label>
+                </div>
+              )}
             </div>
           )}
 
@@ -548,17 +703,15 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                 </span>
                 <button
                   type="button"
-                  onClick={() =>
-                    window.dispatchEvent(
-                      new CustomEvent('chemdraw-open-bond-properties', {
-                        detail: { bondId: focusedBond.id },
-                      })
-                    )
-                  }
-                  className="text-[10px] text-sky-700 hover:underline flex items-center gap-0.5"
+                  onClick={() => setShowAdvancedBondQuery((v) => !v)}
+                  className="text-[10px] text-sky-700 hover:underline flex items-center gap-0.5 font-medium"
                 >
-                  <span>{t('plugin_inspector.advanced_btn', 'More')}</span>
-                  <ExternalLink className="w-2.5 h-2.5" />
+                  {showAdvancedBondQuery ? (
+                    <ChevronDown className="w-3 h-3" />
+                  ) : (
+                    <ChevronRight className="w-3 h-3" />
+                  )}
+                  <span>{t('inspector.rxn_center_toggle', 'Reaction Center')}</span>
                 </button>
               </div>
 
@@ -620,6 +773,33 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                   </select>
                 </div>
               </div>
+
+              {showAdvancedBondQuery && (
+                <div className="pt-1.5 border-t border-slate-200">
+                  <label className="text-[10px] text-slate-500 block mb-0.5">
+                    {t('inspector.bond_rxn_center', 'Reaction Center Semantics')}
+                  </label>
+                  <select
+                    value={focusedBond.reaction_center || 'Unspecified'}
+                    onChange={(e) =>
+                      applyBatchBonds({
+                        reaction_center:
+                          e.target.value === 'Unspecified'
+                            ? null
+                            : (e.target.value as Bond['reaction_center']),
+                      })
+                    }
+                    className="w-full py-0.5 px-1 bg-white border border-slate-200 rounded text-[10px]"
+                  >
+                    <option value="Unspecified">Unspecified</option>
+                    <option value="Center">Reaction Center</option>
+                    <option value="MakeOrBreak">Make or Break</option>
+                    <option value="Change">Bond Order Change</option>
+                    <option value="MakeAndChange">Make and Change</option>
+                    <option value="NotCenter">Not a Center</option>
+                  </select>
+                </div>
+              )}
             </div>
           )}
 
@@ -683,13 +863,26 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
               >
                 {t('inspector.op_expand_label', 'Expand Label')}
               </button>
-              <button
-                type="button"
-                onClick={() => contractSelectedLabels()}
-                className="py-1 px-2 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px]"
-              >
-                {t('inspector.op_contract_label', 'Contract to R')}
-              </button>
+              <div className="flex gap-1">
+                <input
+                  type="text"
+                  value={contractAbbrInput}
+                  onChange={(e) => setContractAbbrInput(e.target.value)}
+                  placeholder="Auto"
+                  className="w-12 py-0.5 px-1 bg-white border border-slate-200 rounded text-[10px] font-mono"
+                  title={t(
+                    'inspector.contract_abbr_tip',
+                    'Leave empty for RDKit auto-detection (Ph, COOH, Boc...) or enter custom label'
+                  )}
+                />
+                <button
+                  type="button"
+                  onClick={() => contractSelectedLabels(contractAbbrInput)}
+                  className="flex-1 py-1 px-1.5 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[10px] truncate"
+                >
+                  {t('inspector.op_contract_short', 'Contract')}
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={async () => {
@@ -720,6 +913,45 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
               </button>
             </div>
           </div>
+
+          {/* Inline Reaction Scheme Quick Bar (visible whenever arrows or multiple fragments exist) */}
+          {((store.molecule.arrows || []).length > 0 || store.molecule.atoms.length > 1) && (
+            <div className="p-2 rounded-lg bg-amber-50/50 border border-amber-200 space-y-1.5">
+              <div className="text-[10px] font-bold text-amber-900">
+                {t('inspector.rxn_scheme_ops', 'Reaction Scheme Layout & Mapping')}
+              </div>
+              <div className="grid grid-cols-2 gap-1">
+                <button
+                  type="button"
+                  onClick={() => void cleanUpReaction()}
+                  className="py-1 px-1.5 rounded bg-white hover:bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-medium truncate"
+                >
+                  {t('inspector.rxn_clean_baseline', 'Align Reaction')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => augmentedCleanUpReaction()}
+                  className="py-1 px-1.5 rounded bg-white hover:bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-medium truncate"
+                >
+                  {t('inspector.rxn_align_conds', 'Align Conditions')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => mapReactionAtoms()}
+                  className="py-1 px-1.5 rounded bg-white hover:bg-amber-50 border border-amber-200 text-slate-700 text-[10px] truncate"
+                >
+                  {t('inspector.rxn_mcs_map', 'MCS Atom Map')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => autonumberReaction()}
+                  className="py-1 px-1.5 rounded bg-white hover:bg-amber-50 border border-amber-200 text-slate-700 text-[10px] truncate"
+                >
+                  {t('inspector.rxn_autonumber', 'Auto-Number (1, 2…)')}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -993,12 +1225,10 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
               </span>
               <button
                 type="button"
-                onClick={() =>
-                  window.dispatchEvent(new CustomEvent('chemdraw-open-r-logic-query'))
-                }
+                onClick={() => toolbox.setToolbarVisible('markush_query', true)}
                 className="px-1.5 py-0.5 rounded bg-white border border-purple-200 text-purple-700 text-[10px] font-semibold"
               >
-                {t('inspector.r_logic_rules_btn', 'R-Logic Rules...')}
+                {t('inspector.r_logic_toolbar_btn', 'Markush Suite...')}
               </button>
             </div>
             <input
@@ -1031,6 +1261,35 @@ export const ContextualStructurePane: React.FC<ContextualStructurePaneProps> = (
                 className="flex-1 py-1 rounded bg-purple-600 hover:bg-purple-700 text-white font-semibold text-[10px]"
               >
                 {t('inspector.enumerate_lib_btn', 'Enumerate Library')}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  expandGenericStructure(
+                    JSON.stringify({
+                      scaffold_smiles: markushScaffold,
+                      r_groups: [
+                        {
+                          label: 'R1',
+                          substituents: r1Subs
+                            .split(',')
+                            .map((s) => s.trim())
+                            .filter(Boolean),
+                        },
+                        {
+                          label: 'R2',
+                          substituents: r2Subs
+                            .split(',')
+                            .map((s) => s.trim())
+                            .filter(Boolean),
+                        },
+                      ],
+                    })
+                  )
+                }
+                className="px-2 py-1 rounded bg-white border border-purple-200 text-purple-800 font-semibold text-[10px]"
+              >
+                {t('inspector.expand_to_canvas_btn', '+Grid')}
               </button>
               {markushSdf && (
                 <button

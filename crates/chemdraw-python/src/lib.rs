@@ -15,16 +15,16 @@ pub mod templates;
 
 use pyo3::prelude::*;
 
-pub use client::{connect, PyClient};
+pub use client::{PyClient, connect};
 pub use document::PyDocument;
 pub use molecule::PyMolecule;
 pub use primitives::{
-    generate_bond, generate_structure, list_structure_tools, PyStructureFragment,
+    PyStructureFragment, generate_bond, generate_structure, list_structure_tools,
 };
 pub use properties::tanimoto_similarity;
 pub use templates::{
-    get_template, list_template_categories, list_templates, search_templates, stamp_template,
-    PyTemplateItem,
+    PyTemplateItem, get_template, list_template_categories, list_templates, search_templates,
+    stamp_template,
 };
 
 /// ChemDraw Python SDK top-level module

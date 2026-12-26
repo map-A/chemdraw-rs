@@ -17,13 +17,14 @@ use chemdraw_codecs::compile_xcdx_to_cdxml_doc;
 use chemdraw_command::{XcdxCommand, global_command_center};
 use chemdraw_plugins::{
     BioSequenceStatsDto, ChemicalPropertyReport, ClipboardPreviewDto, CrystalCellMetricsDto,
-    MarkushLibraryDto, NmrSpectrumResult, RGroupInputDto, RLogicRuleDto, ResolvedChemicalDto,
-    RetroRouteNodeDto, StoichiometryReport, StructureToNameDto, TlcSpotInputDto,
-    analyze_biopolymer_sequence, analyze_retrosynthesis_on_xcdx, analyze_stoichiometry_on_xcdx,
-    analyze_structure_on_xcdx, build_biopolymer_from_input, build_orbital_subgraph,
-    build_tlc_plate_subgraph, calculate_crystal_cell_on_xcdx, enumerate_markush_with_r_logic,
-    generate_dft_deck_on_xcdx, predict_nmr_on_xcdx, preview_clipboard_content,
-    resolve_chemical_identifier, structure_to_iupac_or_common_name,
+    Geometry3DMeasurementDto, MarkushLibraryDto, NmrSpectrumResult, RGroupInputDto, RLogicRuleDto,
+    ResolvedChemicalDto, RetroRouteNodeDto, StoichiometryReport, StructureToNameDto,
+    StructureValidationReportDto, TlcSpotInputDto, analyze_biopolymer_sequence,
+    analyze_retrosynthesis_on_xcdx, analyze_stoichiometry_on_xcdx, analyze_structure_on_xcdx,
+    build_biopolymer_from_input, build_orbital_subgraph, build_tlc_plate_subgraph,
+    calculate_crystal_cell_on_xcdx, enumerate_markush_with_r_logic, generate_dft_deck_on_xcdx,
+    measure_3d_geometry_on_xcdx, predict_nmr_on_xcdx, preview_clipboard_content,
+    resolve_chemical_identifier, structure_to_iupac_or_common_name, validate_structure_on_xcdx,
 };
 use chemdraw_xcdx::{BondType, Molecule};
 use serde::Serialize;
@@ -575,6 +576,27 @@ pub fn doc_apply_structure_action(
     selected_bond_ids: Vec<usize>,
     extra: Option<String>,
 ) -> Result<StructureActionResultDto, String> {
+    let enriched_extra = match action.as_str() {
+        "expand_labels" | "structure_to_name_caption" if extra.is_none() => {
+            let pairs = load_custom_nickname_pairs();
+            serde_json::to_string(&pairs).ok()
+        }
+        "contract_labels" => {
+            let pairs = load_custom_nickname_pairs();
+            let raw_lbl = extra
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty() && !s.starts_with('{'));
+            serde_json::to_string(&serde_json::json!({
+                "label": raw_lbl,
+                "custom_nicknames": pairs,
+            }))
+            .ok()
+            .or(extra)
+        }
+        _ => extra,
+    };
+
     let mut cc = global_command_center().lock().map_err(|e| e.to_string())?;
     let receipt = cc.dispatch(
         &doc_id,
@@ -582,7 +604,7 @@ pub fn doc_apply_structure_action(
             action,
             atom_ids: selected_atom_ids,
             bond_ids: selected_bond_ids,
-            extra,
+            extra: enriched_extra,
         },
         None,
     )?;
@@ -596,6 +618,33 @@ pub fn doc_apply_structure_action(
         changed_count,
         document_state,
     })
+}
+
+#[tauri::command]
+pub fn doc_diagnose_structure(
+    doc_id: String,
+    selected_atom_ids: Option<Vec<usize>>,
+) -> Result<StructureValidationReportDto, String> {
+    let center = global_command_center().lock().map_err(|e| e.to_string())?;
+    let blank = chemdraw_xcdx::XcdxDocument::new_blank();
+    let xdoc = center.get_xdoc(&doc_id).unwrap_or(&blank);
+    Ok(validate_structure_on_xcdx(
+        xdoc,
+        selected_atom_ids.as_deref(),
+    ))
+}
+
+#[tauri::command]
+pub fn doc_measure_3d_geometry(
+    doc_id: String,
+    selected_atom_ids: Vec<usize>,
+    prop_type: String,
+) -> Result<Geometry3DMeasurementDto, String> {
+    let center = global_command_center().lock().map_err(|e| e.to_string())?;
+    let xdoc = center
+        .get_xdoc(&doc_id)
+        .ok_or_else(|| format!("Document session '{}' not found", doc_id))?;
+    measure_3d_geometry_on_xcdx(xdoc, &selected_atom_ids, &prop_type)
 }
 
 #[tauri::command]

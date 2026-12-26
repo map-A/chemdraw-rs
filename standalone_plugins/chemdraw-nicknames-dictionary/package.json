@@ -1,0 +1,9 @@
+{
+  "name": "chemdraw-nicknames-dictionary",
+  "version": "1.0.0",
+  "description": "ChemDraw-RS Standalone Functional Group Nicknames & Dictionary Plugin",
+  "type": "module",
+  "main": "src/index.ts",
+  "author": "ChemDraw-RS Official",
+  "license": "MIT"
+}

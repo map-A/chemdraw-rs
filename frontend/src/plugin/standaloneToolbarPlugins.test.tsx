@@ -40,7 +40,7 @@ describe('Built-in dual-core toolbars & standalone optional toolbar plugins life
     expect(viewRoot?.children?.some((c) => c.commandId === 'open_periodic_table')).toBe(false);
   });
 
-  it('discovers all 9 standalone toolbar plugins in MARKETPLACE_PLUGINS and installs/uninstalls cleanly without auto-popup', async () => {
+  it('discovers all 10 standalone toolbar plugins in MARKETPLACE_PLUGINS and installs/uninstalls cleanly without auto-popup', async () => {
     const expectedIds = [
       'chemdraw.plugin.periodic_table',
       'chemdraw.plugin.helm_monomer',
@@ -51,6 +51,7 @@ describe('Built-in dual-core toolbars & standalone optional toolbar plugins life
       'chemdraw.plugin.stoichiometry',
       'chemdraw.plugin.object_metadata',
       'chemdraw.plugin.publication_frames',
+      'chemdraw.plugin.nicknames_dictionary',
     ];
 
     for (const pid of expectedIds) {
@@ -103,28 +104,35 @@ describe('Built-in dual-core toolbars & standalone optional toolbar plugins life
     expect(pluginRegistry.matchShortcutCommand(synthEvent)).toBeNull();
   });
 
-  it('renders Chem3D, Stoichiometry, Object Metadata, and Publication Frames floating windows when toggled visible', async () => {
+  it('renders Chem3D, Stoichiometry, Object Metadata, Publication Frames, and Nicknames Dictionary floating windows when toggled visible', async () => {
     const chem3dItem = MARKETPLACE_PLUGINS.find((m) => m.id === 'chemdraw.plugin.chem3d')!;
     const stoichItem = MARKETPLACE_PLUGINS.find((m) => m.id === 'chemdraw.plugin.stoichiometry')!;
     const metaItem = MARKETPLACE_PLUGINS.find((m) => m.id === 'chemdraw.plugin.object_metadata')!;
     const framesItem = MARKETPLACE_PLUGINS.find(
       (m) => m.id === 'chemdraw.plugin.publication_frames'
     )!;
+    const nicknamesItem = MARKETPLACE_PLUGINS.find(
+      (m) => m.id === 'chemdraw.plugin.nicknames_dictionary'
+    )!;
 
     await pluginRegistry.installPlugin(chem3dItem.manifest);
     await pluginRegistry.installPlugin(stoichItem.manifest);
     await pluginRegistry.installPlugin(metaItem.manifest);
     await pluginRegistry.installPlugin(framesItem.manifest);
+    await pluginRegistry.installPlugin(nicknamesItem.manifest);
 
     toolboxStore.setToolbarVisible('chem3d_window', true);
     toolboxStore.setToolbarVisible('stoichiometry_window', true);
     toolboxStore.setToolbarVisible('object_metadata', true);
     toolboxStore.setToolbarVisible('publication_frames', true);
+    toolboxStore.setToolbarVisible('nicknames_dictionary', true);
 
     render(<ToolbarHost dock="floating" />);
     expect(screen.getByText('Chem3D HotLink')).toBeDefined();
+    expect(screen.getByText('3D Geometric Properties')).toBeDefined();
     expect(screen.getByText('Reaction Molar Stoichiometry')).toBeDefined();
     expect(screen.getByText('XCDX Object Metadata')).toBeDefined();
     expect(screen.getByText('7 ChemDraw Frame Styles')).toBeDefined();
+    expect(screen.getByText('Nicknames Dictionary')).toBeDefined();
   });
 });

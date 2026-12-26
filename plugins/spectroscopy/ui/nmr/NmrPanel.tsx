@@ -1,11 +1,17 @@
 import React, { useState } from 'react';
 import { useSpectroscopyStore } from '../common/spectroscopyStore';
 import { useTranslation } from '@/i18n';
+import { useDocumentStore } from '@/store';
+import {
+  clearSpectrumAssignment,
+  makeSpectrumAssignment,
+} from '@/plugin/structureActions';
 import type { NmrPeak } from '../common/types';
-import { Activity } from 'lucide-react';
+import { Activity, Eraser, Tag } from 'lucide-react';
 
 export const NmrPanel: React.FC = () => {
   const spec = useSpectroscopyStore();
+  const store = useDocumentStore();
   const { t } = useTranslation();
   const [nucleus, setNucleus] = useState<'1H' | '13C'>('1H');
 
@@ -13,33 +19,57 @@ export const NmrPanel: React.FC = () => {
 
   return (
     <div className="h-full bg-white flex flex-col p-3 overflow-y-auto select-none text-xs text-slate-700">
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
         <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
           <Activity className="w-3.5 h-3.5 text-sky-600" />
           <span>{t('plugin_nmr.title', 'NMR Spectroscopy')}</span>
         </div>
 
-        <div className="flex bg-slate-100 p-0.5 rounded border border-slate-200">
+        <div className="flex items-center gap-1.5">
           <button
-            className={`px-2 py-0.5 rounded font-mono text-[11px] transition-colors ${
-              nucleus === '1H'
-                ? 'bg-sky-600 text-white font-bold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-            onClick={() => setNucleus('1H')}
+            type="button"
+            onClick={() => makeSpectrumAssignment(nucleus)}
+            className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[10.5px] flex items-center gap-1"
+            title={t(
+              'plugin_nmr.assign_peaks_tip',
+              'Bind predicted NMR shift labels onto matching structure atoms'
+            )}
           >
-            ¹H NMR
+            <Tag className="w-3 h-3" />
+            <span>{t('plugin_nmr.assign_peaks_btn', 'Assign Peaks')}</span>
           </button>
           <button
-            className={`px-2 py-0.5 rounded font-mono text-[11px] transition-colors ${
-              nucleus === '13C'
-                ? 'bg-sky-600 text-white font-bold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-            onClick={() => setNucleus('13C')}
+            type="button"
+            onClick={() => clearSpectrumAssignment()}
+            className="px-2 py-0.5 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 font-medium text-[10.5px] flex items-center gap-1"
+            title={t('plugin_nmr.clear_peaks_tip', 'Clear NMR shift labels from atoms')}
           >
-            ¹³C NMR
+            <Eraser className="w-3 h-3" />
+            <span>{t('plugin_nmr.clear_peaks_btn', 'Clear')}</span>
           </button>
+
+          <div className="flex bg-slate-100 p-0.5 rounded border border-slate-200">
+            <button
+              className={`px-2 py-0.5 rounded font-mono text-[11px] transition-colors ${
+                nucleus === '1H'
+                  ? 'bg-sky-600 text-white font-bold shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+              onClick={() => setNucleus('1H')}
+            >
+              1H NMR
+            </button>
+            <button
+              className={`px-2 py-0.5 rounded font-mono text-[11px] transition-colors ${
+                nucleus === '13C'
+                  ? 'bg-sky-600 text-white font-bold shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+              onClick={() => setNucleus('13C')}
+            >
+              13C NMR
+            </button>
+          </div>
         </div>
       </div>
 
@@ -110,7 +140,15 @@ export const NmrPanel: React.FC = () => {
                     </tr>
                   ) : (
                     spectrum.peaks.map((p: NmrPeak, i: number) => (
-                      <tr key={i} className="hover:bg-slate-100 transition-colors">
+                      <tr
+                        key={i}
+                        onClick={() => {
+                          if (p.atom_ids && p.atom_ids.length > 0) {
+                            store.setSelection(p.atom_ids, [], [], [], [], []);
+                          }
+                        }}
+                        className="hover:bg-sky-50 transition-colors cursor-pointer"
+                      >
                         <td className="py-1.5 px-2.5 font-bold text-sky-700">
                           {p.shift_ppm.toFixed(2)}
                         </td>

@@ -23,6 +23,7 @@ import {
   colorByElement,
   autonumberReaction,
   clearReactionNumbers,
+  cleanUpBiopolymer,
   cleanUpReaction,
   generateConformer3D,
   checkValenceAndStructure,
@@ -600,18 +601,19 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
       };
       const target = PRESET_MAP[raw] || raw;
       documentStore.createNewDocumentFromPreset(target as import('../types/chem').JournalPreset, `${target}-Doc`);
-    } else if (commandId === 'struct.atom_properties') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-atom-properties'));
+    } else if (
+      commandId === 'struct.atom_properties' ||
+      commandId === 'struct.bond_properties' ||
+      commandId === 'struct.bracket_properties'
+    ) {
+      const { focusInspectorSection } = await import('../components/inspector/inspectorEvents');
+      focusInspectorSection('structure_props');
     } else if (commandId === 'struct.check_structure') {
       await checkValenceAndStructure();
     } else if (commandId === 'struct.cleanup' || commandId === 'struct.clean_up_structure') {
       await documentStore.cleanUpStructure();
     } else if (commandId === 'struct.conformer_3d' || commandId === 'struct.cleanup_3d') {
       generateConformer3D();
-    } else if (commandId === 'struct.bond_properties') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-bond-properties'));
-    } else if (commandId === 'struct.bracket_properties') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-bracket-properties'));
     } else if (commandId === 'struct.expand_label') {
       expandSelectedLabels();
     } else if (commandId === 'struct.contract_label') {
@@ -629,11 +631,12 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     } else if (commandId === 'struct.clear_reaction_map') {
       clearReactionMap();
     } else if (commandId === 'struct.name_to_struct') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-name-to-structure'));
+      const { focusInspectorSection } = await import('../components/inspector/inspectorEvents');
+      focusInspectorSection('naming');
     } else if (commandId === 'struct.struct_to_name') {
       await convertStructureToName();
     } else if (commandId === 'struct.clean_biopolymer') {
-      await documentStore.cleanUpStructure();
+      await cleanUpBiopolymer();
     } else if (commandId === 'struct.autonumber_reaction') {
       autonumberReaction();
     } else if (commandId === 'struct.clear_reaction_numbers') {
@@ -641,9 +644,9 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     } else if (commandId === 'struct.add_to_dictionary') {
       await addSelectionToDictionary();
     } else if (commandId === 'struct.r_logic_query') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-r-logic-query'));
+      toolboxStore.setToolbarVisible('markush_query', true);
     } else if (commandId === 'struct.define_nickname') {
-      window.dispatchEvent(new CustomEvent('chemdraw-open-nicknames-editor'));
+      toolboxStore.setToolbarVisible('nicknames_dictionary', true);
     } else if (commandId === 'struct.stereo_clear_all') {
       applyEnhancedStereo('Clear');
     } else if (commandId === 'struct.stereo_mark_absolute') {
@@ -663,11 +666,11 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     } else if (commandId === 'struct.3d_prop_plane') {
       add3DPropertyAnnotation('plane');
     } else if (commandId === 'struct.3d_prop_exclusion_sphere') {
-      add3DPropertyAnnotation('exclusion_sphere');
+      add3DPropertyAnnotation('centroid');
     } else if (commandId === 'struct.3d_prop_normal') {
-      add3DPropertyAnnotation('normal');
+      add3DPropertyAnnotation('plane');
     } else if (commandId === 'struct.3d_prop_point') {
-      add3DPropertyAnnotation('point');
+      add3DPropertyAnnotation('centroid');
     } else if (commandId === 'struct.3d_prop_centroid') {
       add3DPropertyAnnotation('centroid');
     } else if (commandId === 'struct.augmented_cleanup_reaction') {
@@ -681,10 +684,16 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     } else if (commandId === 'struct.expand_generic') {
       expandGenericStructure();
     } else if (commandId === 'struct.expand_generic_to_sd') {
-      expandGenericToSd();
-    } else if (commandId === 'struct.make_spectrum_assignment') {
+      await expandGenericToSd();
+    } else if (
+      commandId === 'struct.make_spectrum_assignment' ||
+      commandId === 'spec.make_assignment'
+    ) {
       makeSpectrumAssignment();
-    } else if (commandId === 'struct.clear_spectrum_assignment') {
+    } else if (
+      commandId === 'struct.clear_spectrum_assignment' ||
+      commandId === 'spec.clear_assignment'
+    ) {
       clearSpectrumAssignment();
     } else if (commandId === 'view.zoom_12') {
       documentStore.zoom = 0.12;

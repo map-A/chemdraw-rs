@@ -5,15 +5,15 @@
 //! - Natural language queries and semantic search (Text-to-Molecule RAG)
 //! - Fast nearest-neighbor similarity search
 
-use serde::{Deserialize, Serialize};
-use std::sync::Arc;
+use lancedb::Table;
 use lancedb::arrow::arrow_array::{
     FixedSizeListArray, Float32Array, RecordBatch, RecordBatchIterator, StringArray,
 };
 use lancedb::arrow::arrow_schema::{DataType, Field, Schema};
 use lancedb::query::{ExecutableQuery, QueryBase};
-use lancedb::Table;
+use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
+use std::sync::Arc;
 
 /// Metadata associated with a vector entry
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -48,10 +48,7 @@ pub trait VectorStore: Send + Sync {
         limit: usize,
     ) -> impl std::future::Future<Output = Result<Vec<VectorHit>, String>> + Send;
 
-    fn delete(
-        &self,
-        id: &str,
-    ) -> impl std::future::Future<Output = Result<(), String>> + Send;
+    fn delete(&self, id: &str) -> impl std::future::Future<Output = Result<(), String>> + Send;
 }
 
 /// LanceDB in-process vector store
@@ -94,18 +91,25 @@ impl LanceVectorStore {
             Field::new("title", DataType::Utf8, true),
         ]));
 
-        let table_names = db.table_names().execute().await.map_err(|e| e.to_string())?;
+        let table_names = db
+            .table_names()
+            .execute()
+            .await
+            .map_err(|e| e.to_string())?;
 
         let table = if table_names.iter().any(|t| t == table_name) {
-            db.open_table(table_name)
-                .execute()
-                .await
-                .map_err(|e| format!("Failed to open existing LanceDB table '{}': {}", table_name, e))?
+            db.open_table(table_name).execute().await.map_err(|e| {
+                format!(
+                    "Failed to open existing LanceDB table '{}': {}",
+                    table_name, e
+                )
+            })?
         } else {
             // Create table with empty initial batch
             let empty_batch = RecordBatch::new_empty(schema.clone());
             let batches = RecordBatchIterator::new(vec![Ok(empty_batch)], schema.clone());
-            let reader: Box<dyn lancedb::arrow::arrow_array::RecordBatchReader + Send> = Box::new(batches);
+            let reader: Box<dyn lancedb::arrow::arrow_array::RecordBatchReader + Send> =
+                Box::new(batches);
             db.create_table(table_name, reader)
                 .execute()
                 .await
@@ -183,7 +187,11 @@ impl LanceVectorStore {
                 continue;
             }
             let entry_id = format!("{}#frag_{}", doc_id, frag.fragment_id);
-            let title = format!("{} (Fragment #{})", xdoc.document.title, frag.fragment_index + 1);
+            let title = format!(
+                "{} (Fragment #{})",
+                xdoc.document.title,
+                frag.fragment_index + 1
+            );
             self.upsert_molecule(&entry_id, &frag.molecule, &title)
                 .await?;
             count += 1;
@@ -241,10 +249,12 @@ impl VectorStore for LanceVectorStore {
                 formula_array,
                 title_array,
             ],
-        ).map_err(|e| format!("RecordBatch error: {}", e))?;
+        )
+        .map_err(|e| format!("RecordBatch error: {}", e))?;
 
         let batches = RecordBatchIterator::new(vec![Ok(batch)], self.schema.clone());
-        let reader: Box<dyn lancedb::arrow::arrow_array::RecordBatchReader + Send> = Box::new(batches);
+        let reader: Box<dyn lancedb::arrow::arrow_array::RecordBatchReader + Send> =
+            Box::new(batches);
         self.table
             .add(reader)
             .execute()
@@ -269,12 +279,15 @@ impl VectorStore for LanceVectorStore {
             .map_err(|e| format!("Search vector query error: {}", e))?
             .limit(limit);
 
-        let mut stream = query.execute().await.map_err(|e| format!("Execute vector search error: {}", e))?;
+        let mut stream = query
+            .execute()
+            .await
+            .map_err(|e| format!("Execute vector search error: {}", e))?;
 
         let mut hits = Vec::new();
 
-        use lancedb::arrow::arrow_array::cast::AsArray;
         use futures::StreamExt;
+        use lancedb::arrow::arrow_array::cast::AsArray;
 
         while let Some(batch_res) = stream.next().await {
             let batch = batch_res.map_err(|e| e.to_string())?;
@@ -283,18 +296,31 @@ impl VectorStore for LanceVectorStore {
                 continue;
             }
 
-            let id_col = batch.column_by_name("id").ok_or("Missing id column")?.as_string::<i32>();
-            let dist_col = batch.column_by_name("_distance").and_then(|c| c.as_primitive_opt::<lancedb::arrow::arrow_array::types::Float32Type>());
+            let id_col = batch
+                .column_by_name("id")
+                .ok_or("Missing id column")?
+                .as_string::<i32>();
+            let dist_col = batch.column_by_name("_distance").and_then(|c| {
+                c.as_primitive_opt::<lancedb::arrow::arrow_array::types::Float32Type>()
+            });
             let smiles_col = batch.column_by_name("smiles").map(|c| c.as_string::<i32>());
-            let formula_col = batch.column_by_name("formula").map(|c| c.as_string::<i32>());
+            let formula_col = batch
+                .column_by_name("formula")
+                .map(|c| c.as_string::<i32>());
             let title_col = batch.column_by_name("title").map(|c| c.as_string::<i32>());
 
             for i in 0..num_rows {
                 let id = id_col.value(i).to_string();
                 let distance = dist_col.map(|c| c.value(i)).unwrap_or(0.0);
-                let smiles = smiles_col.map(|c| c.value(i).to_string()).unwrap_or_default();
-                let formula = formula_col.map(|c| c.value(i).to_string()).unwrap_or_default();
-                let title = title_col.map(|c| c.value(i).to_string()).unwrap_or_default();
+                let smiles = smiles_col
+                    .map(|c| c.value(i).to_string())
+                    .unwrap_or_default();
+                let formula = formula_col
+                    .map(|c| c.value(i).to_string())
+                    .unwrap_or_default();
+                let title = title_col
+                    .map(|c| c.value(i).to_string())
+                    .unwrap_or_default();
 
                 hits.push(VectorHit {
                     id,
@@ -325,11 +351,19 @@ mod tests {
 
     #[tokio::test]
     async fn test_lance_vector_store_crud() {
-        let temp_dir = std::env::temp_dir().join(format!("test_lancedb_{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let temp_dir = std::env::temp_dir().join(format!(
+            "test_lancedb_{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
         let uri = temp_dir.to_string_lossy().to_string();
 
         let dim = 8; // Small dimension for unit test
-        let store = LanceVectorStore::open(&uri, dim).await.expect("Failed to open LanceDB");
+        let store = LanceVectorStore::open(&uri, dim)
+            .await
+            .expect("Failed to open LanceDB");
 
         let vec1 = vec![0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8];
         let meta1 = VectorMetadata {
@@ -338,7 +372,10 @@ mod tests {
             title: "Benzene".to_string(),
         };
 
-        store.upsert("mol-1", &vec1, meta1).await.expect("Upsert failed");
+        store
+            .upsert("mol-1", &vec1, meta1)
+            .await
+            .expect("Upsert failed");
 
         let query = vec![0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8];
         let hits = store.search(&query, 5).await.expect("Search failed");
@@ -358,10 +395,18 @@ mod tests {
 
     #[tokio::test]
     async fn test_molecular_fingerprint_search() {
-        let temp_dir = std::env::temp_dir().join(format!("test_fp_lancedb_{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let temp_dir = std::env::temp_dir().join(format!(
+            "test_fp_lancedb_{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
         let uri = temp_dir.to_string_lossy().to_string();
 
-        let store = LanceVectorStore::open_fingerprints(&uri).await.expect("Failed to open fingerprint store");
+        let store = LanceVectorStore::open_fingerprints(&uri)
+            .await
+            .expect("Failed to open fingerprint store");
 
         // Molecule 1: Ethanol (C-C-O)
         let mut mol1 = chemdraw_xcdx::Molecule::new();
@@ -371,15 +416,29 @@ mod tests {
         mol1.add_bond(a1, a2, chemdraw_xcdx::BondType::Single);
         mol1.add_bond(a2, a3, chemdraw_xcdx::BondType::Single);
 
-        store.upsert_molecule("mol-ethanol", &mol1, "Ethanol").await.expect("Upsert ethanol failed");
+        store
+            .upsert_molecule("mol-ethanol", &mol1, "Ethanol")
+            .await
+            .expect("Upsert ethanol failed");
 
         // Molecule 2: Benzene (6-membered ring)
         let mut mol2 = chemdraw_xcdx::Molecule::new();
-        chemdraw_algorithms::stamp_ring(&mut mol2, [0.0, 0.0], chemdraw_algorithms::RingKind::Benzene, 30.0);
-        store.upsert_molecule("mol-benzene", &mol2, "Benzene").await.expect("Upsert benzene failed");
+        chemdraw_algorithms::stamp_ring(
+            &mut mol2,
+            [0.0, 0.0],
+            chemdraw_algorithms::RingKind::Benzene,
+            30.0,
+        );
+        store
+            .upsert_molecule("mol-benzene", &mol2, "Benzene")
+            .await
+            .expect("Upsert benzene failed");
 
         // Query with Ethanol: should find Ethanol as top hit with minimum distance
-        let hits = store.search_similar_molecules(&mol1, 5).await.expect("Search failed");
+        let hits = store
+            .search_similar_molecules(&mol1, 5)
+            .await
+            .expect("Search failed");
         assert!(!hits.is_empty());
         assert_eq!(hits[0].id, "mol-ethanol");
         assert!(hits[0].distance < 0.001);

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 pub mod package;
-pub use package::{pack_plugin_package, unpack_plugin_package, PluginPackage};
+pub use package::{PluginPackage, pack_plugin_package, unpack_plugin_package};
 
 /// 插件元信息描述
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

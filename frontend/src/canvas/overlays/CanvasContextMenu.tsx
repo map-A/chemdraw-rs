@@ -65,10 +65,12 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
 
           <button
             className="w-full px-3 py-1.5 text-left hover:bg-sky-50 hover:text-sky-700 flex items-center justify-between font-medium"
-            onClick={() => {
-              window.dispatchEvent(
-                new CustomEvent('chemdraw-open-atom-properties', { detail: { atomId: targetAtomId } })
+            onClick={async () => {
+              store.setSelection([targetAtomId], [], [], [], [], [], docId);
+              const { focusInspectorSection } = await import(
+                '../../components/inspector/inspectorEvents'
               );
+              focusInspectorSection('structure_props');
               onClose();
             }}
           >
@@ -336,10 +338,12 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
 
           <button
             className="w-full px-3 py-1.5 text-left hover:bg-sky-50 hover:text-sky-700 flex items-center justify-between font-medium"
-            onClick={() => {
-              window.dispatchEvent(
-                new CustomEvent('chemdraw-open-bond-properties', { detail: { bondId: targetBondId } })
+            onClick={async () => {
+              store.setSelection([], [targetBondId], [], [], [], [], docId);
+              const { focusInspectorSection } = await import(
+                '../../components/inspector/inspectorEvents'
               );
+              focusInspectorSection('structure_props');
               onClose();
             }}
           >
@@ -563,8 +567,11 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
           </button>
           <button
             className="w-full px-3 py-1.5 text-left hover:bg-slate-100 flex items-center justify-between"
-            onClick={() => {
-              window.dispatchEvent(new CustomEvent('chemdraw-open-name-to-structure'));
+            onClick={async () => {
+              const { focusInspectorSection } = await import(
+                '../../components/inspector/inspectorEvents'
+              );
+              focusInspectorSection('naming');
               onClose();
             }}
           >

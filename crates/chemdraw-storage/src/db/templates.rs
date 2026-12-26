@@ -1,5 +1,5 @@
 use super::Database;
-use rusqlite::{params, OptionalExtension};
+use rusqlite::{OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 
 /// User custom reusable chemical template
@@ -51,7 +51,10 @@ impl Database {
     }
 
     /// List custom templates filtered by category
-    pub fn list_custom_templates(&self, category: Option<&str>) -> Result<Vec<CustomTemplateRecord>, String> {
+    pub fn list_custom_templates(
+        &self,
+        category: Option<&str>,
+    ) -> Result<Vec<CustomTemplateRecord>, String> {
         let conn = self.conn.lock().map_err(|e| e.to_string())?;
 
         let (sql, params_vec): (String, Vec<Box<dyn rusqlite::ToSql>>) = match category {
@@ -103,7 +106,10 @@ impl Database {
     }
 
     /// Retrieve cached analysis property results by InChIKey
-    pub fn get_analysis_cache(&self, inchikey: &str) -> Result<Option<(String, Option<String>, Option<String>)>, String> {
+    pub fn get_analysis_cache(
+        &self,
+        inchikey: &str,
+    ) -> Result<Option<(String, Option<String>, Option<String>)>, String> {
         let conn = self.conn.lock().map_err(|e| e.to_string())?;
         let mut stmt = conn
             .prepare("SELECT report_json, nmr_1h_json, nmr_13c_json FROM analysis_cache WHERE inchikey = ?1")

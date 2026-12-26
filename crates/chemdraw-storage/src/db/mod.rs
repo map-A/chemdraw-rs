@@ -37,7 +37,8 @@ impl Database {
             let _ = std::fs::create_dir_all(parent);
         }
 
-        let conn = Connection::open(p).map_err(|e| format!("Failed to open SQLite database: {}", e))?;
+        let conn =
+            Connection::open(p).map_err(|e| format!("Failed to open SQLite database: {}", e))?;
 
         // Enable WAL mode for high concurrent throughput & crash-safe writes
         conn.execute_batch(
@@ -275,12 +276,15 @@ mod tests {
         assert_eq!(search_res[0].file_name, "benzene.cdxml");
 
         // Delete test
-        let deleted = db.delete_document("/workspace/benzene.cdxml").expect("Delete failed");
+        let deleted = db
+            .delete_document("/workspace/benzene.cdxml")
+            .expect("Delete failed");
         assert!(deleted);
-        assert!(db
-            .get_document_by_path("/workspace/benzene.cdxml")
-            .expect("Get failed")
-            .is_none());
+        assert!(
+            db.get_document_by_path("/workspace/benzene.cdxml")
+                .expect("Get failed")
+                .is_none()
+        );
     }
 
     #[test]
@@ -303,7 +307,8 @@ mod tests {
         assert!(list[0].is_dirty);
         assert_eq!(list[0].wal_log_bytes, Some(vec![1, 2, 3, 4]));
 
-        db.remove_session_draft("tab-uuid-1").expect("Remove draft failed");
+        db.remove_session_draft("tab-uuid-1")
+            .expect("Remove draft failed");
         let list_after = db.list_session_drafts().expect("List drafts failed");
         assert!(list_after.is_empty());
     }
@@ -322,7 +327,9 @@ mod tests {
         assert_eq!(page_result.page_size, 20);
 
         // 2. Category list
-        let cats = db.list_nickname_categories().expect("List categories failed");
+        let cats = db
+            .list_nickname_categories()
+            .expect("List categories failed");
         assert!(!cats.is_empty());
 
         // 3. Filter by category
@@ -358,7 +365,9 @@ mod tests {
         assert_eq!(search_res.items[0].name, "MyCustomGroup");
 
         // 6. Delete custom nickname
-        let deleted = db.delete_nickname("custom_test_1").expect("Delete custom failed");
+        let deleted = db
+            .delete_nickname("custom_test_1")
+            .expect("Delete custom failed");
         assert!(deleted);
         let search_after = db
             .query_nicknames_page(Some("MyCustomGroup"), None, 1, 20)
@@ -370,7 +379,11 @@ mod tests {
     fn test_elements_table_seeding_and_query() {
         let db = Database::open_in_memory().expect("In-memory DB creation failed");
         let elements = db.list_elements().expect("Failed to list elements");
-        assert_eq!(elements.len(), 118, "Expected all 118 elements to be seeded");
+        assert_eq!(
+            elements.len(),
+            118,
+            "Expected all 118 elements to be seeded"
+        );
 
         let carbon = db
             .get_element_by_atomic_number(6)
@@ -385,21 +398,33 @@ mod tests {
         assert!(carbon.is_favorite);
 
         // Test favorites listing
-        let favorites = db.list_favorite_elements().expect("Failed to list favorite elements");
+        let favorites = db
+            .list_favorite_elements()
+            .expect("Failed to list favorite elements");
         assert_eq!(favorites.len(), 20, "Expected 20 default favorite elements");
         assert!(favorites.iter().any(|e| e.symbol == "C"));
         assert!(favorites.iter().any(|e| e.symbol == "Pd"));
 
         // Test toggle favorite off (unpin Carbon)
-        let toggled = db.toggle_element_favorite(6).expect("Failed to toggle element favorite");
+        let toggled = db
+            .toggle_element_favorite(6)
+            .expect("Failed to toggle element favorite");
         assert!(!toggled, "Carbon should now be unfavorited");
-        let carbon_after = db.get_element_by_atomic_number(6).expect("Query failed").expect("C should exist");
+        let carbon_after = db
+            .get_element_by_atomic_number(6)
+            .expect("Query failed")
+            .expect("C should exist");
         assert!(!carbon_after.is_favorite);
 
         // Test toggle favorite on (pin Carbon back)
-        let toggled_back = db.toggle_element_favorite(6).expect("Failed to toggle element favorite back");
+        let toggled_back = db
+            .toggle_element_favorite(6)
+            .expect("Failed to toggle element favorite back");
         assert!(toggled_back, "Carbon should now be favorited again");
-        let carbon_restored = db.get_element_by_atomic_number(6).expect("Query failed").expect("C should exist");
+        let carbon_restored = db
+            .get_element_by_atomic_number(6)
+            .expect("Query failed")
+            .expect("C should exist");
         assert!(carbon_restored.is_favorite);
     }
 }

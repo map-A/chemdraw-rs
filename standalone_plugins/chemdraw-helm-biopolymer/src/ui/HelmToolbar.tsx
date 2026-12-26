@@ -9,7 +9,8 @@ import {
   getHelmMonomerDisplayName,
   type HelmMonomerItem,
 } from './monomerLibrary';
-import { Search, Dna, X, ArrowLeftRight, Link2, Trash2 } from 'lucide-react';
+import { Search, Dna, X, ArrowLeftRight, Link2, Trash2, Sparkles } from 'lucide-react';
+import { cleanUpBiopolymer } from '@/plugin/structureActions';
 import { useTranslation } from '@/i18n';
 
 type MonomerCategoryTab = 'all' | 'peptide' | 'd_polymorph' | 'unnatural' | 'nucleic' | 'chem';
@@ -260,14 +261,25 @@ export const HelmToolbar: React.FC = () => {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenBuilder}
-          className="w-full py-1.5 text-[11px] font-semibold bg-gradient-to-r from-teal-50 to-sky-50 hover:from-teal-100 hover:to-sky-100 text-teal-800 border border-teal-200/90 rounded-md transition-all flex items-center justify-center gap-1.5 shadow-2xs mt-0.5 cursor-pointer"
-        >
-          <Dna className="w-3.5 h-3.5 text-teal-600" />
-          <span>{t('plugin.helm.open_builder', 'Open HELM Sequence & Biopolymer Builder...')}</span>
-        </button>
+        <div className="grid grid-cols-2 gap-1 mt-0.5">
+          <button
+            type="button"
+            onClick={handleOpenBuilder}
+            className="py-1.5 px-1.5 text-[10.5px] font-semibold bg-gradient-to-r from-teal-50 to-sky-50 hover:from-teal-100 hover:to-sky-100 text-teal-800 border border-teal-200/90 rounded-md transition-all flex items-center justify-center gap-1 shadow-2xs cursor-pointer truncate"
+          >
+            <Dna className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+            <span className="truncate">{t('plugin.helm.open_builder_short', 'Sequence Builder')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void cleanUpBiopolymer()}
+            className="py-1.5 px-1.5 text-[10.5px] font-semibold bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-md transition-all flex items-center justify-center gap-1 shadow-2xs cursor-pointer truncate"
+            title={t('plugin.helm.clean_biopolymer_tip', 'Clean up biopolymer chain 2D conformation via RDKit')}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span className="truncate">{t('plugin.helm.clean_biopolymer_btn', 'Clean Chain')}</span>
+          </button>
+        </div>
       </div>
     </DockableToolbarFrame>
   );

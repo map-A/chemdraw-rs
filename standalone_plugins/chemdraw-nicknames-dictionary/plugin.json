@@ -1,0 +1,43 @@
+{
+  "$schema": "https://chemdraw-rs.dev/plugin-schema/v2.json",
+  "id": "chemdraw.plugin.nicknames_dictionary",
+  "name": "Functional Group Nicknames & Dictionary",
+  "version": "1.0.0",
+  "description": "Manage built-in and SQLite custom functional-group abbreviations (Ph, Boc, Fmoc, Ts, OTBS...), capture selected fragments with attachment sites, and stamp or expand/contract chemical labels.",
+  "author": "ChemDraw-RS Official",
+  "category": "Chemical Drawing & Tools",
+  "type": "toolbar",
+  "entry": {
+    "ui": "./src/index.ts"
+  },
+  "toolbar": {
+    "id": "nicknames_dictionary",
+    "title": "Nicknames Dictionary",
+    "category": "other",
+    "dock": "floating",
+    "pos": { "x": 420, "y": 190 }
+  },
+  "contributes": {
+    "menus": [
+      {
+        "menu_path": ["View", "Toolbars"],
+        "command_id": "toggle_toolbar_nicknames_dictionary",
+        "label": "Nicknames & Abbreviations Dictionary",
+        "shortcut": "Alt+Shift+D",
+        "type": "checkbox",
+        "order": 46
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle_toolbar_nicknames_dictionary",
+        "title": "Toggle Nicknames & Abbreviations Dictionary",
+        "shortcut": "Alt+Shift+D"
+      },
+      {
+        "id": "nicknames_dictionary.open_toolbar",
+        "title": "Open Nicknames & Abbreviations Dictionary"
+      }
+    ]
+  }
+}

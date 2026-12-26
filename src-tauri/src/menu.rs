@@ -34,19 +34,10 @@ pub fn load_bundled_menu_nodes() -> Vec<FrontendMenuItemNode> {
     const FILE_JSON: &str = include_str!("../../frontend/src/menus/data/fileMenu.json");
     const EDIT_JSON: &str = include_str!("../../frontend/src/menus/data/editMenu.json");
     const VIEW_JSON: &str = include_str!("../../frontend/src/menus/data/viewMenu.json");
-    const OBJECT_JSON: &str = include_str!("../../frontend/src/menus/data/objectMenu.json");
-    const STRUCT_JSON: &str = include_str!("../../frontend/src/menus/data/structureMenu.json");
     const HELP_JSON: &str = include_str!("../../frontend/src/menus/data/helpMenu.json");
 
     let mut raw_items: Vec<RawJsonMenuItem> = Vec::new();
-    for content in [
-        FILE_JSON,
-        EDIT_JSON,
-        VIEW_JSON,
-        OBJECT_JSON,
-        STRUCT_JSON,
-        HELP_JSON,
-    ] {
+    for content in [FILE_JSON, EDIT_JSON, VIEW_JSON, HELP_JSON] {
         if let Ok(items) = serde_json::from_str::<Vec<RawJsonMenuItem>>(content) {
             raw_items.extend(items);
         }
@@ -75,8 +66,6 @@ pub fn load_bundled_menu_nodes() -> Vec<FrontendMenuItemNode> {
         ("File", "文件 (File)", 10.0),
         ("Edit", "编辑 (Edit)", 20.0),
         ("View", "视图 (View)", 30.0),
-        ("Object", "对象 (Object)", 40.0),
-        ("Structure", "结构 (Structure)", 50.0),
         ("Help", "帮助 (Help)", 70.0),
     ];
 

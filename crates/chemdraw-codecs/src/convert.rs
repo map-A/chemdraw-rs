@@ -547,10 +547,13 @@ pub fn import_bytes_to_xcdx(
                 .map_err(|e| CodecError::Decode(format!("Invalid UTF-8 in HELM: {}", e)))?
                 .trim();
             if helm_str.is_empty() {
-                return Err(CodecError::Decode("HELM notation cannot be empty".to_string()));
+                return Err(CodecError::Decode(
+                    "HELM notation cannot be empty".to_string(),
+                ));
             }
             // Extract inline SMILES (`[...]` in CHEM{...}) or monomer sequence if HELM 1.0 format
-            let smiles_payload = if let (Some(lbrace), Some(rbrace)) = (helm_str.find('{'), helm_str.find('}'))
+            let smiles_payload = if let (Some(lbrace), Some(rbrace)) =
+                (helm_str.find('{'), helm_str.find('}'))
                 && lbrace < rbrace
             {
                 let body = helm_str[lbrace + 1..rbrace].trim();
@@ -564,7 +567,9 @@ pub fn import_bytes_to_xcdx(
                     }
                 }
                 if frags.is_empty() {
-                    return Err(CodecError::Decode("HELM polymer block contains no monomers".to_string()));
+                    return Err(CodecError::Decode(
+                        "HELM polymer block contains no monomers".to_string(),
+                    ));
                 }
                 frags.join(".")
             } else {
@@ -574,7 +579,9 @@ pub fn import_bytes_to_xcdx(
                 smiles_payload.as_bytes(),
                 Some(chemdraw_bridge::codec::FormatKind::Smiles),
             )
-            .map_err(|e| CodecError::Decode(format!("Invalid HELM notation '{}': {}", helm_str, e)))?;
+            .map_err(|e| {
+                CodecError::Decode(format!("Invalid HELM notation '{}': {}", helm_str, e))
+            })?;
             compile_cdxml_doc_to_xcdx(&cdxml_doc, Some("helm"))
         }
         XcdxFormatKind::Rxn => {

@@ -148,6 +148,24 @@ export const InspectorPanel: React.FC = () => {
           setManualCategory('document');
           setRequestedDocTab('analysis');
         }
+      } else if (detail.target === 'diagnostics') {
+        if (hasStructure) {
+          setManualCategory('structure');
+          setRequestedStructureTab('format');
+        } else {
+          setManualCategory('document');
+          setRequestedDocTab('analysis');
+        }
+      } else if (detail.target === 'naming') {
+        setManualCategory('document');
+        setRequestedDocTab('lab');
+      } else if (detail.target === 'structure_props') {
+        if (hasBracket && !hasStructure) {
+          setManualCategory('bracket');
+        } else if (hasStructure) {
+          setManualCategory('structure');
+          setRequestedStructureTab('format');
+        }
       } else if (detail.target === 'font') {
         if (hasText) {
           setManualCategory('text');
@@ -167,7 +185,7 @@ export const InspectorPanel: React.FC = () => {
     };
     window.addEventListener(INSPECTOR_FOCUS_EVENT, onFocusSection);
     return () => window.removeEventListener(INSPECTOR_FOCUS_EVENT, onFocusSection);
-  }, [hasStructure, hasText, availableCategories.length]);
+  }, [hasStructure, hasBracket, hasText, availableCategories.length]);
 
   const activeCategory: ContextCategory =
     manualCategory &&

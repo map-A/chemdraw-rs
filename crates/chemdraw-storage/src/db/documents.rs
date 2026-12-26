@@ -86,25 +86,31 @@ impl Database {
                 doc.thumbnail_png,
                 doc.updated_at as i64,
             ],
-        ).map_err(|e| format!("Failed to upsert document: {}", e))?;
+        )
+        .map_err(|e| format!("Failed to upsert document: {}", e))?;
 
         Ok(())
     }
 
     /// Retrieve document metadata by its absolute or relative path
-    pub fn get_document_by_path(&self, file_path: &str) -> Result<Option<DocumentIndexRecord>, String> {
+    pub fn get_document_by_path(
+        &self,
+        file_path: &str,
+    ) -> Result<Option<DocumentIndexRecord>, String> {
         let conn = self.conn.lock().map_err(|e| e.to_string())?;
 
-        let mut stmt = conn.prepare(
-            r#"
+        let mut stmt = conn
+            .prepare(
+                r#"
             SELECT id, file_path, file_name, file_format, file_hash,
                    formula, molecular_weight, smiles, inchikey,
                    atom_count, bond_count, thumbnail_png, updated_at
             FROM document_index
             WHERE file_path = ?1
             LIMIT 1;
-            "#
-        ).map_err(|e| e.to_string())?;
+            "#,
+            )
+            .map_err(|e| e.to_string())?;
 
         let mut rows = stmt.query(params![file_path]).map_err(|e| e.to_string())?;
         if let Some(row) = rows.next().map_err(|e| e.to_string())? {
@@ -146,7 +152,7 @@ impl Database {
                    atom_count, bond_count, thumbnail_png, updated_at
             FROM document_index
             WHERE (file_name LIKE ?1 OR formula LIKE ?1 OR smiles LIKE ?1)
-            "#
+            "#,
         );
 
         if min_mw.is_some() {
@@ -158,14 +164,60 @@ impl Database {
         sql.push_str(" ORDER BY updated_at DESC LIMIT ?4;");
 
         let mut stmt = conn.prepare(&sql).map_err(|e| e.to_string())?;
-        let rows = stmt.query_map(
-            params![
-                pattern,
-                min_mw.unwrap_or(0.0),
-                max_mw.unwrap_or(100_000.0),
-                limit as i64
-            ],
-            |row| {
+        let rows = stmt
+            .query_map(
+                params![
+                    pattern,
+                    min_mw.unwrap_or(0.0),
+                    max_mw.unwrap_or(100_000.0),
+                    limit as i64
+                ],
+                |row| {
+                    Ok(DocumentIndexRecord {
+                        id: row.get(0)?,
+                        file_path: row.get(1)?,
+                        file_name: row.get(2)?,
+                        file_format: row.get(3)?,
+                        file_hash: row.get(4)?,
+                        formula: row.get(5)?,
+                        molecular_weight: row.get(6)?,
+                        smiles: row.get(7)?,
+                        inchikey: row.get(8)?,
+                        atom_count: row.get::<_, i64>(9)? as usize,
+                        bond_count: row.get::<_, i64>(10)? as usize,
+                        thumbnail_png: row.get(11)?,
+                        updated_at: row.get::<_, i64>(12)? as u64,
+                    })
+                },
+            )
+            .map_err(|e| e.to_string())?;
+
+        let mut results = Vec::new();
+        for r in rows {
+            results.push(r.map_err(|e| e.to_string())?);
+        }
+        Ok(results)
+    }
+
+    /// Retrieve the most recently modified or opened documents
+    pub fn list_recent_documents(&self, limit: usize) -> Result<Vec<DocumentIndexRecord>, String> {
+        let conn = self.conn.lock().map_err(|e| e.to_string())?;
+
+        let mut stmt = conn
+            .prepare(
+                r#"
+            SELECT id, file_path, file_name, file_format, file_hash,
+                   formula, molecular_weight, smiles, inchikey,
+                   atom_count, bond_count, thumbnail_png, updated_at
+            FROM document_index
+            ORDER BY updated_at DESC
+            LIMIT ?1;
+            "#,
+            )
+            .map_err(|e| e.to_string())?;
+
+        let rows = stmt
+            .query_map(params![limit as i64], |row| {
                 Ok(DocumentIndexRecord {
                     id: row.get(0)?,
                     file_path: row.get(1)?,
@@ -181,48 +233,8 @@ impl Database {
                     thumbnail_png: row.get(11)?,
                     updated_at: row.get::<_, i64>(12)? as u64,
                 })
-            }
-        ).map_err(|e| e.to_string())?;
-
-        let mut results = Vec::new();
-        for r in rows {
-            results.push(r.map_err(|e| e.to_string())?);
-        }
-        Ok(results)
-    }
-
-    /// Retrieve the most recently modified or opened documents
-    pub fn list_recent_documents(&self, limit: usize) -> Result<Vec<DocumentIndexRecord>, String> {
-        let conn = self.conn.lock().map_err(|e| e.to_string())?;
-
-        let mut stmt = conn.prepare(
-            r#"
-            SELECT id, file_path, file_name, file_format, file_hash,
-                   formula, molecular_weight, smiles, inchikey,
-                   atom_count, bond_count, thumbnail_png, updated_at
-            FROM document_index
-            ORDER BY updated_at DESC
-            LIMIT ?1;
-            "#
-        ).map_err(|e| e.to_string())?;
-
-        let rows = stmt.query_map(params![limit as i64], |row| {
-            Ok(DocumentIndexRecord {
-                id: row.get(0)?,
-                file_path: row.get(1)?,
-                file_name: row.get(2)?,
-                file_format: row.get(3)?,
-                file_hash: row.get(4)?,
-                formula: row.get(5)?,
-                molecular_weight: row.get(6)?,
-                smiles: row.get(7)?,
-                inchikey: row.get(8)?,
-                atom_count: row.get::<_, i64>(9)? as usize,
-                bond_count: row.get::<_, i64>(10)? as usize,
-                thumbnail_png: row.get(11)?,
-                updated_at: row.get::<_, i64>(12)? as u64,
             })
-        }).map_err(|e| e.to_string())?;
+            .map_err(|e| e.to_string())?;
 
         let mut results = Vec::new();
         for r in rows {
@@ -242,10 +254,20 @@ impl Database {
             )
             .ok();
         if let Some(ref did) = doc_id_opt {
-            let _ = conn.execute("DELETE FROM document_fragments WHERE doc_id = ?1", params![did]);
-            let _ = conn.execute("DELETE FROM document_reactions WHERE doc_id = ?1", params![did]);
+            let _ = conn.execute(
+                "DELETE FROM document_fragments WHERE doc_id = ?1",
+                params![did],
+            );
+            let _ = conn.execute(
+                "DELETE FROM document_reactions WHERE doc_id = ?1",
+                params![did],
+            );
         }
-        let affected = conn.execute("DELETE FROM document_index WHERE file_path = ?1", params![file_path])
+        let affected = conn
+            .execute(
+                "DELETE FROM document_index WHERE file_path = ?1",
+                params![file_path],
+            )
             .map_err(|e| e.to_string())?;
         Ok(affected > 0)
     }
@@ -371,12 +393,12 @@ impl Database {
         }
 
         for step in &xdoc.reactions.steps {
-            let r_json = serde_json::to_string(&step.reactant_smiles)
-                .unwrap_or_else(|_| "[]".to_string());
-            let p_json = serde_json::to_string(&step.product_smiles)
-                .unwrap_or_else(|_| "[]".to_string());
-            let lbl_json = serde_json::to_string(&step.reagent_labels)
-                .unwrap_or_else(|_| "[]".to_string());
+            let r_json =
+                serde_json::to_string(&step.reactant_smiles).unwrap_or_else(|_| "[]".to_string());
+            let p_json =
+                serde_json::to_string(&step.product_smiles).unwrap_or_else(|_| "[]".to_string());
+            let lbl_json =
+                serde_json::to_string(&step.reagent_labels).unwrap_or_else(|_| "[]".to_string());
             tx.execute(
                 r#"
                 INSERT INTO document_reactions (

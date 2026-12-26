@@ -3,9 +3,14 @@ import { DockableToolbarFrame } from '@/components/toolbars/DockableToolbarFrame
 import { useDocumentStore } from '@/store';
 import { useTranslation } from '@/i18n';
 import { docGenerate3D, type Molecule3D } from '@/api';
+import {
+  docMeasure3DGeometry,
+  type Geometry3DMeasurementDto,
+} from '@/api/modules/domainCalculations';
+import { add3DPropertyAnnotation } from '@/plugin/structureActions';
 import { ELEMENT_CPK_HEX } from '@/constants/cadConstants';
 import { notificationService } from '@/services/notificationService';
-import { RotateCcw, Box, RefreshCw, Play, Pause, Copy, Download } from 'lucide-react';
+import { RotateCcw, Box, RefreshCw, Play, Pause, Copy, Download, Compass } from 'lucide-react';
 
 type RenderStyle3D = 'ball_stick' | 'wireframe' | 'spacefill';
 
@@ -36,10 +41,39 @@ export const Chem3DHotLinkWindow: React.FC = () => {
   const [rotX, setRotX] = useState<number>(0.35);
   const [rotY, setRotY] = useState<number>(0.55);
   const [zoom3D, setZoom3D] = useState<number>(1.0);
+  const [prop3DType, setProp3DType] = useState<
+    'distance' | 'angle' | 'dihedral' | 'centroid' | 'line' | 'plane'
+  >('distance');
+  const [measured3D, setMeasured3D] = useState<Geometry3DMeasurementDto | null>(null);
+  const [measureErr, setMeasureErr] = useState<string | null>(null);
   const isDraggingRef = useRef(false);
   const lastMousePosRef = useRef<[number, number]>([0, 0]);
 
   const docId = store.activeDoc?.id || '';
+  const selectedAtomIds = Array.from(store.selectedAtomIds);
+
+  useEffect(() => {
+    if (!docId || store.molecule.atoms.length === 0) {
+      setMeasured3D(null);
+      setMeasureErr(null);
+      return;
+    }
+    let alive = true;
+    void docMeasure3DGeometry(docId, selectedAtomIds, prop3DType)
+      .then((res) => {
+        if (!alive) return;
+        setMeasured3D(res);
+        setMeasureErr(null);
+      })
+      .catch((err) => {
+        if (!alive) return;
+        setMeasured3D(null);
+        setMeasureErr(String(err));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [docId, store.molecule, selectedAtomIds.join(','), prop3DType]);
 
   useEffect(() => {
     let active = true;
@@ -371,6 +405,64 @@ export const Chem3DHotLinkWindow: React.FC = () => {
 
           <div className="absolute bottom-1.5 left-2 text-[9px] text-slate-400 pointer-events-none select-none">
             {t('plugin_chem3d.hint', 'Drag to rotate • Scroll to zoom')}
+          </div>
+        </div>
+
+        {/* RDKit 3D Geometric & Pharmacophore Measurement Suite */}
+        <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+          <div className="flex items-center justify-between text-[10px]">
+            <span className="font-bold text-slate-700 flex items-center gap-1">
+              <Compass className="w-3 h-3 text-sky-600" />
+              <span>{t('plugin_chem3d.geom_props_title', '3D Geometric Properties')}</span>
+            </span>
+            <span className="font-mono text-[9.5px] text-slate-400">
+              {selectedAtomIds.length > 0
+                ? `${selectedAtomIds.length} sel.`
+                : t('plugin_chem3d.all_atoms', 'All')}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-1 text-[9.5px]">
+            {(
+              [
+                { id: 'distance', label: t('struct.3d_constraint.distance', 'Distance') },
+                { id: 'angle', label: t('struct.3d_constraint.angle', 'Angle') },
+                { id: 'dihedral', label: t('struct.3d_constraint.dihedral', 'Dihedral') },
+                { id: 'centroid', label: t('struct.3d_constraint.centroid', 'Centroid') },
+                { id: 'line', label: t('struct.3d_constraint.line', 'Line Axis') },
+                { id: 'plane', label: t('struct.3d_constraint.plane', 'Plane') },
+              ] as const
+            ).map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setProp3DType(p.id)}
+                className={`py-0.5 px-1 rounded border truncate font-medium cursor-pointer ${
+                  prop3DType === p.id
+                    ? 'bg-sky-600 text-white border-sky-600 font-semibold'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between gap-1.5 pt-0.5">
+            <div className="flex-1 py-1 px-2 rounded bg-white border border-slate-200 font-mono text-[10px] truncate text-slate-800">
+              {measured3D
+                ? measured3D.formatted_label
+                : measureErr || t('plugin_chem3d.select_atoms_hint', 'Select atoms on canvas')}
+            </div>
+            <button
+              type="button"
+              disabled={!measured3D}
+              onClick={() => add3DPropertyAnnotation(prop3DType)}
+              className="px-2 py-1 rounded bg-sky-600 hover:bg-sky-700 disabled:opacity-40 text-white font-semibold text-[10px] shrink-0 cursor-pointer"
+              title={t('plugin_chem3d.stamp_tip', 'Stamp 3D measurement annotation onto 2D canvas')}
+            >
+              {t('plugin_chem3d.stamp_btn', '+Annotate')}
+            </button>
           </div>
         </div>
 

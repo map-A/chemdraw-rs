@@ -21,7 +21,7 @@ export interface FeatureModule {
 }
 
 // Vite dynamic glob: scans built-in internal view/modal slices under @plugins/*/ui/index.ts.
-// Note: Optional toolbars live in standalone_plugins/ and are mounted strictly on install via ExternalPluginLoader.
+// Optional toolbars (including Nicknames Dictionary) live in standalone_plugins/ and mount on install.
 const pluginUiModules = import.meta.glob<FeatureModule>('@plugins/*/ui/index.ts', {
   eager: true,
 });

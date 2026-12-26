@@ -1,7 +1,7 @@
 //! Chemical properties, ECFP4 fingerprint calculation, and similarity metrics.
 
-use pyo3::prelude::*;
 use chemdraw_bridge::chemistry::MorganFingerprint;
+use pyo3::prelude::*;
 
 /// Compute Tanimoto similarity between two Float32 ECFP4 fingerprint vectors
 #[pyfunction]

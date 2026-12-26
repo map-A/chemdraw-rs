@@ -1108,14 +1108,41 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
         }
       } else if ((e.metaKey || e.ctrlKey) && (e.key === 's' || e.key === 'S')) {
         e.preventDefault();
-        if (e.shiftKey) {
+        if (e.altKey) {
+          void import('../plugin/structureActions').then((m) => m.toggleStructurePerspective());
+        } else if (e.shiftKey) {
           store.saveCurrentFileAs(undefined, targetDocId);
         } else {
           store.saveCurrentFile(targetDocId);
         }
-      } else if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      } else if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
         e.preventDefault();
-        store.cleanUpStructure(targetDocId);
+        if (e.shiftKey) {
+          void import('../plugin/structureActions').then((m) => m.checkValenceAndStructure());
+        } else if (e.altKey) {
+          void import('../plugin/structureActions').then((m) => m.toggleAromaticDisplay());
+        } else {
+          store.cleanUpStructure(targetDocId);
+        }
+      } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === 'd' || e.key === 'D')) {
+        e.preventDefault();
+        void import('../plugin/structureActions').then((m) => m.generateConformer3D());
+      } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === 'x' || e.key === 'X')) {
+        e.preventDefault();
+        void import('../plugin/structureActions').then((m) => m.cleanUpReaction());
+      } else if (
+        (e.metaKey || e.ctrlKey) &&
+        (e.shiftKey || e.altKey) &&
+        (e.key === 'n' || e.key === 'N')
+      ) {
+        e.preventDefault();
+        if (e.altKey) {
+          void import('../plugin/structureActions').then((m) => m.convertStructureToName());
+        } else {
+          void import('../components/inspector/inspectorEvents').then((m) =>
+            m.focusInspectorSection('naming')
+          );
+        }
       } else if (e.key === 'Escape') {
         e.preventDefault();
         setInlineEditor({ visible: false, wx: 0, wy: 0, targetAtomId: null });
@@ -1155,7 +1182,17 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ docId }) => {
           return;
         }
 
-        // Hovered-Atom Element Relabeling & Inline Formula Editor ([Enter])
+        // Hovered-Atom Element Relabeling & Inline Formula Editor ([Enter] or [/])
+        if ((hoveredAtom || store.selectedAtomIds.size > 0) && e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          e.preventDefault();
+          if (hoveredAtom) {
+            store.setSelection([hoveredAtom.id], [], [], [], [], [], targetDocId);
+          }
+          void import('../components/inspector/inspectorEvents').then((m) =>
+            m.focusInspectorSection('structure_props')
+          );
+          return;
+        }
         if (hoveredAtom && !e.metaKey && !e.ctrlKey && !e.altKey) {
           if (e.key === 'Enter') {
             e.preventDefault();

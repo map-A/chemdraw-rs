@@ -42,7 +42,8 @@ impl Database {
                 draft.snapshot_xcdx,
                 draft.last_active_at as i64,
             ],
-        ).map_err(|e| format!("Failed to save session draft: {}", e))?;
+        )
+        .map_err(|e| format!("Failed to save session draft: {}", e))?;
 
         Ok(())
     }
@@ -51,26 +52,30 @@ impl Database {
     pub fn list_session_drafts(&self) -> Result<Vec<SessionDraftRecord>, String> {
         let conn = self.conn.lock().map_err(|e| e.to_string())?;
 
-        let mut stmt = conn.prepare(
-            r#"
+        let mut stmt = conn
+            .prepare(
+                r#"
             SELECT doc_id, tab_index, file_path, is_dirty,
                    wal_log_bytes, snapshot_xcdx, last_active_at
             FROM editor_sessions
             ORDER BY tab_index ASC;
-            "#
-        ).map_err(|e| e.to_string())?;
+            "#,
+            )
+            .map_err(|e| e.to_string())?;
 
-        let rows = stmt.query_map([], |row| {
-            Ok(SessionDraftRecord {
-                doc_id: row.get(0)?,
-                tab_index: row.get(1)?,
-                file_path: row.get(2)?,
-                is_dirty: row.get::<_, i32>(3)? != 0,
-                wal_log_bytes: row.get(4)?,
-                snapshot_xcdx: row.get(5)?,
-                last_active_at: row.get::<_, i64>(6)? as u64,
+        let rows = stmt
+            .query_map([], |row| {
+                Ok(SessionDraftRecord {
+                    doc_id: row.get(0)?,
+                    tab_index: row.get(1)?,
+                    file_path: row.get(2)?,
+                    is_dirty: row.get::<_, i32>(3)? != 0,
+                    wal_log_bytes: row.get(4)?,
+                    snapshot_xcdx: row.get(5)?,
+                    last_active_at: row.get::<_, i64>(6)? as u64,
+                })
             })
-        }).map_err(|e| e.to_string())?;
+            .map_err(|e| e.to_string())?;
 
         let mut drafts = Vec::new();
         for r in rows {
@@ -82,7 +87,11 @@ impl Database {
     /// Remove a saved draft once a document is saved or closed normally
     pub fn remove_session_draft(&self, doc_id: &str) -> Result<bool, String> {
         let conn = self.conn.lock().map_err(|e| e.to_string())?;
-        let affected = conn.execute("DELETE FROM editor_sessions WHERE doc_id = ?1", params![doc_id])
+        let affected = conn
+            .execute(
+                "DELETE FROM editor_sessions WHERE doc_id = ?1",
+                params![doc_id],
+            )
             .map_err(|e| e.to_string())?;
         Ok(affected > 0)
     }

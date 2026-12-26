@@ -1266,4 +1266,222 @@ mod tests {
             2
         );
     }
+
+    #[test]
+    fn test_rdkit_structure_ops_expand_contract_aromatic_3d_and_undo() {
+        use chemdraw_bridge::structures::StructureTarget;
+        use chemdraw_xcdx::BondType;
+
+        let mut center = CommandCenter::new();
+        center.open_blank("struct-rdkit", None);
+
+        // 1. Place Kekule benzene ring -> RDKit toggle_aromatic alternates Kekule <-> Aromatic & Undoes cleanly
+        let ring_rec = center
+            .dispatch(
+                "struct-rdkit",
+                XcdxCommand::PasteContent {
+                    content: "C1=CC=CC=C1".to_string(),
+                    target_pos: Some([180.0, 180.0]),
+                },
+                None,
+            )
+            .expect("place benzene");
+        let _ = StructureTarget::Atom;
+        assert_eq!(ring_rec.added_atom_ids.len(), 6);
+
+        center
+            .dispatch(
+                "struct-rdkit",
+                XcdxCommand::ApplyStructureAction {
+                    action: "toggle_aromatic".to_string(),
+                    atom_ids: Vec::new(),
+                    bond_ids: Vec::new(),
+                    extra: None,
+                },
+                None,
+            )
+            .expect("toggle aromatic");
+        let mol_arom = center.get_xdoc("struct-rdkit").unwrap().merged_molecule();
+        assert!(
+            mol_arom
+                .bonds
+                .iter()
+                .all(|b| b.bond_type == BondType::Aromatic)
+        );
+
+        // Toggle back -> Kekule alternating 3 Single + 3 Double bonds (not naive idx % 2!)
+        center
+            .dispatch(
+                "struct-rdkit",
+                XcdxCommand::ApplyStructureAction {
+                    action: "toggle_aromatic".to_string(),
+                    atom_ids: Vec::new(),
+                    bond_ids: Vec::new(),
+                    extra: None,
+                },
+                None,
+            )
+            .expect("toggle kekule");
+        let mol_kek = center.get_xdoc("struct-rdkit").unwrap().merged_molecule();
+        let double_count = mol_kek
+            .bonds
+            .iter()
+            .filter(|b| b.bond_type == BondType::Double)
+            .count();
+        let single_count = mol_kek
+            .bonds
+            .iter()
+            .filter(|b| b.bond_type == BondType::Single)
+            .count();
+        assert_eq!(double_count, 3);
+        assert_eq!(single_count, 3);
+
+        // 2. Sprout substituent, label as `COOH`, then `expand_labels` -> grows real C(=O)O 3-atom subgraph!
+        let sprout_rec = center
+            .dispatch(
+                "struct-rdkit",
+                XcdxCommand::SproutBond {
+                    atom_id: ring_rec.added_atom_ids[0],
+                    bond_type: BondType::Single,
+                    element: "C".to_string(),
+                    angle_rad: None,
+                },
+                None,
+            )
+            .expect("sprout C");
+        let sub_aid = sprout_rec.added_atom_ids[0];
+        center
+            .dispatch(
+                "struct-rdkit",
+                XcdxCommand::SetAtomProps {
+                    atom_id: sub_aid,
+                    element: None,
+                    charge: None,
+                    isotope: None,
+                    radical: None,
+                    custom_label: Some(Some("COOH".to_string())),
+                },
+                None,
+            )
+            .expect("label COOH");
+
+        center
+            .dispatch(
+                "struct-rdkit",
+                XcdxCommand::ApplyStructureAction {
+                    action: "expand_labels".to_string(),
+                    atom_ids: vec![sub_aid],
+                    bond_ids: Vec::new(),
+                    extra: None,
+                },
+                None,
+            )
+            .expect("expand COOH");
+        let mol_expanded = center.get_xdoc("struct-rdkit").unwrap().merged_molecule();
+        assert_eq!(mol_expanded.atoms.len(), 9); // 6 ring C + 1 C + 2 O!
+        assert_eq!(
+            mol_expanded
+                .atoms
+                .iter()
+                .filter(|a| a.element == "O")
+                .count(),
+            2
+        );
+
+        // Contract the 3 carboxyl atoms back -> RDKit recognizes `COOH`!
+        let carboxyl_ids: Vec<usize> = mol_expanded
+            .atoms
+            .iter()
+            .filter(|a| !ring_rec.added_atom_ids.contains(&a.id))
+            .map(|a| a.id)
+            .collect();
+        assert_eq!(carboxyl_ids.len(), 3);
+        center
+            .dispatch(
+                "struct-rdkit",
+                XcdxCommand::ApplyStructureAction {
+                    action: "contract_labels".to_string(),
+                    atom_ids: carboxyl_ids,
+                    bond_ids: Vec::new(),
+                    extra: None,
+                },
+                None,
+            )
+            .expect("contract carboxyl");
+        let mol_contracted = center.get_xdoc("struct-rdkit").unwrap().merged_molecule();
+        assert_eq!(mol_contracted.atoms.len(), 7);
+        assert!(
+            mol_contracted
+                .atoms
+                .iter()
+                .any(|a| a.custom_label.as_deref() == Some("COOH"))
+        );
+
+        // Single-step Undo restores the 9-atom expanded benzoic acid!
+        center.undo("struct-rdkit").expect("undo contract");
+        assert_eq!(
+            center
+                .get_xdoc("struct-rdkit")
+                .unwrap()
+                .merged_molecule()
+                .atoms
+                .len(),
+            9
+        );
+
+        // 3. Multi-center organometallic attachment & 3D geometric measurement stamp + Undo
+        center
+            .dispatch(
+                "struct-rdkit",
+                XcdxCommand::ApplyStructureAction {
+                    action: "add_multicenter".to_string(),
+                    atom_ids: ring_rec.added_atom_ids.clone(),
+                    bond_ids: Vec::new(),
+                    extra: Some("Fe".to_string()),
+                },
+                None,
+            )
+            .expect("add multicenter");
+        assert!(
+            center
+                .get_xdoc("struct-rdkit")
+                .unwrap()
+                .merged_molecule()
+                .atoms
+                .iter()
+                .any(|a| a.element == "Fe")
+        );
+        center.undo("struct-rdkit").expect("undo multicenter");
+
+        center
+            .dispatch(
+                "struct-rdkit",
+                XcdxCommand::ApplyStructureAction {
+                    action: "stamp_3d_property".to_string(),
+                    atom_ids: vec![ring_rec.added_atom_ids[0], ring_rec.added_atom_ids[1]],
+                    bond_ids: Vec::new(),
+                    extra: Some("distance".to_string()),
+                },
+                None,
+            )
+            .expect("stamp 3D distance");
+        assert_eq!(
+            center
+                .get_xdoc("struct-rdkit")
+                .unwrap()
+                .graphics
+                .text_boxes
+                .len(),
+            1
+        );
+        center.undo("struct-rdkit").expect("undo 3D stamp");
+        assert!(
+            center
+                .get_xdoc("struct-rdkit")
+                .unwrap()
+                .graphics
+                .text_boxes
+                .is_empty()
+        );
+    }
 }

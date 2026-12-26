@@ -3,7 +3,7 @@ import { FILE_MENU_SLOT_ITEMS } from './fileMenu';
 import { EDIT_MENU_SLOT_ITEMS } from './editMenu';
 import { VIEW_ACTIONS, VIEW_MENU_SLOT_ITEMS } from './viewMenu';
 import { OBJECT_COMPAT_ACTIONS } from './objectMenu';
-import { STRUCTURE_MENU_SLOT_ITEMS } from './structureMenu';
+import { STRUCTURE_COMPAT_ACTIONS } from './structureMenu';
 import { HELP_MENU_SLOT_ITEMS } from './helpMenu';
 import type { MenuSlotContribution } from './types';
 
@@ -11,7 +11,6 @@ export const ALL_CONVERGED_SLOT_ITEMS: MenuSlotContribution[] = [
   ...FILE_MENU_SLOT_ITEMS,
   ...EDIT_MENU_SLOT_ITEMS,
   ...VIEW_MENU_SLOT_ITEMS,
-  ...STRUCTURE_MENU_SLOT_ITEMS,
   ...HELP_MENU_SLOT_ITEMS,
 ];
 
@@ -22,6 +21,10 @@ for (const [cmdId, fn] of Object.entries(VIEW_ACTIONS)) {
 }
 
 for (const [cmdId, fn] of Object.entries(OBJECT_COMPAT_ACTIONS)) {
+  ACTION_MAP.set(cmdId, fn);
+}
+
+for (const [cmdId, fn] of Object.entries(STRUCTURE_COMPAT_ACTIONS)) {
   ACTION_MAP.set(cmdId, fn);
 }
 

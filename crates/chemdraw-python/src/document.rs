@@ -1,14 +1,14 @@
 //! Desktop Document and Canvas Transaction bindings for Python.
 
+use crate::molecule::PyMolecule;
+use crate::primitives::{PyStructureFragment, resolve_py_target};
+use chemdraw_bridge::chemistry::RingKind;
+use chemdraw_bridge::history::{TransactionOp, global_history};
+use chemdraw_bridge::structures::{
+    StructureTarget, apply_structure_to_molecule, place_structure_fragment,
+};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
-use chemdraw_bridge::chemistry::RingKind;
-use chemdraw_bridge::history::{global_history, TransactionOp};
-use chemdraw_bridge::structures::{
-    apply_structure_to_molecule, place_structure_fragment, StructureTarget,
-};
-use crate::molecule::PyMolecule;
-use crate::primitives::{resolve_py_target, PyStructureFragment};
 
 fn emit_canvas_action(payload: &serde_json::Value) {
     use std::io::Write;
@@ -57,7 +57,10 @@ impl PyDocument {
         let history = global_history()
             .lock()
             .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
-        let mol = history.get_molecule(&self.doc_id).cloned().unwrap_or_default();
+        let mol = history
+            .get_molecule(&self.doc_id)
+            .cloned()
+            .unwrap_or_default();
         Ok(PyMolecule { inner: mol })
     }
 
@@ -96,7 +99,9 @@ impl PyDocument {
             .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
         let doc_mol = history.ensure_molecule_mut(&self.doc_id);
         let prev = doc_mol.clone();
-        if let Ok(new_mol) = chemdraw_bridge::chemistry::smiles::smiles_to_molecule(smiles, [0.0, 0.0]) {
+        if let Ok(new_mol) =
+            chemdraw_bridge::chemistry::smiles::smiles_to_molecule(smiles, [0.0, 0.0])
+        {
             *doc_mol = new_mol;
         }
         let next = doc_mol.clone();
@@ -156,7 +161,12 @@ impl PyDocument {
             .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
         let mol = history.ensure_molecule_mut(&self.doc_id);
         let prev = mol.clone();
-        chemdraw_bridge::chemistry::rings::stamp_ring(mol, [center.0, center.1], r_kind, bond_length);
+        chemdraw_bridge::chemistry::rings::stamp_ring(
+            mol,
+            [center.0, center.1],
+            r_kind,
+            bond_length,
+        );
         let next = mol.clone();
 
         history.push_op(
@@ -222,15 +232,9 @@ impl PyDocument {
         let prev = mol.clone();
 
         let start = std::time::Instant::now();
-        let placed = apply_structure_to_molecule(
-            mol,
-            tool_id,
-            target.clone(),
-            b_len,
-            rotation,
-            scale,
-        )
-        .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(e))?;
+        let placed =
+            apply_structure_to_molecule(mol, tool_id, target.clone(), b_len, rotation, scale)
+                .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(e))?;
         let elapsed_us = start.elapsed().as_nanos() as f64 / 1_000.0;
         let next = mol.clone();
 
@@ -294,14 +298,9 @@ impl PyDocument {
         let prev = mol.clone();
 
         let start = std::time::Instant::now();
-        let placed = place_structure_fragment(
-            mol,
-            &fragment.inner,
-            target.clone(),
-            rotation,
-            scale,
-        )
-        .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(e))?;
+        let placed =
+            place_structure_fragment(mol, &fragment.inner, target.clone(), rotation, scale)
+                .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(e))?;
         let elapsed_us = start.elapsed().as_nanos() as f64 / 1_000.0;
         let next = mol.clone();
 
@@ -403,7 +402,12 @@ impl PyDocument {
             .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
         let mol = history.ensure_molecule_mut(&self.doc_id);
         let prev = mol.clone();
-        let table_id = mol.add_table([bounds.0, bounds.1, bounds.2, bounds.3], rows, cols, stroke_width);
+        let table_id = mol.add_table(
+            [bounds.0, bounds.1, bounds.2, bounds.3],
+            rows,
+            cols,
+            stroke_width,
+        );
         let next = mol.clone();
 
         history.push_op(
@@ -468,11 +472,17 @@ impl PyDocument {
         angle: Option<f32>,
         scale: Option<f32>,
     ) -> PyResult<Bound<'py, PyDict>> {
-        let (tmpl_item, tmpl_id) = if let Ok(py_tmpl) = template_or_id.extract::<crate::templates::PyTemplateItem>() {
+        let (tmpl_item, tmpl_id) = if let Ok(py_tmpl) =
+            template_or_id.extract::<crate::templates::PyTemplateItem>()
+        {
             (py_tmpl.inner.clone(), py_tmpl.inner.id.clone())
         } else if let Ok(id_str) = template_or_id.extract::<String>() {
-            let found = chemdraw_bridge::structures::get_template(&id_str)
-                .ok_or_else(|| PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Template '{}' not found", id_str)))?;
+            let found = chemdraw_bridge::structures::get_template(&id_str).ok_or_else(|| {
+                PyErr::new::<pyo3::exceptions::PyValueError, _>(format!(
+                    "Template '{}' not found",
+                    id_str
+                ))
+            })?;
             (found.clone(), id_str)
         } else {
             return Err(PyErr::new::<pyo3::exceptions::PyTypeError, _>(
@@ -501,16 +511,16 @@ impl PyDocument {
                     tmpl_item.is_figure,
                 )
                 .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e))?;
-            (dto.added_atom_ids, dto.added_bond_ids, dto.document_state.molecule)
+            (
+                dto.added_atom_ids,
+                dto.added_bond_ids,
+                dto.document_state.molecule,
+            )
         } else {
             let mol = history.ensure_molecule_mut(&self.doc_id);
             let prev = mol.clone();
             let placed = chemdraw_bridge::structures::stamp_template_to_molecule(
-                mol,
-                &tmpl_item,
-                target_pos,
-                angle_rad,
-                s,
+                mol, &tmpl_item, target_pos, angle_rad, s,
             );
             let next_m = mol.clone();
             history.push_op(

@@ -1,6 +1,6 @@
-use std::time::{SystemTime, UNIX_EPOCH};
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::Database;
 
@@ -175,7 +175,10 @@ impl Database {
     }
 
     /// Get element by atomic number
-    pub fn get_element_by_atomic_number(&self, atomic_number: u32) -> Result<Option<ElementRecord>, String> {
+    pub fn get_element_by_atomic_number(
+        &self,
+        atomic_number: u32,
+    ) -> Result<Option<ElementRecord>, String> {
         let _ = self.seed_builtin_elements_if_needed();
         let conn = self.conn.lock().map_err(|e| e.to_string())?;
         let mut stmt = conn

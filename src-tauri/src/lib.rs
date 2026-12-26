@@ -230,6 +230,8 @@ pub fn run() {
             doc_apply_style_patch,
             doc_scale_coordinates,
             doc_apply_structure_action,
+            doc_diagnose_structure,
+            doc_measure_3d_geometry,
             doc_search_entities,
             doc_analyze_structure_props,
             doc_structure_to_name,

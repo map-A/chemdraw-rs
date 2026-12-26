@@ -3,6 +3,7 @@ export interface NmrPeak {
   intensity: number;
   splitting: string;
   assignment: string;
+  atom_ids?: number[];
 }
 
 export interface NmrSpectrumResult {

@@ -24,6 +24,7 @@ import {
 import { useDocumentStore } from '../../store';
 import { useTranslation } from '../../i18n';
 import {
+  augmentedCleanUpReaction,
   autoFormatFormula,
   autonumberReaction,
   cleanUpReaction,
@@ -379,9 +380,16 @@ export const ReactionArrowContextSection: React.FC<{ selectedArrows: ReactionArr
               <button
                 type="button"
                 onClick={() => void cleanUpReaction()}
-                className="col-span-2 py-1 px-2 rounded bg-white border border-slate-200 text-slate-700 font-medium text-[10px]"
+                className="py-1 px-2 rounded bg-white border border-slate-200 text-slate-700 font-medium text-[10px]"
               >
                 {t('inspector.rxn_align_cleanup', 'Align & Clean Up Reaction Scheme')}
+              </button>
+              <button
+                type="button"
+                onClick={() => augmentedCleanUpReaction()}
+                className="py-1 px-2 rounded bg-white border border-slate-200 text-slate-700 font-medium text-[10px]"
+              >
+                {t('inspector.rxn_align_conds', 'Align Conditions')}
               </button>
             </div>
           </div>
@@ -573,6 +581,22 @@ export const BracketContextSection: React.FC<{ selectedBrackets: DrawingBracket[
               <option value="Either">Either / Random</option>
             </select>
           </div>
+        </div>
+
+        <div>
+          <label className="text-[10px] text-slate-500 block mb-0.5">
+            {t('inspector.bracket_flip_label', 'Repeat Orientation Flip')}
+          </label>
+          <select
+            value={focused.flip_type || 'NoFlip'}
+            onChange={(e) =>
+              patchAll({ flip_type: e.target.value as DrawingBracket['flip_type'] })
+            }
+            className="w-full py-1 px-1 bg-white border border-slate-200 rounded text-[11px]"
+          >
+            <option value="NoFlip">No Flip</option>
+            <option value="Flip">Ladder / Flip Ends</option>
+          </select>
         </div>
       </div>
     </div>

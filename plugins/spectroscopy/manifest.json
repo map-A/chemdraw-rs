@@ -27,6 +27,18 @@
         "command_id": "spec.predict_13c_nmr",
         "label": "📈 预测 ¹³C-NMR 核磁共振碳谱",
         "order": 11
+      },
+      {
+        "menu_path": ["Spectroscopy"],
+        "command_id": "spec.make_assignment",
+        "label": "Make NMR Spectrum Assignment",
+        "order": 15
+      },
+      {
+        "menu_path": ["Spectroscopy"],
+        "command_id": "spec.clear_assignment",
+        "label": "Clear NMR Spectrum Assignment",
+        "order": 16
       }
     ],
     "views": [

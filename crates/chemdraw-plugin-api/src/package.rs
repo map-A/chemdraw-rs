@@ -13,8 +13,8 @@ pub struct PluginPackage {
 /// Unpack a plugin package archive (.zip / .cdxpkg)
 pub fn unpack_plugin_package(bytes: &[u8]) -> Result<PluginPackage, String> {
     let cursor = Cursor::new(bytes);
-    let mut archive = ZipArchive::new(cursor)
-        .map_err(|e| format!("无法解压插件包 (无效 ZIP 容器): {}", e))?;
+    let mut archive =
+        ZipArchive::new(cursor).map_err(|e| format!("无法解压插件包 (无效 ZIP 容器): {}", e))?;
 
     let mut manifest_candidate: Option<(usize, String)> = None; // (depth, content)
     let mut files = HashMap::new();
@@ -46,7 +46,10 @@ pub fn unpack_plugin_package(bytes: &[u8]) -> Result<PluginPackage, String> {
         if let Ok(text) = String::from_utf8(buffer.clone()) {
             if is_manifest {
                 let depth = raw_name.matches('/').count();
-                if manifest_candidate.as_ref().map_or(true, |(d, _)| depth < *d) {
+                if manifest_candidate
+                    .as_ref()
+                    .map_or(true, |(d, _)| depth < *d)
+                {
                     manifest_candidate = Some((depth, text.clone()));
                 }
             }
@@ -80,8 +83,8 @@ pub fn pack_plugin_package(
     let mut buffer = Vec::new();
     {
         let mut writer = ZipWriter::new(Cursor::new(&mut buffer));
-        let options = SimpleFileOptions::default()
-            .compression_method(zip::CompressionMethod::Deflated);
+        let options =
+            SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
 
         writer
             .start_file("plugin.json", options)
@@ -124,6 +127,9 @@ mod tests {
 
         let package = unpack_plugin_package(&zip_bytes).expect("unpack failed");
         assert_eq!(package.manifest_json, manifest);
-        assert_eq!(package.files.get("README.md").map(|s| s.as_str()), Some("# Test Plugin"));
+        assert_eq!(
+            package.files.get("README.md").map(|s| s.as_str()),
+            Some("# Test Plugin")
+        );
     }
 }

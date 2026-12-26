@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  BookMarked,
   BookOpen,
   Compass,
   FileSpreadsheet,
@@ -22,6 +23,7 @@ import type { JournalPreset } from '../../types/chem';
 import { InlineColorPaletteCard } from './InlineColorPaletteCard';
 import { InlineFontTypographyCard } from './InlineFontTypographyCard';
 import { AnalysisAndPropertiesSection } from './AnalysisAndPropertiesSection';
+import { StructureDiagnosticsCard } from './StructureDiagnosticsCard';
 import { INSPECTOR_FOCUS_EVENT, type InspectorFocusRequest } from './inspectorEvents';
 
 const JOURNAL_CARDS: { id: JournalPreset; label: string; sub: string }[] = [
@@ -49,9 +51,11 @@ export const ContextualDocumentPane: React.FC<ContextualDocumentPaneProps> = ({
 
   const [tab, setTab] = useState<DocumentSubTab>(requestedTab ?? 'style');
   const [expandThermoByDefault, setExpandThermoByDefault] = useState(false);
+  const [expandDiagnostics, setExpandDiagnostics] = useState(false);
   const [nameQuery, setNameQuery] = useState('');
   const [nameHint, setNameHint] = useState<string | null>(null);
   const [, setPlugVer] = useState(0);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (requestedTab) {
@@ -65,9 +69,18 @@ export const ContextualDocumentPane: React.FC<ContextualDocumentPaneProps> = ({
       if (!detail) return;
       if (detail.target === 'analysis') {
         setTab('analysis');
+      } else if (detail.target === 'diagnostics') {
+        setExpandDiagnostics(true);
+        setTab('analysis');
       } else if (detail.target === 'properties') {
         setExpandThermoByDefault(true);
         setTab('analysis');
+      } else if (detail.target === 'naming') {
+        setTab('lab');
+        if (detail.prefillText) {
+          setNameQuery(detail.prefillText);
+        }
+        setTimeout(() => nameInputRef.current?.focus(), 40);
       } else if (detail.target === 'color' || detail.target === 'font') {
         setTab('style');
       }
@@ -88,13 +101,17 @@ export const ContextualDocumentPane: React.FC<ContextualDocumentPaneProps> = ({
   const isPeriodicInstalled = pluginRegistry.isPluginInstalled('chemdraw.plugin.periodic_table');
   const isMetaInstalled = pluginRegistry.isPluginInstalled('chemdraw.plugin.object_metadata');
   const isFramesInstalled = pluginRegistry.isPluginInstalled('chemdraw.plugin.publication_frames');
+  const isNicknamesInstalled = pluginRegistry.isPluginInstalled(
+    'chemdraw.plugin.nicknames_dictionary'
+  );
   const hasAnyDomainToolInstalled =
     isTlcInstalled ||
     isOrbitalsInstalled ||
     isStoichInstalled ||
     isPeriodicInstalled ||
     isMetaInstalled ||
-    isFramesInstalled;
+    isFramesInstalled ||
+    isNicknamesInstalled;
 
   const handleQuickNameInsert = async () => {
     const q = nameQuery.trim();
@@ -325,7 +342,10 @@ export const ContextualDocumentPane: React.FC<ContextualDocumentPaneProps> = ({
       )}
 
       {tab === 'analysis' && (
-        <AnalysisAndPropertiesSection defaultExpandThermo={expandThermoByDefault} />
+        <div className="space-y-3">
+          <StructureDiagnosticsCard autoExpand={expandDiagnostics} />
+          <AnalysisAndPropertiesSection defaultExpandThermo={expandThermoByDefault} />
+        </div>
       )}
 
       {tab === 'lab' && (
@@ -338,6 +358,7 @@ export const ContextualDocumentPane: React.FC<ContextualDocumentPaneProps> = ({
             </div>
             <div className="flex gap-1">
               <input
+                ref={nameInputRef}
                 type="text"
                 value={nameQuery}
                 onChange={(e) => setNameQuery(e.target.value)}
@@ -425,6 +446,16 @@ export const ContextualDocumentPane: React.FC<ContextualDocumentPaneProps> = ({
                 >
                   <BookOpen className="w-3.5 h-3.5 text-rose-600" />
                   <span>{t('inspector.tool_pub_frames', 'Publication Frames')}</span>
+                </button>
+              )}
+              {isNicknamesInstalled && (
+                <button
+                  type="button"
+                  onClick={() => toolbox.toggleToolbar('nicknames_dictionary')}
+                  className="py-1.5 px-2 rounded bg-white hover:bg-slate-50 border border-slate-200 font-medium flex items-center gap-1.5"
+                >
+                  <BookMarked className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>{t('inspector.tool_nicknames', 'Nicknames Dict')}</span>
                 </button>
               )}
             </div>

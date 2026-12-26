@@ -1,15 +1,15 @@
 //! High-performance in-memory Molecule model bindings for Python.
 
-use pyo3::prelude::*;
-use pyo3::types::PyDict;
-use chemdraw_bridge::model::{BondType, Molecule};
+use crate::primitives::{PyStructureFragment, resolve_py_target};
 use chemdraw_bridge::chemistry::{
     calculate_chemical_properties, calculate_ecfp4, molecule_to_smiles, smiles_to_molecule,
 };
+use chemdraw_bridge::model::{BondType, Molecule};
 use chemdraw_bridge::structures::{
-    apply_structure_to_molecule, place_structure_fragment, StructureTarget,
+    StructureTarget, apply_structure_to_molecule, place_structure_fragment,
 };
-use crate::primitives::{resolve_py_target, PyStructureFragment};
+use pyo3::prelude::*;
+use pyo3::types::PyDict;
 
 /// Python wrapper for chemical molecules
 #[pyclass(name = "Molecule")]
@@ -63,8 +63,19 @@ impl PyMolecule {
 
     /// Add a table graphic to the molecule
     #[pyo3(signature = (bounds, rows = 2, cols = 2, stroke_width = 1.0))]
-    pub fn add_table(&mut self, bounds: (f32, f32, f32, f32), rows: usize, cols: usize, stroke_width: f32) -> usize {
-        self.inner.add_table([bounds.0, bounds.1, bounds.2, bounds.3], rows, cols, stroke_width)
+    pub fn add_table(
+        &mut self,
+        bounds: (f32, f32, f32, f32),
+        rows: usize,
+        cols: usize,
+        stroke_width: f32,
+    ) -> usize {
+        self.inner.add_table(
+            [bounds.0, bounds.1, bounds.2, bounds.3],
+            rows,
+            cols,
+            stroke_width,
+        )
     }
 
     /// Sprout a new bond from an existing atom at the ChemDraw optimal outward valence angle.
@@ -146,7 +157,10 @@ impl PyMolecule {
 
     /// Export molecule to SVG format (ACS 1996 compliant)
     pub fn to_svg(&self) -> String {
-        chemdraw_bridge::export::svg::export_to_svg(&self.inner, &chemdraw_bridge::model::ChemicalStyle::default())
+        chemdraw_bridge::export::svg::export_to_svg(
+            &self.inner,
+            &chemdraw_bridge::model::ChemicalStyle::default(),
+        )
     }
 
     /// Return the raw JSON representation of the Molecule
@@ -275,11 +289,17 @@ impl PyMolecule {
         angle: Option<f32>,
         scale: Option<f32>,
     ) -> PyResult<Bound<'py, PyDict>> {
-        let (tmpl_item, tmpl_id) = if let Ok(py_tmpl) = template_or_id.extract::<crate::templates::PyTemplateItem>() {
+        let (tmpl_item, tmpl_id) = if let Ok(py_tmpl) =
+            template_or_id.extract::<crate::templates::PyTemplateItem>()
+        {
             (py_tmpl.inner.clone(), py_tmpl.inner.id.clone())
         } else if let Ok(id_str) = template_or_id.extract::<String>() {
-            let found = chemdraw_bridge::structures::get_template(&id_str)
-                .ok_or_else(|| PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Template '{}' not found", id_str)))?;
+            let found = chemdraw_bridge::structures::get_template(&id_str).ok_or_else(|| {
+                PyErr::new::<pyo3::exceptions::PyValueError, _>(format!(
+                    "Template '{}' not found",
+                    id_str
+                ))
+            })?;
             (found.clone(), id_str)
         } else {
             return Err(PyErr::new::<pyo3::exceptions::PyTypeError, _>(

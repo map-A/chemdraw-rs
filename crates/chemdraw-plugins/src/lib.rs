@@ -14,10 +14,12 @@ pub mod biopolymers;
 pub mod graphics_stamps;
 pub mod markush_naming;
 pub mod quantum_crystal;
+pub mod rdkit_engine;
 pub mod retrosynthesis;
 pub mod spectroscopy;
 pub mod stoichiometry;
 pub mod structure_analysis;
+pub mod structure_ops;
 
 pub use biopolymers::{
     BioSequenceStatsDto, BiopolymerClipboardResolution, analyze_biopolymer_sequence,
@@ -34,6 +36,11 @@ pub use quantum_crystal::{
     CrystalCellMetricsDto, calculate_crystal_cell, calculate_crystal_cell_on_xcdx,
     generate_dft_deck_on_xcdx, generate_dft_input_deck,
 };
+pub use rdkit_engine::{
+    compute_inchi_and_key, find_embedded_python_path, inchi_to_2d_molblock,
+    rdkit_depict_molecule_2d, rdkit_expand_functional_group, rdkit_map_reaction_mcs,
+    rdkit_match_substituent_abbreviation, rdkit_toggle_aromatic, try_lookup_iupac_smiles,
+};
 pub use retrosynthesis::{
     RetroDisconnectDto, RetroPrecursorDto, RetroRouteNodeDto, analyze_retrosynthesis_on_xcdx,
     analyze_retrosynthesis_tree,
@@ -48,6 +55,11 @@ pub use stoichiometry::{
 pub use structure_analysis::{
     ChemicalPropertyReport, StructureToNameDto, analyze_structure, analyze_structure_on_xcdx,
     structure_to_iupac_or_common_name,
+};
+pub use structure_ops::{
+    BUILTIN_FUNCTIONAL_GROUP_NICKNAMES, Geometry3DMeasurementDto, StructureDiagnosticDto,
+    StructureValidationReportDto, contract_labels_on_molecule, expand_labels_on_molecule,
+    lookup_functional_group_smiles, measure_3d_geometry_on_xcdx, validate_structure_on_xcdx,
 };
 
 use chemdraw_xcdx::{Molecule, XcdxDocument};

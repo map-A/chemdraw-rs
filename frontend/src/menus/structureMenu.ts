@@ -1,6 +1,4 @@
-import type { MenuSlotContribution, MenuSlotItemDef } from './types';
 import { executeWasmAction } from '../plugin/wasmDispatcher';
-import structureMenuData from './data/structureMenu.json';
 
 const STRUCTURE_WASM_MAP: Record<string, string> = {
   'struct.check_structure': 'struct.check_structure',
@@ -41,19 +39,14 @@ const STRUCTURE_WASM_MAP: Record<string, string> = {
   'struct.struct_to_name': 'struct.struct_to_name',
   'struct.define_nickname': 'struct.define_nickname',
   'struct.add_to_dictionary': 'struct.add_to_dictionary',
+  'struct.make_spectrum_assignment': 'struct.make_spectrum_assignment',
+  'struct.clear_spectrum_assignment': 'struct.clear_spectrum_assignment',
 };
 
-export const STRUCTURE_MENU_SLOT_ITEMS: MenuSlotContribution[] = (structureMenuData as MenuSlotItemDef[]).map((item) => {
-  const cid = item.commandId || item.id;
-  let action: (() => void | Promise<void>) | undefined;
-  if (STRUCTURE_WASM_MAP[cid]) {
-    const wasmCmd = STRUCTURE_WASM_MAP[cid];
-    action = async () => {
-      await executeWasmAction(wasmCmd);
-    };
-  }
-  return {
-    ...item,
-    action,
+export const STRUCTURE_COMPAT_ACTIONS: Record<string, () => void | Promise<void>> = {};
+
+for (const [cmdId, wasmCmd] of Object.entries(STRUCTURE_WASM_MAP)) {
+  STRUCTURE_COMPAT_ACTIONS[cmdId] = async () => {
+    await executeWasmAction(wasmCmd);
   };
-});
+}

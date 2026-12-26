@@ -26,13 +26,6 @@
         "shortcut": "Alt+Shift+M",
         "type": "checkbox",
         "order": 30
-      },
-      {
-        "menu_path": ["Structure"],
-        "command_id": "markush.open_toolbar",
-        "label": "Markush & Query Enumeration...",
-        "shortcut": "Alt+Shift+Q",
-        "order": 85
       }
     ],
     "commands": [

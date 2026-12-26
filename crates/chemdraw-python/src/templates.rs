@@ -1,15 +1,16 @@
 //! ChemDraw native templates and vector figures Python bindings.
 //! Provides flat top-level API for listing, retrieving, SVG rendering, and stamping 868+ ChemDraw templates.
 
-use pyo3::prelude::*;
-use pyo3::types::PyDict;
-use chemdraw_bridge::structures::{
-    get_template as bridge_get_template, list_template_categories as bridge_list_categories,
-    list_templates_in_category as bridge_list_templates, search_templates as bridge_search_templates,
-    TemplateItem,
-};
 use crate::document::PyDocument;
 use crate::molecule::PyMolecule;
+use chemdraw_bridge::structures::{
+    TemplateItem, get_template as bridge_get_template,
+    list_template_categories as bridge_list_categories,
+    list_templates_in_category as bridge_list_templates,
+    search_templates as bridge_search_templates,
+};
+use pyo3::prelude::*;
+use pyo3::types::PyDict;
 
 /// Python wrapper for an authentic ChemDraw template item (molecule or vector figure)
 #[pyclass(name = "TemplateItem")]
@@ -131,7 +132,10 @@ impl PyTemplateItem {
 /// Lists all 30 available ChemDraw template category names
 #[pyfunction]
 pub fn list_template_categories() -> Vec<String> {
-    bridge_list_categories().into_iter().map(|c| c.name).collect()
+    bridge_list_categories()
+        .into_iter()
+        .map(|c| c.name)
+        .collect()
 }
 
 /// Lists available template summaries, optionally filtered by category name or slug

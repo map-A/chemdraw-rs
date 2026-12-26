@@ -29,7 +29,7 @@ export interface MenuItemNode {
   children?: MenuItemNode[];
 }
 
-export type RootMenuSlot = 'File' | 'Edit' | 'View' | 'Structure' | 'Analysis' | 'Help';
+export type RootMenuSlot = 'File' | 'Edit' | 'View' | 'Analysis' | 'Help';
 
 const RETIRED_TOOLBAR_MENU_CMDS = new Set([
   'toggle_toolbar_chem_tools',
@@ -77,7 +77,6 @@ export const ROOT_MENU_SLOTS: { id: RootMenuSlot; label: string; order: number }
   { id: 'File', label: 'File', order: 10 },
   { id: 'Edit', label: 'Edit', order: 20 },
   { id: 'View', label: 'View', order: 30 },
-  { id: 'Structure', label: 'Structure', order: 50 },
   { id: 'Analysis', label: 'Analysis', order: 60 },
   { id: 'Help', label: 'Help', order: 70 },
 ];
@@ -201,7 +200,6 @@ class MenuRegistry {
       if (slot.id === 'File') localizedLabel = t('menu.file', 'File');
       else if (slot.id === 'Edit') localizedLabel = t('menu.edit', 'Edit');
       else if (slot.id === 'View') localizedLabel = t('menu.view', 'View');
-      else if (slot.id === 'Structure') localizedLabel = t('menu.structure', 'Structure');
       else if (slot.id === 'Analysis') localizedLabel = t('menu.spectroscopy', 'Analysis');
       else if (slot.id === 'Help') localizedLabel = t('menu.help', 'Help');
 

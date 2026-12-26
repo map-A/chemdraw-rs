@@ -193,6 +193,37 @@ export interface StructureToNameDto {
   molecular_weight: number;
 }
 
+export interface StructureDiagnosticDto {
+  atom_id?: number | null;
+  bond_id?: number | null;
+  severity: 'error' | 'warning' | 'info' | string;
+  code: string;
+  message: string;
+  suggestion: string;
+}
+
+export interface StructureValidationReportDto {
+  is_valid: boolean;
+  formula: string;
+  subscript_formula: string;
+  molecular_weight: number;
+  atom_count: number;
+  bond_count: number;
+  diagnostics: StructureDiagnosticDto[];
+}
+
+export interface Geometry3DMeasurementDto {
+  prop_type: string;
+  value: number;
+  unit: string;
+  formatted_label: string;
+  centroid_3d: [number, number, number];
+  vector_3d: [number, number, number];
+  atom_ids: number[];
+  anchor_2d_points: [number, number][];
+  label_pos_2d: [number, number];
+}
+
 export interface MarkushEnumeratedItemDto {
   index: number;
   smiles: string;
@@ -768,5 +799,29 @@ export async function docStampOrbital(
     atomId: atomId ?? null,
     pos: pos ?? null,
     color: color ?? null,
+  });
+}
+
+export async function docDiagnoseStructure(
+  docId: string,
+  selectedAtomIds?: number[]
+): Promise<StructureValidationReportDto | null> {
+  if (!isTauri) return null;
+  return await invoke<StructureValidationReportDto>('doc_diagnose_structure', {
+    docId,
+    selectedAtomIds: selectedAtomIds && selectedAtomIds.length > 0 ? selectedAtomIds : null,
+  });
+}
+
+export async function docMeasure3DGeometry(
+  docId: string,
+  selectedAtomIds: number[],
+  propType: string
+): Promise<Geometry3DMeasurementDto | null> {
+  if (!isTauri) return null;
+  return await invoke<Geometry3DMeasurementDto>('doc_measure_3d_geometry', {
+    docId,
+    selectedAtomIds,
+    propType,
   });
 }

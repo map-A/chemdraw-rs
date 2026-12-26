@@ -3658,6 +3658,1003 @@ pub fn execute_command(
                     }
                     meta.changed_count = total_changed;
                 }
+                "toggle_aromatic" => {
+                    let mut total_changed = 0usize;
+                    for frag in &mut doc.topology.fragments {
+                        let frag_bonds: Vec<usize> = frag
+                            .molecule
+                            .bonds
+                            .iter()
+                            .filter(|b| {
+                                select_all
+                                    || bset.contains(&b.id)
+                                    || (bset.is_empty()
+                                        && (aset.contains(&b.source) || aset.contains(&b.target)))
+                            })
+                            .map(|b| b.id)
+                            .collect();
+                        if !select_all && frag_bonds.is_empty() {
+                            continue;
+                        }
+                        let before = frag.clone();
+                        let scoped_bonds = if select_all {
+                            Vec::new()
+                        } else {
+                            frag_bonds.clone()
+                        };
+                        let mut changed = if chemdraw_plugins::find_embedded_python_path().is_some()
+                        {
+                            chemdraw_plugins::rdkit_toggle_aromatic(
+                                &mut frag.molecule,
+                                &scoped_bonds,
+                            )
+                            .unwrap_or(0)
+                        } else {
+                            0
+                        };
+                        if changed == 0 {
+                            changed = chemdraw_bridge::chemistry::apply_structure_action(
+                                &mut frag.molecule,
+                                "toggle_aromatic",
+                                &[],
+                                &scoped_bonds,
+                                None,
+                            )?;
+                        }
+                        if changed > 0 {
+                            total_changed += changed;
+                            frag.recompute_bbox();
+                            let after = frag.clone();
+                            diff.fragments.push(FragmentMutation::Updated {
+                                fragment_id: after.fragment_id,
+                                before,
+                                after,
+                            });
+                        }
+                    }
+                    meta.changed_count = total_changed;
+                }
+                "expand_labels" => {
+                    let custom_pairs: Vec<(String, String)> = extra
+                        .as_deref()
+                        .and_then(|raw| serde_json::from_str::<Vec<(String, String)>>(raw).ok())
+                        .unwrap_or_default();
+                    let bond_len = doc.document.style.bond_length.max(24.0);
+                    let mut next_id = doc.alloc_id();
+                    let mut total_changed = 0usize;
+
+                    for frag in &mut doc.topology.fragments {
+                        let frag_atoms: Vec<usize> = frag
+                            .molecule
+                            .atoms
+                            .iter()
+                            .filter(|a| select_all || aset.contains(&a.id))
+                            .map(|a| a.id)
+                            .collect();
+                        if frag_atoms.is_empty() {
+                            continue;
+                        }
+                        let before = frag.clone();
+                        let expanded = chemdraw_plugins::expand_labels_on_molecule(
+                            &mut frag.molecule,
+                            &frag_atoms,
+                            &custom_pairs,
+                            bond_len,
+                            || {
+                                let id = next_id;
+                                next_id += 1;
+                                id
+                            },
+                        )?;
+                        if expanded > 0 {
+                            for a in &mut frag.molecule.atoms {
+                                refresh_atom_label_spans(a, font_size);
+                            }
+                            total_changed += expanded;
+                            frag.recompute_bbox();
+                            let after = frag.clone();
+                            diff.fragments.push(FragmentMutation::Updated {
+                                fragment_id: after.fragment_id,
+                                before,
+                                after,
+                            });
+                        }
+                    }
+                    doc.sync_id_counters();
+                    meta.changed_count = total_changed;
+                }
+                "contract_labels" => {
+                    #[derive(Deserialize, Default)]
+                    struct ContractExtraPayload {
+                        #[serde(default)]
+                        label: Option<String>,
+                        #[serde(default)]
+                        custom_nicknames: Vec<(String, String)>,
+                    }
+                    let parsed_extra: ContractExtraPayload = extra
+                        .as_deref()
+                        .and_then(|raw| {
+                            if raw.trim_start().starts_with('{') {
+                                serde_json::from_str::<ContractExtraPayload>(raw).ok()
+                            } else {
+                                Some(ContractExtraPayload {
+                                    label: Some(raw.to_string()),
+                                    custom_nicknames: Vec::new(),
+                                })
+                            }
+                        })
+                        .unwrap_or_default();
+
+                    if aset.is_empty() {
+                        return Err("Select substituent atoms to contract into a label".to_string());
+                    }
+                    let mut total_changed = 0usize;
+                    for frag in &mut doc.topology.fragments {
+                        let frag_sel: Vec<usize> = frag
+                            .molecule
+                            .atoms
+                            .iter()
+                            .filter(|a| aset.contains(&a.id))
+                            .map(|a| a.id)
+                            .collect();
+                        if frag_sel.is_empty() {
+                            continue;
+                        }
+                        let before = frag.clone();
+                        let (contracted_n, _) = chemdraw_plugins::contract_labels_on_molecule(
+                            &mut frag.molecule,
+                            &frag_sel,
+                            parsed_extra.label.as_deref(),
+                            &parsed_extra.custom_nicknames,
+                        )?;
+                        if contracted_n > 0 {
+                            for a in &mut frag.molecule.atoms {
+                                refresh_atom_label_spans(a, font_size);
+                            }
+                            total_changed += 1;
+                            frag.recompute_bbox();
+                            let after = frag.clone();
+                            diff.fragments.push(FragmentMutation::Updated {
+                                fragment_id: after.fragment_id,
+                                before,
+                                after,
+                            });
+                        }
+                    }
+                    meta.changed_count = total_changed;
+                }
+                "clean_biopolymer" => {
+                    let bond_len = doc.document.style.bond_length.max(24.0);
+                    let mut total_changed = 0usize;
+                    for frag in &mut doc.topology.fragments {
+                        let matches_frag =
+                            select_all || frag.molecule.atoms.iter().any(|a| aset.contains(&a.id));
+                        if !matches_frag || frag.molecule.atoms.is_empty() {
+                            continue;
+                        }
+                        let before = frag.clone();
+                        let changed = if chemdraw_plugins::find_embedded_python_path().is_some() {
+                            chemdraw_plugins::rdkit_depict_molecule_2d(
+                                &mut frag.molecule,
+                                bond_len,
+                                true,
+                            )
+                            .unwrap_or_else(|_| {
+                                let _ = cleanup_molecule_2d(
+                                    &mut frag.molecule,
+                                    &CleanUpOptions {
+                                        target_bond_length: bond_len as f64,
+                                        ..CleanUpOptions::default()
+                                    },
+                                );
+                                frag.molecule.atoms.len()
+                            })
+                        } else {
+                            let _ = cleanup_molecule_2d(
+                                &mut frag.molecule,
+                                &CleanUpOptions {
+                                    target_bond_length: bond_len as f64,
+                                    ..CleanUpOptions::default()
+                                },
+                            );
+                            frag.molecule.atoms.len()
+                        };
+                        if changed > 0 {
+                            for a in &mut frag.molecule.atoms {
+                                refresh_atom_label_spans(a, font_size);
+                            }
+                            frag.recompute_bbox();
+                            let after = frag.clone();
+                            diff.fragments.push(FragmentMutation::Updated {
+                                fragment_id: after.fragment_id,
+                                before,
+                                after,
+                            });
+                            total_changed += changed;
+                        }
+                    }
+                    meta.changed_count = total_changed;
+                }
+                "cleanup_reaction" | "augmented_cleanup_reaction" => {
+                    let augmented = action == "augmented_cleanup_reaction";
+                    let bond_len = doc.document.style.bond_length.max(24.0);
+                    let mut total_changed = 0usize;
+
+                    // Step 1: 2D clean up every chemical fragment first
+                    for frag in &mut doc.topology.fragments {
+                        if frag.molecule.atoms.is_empty() {
+                            continue;
+                        }
+                        let before = frag.clone();
+                        let _ = cleanup_molecule_2d(
+                            &mut frag.molecule,
+                            &CleanUpOptions {
+                                target_bond_length: bond_len as f64,
+                                ..CleanUpOptions::default()
+                            },
+                        );
+                        frag.recompute_bbox();
+                        if frag.molecule != before.molecule {
+                            let after = frag.clone();
+                            diff.fragments.push(FragmentMutation::Updated {
+                                fragment_id: after.fragment_id,
+                                before,
+                                after,
+                            });
+                            total_changed += 1;
+                        }
+                    }
+
+                    // Step 2: Locate primary reaction arrow and align reactants / arrow / products on horizontal baseline
+                    let arrow_node_idx = doc
+                        .graphics
+                        .nodes
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(idx, n)| match &n.entity {
+                            GraphicEntity::Arrow { start, end, .. } => {
+                                Some((idx, (end[0] - start[0]).hypot(end[1] - start[1])))
+                            }
+                            _ => None,
+                        })
+                        .max_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal))
+                        .map(|(idx, _)| idx);
+
+                    let baseline_y = if let Some(aidx) = arrow_node_idx
+                        && let GraphicEntity::Arrow { start, end, .. } =
+                            &doc.graphics.nodes[aidx].entity
+                    {
+                        (start[1] + end[1]) * 0.5
+                    } else if !doc.topology.fragments.is_empty() {
+                        let sum_y: f32 = doc
+                            .topology
+                            .fragments
+                            .iter()
+                            .map(|f| (f.bbox[1] + f.bbox[3]) * 0.5)
+                            .sum();
+                        sum_y / (doc.topology.fragments.len() as f32)
+                    } else {
+                        220.0
+                    };
+
+                    if let Ok(report) =
+                        chemdraw_plugins::analyze_stoichiometry_on_xcdx(doc, None, None)
+                    {
+                        let mut reactant_fidxs = Vec::new();
+                        let mut reagent_fidxs = Vec::new();
+                        let mut product_fidxs = Vec::new();
+
+                        for comp in &report.components {
+                            let Some(&first_aid) = comp.atom_ids.first() else {
+                                continue;
+                            };
+                            if let Some(fidx) = doc.topology.find_atom_fragment_index(first_aid) {
+                                match comp.role.as_str() {
+                                    "reactant" => {
+                                        if !reactant_fidxs.contains(&fidx) {
+                                            reactant_fidxs.push(fidx);
+                                        }
+                                    }
+                                    "reagent" => {
+                                        if !reagent_fidxs.contains(&fidx) {
+                                            reagent_fidxs.push(fidx);
+                                        }
+                                    }
+                                    _ => {
+                                        if !product_fidxs.contains(&fidx) {
+                                            product_fidxs.push(fidx);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        let start_x = doc
+                            .topology
+                            .fragments
+                            .iter()
+                            .map(|f| f.bbox[0])
+                            .fold(f32::INFINITY, f32::min);
+                        let mut cursor_x = if start_x.is_finite() {
+                            start_x.max(60.0)
+                        } else {
+                            80.0
+                        };
+                        let inter_species_gap = 44.0f32;
+
+                        for &fidx in &reactant_fidxs {
+                            let before = doc.topology.fragments[fidx].clone();
+                            let w = (before.bbox[2] - before.bbox[0]).max(20.0);
+                            let cy = (before.bbox[1] + before.bbox[3]) * 0.5;
+                            let dx = cursor_x - before.bbox[0];
+                            let dy = baseline_y - cy;
+                            if dx.abs() > 0.5 || dy.abs() > 0.5 {
+                                for a in &mut doc.topology.fragments[fidx].molecule.atoms {
+                                    a.pos[0] += dx;
+                                    a.pos[1] += dy;
+                                }
+                                doc.topology.fragments[fidx].recompute_bbox();
+                                let after = doc.topology.fragments[fidx].clone();
+                                diff.fragments.push(FragmentMutation::Updated {
+                                    fragment_id: after.fragment_id,
+                                    before,
+                                    after,
+                                });
+                                total_changed += 1;
+                            }
+                            cursor_x += w + inter_species_gap;
+                        }
+
+                        let arrow_start_x = cursor_x;
+                        let mut arrow_end_x = cursor_x + 96.0;
+                        if let Some(aidx) = arrow_node_idx {
+                            let before_node = doc.graphics.nodes[aidx].clone();
+                            if let GraphicEntity::Arrow { start, end, .. } =
+                                &mut doc.graphics.nodes[aidx].entity
+                            {
+                                let orig_len =
+                                    (end[0] - start[0]).hypot(end[1] - start[1]).max(78.0);
+                                start[0] = arrow_start_x;
+                                start[1] = baseline_y;
+                                end[0] = arrow_start_x + orig_len;
+                                end[1] = baseline_y;
+                                arrow_end_x = end[0];
+                            }
+                            doc.graphics.nodes[aidx].bbox =
+                                doc.graphics.nodes[aidx].entity.bounding_box();
+                            let after_node = doc.graphics.nodes[aidx].clone();
+                            if after_node != before_node {
+                                diff.graphics.push(GraphicMutation::UpdatedNode {
+                                    id: after_node.id,
+                                    before: before_node,
+                                    after: after_node,
+                                });
+                                total_changed += 1;
+                            }
+                        }
+
+                        let arrow_mid_x = (arrow_start_x + arrow_end_x) * 0.5;
+                        for (r_ord, &fidx) in reagent_fidxs.iter().enumerate() {
+                            let before = doc.topology.fragments[fidx].clone();
+                            let cx = (before.bbox[0] + before.bbox[2]) * 0.5;
+                            let cy = (before.bbox[1] + before.bbox[3]) * 0.5;
+                            let target_y = if r_ord % 2 == 0 {
+                                baseline_y - 42.0
+                            } else {
+                                baseline_y + 42.0
+                            };
+                            let dx = arrow_mid_x - cx;
+                            let dy = target_y - cy;
+                            if dx.abs() > 0.5 || dy.abs() > 0.5 {
+                                for a in &mut doc.topology.fragments[fidx].molecule.atoms {
+                                    a.pos[0] += dx;
+                                    a.pos[1] += dy;
+                                }
+                                doc.topology.fragments[fidx].recompute_bbox();
+                                let after = doc.topology.fragments[fidx].clone();
+                                diff.fragments.push(FragmentMutation::Updated {
+                                    fragment_id: after.fragment_id,
+                                    before,
+                                    after,
+                                });
+                                total_changed += 1;
+                            }
+                        }
+
+                        cursor_x = arrow_end_x + inter_species_gap;
+                        for &fidx in &product_fidxs {
+                            let before = doc.topology.fragments[fidx].clone();
+                            let w = (before.bbox[2] - before.bbox[0]).max(20.0);
+                            let cy = (before.bbox[1] + before.bbox[3]) * 0.5;
+                            let dx = cursor_x - before.bbox[0];
+                            let dy = baseline_y - cy;
+                            if dx.abs() > 0.5 || dy.abs() > 0.5 {
+                                for a in &mut doc.topology.fragments[fidx].molecule.atoms {
+                                    a.pos[0] += dx;
+                                    a.pos[1] += dy;
+                                }
+                                doc.topology.fragments[fidx].recompute_bbox();
+                                let after = doc.topology.fragments[fidx].clone();
+                                diff.fragments.push(FragmentMutation::Updated {
+                                    fragment_id: after.fragment_id,
+                                    before,
+                                    after,
+                                });
+                                total_changed += 1;
+                            }
+                            cursor_x += w + inter_species_gap;
+                        }
+
+                        // Augmented mode: snap nearby condition/reagent TextBoxes neatly above/below arrow shaft
+                        if augmented {
+                            let mut above_slot = 0usize;
+                            let mut below_slot = 0usize;
+                            for tidx in 0..doc.graphics.text_boxes.len() {
+                                let tb_bbox = doc.graphics.text_boxes[tidx].bounding_box();
+                                let tcx = (tb_bbox[0] + tb_bbox[2]) * 0.5;
+                                let tcy = (tb_bbox[1] + tb_bbox[3]) * 0.5;
+                                if tcx >= arrow_start_x - 50.0
+                                    && tcx <= arrow_end_x + 50.0
+                                    && (tcy - baseline_y).abs() <= 95.0
+                                {
+                                    let before_tb = doc.graphics.text_boxes[tidx].clone();
+                                    let is_above = tcy <= baseline_y;
+                                    let next_y = if is_above {
+                                        above_slot += 1;
+                                        baseline_y - 18.0 * (above_slot as f32)
+                                    } else {
+                                        below_slot += 1;
+                                        baseline_y + 22.0 * (below_slot as f32)
+                                    };
+                                    if let GraphicEntity::TextBox {
+                                        pos,
+                                        justification,
+                                        bounding_box,
+                                        ..
+                                    } = &mut doc.graphics.text_boxes[tidx]
+                                    {
+                                        pos[0] = arrow_mid_x;
+                                        pos[1] = next_y;
+                                        *justification = Some("center".to_string());
+                                        *bounding_box = None;
+                                    }
+                                    let after_tb = doc.graphics.text_boxes[tidx].clone();
+                                    if after_tb != before_tb {
+                                        diff.graphics.push(GraphicMutation::UpdatedTextBox {
+                                            index: tidx,
+                                            before: before_tb,
+                                            after: after_tb,
+                                        });
+                                        total_changed += 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    meta.changed_count = total_changed.max(1);
+                }
+                "structure_to_name_caption" => {
+                    let custom_pairs: Vec<(String, String)> = extra
+                        .as_deref()
+                        .and_then(|raw| serde_json::from_str::<Vec<(String, String)>>(raw).ok())
+                        .unwrap_or_default();
+                    let sel_vec: Vec<usize> = aset.iter().copied().collect();
+                    let sel_slice = if sel_vec.is_empty() {
+                        None
+                    } else {
+                        Some(sel_vec.as_slice())
+                    };
+                    let named = chemdraw_plugins::structure_to_iupac_or_common_name(
+                        doc,
+                        sel_slice,
+                        &custom_pairs,
+                    )?;
+                    let mut min_x = f32::INFINITY;
+                    let mut max_x = f32::NEG_INFINITY;
+                    let mut max_y = f32::NEG_INFINITY;
+                    for frag in &doc.topology.fragments {
+                        for a in &frag.molecule.atoms {
+                            if select_all || aset.contains(&a.id) {
+                                min_x = min_x.min(a.pos[0]);
+                                max_x = max_x.max(a.pos[0]);
+                                max_y = max_y.max(a.pos[1]);
+                            }
+                        }
+                    }
+                    if min_x.is_finite() && max_y.is_finite() {
+                        let tid = doc.alloc_id();
+                        let z = doc.alloc_z();
+                        let entity = GraphicEntity::TextBox {
+                            id: tid,
+                            pos: [(min_x + max_x) * 0.5, max_y + 24.0],
+                            spans: vec![TextSpan {
+                                text: named.preferred_name,
+                                font_family: Some("Arial".to_string()),
+                                font_size: font_size.max(10.5),
+                                is_subscript: false,
+                                is_superscript: false,
+                                is_bold: false,
+                                is_italic: false,
+                                is_underline: false,
+                                color_idx: Some(0),
+                            }],
+                            bounding_box: None,
+                            justification: Some("center".to_string()),
+                            rotation_deg: 0.0,
+                            line_height_pt: None,
+                            max_width: None,
+                        };
+                        let idx = doc.graphics.text_boxes.len();
+                        doc.graphics.text_boxes.push(entity.clone());
+                        doc.graphics.text_box_zs.push(z);
+                        diff.graphics.push(GraphicMutation::AddedTextBox {
+                            index: idx,
+                            entity,
+                            z: Some(z),
+                        });
+                        meta.added_text_ids.push(tid);
+                        meta.changed_count = 1;
+                    }
+                }
+                "add_multicenter" | "add_variable" => {
+                    let is_multicenter = action == "add_multicenter";
+                    let bond_len = doc.document.style.bond_length.max(26.0);
+                    let mut next_id = doc.alloc_id();
+                    let mut alloc = || {
+                        let id = next_id;
+                        next_id += 1;
+                        id
+                    };
+
+                    let target_fidx = doc
+                        .topology
+                        .fragments
+                        .iter()
+                        .position(|f| {
+                            if !aset.is_empty() {
+                                f.molecule.atoms.iter().any(|a| aset.contains(&a.id))
+                            } else {
+                                f.molecule.atoms.len() >= 3
+                            }
+                        })
+                        .ok_or_else(|| {
+                            "Select at least 2 ring/ligand atoms to attach coordination or variable bond"
+                                .to_string()
+                        })?;
+
+                    let ring_atoms: Vec<[f32; 2]> = doc.topology.fragments[target_fidx]
+                        .molecule
+                        .atoms
+                        .iter()
+                        .filter(|a| aset.is_empty() || aset.contains(&a.id))
+                        .map(|a| a.pos)
+                        .collect();
+                    let ring_ids: Vec<usize> = doc.topology.fragments[target_fidx]
+                        .molecule
+                        .atoms
+                        .iter()
+                        .filter(|a| aset.is_empty() || aset.contains(&a.id))
+                        .map(|a| a.id)
+                        .collect();
+                    if ring_atoms.len() < 2 {
+                        return Err(
+                            "Select at least 2 atoms to compute attachment centroid".to_string()
+                        );
+                    }
+
+                    let before = doc.topology.fragments[target_fidx].clone();
+                    let n = ring_atoms.len() as f32;
+                    let cx = ring_atoms.iter().map(|p| p[0]).sum::<f32>() / n;
+                    let cy = ring_atoms.iter().map(|p| p[1]).sum::<f32>() / n;
+
+                    let center_id = alloc();
+                    let mut center_atom = Atom::new(center_id, "*", [cx, cy]);
+                    if is_multicenter {
+                        center_atom.custom_label = Some("η".to_string());
+                        center_atom.node_type = Some("MultiCenter".to_string());
+                        doc.topology.fragments[target_fidx]
+                            .molecule
+                            .atoms
+                            .push(center_atom);
+                        for &rid in &ring_ids {
+                            let bid = alloc();
+                            doc.topology.fragments[target_fidx]
+                                .molecule
+                                .bonds
+                                .push(Bond::new(bid, center_id, rid, BondType::Dotted));
+                        }
+                        // Sprout metal coordination target below centroid
+                        let metal_id = alloc();
+                        let metal_label = extra
+                            .as_deref()
+                            .map(str::trim)
+                            .filter(|s| !s.is_empty())
+                            .unwrap_or("Fe");
+                        let metal_atom =
+                            Atom::new(metal_id, metal_label, [cx, cy + bond_len * 1.25]);
+                        doc.topology.fragments[target_fidx]
+                            .molecule
+                            .atoms
+                            .push(metal_atom);
+                        let mbid = alloc();
+                        doc.topology.fragments[target_fidx]
+                            .molecule
+                            .bonds
+                            .push(Bond::new(mbid, center_id, metal_id, BondType::Dative));
+                        meta.added_atom_ids.extend([center_id, metal_id]);
+                    } else {
+                        center_atom.custom_label = Some("*".to_string());
+                        center_atom.node_type = Some("VariableAttachment".to_string());
+                        doc.topology.fragments[target_fidx]
+                            .molecule
+                            .atoms
+                            .push(center_atom);
+                        let sub_id = alloc();
+                        let sub_label = extra
+                            .as_deref()
+                            .map(str::trim)
+                            .filter(|s| !s.is_empty())
+                            .unwrap_or("R");
+                        let mut sub_atom = Atom::new(sub_id, "C", [cx + bond_len * 1.35, cy]);
+                        sub_atom.custom_label = Some(sub_label.to_string());
+                        doc.topology.fragments[target_fidx]
+                            .molecule
+                            .atoms
+                            .push(sub_atom);
+                        let vbid = alloc();
+                        doc.topology.fragments[target_fidx]
+                            .molecule
+                            .bonds
+                            .push(Bond::new(
+                                vbid,
+                                center_id,
+                                sub_id,
+                                BondType::SingleOrAromatic,
+                            ));
+                        meta.added_atom_ids.extend([center_id, sub_id]);
+                    }
+
+                    for a in &mut doc.topology.fragments[target_fidx].molecule.atoms {
+                        refresh_atom_label_spans(a, font_size);
+                    }
+                    doc.topology.fragments[target_fidx].recompute_bbox();
+                    let after = doc.topology.fragments[target_fidx].clone();
+                    diff.fragments.push(FragmentMutation::Updated {
+                        fragment_id: after.fragment_id,
+                        before,
+                        after,
+                    });
+                    doc.sync_id_counters();
+                    meta.changed_count = 1;
+                }
+                "expand_generic_canvas" => {
+                    #[derive(Deserialize)]
+                    struct ExpandGenericPayload {
+                        scaffold_smiles: String,
+                        r_groups: Vec<chemdraw_plugins::RGroupInputDto>,
+                        #[serde(default)]
+                        r_logic_rules: Vec<chemdraw_plugins::RLogicRuleDto>,
+                    }
+                    let payload: ExpandGenericPayload = if let Some(raw) = extra.as_deref()
+                        && !raw.trim().is_empty()
+                    {
+                        serde_json::from_str(raw)
+                            .map_err(|e| format!("Invalid Markush payload: {}", e))?
+                    } else {
+                        let base_mol = doc.merged_molecule();
+                        let smi = if base_mol.atoms.is_empty() {
+                            "c1c([R1])ccc([R2])c1".to_string()
+                        } else {
+                            chemdraw_algorithms::molecule_to_smiles(&base_mol)
+                        };
+                        let saved_rules = doc
+                            .document
+                            .extra
+                            .get("r_logic_rules")
+                            .and_then(|v| {
+                                serde_json::from_value::<Vec<chemdraw_plugins::RLogicRuleDto>>(
+                                    v.clone(),
+                                )
+                                .ok()
+                            })
+                            .unwrap_or_default();
+                        ExpandGenericPayload {
+                            scaffold_smiles: smi,
+                            r_groups: vec![
+                                chemdraw_plugins::RGroupInputDto {
+                                    label: "R1".to_string(),
+                                    substituents: vec![
+                                        "H".to_string(),
+                                        "C".to_string(),
+                                        "Cl".to_string(),
+                                    ],
+                                },
+                                chemdraw_plugins::RGroupInputDto {
+                                    label: "R2".to_string(),
+                                    substituents: vec!["H".to_string(), "F".to_string()],
+                                },
+                            ],
+                            r_logic_rules: saved_rules,
+                        }
+                    };
+
+                    let lib = chemdraw_plugins::enumerate_markush_with_r_logic(
+                        &payload.scaffold_smiles,
+                        &payload.r_groups,
+                        &payload.r_logic_rules,
+                    );
+                    let max_existing_y = doc
+                        .topology
+                        .fragments
+                        .iter()
+                        .map(|f| f.bbox[3])
+                        .fold(80.0f32, f32::max);
+                    let start_y = max_existing_y + 90.0;
+                    let cols = 4usize;
+                    let cell_w = 170.0f32;
+                    let cell_h = 145.0f32;
+                    let bond_len = doc.document.style.bond_length.max(24.0);
+                    let mut stamped = 0usize;
+
+                    for (idx, item) in lib.items.iter().take(16).enumerate() {
+                        let col = idx % cols;
+                        let row = idx / cols;
+                        let cx = 110.0 + (col as f32) * cell_w;
+                        let cy = start_y + (row as f32) * cell_h;
+                        if let Ok(mut mol) =
+                            chemdraw_algorithms::smiles_to_molecule(&item.smiles, [cx, cy])
+                        {
+                            if chemdraw_plugins::find_embedded_python_path().is_some() {
+                                let _ = chemdraw_plugins::rdkit_depict_molecule_2d(
+                                    &mut mol, bond_len, false,
+                                );
+                            }
+                            let (_, new_aids, new_bids) = doc.insert_isolated_fragment(mol);
+                            let frag_pos = doc.topology.fragments.len() - 1;
+                            let added_frag = doc.topology.fragments[frag_pos].clone();
+                            diff.fragments.push(FragmentMutation::Added {
+                                index: frag_pos,
+                                fragment: added_frag.clone(),
+                            });
+                            meta.added_atom_ids.extend(new_aids);
+                            meta.added_bond_ids.extend(new_bids);
+
+                            let tid = doc.alloc_id();
+                            let z = doc.alloc_z();
+                            let caption = GraphicEntity::TextBox {
+                                id: tid,
+                                pos: [cx, added_frag.bbox[3] + 18.0],
+                                spans: vec![TextSpan {
+                                    text: format!("#{} {}", item.index, item.labels_summary),
+                                    font_family: Some("Arial".to_string()),
+                                    font_size: 9.5,
+                                    is_subscript: false,
+                                    is_superscript: false,
+                                    is_bold: false,
+                                    is_italic: false,
+                                    is_underline: false,
+                                    color_idx: Some(0),
+                                }],
+                                bounding_box: None,
+                                justification: Some("center".to_string()),
+                                rotation_deg: 0.0,
+                                line_height_pt: None,
+                                max_width: None,
+                            };
+                            let tb_idx = doc.graphics.text_boxes.len();
+                            doc.graphics.text_boxes.push(caption.clone());
+                            doc.graphics.text_box_zs.push(z);
+                            diff.graphics.push(GraphicMutation::AddedTextBox {
+                                index: tb_idx,
+                                entity: caption,
+                                z: Some(z),
+                            });
+                            meta.added_text_ids.push(tid);
+                            stamped += 1;
+                        }
+                    }
+                    meta.changed_count = stamped;
+                }
+                "stamp_3d_property" => {
+                    let prop_type = extra.as_deref().unwrap_or("distance").trim();
+                    let sel_vec: Vec<usize> = aset.iter().copied().collect();
+                    let m =
+                        chemdraw_plugins::measure_3d_geometry_on_xcdx(doc, &sel_vec, prop_type)?;
+
+                    // Insert dashed CAD guide graphic + measurement TextBox
+                    if m.anchor_2d_points.len() >= 2 {
+                        for seg in m.anchor_2d_points.windows(2) {
+                            let gid = doc.alloc_id();
+                            let gz = doc.alloc_z();
+                            let entity = GraphicEntity::Line {
+                                id: gid,
+                                start: seg[0],
+                                end: seg[1],
+                                stroke_width: 1.0,
+                                dashed: true,
+                                color_idx: None,
+                            };
+                            let gnode = XcdxGraphicNode {
+                                id: gid,
+                                z_index: gz,
+                                bbox: entity.bounding_box(),
+                                resolved_stroke_hex: Some("#0284c7".to_string()),
+                                resolved_fill_hex: None,
+                                asset_path: None,
+                                entity,
+                            };
+                            let gidx = doc.graphics.nodes.len();
+                            doc.graphics.nodes.push(gnode.clone());
+                            diff.graphics.push(GraphicMutation::AddedNode {
+                                index: gidx,
+                                node: gnode,
+                            });
+                            meta.added_graphic_ids.push(gid);
+                        }
+                    } else {
+                        let gid = doc.alloc_id();
+                        let gz = doc.alloc_z();
+                        let entity = GraphicEntity::Circle {
+                            id: gid,
+                            center: m.label_pos_2d,
+                            radius: 5.5,
+                            stroke_width: 1.2,
+                            filled: false,
+                            dashed: true,
+                            color_idx: None,
+                            fill_color_idx: None,
+                        };
+                        let gnode = XcdxGraphicNode {
+                            id: gid,
+                            z_index: gz,
+                            bbox: entity.bounding_box(),
+                            resolved_stroke_hex: Some("#0284c7".to_string()),
+                            resolved_fill_hex: None,
+                            asset_path: None,
+                            entity,
+                        };
+                        let gidx = doc.graphics.nodes.len();
+                        doc.graphics.nodes.push(gnode.clone());
+                        diff.graphics.push(GraphicMutation::AddedNode {
+                            index: gidx,
+                            node: gnode,
+                        });
+                        meta.added_graphic_ids.push(gid);
+                    }
+
+                    let tid = doc.alloc_id();
+                    let tz = doc.alloc_z();
+                    let label_box = GraphicEntity::TextBox {
+                        id: tid,
+                        pos: [m.label_pos_2d[0], m.label_pos_2d[1] - 14.0],
+                        spans: vec![TextSpan {
+                            text: m.formatted_label,
+                            font_family: Some("Arial".to_string()),
+                            font_size: 10.0,
+                            is_subscript: false,
+                            is_superscript: false,
+                            is_bold: true,
+                            is_italic: false,
+                            is_underline: false,
+                            color_idx: None,
+                        }],
+                        bounding_box: None,
+                        justification: Some("center".to_string()),
+                        rotation_deg: 0.0,
+                        line_height_pt: None,
+                        max_width: None,
+                    };
+                    let tidx = doc.graphics.text_boxes.len();
+                    doc.graphics.text_boxes.push(label_box.clone());
+                    doc.graphics.text_box_zs.push(tz);
+                    diff.graphics.push(GraphicMutation::AddedTextBox {
+                        index: tidx,
+                        entity: label_box,
+                        z: Some(tz),
+                    });
+                    meta.added_text_ids.push(tid);
+                    meta.changed_count = 1;
+                }
+                "assign_spectrum_peaks" => {
+                    let nucleus = extra.as_deref().unwrap_or("1H");
+                    let sel_vec: Vec<usize> = aset.iter().copied().collect();
+                    let sel_slice = if sel_vec.is_empty() {
+                        None
+                    } else {
+                        Some(sel_vec.as_slice())
+                    };
+                    let nmr = chemdraw_plugins::predict_nmr_on_xcdx(doc, nucleus, sel_slice);
+                    let before_cfg = doc.document.clone();
+                    let mut assignments_map = serde_json::Map::new();
+                    let mut atom_shift_lookup: HashMap<usize, String> = HashMap::new();
+
+                    for pk in &nmr.peaks {
+                        for &aid in &pk.atom_ids {
+                            let tag = format!("δ {:.2}", pk.shift_ppm);
+                            atom_shift_lookup.insert(aid, tag.clone());
+                            assignments_map.insert(aid.to_string(), serde_json::Value::String(tag));
+                        }
+                    }
+
+                    let mut assigned = 0usize;
+                    for frag in &mut doc.topology.fragments {
+                        let touches = frag
+                            .molecule
+                            .atoms
+                            .iter()
+                            .any(|a| atom_shift_lookup.contains_key(&a.id));
+                        if !touches {
+                            continue;
+                        }
+                        let before = frag.clone();
+                        for a in &mut frag.molecule.atoms {
+                            if let Some(shift_lbl) = atom_shift_lookup.get(&a.id) {
+                                a.partial_charge = Some(shift_lbl.clone());
+                                assigned += 1;
+                            }
+                        }
+                        frag.recompute_bbox();
+                        let after = frag.clone();
+                        diff.fragments.push(FragmentMutation::Updated {
+                            fragment_id: after.fragment_id,
+                            before,
+                            after,
+                        });
+                    }
+
+                    doc.document.extra.insert(
+                        "spectrum_assignments".to_string(),
+                        serde_json::Value::Object(assignments_map),
+                    );
+                    if doc.document != before_cfg {
+                        diff.doc_config = Some(DocConfigMutation {
+                            before: Box::new(before_cfg),
+                            after: Box::new(doc.document.clone()),
+                        });
+                    }
+                    meta.changed_count = assigned;
+                }
+                "clear_spectrum_peaks" => {
+                    let before_cfg = doc.document.clone();
+                    doc.document.extra.remove("spectrum_assignments");
+                    if doc.document != before_cfg {
+                        diff.doc_config = Some(DocConfigMutation {
+                            before: Box::new(before_cfg),
+                            after: Box::new(doc.document.clone()),
+                        });
+                    }
+                    let mut cleared = 0usize;
+                    for frag in &mut doc.topology.fragments {
+                        let has_spec = frag.molecule.atoms.iter().any(|a| {
+                            (select_all || aset.contains(&a.id))
+                                && a.partial_charge
+                                    .as_deref()
+                                    .is_some_and(|s| s.starts_with("δ"))
+                        });
+                        if !has_spec {
+                            continue;
+                        }
+                        let before = frag.clone();
+                        for a in &mut frag.molecule.atoms {
+                            if (select_all || aset.contains(&a.id))
+                                && a.partial_charge
+                                    .as_deref()
+                                    .is_some_and(|s| s.starts_with("δ"))
+                            {
+                                a.partial_charge = None;
+                                cleared += 1;
+                            }
+                        }
+                        frag.recompute_bbox();
+                        let after = frag.clone();
+                        diff.fragments.push(FragmentMutation::Updated {
+                            fragment_id: after.fragment_id,
+                            before,
+                            after,
+                        });
+                    }
+                    meta.changed_count = cleared;
+                }
                 _ => {
                     let mut total_changed = 0usize;
                     for frag in &mut doc.topology.fragments {

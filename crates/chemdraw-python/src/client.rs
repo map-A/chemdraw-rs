@@ -1,7 +1,7 @@
 //! Desktop application client connector for Python.
 
-use pyo3::prelude::*;
 use crate::document::PyDocument;
+use pyo3::prelude::*;
 
 /// Python client for connecting to running ChemDraw Desktop instances
 #[pyclass(name = "Client")]

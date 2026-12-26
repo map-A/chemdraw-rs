@@ -1,5 +1,5 @@
 use super::Database;
-use rusqlite::{params, OptionalExtension};
+use rusqlite::{OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 
 /// Chemical Nickname / Abbreviation Record
@@ -33,7 +33,9 @@ impl Database {
     pub fn seed_builtin_nicknames_if_needed(&self) -> Result<usize, String> {
         let conn = self.conn.lock().map_err(|e| e.to_string())?;
         let count: i64 = conn
-            .query_row("SELECT count(*) FROM nicknames_dictionary", [], |r| r.get(0))
+            .query_row("SELECT count(*) FROM nicknames_dictionary", [], |r| {
+                r.get(0)
+            })
             .unwrap_or(0);
 
         if count > 0 {
@@ -264,7 +266,9 @@ impl Database {
     ) -> Result<Option<(Option<String>, Option<String>)>, String> {
         let conn = self.conn.lock().map_err(|e| e.to_string())?;
         let mut stmt = conn
-            .prepare("SELECT cdxml, smiles FROM nicknames_dictionary WHERE id = ?1 OR name = ?1 LIMIT 1")
+            .prepare(
+                "SELECT cdxml, smiles FROM nicknames_dictionary WHERE id = ?1 OR name = ?1 LIMIT 1",
+            )
             .map_err(|e| e.to_string())?;
         let res = stmt
             .query_row(params![id_or_name], |row| Ok((row.get(0)?, row.get(1)?)))

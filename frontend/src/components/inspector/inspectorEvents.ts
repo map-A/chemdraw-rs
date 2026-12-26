@@ -6,11 +6,15 @@ export type InspectorSectionTarget =
   | 'geometry'
   | 'font'
   | 'color'
-  | 'nmr';
+  | 'nmr'
+  | 'diagnostics'
+  | 'naming'
+  | 'structure_props';
 
 export interface InspectorFocusRequest {
   target: InspectorSectionTarget;
   nucleus?: '1H' | '13C';
+  prefillText?: string;
 }
 
 export const INSPECTOR_FOCUS_EVENT = 'chemdraw-focus-inspector-section';
@@ -21,7 +25,7 @@ export const INSPECTOR_FOCUS_EVENT = 'chemdraw-focus-inspector-section';
  */
 export function focusInspectorSection(
   target: InspectorSectionTarget,
-  options?: { nucleus?: '1H' | '13C' }
+  options?: { nucleus?: '1H' | '13C'; prefillText?: string }
 ): void {
   if (!workbenchLayoutStore.secondarySidebarVisible) {
     workbenchLayoutStore.toggleSecondarySidebar(true);
@@ -33,6 +37,7 @@ export function focusInspectorSection(
         detail: {
           target,
           nucleus: options?.nucleus,
+          prefillText: options?.prefillText,
         },
       })
     );

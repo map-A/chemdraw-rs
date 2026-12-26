@@ -323,6 +323,28 @@ pub fn compute_reaction_atom_mapping(xdoc: &XcdxDocument) -> Vec<(usize, usize)>
         return Vec::new();
     }
 
+    // Prefer RDKit Maximum Common Substructure (`rdFMCS.FindMCS`) atom-to-atom mapping when available
+    if crate::rdkit_engine::find_embedded_python_path().is_some() {
+        let mut r_mols = Vec::new();
+        let mut p_mols = Vec::new();
+        for frag in &xdoc.topology.fragments {
+            if frag.molecule.atoms.is_empty() {
+                continue;
+            }
+            let first_id = frag.molecule.atoms[0].id;
+            if reactant_atom_set.contains(&first_id) {
+                r_mols.push(frag.molecule.clone());
+            } else if product_atom_set.contains(&first_id) {
+                p_mols.push(frag.molecule.clone());
+            }
+        }
+        if let Some(mcs_pairs) = crate::rdkit_engine::rdkit_map_reaction_mcs(&r_mols, &p_mols)
+            && !mcs_pairs.is_empty()
+        {
+            return mcs_pairs;
+        }
+    }
+
     #[derive(Clone)]
     struct AtomSig {
         id: usize,

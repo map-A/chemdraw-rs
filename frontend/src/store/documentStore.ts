@@ -1936,7 +1936,10 @@ export class DocumentManager {
 
     if (!isTauri) {
       if (format === 'name') {
-        window.dispatchEvent(new CustomEvent('chemdraw-open-name-to-structure'));
+        const { focusInspectorSection } = await import(
+          '../components/inspector/inspectorEvents'
+        );
+        focusInspectorSection('naming');
       } else if (format === 'sequence') {
         window.dispatchEvent(new CustomEvent('chemdraw-open-helm-sequence-builder'));
       } else if (navigator.clipboard?.readText) {
@@ -1965,11 +1968,10 @@ export class DocumentManager {
         return;
       }
       if (res.status === 'open_name_modal') {
-        window.dispatchEvent(
-          new CustomEvent('chemdraw-open-name-to-structure', {
-            detail: { prefillText: res.prefill_text },
-          })
+        const { focusInspectorSection } = await import(
+          '../components/inspector/inspectorEvents'
         );
+        focusInspectorSection('naming', { prefillText: res.prefill_text ?? undefined });
         return;
       }
       if (res.status === 'open_sequence_modal') {
