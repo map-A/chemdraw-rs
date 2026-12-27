@@ -40,7 +40,7 @@ describe('Built-in dual-core toolbars & standalone optional toolbar plugins life
     expect(viewRoot?.children?.some((c) => c.commandId === 'open_periodic_table')).toBe(false);
   });
 
-  it('discovers all 10 standalone toolbar plugins in MARKETPLACE_PLUGINS and installs/uninstalls cleanly without auto-popup', async () => {
+  it('discovers all 11 standalone toolbar plugins in MARKETPLACE_PLUGINS and installs/uninstalls cleanly without auto-popup', async () => {
     const expectedIds = [
       'chemdraw.plugin.periodic_table',
       'chemdraw.plugin.helm_monomer',
@@ -52,6 +52,7 @@ describe('Built-in dual-core toolbars & standalone optional toolbar plugins life
       'chemdraw.plugin.object_metadata',
       'chemdraw.plugin.publication_frames',
       'chemdraw.plugin.nicknames_dictionary',
+      'chemdraw.plugin.nmr_spectroscopy',
     ];
 
     for (const pid of expectedIds) {
@@ -114,18 +115,23 @@ describe('Built-in dual-core toolbars & standalone optional toolbar plugins life
     const nicknamesItem = MARKETPLACE_PLUGINS.find(
       (m) => m.id === 'chemdraw.plugin.nicknames_dictionary'
     )!;
+    const nmrItem = MARKETPLACE_PLUGINS.find(
+      (m) => m.id === 'chemdraw.plugin.nmr_spectroscopy'
+    )!;
 
     await pluginRegistry.installPlugin(chem3dItem.manifest);
     await pluginRegistry.installPlugin(stoichItem.manifest);
     await pluginRegistry.installPlugin(metaItem.manifest);
     await pluginRegistry.installPlugin(framesItem.manifest);
     await pluginRegistry.installPlugin(nicknamesItem.manifest);
+    await pluginRegistry.installPlugin(nmrItem.manifest);
 
     toolboxStore.setToolbarVisible('chem3d_window', true);
     toolboxStore.setToolbarVisible('stoichiometry_window', true);
     toolboxStore.setToolbarVisible('object_metadata', true);
     toolboxStore.setToolbarVisible('publication_frames', true);
     toolboxStore.setToolbarVisible('nicknames_dictionary', true);
+    toolboxStore.setToolbarVisible('nmr_spectroscopy', true);
 
     render(<ToolbarHost dock="floating" />);
     expect(screen.getByText('Chem3D HotLink')).toBeDefined();
@@ -134,5 +140,6 @@ describe('Built-in dual-core toolbars & standalone optional toolbar plugins life
     expect(screen.getByText('XCDX Object Metadata')).toBeDefined();
     expect(screen.getByText('7 ChemDraw Frame Styles')).toBeDefined();
     expect(screen.getByText('Nicknames Dictionary')).toBeDefined();
+    expect(screen.getByText('NMR Spectroscopy Workbench')).toBeDefined();
   });
 });

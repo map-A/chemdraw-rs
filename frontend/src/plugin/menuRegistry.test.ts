@@ -47,17 +47,18 @@ describe('menuRegistry streamlined File and Edit menus', () => {
       'file.export_pdf',
     ]);
 
-    // Top-level Object and Structure menus are retired (5 clean top-level slots), while programmatic actions & Help Samples stay preserved
+    // Top-level Object, Structure, and Analysis/Spectroscopy menus are retired (4 clean top-level slots)
     const structureSlot = tree.find((n) => n.id === 'Structure');
+    const analysisSlot = tree.find((n) => n.id === 'Analysis');
     expect(tree.map((n) => n.id)).toEqual([
       'File',
       'Edit',
       'View',
-      'Analysis',
       'Help',
     ]);
     expect(objectSlot).toBeUndefined();
     expect(structureSlot).toBeUndefined();
+    expect(analysisSlot).toBeUndefined();
     expect(helpSlot?.children?.some((c) => c.id === 'Help.Open Samples')).toBe(true);
   });
 

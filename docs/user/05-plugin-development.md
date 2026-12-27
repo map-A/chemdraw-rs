@@ -93,11 +93,12 @@ my_awesome_plugin.cdxpkg (标准 ZIP)
   "contributes": {
     "menus": [
       {
-        "menu_path": ["Structure", "Stereochemistry"],
-        "command_id": "stereo.calculate_cip",
-        "label": "⚡ 计算 R/S 与 E/Z 立体构型",
-        "shortcut": "CommandOrControl+Shift+R",
-        "order": 10
+        "menu_path": ["View", "Toolbars"],
+        "command_id": "toggle_toolbar_stereocenter_analyzer",
+        "label": "手性分析工具箱 (Stereocenter Analyzer)",
+        "shortcut": "Alt+Shift+R",
+        "type": "checkbox",
+        "order": 52
       }
     ],
     "commands": [
@@ -276,7 +277,7 @@ export default {
 插件前端组件可直接导入宿主提供的原子级 API：
 ```typescript
 import { useDocumentStore } from '@/store';
-import { stampSmiles } from '@plugins/structure/ui';
+import { stampSmiles } from '@/plugin/pluginSdk';
 
 export const MyToolbar: React.FC = () => {
   const store = useDocumentStore();
@@ -591,7 +592,7 @@ zip -r chiral_detector.cdxpkg plugin.json chiral_detector.wasm ui/ assets/ READM
 ### 7.3 安装至 ChemDraw-RS 发布版可执行文件
 1. 启动 ChemDraw-RS 应用程序；
 2. **方式 A (直接拖入)**：将 `chiral_detector.cdxpkg` 文件直接拖拽至 ChemDraw-RS 窗口内，软件弹出安装确认并自动挂载；
-3. **方式 B (插件中心导入)**：在顶部菜单选择 `Plugins -> 🧩 插件扩展中心...`，点击“导入本地插件包”按钮，选择该文件；
+3. **方式 B (插件中心导入)**：点击窗口右上角标题栏的 **插件扩展中心** 图标按钮，在已安装或本地导入页面选择该 `.cdxpkg` 包安装后，即可在 `视图 -> 工具栏` 中按需勾选开启；
 4. **方式 C (物理目录存放)**：
    将解压后的插件文件夹放入用户配置目录，软件启动时自动载入：
    - **macOS**: `~/Library/Application Support/chemdraw-rs/plugins/`

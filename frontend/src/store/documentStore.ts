@@ -3578,12 +3578,7 @@ export class DocumentManager {
   }
 
   public setShortcutsOpen(open: boolean) {
-    this.isShortcutsOpen = open;
-    if (open) {
-      this.isHelpOpen = false;
-      this.isAboutOpen = false;
-    }
-    this.notify();
+    this.setHelpOpen(open, 'shortcuts');
   }
 
   public setAboutOpen(open: boolean) {

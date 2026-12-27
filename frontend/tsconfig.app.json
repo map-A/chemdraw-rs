@@ -43,6 +43,7 @@
     "../standalone_plugins/chemdraw-stoichiometry/src",
     "../standalone_plugins/chemdraw-object-metadata/src",
     "../standalone_plugins/chemdraw-publication-frames/src",
-    "../standalone_plugins/chemdraw-nicknames-dictionary/src"
+    "../standalone_plugins/chemdraw-nicknames-dictionary/src",
+    "../standalone_plugins/chemdraw-nmr-spectroscopy/src"
   ]
 }

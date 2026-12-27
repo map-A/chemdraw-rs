@@ -28,12 +28,6 @@
         "shortcut": "Alt+Shift+Y",
         "type": "checkbox",
         "order": 50
-      },
-      {
-        "menu_path": ["Analysis"],
-        "command_id": "stoichiometry.open_window",
-        "label": "Reaction Stoichiometry & Yield...",
-        "order": 70
       }
     ],
     "commands": [

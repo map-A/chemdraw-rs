@@ -3,49 +3,39 @@ id: academic-formatting
 title: 学术期刊出版排版规范
 category: 期刊出版
 order: 3
-readTime: 5 分钟
-summary: ACS 1996、Nature、RSC 出版规范与微观对齐排版。
+readTime: 4 分钟
+summary: ACS 1996、Nature、RSC、Wiley 期刊样式表、配色方案与对齐分布。
 ---
 
 # 学术期刊出版排版规范
 
-顶级学术出版物对化学结构图纸的线宽、键长、字体及字符间距有严格的出版标准。
+顶级化学期刊对分子图纸的键长、线宽、双键间距与字体字号有严格的出版规范。
 
 ---
 
-## 1. 经典期刊样式预设一览
+## 1. 一键套用经典期刊样式表
 
-通过顶部菜单 `Object -> 应用对象样式规范` 可一键将当前图纸套用为对应学术期刊规范：
+在未选中对象时打开右侧 **属性检查器 -> 样式与主题 -> 期刊样式表**（或通过 `文件 -> 从样式表新建`），即可一键套用权威出版预设：
 
-| 期刊规范 | 标准键长 (pt / mm) | 线宽 (pt) | 默认字体与大小 | 适用领域 |
+| 期刊规范 | 标准键长 | 线宽 | 默认字体与字号 | 适用期刊 |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACS Document 1996** | 14.4 pt (5.08 mm) | 0.6 pt | Arial / Helvetica 10 pt | JACS, Org. Lett., JOC |
-| **Nature Research** | 12.0 pt (4.23 mm) | 0.55 pt | Arial 9 pt | Nature, Nature Chem. |
-| **RSC 1 Column** | 14.0 pt (4.94 mm) | 0.6 pt | Arial 9 pt | Chem. Sci., Chem. Comm. |
-| **Wiley Document** | 14.4 pt (5.08 mm) | 0.6 pt | Helvetica 10 pt | Angew. Chem., Chem. Eur. J. |
-| **SYNLETT / SYNTHESIS** | 14.4 pt (5.08 mm) | 0.65 pt | Arial 10 pt | Thieme 期刊群 |
+| **ACS Document 1996** | 14.4 pt | 0.6 pt | Arial 10 pt | JACS, Org. Lett., JOC |
+| **RSC Standard** | 12.2 pt | 0.6 pt | Times 9 pt | Chem. Sci., Chem. Commun. |
+| **Nature Research** | 12.6 pt | 0.55 pt | Arial 8 pt | Nature, Nature Chem. |
+| **Wiley Publication** | 14.2 pt | 0.6 pt | Helvetica 10 pt | Angew. Chem., Chem. Eur. J. |
+| **Science of Synthesis** | 17.0 pt | 0.65 pt | Arial 10 pt | Thieme 合成丛书 |
 
 ---
 
-## 2. 固定约束模式 (Fixed Constraints)
+## 2. 内联调色板与本机字体排版
 
-在绘制高质量文献图纸时，强烈建议开启两个核心约束：
-
-1. **固定键长约束 (Fixed Lengths)**：确保画出的所有化学键严格保持 14.4 pt，杜绝长短不一。
-2. **固定键角约束 (Fixed Angles)**：拖拽化学键时以 15° 为步长吸附，默认维持标准的 120° 正六边形或反式锯齿构型。
+- **分层调色板**：右侧属性检查器内置标准色、CPK 元素配色、期刊配色与填充色卡片，可对选中分子、箭头、外框或全画稿实时着色。
+- **化学式角标自动格式化**：选中实验条件或分子式文本框后，在右侧文本检查器点击 **智能化学式排版 (`fx`)**，自动将化学计量数字与离子电荷格式化为规范上下标。
 
 ---
 
-## 3. 结构对齐与等距分布
+## 3. 多对象对齐、等距分布与图层顺序
 
-选区框选多个反应底物与产物分子后：
-- 在右侧 **属性检查器 (Inspector Panel)** 中，点击 **水平居中对齐** 或 **顶部对齐**，确保反应方程式的所有分子基准线严格水平。
-- 点击 **水平等距分布**，自动按均等间距排列各反应步骤化合物。
-
----
-
-## 4. 化学式智能格式化 (⇧⌘F)
-
-在输入文本注释或实验步骤文本（如 `Pd(PPh3)4 (5 mol%), K2CO3 (2.0 equiv), DMF, 80 °C`）后：
-- 选中该文本，按下快捷键 `⇧⌘F` (Shift+Cmd+F)；
-- 系统内置的化学分析解析器将自动识别化学元素符号后面的数字，并将其一键转换为专业排版下标！
+框选多个分子、文本框或图形对象时，右侧检查器自动切换至 **多对象排列 (Arrange)** 模式：
+- 支持左/水平居中/右对齐、顶/垂直居中/底对齐及水平/垂直等距分布；
+- 支持编组（`⌘G`）/ 取消编组（`⇧⌘G`）、水平/垂直镜像翻转、精确角度旋转（`⌘R`）、页面居中与置于顶层/底层。

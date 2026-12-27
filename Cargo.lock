@@ -117,7 +117,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "app"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "base64 0.22.1",
  "chemdraw-algorithms",
@@ -1028,7 +1028,7 @@ dependencies = [
 
 [[package]]
 name = "chemdraw-algorithms"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "chemdraw-xcdx",
  "serde",
@@ -1058,7 +1058,7 @@ dependencies = [
 
 [[package]]
 name = "chemdraw-codecs"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "chemdraw-algorithms",
  "chemdraw-bridge",
@@ -1072,7 +1072,7 @@ dependencies = [
 
 [[package]]
 name = "chemdraw-command"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "chemdraw-algorithms",
  "chemdraw-bridge",
@@ -1121,7 +1121,7 @@ dependencies = [
 
 [[package]]
 name = "chemdraw-render"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "ab_glyph",
  "chemdraw-algorithms",
@@ -1151,7 +1151,7 @@ dependencies = [
 
 [[package]]
 name = "chemdraw-xcdx"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "bincode",
  "bytemuck",

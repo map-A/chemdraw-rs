@@ -283,7 +283,7 @@ export function resolvePluginId(commandId: string): string {
   if (commandId.startsWith('view.')) return 'chemdraw.plugin.view';
   if (commandId.startsWith('obj.')) return 'chemdraw.plugin.object';
   if (commandId.startsWith('struct.')) return 'chemdraw.plugin.structure';
-  if (commandId.startsWith('spec.')) return 'chemdraw.plugin.spectroscopy';
+  if (commandId.startsWith('spec.')) return 'chemdraw.plugin.nmr_spectroscopy';
   if (commandId.startsWith('plugins.')) return 'chemdraw.plugin.plugins';
   if (commandId.startsWith('helm.')) return 'chemdraw.plugin.helm_monomer';
   return 'chemdraw.plugin.file';
@@ -401,13 +401,18 @@ export async function executeWasmAction(actionOrCommand: string): Promise<boolea
     } else if (commandId === 'view.toggle_3d') {
       window.dispatchEvent(new CustomEvent('chemdraw-toggle-3d'));
       return true;
-    } else if (commandId === 'spec.predict_1h' || commandId === 'spec.predict_13c') {
-      toolboxStore.setToolbarVisible('nmr_spectrum', true);
-      window.dispatchEvent(
-        new CustomEvent('chemdraw-focus-contextual-tab', {
-          detail: { tab: 'nmr', nucleus: commandId === 'spec.predict_13c' ? '13C' : '1H' },
-        })
-      );
+    } else if (
+      commandId === 'spec.predict_1h' ||
+      commandId === 'spec.predict_13c' ||
+      commandId === 'spec.predict_1h_nmr' ||
+      commandId === 'spec.predict_13c_nmr'
+    ) {
+      const targetNuc = commandId.includes('13c') ? '13C' : '1H';
+      if (toolboxStore.toolbars['nmr_spectroscopy']) {
+        toolboxStore.setToolbarVisible('nmr_spectroscopy', true);
+      } else {
+        focusInspectorSection('nmr', { nucleus: targetNuc });
+      }
       return true;
     } else if (commandId === 'helm.open_builder') {
       window.dispatchEvent(new CustomEvent('chemdraw-open-helm-sequence-builder'));

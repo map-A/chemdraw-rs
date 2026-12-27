@@ -26,12 +26,6 @@
         "shortcut": "Alt+Shift+3",
         "type": "checkbox",
         "order": 45
-      },
-      {
-        "menu_path": ["Analysis"],
-        "command_id": "chem3d.open_window",
-        "label": "Chem3D Conformation HotLink...",
-        "order": 65
       }
     ],
     "commands": [

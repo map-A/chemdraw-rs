@@ -23,7 +23,7 @@ use chemdraw_plugins::{
     analyze_retrosynthesis_on_xcdx, analyze_stoichiometry_on_xcdx, analyze_structure_on_xcdx,
     build_biopolymer_from_input, build_orbital_subgraph, build_tlc_plate_subgraph,
     calculate_crystal_cell_on_xcdx, enumerate_markush_with_r_logic, generate_dft_deck_on_xcdx,
-    measure_3d_geometry_on_xcdx, predict_nmr_on_xcdx, preview_clipboard_content,
+    measure_3d_geometry_on_xcdx, predict_nmr_on_xcdx_with_options, preview_clipboard_content,
     resolve_chemical_identifier, structure_to_iupac_or_common_name, validate_structure_on_xcdx,
 };
 use chemdraw_xcdx::{BondType, Molecule};
@@ -721,15 +721,19 @@ pub fn doc_predict_nmr(
     doc_id: String,
     nucleus: String,
     selected_atom_ids: Option<Vec<usize>>,
+    frequency_mhz: Option<f32>,
+    solvent: Option<String>,
 ) -> Result<NmrSpectrumResult, String> {
     let center = global_command_center().lock().map_err(|e| e.to_string())?;
     let Some(xdoc) = center.get_xdoc(&doc_id) else {
         return Ok(chemdraw_plugins::predict_1h_nmr(&Molecule::new()));
     };
-    Ok(predict_nmr_on_xcdx(
+    Ok(predict_nmr_on_xcdx_with_options(
         xdoc,
         &nucleus,
         selected_atom_ids.as_deref(),
+        frequency_mhz,
+        solvent.as_deref(),
     ))
 }
 

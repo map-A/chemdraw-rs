@@ -26,12 +26,6 @@
         "shortcut": "Alt+Shift+T",
         "type": "checkbox",
         "order": 40
-      },
-      {
-        "menu_path": ["Analysis"],
-        "command_id": "chromatography.open_tlc",
-        "label": "TLC Chromatography Designer...",
-        "order": 60
       }
     ],
     "commands": [

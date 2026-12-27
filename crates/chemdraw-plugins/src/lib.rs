@@ -47,6 +47,7 @@ pub use retrosynthesis::{
 };
 pub use spectroscopy::{
     NmrPeak, NmrSpectrumResult, predict_1h_nmr, predict_13c_nmr, predict_nmr_on_xcdx,
+    predict_nmr_on_xcdx_with_options,
 };
 pub use stoichiometry::{
     ChemicalComponent, ReactionNumberLabel, StoichiometryReport, analyze_stoichiometry,

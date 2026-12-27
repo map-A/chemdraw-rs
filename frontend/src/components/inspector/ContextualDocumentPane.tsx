@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Activity,
   BookMarked,
   BookOpen,
   Compass,
@@ -104,6 +105,7 @@ export const ContextualDocumentPane: React.FC<ContextualDocumentPaneProps> = ({
   const isNicknamesInstalled = pluginRegistry.isPluginInstalled(
     'chemdraw.plugin.nicknames_dictionary'
   );
+  const isNmrInstalled = pluginRegistry.isPluginInstalled('chemdraw.plugin.nmr_spectroscopy');
   const hasAnyDomainToolInstalled =
     isTlcInstalled ||
     isOrbitalsInstalled ||
@@ -111,7 +113,8 @@ export const ContextualDocumentPane: React.FC<ContextualDocumentPaneProps> = ({
     isPeriodicInstalled ||
     isMetaInstalled ||
     isFramesInstalled ||
-    isNicknamesInstalled;
+    isNicknamesInstalled ||
+    isNmrInstalled;
 
   const handleQuickNameInsert = async () => {
     const q = nameQuery.trim();
@@ -456,6 +459,16 @@ export const ContextualDocumentPane: React.FC<ContextualDocumentPaneProps> = ({
                 >
                   <BookMarked className="w-3.5 h-3.5 text-emerald-600" />
                   <span>{t('inspector.tool_nicknames', 'Nicknames Dict')}</span>
+                </button>
+              )}
+              {isNmrInstalled && (
+                <button
+                  type="button"
+                  onClick={() => toolbox.toggleToolbar('nmr_spectroscopy')}
+                  className="py-1.5 px-2 rounded bg-white hover:bg-slate-50 border border-slate-200 font-medium flex items-center gap-1.5"
+                >
+                  <Activity className="w-3.5 h-3.5 text-sky-600" />
+                  <span>{t('inspector.tool_nmr_workbench', 'NMR Workbench')}</span>
                 </button>
               )}
             </div>

@@ -26,7 +26,7 @@ export interface MarketplacePluginItem {
   manifest: ChemdrawPluginManifest;
 }
 
-// Vite dynamic glob: scans all local & standalone plugin manifests at compile time (10 standalone toolbars)
+// Vite dynamic glob: scans all local & standalone plugin manifests at compile time (11 standalone toolbars)
 const internalPluginManifestModules = import.meta.glob<Record<string, unknown>>(
   '@plugins/*/plugin.json',
   { eager: true, import: 'default' }

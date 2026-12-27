@@ -2901,4 +2901,28 @@ export const zhCN: Record<string, string> = {
   'plugin_nmr.clear_peaks_tip': '清除原子上的 NMR 谱峰归属标注',
 
   'toolbar_title.nicknames_dictionary': '官能团缩写词典',
+
+  'about.copied_diag': '已复制',
+  'about.copy_diag_btn': '复制环境信息',
+  'about.loading_runtime': '正在检测...',
+  'about.rdkit_native': '原生 Rust 拓扑引擎',
+  'about.spec_core': '权威化学内核',
+  'about.spec_host': '宿主原生外壳',
+  'about.spec_python': '内置 PYTHON 运行时',
+  'about.spec_rdkit': '化学信息学引擎',
+
+  'inspector.tool_nmr_workbench': 'NMR 波谱工作台',
+
+  'menu.toggle_toolbar_nmr_spectroscopy': 'NMR 核磁波谱工作台',
+
+  'plugin_meta.chemdraw.plugin.nmr_spectroscopy.desc': '交互式 ¹H 与 ¹³C 核磁共振波谱工作台，支持 300~600 MHz 场强与氘代溶剂切换、谱峰与原子双向归属及 ACS/JOC 论文标准核磁实验文本生成。',
+  'plugin_meta.chemdraw.plugin.nmr_spectroscopy.name': 'NMR 核磁共振波谱工作台',
+
+  'plugin_nmr.acs_copied': '已复制 ACS/JOC 标准格式核磁报道文本',
+  'plugin_nmr.acs_report_header': 'ACS / JOC 论文核磁报道文本',
+  'plugin_nmr.acs_stamped': '已在分子下方置入 ACS 标准核磁图注',
+  'plugin_nmr.field_freq_tip': '核磁谱仪氢谱基准场强频率 (MHz)',
+  'plugin_nmr.solvent_tip': '氘代核磁溶剂',
+
+  'toolbar_title.nmr_spectroscopy': 'NMR 核磁波谱工作台',
 };

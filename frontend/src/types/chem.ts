@@ -208,14 +208,14 @@ export interface Molecule {
   page?: Record<string, unknown>;
 }
 
-// Feature-specific types decoupled to respective plugins
+// Feature-specific types decoupled to authoritative backend DTOs
 export type {
   ChemicalPropertyReport,
 } from '@/store/structureAnalysis';
 export type {
-  NmrPeak,
-  NmrSpectrumResult,
-} from '@plugins/spectroscopy/ui';
+  NmrPeakDto as NmrPeak,
+  NmrSpectrumResultDto as NmrSpectrumResult,
+} from '@/api/modules/domainCalculations';
 
 export type ChemTool =
   // Selection

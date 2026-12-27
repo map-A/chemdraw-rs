@@ -29,7 +29,7 @@ export interface MenuItemNode {
   children?: MenuItemNode[];
 }
 
-export type RootMenuSlot = 'File' | 'Edit' | 'View' | 'Analysis' | 'Help';
+export type RootMenuSlot = 'File' | 'Edit' | 'View' | 'Help';
 
 const RETIRED_TOOLBAR_MENU_CMDS = new Set([
   'toggle_toolbar_chem_tools',
@@ -77,7 +77,6 @@ export const ROOT_MENU_SLOTS: { id: RootMenuSlot; label: string; order: number }
   { id: 'File', label: 'File', order: 10 },
   { id: 'Edit', label: 'Edit', order: 20 },
   { id: 'View', label: 'View', order: 30 },
-  { id: 'Analysis', label: 'Analysis', order: 60 },
   { id: 'Help', label: 'Help', order: 70 },
 ];
 
@@ -200,7 +199,6 @@ class MenuRegistry {
       if (slot.id === 'File') localizedLabel = t('menu.file', 'File');
       else if (slot.id === 'Edit') localizedLabel = t('menu.edit', 'Edit');
       else if (slot.id === 'View') localizedLabel = t('menu.view', 'View');
-      else if (slot.id === 'Analysis') localizedLabel = t('menu.spectroscopy', 'Analysis');
       else if (slot.id === 'Help') localizedLabel = t('menu.help', 'Help');
 
       rootNodes[slot.id] = {
@@ -259,7 +257,15 @@ class MenuRegistry {
       const path = normalizeMenuPath(rawPath);
       if (path.length === 0) return [];
       const rootKey = path[0];
-      if (rootKey === 'Plugins' || rootKey === 'Object') return [];
+      if (
+        rootKey === 'Plugins' ||
+        rootKey === 'Object' ||
+        rootKey === 'Structure' ||
+        rootKey === 'Analysis' ||
+        rootKey === 'Spectroscopy'
+      ) {
+        return [];
+      }
       let currentRoot = rootNodes[rootKey];
       if (!currentRoot) {
         currentRoot = {
@@ -630,12 +636,6 @@ class MenuRegistry {
       commandId: 'file.samples_open_folder',
       label: t('menu.samples.folder', '📁 Open Samples Folder'),
       order: 71,
-    });
-    samplesBranch.push({
-      id: 'file.samples_refresh',
-      commandId: 'file.samples_refresh',
-      label: t('menu.samples.refresh', '🔄 Rescan Samples'),
-      order: 72,
     });
 
     // 3. Top-level Plugins menu removed per UX design (marketplace accessible via top-right titlebar button)

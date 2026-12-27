@@ -13,7 +13,6 @@ import { ToolbarHost } from './components/toolbars/ToolbarHost';
 import { SettingsModal } from './components/modals/SettingsModal';
 import { HelpCenterModal } from './components/modals/HelpCenterModal';
 import { AboutModal } from './components/modals/AboutModal';
-import { ShortcutsModal } from './components/modals/ShortcutsModal';
 import { PluginManagerModal } from './components/modals/PluginManagerModal';
 import { RotateModal } from './components/modals/RotateModal';
 import { ScaleModal } from './components/modals/ScaleModal';
@@ -49,14 +48,11 @@ function App() {
       if ((e.metaKey || e.ctrlKey) && e.key === '/') {
         e.preventDefault();
         e.stopPropagation();
-        documentStore.setShortcutsOpen(!documentStore.isShortcutsOpen);
+        const isShowingShortcuts =
+          documentStore.isHelpOpen && documentStore.helpActiveTab === 'shortcuts';
+        documentStore.setHelpOpen(!isShowingShortcuts, 'shortcuts');
       }
       if (e.key === 'Escape') {
-        if (documentStore.isShortcutsOpen) {
-          e.preventDefault();
-          documentStore.setShortcutsOpen(false);
-          return;
-        }
         if (documentStore.isSettingsOpen) {
           e.preventDefault();
           documentStore.setSettingsOpen(false);
@@ -289,7 +285,6 @@ function App() {
       <SettingsModal />
       <HelpCenterModal />
       <AboutModal />
-      <ShortcutsModal />
       <PluginManagerModal />
       <RotateModal />
       <ScaleModal />

@@ -1,0 +1,9 @@
+{
+  "name": "chemdraw-nmr-spectroscopy",
+  "version": "1.3.0",
+  "description": "ChemDraw-RS Standalone 1H / 13C NMR Spectroscopy & ACS Report Workbench",
+  "type": "module",
+  "main": "src/index.ts",
+  "author": "ChemDraw-RS Official",
+  "license": "MIT"
+}

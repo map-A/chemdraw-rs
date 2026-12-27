@@ -2901,4 +2901,28 @@ export const enUS: Record<string, string> = {
   'plugin_nmr.clear_peaks_tip': 'Clear NMR shift labels from atoms',
 
   'toolbar_title.nicknames_dictionary': 'Nicknames Dictionary',
+
+  'about.copied_diag': 'Copied',
+  'about.copy_diag_btn': 'Copy System Info',
+  'about.loading_runtime': 'Detecting...',
+  'about.rdkit_native': 'Native Rust Topology',
+  'about.spec_core': 'AUTHORITATIVE KERNEL',
+  'about.spec_host': 'HOST PLATFORM',
+  'about.spec_python': 'EMBEDDED PYTHON',
+  'about.spec_rdkit': 'CHEMINFORMATICS ENGINE',
+
+  'inspector.tool_nmr_workbench': 'NMR Workbench',
+
+  'menu.toggle_toolbar_nmr_spectroscopy': 'NMR Spectroscopy Workbench',
+
+  'plugin_meta.chemdraw.plugin.nmr_spectroscopy.desc': 'Interactive 1H and 13C NMR spectroscopy workbench with 300-600 MHz field selection, deuterated solvent shifts, bidirectional peak-to-atom assignments, and ACS/JOC experimental NMR text generation.',
+  'plugin_meta.chemdraw.plugin.nmr_spectroscopy.name': 'NMR Spectroscopy Workbench',
+
+  'plugin_nmr.acs_copied': 'Copied ACS/JOC formatted NMR report to clipboard',
+  'plugin_nmr.acs_report_header': 'ACS / JOC Experimental Report',
+  'plugin_nmr.acs_stamped': 'Stamped ACS NMR caption below structure',
+  'plugin_nmr.field_freq_tip': 'Spectrometer Proton Field Frequency (MHz)',
+  'plugin_nmr.solvent_tip': 'Deuterated NMR Solvent',
+
+  'toolbar_title.nmr_spectroscopy': 'NMR Spectroscopy Workbench',
 };

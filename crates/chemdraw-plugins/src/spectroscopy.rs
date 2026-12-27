@@ -10,32 +10,60 @@ pub struct NmrPeak {
     pub assignment: String,
     #[serde(default)]
     pub atom_ids: Vec<usize>,
+    #[serde(default)]
+    pub nuclei_count: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NmrSpectrumResult {
     pub nucleus: String,
     pub frequency_mhz: f32,
+    #[serde(default)]
+    pub solvent: String,
     pub peaks: Vec<NmrPeak>,
     pub summary: String,
+    #[serde(default)]
+    pub acs_report_text: String,
 }
 
-/// Predicts ¹H or ¹³C NMR directly over an `XcdxDocument` (scoped to selected atoms when provided).
+/// Predicts ¹H or ¹³C NMR directly over an `XcdxDocument` with default 400 MHz / CDCl₃ settings.
 pub fn predict_nmr_on_xcdx(
     xdoc: &XcdxDocument,
     nucleus: &str,
     selected_atom_ids: Option<&[usize]>,
 ) -> NmrSpectrumResult {
+    predict_nmr_on_xcdx_with_options(xdoc, nucleus, selected_atom_ids, None, None)
+}
+
+/// Predicts ¹H or ¹³C NMR with explicit spectrometer frequency (MHz) and deuterated solvent,
+/// formatting an authoritative ACS / JOC experimental NMR report string in Rust.
+pub fn predict_nmr_on_xcdx_with_options(
+    xdoc: &XcdxDocument,
+    nucleus: &str,
+    selected_atom_ids: Option<&[usize]>,
+    frequency_mhz: Option<f32>,
+    solvent: Option<&str>,
+) -> NmrSpectrumResult {
     let target_mol = extract_target_molecule(xdoc, selected_atom_ids);
+    let base_freq = frequency_mhz.unwrap_or(400.0).clamp(60.0, 1200.0);
+    let solv = solvent
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("CDCl3");
+
     if nucleus.to_ascii_uppercase().contains("13C") {
-        predict_13c_nmr(&target_mol)
+        predict_13c_nmr_with_options(&target_mol, base_freq, solv)
     } else {
-        predict_1h_nmr(&target_mol)
+        predict_1h_nmr_with_options(&target_mol, base_freq, solv)
     }
 }
 
-/// Simulate ¹H-NMR spectrum based on functional-group chemical environments and neighbor coupling.
+/// Simulate ¹H-NMR spectrum with default 400 MHz / CDCl₃ settings.
 pub fn predict_1h_nmr(mol: &Molecule) -> NmrSpectrumResult {
+    predict_1h_nmr_with_options(mol, 400.0, "CDCl3")
+}
+
+fn predict_1h_nmr_with_options(mol: &Molecule, freq_mhz: f32, solvent: &str) -> NmrSpectrumResult {
     let mut peaks = Vec::new();
     let valence_map = mol.compute_valence_map();
 
@@ -165,12 +193,22 @@ pub fn predict_1h_nmr(mol: &Molecule) -> NmrSpectrumResult {
             }
         };
 
+        let mut adj_shift = shift;
+        if matches!(atom.element_enum(), Element::O | Element::N) {
+            if solvent.eq_ignore_ascii_case("DMSO-d6") {
+                adj_shift += 1.45;
+            } else if solvent.eq_ignore_ascii_case("D2O") {
+                adj_shift = 4.79;
+            }
+        }
+
         peaks.push(NmrPeak {
-            shift_ppm: shift,
+            shift_ppm: adj_shift,
             intensity: f32::from(h_count) * 10.0,
             splitting: splitting.to_string(),
             assignment: format!("{} (#{}, {}H)", desc, atom.id, h_count),
             atom_ids: vec![atom.id],
+            nuclei_count: usize::from(h_count),
         });
     }
 
@@ -180,19 +218,33 @@ pub fn predict_1h_nmr(mol: &Molecule) -> NmrSpectrumResult {
             .unwrap_or(std::cmp::Ordering::Equal)
     });
 
+    let acs_report_text = format_acs_1h_report(&peaks, freq_mhz, solvent);
+
     NmrSpectrumResult {
         nucleus: "1H-NMR".to_string(),
-        frequency_mhz: 400.0,
+        frequency_mhz: freq_mhz,
+        solvent: solvent.to_string(),
         summary: format!(
-            "Predicted 400 MHz ¹H-NMR: {} multiplet signal(s)",
+            "Predicted {:.0} MHz ¹H-NMR ({}): {} multiplet signal(s)",
+            freq_mhz,
+            solvent,
             peaks.len()
         ),
+        acs_report_text,
         peaks,
     }
 }
 
-/// Simulate ¹³C-NMR spectrum (proton-decoupled).
+/// Simulate ¹³C-NMR spectrum (proton-decoupled) with default 400 MHz (100.6 MHz ¹³C) / CDCl₃ settings.
 pub fn predict_13c_nmr(mol: &Molecule) -> NmrSpectrumResult {
+    predict_13c_nmr_with_options(mol, 400.0, "CDCl3")
+}
+
+fn predict_13c_nmr_with_options(
+    mol: &Molecule,
+    proton_freq_mhz: f32,
+    solvent: &str,
+) -> NmrSpectrumResult {
     let mut peaks = Vec::new();
 
     for atom in &mol.atoms {
@@ -265,6 +317,7 @@ pub fn predict_13c_nmr(mol: &Molecule) -> NmrSpectrumResult {
             splitting: "s".to_string(),
             assignment: format!("{} (#{})", desc, atom.id),
             atom_ids: vec![atom.id],
+            nuclei_count: 1,
         });
     }
 
@@ -274,13 +327,88 @@ pub fn predict_13c_nmr(mol: &Molecule) -> NmrSpectrumResult {
             .unwrap_or(std::cmp::Ordering::Equal)
     });
 
+    let c13_freq = (proton_freq_mhz * 0.2515 * 10.0).round() / 10.0;
+    let acs_report_text = format_acs_13c_report(&peaks, c13_freq, solvent);
+
     NmrSpectrumResult {
         nucleus: "13C-NMR".to_string(),
-        frequency_mhz: 100.6,
+        frequency_mhz: c13_freq,
+        solvent: solvent.to_string(),
         summary: format!(
-            "Predicted 100.6 MHz ¹³C-NMR (¹H-decoupled): {} carbon signal(s)",
+            "Predicted {:.1} MHz ¹³C-NMR ({}, ¹H-decoupled): {} carbon signal(s)",
+            c13_freq,
+            solvent,
             peaks.len()
         ),
+        acs_report_text,
         peaks,
     }
+}
+
+fn format_solvent_acs(solvent: &str) -> &'static str {
+    if solvent.eq_ignore_ascii_case("DMSO-d6") {
+        "DMSO-d6"
+    } else if solvent.eq_ignore_ascii_case("CD3OD") {
+        "CD3OD"
+    } else if solvent.eq_ignore_ascii_case("D2O") {
+        "D2O"
+    } else {
+        "CDCl3"
+    }
+}
+
+fn format_acs_1h_report(peaks: &[NmrPeak], freq_mhz: f32, solvent: &str) -> String {
+    if peaks.is_empty() {
+        return String::new();
+    }
+    // Merge chemically equivalent / isochronous protons within 0.02 ppm with identical multiplicity
+    let mut grouped: Vec<(f32, String, usize)> = Vec::new();
+    for pk in peaks {
+        let h_n = pk.nuclei_count.max(1);
+        if let Some(last) = grouped.last_mut()
+            && (last.0 - pk.shift_ppm).abs() <= 0.02
+            && last.1 == pk.splitting
+        {
+            last.2 += h_n;
+            continue;
+        }
+        grouped.push((pk.shift_ppm, pk.splitting.clone(), h_n));
+    }
+
+    let entries: Vec<String> = grouped
+        .into_iter()
+        .map(|(ppm, mult, h_total)| format!("{:.2} ({}, {}H)", ppm, mult, h_total))
+        .collect();
+    format!(
+        "1H NMR ({:.0} MHz, {}) δ {}.",
+        freq_mhz,
+        format_solvent_acs(solvent),
+        entries.join(", ")
+    )
+}
+
+fn format_acs_13c_report(peaks: &[NmrPeak], c13_freq_mhz: f32, solvent: &str) -> String {
+    if peaks.is_empty() {
+        return String::new();
+    }
+    let mut unique_shifts: Vec<f32> = Vec::new();
+    for pk in peaks {
+        if unique_shifts
+            .last()
+            .is_some_and(|prev| (*prev - pk.shift_ppm).abs() <= 0.05)
+        {
+            continue;
+        }
+        unique_shifts.push(pk.shift_ppm);
+    }
+    let entries: Vec<String> = unique_shifts
+        .into_iter()
+        .map(|ppm| format!("{:.1}", ppm))
+        .collect();
+    format!(
+        "13C NMR ({:.0} MHz, {}) δ {}.",
+        c13_freq_mhz,
+        format_solvent_acs(solvent),
+        entries.join(", ")
+    )
 }

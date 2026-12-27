@@ -86,13 +86,16 @@ export interface NmrPeakDto {
   splitting: string;
   assignment: string;
   atom_ids?: number[];
+  nuclei_count?: number;
 }
 
 export interface NmrSpectrumResultDto {
   nucleus: string;
   frequency_mhz: number;
+  solvent?: string;
   peaks: NmrPeakDto[];
   summary: string;
+  acs_report_text?: string;
 }
 
 export interface StoichiometryComponentDto {
@@ -631,13 +634,17 @@ export async function docGetDocumentExtra<T = unknown>(
 export async function docPredictNmr(
   docId: string,
   nucleus: '1H' | '13C',
-  selectedAtomIds?: number[]
+  selectedAtomIds?: number[],
+  frequencyMhz?: number,
+  solvent?: string
 ): Promise<NmrSpectrumResultDto | null> {
   if (!isTauri) return null;
   return await invoke<NmrSpectrumResultDto>('doc_predict_nmr', {
     docId,
     nucleus,
     selectedAtomIds: selectedAtomIds && selectedAtomIds.length > 0 ? selectedAtomIds : null,
+    frequencyMhz: frequencyMhz ?? null,
+    solvent: solvent ?? null,
   });
 }
 
